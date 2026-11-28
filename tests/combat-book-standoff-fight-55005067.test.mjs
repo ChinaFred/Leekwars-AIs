@@ -280,11 +280,11 @@ test("step 3: in a duel the beam reaches depth 2 within a fixed work limit on at
 	assert.ok(ok / states.length >= 0.8, `${ok} / ${states.length}`)
 })
 
-test("step 3: a duel in AGGRESSIVE gives the beam 70 % of the operations, duel or not", async () => {
+test("step 3: the beam gets 75 % of the operations, 70 % in a duel", async () => {
 	const { BookBudget, BOOK_SEARCH_FRACTION, BOOK_DUEL_SEARCH_FRACTION } = await import("../dist/Classes/Plannification/BookBudget.js")
-	assert.equal(BOOK_SEARCH_FRACTION, 0.70)
+	assert.equal(BOOK_SEARCH_FRACTION, 0.75)
 	assert.equal(BOOK_DUEL_SEARCH_FRACTION, 0.70)
-	assert.equal(new BookBudget().fraction, 0.70)
+	assert.equal(new BookBudget().fraction, 0.75)
 	assert.equal(new BookBudget(undefined, BOOK_DUEL_SEARCH_FRACTION).fraction, 0.70)
 	// Branchement : la fraction du budget suit le duel (observable par le plafond d'opérations simulé).
 	globalThis.System = { operations: 0, maxOperations: 1000 }
@@ -443,11 +443,11 @@ test("step 2 guard: under 50 % of max life a duel changes nothing, at 50 % or mo
 	assert.match(names(planBeam(...(() => { const w = replay(5, { hiding: false, life: 200, danger }); return [w.me, w.context, w.profile, { depth: 1, standoff: duel(8) }] })()), high), /rock/)
 })
 
-test("step 3 wiring: the beam gets 70 % of the operations, in a duel or not", () => {
+test("step 3 wiring: the beam gets 75 % of the operations, 70 % in a duel", () => {
 	const fraction = (standoff) => { const w = replay(5); return planBeam(w.me, w.context, w.profile, { depth: 1, standoff }).budgetFraction }
 	assert.equal(fraction(duel(6)), 0.70)
-	assert.equal(fraction(undefined), 0.70)
-	assert.equal(fraction(new StandoffTracker()), 0.70, "no duel noticed yet")
+	assert.equal(fraction(undefined), 0.75)
+	assert.equal(fraction(new StandoffTracker()), 0.75, "no duel noticed yet")
 })
 
 const archivedFight = (id) => existsSync(new URL(`../LWGarden/Data/fights/${id}/fight.json`, import.meta.url))
@@ -484,18 +484,27 @@ test("duel counter replayed on 55005067 (fight.json): first duel turn is turn 9,
 })
 
 test("book budget: 25-30 % of the operations no longer cuts the beam; the cut names its cause", async () => {
-	const { BookBudget, BookCut, BOOK_DUEL_SEARCH_FRACTION } = await import("../dist/Classes/Plannification/BookBudget.js")
+	const { BookBudget, BookCut, BOOK_SEARCH_FRACTION, BOOK_DUEL_SEARCH_FRACTION } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const cause = (budget) => { try { budget.guard() } catch (error) { assert.ok(error instanceof BookCut); return error.message } return null }
-	for (const fraction of [undefined, BOOK_DUEL_SEARCH_FRACTION]) {
+	// Plafond du livre : 750 sur 1000 hors duel (BOOK_SEARCH_FRACTION), 700 en duel ; le plafond global (800) borne les deux.
+	for (const [fraction, cap] of [[undefined, 750], [BOOK_SEARCH_FRACTION, 750], [BOOK_DUEL_SEARCH_FRACTION, 700]]) {
 		globalThis.System = { operations: 0, maxOperations: 1000 }
 		const budget = new BookBudget(undefined, fraction)
 		System.operations = 500
 		assert.equal(cause(budget), null, "50 % spent: cut under 0.25 / 0.30, not under 0.70")
-		System.operations = 700
+		System.operations = cap - 10
+		assert.equal(cause(budget), null, `${cap - 10} / 1000: under the book fraction`)
+		System.operations = cap
 		assert.equal(cause(budget), "operations reserve (book fraction)")
 		System.operations = 800
 		assert.equal(cause(budget), "operations reserve (global cap)")
 	}
+	// Régression : à 740 / 1000 (cas coupé à 0,70), le livre hors duel continue ; il ne continue pas en duel.
+	globalThis.System = { operations: 0, maxOperations: 1000 }
+	const plain = new BookBudget(), dueled = new BookBudget(undefined, BOOK_DUEL_SEARCH_FRACTION)
+	System.operations = 740
+	assert.equal(cause(plain), null, "740 / 1000 spent from the start: no cut outside a duel")
+	assert.equal(cause(dueled), "operations reserve (book fraction)", "duel keeps 0.70")
 	globalThis.System = { operations: 300, maxOperations: 1000 }
 	const late = new BookBudget()
 	System.operations = 800
@@ -532,7 +541,7 @@ test("search cut: the book names both operations causes (book fraction, global c
 	globalThis.Color = { rgb: () => 0xff0000 }
 	const errors = new LogConfig(); errors.setAll(false).setEnabled("error", true); initLeekLogging(errors)
 	try {
-		for (const [operations, cause] of [[700, "operations reserve (book fraction)"], [850, "operations reserve (global cap)"]]) {
+		for (const [operations, cause] of [[750, "operations reserve (book fraction)"], [850, "operations reserve (global cap)"]]) {
 			lines.length = 0
 			const w = replay(5)
 			globalThis.System = { operations: 0, maxOperations: 1000 }

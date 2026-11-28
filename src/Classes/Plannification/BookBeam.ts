@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -33,7 +33,7 @@ export const DAMAGE_TAKEN_FRACTION = 0.5
  * 44 % / 41 % des ops. Combat 55029308 tour 1 : racine 293 708 ops, nœuds du niveau 2 ≈ 175 k (0,6 ×), du niveau 3 ≈ 95 k (0,55 ×) ;
  * à 1,2 le faisceau était réduit à 4 puis 2 nœuds sur 5 et le tour finissait à 64,5 % des ops (plafond 70 %). À 0,7 : 5 nœuds au
  * niveau 2, 3 au niveau 3. Risque : un niveau coupé en cours est abandonné (travail perdu, le niveau précédent reste). Jamais
- * au-delà du plafond global : `SEARCH_GLOBAL_FRACTION` (0,80) et `BOOK_SEARCH_FRACTION` (0,70) bornent toujours la recherche.
+ * au-delà du plafond global : `SEARCH_GLOBAL_FRACTION` (0,80) et `BOOK_SEARCH_FRACTION` (0,75) bornent toujours la recherche.
  * 0,7 → 0,55 (le rapport niveau 3 / niveau 2 mesuré, combat 55029308) : un nœud du niveau 2 de ≈ 300 k (ligne `5 > 2` à 1 064 063 ops,
  * 536 k restants ; estimation déduite, non mesurée directement) ouvrait 2 nœuds sur 5 à 0,7, en ouvre 3 à 0,55 (reste / (nœud × marge)).
  */
