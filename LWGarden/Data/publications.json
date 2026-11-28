@@ -530,5 +530,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "91a3a43",
+  "account": "Kassbi",
+  "published_at": 1795901141,
+  "published_at_iso": "2026-11-28T21:25:41Z",
+  "commit": "91a3a4308bd9defb19bd361e2c0a6b50397a4993",
+  "committed_at": 1795900976,
+  "subject": "feat(book): jouer les puces de poison pur (CHIP_VENOM)",
+  "message": "feat(book): jouer les puces de poison pur (CHIP_VENOM)\n\nVersion: Introduit la puce Venin : le livre la lance comme attaque, valorisée par son poison total.\nStratégie: une puce sans effet DAMAGE mais avec POISON entre dans le livre, valeur = moyenne × tours × (1 + magie/100), boucliers ignorés ; avant : puce ignorée.\nTests: tests/venom-poison.test.mjs (3 tests) ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ddsJmF3WFWqmBEKWL",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 22,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
