@@ -94,9 +94,8 @@ Fichiers : `StagnationTracker.ts`, `TacticalStagnation.ts`. Évite de rester blo
 - **Destination** : case atteignable dont la distance de **marche** vers une zone de tir est strictement plus courte
   (BFS inverse, 613 cases au plus), même si Manhattan augmente, avec un danger ≤ celui de la case
   actuelle ; à `p = 0`, toute case de danger inférieur à 75 % de mes PV. Sinon maintien, motivé dans le journal.
-- **Plafond d'opérations du BFS** (`OPS_BUDGET`, `Toolbox/Budgets.ts`) : 4 % par tour bloqué (le premier tour où la sortie
-  agit compte 1), multiplié par ce nombre, au plus 30 %, jamais au-delà de 80 % du total. Avant : 2 % fixes, atteints à
-  chaque tour (combat 54994953, zone de tir à 25 cases : 61 tours immobiles). Coût réel du BFS non mesuré.
+- **Plafond d'opérations du BFS** (`OPS_BUDGET`, `Toolbox/Budgets.ts`) : 10 % par tour bloqué (le premier tour où la sortie
+  agit compte 1), multiplié par ce nombre, au plus 45 %, jamais au-delà de 80 % du total. Avant : 2 % fixes (combat 54994953, zone de tir à 25 cases : 61 tours immobiles), puis 4 % / 30 % (combat 55051455 tour 4 : coupé à 590 334 ops, 30 %). Coût réel du BFS non mesuré.
 - **Repli** si le BFS s'arrête sur ce plafond : avancer vers la case atteignable la plus proche de la cible (Manhattan,
   mêmes règles de danger et de cases visitées). Le maintien « safety first » n'est annoncé que si un danger écarte une case plus proche.
 - **Approche passive** (`PassiveApproach.ts`, avant le livre, `BookTurn.ts`) : à `PASSIVE_APPROACH_TURNS` = 3 tours passifs (aucun dégât infligé, approche exclue), la route de marche ci-dessus est jouée SANS recherche du livre (économie d'ops, non mesurée), même contre un ennemi qui bouge (combat 55039476 : kite à 15, cycle de 6 tours, boost ou rien) ; garde-fou : danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV (jamais une case létale), sinon ou déjà en zone de tir ou données absentes : le livre joue. Arrivé en zone de tir avec des PT : `planAct` tire. Sortie : un dégât remet la passivité à 0. 3 : 1-2 tours passifs sont un boost ou une mise en place normaux, au 3e le poids du risque baisse déjà ; non calibré.
@@ -125,7 +124,7 @@ La seconde recherche du boost de PM a son propre `Budget` (mêmes bornes, 60 % d
 Heuristique séquentielle, utilisée quand le plan conjoint est indisponible ou interrompu. **Pas un optimum.**
 
 1. Bornes `RESERVE_LIMITS` : 4 ennemis, 4 armes (équipée d'abord), 8 puces, BFS de 500 cases, liste native de
-   613 cases. Recherche limitée à **3 %** des opérations depuis son entrée et aux 80 % globaux.
+   613 cases. Recherche limitée à **30 %** des opérations depuis son entrée (`RESERVE_SEARCH`, avant : 3 % ; combat 55051455 : coupé à 447 336 ops, plan B sans mouvement) et aux 80 % globaux.
 2. Attaque : **coût d'approche minimal** ; à coût égal, maximiser `min(PV cible, dégâts × tirs) − w × danger`.
    Un seul item offensif ; une puce offensive seulement si elle est utilisable depuis la case actuelle (relancée tant que les PT le permettent si son cooldown de base est nul).
    Boost décidé ensuite, avant l'exécution, annoncé dans le plan et lancé avant l'attaque (voir « Boosts »).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 
 /**
  * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
@@ -8,8 +8,12 @@
 export const OPS_BUDGET = {
 	/** Arrêt de la recherche tactique, depuis son entrée (0,30 → 0,60 ; le plafond global SEARCH_GLOBAL borne toujours le tour). */
 	TACTICAL_SEARCH: 0.60,
-	/** Arrêt de la recherche du plan B, depuis son entrée. */
-	RESERVE_SEARCH: 0.03,
+	/**
+	 * Arrêt de la recherche du plan B, depuis son entrée. 0,03 → 0,30 : combat 55051455 tours 2-4, coupure à 447 336 /
+	 * 2 000 000 (22 %) : plan B sans mouvement, PM 0/5, 10 PT perdus. Le plafond global SEARCH_GLOBAL (0,80) borne déjà
+	 * le tour ; 0,30 reste sous TACTICAL_SEARCH (0,60). Valeur de politique, non calibrée.
+	 */
+	RESERVE_SEARCH: 0.30,
 	/**
 	 * Plafond absolu de la construction de la carte de danger (`buildThreatMap`). Combat 55041971 tour 6 : 1 830 paires dont
 	 * 886 lignes de vue (≈ 1 500 ops chacune) ont consommé le plafond global à elles seules (30 cases sur 47, coupure à
@@ -27,8 +31,12 @@ export const OPS_BUDGET = {
 	NEXT_TURN: 0.05,
 	/** Plafond absolu de `buildTargetZone`, pour laisser sa fenêtre à la recherche tactique (50 % + fenêtre de recherche : la fenêtre de 60 % dépasse désormais ce reste de 30 %, le plafond global la coupe). */
 	TARGET_ZONE: 0.50,
-	/** Route de marche de la sortie de stagnation, depuis son entrée : part de base, multipliée par le nombre de tours bloqués. */
-	STAGNATION_ROUTE: 0.04,
-	/** Borne de cette part après multiplication (la recherche tactique n'en prend pas plus) ; le plafond global s'y ajoute. */
-	STAGNATION_ROUTE_MAX: 0.30
+	/**
+	 * Route de marche de la sortie de stagnation, depuis son entrée : part de base, multipliée par le nombre de tours
+	 * bloqués. 0,04 → 0,10 : combat 55051455 tour 4, coupure à 590 334 / 2 000 000 (30 %, limite 590 265) alors que le
+	 * tour n'avait pas consommé ses ops.
+	 */
+	STAGNATION_ROUTE: 0.10,
+	/** Borne de cette part après multiplication (0,30 → 0,45, sous TACTICAL_SEARCH et SEARCH_GLOBAL) ; le plafond global s'y ajoute. */
+	STAGNATION_ROUTE_MAX: 0.45
 } as const
