@@ -142,7 +142,7 @@ les tours imaginés.
 Lignes de journal (contexte `planning`) :
 
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
-- `[Book] ops: prepare ..., beam ...` : opérations de la préparation et de la recherche.
+- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 2:5n/437000 3:3n/400000!` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure). Sert à recalibrer `NODE_COST_MARGIN`.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.

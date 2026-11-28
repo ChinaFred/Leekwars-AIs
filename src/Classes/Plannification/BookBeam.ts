@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -180,6 +180,8 @@ export interface BeamResult {
 	readonly cut: string | null
 	/** Pourquoi un niveau n'a pas été ouvert (règle de profondeur, budget) ; null sinon. */
 	readonly skipped: string | null
+	/** Un élément par niveau tenté : nœuds développés, opérations consommées (jusqu'à la coupure), coupé ou non. Mesure du coût par niveau. */
+	readonly levels: ReadonlyArray<{ readonly nodes: number; readonly ops: number; readonly cut: boolean }>
 }
 
 function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
@@ -868,6 +870,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let cut: string | null = null
 	let skipped: string | null = null
 	let nodeOps = 0
+	const levels: Array<{ nodes: number; ops: number; cut: boolean }> = []
 	const opsDetail = (): string => `ops=${env.budget.ops()}/${typeof System === "undefined" ? "?" : System.maxOperations}`
 	for (let k = 0; k < depth; k++) {
 		let nodes = beam
@@ -910,6 +913,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		} catch (error) {
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
+			levels.push({ nodes: nodes.length, ops: env.budget.ops() - startOps, cut: true })
 			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
 			if (k === 0) penalizeFleeNoShot(sink)
@@ -919,6 +923,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			break
 		}
+		levels.push({ nodes: nodes.length, ops: env.budget.ops() - startOps, cut: false })
 		if (next.length === 0) break
 		beam = selectNodes(next, width)
 		reached = k + 1
@@ -928,7 +933,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	// s'il n'y a aucun tir non létal ce tour-ci : un boost seul ne doit jamais l'emporter sur un tir (combat 55005891, tour 2).
 	const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal)
 	if (reached === 1 && !shootable) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
-	return { best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped }
+	return { best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels }
 }
 
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {

@@ -401,3 +401,22 @@ test("an enemy that did not close in last turn is simulated holding: the beam st
 	assert.equal(assessStance([record(true), record(false)]).approaching, false)
 	assert.equal(assessStance([record(false), record(true)]).approaching, true)
 })
+
+test("levels: each level tried reports its nodes and its ops (measure for NODE_COST_MARGIN); a cut level is flagged", async () => {
+	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
+	const budgetOf = (workLimit) => new class extends BookBudget {
+		ops() { return this.work * 250 }
+		guard() {}
+	}(workLimit)
+	let w = world({ chips: [rock(), cure()] })
+	const full = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget: budgetOf(Infinity) })
+	assert.deepEqual(full.result.levels.map((level) => level.nodes), [1, 5])
+	assert.ok(full.result.levels.every((level) => !level.cut && level.ops > 0))
+	assert.equal(full.result.levels[0].ops + full.result.levels[1].ops, full.ops.beam, "levels add up to the beam ops")
+	w = world({ chips: [rock(), cure()] })
+	const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, budget: budgetOf(Infinity) }).work
+	w = world({ chips: [rock(), cure()] })
+	const cut = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget: budgetOf(level1 + 5) })
+	assert.equal(cut.result.depth, 1, "the cut level is dropped, level 1 stays")
+	assert.deepEqual(cut.result.levels.map((level) => level.cut), [false, true])
+})
