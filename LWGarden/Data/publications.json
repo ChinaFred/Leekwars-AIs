@@ -283,5 +283,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "7c8f04b",
+  "account": "Kassbi",
+  "published_at": 1795876926,
+  "published_at_iso": "2026-11-28T14:42:06Z",
+  "commit": "7c8f04bd2c53982b377f4669151f760ed2ef917d",
+  "committed_at": 1795876686,
+  "subject": "feat(livre): durée du bouclier, résistance et sagesse des puces",
+  "message": "feat(livre): durée du bouclier, résistance et sagesse des puces\n\nStratégie: le bouclier lancé protège aussi les tours simulés suivants (restes consommés par les coups, Shield 3 tours) ; bouclier x (1 + résistance/100), soin x (1 + sagesse/100) ; Solidification (effet 42) et Connaissance (effet 44) lancées avant bouclier / soin quand une puce amplifiable est prête. Avant : crédit d'un seul tour, valeur de base.\nTests: npm run typecheck, npm test (nouveau tests/shield-resistance-wisdom.test.mjs ; scores de doomed-turn-fights relevés, plans inchangés)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ayvE4x3zrwAc6YgvS",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
