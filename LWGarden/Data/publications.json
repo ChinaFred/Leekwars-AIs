@@ -245,5 +245,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "6e59142",
+  "account": "Kassbi",
+  "published_at": 1795874774,
+  "published_at_iso": "2026-11-28T14:06:14Z",
+  "commit": "6e5914214f3d8e2c5b59f158f4ba7fb41ff2134e",
+  "committed_at": 1795874446,
+  "subject": "perf(livre): marge de coût d'un nœud du faisceau 0,7 -> 0,55",
+  "message": "perf(livre): marge de coût d'un nœud du faisceau 0,7 -> 0,55\n\nStratégie: NODE_COST_MARGIN 0,7 -> 0,55 (rapport niveau 3 / niveau 2 mesuré, combat 55029308) : avec ~536 k ops restantes et un nœud à ~300 k, 3 nœuds sur 5 s'ouvrent au niveau 3 au lieu de 2 ; la ligne SEARCH CUT reste émise en rouge ; effet en combat non mesuré.\nTests: nouveau test « heavy turn » (échoue avec 0,7), assertion 55027536 mise à 0,55 ; typecheck et npm test OK.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bDZ1bi6xro9zvowhg",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
