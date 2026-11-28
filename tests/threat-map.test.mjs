@@ -1457,13 +1457,13 @@ test("target zone: reports the operations it consumed; stops at half of the turn
 	}
 })
 
-test("danger map: stops at its own 40 % ceiling, below the 80 % global search cap, so the fallback can still play (fight 55041971 turn 6)", () => {
+test("danger map: stops at its own 60 % ceiling, below the 80 % global search cap, so the fallback can still play (fight 55041971 turn 6)", () => {
 	const previous = globalThis.System
 	try {
-		globalThis.System = { operations: 40, maxOperations: 100 }
+		globalThis.System = { operations: 60, maxOperations: 100 }
 		const stopped = targetZoneScenario().danger
 		assert.deepEqual([stopped.truncated, stopped.size, stopped.pairsEvaluated, stopped.candidateCells], [true, 0, 0, 13])
-		globalThis.System.operations = 39
+		globalThis.System.operations = 59
 		const complete = targetZoneScenario().danger
 		assert.deepEqual([complete.truncated, complete.size, complete.candidateCells], [false, 13, 13])
 	} finally {
