@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-28 — Livre : soin adverse simulé (mesuré par tour, plafonné par les recharges des puces de soin connues) ; le crédit des dégâts repris par le soin est retiré du score.
 - 2026-11-28 — Cibles principales fixées au tour 1 : dégâts sur une invocation pondérés 0,15 et sans bonus de kill tant qu'une cible principale vit (livre, plan conjoint, plan B).
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.

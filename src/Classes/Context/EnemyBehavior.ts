@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /** Nombre maximal de tours adverses conservés par ennemi (mémoire bornée). */
 export const MAX_TURN_LOG = 8
@@ -104,6 +104,15 @@ export function describeEnemyTurn(
 		healed: healedLife > 0 || uses.some((item) => hasFeature(item, healKinds)),
 		shielded: uses.some((item) => hasFeature(item, shieldKinds))
 	}
+}
+
+/**
+ * Soin moyen par tour (PV regagnés, `healedLife`) sur les `STANCE_WINDOW` derniers tours observés, tours sans soin compris ;
+ * 0 sans tour observé. Mesure nette : un soin masqué par mes dégâts du même tour n'y figure pas (voir `describeEnemyTurn`).
+ */
+export function averageHeal(records: readonly EnemyTurnRecord[]): number {
+	const recent = records.slice(-STANCE_WINDOW)
+	return recent.length === 0 ? 0 : recent.reduce((sum, record) => sum + record.healedLife, 0) / recent.length
 }
 
 /**

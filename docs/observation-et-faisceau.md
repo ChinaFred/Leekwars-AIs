@@ -111,8 +111,20 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
-**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se soigne ni ne se protège. Cette
-hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
+**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se protège pas. Cette
+hypothèse n'est pas vérifiée en combat.
+
+**Soin de l'ennemi** (`EnemyBehavior.averageHeal`, `EnemyProfile.healing`, `EnemyMemory.healingOf`, `BookEnemyModel.availableRecovery`,
+fournisseur `recoveryByHealing` branché dans `BookTurn.ts`, option `recovery` de `planWithBook`). Mesuré : soin moyen par tour
+(`healedLife`) sur `STANCE_WINDOW` tours (0 sans soin ni tour observé) et puces de soin connues (`Effect.HEAL`, moyenne × (1 + sagesse / 100),
+valeur de base si la sagesse est illisible) avec leur recharge restante. À la phase adverse qui suit le tour simulé k (1 = après mon tour
+courant), le soin prévu = somme des puces dont la recharge restante ≤ k − 1 (puis une fois tous les recharge + 1 tours), plus petit que le
+soin moyen quand il est positif ; 0 sans information. `nextState` applique vie = min(`SimEnemy.maxLife`, vie − dégâts + soin) (un ennemi mort
+ne se soigne pas) et retranche du score du nœud, avec le poids `TURN_WEIGHTS[k]`, le soin récupéré × la valeur d'un PV de dégâts de
+l'objectif × `targetWeight`, au plus les dégâts déjà crédités (`SimEnemy.credited`) : jamais de crédit négatif. Les étapes d'un niveau sont
+choisies avant ce retrait (`selectTop`), seul le classement des nœuds en tient compte. Sans `recovery` (ou à 0) : résultat identique à avant.
+Le compteur de duel lit les PV réels de l'ennemi : inchangé. Non mesuré en combat : valeur du soin, code 103 des journaux archivés (supposé
+soin), recharge, coût en ops. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** : le tour réel compte plus que

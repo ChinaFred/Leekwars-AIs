@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 3
-import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
+// file version: 4
+import { averageHeal, EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 
 /** Nombre maximal de coups conservés par ennemi (mémoire bornée). */
@@ -162,4 +162,28 @@ export class EnemyProfile extends EntityProfile {
 	isChipReady(chip: Chip): boolean {
 		return this.getCooldown(chip) === 0
 	}
+
+	/**
+	 * Ce que l'ennemi récupère de PV : soin moyen mesuré sur sa fenêtre (`averageHeal`, 0 sans soin ni tour observé) et ses puces
+	 * de soin connues avec leur recharge restante. Soin d'une puce = moyenne des effets `Effect.HEAL` × (1 + sagesse / 100) si la
+	 * sagesse lue à l'identification est un nombre, sinon la valeur de base. Lecture seule, pour le faisceau (`BookEnemyModel.ts`).
+	 */
+	healing(): EnemyHealing {
+		const wisdom = this.stats.wisdom
+		const factor = typeof wisdom === "number" && Number.isFinite(wisdom) ? 1 + wisdom / 100 : 1
+		const chips: HealChip[] = []
+		for (const chip of this.knownChips) {
+			let base = 0
+			for (const feature of chip.features) if (feature.type === Effect.HEAL) base += (feature.minValue + feature.maxValue) / 2
+			if (!(base > 0)) continue
+			const cooldown = chip.cooldown ?? 0
+			chips.push({ heal: base * factor, remaining: this.getCooldown(chip), cooldown: cooldown < 0 ? Infinity : cooldown })
+		}
+		return { average: averageHeal(this.turnLog), chips }
+	}
 }
+
+/** Puce de soin d'un ennemi : soin attendu par lancer, tours avant qu'elle soit relançable (0 = prête), recharge de base (Infinity : unique). */
+export interface HealChip { readonly heal: number; readonly remaining: number; readonly cooldown: number }
+
+export interface EnemyHealing { readonly average: number; readonly chips: readonly HealChip[] }

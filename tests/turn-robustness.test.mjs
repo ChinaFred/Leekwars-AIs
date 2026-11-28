@@ -1,10 +1,13 @@
 import assert from "node:assert/strict"
-import test from "node:test"
+import test, { beforeEach } from "node:test"
 import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const { turn } = await import("../dist/Main/Kassbi_Book.js")
-const { observeTurn, stagnation } = await import("../dist/Brain/TurnObservation.js")
+const { enemyMemory, observeTurn, stagnation } = await import("../dist/Brain/TurnObservation.js")
+
+// Chaque test recrée son monde (ennemi à PV pleins) : sans ceci la mémoire partagée du module y lirait un « soin » de PV (300 → 256 → 300).
+beforeEach(() => { enemyMemory.profiles.clear() })
 
 const errors = (lines) => lines.filter((text) => text.includes('"level":"ERROR"'))
 

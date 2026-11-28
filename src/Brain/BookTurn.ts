@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -9,6 +9,8 @@ import { enemyMemory, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd,
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { recoveryByHealing } from "../Classes/Plannification/BookEnemyModel.js"
+import type { EnemyHealing } from "../Classes/Context/EnemyProfile.js"
 import { passiveApproach } from "../Classes/Plannification/PassiveApproach.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
@@ -56,11 +58,18 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me)
 		}
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
+		// Soin adverse du faisceau : lu une fois par ennemi et par tour (le profil ne change pas pendant la planification).
+		const healings = new Map<number, EnemyHealing | null>()
+		const healingMemo = (id: number): EnemyHealing | null => {
+			if (!healings.has(id)) healings.set(id, enemyMemory.healingOf(id))
+			return healings.get(id) ?? null
+		}
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
 		const approach: TacticalPlan | null = guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
 		plan = approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
-			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true
+			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
+			recovery: recoveryByHealing(healingMemo)
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {

@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
+import type { EnemyHealing } from "../Context/EnemyProfile.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
@@ -71,6 +72,38 @@ export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approa
 		if (stanceOf(enemy.id) === "defensive") return retreatFromMe(enemy, me)
 		return approaching(enemy.id) ? advanceTowardMe(enemy, me) : stayStill(enemy, me)
 	}
+}
+
+/**
+ * PV que l'ennemi `enemyId` récupère pendant sa phase qui suit mon tour simulé `simulatedTurn - 1` (1 = la phase qui suit mon tour
+ * courant). Hypothèse isolée comme `EnemyMover` : le faisceau n'en lit que ce nombre.
+ */
+export type EnemyRecovery = (enemyId: number, simulatedTurn: number) => number
+
+/** Hypothèse par défaut : aucun soin (comportement d'avant la simulation du soin adverse). */
+export const noRecovery: EnemyRecovery = () => 0
+
+/**
+ * Soin disponible à la phase `simulatedTurn` d'après ce qui est connu : somme des soins des puces prêtes à cette phase (recharge
+ * restante ≤ `simulatedTurn − 1`, puis une fois tous les `recharge + 1` tours), bornée par le soin moyen mesuré (`averageHeal`)
+ * quand il est positif : le plus petit des deux si les deux existent, sinon l'un des deux, sinon 0. Non vérifiée en combat : elle
+ * suppose que l'ennemi relance chaque puce de soin dès qu'elle est prête.
+ */
+export function availableRecovery(healing: EnemyHealing | null, simulatedTurn: number): number {
+	if (healing === null) return 0
+	let chips = 0
+	for (const chip of healing.chips) {
+		const wait = simulatedTurn - 1 - chip.remaining
+		if (wait >= 0 && (chip.cooldown === Infinity ? wait === 0 : wait % (chip.cooldown + 1) === 0)) chips += chip.heal
+	}
+	const measured = healing.average > 0
+	if (healing.chips.length === 0) return measured ? healing.average : 0
+	return measured ? Math.min(chips, healing.average) : chips
+}
+
+/** Fournisseur de soin branché sur la mémoire de l'ennemi (`EnemyMemory.healingOf`). */
+export function recoveryByHealing(healingOf: (enemyId: number) => EnemyHealing | null): EnemyRecovery {
+	return (enemyId, simulatedTurn) => availableRecovery(healingOf(enemyId), simulatedTurn)
 }
 
 /**

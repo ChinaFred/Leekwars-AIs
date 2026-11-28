@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport } from "./EnemyBehavior.js"
-import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
+import { EnemyHealing, EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { hasDamage, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
@@ -162,6 +162,11 @@ export class EnemyMemory {
 	stanceOf(enemyId: number): EnemyStanceReport | null {
 		const profile = this.profiles.get(enemyId)
 		return profile === undefined ? null : assessStance(profile.turnLog)
+	}
+
+	/** Soin moyen mesuré et puces de soin connues de l'ennemi (null si inconnu) : voir `EnemyProfile.healing`. */
+	healingOf(enemyId: number): EnemyHealing | null {
+		return this.profiles.get(enemyId)?.healing() ?? null
 	}
 
 	/** PV perdus depuis la fin de mon tour précédent (`endMyTurn`), nets des soins reçus ; 0 au premier tour. */

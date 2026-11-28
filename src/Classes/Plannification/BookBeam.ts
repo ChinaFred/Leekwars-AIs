@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
 import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import { primaryTargets, targetWeight } from "../Context/PrimaryTargets.js"
-import { EnemyMover } from "./BookEnemyModel.js"
+import { EnemyMover, EnemyRecovery } from "./BookEnemyModel.js"
 import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, shapeOf } from "./CombatBook.js"
@@ -55,7 +55,17 @@ export const FLEE_NO_SHOT_WEIGHT = 1.0
 /** Multiplicateur d'un coup critique (CRITICAL_FACTOR officiel = 1,3), chance = agilité / 1000. */
 const CRITICAL_FACTOR = 1.3
 
-export interface SimEnemy { readonly enemy: Entity; readonly cell: Cell; readonly life: number }
+export interface SimEnemy {
+	readonly enemy: Entity
+	readonly cell: Cell
+	readonly life: number
+	/** PV maximum : le soin simulé (`BeamEnv.recoveryOf`) ne le dépasse pas. */
+	readonly maxLife: number
+	/** PV récupérés à la dernière phase adverse simulée (0 à la racine et sans soin simulé). */
+	readonly recovered: number
+	/** Dégâts déjà crédités au score de ce nœud et pas encore repris par un soin : borne ce qu'un soin peut retrancher du crédit. */
+	readonly credited: number
+}
 
 export interface SimState {
 	readonly cell: Cell
@@ -102,6 +112,8 @@ export interface BeamEnv {
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
 	readonly rootMpGain: number
 	readonly mover: EnemyMover
+	/** Soin adverse aux tours simulés (`BookEnemyModel.ts`) ; absent : aucun soin, comportement inchangé. */
+	readonly recoveryOf?: EnemyRecovery
 	/** Cases atteignables avec `mp` PM au tour simulé `k` (0 = tour courant) depuis la case de l'état ; `cost` = PM du trajet. */
 	zone(state: SimState, k: number, mp: number): Zone
 	/** Danger de la case au tour simulé `k` : carte du jeu au tour 0, hypothèse de `BookEnemyModel` ensuite. */
@@ -804,7 +816,13 @@ function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell): Cell {
 	return cell
 }
 
-function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
+/**
+ * État après le tour simulé `k` (0 = tour courant) et la phase adverse qui le suit, et `loss` : la part du score du tour `k` reprise par
+ * le soin de l'ennemi (soin récupéré net de ce qui n'avait pas été crédité, pondéré comme les dégâts : poids de l'objectif et
+ * `targetWeight` de la cible dans l'état de départ). `loss` ne dépasse jamais les dégâts crédités : le crédit d'un ennemi reste ≥ 0.
+ * Un ennemi qui meurt ne se soigne pas ; sans `env.recoveryOf`, `loss` vaut 0.
+ */
+function nextState(env: BeamEnv, state: SimState, step: TurnStep, k: number): { state: SimState; loss: number } {
 	const { catalog } = env
 	const used = new Set<Chip>()
 	for (const index of step.combo.items) { const ref = catalog.book.items[index]!.ref; if (!catalog.book.items[index]!.isWeapon) used.add(ref as Chip) }
@@ -815,20 +833,37 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
 		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
-	const enemies = state.enemies.map((enemy) => {
-		const life = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
-		return life > 0
-			? { enemy: enemy.enemy, life, cell: moveEnemy(env, enemy, step.finalCell) }
-			: { enemy: enemy.enemy, life, cell: enemy.cell }
+	let loss = 0
+	const enemies = state.enemies.map((enemy): SimEnemy => {
+		const dealt = enemy === step.target ? step.outcome.damage : 0
+		const hit = Math.max(0, enemy.life - dealt)
+		const credited = enemy.credited + dealt
+		if (hit <= 0) return { enemy: enemy.enemy, life: hit, cell: enemy.cell, maxLife: enemy.maxLife, recovered: 0, credited }
+		const heal = env.recoveryOf === undefined ? 0 : env.recoveryOf(enemy.enemy.id, k + 1)
+		const gain = heal > 0 ? Math.min(heal, Math.max(0, enemy.maxLife - hit)) : 0
+		const taken = Math.min(gain, credited)
+		if (taken > 0) loss += taken * damageUnit(env, targetWeight(factsOf(env, state).primary, enemy.enemy))
+		return { enemy: enemy.enemy, life: hit + gain, cell: moveEnemy(env, enemy, step.finalCell), maxLife: enemy.maxLife, recovered: gain, credited: credited - taken }
 	})
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	return {
-		cell: step.finalCell, life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal - step.outcome.exposed * DAMAGE_TAKEN_FRACTION)),
-		tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
-		mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-		cooldowns, buffs, shields, enemies, held
+		loss,
+		state: {
+			cell: step.finalCell, life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal - step.outcome.exposed * DAMAGE_TAKEN_FRACTION)),
+			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
+			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
+			cooldowns, buffs, shields, enemies, held
+		}
 	}
+}
+
+/** Valeur au score d'un PV de dégâts sur une cible de poids `weight` (objectif et `targetWeight`, comme `TurnOutcome` du tour). */
+function damageUnit(env: BeamEnv, weight: number): number {
+	return env.objective.score({
+		damage: 1, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0,
+		...(weight === 1 ? {} : { targetWeight: weight })
+	})
 }
 
 /**
@@ -915,8 +950,10 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				expandTurn(env, node.state, k, sink, width)
 				if (k === 0) penalizeFleeNoShot(sink)
 				for (const step of selectTop(sink, width, betterStep)) {
+					const after = nextState(env, node.state, step, k)
+					const weight = TURN_WEIGHTS[k] ?? 0
 					next.push({
-						state: nextState(env, node.state, step), score: node.score + (TURN_WEIGHTS[k] ?? 0) * step.score,
+						state: after.state, score: node.score + (after.loss === 0 ? weight * step.score : weight * (step.score - after.loss)),
 						steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`
 					})
 				}
@@ -929,7 +966,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
 			if (k === 0) penalizeFleeNoShot(sink)
 			if (k === 0) for (const step of selectTop(sink, width, betterStep)) {
-				next.push({ state: nextState(env, root, step), score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
+				const after = nextState(env, root, step, 0)
+				next.push({ state: after.state, score: (TURN_WEIGHTS[0] ?? 1) * (step.score - after.loss), steps: [step], key: step.key, group: step.group })
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			break
