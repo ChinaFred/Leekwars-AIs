@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { ShotItem, chipUsesOf, maxUsesOf } from "../Context/ShotPlan.js"
 
@@ -39,6 +39,12 @@ export interface BookItem {
 	/** Lancers permis dans un tour (maxUses, et 1 pour une puce à cooldown de base) ; Infinity permis. */
 	readonly uses: number
 	readonly stat: ScaleStat
+	/**
+	 * Puce de poison pure (aucune feature DAMAGE : Venin) : chaque `hits` = poison TOTAL d'une feature (moyenne × tours),
+	 * proportionnel à la magie (`stat` = "magic") et que les boucliers ne réduisent pas. Les items mixtes dégâts + poison
+	 * restent comptés sur leurs seuls dégâts.
+	 */
+	readonly poison?: boolean
 	/** Cooldown de base d'une puce en tours (0 : aucun) ; sert à la propagation des cooldowns, pas à la table. */
 	readonly cooldown?: number
 }
@@ -49,18 +55,24 @@ export interface BookItem {
  */
 export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 	const hits: number[] = []
+	const poisonHits: number[] = []
 	for (const feature of item.features ?? []) {
+		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.DAMAGE) {
-			const mean = (feature.minValue + feature.maxValue) / 2
 			if (mean > 0) hits.push(mean)
+		} else if (feature.type === Effect.POISON && mean > 0) {
+			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
+			poisonHits.push(mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1))
 		}
 	}
+	const poison = hits.length === 0 && poisonHits.length > 0
+	if (poison) hits.push(...poisonHits)
 	const uses = isChip ? chipUsesOf(item as Chip) : maxUsesOf(item)
 	if (hits.length === 0 || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {
 		ref: item, isWeapon: !isChip, hits, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
-		needsLos: item.needsLos, launchType: item.launchType, uses, stat: "strength",
+		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0
 	}
 }
@@ -162,6 +174,7 @@ function itemRaw(item: BookItem, stats: Stats): number {
 /** Dégâts nets d'un item : par feature, bouclier relatif puis absolu, plancher à 0 (comme `netDamage`). */
 function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
 	const factor = scaled(item, stats)
+	if (item.poison === true) return itemRaw(item, stats)
 	const relative = Math.max(0, Math.min(100, shield.relative || 0))
 	const absolute = Math.max(0, shield.absolute || 0)
 	let net = 0
@@ -223,7 +236,7 @@ export class CombatBook {
 	static keyOf(items: readonly BookItem[], maxTp: number): string {
 		return `${maxTp}#` + items.map((item) => [
 			item.isWeapon ? "W" : "C", item.hits.join("+"), item.cost, item.minRange, item.maxRange, item.needsLos ? 1 : 0,
-			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0
+			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : ""
 		].join(",")).join(";")
 	}
 
@@ -385,7 +398,7 @@ export class CombatBook {
 			strength: base.strength + (item.stat === "strength" ? raw * count : 0),
 			magic: base.magic + (item.stat === "magic" ? raw * count : 0),
 			fixed: base.fixed + (item.stat === "fixed" ? raw * count : 0),
-			hitCount: base.hitCount + item.hits.length * count,
+			hitCount: base.hitCount + (item.poison === true ? 0 : item.hits.length) * count,
 			shots: base.shots + (weapon ? count : 0),
 			tp: base.tp + item.cost * count + equip,
 			items
