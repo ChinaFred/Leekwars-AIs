@@ -492,5 +492,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "a627a9e",
+  "account": "Kassbi",
+  "published_at": 1795899222,
+  "published_at_iso": "2026-11-28T20:53:42Z",
+  "commit": "a627a9ef1d4579db867b0faf2fa3a7f58424513d",
+  "committed_at": 1795895691,
+  "subject": "perf(budget): relever les plafonds du plan B et de la route de blocage",
+  "message": "perf(budget): relever les plafonds du plan B et de la route de blocage\n\nVersion: Le plan B et la sortie de stagnation ne sont plus coupés très tôt : l'IA avance au lieu de rester immobile.\nStratégie: RESERVE_SEARCH 0,03 -> 0,30, STAGNATION_ROUTE 0,04 -> 0,10, STAGNATION_ROUTE_MAX 0,30 -> 0,45 (plafond global 0,80 inchangé). Combat 55051455 : plan B coupé à 447 k ops sur 2 M, PM 0/5 pendant 3 tours.\nTests: npm run typecheck et npm test passent ; 2 tests de régression ajoutés (reserve-progression-budget, stagnation-route-allowance).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6dDJC2rXezomX2eE4N",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
