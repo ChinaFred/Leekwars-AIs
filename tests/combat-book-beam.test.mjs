@@ -380,3 +380,24 @@ test("level 2 always opened: a lone best plan (no boost, no duel, nothing better
 	assert.equal(off.result.depth, 1)
 	assert.match(off.result.skipped, /level 2/)
 })
+
+test("an enemy that did not close in last turn is simulated holding: the beam stops waiting for it (fight 55039476, turns 9-64)", async () => {
+	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
+	// Ennemi à 12 cases, cases proches dangereuses : s'il avance, boost sur place puis tir promis au tour 2 ; s'il tient sa distance, rien
+	// n'est promis, le livre rend la main au repli (où la sortie de stagnation avance) au lieu de reporter encore.
+	const plan = (approaching) => {
+		const w = world({ me: [4, 5], mp: 3, chips: [protein(2)], enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
+		return planWithBook(w.me, w.context, w.profile, { deepen: true, depth: 2, approaching })
+	}
+	assert.ok(plan(() => true)?.boost !== undefined, "il avance : boost maintenant, tir au tour suivant")
+	assert.equal(plan(() => false), null, "il tient sa distance : pas de report")
+	const w = world({ enemies: [[10, 5, 1000]] })
+	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
+	assert.equal(moverByStance(() => "mixed", () => false)(enemy, w.me.cell).x, 10)
+	assert.equal(moverByStance(() => "defensive", () => false)(enemy, w.me.cell).x, 13, "défensif : recule toujours")
+	const record = (approached) => ({ turn: 1, distanceDelta: approached ? -3 : 0, fled: false, approached, damage: 0, attacked: false, healedLife: 0, healed: false, shielded: false })
+	assert.equal(assessStance([]).approaching, true)
+	assert.equal(assessStance([record(true), record(false)]).approaching, false)
+	assert.equal(assessStance([record(false), record(true)]).approaching, true)
+})

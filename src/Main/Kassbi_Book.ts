@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "../Brain/ChestTrap.js"
 import { equipOpeningWeapon } from "../Brain/OpeningWeapon.js"
@@ -82,7 +82,7 @@ export function turn(): void {
 			}
 			const before = operations()
 			try {
-				plan = planWithBook(me, context, leekProfile, { standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown" })
+				plan = planWithBook(me, context, leekProfile, { standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true })
 			} catch (error) {
 				reportError("src/Main/Kassbi_Book.ts", "planWithBook", error)
 			}
