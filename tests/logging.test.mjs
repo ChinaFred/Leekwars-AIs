@@ -449,18 +449,42 @@ test("turn() with setAll(false): no log line at all, same actions; the config is
 	assert.deepEqual(getLogConfig().enabledContexts(), [...LOG_CONTEXTS])
 })
 
-test("Kassbi_Book's leekLogConfig disables the three zone contexts and keeps every other one enabled", async () => {
-	const { leekLogConfig } = await import("../dist/Main/Kassbi_Book.js")
+test("a new LeekProfile installs the poireau logging: three zones off, every other context on", async () => {
+	const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+	resetLeekLogging()
+	const profile = new LeekProfile(50)
 	const zones = [LOG_CONTEXT.ACCESSIBLE_ZONE, LOG_CONTEXT.DANGER_ZONE, LOG_CONTEXT.TARGET_ZONE]
-	assert.deepEqual(leekLogConfig.enabledContexts(), LOG_CONTEXTS.filter((context) => !zones.includes(context)))
-	for (const zone of zones) assert.equal(leekLogConfig.isEnabled(zone), false)
+	assert.equal(getLogConfig(), profile.logConfig)
+	assert.deepEqual(profile.logConfig.enabledContexts(), LOG_CONTEXTS.filter((context) => !zones.includes(context)))
+	resetLeekLogging()
 })
 
-test("importing Kassbi_Book installs its own config (leekLogConfig) that can be tuned per context", async () => {
-	const { leekLogConfig, turn } = await import("../dist/Main/Kassbi_Book.js")
-	initLeekLogging(leekLogConfig)
+test("LeekProfile show* methods turn the matching zone on and can be chained", async () => {
+	const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+	resetLeekLogging()
+	const profile = new LeekProfile(50).showAccessibleZone().showDangerZone().showTargetZone()
+	assert.equal(isLogEnabled(LOG_CONTEXT.ACCESSIBLE_ZONE), true)
+	assert.equal(isLogEnabled(LOG_CONTEXT.DANGER_ZONE), true)
+	assert.equal(isLogEnabled(LOG_CONTEXT.TARGET_ZONE), true)
+	profile.showTargetZone(false)
+	assert.equal(isLogEnabled(LOG_CONTEXT.TARGET_ZONE), false)
+	resetLeekLogging()
+})
+
+test("a LeekProfile keeps a logging config that was already installed", async () => {
+	const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+	const config = new LogConfig().setAll(false)
+	initLeekLogging(config)
+	assert.equal(new LeekProfile(50).logConfig, config)
+	assert.equal(getLogConfig().enabledContexts().length, 0)
+	resetLeekLogging()
+})
+
+test("importing Kassbi_Book installs the profile's logging, which can be tuned per context", async () => {
+	const { turn } = await import("../dist/Main/Kassbi_Book.js")
+	const config = getLogConfig()
 	try {
-		leekLogConfig.setEnabled(LOG_CONTEXT.OPERATIONS, false)
+		config.setEnabled(LOG_CONTEXT.OPERATIONS, false)
 		makeCombatWorld(runCounter++)
 		const lines = []
 		const original = console.log
@@ -473,7 +497,6 @@ test("importing Kassbi_Book installs its own config (leekLogConfig) that can be 
 		assert.equal(lines.some((line) => line.startsWith("Operations: ")), false)
 		assert.equal(lines.at(-1), "=== KASSBI BOOK TURN END ===\n")
 	} finally {
-		leekLogConfig.setEnabled(LOG_CONTEXT.OPERATIONS, true)
 		resetLeekLogging()
 	}
 })

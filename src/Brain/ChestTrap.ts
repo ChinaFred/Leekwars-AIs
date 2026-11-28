@@ -1,12 +1,9 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { track } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
 import { reportError } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-
-/** Borne de sécurité du nombre de tirs sur un coffre en un tour (PT et PV du coffre limitent bien avant). */
-const MAX_CHEST_SHOTS = 30
 
 /** Une façon de frapper le coffre depuis ma case : arme (équipée ou non) ou puce à dégâts. */
 type ChestShot =
@@ -17,25 +14,30 @@ function dealsDamage(item: Weapon | Chip): boolean {
 	return item.features.some((feature) => feature.type === Effect.DAMAGE)
 }
 
-/** Premier tir possible maintenant sur le coffre : arme équipée, puces à dégâts, puis autres armes (1 PT de changement). */
-function nextShot(me: Me, chest: Entity): ChestShot | null {
+/** Tir le moins cher en PT possible maintenant sur le coffre (arme équipée, puces à dégâts, autres armes à +1 PT) ; null sinon. */
+function cheapestShot(me: Me, chest: Entity): ChestShot | null {
+	let best: ChestShot | null = null
+	let bestCost = Number.POSITIVE_INFINITY
+	const consider = (shot: ChestShot, cost: number): void => {
+		if (cost < bestCost) {
+			best = shot
+			bestCost = cost
+		}
+	}
 	if (me.weapon !== null && dealsDamage(me.weapon) && me.canUseWeapon(chest)) {
-		return { kind: "weapon", weapon: me.weapon, swap: false }
+		consider({ kind: "weapon", weapon: me.weapon, swap: false }, me.weapon.cost)
 	}
 	for (const chip of me.chips ?? []) {
 		if (dealsDamage(chip) && me.tp >= chip.cost && me.canUseChip(chip, chest)) {
-			return { kind: "chip", chip }
+			consider({ kind: "chip", chip }, chip.cost)
 		}
 	}
 	for (const weapon of me.weapons ?? []) {
-		if (weapon === me.weapon || !dealsDamage(weapon) || me.tp < weapon.cost + 1) {
-			continue
-		}
-		if (me.canUseWeapon(chest, weapon)) {
-			return { kind: "weapon", weapon, swap: true }
+		if (weapon !== me.weapon && dealsDamage(weapon) && me.tp >= weapon.cost + 1 && me.canUseWeapon(chest, weapon)) {
+			consider({ kind: "weapon", weapon, swap: true }, weapon.cost + 1)
 		}
 	}
-	return null
+	return best
 }
 
 /** Le coffre que l'ennemi atteindrait avant moi et que je peux frapper d'ici (le plus proche de moi) ; null sinon. */
@@ -49,7 +51,7 @@ function contestedChest(me: Me): Entity | null {
 	for (const chest of aliveChests()) {
 		const mine = me.distance(chest)
 		const theirs = Math.min(...enemies.map((enemy) => enemy.distance(chest)))
-		if (chest.life > 0 && theirs < mine && mine < bestDistance && nextShot(me, chest) !== null) {
+		if (theirs < mine && mine < bestDistance && chest.life >= chest.maxLife && cheapestShot(me, chest) !== null) {
 			best = chest
 			bestDistance = mine
 		}
@@ -68,10 +70,10 @@ function fire(me: Me, chest: Entity, shot: ChestShot): boolean {
 }
 
 /**
- * Piège du coffre : si je peux frapper un coffre d'ici (n'importe quelle arme ou puce à dégâts) alors qu'un ennemi
- * en est plus proche que moi, je le frappe tant que PT et tirs le permettent, puis je m'éloigne au maximum de mes PM
- * du coffre. Remplace le plan du tour ; renvoie `false` (rien fait) si le piège ne s'applique pas
- * ou si aucun tir n'a abouti, et le plan normal joue alors.
+ * Piège du coffre : si je peux frapper un coffre INTACT d'ici (n'importe quelle arme ou puce à dégâts) alors qu'un ennemi
+ * en est plus proche que moi, je tire UNE fois, avec le tir le moins cher en PT : une blessure suffit à le réveiller,
+ * il frappe alors l'ennemi à son tour. Les PT restants servent au plan normal (tirs sur l'ennemi), qui lit le danger du coffre.
+ * Renvoie `true` si le tir a abouti.
  */
 export function springChestTrap(me: Me): boolean {
 	try {
@@ -82,22 +84,11 @@ export function springChestTrap(me: Me): boolean {
 		if (chest === null) {
 			return false
 		}
-		log(() => `[ChestTrap] ${chest.name} (#${chest.id}) at distance ${me.distance(chest)}, an enemy is nearer: shoot then flee`, LOG_CONTEXT.PLANNING)
-		let shots = 0
-		for (let i = 0; i < MAX_CHEST_SHOTS && chest.life > 0; i++) {
-			const shot = nextShot(me, chest)
-			if (shot === null || !fire(me, chest, shot)) {
-				break
-			}
-			shots++
-		}
-		if (shots === 0) {
+		const shot = cheapestShot(me, chest)
+		if (shot === null || !fire(me, chest, shot)) {
 			return false
 		}
-		if (me.mp > 0) {
-			track(me, "move", null, () => me.moveAwayFrom(chest))
-		}
-		log(() => `[ChestTrap] ${shots} shot(s) on ${chest.name}, chest HP ${chest.life}/${chest.maxLife}, fled from the chest`, LOG_CONTEXT.PLANNING)
+		log(() => `[ChestTrap] ${chest.name} (#${chest.id}) at distance ${me.distance(chest)}, an enemy is nearer: one shot, chest HP ${chest.life}/${chest.maxLife}, ${me.tp} TP left for the normal plan`, LOG_CONTEXT.PLANNING)
 		return true
 	} catch (error) {
 		reportError("src/Brain/ChestTrap.ts", "springChestTrap", error)

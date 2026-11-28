@@ -1421,10 +1421,11 @@ test("target zone: its own operations ceiling (below the planner's) truncates; t
 	const previous = globalThis.System
 	try {
 		assert.ok(TARGET_ZONE_OPERATIONS_FRACTION < 0.8)
-		globalThis.System = { operations: 100 * TARGET_ZONE_OPERATIONS_FRACTION, maxOperations: 100 }
+		globalThis.System = { operations: 0, maxOperations: 100 }
 		const { me, input, danger } = targetZoneScenario()
 		assert.equal(danger.truncated, false)
 		assert.equal(danger.size, 13)
+		globalThis.System.operations = 100 * TARGET_ZONE_OPERATIONS_FRACTION
 		const stopped = buildTargetZone(me, [input], 1)
 		assert.equal(stopped.truncated, true)
 		assert.equal(stopped.size, 0)
@@ -1456,13 +1457,13 @@ test("target zone: reports the operations it consumed; stops at half of the turn
 	}
 })
 
-test("danger map: the planner's operations ceiling (80 %) is unchanged by the shared loop", () => {
+test("danger map: stops at its own 40 % ceiling, below the 80 % global search cap, so the fallback can still play (fight 55041971 turn 6)", () => {
 	const previous = globalThis.System
 	try {
-		globalThis.System = { operations: 80, maxOperations: 100 }
+		globalThis.System = { operations: 40, maxOperations: 100 }
 		const stopped = targetZoneScenario().danger
 		assert.deepEqual([stopped.truncated, stopped.size, stopped.pairsEvaluated, stopped.candidateCells], [true, 0, 0, 13])
-		globalThis.System.operations = 79
+		globalThis.System.operations = 39
 		const complete = targetZoneScenario().danger
 		assert.deepEqual([complete.truncated, complete.size, complete.candidateCells], [false, 13, 13])
 	} finally {

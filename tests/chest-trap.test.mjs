@@ -51,25 +51,35 @@ function arena({ chestX = 3, enemyX = 4, tp = 6, mp = 3, chips = [], weapons = [
 	return { me, chest, enemy, events }
 }
 
-test("enemy nearer to the chest and chest in range: shoot the chest while TP last, then flee from the chest", () => {
+test("enemy nearer to the chest and chest in range: ONE shot on the chest, the other TP stay for the plan", () => {
 	const w = arena({ chestX: 3, enemyX: 4 }) // moi à 3 du coffre, l'ennemi à 1
 	assert.equal(springChestTrap(w.me), true)
-	assert.deepEqual(w.events, ["weapon:20", "weapon:20", "weapon:20", `flee:${w.chest.id}`])
-	assert.equal(w.chest.life, 70)
+	assert.deepEqual(w.events, ["weapon:20"])
+	assert.equal(w.chest.life, 90)
+	assert.equal(w.me.tp, 4)
+})
+
+test("the cheapest shot is chosen, and a chest already woken (hurt) is not shot again", () => {
+	const chip = { ...damage(5, "flash", 1, 6) }
+	const w = arena({ chips: [chip], tp: 6 })
+	assert.equal(springChestTrap(w.me), true)
+	assert.deepEqual(w.events, ["chip:flash:20"])
+	assert.equal(springChestTrap(w.me), false)
+	assert.deepEqual(w.events, ["chip:flash:20"])
 })
 
 test("any item counts: a damaging chip shoots when the weapon cannot reach", () => {
 	const chip = { ...damage(5, "flash", 3, 6) }
 	const w = arena({ weapons: [damage(9, "short", 2, 2)], chips: [chip], tp: 3 })
 	assert.equal(springChestTrap(w.me), true)
-	assert.deepEqual(w.events, ["chip:flash:20", `flee:${w.chest.id}`])
+	assert.deepEqual(w.events, ["chip:flash:20"])
 })
 
 test("a weapon that is not equipped is swapped in (1 TP) when it is the only way to reach the chest", () => {
 	const far = damage(7, "rifle", 3, 8)
 	const w = arena({ weapons: [damage(9, "short", 2, 2), far], equipped: true, tp: 4 })
 	assert.equal(springChestTrap(w.me), true)
-	assert.deepEqual(w.events, ["equip:rifle", "weapon:20", `flee:${w.chest.id}`])
+	assert.deepEqual(w.events, ["equip:rifle", "weapon:20"])
 })
 
 test("I am nearer to the chest than the enemy (or at equal distance): no trap", () => {
@@ -95,10 +105,4 @@ test("no enemy alive, or no Chest class: no trap", () => {
 	delete globalThis.Chest
 	assert.equal(springChestTrap(v.me), false)
 	assert.deepEqual([...w.events, ...v.events], [])
-})
-
-test("no MP left: the shots are fired and no flee is attempted", () => {
-	const w = arena({ mp: 0, tp: 2 })
-	assert.equal(springChestTrap(w.me), true)
-	assert.deepEqual(w.events, ["weapon:20"])
 })

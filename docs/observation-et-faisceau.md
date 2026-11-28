@@ -1,6 +1,6 @@
 # Observation du tour, faisceau et exécution
 
-Ce document décrit ce que fait l'IA principale (`src/Main/Kassbi_Book.ts`) à chaque tour, dans l'ordre : observer,
+Ce document décrit ce que fait l'IA principale (`src/Brain/BookTurn.ts`, lancé par `Main/Kassbi_Book.ts`) à chaque tour, dans l'ordre : observer,
 construire les plans, choisir, exécuter. Les valeurs chiffrées sont celles du code ; elles sont heuristiques et n'ont
 pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur sont dans `docs/strategies.md`.
 
@@ -38,7 +38,7 @@ Toute sortie passe par une seule fonction, `log(texte, contexte)` (`src/Toolbox/
   d'affichage (`accessible_zone`, `danger_zone`, `target_zone`).
 - Un contexte inactif n'écrit rien. Le texte peut être donné sous forme de fonction : elle n'est exécutée que si le
   contexte est actif, ce qui évite de payer le formatage inutilement.
-- La configuration est dans `Kassbi_Book.ts` (`leekLogConfig`) : tout est actif sauf les trois contextes d'affichage.
+- La configuration est installée par `new LeekProfile(...)` (`LeekProfile.ts`) : tout est actif sauf les trois contextes d'affichage, activés par `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()`.
 - La sortie va à `console.log`. Les erreurs (contexte `error`) sortent en rouge via `Debug.log`.
 - `log` ne lève jamais d'exception : un journal ne doit pas interrompre un tour.
 - Seul `Logger.ts` appelle `console.log` ou `Debug.log` ; un test (`logging-policy`) le vérifie.
