@@ -195,4 +195,8 @@ declare const Effect: {
 	readonly BUFF_TP: number
 	/** Nom non confirmé dans la doc TypeScript (EFFECT_RAW_BUFF_TP = 32 en LeekScript) : optionnel. */
 	readonly RAW_BUFF_TP?: number
+	/** Nom non confirmé (TYPE_RAW_BUFF_RESISTANCE = 42 déduit de l'API des puces) : optionnel. */
+	readonly RAW_BUFF_RESISTANCE?: number
+	/** Nom non confirmé (TYPE_RAW_BUFF_WISDOM = 44 déduit de l'API des puces) : optionnel. */
+	readonly RAW_BUFF_WISDOM?: number
 }

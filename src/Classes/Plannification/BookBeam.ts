@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
-import { BoostItem, Buff, Catalog, SupportItem } from "./BookCatalog.js"
+import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import { EnemyMover } from "./BookEnemyModel.js"
 import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -66,6 +66,8 @@ export interface SimState {
 	/** Tours avant que la puce `catalog.chips[i]` soit relançable : 0 = prête. */
 	readonly cooldowns: readonly number[]
 	readonly buffs: readonly Buff[]
+	/** Boucliers actifs au début du tour simulé (restes non consommés, tours restants compris). */
+	readonly shields: readonly ShieldBuff[]
 	readonly enemies: readonly SimEnemy[]
 	/** Indice (dans `book.items`) de l'arme en main, -1 si aucune. */
 	readonly held: number
@@ -147,6 +149,8 @@ export interface TurnStep {
 	readonly net: number
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
+	/** Boucliers encore actifs après la phase adverse de ce tour (avant décompte des tours) : actifs + lancés − consommés. */
+	readonly shields: readonly ShieldBuff[]
 	readonly tpGain: number
 	readonly tpUsed: number
 	readonly danger: number
@@ -210,6 +214,29 @@ export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimS
 }
 
 /**
+ * Le meilleur boost de résistance (Solidification) ou de sagesse (Connaissance) PRÊT, ou undefined. Il ne sert qu'à amplifier un
+ * bouclier (résistance) ou un soin (sagesse) lancé APRÈS lui : proposé seulement si une puce de ce type est prête, permise par le
+ * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal : c'est
+ * justement sous ce seuil que bouclier et soin servent. Aucun effet du même type déjà actif.
+ */
+function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
+	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
+	const allowed = env.supportAllowed(state)
+	const wanted = stat === "resistance" ? allowed.shield : allowed.heal && state.life < env.me.maxLife
+	if (!wanted) return undefined
+	let best: BoostItem | undefined
+	for (const boost of env.catalog.boosts) {
+		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost >= state.tp) continue
+		if (best === undefined || boost.gain > best.gain || (boost.gain === best.gain && boost.cost < best.cost)) best = boost
+	}
+	if (best === undefined) return undefined
+	const paired = env.catalog.supports.some((support) =>
+		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= state.tp - best!.cost &&
+		(stat === "resistance" ? support.shields && support.absolute > 0 : support.heals))
+	return paired ? best : undefined
+}
+
+/**
  * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM),
  * sans empiler un effet déjà actif. Sous le seuil de PV `MIN_LIFE_RATIO_FOR_BOOST` : aucune. Le boost de PT est lancé
  * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
@@ -219,6 +246,10 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 	const none: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp: state.tp, mpGain: 0 }
 	const ready = (["tp", "strength", "agility", "mp"] as const).map((stat) => bestReadyBoost(env, state, stat))
 		.filter((boost): boost is BoostItem => boost !== undefined && !(boost.stat === "mp" && k === 0 && boost.gain > env.rootMpGain))
+	for (const stat of ["resistance", "wisdom"] as const) {
+		const boost = bestSupportBoost(env, state, stat)
+		if (boost !== undefined) ready.push(boost)
+	}
 	const variants: Variant[] = [none]
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const boosts = ready.filter((_, i) => (bits & (1 << i)) !== 0)
@@ -269,14 +300,29 @@ function stepOf(env: BeamEnv, p: Plan): TurnStep {
 	let relative = 0
 	let supportCost = 0
 	let supportMask = 0
+	// Résistance et sagesse du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
+	let resistance = env.catalog.base.resistance
+	let wisdom = env.catalog.base.wisdom
+	for (const buff of state.buffs) {
+		if (buff.stat === "resistance") resistance += buff.value
+		else if (buff.stat === "wisdom") wisdom += buff.value
+	}
+	for (const buff of variant.buffs) {
+		if (buff.stat === "resistance") resistance += buff.value
+		else if (buff.stat === "wisdom") wisdom += buff.value
+	}
+	const cast: ShieldBuff[] = []
 	for (const support of p.supports) {
-		heal += support.heal
-		absolute += support.absolute
+		heal += support.heal * (1 + wisdom / 100)
+		const scaled = support.absolute * (1 + resistance / 100)
+		absolute += scaled
 		relative += support.relative
+		if (support.shields) cast.push({ absolute: scaled, relative: support.relative, turns: support.turns })
 		supportCost += support.cost
 		supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
 	}
 	heal = Math.min(Math.max(0, env.me.maxLife - state.life), heal)
+	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 	relative = Math.min(100, relative)
 	const dealt = p.net * p.critical
 	const damage = p.target === null ? 0 : Math.min(p.target.life, dealt)
@@ -285,6 +331,15 @@ function stepOf(env: BeamEnv, p: Plan): TurnStep {
 	const won = p.target !== null && aliveCount === 1 && dealt >= p.target.life * KILL_MARGIN
 	const credit = Math.min(danger, absolute + danger * relative / 100)
 	const exposed = won ? 0 : danger - credit
+	// Le bouclier absolu consommé par la phase adverse : le relatif réduit d'abord le danger, l'absolu absorbe le reste ; les plus
+	// anciens boucliers s'épuisent en premier. Tour gagné : aucun dégât subi, rien n'est consommé.
+	let toAbsorb = won ? 0 : Math.min(absolute, danger * (1 - relative / 100))
+	const shields: ShieldBuff[] = []
+	for (const shield of [...state.shields, ...cast]) {
+		const taken = Math.min(shield.absolute, toAbsorb)
+		toAbsorb -= taken
+		shields.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
+	}
 	const nearest = nearestAlive(state.enemies, p.finalCell)
 	const tpUsed = p.combo.tp + variant.cost + supportCost
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus.
@@ -300,7 +355,7 @@ function stepOf(env: BeamEnv, p: Plan): TurnStep {
 	const group = `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}`
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, tpGain: variant.tpGain, tpUsed, danger, outcome, lethal, limit, score, fleePenalty: 0,
+		boosts: variant.boosts, supports: p.supports, shields, tpGain: variant.tpGain, tpUsed, danger, outcome, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0, key: `${p.finalCell.id}:${p.shotCell.id}:${group}`, group, plan: p
 	}
 }
@@ -568,6 +623,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
 	const buffs = [...state.buffs, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))]
 		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
+	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
+		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
 	const enemies = state.enemies.map((enemy) => {
 		const life = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
 		return life > 0
@@ -580,7 +637,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 		cell: step.finalCell, life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal - step.outcome.exposed * DAMAGE_TAKEN_FRACTION)),
 		tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 		mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-		cooldowns, buffs, enemies, held
+		cooldowns, buffs, shields, enemies, held
 	}
 }
 

@@ -1,14 +1,21 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import {
-	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, mpBoostTurns,
-	strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns
+	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
+	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
+	strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
 import { CombatBook, bookItemOf } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
 /** Boost actif sur moi : `turns` = tours restants, le tour courant compte (1 = dernier tour). */
-export interface Buff { readonly stat: "strength" | "tp" | "agility" | "mp"; readonly value: number; readonly turns: number }
+export interface Buff { readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom"; readonly value: number; readonly turns: number }
+
+/**
+ * Bouclier actif sur moi : `absolute` = points restants (consommés par les dégâts), `relative` = % de réduction, `turns` = tours restants
+ * (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit).
+ */
+export interface ShieldBuff { readonly absolute: number; readonly relative: number; readonly turns: number }
 
 export interface BoostItem {
 	readonly chip: Chip
@@ -23,10 +30,13 @@ export interface BoostItem {
 export interface SupportItem {
 	readonly chip: Chip
 	readonly cost: number
-	/** Soin moyen × (1 + sagesse / 100). */
+	/** Soin moyen de BASE : × (1 + sagesse / 100) au moment du tour simulé (la sagesse peut être boostée, Connaissance). */
 	readonly heal: number
+	/** Bouclier absolu moyen de BASE : × (1 + résistance / 100) au moment du tour simulé (Solidification). */
 	readonly absolute: number
 	readonly relative: number
+	/** Durée du bouclier en tours, le tour du lancer compris (1 sans durée). */
+	readonly turns: number
 	readonly heals: boolean
 	readonly shields: boolean
 }
@@ -39,8 +49,13 @@ export interface Catalog {
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
 	/** Statistiques SANS les boosts actifs, et les boosts actifs à part (ils expirent). */
-	readonly base: { readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number }
+	readonly base: {
+		readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number
+		readonly resistance: number; readonly wisdom: number
+	}
 	readonly buffs: readonly Buff[]
+	/** Boucliers déjà actifs au début du tour. */
+	readonly shields: readonly ShieldBuff[]
 }
 
 function featureMean(chip: Chip, type: number): number {
@@ -92,6 +107,10 @@ export function catalogFor(me: Me): Catalog {
 		}
 		const mp = Math.floor(mpBoostOf(chip, science))
 		if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip)), cost: chip.cost })
+		const resistance = resistanceBoostOf(chip)
+		const wisdom = wisdomBoostOf(chip)
+		if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip)), cost: chip.cost })
+		if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip)), cost: chip.cost })
 		if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip)), cost: chip.cost })
 		const heal = featureMean(chip, Effect.HEAL)
 		const absolute = featureMean(chip, Effect.ABSOLUTE_SHIELD)
@@ -101,16 +120,20 @@ export function catalogFor(me: Me): Catalog {
 		if (chip.features.length > 0 && (heals || shields) && chip.features.every((feature) =>
 			feature.type === Effect.HEAL || feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)) {
 			supports.push({
-				chip, cost: chip.cost, heal: heal * (1 + (me.wisdom || 0) / 100), absolute, relative: Math.min(100, relative), heals, shields
+				chip, cost: chip.cost, heal, absolute, relative: Math.min(100, relative), turns: shieldTurnsOf(chip), heals, shields
 			})
 		}
 	}
 	const buffs: Buff[] = []
-	const removed = { strength: 0, tp: 0, agility: 0, mp: 0 }
+	const shieldBuffs: ShieldBuff[] = []
+	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
 	for (const effect of me.effects ?? []) {
 		if (!(effect.turns > 0)) continue
+		if (effect.type === Effect.ABSOLUTE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: effect.value, relative: 0, turns: effect.turns }); continue }
+		if (effect.type === Effect.RELATIVE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: 0, relative: effect.value, turns: effect.turns }); continue }
 		const stat = isStrengthBoostType(effect.type) ? "strength" : isTpBoostType(effect.type) ? "tp" :
-			isAgilityBoostType(effect.type) ? "agility" : isMpBoostType(effect.type) ? "mp" : null
+			isAgilityBoostType(effect.type) ? "agility" : isMpBoostType(effect.type) ? "mp" :
+			isResistanceBoostType(effect.type) ? "resistance" : isWisdomBoostType(effect.type) ? "wisdom" : null
 		if (stat === null) continue
 		buffs.push({ stat, value: effect.value, turns: effect.turns })
 		removed[stat] += effect.value
@@ -120,8 +143,9 @@ export function catalogFor(me: Me): Catalog {
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, me.tp - removed.tp),
-			mp: Math.max(0, me.mp - removed.mp)
+			mp: Math.max(0, me.mp - removed.mp),
+			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom)
 		},
-		buffs
+		buffs, shields: shieldBuffs
 	}
 }

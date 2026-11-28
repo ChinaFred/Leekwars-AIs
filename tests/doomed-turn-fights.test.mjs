@@ -216,6 +216,8 @@ const DOOMED = /^\[Tactical\] doomed turn: /
 const plan = (shotCell, destination, weapon, shots, chips, boost, protection, tpUsed, usefulDamage, danger, score) =>
 	({ shotCell, destination, weapon, shots, chips, boost, protection, tpUsed, usefulDamage, danger, score })
 
+// Scores de 54969530:8, 54969622:7 et du test « sous le seuil létal » relevés de 2,25 / 2,25 / 0,75 quand un bouclier a une durée
+// (casque actif au tour simulé suivant) : mêmes plans.
 // Plan joué dans le combat (version 28942a4) ; cette reconstruction le reproduisait avant le changement, score compris :
 //   54969530:8  cure + helmet, repli en 126 (danger 177,975), 0 dégât, score -1115,71 (survie réelle : INCHANGÉ)
 //   54969530:10 protein + cure, repli en 164, 0 dégât, score -1151,01
@@ -228,10 +230,10 @@ const plan = (shotCell, destination, weapon, shots, chips, boost, protection, tp
 // protein ; spark x 3 (43,2) demanderait de finir en 176 (danger 210 au lieu de 144) : le score garde le repli, 10 PT libres.
 // Scores recalculés avec la posture AGGRESSIVE (facteur de rôle de `w` 0,75 -> 0,5) : mêmes plans, seuls les scores changent.
 const EXPECTED = {
-	"54969530:8": plan(57, 126, null, 0, [], [], ["cure", "helmet"], 7, 0, 177.975, -1085.46),
+	"54969530:8": plan(57, 126, null, 0, [], [], ["cure", "helmet"], 7, 0, 177.975, -1083.21),
 	"54969530:10": plan(145, 164, null, 0, ["rock"], [], ["cure"], 9, 31.2, 234.75, -1122.92),
 	"54969527:6": plan(414, 396, null, 0, ["rock"], ["protein"], [], 8, 65.85, 361.125, -1286.84),
-	"54969622:7": plan(193, 193, null, 0, ["spark"], [], ["cure", "helmet"], 10, 14.4, 222, -1161.1),
+	"54969622:7": plan(193, 193, null, 0, ["spark"], [], ["cure", "helmet"], 10, 14.4, 222, -1158.85),
 	"54969622:8": plan(193, 175, null, 0, [], [], [], 0, 0, 144, -1139)
 }
 
@@ -262,7 +264,7 @@ test("a protection that brings one cell under the lethal threshold: not a doomed
 	// (150 - 15 = 135 < 96 + 42). Soin, casque, repli, aucun tir ; motivation part avec les PT restants (10 - 4 + 2 - 7 = 1).
 	const w = arena("54969530:8", { 126: 150 })
 	assert.deepEqual(w.logs.filter(line => DOOMED.test(line)), [])
-	assert.deepEqual(w.plan, plan(57, 126, null, 0, [], ["motivation"], ["cure", "helmet"], 11, 0, 150, -2.21))
+	assert.deepEqual(w.plan, plan(57, 126, null, 0, [], ["motivation"], ["cure", "helmet"], 11, 0, 150, -1.46))
 })
 
 // RECUL SANS TIR (plan sans dégâts qui s'éloigne de la cible vers une case moins dangereuse). Plans joués dans les combats,
