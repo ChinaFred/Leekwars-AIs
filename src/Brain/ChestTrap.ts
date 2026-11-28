@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 3
+// file version: 4
+import { CHEST_REACH } from "../Classes/Context/ChestDanger.js"
 import { track } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
 import { reportError } from "../Toolbox/Debug.js"
@@ -59,6 +60,35 @@ function contestedChest(me: Me): Entity | null {
 	return best
 }
 
+/** Portée de tir connue de l'ennemi (armes et puces à dégâts) ; 0 si rien de connu. */
+function enemyShotRange(enemy: Entity): number {
+	let range = 0
+	for (const item of [...(enemy.weapons ?? []), ...(enemy.chips ?? [])]) {
+		if (dealsDamage(item)) range = Math.max(range, item.maxRange)
+	}
+	return range
+}
+
+/**
+ * Coffre intact près de moi (≤ `CHEST_REACH`), pas plus loin de moi que de l'ennemi, que cet ennemi peut frapper ce tour
+ * (distance ≤ ses PM + sa portée) : il le réveillerait et je deviendrais la cible. Le plus proche de moi ; null sinon.
+ */
+function chestEnemyCouldWake(me: Me): Entity | null {
+	const enemies = aliveEnemies()
+	let best: Entity | null = null
+	let bestDistance = Number.POSITIVE_INFINITY
+	for (const chest of aliveChests()) {
+		const mine = me.distance(chest)
+		if (mine > CHEST_REACH || mine >= bestDistance || chest.life < chest.maxLife) continue
+		const threatened = enemies.some((enemy) => enemy.distance(chest) >= mine && enemy.distance(chest) <= enemy.mp + enemyShotRange(enemy))
+		if (threatened) {
+			best = chest
+			bestDistance = mine
+		}
+	}
+	return best
+}
+
 function fire(me: Me, chest: Entity, shot: ChestShot): boolean {
 	if (shot.kind === "chip") {
 		return track(me, shot.chip, chest, () => me.useChip(shot.chip, chest)) > 0
@@ -82,6 +112,12 @@ export function springChestTrap(me: Me): boolean {
 		}
 		const chest = contestedChest(me)
 		if (chest === null) {
+			const risky = chestEnemyCouldWake(me)
+			if (risky !== null && me.mp > 0) {
+				const steps = Math.min(me.mp, CHEST_REACH + 1 - me.distance(risky))
+				const moved = steps > 0 ? me.moveAwayFrom(risky, steps) : 0
+				log(() => `[ChestTrap] ${risky.name} (#${risky.id}) near me and in reach of an enemy shot: moved away ${moved} cell(s)`, LOG_CONTEXT.PLANNING)
+			}
 			return false
 		}
 		const shot = cheapestShot(me, chest)
