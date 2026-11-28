@@ -89,7 +89,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun boost, force, PT,
    agilité, PM), on lit le combo dans la table. Sans tir possible, un seul candidat par case (contre l'ennemi le plus
-   proche).
+   proche). Aux tours simulés, seuls les 5 meilleurs candidats sans tir de chaque variante de boost sont construits en
+   étape (les autres ne peuvent pas être retenus par la sélection : résultat identique) ; au tour 1, tous le sont.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
@@ -111,7 +112,7 @@ Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se soigne ni ne se protège. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
-proche.
+proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** : le tour réel compte plus que
 les tours imaginés.
@@ -120,7 +121,7 @@ les tours imaginés.
 
 - Le niveau 1 est toujours complet. Le niveau 2 est toujours ouvert. Le niveau 3 est ouvert tant que le livre a
   consommé moins de 30 % des opérations, ou si un boost est en jeu.
-- Le faisceau dispose de 70 % des opérations du tour ; aucune recherche ne dépasse 80 %.
+- Le faisceau dispose de 75 % des opérations du tour (70 % en duel) ; aucune recherche ne dépasse 80 %.
   Marge sur le coût mesuré d'un nœud (`NODE_COST_MARGIN`) : 0,55 (avant 0,7), rapport niveau 3 / niveau 2 mesuré.
 - Avant d'ouvrir un niveau, on estime le coût d'un nœud d'après le niveau précédent. Si le budget ne couvre pas tous les
   nœuds, seuls les meilleurs sont développés. Un niveau coupé en cours est abandonné : le niveau précédent, complet,

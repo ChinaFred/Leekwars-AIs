@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -63,7 +63,7 @@ export interface BeamRun {
 	readonly work: number
 	readonly trace: BeamTrace
 	readonly ops: { readonly prepare: number; readonly beam: number }
-	/** Part du total d'opérations accordée au faisceau (0,70, duel AGGRESSIVE compris). */
+	/** Part du total d'opérations accordée au faisceau (0,75 ; 0,70 en duel AGGRESSIVE). */
 	readonly budgetFraction: number
 }
 

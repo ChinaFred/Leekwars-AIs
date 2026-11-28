@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { SEARCH_GLOBAL_FRACTION } from "./ExecutionBudget.js"
 
 /** Part du total d'opérations que le faisceau peut consommer depuis sa création. Politique, non mesurée. */
-export const BOOK_SEARCH_FRACTION = 0.70
+export const BOOK_SEARCH_FRACTION = 0.75
 
 /** Même part pendant un duel (AGGRESSIVE, voir `BookStandoff.ts`) : le tour 2 est alors utile. Politique, non mesurée. */
 export const BOOK_DUEL_SEARCH_FRACTION = 0.70
@@ -14,7 +14,7 @@ export const BOOK_DUEL_SEARCH_FRACTION = 0.70
  * 540 651 ops de planification) ; `profile aggression 50: depth 3` est absent des 77 combats archivés. À 0,30 il s'ouvre
  * sous 600 000 ops consommées. Risque (hypothèse non mesurée) : un niveau 3 coûte près d'un niveau 2, d'où des pics d'ops
  * vers 60-70 % sur les gros tours ; coupé en cours, il est abandonné (le niveau 2 complet reste). Protections : nœuds
- * ouverts limités par `reste / (coût mesuré d'un nœud × NODE_COST_MARGIN)`, BOOK_SEARCH_FRACTION (0,70), SEARCH_GLOBAL (0,80).
+ * ouverts limités par `reste / (coût mesuré d'un nœud × NODE_COST_MARGIN)`, BOOK_SEARCH_FRACTION (0,75), SEARCH_GLOBAL (0,80).
  */
 export const BOOK_DEEPEN_FRACTION = 0.30
 
