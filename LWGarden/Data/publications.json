@@ -340,5 +340,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "092c76e",
+  "account": "Kassbi",
+  "published_at": 1795879148,
+  "published_at_iso": "2026-11-28T15:19:08Z",
+  "commit": "092c76e0ea3f4dab5ad01afe78a178e407ec3b9e",
+  "committed_at": 1795879049,
+  "subject": "feat(livre): journalise le coût en opérations par niveau du faisceau",
+  "message": "feat(livre): journalise le coût en opérations par niveau du faisceau\n\nStratégie: aucun changement de comportement ; la ligne [Book] ops ajoute `levels niveau:nœuds n/ops` (`!` si coupé) pour recalibrer NODE_COST_MARGIN : le niveau 3 est coupé dans 41 des 102 ouvertures archivées (≥ 330 k ops perdus en médiane), sans mesure par niveau pour corriger la marge.\nTests: npm run typecheck et npm test passent ; nouveau test sur BeamResult.levels.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ckdKJ6ZtXeo5NxkKg",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "ca77220",
+  "account": "Kassbi",
+  "published_at": 1795879736,
+  "published_at_iso": "2026-11-28T15:28:56Z",
+  "commit": "ca7722080030afdc523cfc793314b37edf4e9b07",
+  "committed_at": 1795879657,
+  "subject": "fix(coffre): un seul tir sur le coffre, PT restants pour le plan",
+  "message": "fix(coffre): un seul tir sur le coffre, PT restants pour le plan\n\nStratégie: piège du coffre = 1 tir (le moins cher en PT) sur un coffre intact au lieu de tous les PT puis fuite ; le plan normal joue avec les PT/PM restants ; coffre blessé non retiré (combat 55041768 : 3 tirs au tour 4, 1 suffisait).\nTests: tests/chest-trap.test.mjs ; typecheck et npm test passés.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cpSWkKQaUz4WQrgM4",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

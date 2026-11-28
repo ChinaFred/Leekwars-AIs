@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -162,7 +162,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	log(() => `[Book] profile ${objective.name}: depth ${result.depth}, ${result.beam.length} plans, ${budget.work} work units, ` +
 		`${catalog.book.tablesBuilt} tables${result.cut ? `, cut: ${result.cut}` : ""}${result.skipped ? `, skipped ${result.skipped}` : ""}` +
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)
-	log(() => `[Book] ops: prepare ${opsPrepared - opsStart}, beam ${budget.ops() - opsPrepared} (units are not ops)`, LOG_CONTEXT.PLANNING)
+	log(() => `[Book] ops: prepare ${opsPrepared - opsStart}, beam ${budget.ops() - opsPrepared} (units are not ops)` +
+		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}`).join(" ")}`, LOG_CONTEXT.PLANNING)
 	for (const node of result.beam) log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
 	return { result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction }
 }

@@ -1,15 +1,11 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { COLORS } from "./Constants.js"
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
 import { pauseFight } from "./Marker.js"
 
 export const DEBUGS = {
 	CONST_DEBUG_PAUSE: false,
-	CONST_MARK_DANGERMAP: false,
-	CONST_REACHABLE_CELLS: false,
-	MARK_CELLS_TO_SHOOT_FROM: false,
-	SAFE_PLACES: false,
 	OPERATIONS: false
 }
 
@@ -38,6 +34,16 @@ export function reportError(file: string, functionName: string, error: unknown):
 			error: details
 		})
 	}, LOG_CONTEXT.ERROR, { sink: "debug" })
+}
+
+/** Exécute une étape annexe : une erreur est journalisée (`ERROR`) sans interrompre le tour ; vaut alors `null`. */
+export function guarded<T>(file: string, functionName: string, action: () => T): T | null {
+	try {
+		return action()
+	} catch (error) {
+		reportError(file, functionName, error)
+		return null
+	}
 }
 
 export function withErrorReporting<T>(
