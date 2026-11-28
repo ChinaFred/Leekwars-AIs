@@ -39,6 +39,14 @@ class ContentTests(unittest.TestCase):
             'export const DEPLOYED_VERSION = "aaaaaaa — feat: x"',
         ])
 
+    def test_version_line_replaces_the_commit_subject(self):
+        state = git_state(message="feat(livre): journalise x\n\nStratégie: aucun changement\n"
+                                  "Version:   Le livre journalise le coût par niveau du faisceau  \nTests: npm test")
+        content = ReleaseFile.build_content(HEAD, state, "master", "", "me", now=0)
+        self.assertIn("// Version : aaaaaaa — Le livre journalise le coût par niveau du faisceau\n", content)
+        self.assertIn('DEPLOYED_VERSION = "aaaaaaa — Le livre journalise le coût par niveau du faisceau"', content)
+        self.assertNotIn("feat(livre)", content)
+
     def test_content_flags_unknown_git_state_and_local_changes(self):
         content = ReleaseFile.build_content(
             {"commit": None, "subject": "", "message": ""},

@@ -65,8 +65,9 @@ Choisis le plus petit circuit qui couvre la demande.
 Garden enregistre le message du commit publié comme « version de la stratégie » (voir `.gitmessage`).
 
 - Sujet `type(portée): description` (72 caractères au plus), types `feat|fix|perf|refactor|docs|test|chore|build|ci|style`.
-- Si `src/**/*.ts` change (feat, fix, perf, refactor) : une ligne `Stratégie:` (effet attendu en combat, valeurs
-  avant/après, ou « aucun changement de comportement ») et une ligne `Tests:`.
+- Si `src/**/*.ts` change (feat, fix, perf, refactor) : une ligne `Version:` (une phrase simple pour un humain : ce que la version apporte, ex. « Introduit la
+  puce Bandage : soigne sous 40 % de PV » ; affichée dans le journal du combat), une ligne `Stratégie:` (effet attendu
+  en combat, valeurs avant/après, ou « aucun changement de comportement ») et une ligne `Tests:`.
 - Un commit = un seul changement de stratégie. Publie depuis un arbre propre.
 
 ## Garder Claude et Copilot synchronisés
