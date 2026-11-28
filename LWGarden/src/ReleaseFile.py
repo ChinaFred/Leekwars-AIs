@@ -69,6 +69,17 @@ def read_tag(folder, environ=None):
 
 
 STRATEGY_LINE = re.compile(r"^Strat[eé]gie[ \t]*:[ \t]*(.+)$", re.IGNORECASE | re.MULTILINE)
+VERSION_LINE = re.compile(r"^Version[ \t]*:[ \t]*(.+)$", re.IGNORECASE | re.MULTILINE)
+
+
+def describe_version(source_state):
+    """Human wording of the version: its `Version:` line, else the commit subject."""
+    commit = source_state.get("commit")
+    if not commit:
+        return None
+    written = VERSION_LINE.search(source_state.get("message") or "")
+    text = written.group(1).strip() if written else source_state.get("subject", "")
+    return "{0} — {1}".format(commit[:7], text).strip(" —")
 
 
 def build_content(head, source_state, branch, tag, account, now=None):
@@ -84,8 +95,7 @@ def build_content(head, source_state, branch, tag, account, now=None):
     lines = [
         "Généré par LWGarden à chaque PUSH : ne pas modifier. Seule la constante DEPLOYED_VERSION est lue par l'IA.",
         "",
-        "Version : {0}".format("{0} — {1}".format(commit[:7], source_state.get("subject", ""))
-                               if commit else "inconnue (git indisponible)"),
+        "Version : {0}".format(describe_version(source_state) or "inconnue (git indisponible)"),
         "Déployée le : {0} depuis {1}".format(
             time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(now)), origin),
         "Stratégie : {0}".format(strategy.group(1).strip() if strategy else "non renseignée"),
@@ -94,8 +104,7 @@ def build_content(head, source_state, branch, tag, account, now=None):
         lines.append("ATTENTION : sources modifiées localement, différentes de ce commit : "
                      + (", ".join(source_state.get("dirty_files") or []) or "?"))
     body = "\n".join(("// " + " ".join(line.split())).rstrip() for line in lines)
-    version = ("{0} — {1}".format(commit[:7], source_state.get("subject", "")).strip(" —")
-               if commit else "inconnue")
+    version = describe_version(source_state) or "inconnue"
     constant = "export const DEPLOYED_VERSION = {0}".format(json.dumps(" ".join(version.split()), ensure_ascii=False))
     return "// @version:5.8\n" + body + "\n" + constant + "\n"
 

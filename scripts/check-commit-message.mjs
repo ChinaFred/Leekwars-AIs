@@ -6,7 +6,8 @@ import { pathToFileURL } from "node:url"
  * Valide un message de commit. Garden enregistre ce message comme « version de la stratégie » :
  * les combats archivés sont ensuite analysés à travers lui.
  * Les commits qui modifient du code d'IA (src/ en .ts) de type feat, fix, perf ou refactor doivent
- * donc décrire l'effet attendu en combat (« Stratégie: ») et les validations faites (« Tests: »).
+ * donc décrire l'effet attendu en combat (« Stratégie: »), les validations faites (« Tests: ») et, en une phrase
+ * lisible par un humain, ce que la version apporte (« Version: », affichée dans le journal du combat).
  */
 
 export const TYPES = ["feat", "fix", "perf", "refactor", "docs", "test", "chore", "build", "ci", "style"]
@@ -15,6 +16,7 @@ export const MAX_SUBJECT_LENGTH = 72
 
 const SUBJECT = new RegExp(`^(${TYPES.join("|")})(\\([\\w./-]+\\))?!?: \\S`)
 const STRATEGY_LINE = /^Strat[eé]gie[ \t]*:[ \t]*\S.{2,}$/im
+const VERSION_LINE = /^Version[ \t]*:[ \t]*\S.{9,}$/m
 const TESTS_LINE = /^Tests?[ \t]*:[ \t]*\S.+$/im
 const AUTOMATIC_MESSAGE = /^(Merge |Revert |fixup! |squash! |amend! )/
 
@@ -52,6 +54,9 @@ export function validateCommitMessage(rawMessage, stagedFiles = []) {
 	if (type && TYPES_REQUIRING_STRATEGY.includes(type) && touchesAiCode(stagedFiles)) {
 		if (!STRATEGY_LINE.test(message)) {
 			errors.push("Ligne « Stratégie: » manquante : effet attendu en combat, seuils ou conditions changés (ou « aucun changement de comportement »).")
+		}
+		if (!VERSION_LINE.test(message)) {
+			errors.push("Ligne « Version: » manquante : une phrase simple sur ce que la version apporte (ex. « Introduit la puce Bandage : soigne sous 40 % de PV »).")
 		}
 		if (!TESTS_LINE.test(message)) {
 			errors.push("Ligne « Tests: » manquante : tests ajoutés ou exécutés.")
