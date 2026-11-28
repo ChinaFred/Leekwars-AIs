@@ -209,7 +209,7 @@ Pour chaque case que je peux atteindre : somme, sur les ennemis, de leurs meille
 
 - **Armes** : l'arme équipée et les autres armes connues, au prix de 1 PT de changement (`WEAPON_SWAP_TP`) ;
   une arme par plan, 4 au plus par ennemi (`MAX_THREAT_WEAPONS`).
-- **Dégâts** : moyenne des effets `DAMAGE` × (1 + force/100) ; tirs = `floor(PT / coût)` plafonné par `maxUses`.
+- **Dégâts** : moyenne des effets `DAMAGE` × (1 + force/100) ; puce de **poison pure** (Venin, aucune feature `DAMAGE`) : moyenne `POISON` × tours × (1 + magie/100), sans réduction des boucliers, non plafonnée par le tour (poison différé ; non mesuré en combat) ; item mixte dégâts + poison : dégâts seuls (`CombatBook.ts`) ; tirs = `floor(PT / coût)` plafonné par `maxUses`.
   Valeur brute : sans critique, ni mes boucliers, ni ma résistance.
 - **Puces** : offensives, prêtes selon la mémoire ; cooldown de base nul : autant de fois que PT et `maxUses` le permettent, sinon une fois. Maximum exact des dégâts arme + puces dans les PT (`planShots`) ; le plan « puces seules » (sans PT de changement d'arme) concourt toujours.
 - **Boosts adverses** : jusqu'à 3 puces de force ou de PT (`MAX_THREAT_BOOSTS`) lancées avant de tirer.
