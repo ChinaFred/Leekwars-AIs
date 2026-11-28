@@ -340,5 +340,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "092c76e",
+  "account": "Kassbi",
+  "published_at": 1795879148,
+  "published_at_iso": "2026-11-28T15:19:08Z",
+  "commit": "092c76e0ea3f4dab5ad01afe78a178e407ec3b9e",
+  "committed_at": 1795879049,
+  "subject": "feat(livre): journalise le coût en opérations par niveau du faisceau",
+  "message": "feat(livre): journalise le coût en opérations par niveau du faisceau\n\nStratégie: aucun changement de comportement ; la ligne [Book] ops ajoute `levels niveau:nœuds n/ops` (`!` si coupé) pour recalibrer NODE_COST_MARGIN : le niveau 3 est coupé dans 41 des 102 ouvertures archivées (≥ 330 k ops perdus en médiane), sans mesure par niveau pour corriger la marge.\nTests: npm run typecheck et npm test passent ; nouveau test sur BeamResult.levels.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ckdKJ6ZtXeo5NxkKg",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
