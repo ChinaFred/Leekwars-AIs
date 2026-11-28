@@ -416,5 +416,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "a9b0178",
+  "account": "Kassbi",
+  "published_at": 1795885937,
+  "published_at_iso": "2026-11-28T17:12:17Z",
+  "commit": "a9b0178353f21372ab7473ea225e68727c1ef4cc",
+  "committed_at": 1795880394,
+  "subject": "fix(budget): plafonner la carte de danger à 40 % des opérations",
+  "message": "fix(budget): plafonner la carte de danger à 40 % des opérations\n\nStratégie: la carte de danger s'arrête à 40 % des ops du tour (avant 80 %, le plafond global). Combat 55041971 tour 6 : 886 lignes de vue sur 1 830 paires ont consommé 1,6 M ops, plus aucune recherche ne pouvait démarrer, l'IA est restée sur place (protein seul) et est morte. Une carte tronquée laisse désormais ~40 % des ops à la recherche tactique et au plan B.\nTests: tests/threat-map.test.mjs et tests/pm-scaling-fight-54942202.test.mjs (plafond 40 %) ; typecheck et npm test passent.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6ags3LWwgF2e8ddUX1",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
