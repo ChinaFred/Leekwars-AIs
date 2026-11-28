@@ -5,16 +5,29 @@ Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ;
 ## a627a9e — perf(budget): relever les plafonds du plan B et de la route de blocage
 Compte Kassbi, publié le 2026-11-28T20:53:42Z.
 Stratégie : RESERVE_SEARCH 0,03 -> 0,30, STAGNATION_ROUTE 0,04 -> 0,10, STAGNATION_ROUTE_MAX 0,30 -> 0,45 (plafond global 0,80 inchangé). Combat 55051455 : plan B coupé à 447 k ops sur 2 M, PM 0/5 pendant 3 tours.
-Combats : 20 — 17 victoires, 3 défaites, 0 nuls (85 % de victoires), 0 sans logs.
-Ops : pic maximal 82 % (combat 55054690), médiane des pics 75 %.
-Ressources : 159 tours joués, 18 sans aucune action payante (11 %), 22 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 25 % inutilisés sur 1633 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55054680 (7/9, défaite), 55054690 (6/13, victoire), 55054685 (2/6, victoire), 55054705 (2/9, victoire), 55054711 (1/5, défaite).
+Combats : 50 — 33 victoires, 17 défaites, 0 nuls (66 % de victoires), 0 sans logs.
+Ops : pic maximal 82 % (combat 55054690), médiane des pics 67 %.
+Ressources : 435 tours joués, 78 sans aucune action payante (18 %), 29 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 30 % inutilisés sur 4493 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55054680 (7/9, défaite), 55055112 (1/2, victoire), 55055291 (16/34, défaite), 55054690 (6/13, victoire), 55055295 (11/27, défaite).
 
 Défaites :
-- 55054680 : 9 tours · vs BigLittlePhi · pic ops 76 %
-- 55054681 : 4 tours · vs TheCésar · pic ops 80 %
 - 55054711 : 6 tours · vs BigLittlePhi · pic ops 81 %
+- 55055180 : 9 tours · vs Emotet · pic ops 68 %
+- 55055181 : 5 tours · vs ILOVEYOU · pic ops 81 %
+- 55055182 : 10 tours · vs Guirum · pic ops 66 %
+- 55055183 : 20 tours · vs JeSuisUneBonnePoire · pic ops 55 %
+- 55055184 : 28 tours · vs FLeekEnHerbe · pic ops 63 %
+- 55055186 : 8 tours · vs Ryüku · pic ops 52 %
+- 55055291 : 35 tours · vs Neuraleek · pic ops 82 %
+- 55055292 : 5 tours · vs Kava1 · pic ops 67 %
+- 55055293 : 8 tours · vs NainDispensable · pic ops 56 %
+- 55055294 : 17 tours · vs LeekayHampaslupa · pic ops 81 %
+- 55055295 : 27 tours · vs RE9HqPDdFnP8ZmiFBkrMjA3gFSZj3k · pic ops 56 %
+- 55055296 : 7 tours · vs YouAndMe · pic ops 40 %
+- 55055298 : 7 tours · vs ZDFNOIEZFV · pic ops 47 %
+- 55055301 : 25 tours · vs BabyTangLad · pic ops 72 %
+- … et 2 plus anciennes.
 
 ## 201cbee — perf(menace): carte de danger plafonnée à 60 % des ops au lieu de 40 %
 Compte Kassbi, publié le 2026-11-28T19:16:27Z.
@@ -189,11 +202,11 @@ Défaites :
 - 55026416 : 8 tours · vs Billloute · pic ops 54 %
 
 ## unknown-version — version inconnue
-Combats : 243 — 192 victoires, 31 défaites, 20 nuls (79 % de victoires), 0 sans logs.
+Combats : 264 — 207 victoires, 37 défaites, 20 nuls (78 % de victoires), 0 sans logs.
 Ops : pic maximal 98 % (combat 54942202), médiane des pics 42 %.
-Ressources : 3263 tours joués, 1078 sans aucune action payante (33 %), 54 % des PM inutilisés, 11 tours interrompus ou en erreur.
+Ressources : 3408 tours joués, 1123 sans aucune action payante (33 %), 54 % des PM inutilisés, 11 tours interrompus ou en erreur.
 PT (ligne [History]) : 46 % inutilisés sur 15799 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 54994953 (63/64, nul), 54941300 (11/12, défaite), 54941022 (42/64, nul), 54941210 (42/64, nul), 54941603 (42/64, nul).
+Combats les plus gaspilleurs (tours sans action payante) : 54994953 (63/64, nul), 54941300 (11/12, défaite), 54931868 (5/7, victoire), 54941022 (42/64, nul), 54941210 (42/64, nul).
 
 Défaites :
 - 54946723 : 9 tours · vs Sanguinaire67 · pic ops 33 %
@@ -211,4 +224,4 @@ Défaites :
 - 55005849 : 7 tours · vs Gorglucks, Destan, Hakuko, dilph, DEVaporator · pic ops 53 %
 - 55005881 : 5 tours · vs HatsuNekron · pic ops 48 %
 - 55005891 : 2 tours · vs LaZeraclure · pic ops 25 %
-- … et 16 plus anciennes.
+- … et 22 plus anciennes.
