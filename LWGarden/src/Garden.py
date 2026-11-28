@@ -515,6 +515,8 @@ def deploy_local_ais(api, root_folder, confirm_delete=None, allow_create=True):
         local_path = "/".join(
             part for part in (local_file.relative_path, remote_name) if part
         )
+        if ReleaseFile.is_release_file(local_path):
+            continue  # the local copy only types the import; ReleaseFile.publish is its sole writer
         local_file_paths.append((normalize_ai_path(local_path), local_file))
     if len({path for path, _ in local_file_paths}) != len(local_file_paths):
         raise ValueError("Multiple local source files map to the same remote AI path.")

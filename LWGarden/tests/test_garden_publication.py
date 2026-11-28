@@ -38,6 +38,15 @@ class DeploySummaryTests(unittest.TestCase):
             changed = Garden.deploy_local_ais(DeployFakeApi(), root)
             self.assertNotEqual(changed["source_hash"], first["source_hash"])
 
+    def test_local_release_file_is_never_pushed_as_a_source(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "main.ts", "one")
+            write(root, "DEPLOYED.ts", "locale")
+            api = DeployFakeApi()
+            summary = Garden.deploy_local_ais(api, root)
+            self.assertEqual(summary["created"], 1)
+            self.assertEqual([name for _, name, _ in api.created_ais], ["main.ts"])
+
     def test_summary_reports_updates_and_remote_deletions(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "main.ts", "new")
