@@ -511,5 +511,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "681ca8d",
+  "account": "Kassbi",
+  "published_at": 1795900503,
+  "published_at_iso": "2026-11-28T21:15:03Z",
+  "commit": "681ca8d52556e3d52ecf82615181dadc4a281f00",
+  "committed_at": 1795900389,
+  "subject": "perf(menace): carte de danger par table de distance et arret anticipe",
+  "message": "perf(menace): carte de danger par table de distance et arret anticipe\n\nPourquoi : combat 55054681 tour 2, 3 480 paires et 827 appels LoS ont atteint le plafond d'ops, carte tronquee, livre rejete.\nVersion: La carte de danger coûte beaucoup moins d'opérations : l'IA garde du budget pour planifier.\nStratégie: aucun changement de comportement (mêmes dangers et mêmes gagnants) ; paires examinées ÷10 et appels LoS ÷6 sur 60 graines, ops réelles non mesurées.\nTests: tests/threat-map-bound.test.mjs (équivalence 160 graines, gain), 6 assertions de comptage adaptées ; npm run typecheck et npm test OK.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6du37izRsmhrwcn8m5",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
