@@ -435,5 +435,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "252c0e3",
+  "account": "Kassbi",
+  "published_at": 1795886924,
+  "published_at_iso": "2026-11-28T17:28:44Z",
+  "commit": "252c0e3748561d8a60eb691d0b4667c0e1a4f419",
+  "committed_at": 1795886116,
+  "subject": "feat(coffre): s'éloigner d'un coffre que l'ennemi peut réveiller",
+  "message": "feat(coffre): s'éloigner d'un coffre que l'ennemi peut réveiller\n\nStratégie: si un coffre intact est à 7 cases au plus de moi, pas plus loin de moi que d'un ennemi, et que cet ennemi peut le frapper ce tour (PM + portée), je m'en éloigne avant le plan au lieu d'être pris pour cible ; avant : aucune réaction.\nTests: tests/chest-trap.test.mjs (fuite si l'ennemi peut tirer, immobile s'il est trop loin) ; typecheck et npm test OK.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d4y9A4EpmtQdxqTCR",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
