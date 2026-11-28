@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { toCandidate } from "../Context/ShotPlan.js"
@@ -10,8 +10,8 @@ import { PASSIVE_DANGER_LIFE_FRACTION } from "./TacticalScore.js"
 
 /**
  * Sortie de stagnation : au plus 613 cases explorées (toute la carte) et un arrêt facultatif en part de
- * `System.maxOperations` depuis son entrée : `STAGNATION_ROUTE` (4 %) par tour bloqué (le premier tour où la sortie
- * agit compte 1), au plus `STAGNATION_ROUTE_MAX` (30 %), et jamais au-delà du plafond global de recherche. Combat
+ * `System.maxOperations` depuis son entrée : `STAGNATION_ROUTE` (10 %) par tour bloqué (le premier tour où la sortie
+ * agit compte 1), au plus `STAGNATION_ROUTE_MAX` (45 %), et jamais au-delà du plafond global de recherche. Combat
  * 54994953 : 2 % arrêtaient la recherche à chaque tour (61 tours immobiles à distance 25). Coût réel du BFS non mesuré.
  */
 const STAGNATION_ROUTE_CELLS = 613

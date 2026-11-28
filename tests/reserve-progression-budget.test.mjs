@@ -9,7 +9,7 @@ import { initLeekLogging, getLogConfig, LogConfig, LOG_CONTEXT } from "../dist/T
 
 // Coûts synthétiques par primitive réellement appelée, PAS des mesures moteur.
 // Les déplacements utilisent le vrai BFS local : pas de téléportation ni de portée fictive.
-function combat({ currentCheckCost = 21000, dangerReadCost = 500, planningActionLogCost = 0,
+function combat({ currentCheckCost = 210000, dangerReadCost = 500, planningActionLogCost = 0,
 	nativeMoveCost = 1000, danger = () => 0, enemyCount = 1 } = {}) {
 	globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4 }
 	const grid = new Map(), trace = [], turns = []
@@ -123,7 +123,7 @@ test("whole planAct, several turns: 20 valid cells, distance 26, main plan actua
 			assert.ok(t.trace.some(e => e.text?.includes("[Tactical] plan before execution")))
 			assert.equal(moves.length, 1)
 			assert.equal(moves[0].name, "move")
-			assert.ok(t.ops < 700000)
+			assert.ok(t.ops < 1000000)
 			assert.equal(t.stats.providers, 0, "far-range progress needs no firing-cell provider")
 			assert.ok(t.end.x > t.origin.x, "actual progress, not just a log or reserved PM")
 			assert.ok(t.mp >= 0 && t.mp < 4)
@@ -137,13 +137,13 @@ test("whole planAct, several turns: 20 valid cells, distance 26, main plan actua
 	} finally { delete globalThis.System }
 })
 
-test("3% reached during danger validation: use an already validated safe-progress candidate within 5%", () => {
-	const w = combat({ dangerReadCost: 1600 })
+test("30% reached during danger validation: use an already validated safe-progress candidate within 50%", () => {
+	const w = combat({ dangerReadCost: 16000 })
 	try {
 		const t = w.turn({ reserve: true }), moves = t.trace.filter(e => e.kind === "action")
 		const validated = t.stats.dangerCells.slice(t.dangerReadsAtFallback)
 		assert.ok(t.trace.some(e => e.text?.includes("[Reserve] plan before execution")))
-		assert.ok(t.relative >= 30000 && t.relative < 50000 && t.ops < 700000)
+		assert.ok(t.relative >= 300000 && t.relative < 300000 + 4000000 && t.ops < 1000000)
 		assert.ok(validated.length < 20, "danger scan is genuinely interrupted")
 		assert.ok(validated.some(c => c.x === t.origin.x && c.y === t.origin.y),
 			"origin danger was actually read")
@@ -163,28 +163,28 @@ test("3% reached during danger validation: use an already validated safe-progres
 	} finally { delete globalThis.System }
 })
 
-test("3% reached during danger validation: high validated danger never becomes safe progress", () => {
-	const w = combat({ dangerReadCost: 1600,
+test("30% reached during danger validation: high validated danger never becomes safe progress", () => {
+	const w = combat({ dangerReadCost: 16000,
 		danger: (c, origin) => c.x === origin.x && c.y === origin.y ? 0 : 200 })
 	try {
 		const t = w.turn({ reserve: true })
-		assert.ok(t.relative >= 30000 && t.relative < 50000 && t.ops < 700000)
+		assert.ok(t.relative >= 300000 && t.relative < 300000 + 4000000 && t.ops < 1000000)
 		assert.deepEqual(t.origin, t.end)
 		assert.equal(t.trace.some(e => e.kind === "action"), false)
 	} finally { delete globalThis.System }
 })
 
 {
-	test(`progress on both sides of the 3% validation boundary with hard reserve available`, () => {
-		for (const dangerReadCost of [1499.95, 1500.05]) {
+	test(`progress on both sides of the 30% validation boundary with hard reserve available`, () => {
+		for (const dangerReadCost of [14999.5, 15000.5]) {
 			const w = combat({ dangerReadCost, currentCheckCost: 0 })
 			try {
 				const t = w.turn({ reserve: true }), moves = t.trace.filter(e => e.kind === "action")
 				assert.equal(t.stats.dangerReads - t.dangerReadsAtFallback, 20)
 				const entry = t.trace.find(e => e.text?.includes("[Reserve] plan before execution "))
 				const preview = JSON.parse(entry.text.split("plan before execution ")[1])
-				assert.match(preview.dangerStatus, dangerReadCost < 1500 ? /modeled/ : /partial/)
-				assert.ok(t.relative < 50000 && t.ops < 700000)
+				assert.match(preview.dangerStatus, dangerReadCost < 15000 ? /modeled/ : /partial/)
+				assert.ok(t.relative < 300000 + 400000 && t.ops < 1000000)
 				assert.equal(moves.length, 1, `danger read cost ${dangerReadCost}`)
 				assert.equal(moves[0].name, "move")
 				assert.ok(t.end.x > t.origin.x)
@@ -195,21 +195,33 @@ test("3% reached during danger validation: high validated danger never becomes s
 	})
 }
 
-test("relative 5% crossed by a native check: validated movement remains possible with engine room", () => {
-	const w = combat({ currentCheckCost: 60000 })
+test("fight 55051455: plan B validates the whole danger map when the scan costs ~10% (old 3% cut it, no move)", () => {
+	const w = combat({ dangerReadCost: 5000, currentCheckCost: 0 })
 	try {
 		const t = w.turn({ reserve: true })
-		assert.ok(t.relative >= 50000 && t.ops < 700000)
+		assert.equal(t.stats.dangerReads - t.dangerReadsAtFallback, 20, "all 20 cells read")
+		const entry = t.trace.find(e => e.text?.includes("[Reserve] plan before execution "))
+		assert.match(JSON.parse(entry.text.split("plan before execution ")[1]).dangerStatus, /modeled/)
+		assert.ok(t.relative >= 100000 && t.relative < 300000)
+		assert.ok(t.end.x > t.origin.x)
+	} finally { delete globalThis.System }
+})
+
+test("relative 30% crossed by a native check: validated movement remains possible with engine room", () => {
+	const w = combat({ currentCheckCost: 600000 })
+	try {
+		const t = w.turn({ reserve: true })
+		assert.ok(t.relative >= 300000 && t.ops < 1000000)
 		assert.deepEqual(t.trace.filter(e => e.kind === "action").map(e => e.name), ["move"])
 		assert.ok(t.end.x > t.origin.x)
 	} finally { delete globalThis.System }
 })
 
-test("expensive planning log crosses 5% but not the engine limit: validated movement remains possible", () => {
-	const w = combat({ planningActionLogCost: 50000 })
+test("expensive planning log crosses 30% but not the engine limit: validated movement remains possible", () => {
+	const w = combat({ planningActionLogCost: 150000 })
 	try {
 		const t = w.turn({ reserve: true })
-		assert.ok(t.relative >= 50000 && t.ops < 700000)
+		assert.ok(t.relative >= 300000 && t.ops < 1000000)
 		assert.ok(t.trace.some(e => e.text?.includes("phase before action")))
 		assert.deepEqual(t.trace.filter(e => e.kind === "action").map(e => e.name), ["move"])
 		assert.ok(t.end.x > t.origin.x)
@@ -218,17 +230,17 @@ test("expensive planning log crosses 5% but not the engine limit: validated move
 })
 
 test("movement crossing the old relative limit can be followed by support while budget remains", () => {
-	const w = combat({ nativeMoveCost: 30000 }); w.me.life = 100
+	const w = combat({ nativeMoveCost: 150000 }); w.me.life = 100
 	w.me.chips = [{ name: "bandage", cost: 2, minRange: 0, maxRange: 6, currentCooldown: 0,
 		features: [{ type: 2, minValue: 20, maxValue: 20 }] }]
 	try {
 		const t = w.turn({ reserve: true }), actions = t.trace.filter(e => e.kind === "action")
 		assert.deepEqual(actions.map(e => e.name), ["move", "support"])
-		assert.ok(actions[0].relative < 50000)
-		assert.ok(t.relative >= 50000)
+		assert.ok(actions[0].relative < 300000)
+		assert.ok(t.relative >= 300000)
 		assert.ok(t.end.x > t.origin.x)
 		assert.equal(t.tp, 7)
-		assert.ok(t.ops < 700000)
+		assert.ok(t.ops < 1000000)
 	} finally { delete globalThis.System }
 })
 
@@ -239,7 +251,7 @@ for (const [label, costs] of [["exhausted search margin", {}], ["interrupted dan
 		w.enemies[0].cell = w.cell(7); w.enemies[0].cell.entity = w.enemies[0]
 		try {
 			const t = w.turn({ reserve: true })
-			assert.ok(t.relative >= 30000 && t.relative < 50000)
+			assert.ok(t.relative >= 300000 && t.relative < 300000 + 4000000)
 			const moves = t.trace.filter(e => e.kind === "action")
 			assert.ok(moves.length <= 1)
 			assert.ok(moves.every(e => e.name === "move" && e.limit <= 1))
@@ -303,7 +315,7 @@ test("path blocked after caching: native obstacles/path-cost checks prevent a fi
 })
 
 test("multiple enemies and support: aggregate danger preserved, no extra native search after margin", () => {
-	const w = combat({ enemyCount: 2 })
+	const w = combat({ enemyCount: 2, currentCheckCost: 310000 })
 	w.me.life = 100
 	w.me.chips = [{ name: "bandage", cost: 2, minRange: 0, maxRange: 6, currentCooldown: 0,
 		features: [{ type: 2, minValue: 20, maxValue: 20 }] }]
@@ -313,12 +325,12 @@ test("multiple enemies and support: aggregate danger preserved, no extra native 
 		assert.equal(t.stats.currentChecks, 1, "second enemy not queried after internal search margin")
 		assert.deepEqual(t.trace.filter(e => e.kind === "action").map(e => e.name), ["move", "support"])
 		assert.equal(t.tp, 7)
-		assert.ok(t.relative < 50000)
+		assert.ok(t.relative < 300000 + 400000)
 	} finally { delete globalThis.System }
 })
 
 test("partial validation previews only evaluated endpoint dangers before the cached movement", () => {
-	const w = combat({ dangerReadCost: 1600,
+	const w = combat({ dangerReadCost: 16000,
 		danger: (c, origin) => c.x === origin.x && c.y === origin.y ? 3 : 1 })
 	try {
 		const t = w.turn({ reserve: true }), actionIndex = t.trace.findIndex(e => e.kind === "action")
@@ -352,10 +364,10 @@ test("partial validation previews only evaluated endpoint dangers before the cac
 })
 
 test("partial validation with only the origin read cannot credit an unevaluated geometric destination", () => {
-	const w = combat({ dangerReadCost: 31000 })
+	const w = combat({ dangerReadCost: 310000 })
 	try {
 		const t = w.turn({ reserve: true })
-		assert.ok(t.relative >= 30000 && t.relative < 50000 && t.ops < 700000)
+		assert.ok(t.relative >= 300000 && t.relative < 300000 + 4000000 && t.ops < 1000000)
 		assert.deepEqual(t.stats.dangerCells.slice(t.dangerReadsAtFallback), [t.origin])
 		const entry = t.trace.find(e => e.text?.includes("[Reserve] plan before execution "))
 		const preview = JSON.parse(entry.text.split("plan before execution ")[1])
@@ -368,10 +380,10 @@ test("partial validation with only the origin read cannot credit an unevaluated 
 })
 
 test("expensive danger validation cannot credit an unevaluated destination as safe", () => {
-	const w = combat({ dangerReadCost: 60000 })
+	const w = combat({ dangerReadCost: 600000 })
 	try {
 		const t = w.turn({ reserve: true })
-		assert.ok(t.relative >= 50000 && t.ops < 700000)
+		assert.ok(t.relative >= 300000 && t.ops < 1000000)
 		assert.equal(t.trace.some(e => e.kind === "action"), false)
 		assert.deepEqual(t.end, t.origin)
 		assert.ok(t.trace.some(e => e.text?.includes("partial scan")))
@@ -380,21 +392,21 @@ test("expensive danger validation cannot credit an unevaluated destination as sa
 
 for (const [name, costs] of [
 	["phase log", { planningActionLogCost: 50000 }],
-	["native move", { nativeMoveCost: 30000 }]
+	["native move", { nativeMoveCost: 150000 }]
 ]) {
-	test(`partial danger validation: ${name} crossing old 5% limit permits safe remaining actions`, () => {
-		const w = combat({ dangerReadCost: 1600, ...costs })
+	test(`partial danger validation: ${name} crossing 30% search margin permits safe remaining actions`, () => {
+		const w = combat({ dangerReadCost: 16000, ...costs })
 		w.me.life = 100
 		w.me.chips = [{ name: "bandage", cost: 2, minRange: 0, maxRange: 6, currentCooldown: 0,
 			features: [{ type: 2, minValue: 20, maxValue: 20 }] }]
 		try {
 			const t = w.turn({ reserve: true }), actions = t.trace.filter(e => e.kind === "action")
 			assert.ok(t.trace.some(e => e.text?.includes("partial scan")))
-			assert.ok(t.relative >= 50000 && t.ops < 700000)
+			assert.ok(t.relative >= 300000 && t.ops < 1000000)
 			assert.deepEqual(actions.map(e => e.name), ["move", "support"])
 			assert.equal(t.tp, 7)
 			for (const action of actions) {
-				assert.ok(action.ops < 700000)
+				assert.ok(action.ops < 1000000)
 			}
 		} finally { delete globalThis.System }
 	})

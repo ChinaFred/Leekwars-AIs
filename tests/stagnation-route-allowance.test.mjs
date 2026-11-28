@@ -50,17 +50,18 @@ function scenario({ turns, step, mp = 5, danger = () => 0, enemyX = 39, startOps
 	return { plan, skipped, messages }
 }
 
-test("allowance: base 4 % per blocked turn, multiplied by the blocked turns, capped at 30 %", () => {
-	assert.equal(OPS_BUDGET.STAGNATION_ROUTE, 0.04)
-	assert.equal(stagnationRouteFraction(2), 0.04, "first turn where the escape acts: x1")
-	assert.equal(stagnationRouteFraction(3), 0.08)
-	assert.equal(stagnationRouteFraction(5), 0.04 * 4)
+test("allowance: base 10 % per blocked turn, multiplied by the blocked turns, capped at 45 %", () => {
+	assert.equal(OPS_BUDGET.STAGNATION_ROUTE, 0.10)
+	assert.equal(OPS_BUDGET.STAGNATION_ROUTE_MAX, 0.45)
+	assert.equal(stagnationRouteFraction(2), 0.10, "first turn where the escape acts: x1")
+	assert.equal(stagnationRouteFraction(3), 0.20)
+	assert.equal(stagnationRouteFraction(5), 0.10 * 4)
 	assert.equal(stagnationRouteFraction(500), OPS_BUDGET.STAGNATION_ROUTE_MAX)
 	assert.ok(OPS_BUDGET.STAGNATION_ROUTE_MAX <= OPS_BUDGET.TACTICAL_SEARCH && OPS_BUDGET.STAGNATION_ROUTE_MAX < OPS_BUDGET.SEARCH_GLOBAL)
 })
 
 test("fight 54994953: a firing zone 26 walking cells away under a realistic allowance gives a move (afterMp > 0), not a hold", () => {
-	// ~50 000 opérations de BFS : l'ancien plafond de 2 % (40 000) l'arrêtait, 4 % (80 000) le laisse finir.
+	// ~50 000 opérations de BFS : l'ancien plafond de 2 % (40 000) l'arrêtait, 10 % (200 000) le laisse finir.
 	const { plan, skipped, messages } = scenario({ turns: 2, step: 500 })
 	assert.ok(plan, `a plan is expected, got hold: ${skipped.noProgress}`)
 	assert.equal(plan.progressModel, "stagnation walk route")
@@ -72,15 +73,22 @@ test("fight 54994953: a firing zone 26 walking cells away under a realistic allo
 })
 
 test("progressive allowance: a search too costly for x1 is retried with the blocked turns multiplier", () => {
-	// ~150 000 opérations de BFS : 4 % (80 000) insuffisant, 12 % (3 tours bloqués) suffisant.
-	const first = scenario({ turns: 2, step: 1500 })
+	// ~375 000 opérations de BFS : 10 % (200 000) insuffisant, 30 % (3 tours de multiplicateur) suffisant.
+	const first = scenario({ turns: 2, step: 3750 })
 	assert.ok(first.plan, "no hold: the fallback advances")
 	assert.equal(first.plan.progressModel, "stagnation approach", "route search stopped by its allowance")
 	assert.ok(first.plan.afterMp > 0)
 	assert.ok(first.messages.some((m) => m.includes("operations allowance") && m.includes("advancing to")))
-	const third = scenario({ turns: 4, step: 1500 })
+	const third = scenario({ turns: 4, step: 3750 })
 	assert.equal(third.plan?.progressModel, "stagnation walk route")
 	assert.equal(third.plan.stagnation.walkBefore, 26)
+})
+
+test("fight 55051455 turn 4: a route search of ~120 000 ops (6 %) is not cut at the first blocked turn", () => {
+	// Les anciennes valeurs (4 % = 80 000 au premier tour) coupaient ce BFS : « walking route allowance ».
+	const { plan, messages } = scenario({ turns: 2, step: 1200 })
+	assert.equal(plan?.progressModel, "stagnation walk route")
+	assert.ok(!messages.some((m) => m.includes("operations allowance")))
 })
 
 test("allowance exhausted and no danger: advances to the nearest reachable cell, never a bare hold", () => {

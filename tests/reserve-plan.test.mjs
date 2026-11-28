@@ -388,13 +388,13 @@ test("tactical validation checks reserve while scanning danger before fallback",
 	assert.deepEqual(w.events, [])
 })
 
-test("reserve validation stops searching at 3%, then may execute a validated short move", () => {
-	const w = world(); let ops = 500000
+test("reserve validation stops searching at 30%, then may execute a validated short move", () => {
+	const w = world(); let ops = 400000
 	globalThis.System = { get operations() { return ops }, maxOperations: 1000000 }
 	const dangerAt = w.context.threat.dangerAt.bind(w.context.threat)
-	w.context.threat.dangerAt = cell => { ops += 2000; return dangerAt(cell) }
+	w.context.threat.dangerAt = cell => { ops += 20000; return dangerAt(cell) }
 	executeReservePlan(w.me, w.profile, w.context)
-	assert.ok(ops <= 532000, `unguarded reserve validation exceeded its search margin: ${ops} operations`)
+	assert.ok(ops <= 720000, `unguarded reserve validation exceeded its search margin: ${ops} operations`)
 	assert.deepEqual(w.events, [["move", 1, 0, 1]])
 	assert.equal(w.me.mp, 3)
 	assert.equal(w.me.tp, 10)
@@ -511,7 +511,7 @@ test("search cut: plan B emits one red line at its first refusal (margin or hard
 		return captureCuts(() => executeReservePlan(w.me, w.profile, w.context))
 	}
 	assert.deepEqual(run(() => {}), [], "no cut, no line")
-	const margin = run((w) => { const native = Fight.weaponCells; Fight.weaponCells = (...args) => { w.setOps(550000); return native(...args) } })
+	const margin = run((w) => { w.setOps(200000); const native = Fight.weaponCells; Fight.weaponCells = (...args) => { w.setOps(550000); return native(...args) } })
 	assert.deepEqual(margin, ["SEARCH CUT [plan B] cause=search margin reached ops=550000/1000000"])
 	const hard = run((w) => w.setOps(990000))
 	assert.equal(hard.length, 1)
