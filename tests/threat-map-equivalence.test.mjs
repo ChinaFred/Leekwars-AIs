@@ -341,7 +341,9 @@ test("target zone (fixed seeds): per cell and per enemy, the same damage as the 
 		}
 		assert.equal(zone.size, [...reference.entries()].filter((entry) => entry.danger > 0).length, `seed ${seed}`)
 		zonePairs += zone.pairsEvaluated
-		exhaustivePairs += reference.pairsEvaluated
+		// parcours exhaustif d'origine : toutes les cases de tir de chaque ennemi contre chaque case libre (la carte de référence,
+		// elle, s'arrête dès que le majorant est atteint et en examine beaucoup moins)
+		exhaustivePairs += inputs.reduce((sum, input) => sum + input.reachable.size, 0) * free.length
 	}
 	assert.ok(touched > 10000, `touched ${touched}`)
 	assert.ok(zonePairs * 4 < exhaustivePairs, `pairs ${zonePairs} vs ${exhaustivePairs}`)

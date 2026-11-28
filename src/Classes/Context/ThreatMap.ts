@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -166,7 +166,8 @@ export class GeometricShotCells implements ShotCellsProvider {
 		return signature
 	}
 
-	private visible(from: Cell, target: Cell): boolean {
+	/** Ligne de vue S → X, mémorisée par paire ordonnée (un seul appel à `Field.lineOfSight` par paire inconnue). */
+	visible(from: Cell, target: Cell): boolean {
 		const key = pairKey(from, target)
 		let visible = this.sight.get(key)
 		if (visible === undefined) {
@@ -441,6 +442,19 @@ interface PreparedEnemy {
 	readonly weights: readonly number[]
 	/** Meilleur plan d'une paire par signature (un même ensemble d'items qui touchent donne le même résultat). */
 	readonly outcomes: Map<number, PairOutcome | null>
+	/** Indices des items dont le motif de lancer n'est pas CIRCLE : leur coup dépend de (dx, dy), pas seulement de la distance. */
+	readonly shaped: readonly number[]
+	/**
+	 * Par distance de Manhattan (rempli à la demande, `distanceInfo`) : somme des poids des items CIRCLE à portée, sans
+	 * ligne de vue exigée (`plainByDistance`) et avec (`sightByDistance`) ; majorant de dégâts (`boundByDistance`) =
+	 * meilleur plan si TOUS les items à portée touchaient (ajouter un item ne diminue jamais le plan exact).
+	 */
+	readonly plainByDistance: number[]
+	readonly sightByDistance: number[]
+	readonly boundByDistance: number[]
+	/** Réutilisés à chaque case X : indices (dans `shotCells`) des cases de tir rangées par distance, distances présentes. */
+	readonly buckets: number[][]
+	readonly distances: number[]
 }
 
 /** Meilleur plan d'une paire (S, X) : il ne dépend que de l'ensemble des items qui touchent depuis S. */
@@ -627,9 +641,14 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts): PreparedEnemy | null {
 	for (let i = 0, weight = 1; i < items.length; i++, weight *= 2) {
 		weights.push(weight)
 	}
+	const shaped: number[] = []
+	items.forEach((item, i) => {
+		if (item.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
+	})
 	return {
 		enemy, variants, items, minRange, maxRange, shotCells,
-		plans: new Map(), hits: new Array<boolean>(items.length).fill(false), weights, outcomes: new Map()
+		plans: new Map(), hits: new Array<boolean>(items.length).fill(false), weights, outcomes: new Map(),
+		shaped, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
 }
 
@@ -703,21 +722,61 @@ function pairOutcome(prepared: PreparedEnemy): PairOutcome | null {
 	return found ? { plan: best, swap: bestSwap, variant: bestVariant } : null
 }
 
+/** Remplit `prepared.hits` d'après une signature (somme des 2^i) : exact tant que les items ne dépassent pas `MAX_SIGNATURE_ITEMS`. */
+function hitsFromSignature(prepared: PreparedEnemy, signature: number): void {
+	const { hits, weights } = prepared
+	for (let i = 0; i < hits.length; i++) {
+		hits[i] = Math.floor(signature / weights[i]!) % 2 === 1
+	}
+}
+
+/**
+ * Données par distance de Manhattan, calculées une fois par ennemi : signature des items CIRCLE à portée (sans et avec
+ * ligne de vue) et majorant de dégâts de la distance (tous les items à portée touchent). Écrase `prepared.hits` : à
+ * n'appeler qu'entre deux paires, jamais entre le remplissage de `hits` et `pairOutcome`.
+ */
+function distanceInfo(prepared: PreparedEnemy, distance: number): number {
+	const { items, hits, weights } = prepared
+	let plain = 0
+	let sight = 0
+	for (let i = 0; i < items.length; i++) {
+		const item = items[i]!
+		const inRange = distance >= item.minRange && distance <= item.maxRange
+		hits[i] = inRange
+		if (inRange && item.launchType === LAUNCH_TYPE.CIRCLE) {
+			if (item.needsLos) sight += weights[i]!
+			else plain += weights[i]!
+		}
+	}
+	prepared.plainByDistance[distance] = plain
+	prepared.sightByDistance[distance] = sight
+	const bound = pairOutcome(prepared)?.plan.damage ?? 0
+	prepared.boundByDistance[distance] = bound
+	return bound
+}
+
 /**
  * Meilleur plan de l'ennemi contre la case `target` : MAX sur ses cases de tir S (pas de somme entre cases),
  * sur ses configurations de force (boosts payés en PT) et sur ses armes (une seule par plan ; hors équipée,
  * elle coûte `WEAPON_SWAP_TP` PT). Hypothèse « se déplace puis tire tout » : un plan = une case S, pas de
  * tir-déplacement-tir. L'ennemi ne peut pas se tenir sur la case X (je l'occupe si j'y vais). Consomme
- * `budget.pairs` ; retourne null si le garde-fou est atteint (calcul de la case abandonné).
+ * `budget.pairs` (une unité par paire réellement examinée) ; retourne "aborted" si le garde-fou est atteint
+ * (calcul de la case abandonné).
  *
  * Économies sans changer le résultat : une case X hors de portée de toute case de tir est écartée sans
- * parcours (distance au départ de l'ennemi − PM > portée maximale) ; une paire hors de toutes les portées
- * n'appelle pas `canHit` ; chaque item est testé une fois par paire pour toutes les configurations ; chaque
- * combinaison (configuration, arme, masque de puces) n'est planifiée qu'une fois par carte ; le meilleur plan
- * d'une paire ne dépend que de l'ensemble des items qui touchent (signature) : il est calculé une fois par
- * signature et par carte, une paire dont aucun item ne touche est écartée sans parcourir les configurations.
- * Le premier plan strictement meilleur dans l'ordre configurations puis armes puis puces seules reste retenu
- * (le premier maximum d'une paire, puis la première paire qui atteint le maximum, comme avant).
+ * parcours (distance au départ de l'ennemi − PM > portée maximale) ; les cases de tir hors de toutes les portées
+ * ne sont pas examinées ; le meilleur plan d'une paire ne dépend que de l'ensemble des items qui touchent
+ * (signature) : calculé une fois par signature et par carte, une paire dont aucun item ne touche est écartée.
+ * Avec `GeometricShotCells`, sans ligne de vue la signature ne dépend que de la distance (table par distance) et
+ * des items à motif de lancer ≠ CIRCLE (testés par paire) ; la ligne de vue n'est demandée que si un item `needsLos`
+ * figure dans la signature (une fois par paire, comme avant).
+ *
+ * Arrêt anticipé : à chaque distance d, le plan de tous les items à portée est un majorant des dégâts de toute paire
+ * à cette distance. Les cases de tir sont parcourues par distance de majorant décroissant (ordre de `shotCells` à
+ * l'intérieur d'une distance) et le parcours s'arrête quand le majorant restant est strictement inférieur au meilleur
+ * plan, ou, à majorant égal, une fois dépassé l'indice de la case retenue (une case d'indice plus grand ne peut que
+ * l'égaler). Le gagnant est donc exactement l'ancien : le premier maximum dans l'ordre de `shotCells` (à dégâts égaux,
+ * l'indice d'origine le plus petit).
  */
 function bestThreat(
 	prepared: PreparedEnemy,
@@ -725,66 +784,129 @@ function bestThreat(
 	provider: ShotCellsProvider,
 	budget: { pairs: number, max: number }
 ): EnemyThreat | null | "aborted" {
-	const { enemy, variants, items, hits, weights, outcomes } = prepared
+	const { enemy, variants, items, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped } = prepared
 	const origin = enemy.reachable.startCell
 	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - enemy.reachable.mp > prepared.maxRange) {
 		return null
 	}
 	const memoizable = items.length <= MAX_SIGNATURE_ITEMS
+	const geometric = memoizable && provider instanceof GeometricShotCells ? provider : null
+
+	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
+	distances.length = 0
+	for (let k = 0; k < shotCells.length; k++) {
+		const from = shotCells[k]!
+		const distance = Math.abs(from.x - target.x) + Math.abs(from.y - target.y)
+		if (distance === 0 || distance < prepared.minRange || distance > prepared.maxRange) {
+			continue
+		}
+		const bound = boundByDistance[distance] ?? distanceInfo(prepared, distance)
+		if (bound <= 0) {
+			continue
+		}
+		let bucket = buckets[distance]
+		if (bucket === undefined) {
+			bucket = []
+			buckets[distance] = bucket
+		}
+		if (bucket.length === 0) {
+			let at = distances.length
+			distances.push(distance)
+			while (at > 0 && boundByDistance[distances[at - 1]!]! < bound) {
+				distances[at] = distances[at - 1]!
+				at--
+			}
+			distances[at] = distance
+		}
+		bucket.push(k)
+	}
+
 	let best: ShotPlan = EMPTY_PLAN
 	let bestSwap = 0
 	let bestVariant = 0
-	let bestCell: Cell | null = null
-	for (const from of prepared.shotCells) {
-		if (budget.pairs >= budget.max) {
-			return "aborted"
+	let bestIndex = Number.POSITIVE_INFINITY
+	let aborted = false
+	scan:
+	for (const distance of distances) {
+		const bound = boundByDistance[distance]!
+		if (bound < best.damage) {
+			break
 		}
-		budget.pairs++
-		if (from.x === target.x && from.y === target.y) {
-			continue
-		}
-		const distance = Math.abs(from.x - target.x) + Math.abs(from.y - target.y)
-		if (distance < prepared.minRange || distance > prepared.maxRange) {
-			continue
-		}
-		let signature = 0
-		if (provider.hitSignature !== undefined) {
-			signature = provider.hitSignature(from, target, items, weights, hits)
-		} else {
-			for (let i = 0; i < items.length; i++) {
-				const item = items[i]!
-				const hit = distance >= item.minRange && distance <= item.maxRange && provider.canHit(from, target, item)
-				hits[i] = hit
-				if (hit) {
-					signature += weights[i]!
+		const bucket = buckets[distance]!
+		for (const k of bucket) {
+			// Au majorant déjà atteint, une case d'indice plus grand que la retenue ne peut que l'égaler : sans effet.
+			if (best.damage >= bound && k > bestIndex) {
+				break
+			}
+			if (budget.pairs >= budget.max) {
+				aborted = true
+				break scan
+			}
+			budget.pairs++
+			const from = shotCells[k]!
+			let signature = 0
+			if (geometric !== null) {
+				const dx = target.x - from.x
+				const dy = target.y - from.y
+				signature = prepared.plainByDistance[distance]!
+				let sight = prepared.sightByDistance[distance]!
+				for (const i of shaped) {
+					const item = items[i]!
+					if (distance >= item.minRange && distance <= item.maxRange && isCellInLaunchPattern(item.launchType, dx, dy)) {
+						if (item.needsLos) sight += weights[i]!
+						else signature += weights[i]!
+					}
+				}
+				if (sight > 0 && geometric.visible(from, target)) {
+					signature += sight
+				}
+			} else if (provider.hitSignature !== undefined) {
+				signature = provider.hitSignature(from, target, items, weights, hits)
+			} else {
+				for (let i = 0; i < items.length; i++) {
+					const item = items[i]!
+					const hit = distance >= item.minRange && distance <= item.maxRange && provider.canHit(from, target, item)
+					hits[i] = hit
+					if (hit) {
+						signature += weights[i]!
+					}
 				}
 			}
-		}
-		if (signature === 0) {
-			continue
-		}
-		let outcome: PairOutcome | null | undefined = memoizable ? outcomes.get(signature) : undefined
-		if (outcome === undefined) {
-			outcome = pairOutcome(prepared)
-			if (memoizable) {
-				outcomes.set(signature, outcome)
+			if (signature === 0) {
+				continue
+			}
+			let outcome: PairOutcome | null | undefined = memoizable ? outcomes.get(signature) : undefined
+			if (outcome === undefined) {
+				if (geometric !== null) {
+					hitsFromSignature(prepared, signature)
+				}
+				outcome = pairOutcome(prepared)
+				if (memoizable) {
+					outcomes.set(signature, outcome)
+				}
+			}
+			if (outcome !== null && (outcome.plan.damage > best.damage || (outcome.plan.damage === best.damage && k < bestIndex))) {
+				best = outcome.plan
+				bestSwap = outcome.swap
+				bestVariant = outcome.variant
+				bestIndex = k
 			}
 		}
-		if (outcome !== null && outcome.plan.damage > best.damage) {
-			best = outcome.plan
-			bestSwap = outcome.swap
-			bestVariant = outcome.variant
-			bestCell = from
-		}
 	}
-	if (bestCell === null) {
+	for (const distance of distances) {
+		buckets[distance]!.length = 0
+	}
+	if (aborted) {
+		return "aborted"
+	}
+	if (bestIndex === Number.POSITIVE_INFINITY) {
 		return null
 	}
 	return {
 		enemyId: enemy.id,
 		name: enemy.name,
 		damage: best.damage,
-		shotCell: bestCell,
+		shotCell: shotCells[bestIndex]!,
 		weapon: best.weapon,
 		weaponShots: best.weaponShots,
 		chips: best.chips,
