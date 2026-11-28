@@ -215,6 +215,7 @@ Pour chaque case que je peux atteindre : somme, sur les ennemis, de leurs meille
 - **Boosts adverses** : jusqu'à 3 puces de force ou de PT (`MAX_THREAT_BOOSTS`) lancées avant de tirer.
 - **Portée** : l'ennemi se déplace (PM maximaux vus) puis tire ; distance, motif de lancer, puis ligne de vue si
   l'item l'exige. La valeur d'une case est le maximum sur ses cases de tir.
+  Même résultat qu'un parcours exhaustif (même gagnant, premier maximum dans l'ordre des cases de tir), moins de paires : table par distance des items qui touchent sans ligne de vue (la ligne de vue n'est demandée que si un item `needsLos` touche), et arrêt dès que le majorant restant (plan de tous les items à portée à cette distance) n'atteint plus le meilleur plan ; `MAX_THREAT_PAIRS` compte les paires réellement examinées. Gain mesuré sous Node, sans ops : 12 à 16 fois moins de paires, 6 à 7 fois moins de lignes de vue ; ops en combat non mesurées.
 - **Garde-fous** : `MAX_THREAT_PAIRS` = 16 000 paires (case de tir, ma case) et arrêt à 60 % des opérations (`OPS_BUDGET.THREAT_MAP`, avant 80 % : combat 55041971 tour 6, 886 lignes de vue sur 1 830 paires ont épuisé le tour, IA immobile et morte) ;
   au-delà, `truncated` : les cases non évaluées sont absentes, jamais présentées comme sûres.
 

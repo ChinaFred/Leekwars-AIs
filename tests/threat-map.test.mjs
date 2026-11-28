@@ -516,9 +516,11 @@ test("an empty reachable set or no enemy gives a map with zero danger and no fai
 })
 
 test("pair cap default: 113 cells (7 MP, open ground) against a 7 MP enemy are fully evaluated; an 8 MP enemy truncates", () => {
-	const gun = weapon({ minRange: 1, maxRange: 40 })
+	// Arme à ligne de vue toujours bouchée : aucune paire ne touche, l'arrêt par majorant ne peut rien élaguer (parcours complet).
+	const gun = weapon({ minRange: 1, maxRange: 40, needsLos: true })
 	const build = (enemyMp) => {
 		const grid = makeGrid(41, 21)
+		globalThis.Field.lineOfSight = () => false
 		const { me, myReach } = setupMe(grid, [10, 10], 7)
 		const { input } = addEnemy(grid, me, 2, [28, 10], { mp: enemyMp, weaponItem: gun })
 		return { myReach, input, map: buildThreatMap(me, myReach, [input], 1) }
@@ -537,7 +539,8 @@ test("pair cap default: 113 cells (7 MP, open ground) against a 7 MP enemy are f
 test("pair cap: the map is truncated, unevaluated cells are absent (never shown as safe)", () => {
 	const grid = makeGrid(21, 21)
 	const { me, myReach } = setupMe(grid, [5, 10], 2) // 13 cases
-	const gun = weapon({ minRange: 1, maxRange: 20 })
+	const gun = weapon({ minRange: 1, maxRange: 20, needsLos: true })
+	globalThis.Field.lineOfSight = () => false // ligne de vue toujours bouchée : parcours complet (pas d'arrêt par majorant)
 	const { input } = addEnemy(grid, me, 2, [12, 10], { mp: 2, weaponItem: gun })
 	assert.equal(MAX_THREAT_PAIRS > 169, true)
 
@@ -551,7 +554,7 @@ test("pair cap: the map is truncated, unevaluated cells are absent (never shown 
 	assert.equal(capped.size, 2) // 2 cases complètes (26 paires), la 3e est abandonnée
 	assert.equal(capped.pairsEvaluated, 30)
 	assert.equal(capped.candidateCells, 13)
-	assert.equal(capped.dangerAt(grid.cell(5, 10)), 45)
+	assert.equal(capped.dangerAt(grid.cell(5, 10)), 0)
 	assert.equal(capped.dangerAt(grid.cell(7, 10)), null)
 	assert.ok(capped.safestCells().every((cell) => capped.has(cell)))
 })
@@ -652,10 +655,12 @@ test("pairs outside every range never reach the provider, and the danger equals 
 	const reference = buildThreatMap(me, myReach, [input], 1)
 	let calls = 0
 	const base = new GeometricShotCells()
-	const counting = { canHit: (a, b, c) => { calls++; return base.canHit(a, b, c) } }
+	const distances = []
+	const counting = { canHit: (a, b, c) => { calls++; distances.push(Math.abs(a.x - b.x) + Math.abs(a.y - b.y)); return base.canHit(a, b, c) } }
 	const counted = buildThreatMap(me, myReach, [input], 1, { provider: counting })
 	for (const entry of reference.entries()) assert.equal(counted.dangerAt(entry.cell), entry.danger)
-	assert.ok(calls < counted.pairsEvaluated, `${calls} calls for ${counted.pairsEvaluated} pairs`)
+	assert.ok(calls > 0 && calls <= counted.pairsEvaluated, `${calls} calls for ${counted.pairsEvaluated} pairs`)
+	assert.ok(distances.every((distance) => distance >= 1 && distance <= 3), `distances ${distances}`)
 })
 
 test("a cell farther than the enemy's movement plus its longest range is skipped without any pair", () => {
@@ -1394,7 +1399,8 @@ test("target zone: same damage per cell as the exhaustive search with obstacles,
 		const touched = assertSameDamage(zone, reference)
 		assert.ok(touched > 150, `touched ${touched}`)
 		exhaustivePairs = reference.pairsEvaluated
-		assert.ok(zone.pairsEvaluated * 8 < exhaustivePairs, `pairs ${zone.pairsEvaluated} vs ${exhaustivePairs}`)
+		// la carte de danger de référence s'arrête désormais dès que le majorant est atteint (moins de paires qu'avant) : la zone en garde moins
+		assert.ok(zone.pairsEvaluated < exhaustivePairs, `pairs ${zone.pairsEvaluated} vs ${exhaustivePairs}`)
 		// un fournisseur sans `hitSignature` ni motif déclaré : bornes par portée seule (plus de paires), mêmes dégâts
 		const base = new GeometricShotCells()
 		const plain = { canHit: (a, b, c) => base.canHit(a, b, c) }
@@ -1516,7 +1522,8 @@ test("search cut: danger map and target zone emit exactly one red line per cut, 
 	const setup = () => {
 		const grid = makeGrid(21, 21)
 		const { me, myReach } = setupMe(grid, [5, 10], 2) // 13 cases
-		const { input } = addEnemy(grid, me, 2, [12, 10], { mp: 2, weaponItem: weapon({ minRange: 1, maxRange: 20 }) })
+		globalThis.Field.lineOfSight = () => false // ligne de vue bouchée : pas d'arrêt par majorant, parcours complet
+		const { input } = addEnemy(grid, me, 2, [12, 10], { mp: 2, weaponItem: weapon({ minRange: 1, maxRange: 20, needsLos: true }) })
 		return { me, myReach, input }
 	}
 	try {
