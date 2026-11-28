@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "../Brain/ChestTrap.js"
 import { equipOpeningWeapon } from "../Brain/OpeningWeapon.js"
@@ -15,21 +15,13 @@ import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
-import { initLeekLogging, log, LogConfig, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
- * Configuration de journalisation de mon poireau : tous les contextes actifs sauf les trois zones affichées
- * (`ACCESSIBLE_ZONE`, `DANGER_ZONE`, `TARGET_ZONE`) : la zone visée coûte 290k à 690k ops par tour. Les réactiver
- * pour une mise au point.
+ * Profil : l'agressivité fixée ici choisit l'objectif du faisceau (`objectiveFor`) et les seuils du repli gelé. Il installe
+ * aussi la journalisation (zones affichées coupées par défaut) : pour une mise au point, `.showTargetZone()`,
+ * `.showDangerZone()` ou `.showAccessibleZone()` à la suite de la déclaration.
  */
-export const leekLogConfig = new LogConfig({
-	[LOG_CONTEXT.ACCESSIBLE_ZONE]: false,
-	[LOG_CONTEXT.DANGER_ZONE]: false,
-	[LOG_CONTEXT.TARGET_ZONE]: false
-})
-initLeekLogging(leekLogConfig)
-
-/** Profil : l'agressivité fixée ici choisit l'objectif du faisceau (`objectiveFor`) et les seuils du repli gelé. */
 const leekProfile = new LeekProfile(50)
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */

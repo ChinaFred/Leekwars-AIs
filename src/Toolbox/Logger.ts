@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -127,12 +127,21 @@ export class LogConfig {
 /** Configuration courante (état du module) : tous les contextes actifs tant qu'aucune init n'a eu lieu. */
 let currentConfig = new LogConfig()
 
+/** Vrai dès qu'une configuration a été installée par `initLeekLogging` (faux après `resetLeekLogging`). */
+let installed = false
+
+/** Vrai si une configuration a déjà été installée : un profil de poireau ne l'écrase alors pas (voir `LeekProfile`). */
+export function isLeekLoggingInstalled(): boolean {
+	return installed
+}
+
 /**
  * Installe la configuration de journalisation du poireau et la renvoie. Accepte une `LogConfig` (utilisée
  * telle quelle, donc modifiable ensuite) ou des drapeaux partiels ; toute autre valeur (absente, `null`,
  * non objet) donne une configuration par défaut, tous contextes actifs.
  */
 export function initLeekLogging(config?: LogConfig | LogFlags | null): LogConfig {
+	installed = true
 	if (config instanceof LogConfig) {
 		currentConfig = config
 	} else if (config !== null && config !== undefined && typeof config === "object") {
@@ -145,6 +154,7 @@ export function initLeekLogging(config?: LogConfig | LogFlags | null): LogConfig
 
 /** Réinitialise : nouvelle configuration par défaut, tous contextes actifs (utile aux tests). */
 export function resetLeekLogging(): LogConfig {
+	installed = false
 	currentConfig = new LogConfig()
 	return currentConfig
 }

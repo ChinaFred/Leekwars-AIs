@@ -160,7 +160,7 @@ par type et par tour (le plus grand gain), jamais tant que l'effet est actif. Fo
 
 ## Agressivité (`LeekProfile`, `BookObjective.ts`, `TacticalScore.ts`)
 
-`LeekProfile(agressivité)` fixe l'agressivité (0–100, immuable ; `Kassbi_Book.ts` : 50). Les comportements permis (`allowHealing`, `allowShielding`, `allowHiding`, tous vrais) sont à revoir.
+`LeekProfile(agressivité)` fixe l'agressivité (0–100, immuable ; `Kassbi_Book.ts` : 50) et installe la journalisation du poireau (premier profil construit seulement). Les comportements permis (`allowHealing`, `allowShielding`, `allowHiding`, tous vrais) sont à revoir.
 
 **Livre** : l'agressivité choisit le scénario retenu par le score (`objectiveFor`, interpolation linéaire des poids du `TurnOutcome`, 50 = `OBJECTIVES.damage`). Soin et bouclier ne sont plus filtrés par des seuils : permis si le profil l'autorise (soin seulement s'il manque des PV), le score tranche. La pénalité létale ne dépend pas de l'agressivité. Poids non calibrés :
 
@@ -225,8 +225,8 @@ armes, sélection bornée des boosts, élagage des configurations dominées (`te
 ## Journalisation (`Toolbox/Logger.ts`, `Toolbox/Marker.ts`)
 
 Toute sortie passe par `log(texte, contexte)` ; `Logger.ts` est le seul fichier qui écrit dans le log de combat,
-`Marker.ts` le seul qui marque le terrain ou met en pause. Tous les contextes sont actifs par défaut (`LogConfig`), sauf `ACCESSIBLE_ZONE`, `DANGER_ZONE` et `TARGET_ZONE`, coupés dans `leekLogConfig` (`Kassbi_Book.ts`) : la zone visée coûte 290k à 690k ops par tour ; les réactiver pour une mise au point :
-`leekLogConfig.setEnabled(LOG_CONTEXT.DANGER_ZONE, true)`. Un texte paresseux (`() => string`) n'est évalué que si son contexte est actif.
+`Marker.ts` le seul qui marque le terrain ou met en pause. Tous les contextes sont actifs par défaut (`LogConfig`), sauf `ACCESSIBLE_ZONE`, `DANGER_ZONE` et `TARGET_ZONE`, coupés par `LeekProfile` : la zone visée coûte 290k à 690k ops par tour ; les réactiver pour une mise au point en chaînant
+`new LeekProfile(50).showDangerZone()` (ou `showAccessibleZone`, `showTargetZone`). Un texte paresseux (`() => string`) n'est évalué que si son contexte est actif.
 
 Contextes utiles à l'analyse : `PLANNING` (plan avant exécution, replis `[Tactical]`, `[Reserve]`), `THREAT`,
 `REACHABLE`, `MEMORY`, `CHIP` (`[Boost]`), `OPERATIONS` (ligne `Operations:` de fin de tour), `ERROR` (en rouge).
