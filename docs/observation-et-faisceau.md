@@ -92,7 +92,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    proche).
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
-   - danger exposé = danger de la case finale, moins les boucliers lancés ; 0 si le tir tue le dernier ennemi
+   - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de 1000.
 3. **Score d'un tour** (objectif `damage`, agressivité 50) :

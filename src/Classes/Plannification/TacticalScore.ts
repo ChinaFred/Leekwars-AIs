@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { ShotCandidate, baseMeanDamage, maxUsesOf } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
@@ -138,8 +138,9 @@ export function protections(me: Me, healing: boolean, shielding: boolean, budget
 				chips: [...previous.chips, chip], cost: previous.cost + chip.cost,
 				heal: Math.min(me.maxLife - me.life,
 					previous.heal + featureValue(chip, Effect.HEAL) * (1 + me.wisdom / 100)),
-				// Crédit prudent en valeur de base, sans prétendre simuler la résistance du lanceur.
-				absolute: previous.absolute + featureValue(chip, Effect.ABSOLUTE_SHIELD),
+				// Bouclier absolu amplifié par ma résistance actuelle (boost compris, hypothèse : `me.resistance` l'inclut) ; durée non
+				// simulée ici (repli à un tour).
+				absolute: previous.absolute + featureValue(chip, Effect.ABSOLUTE_SHIELD) * (1 + (me.resistance || 0) / 100),
 				relative: Math.min(100, previous.relative + featureValue(chip, Effect.RELATIVE_SHIELD))
 			})
 		}

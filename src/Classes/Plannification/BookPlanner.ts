@@ -106,7 +106,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
-		buffs: catalog.buffs, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })),
+		buffs: catalog.buffs, shields: catalog.shields, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })),
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon)
 	}
 	const toZone = (cells: ReadonlyArray<{ cell: Cell; cost: number }>): Zone =>

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -363,4 +363,54 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 		chips: picked,
 		tpUsed
 	}
+}
+
+/**
+ * Identifiants des effets de résistance et de sagesse brutes (TYPE_RAW_BUFF_RESISTANCE = 42, TYPE_RAW_BUFF_WISDOM = 44) : déduits
+ * des données de l'API (`chip/get-all` : solidification = effet 42, 180-200 sur 3 tours ; knowledge = effet 44, 250-270 sur
+ * 2 tours). Les NOMS de ces deux types ne sont pas confirmés par une doc : hypothèse non vérifiée en combat.
+ */
+const RAW_BUFF_RESISTANCE_ID = 42
+const RAW_BUFF_WISDOM_ID = 44
+
+/** La feature est-elle un boost de résistance (`RAW_BUFF_RESISTANCE`, non amplifiable) ? */
+export function isResistanceBoostType(type: number): boolean {
+	return type === (Effect.RAW_BUFF_RESISTANCE ?? RAW_BUFF_RESISTANCE_ID)
+}
+
+/** La feature est-elle un boost de sagesse (`RAW_BUFF_WISDOM`, non amplifiable) ? */
+export function isWisdomBoostType(type: number): boolean {
+	return type === (Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
+}
+
+function rawBoostOf(chip: Chip, is: (type: number) => boolean): number {
+	let gain = 0
+	for (const feature of chip.features ?? []) if (is(feature.type)) gain += (feature.minValue + feature.maxValue) / 2
+	return gain > 0 ? gain : 0
+}
+
+function rawBoostTurns(chip: Chip, is: (type: number) => boolean): number {
+	let turns = 0
+	for (const feature of chip.features ?? []) if (is(feature.type)) turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
+	return turns
+}
+
+/** Résistance moyenne ajoutée par une puce lancée sur soi (Solidification) ; 0 sinon. */
+export function resistanceBoostOf(chip: Chip): number { return rawBoostOf(chip, isResistanceBoostType) }
+/** Durée en tours (la plus longue) du boost de résistance d'une puce ; 0 si elle n'en a pas. */
+export function resistanceBoostTurns(chip: Chip): number { return rawBoostTurns(chip, isResistanceBoostType) }
+/** Sagesse moyenne ajoutée par une puce lancée sur soi (Connaissance) ; 0 sinon. */
+export function wisdomBoostOf(chip: Chip): number { return rawBoostOf(chip, isWisdomBoostType) }
+/** Durée en tours (la plus longue) du boost de sagesse d'une puce ; 0 si elle n'en a pas. */
+export function wisdomBoostTurns(chip: Chip): number { return rawBoostTurns(chip, isWisdomBoostType) }
+
+/** Durée en tours (la plus longue) des features de bouclier d'une puce ; 1 (tour du lancer seul) si elle n'en donne pas ou sans durée. */
+export function shieldTurnsOf(chip: Chip): number {
+	let turns = 0
+	for (const feature of chip.features ?? []) {
+		if (feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD) {
+			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
+		}
+	}
+	return Math.max(1, turns)
 }
