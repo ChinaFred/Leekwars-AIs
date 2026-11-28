@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { LaserHits, isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
+import { activePrimary, primaryFirst, targetWeight } from "../Context/PrimaryTargets.js"
 import { aliveEnemies } from "../Context/Targets.js"
 import { ShotCandidate, toCandidate } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
@@ -175,7 +176,10 @@ function evaluate(
 	if (tp > TACTICAL_LIMITS.tp) budget.bound("PT", tp, TACTICAL_LIMITS.tp, "cells/PT bound")
 	if (!Number.isInteger(tp) || tp < 0) throw new Unavailable("cells/PT bound")
 
-	const enemies = aliveEnemies().filter((enemy) => enemy.life > 0)
+	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
+	// Cibles principales d'abord (objectif de progression `enemies[0]`, bornes de nombre) ; dégâts sur les autres à poids réduit.
+	const primary = activePrimary(living)
+	const enemies = primaryFirst(living, primary)
 	preparation.enemies.push(...enemies.map((enemy) => ({ enemy, cell: enemy.cell })))
 	if (threat.enemyCount !== enemies.length) throw new Unavailable("stale/inconsistent enemy count")
 	// La validation fait partie du budget, pas seulement la recherche qui la suit.
@@ -443,7 +447,7 @@ function evaluate(
 			const usefulDamage = Math.min(target.life, attack.damage)
 			const tpUsed = cost + equip + protection.cost
 			const collateral = laser === null ? 0 : laserBalance(laser, attack.weaponShots, (entity) => netDamage(item, entity), target)
-			const score = usefulDamage + collateral -
+			const score = usefulDamage * targetWeight(primary, target) + collateral -
 				riskCost(me, risk, protection, danger, killsLastEnemy(attack.damage, target, enemies.length), lifeFraction) +
 				weight * protection.heal
 			if (!beats(budget.incumbent, doomed, usefulDamage, score, danger, tpUsed, target, undefined, undefined, shot.cost + ending.cost)) continue
@@ -903,6 +907,7 @@ function evaluate(
 				const nextTurn = nextValue(ending.index, protection, state)
 				if (attack.damage > 0 || protection.heal > 0 || shieldCredit(protection, finalDanger) > 0) actionable = true
 				const usefulDamage = Math.min(option.target.life, attack.damage)
+				const valued = targetWeight(primary, option.target)
 				// Touches collatérales du laser (ennemis en plus, alliés en moins) ; avec la force boostée, ses dégâts.
 				const shooter = option.laser?.candidates[variant.strength ? 1 : 0] ?? null
 				const collateral = option.laser && shooter && attack.weaponShots > 0
@@ -916,12 +921,12 @@ function evaluate(
 				// Tours suivants du boost, plafonnés par les PV qui restent à la cible après ce tour, eux aussi pondérés :
 				// des dégâts remis à plus tard ne valent jamais ceux de ce tour (un boost ne bat pas le coup fatal à égalité).
 				if (attack.damage > 0 && !doomed) {
-					future = Math.min((option.target.life - usefulDamage) * FUTURE_TURN_WEIGHT, option.tables.future[v]!)
+					future = valued * Math.min((option.target.life - usefulDamage) * FUTURE_TURN_WEIGHT, option.tables.future[v]!)
 				}
 				// Critiques de ce tour (agilité) : sans objet si le tir tue la cible.
 				const critNow = variant.agility && attack.damage > 0 && attack.damage < option.target.life
-					? usefulDamage * agilityCritGain(me, variant.agility) : 0
-				const score = usefulDamage + collateral + critNow - riskCost(me, risk, protection, finalDanger, kills, lifeFraction) +
+					? valued * usefulDamage * agilityCritGain(me, variant.agility) : 0
+				const score = valued * usefulDamage + collateral + critNow - riskCost(me, risk, protection, finalDanger, kills, lifeFraction) +
 					weight * protection.heal + future + nextTurn
 				const firingDistanceAtEnd = firingDistance(option.target, ending.cell)
 				// Même départage que le plan de progression (trajet futur, seulement sans tir d'arme à portée).

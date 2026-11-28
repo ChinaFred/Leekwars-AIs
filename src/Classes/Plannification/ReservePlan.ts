@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds, laserRefusal } from "../Context/LaserShot.js"
+import { activePrimary, primaryFirst, targetWeight } from "../Context/PrimaryTargets.js"
 import { aliveEnemies } from "../Context/Targets.js"
 import { maxUsesOf, toCandidate } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
@@ -168,7 +169,10 @@ export function executeReservePlan(
 	let moved = false
 	let spentMp = 0
 	try {
-		const allEnemies = aliveEnemies().filter((enemy) => enemy.life > 0)
+		const living = aliveEnemies().filter((enemy) => enemy.life > 0)
+		// Cibles principales d'abord : la borne `RESERVE_LIMITS.enemies` et l'objectif `enemies[0]` ne doivent pas écarter le poireau.
+		const primary = activePrimary(living)
+		const allEnemies = primaryFirst(living, primary)
 		if (allEnemies.length === 0 || me.life <= 0) return true
 		const enemies = allEnemies.slice(0, RESERVE_LIMITS.enemies)
 		const positions = allEnemies.map((enemy) => ({ enemy, cell: enemy.cell }))
@@ -276,7 +280,13 @@ export function executeReservePlan(
 		let best: Shot | null = null
 		const laserKind = laserKinds(me)
 		const consider = (shot: Shot): void => {
-			if (best === null || shot.cost < best.cost) { best = shot; return }
+			if (best === null) { best = shot; return }
+			// Un tir sur une principale passe avant un tir sur une autre cible (poids réduit), même plus cher en PM : sinon le
+			// repli rechoisirait les invocations posées à portée. À poids égal, ordre inchangé : coût, puis dégâts pondérés.
+			const valued = targetWeight(primary, shot.target)
+			const bestValued = targetWeight(primary, best.target)
+			if (valued !== bestValued) { if (valued > bestValued) best = shot; return }
+			if (shot.cost < best.cost) { best = shot; return }
 			if (shot.cost !== best.cost) return
 			const candidateDanger = danger(shot.cell)
 			const bestDanger = danger(best.cell)

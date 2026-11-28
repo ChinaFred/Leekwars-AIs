@@ -9,6 +9,7 @@ import { EnemyMemory } from "../dist/Classes/Context/EnemyMemory.js"
 import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
 import { StagnationTracker } from "../dist/Classes/Context/StagnationTracker.js"
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
+import { primaryTargets, resetPrimaryTargets } from "../dist/Classes/Context/PrimaryTargets.js"
 import { planAct } from "../dist/Brain/PlanActScenario.js"
 import { isCellInLaunchPattern } from "../dist/Classes/Context/LaunchPattern.js"
 import { initLeekLogging, LogConfig, LOG_CONTEXT } from "../dist/Toolbox/Logger.js"
@@ -1072,4 +1073,25 @@ test("joint plan without a shot: boost only if it lasts and the enemy can come i
 	assert.deepEqual(reachable.events, ["chip:protein:1", "move:1,0:1"]) // boost avant le déplacement final
 	const brief = setup({ gun: item("gun", 3, 10, { maxRange: 4 }), chips: [boost("protein", 3, 38, 100, 1)] })
 	assert.equal(brief.evaluate().plan.boost, undefined)
+})
+
+// Combat 55055291 : des bulbes sans bouclier (dégâts nets pleins) détournaient le tir du poireau dont le bouclier absorbe.
+test("primary targets: a summon appearing after turn 1 does not take the shot from the shielded primary leek", () => {
+	const shot = (fixPrimary) => {
+		const w = world({ tp: 6, positions: [[3, 0], [2, 0]] })
+		w.enemies[0].absoluteShield = 8 // poireau : 10 - 8 = 2 net par tir ; bulbe : 10 net
+		const bulb = w.enemies.pop()
+		resetPrimaryTargets()
+		if (fixPrimary) primaryTargets() // tour 1 : seul le poireau est présent
+		w.enemies.push(bulb) // le bulbe apparaît au tour 2
+		Fight.turn = 2
+		const reachable = computeReachableCells(w.me, w.me.mp, 2)
+		const threat = new ThreatMap(w.me.id, 2, new Map([...reachable.entries()].map((entry) =>
+			[xyKey(entry.cell), { cell: entry.cell, mpCost: entry.cost, danger: 0, breakdown: [] }])), {
+			candidateCells: reachable.size, truncated: false, inputsTruncated: false, pairsEvaluated: 0, lineOfSightCalls: 0, enemyCount: 2
+		})
+		return w.evaluate({ reachable, threat }).plan.target.id
+	}
+	assert.equal(shot(false), 3, "sans cibles principales : le bulbe, dégâts nets plus grands")
+	assert.equal(shot(true), 2, "avec : le poireau (6 net contre 30 x 0,15)")
 })

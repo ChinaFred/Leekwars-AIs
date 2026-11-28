@@ -93,6 +93,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    étape (les autres ne peuvent pas être retenus par la sélection : résultat identique) ; au tour 1, tous le sont.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
+   - cible NON principale (apparue après le tour 1, `PrimaryTargets.ts`) tant qu'une principale vit dans l'état simulé : `TurnOutcome.targetWeight` = 0,15 pondère les dégâts du score (pas les PV retirés dans la simulation) et `kills` est faux ;
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de 1000.

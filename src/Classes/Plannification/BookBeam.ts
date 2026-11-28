@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
 import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
+import { primaryTargets, targetWeight } from "../Context/PrimaryTargets.js"
 import { EnemyMover } from "./BookEnemyModel.js"
 import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -303,6 +304,8 @@ interface StateFacts {
 	readonly alive: number
 	/** Duel appliqué à cet état (`env.duel`, sauf sous le seuil de PV des boosts). */
 	readonly duel: DuelState | null
+	/** Cibles principales si l'une vit encore dans cet état simulé (les autres valent `NON_PRIMARY_TARGET_WEIGHT`), sinon null. */
+	readonly primary: ReadonlySet<number> | null
 }
 
 function factsOf(env: BeamEnv, state: SimState): StateFacts {
@@ -310,8 +313,14 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let relative = 0
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 	let alive = 0
-	for (const enemy of state.enemies) if (enemy.life > 0) alive++
-	return { absolute, relative, alive, duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null }
+	const ids = primaryTargets()
+	let primary: ReadonlySet<number> | null = null
+	for (const enemy of state.enemies) {
+		if (enemy.life <= 0) continue
+		alive++
+		if (ids !== null && ids.has(enemy.enemy.id)) primary = ids
+	}
+	return { absolute, relative, alive, primary, duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null }
 }
 
 /** Ce qui ne dépend que de la case finale : lu une fois par case au lieu d'une fois par candidat. */
@@ -368,6 +377,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	}
 	const dealt = p.net * p.critical
 	const damage = p.target === null ? 0 : Math.min(p.target.life, dealt)
+	const weight = p.target === null ? 1 : targetWeight(facts.primary, p.target.enemy)
 	const won = p.target !== null && facts.alive === 1 && dealt >= p.target.life * KILL_MARGIN
 	const credit = Math.min(danger, absolute + danger * relative / 100)
 	const exposed = won ? 0 : danger - credit
@@ -399,8 +409,9 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const limit = (state.life + heal) * (duel === null ? 1 : duel.accept)
 	const lethal = !won && (exposed >= limit || (duel !== null && duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * state.life))
 	const outcome: TurnOutcome = {
-		damage, heal, shield: won ? 0 : credit, exposed, kills: p.target !== null && damage >= p.target.life, won,
-		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length
+		damage, heal, shield: won ? 0 : credit, exposed, kills: p.target !== null && weight === 1 && damage >= p.target.life, won,
+		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length,
+		...(weight === 1 ? {} : { targetWeight: weight }) // absent à poids plein : sortie inchangée
 	}
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	const score = env.objective.score(judged) - (lethal ? LETHAL_PENALTY + exposed - limit : 0)

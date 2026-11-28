@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -17,7 +17,10 @@ export interface TurnOutcome {
 	readonly exposed: number
 	/** Distance de Manhattan gagnée vers l'ennemi vivant le plus proche (négative si je recule). */
 	readonly progress: number
+	/** Mise à mort valorisée : faux sur une cible non principale tant qu'une principale vit (`PrimaryTargets.ts`). */
 	readonly kills: boolean
+	/** Poids des dégâts sur la cible (`targetWeight`, 1 par défaut) : sert au score seulement, `damage` reste les PV réellement retirés. */
+	readonly targetWeight?: number
 	readonly won: boolean
 	readonly tpSpent: number
 	readonly boostsCast: number
@@ -38,7 +41,7 @@ export const PROGRESS_WEIGHT = 1.25
 function weighted(name: string, w: Weights): BookObjective {
 	return {
 		name,
-		score: (o) => w.damage * o.damage + w.heal * o.heal + w.shield * o.shield - w.exposed * o.exposed + (o.kills ? w.kill * o.damage : 0) +
+		score: (o) => w.damage * o.damage * (o.targetWeight ?? 1) + w.heal * o.heal + w.shield * o.shield - w.exposed * o.exposed + (o.kills ? w.kill * o.damage : 0) +
 			(o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }
