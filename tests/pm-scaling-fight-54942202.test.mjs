@@ -276,19 +276,20 @@ test("the approach computes only cells within the planned approach cost, not the
 	} finally { done() }
 })
 
-test("the threat map stops at the global search ceiling instead of exhausting the turn", () => {
+test("the threat map stops at its own 40 % ceiling, below the global search cap, instead of exhausting the turn", () => {
 	try {
 		const free = arena({ mp: 5, k: 164, e: 218, turn: 5, ops: { start: 0, perLineOfSight: 0 } })
 		assert.equal(free.memory.getThreatMap().truncated, false)
-		// Chaque ligne de vue coûte 4 000 ops (synthétique) : 		depuis 790 000, le plafond de 800 000 est franchi à la 3e.
-				const costly = arena({ mp: 5, k: 164, e: 218, turn: 5, ops: { start: 790000, perLineOfSight: 4000 } })
+		// Chaque ligne de vue coûte 4 000 ops (synthétique) : depuis 390 000, le plafond de 400 000 est franchi à la 3e.
+		const costly = arena({ mp: 5, k: 164, e: 218, turn: 5, ops: { start: 390000, perLineOfSight: 4000 } })
 		const map = costly.memory.getThreatMap()
 		assert.equal(map.truncated, true)
 		assert.ok(map.size < map.candidateCells, `${map.size}/${map.candidateCells} cells`)
 		assert.ok(costly.stats.lineOfSight <= free.stats.lineOfSight / 4, `${costly.stats.lineOfSight} vs ${free.stats.lineOfSight} LoS`)
+		// Le plafond global (80 %) n'est pas atteint : la carte tronquée est refusée par le planificateur, pas l'« operations reserve ».
 		const result = costly.evaluate()
 		assert.equal(result.plan, null)
-		assert.equal(result.reason, "operations reserve")
+		assert.equal(result.reason, "truncated data")
 	} finally { done() }
 })
 

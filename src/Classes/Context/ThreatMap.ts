@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -28,9 +28,10 @@ import {
 export const MAX_THREAT_PAIRS = 16000
 
 /**
- * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : le plafond global de recherche,
- * `SEARCH_GLOBAL_FRACTION` de `System.maxOperations`, comme la recherche tactique et le plan B qui ne démarrent
- * plus passé ce seuil. Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
+ * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : `OPS_BUDGET.THREAT_MAP` (0,40) de
+ * `System.maxOperations`, sous le plafond global de recherche (`SEARCH_GLOBAL_FRACTION`, 0,80) pour laisser au repli
+ * (recherche tactique, plan B) de quoi jouer : à 0,80 la carte pouvait épuiser le tour seule (combat 55041971 tour 6).
+ * Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
  * d'exécution, aucune action) ; avec lui, la carte s'arrête et le planificateur se replie sur `operations reserve`.
  * Contrôlé une fois par case X (au plus les cases de tir de chaque ennemi entre deux contrôles). Sans `System` : aucun plafond d'ops.
  */
@@ -825,7 +826,7 @@ export function buildThreatMap(
 	}
 	logPrepareCuts("carte de danger", cuts)
 
-	const ceiling = operationsCeiling()
+	const ceiling = operationsCeiling(OPS_BUDGET.THREAT_MAP)
 	const byKey = new Map<number, ThreatCell>()
 	let truncated = false
 	let cause = ""

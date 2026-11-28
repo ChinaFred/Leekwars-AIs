@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
  * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
@@ -10,6 +10,13 @@ export const OPS_BUDGET = {
 	TACTICAL_SEARCH: 0.60,
 	/** Arrêt de la recherche du plan B, depuis son entrée. */
 	RESERVE_SEARCH: 0.03,
+	/**
+	 * Plafond absolu de la construction de la carte de danger (`buildThreatMap`). Combat 55041971 tour 6 : 1 830 paires dont
+	 * 886 lignes de vue (≈ 1 500 ops chacune) ont consommé le plafond global à elles seules (30 cases sur 47, coupure à
+	 * 1 615 534 / 2 000 000) : plus aucune recherche ne pouvait démarrer, l'IA est restée sur place et est morte.
+	 * Sous le plafond global, il reste de quoi jouer (repli sur la recherche tactique) ; valeur de politique, non calibrée.
+	 */
+	THREAT_MAP: 0.40,
 	/** Plafond absolu du tour : au-delà, ni la recherche tactique, ni le plan B, ni la carte de danger ne continuent. */
 	SEARCH_GLOBAL: 0.80,
 	/** Réserve de fin de tour du garde d'exécution (avec deux fois le plus gros segment observé). */
