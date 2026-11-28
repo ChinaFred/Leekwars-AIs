@@ -106,3 +106,17 @@ test("no enemy alive, or no Chest class: no trap", () => {
 	assert.equal(springChestTrap(v.me), false)
 	assert.deepEqual([...w.events, ...v.events], [])
 })
+
+test("I am nearer to the chest and the enemy can shoot it this turn: no shot, move away from the chest", () => {
+	const w = arena({ chestX: 2, enemyX: 8 }) // moi à 2 du coffre, l'ennemi à 6
+	Object.assign(w.enemy, { mp: 3, weapons: [damage(1, "e-gun", 2, 4)], chips: [] }) // portée 3 + 4 = 7 ≥ 6
+	assert.equal(springChestTrap(w.me), false)
+	assert.deepEqual(w.events, ["flee:20"])
+})
+
+test("the enemy cannot reach the chest this turn: I stay put", () => {
+	const w = arena({ chestX: 2, enemyX: 12 }) // distance 10 > 3 + 4
+	Object.assign(w.enemy, { mp: 3, weapons: [damage(1, "e-gun", 2, 4)], chips: [] })
+	assert.equal(springChestTrap(w.me), false)
+	assert.deepEqual(w.events, [])
+})
