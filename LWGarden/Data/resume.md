@@ -2,13 +2,94 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 201cbee — perf(menace): carte de danger plafonnée à 60 % des ops au lieu de 40 %
+Compte Kassbi, publié le 2026-11-28T19:16:27Z.
+Stratégie : plafond THREAT_MAP 0,40 -> 0,60 des ops (global inchangé à 0,80) ; la carte est moins souvent tronquée.
+Combats : 11 — 11 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 82 % (combat 55051393), médiane des pics 71 %.
+Ressources : 65 tours joués, 13 sans aucune action payante (20 %), 30 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 33 % inutilisés sur 669 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55051455 (7/12, victoire), 55051386 (2/6, victoire), 55051436 (2/7, victoire), 55051421 (1/5, victoire), 55051393 (1/7, victoire).
+
+## f0955fd — feat(equipe): entrée du poireau subalterne et sonde de messages
+Compte Kassbi, publié le 2026-11-28T18:59:46Z.
+Stratégie : aucun changement de comportement pour Kassbi (Kassbi_Book.ts inchangé) ; le subalterne joue playBookTurn au profil 50, sans ordre du chef.
+Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Ops : pic maximal 83 % (combat 55050289), médiane des pics 83 %.
+Ressources : 11 tours joués, 2 sans aucune action payante (18 %), 40 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 29 % inutilisés sur 117 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55050289 (2/11, défaite).
+
+Défaites :
+- 55050289 : 12 tours · vs Daymrialll · pic ops 83 %
+
+## 252c0e3 — feat(coffre): s'éloigner d'un coffre que l'ennemi peut réveiller
+Compte Kassbi, publié le 2026-11-28T17:28:44Z.
+Stratégie : si un coffre intact est à 7 cases au plus de moi, pas plus loin de moi que d'un ennemi, et que cet ennemi peut le frapper ce tour (PM + portée), je m'en éloigne avant le plan au lieu d'être pris pour cible ; avant : aucune réaction.
+Combats : 6 — 6 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 81 % (combat 55044567), médiane des pics 66 %.
+Ressources : 32 tours joués, 2 sans aucune action payante (6 %), 19 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 19 % inutilisés sur 338 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55044610 (1/6, victoire), 55044630 (1/12, victoire), 55044567 (0/5, victoire), 55044598 (0/2, victoire), 55044611 (0/4, victoire).
+
+## a9b0178 — fix(budget): plafonner la carte de danger à 40 % des opérations
+Compte Kassbi, publié le 2026-11-28T17:12:17Z.
+Stratégie : la carte de danger s'arrête à 40 % des ops du tour (avant 80 %, le plafond global). Combat 55041971 tour 6 : 886 lignes de vue sur 1 830 paires ont consommé 1,6 M ops, plus aucune recherche ne pouvait démarrer, l'IA est restée sur place (protein seul) et est morte. Une carte tronquée laisse désormais ~40 % des ops à la recherche tactique et au plan B.
+Combats : 3 — 3 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 76 % (combat 55043241), médiane des pics 65 %.
+Ressources : 10 tours joués, 0 sans aucune action payante (0 %), 13 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 13 % inutilisés sur 107 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55043241 (0/3, victoire), 55043280 (0/4, victoire), 55043767 (0/3, victoire).
+
+## 0ca07fe — refactor(main): déplacer le tour dans Brain/BookTurn.ts
+Compte Kassbi, publié le 2026-11-28T15:36:08Z.
+Stratégie : aucun changement de comportement
+Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Ops : pic maximal 82 % (combat 55041992), médiane des pics 82 %.
+Ressources : 3 tours joués, 1 sans aucune action payante (33 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 45 % inutilisés sur 31 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55041992 (1/3, défaite).
+
+Défaites :
+- 55041992 : 4 tours · vs TheCésar · pic ops 82 %
+
+## 6b6ad39 — Merge origin/Master into claude/intelligent-turing-dta4h7
+Compte Kassbi, publié le 2026-11-28T15:30:17Z.
+Combats : 3 — 0 victoires, 3 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Ops : pic maximal 82 % (combat 55041971), médiane des pics 80 %.
+Ressources : 21 tours joués, 6 sans aucune action payante (29 %), 25 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 44 % inutilisés sur 217 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55041949 (4/12, défaite), 55041971 (2/6, défaite), 55041950 (0/3, défaite).
+
+Défaites :
+- 55041949 : 13 tours · vs TheCésar · pic ops 79 %
+- 55041950 : 4 tours · vs TheCésar · pic ops 80 %
+- 55041971 : 6 tours · vs TheCésar · pic ops 82 %
+
+## b53e04e — Merge remote-tracking branch 'origin/Master' into claude/tender-newton-wn9w5p
+Compte Kassbi, publié le 2026-11-28T15:04:15Z.
+Combats : 2 — 2 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 76 % (combat 55041768), médiane des pics 65 %.
+Ressources : 12 tours joués, 1 sans aucune action payante (8 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 34 % inutilisés sur 126 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55041768 (1/5, victoire), 55041438 (0/7, victoire).
+
+## 7c8f04b — feat(livre): durée du bouclier, résistance et sagesse des puces
+Compte Kassbi, publié le 2026-11-28T14:42:06Z.
+Stratégie : le bouclier lancé protège aussi les tours simulés suivants (restes consommés par les coups, Shield 3 tours) ; bouclier x (1 + résistance/100), soin x (1 + sagesse/100) ; Solidification (effet 42) et Connaissance (effet 44) lancées avant bouclier / soin quand une puce amplifiable est prête. Avant : crédit d'un seul tour, valeur de base.
+Combats : 2 — 2 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 74 % (combat 55041200), médiane des pics 74 %.
+Ressources : 8 tours joués, 0 sans aucune action payante (0 %), 12 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 26 % inutilisés sur 82 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55041126 (0/4, victoire), 55041200 (0/4, victoire).
+
 ## 6a7166a — Merge remote-tracking branch 'origin/Master' into claude/loving-edison-5wek6r
 Compte Kassbi, publié le 2026-11-28T14:07:24Z.
-Combats : 2 — 1 victoires, 0 défaites, 1 nuls (50 % de victoires), 0 sans logs.
-Ops : pic maximal 82 % (combat 55039476), médiane des pics 77 %.
-Ressources : 69 tours joués, 29 sans aucune action payante (42 %), 71 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 78 % inutilisés sur 736 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55039476 (29/64, nul), 55040726 (0/5, victoire).
+Combats : 3 — 2 victoires, 0 défaites, 1 nuls (67 % de victoires), 0 sans logs.
+Ops : pic maximal 82 % (combat 55039476), médiane des pics 72 %.
+Ressources : 73 tours joués, 29 sans aucune action payante (40 %), 67 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 74 % inutilisés sur 779 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55039476 (29/64, nul), 55040726 (0/5, victoire), 55040746 (0/4, victoire).
 
 ## 1e4cfd8 — feat(main): journaliser la version déployée au début du tour
 Compte Kassbi, publié le 2026-11-28T13:56:57Z.
@@ -94,15 +175,26 @@ Défaites :
 - 55026416 : 8 tours · vs Billloute · pic ops 54 %
 
 ## unknown-version — version inconnue
-Combats : 93 — 83 victoires, 5 défaites, 5 nuls (89 % de victoires), 0 sans logs.
-Ops : pic maximal 82 % (combat 55005747), médiane des pics 48 %.
-Ressources : 1042 tours joués, 259 sans aucune action payante (25 %), 51 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 46 % inutilisés sur 10597 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 54994953 (63/64, nul), 55009037 (35/64, nul), 55006373 (33/64, nul), 54990964 (6/12, défaite), 55005881 (2/4, défaite).
+Combats : 163 — 133 victoires, 18 défaites, 12 nuls (82 % de victoires), 0 sans logs.
+Ops : pic maximal 88 % (combat 54979777), médiane des pics 40 %.
+Ressources : 2147 tours joués, 581 sans aucune action payante (27 %), 53 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 46 % inutilisés sur 15799 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 54994953 (63/64, nul), 54944857 (42/64, nul), 54944868 (42/64, nul), 54944978 (42/64, nul), 54945844 (42/64, nul).
 
 Défaites :
+- 54946723 : 9 tours · vs Sanguinaire67 · pic ops 33 %
+- 54969527 : 6 tours · vs Yanolo · pic ops 37 %
+- 54969530 : 10 tours · vs Mivaugue · pic ops 63 %
+- 54969622 : 8 tours · vs LeekMyVegetable · pic ops 48 %
+- 54972647 : 7 tours · vs PoisRond · pic ops 42 %
+- 54972715 : 15 tours · vs Massko · pic ops 48 %
+- 54974628 : 11 tours · vs Poireaufesseur · pic ops 43 %
+- 54976625 : 10 tours · vs Albertus · pic ops 72 %
+- 54979777 : 35 tours · vs Destan · pic ops 88 %
+- 54981768 : 11 tours · vs Poireaufesseur · pic ops 13 %
 - 54990964 : 12 tours · vs TheCésar · pic ops 62 %
 - 54995102 : 4 tours · vs AntoineMouchamps · pic ops 77 %
 - 55005849 : 7 tours · vs Gorglucks, Destan, Hakuko, dilph, DEVaporator · pic ops 53 %
 - 55005881 : 5 tours · vs HatsuNekron · pic ops 48 %
 - 55005891 : 2 tours · vs LaZeraclure · pic ops 25 %
+- … et 3 plus anciennes.
