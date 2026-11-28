@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -17,7 +17,7 @@ interface RegistersLike {
 }
 declare const Registers: RegistersLike | undefined
 
-const NAME = /mess|send|regist|ally|allies|team|order/i
+const NAME = /mess|send|regist|ally|allies|team|order|summon|bulb/i
 
 function names(target: unknown): string[] {
 	const found = new Set<string>()

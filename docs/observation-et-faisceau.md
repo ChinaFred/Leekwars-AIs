@@ -173,7 +173,8 @@ Garde-fous :
 - L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
-Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), enregistrement des PV de fin de tour pour
+Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
+puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, journal `[Team] summon`), enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
 
