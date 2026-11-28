@@ -111,7 +111,7 @@ Fichiers : `StagnationTracker.ts`, `TacticalStagnation.ts`. Évite de rester blo
 |---|---|---|
 | `TACTICAL_LIMITS` | 113 cases, 4 ennemis, 4 armes, 8 puces offensives, 3 protections, 30 PT, 100 000 unités de travail | `TacticalTypes.ts` |
 | Arrêt de la recherche (relatif) | 60 % des opérations du tour depuis son entrée (`OPS_BUDGET.TACTICAL_SEARCH`, avant : 30 %) | `TacticalTypes.ts` |
-| Arrêt de la recherche (global) | 80 % du total, partagé avec le plan B et la carte de danger (`SEARCH_GLOBAL_FRACTION`) | `ExecutionBudget.ts` |
+| Arrêt de la recherche (global) | 80 % du total, partagé avec le plan B (`SEARCH_GLOBAL_FRACTION`) ; la carte de danger s'arrête à 40 % (`THREAT_MAP`) | `ExecutionBudget.ts` |
 | Garde d'exécution | continuer si `max − ops > 3 % × max + 2 × plus gros segment observé` (`TAIL_FRACTION`) | `ExecutionBudget.ts` |
 
 Au-delà d'une borne (par exemple plus de 113 cases atteignables, soit dès 8 PM en terrain ouvert) : repli explicite sur le plan B. Une recherche interrompue garde le meilleur candidat **complet** connu, jamais une moitié de plan.
@@ -216,7 +216,7 @@ Pour chaque case que je peux atteindre : somme, sur les ennemis, de leurs meille
 - **Boosts adverses** : jusqu'à 3 puces de force ou de PT (`MAX_THREAT_BOOSTS`) lancées avant de tirer.
 - **Portée** : l'ennemi se déplace (PM maximaux vus) puis tire ; distance, motif de lancer, puis ligne de vue si
   l'item l'exige. La valeur d'une case est le maximum sur ses cases de tir.
-- **Garde-fous** : `MAX_THREAT_PAIRS` = 16 000 paires (case de tir, ma case) et arrêt à 80 % des opérations ;
+- **Garde-fous** : `MAX_THREAT_PAIRS` = 16 000 paires (case de tir, ma case) et arrêt à 40 % des opérations (`OPS_BUDGET.THREAT_MAP`, avant 80 % : combat 55041971 tour 6, 886 lignes de vue sur 1 830 paires ont épuisé le tour, IA immobile et morte) ;
   au-delà, `truncated` : les cases non évaluées sont absentes, jamais présentées comme sûres.
 
 Les tests vérifient les écarts **documentés** de la carte, jamais exacte à 100 % : au plus `MAX_THREAT_WEAPONS`
