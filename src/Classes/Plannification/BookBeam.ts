@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -505,7 +505,7 @@ function bestRetreat(env: BeamEnv, zone: Zone, steps: readonly TurnStep[], k: nu
 
 /** Meilleur sous-ensemble de soin/bouclier ajouté à `base` (les PT servent d'abord au combo : il est relu à PT réduits). */
 function bestSupport(
-	env: BeamEnv, state: SimState, k: number, base: TurnStep,
+	env: BeamEnv, state: SimState, base: TurnStep,
 	read: (plan: Plan, tp: number) => { combo: Combo; net: number }
 ): TurnStep | null {
 	let best: TurnStep | null = null
@@ -743,7 +743,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			if (retreat !== null) { sink.push(retreat); if (betterStep(retreat, best) < 0) best = retreat }
 		}
 		if (env.trace !== undefined && k === 0) env.trace.groups.set(group.stay.group, { stay: group.stay, retreat, reachedMp: reached.reachedMp })
-		const support = bestSupport(env, state, k, best, readAt)
+		const support = bestSupport(env, state, best, readAt)
 		if (support !== null) sink.push(support)
 	}
 }

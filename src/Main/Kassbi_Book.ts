@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "../Brain/ChestTrap.js"
 import { equipOpeningWeapon } from "../Brain/OpeningWeapon.js"
@@ -14,7 +14,7 @@ import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
-import { logTurnOperations, reportError, withErrorReporting } from "../Toolbox/Debug.js"
+import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
 import { initLeekLogging, log, LogConfig, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -35,14 +35,7 @@ const leekProfile = new LeekProfile(50)
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
 const standoff = new StandoffTracker()
 
-/** Paroles : une erreur est journalisée sans interrompre le tour. */
-function guarded(name: string, action: () => void): void {
-	try {
-		action()
-	} catch (error) {
-		reportError("src/Main/Kassbi_Book.ts", name, error)
-	}
-}
+const FILE = "src/Main/Kassbi_Book.ts"
 
 function operations(): number {
 	return typeof System === "undefined" ? 0 : System.operations
@@ -64,7 +57,7 @@ export function turn(): void {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
 		startTurnSpeech()
-		guarded("greeting", () => greetOnce(me))
+		guarded(FILE, "greeting", () => greetOnce(me))
 		// Avant `observeTurn` : il ouvre le tour dans l'historique, `lastDealt` serait alors celui du tour qui commence (0).
 		const dealtLastTurn = actionHistory.lastDealt
 		observeTurn(me)
@@ -76,25 +69,13 @@ export function turn(): void {
 				reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
 				mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me)
 			}
-			try {
-				standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn)
-			} catch (error) {
-				reportError("src/Main/Kassbi_Book.ts", "standoff", error)
-			}
+			guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
 			const before = operations()
 			// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
-			let approach: TacticalPlan | null = null
-			try {
-				approach = passiveApproach(me, context)
-			} catch (error) {
-				reportError("src/Main/Kassbi_Book.ts", "passiveApproach", error)
-			}
-			if (approach !== null) plan = approach
-			else try {
-				plan = planWithBook(me, context, leekProfile, { standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true })
-			} catch (error) {
-				reportError("src/Main/Kassbi_Book.ts", "planWithBook", error)
-			}
+			const approach: TacticalPlan | null = guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
+			plan = approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
+				standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true
+			}))
 			log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 			if (plan !== null) {
 				executeTacticalPlan(me, plan)
@@ -107,7 +88,7 @@ export function turn(): void {
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.
-		guarded("tellLeekLife", () => tellLeekLife(me))
+		guarded(FILE, "tellLeekLife", () => tellLeekLife(me))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		logTurnOperations()
 	})

@@ -1,14 +1,16 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
-import { reportError } from "../Toolbox/Debug.js"
+import { guarded as guardedStep, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
+
+const FILE = "src/Brain/TurnObservation.ts"
 
 /** Mémoire et cartes du tour ; seules les cartes sont transmises à planAct. */
 export const enemyMemory = new EnemyMemory()
@@ -21,11 +23,7 @@ export const stagnation = new StagnationTracker()
 
 /** Exécute une collecte ou un affichage : une erreur est journalisée (`ERROR`) sans interrompre le tour. */
 function guarded(name: string, action: () => void): void {
-	try {
-		action()
-	} catch (error) {
-		reportError("src/Brain/TurnObservation.ts", name, error)
-	}
+	guardedStep(FILE, name, action)
 }
 
 /**
