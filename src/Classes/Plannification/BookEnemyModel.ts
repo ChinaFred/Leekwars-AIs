@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 
@@ -60,10 +60,17 @@ export const retreatFromMe: EnemyMover = (enemy, me) => {
 	return cell
 }
 
-/** Hypothèse choisie par ennemi selon sa posture : recul s'il est `defensive`, sinon avance vers moi (défaut inchangé). */
-export function moverByStance(stanceOf: (enemyId: number) => EnemyStance): EnemyMover {
-	return (enemy, me) => enemy.id !== undefined && stanceOf(enemy.id) === "defensive"
-		? retreatFromMe(enemy, me) : advanceTowardMe(enemy, me)
+/**
+ * Hypothèse choisie par ennemi : recul s'il est `defensive` ; sinon avance vers moi, SAUF s'il ne s'est pas rapproché à son
+ * dernier tour observé (`approaching` faux : il tient sa distance) : il reste alors là. Sans cela le faisceau attend un ennemi
+ * qui ne vient pas et reporte son tir de tour en tour (combat 55039476, tours 9 à 64).
+ */
+export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approaching: (enemyId: number) => boolean = () => true): EnemyMover {
+	return (enemy, me) => {
+		if (enemy.id === undefined) return advanceTowardMe(enemy, me)
+		if (stanceOf(enemy.id) === "defensive") return retreatFromMe(enemy, me)
+		return approaching(enemy.id) ? advanceTowardMe(enemy, me) : stayStill(enemy, me)
+	}
 }
 
 /**

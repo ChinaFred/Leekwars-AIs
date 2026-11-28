@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 14
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "../Brain/ChestTrap.js"
 import { equipOpeningWeapon } from "../Brain/OpeningWeapon.js"
@@ -9,6 +9,7 @@ import { enemyMemory, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd,
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { passiveApproach } from "../Classes/Plannification/PassiveApproach.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
@@ -81,13 +82,25 @@ export function turn(): void {
 				reportError("src/Main/Kassbi_Book.ts", "standoff", error)
 			}
 			const before = operations()
+			// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
+			let approach: TacticalPlan | null = null
 			try {
-				plan = planWithBook(me, context, leekProfile, { standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown" })
+				approach = passiveApproach(me, context)
+			} catch (error) {
+				reportError("src/Main/Kassbi_Book.ts", "passiveApproach", error)
+			}
+			if (approach !== null) plan = approach
+			else try {
+				plan = planWithBook(me, context, leekProfile, { standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true })
 			} catch (error) {
 				reportError("src/Main/Kassbi_Book.ts", "planWithBook", error)
 			}
-			log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)
-			if (plan !== null) executeTacticalPlan(me, plan)
+			log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
+			if (plan !== null) {
+				executeTacticalPlan(me, plan)
+				// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (sans carte du tour : plan B), pas de PT perdus.
+				if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) planAct(me, leekProfile)
+			}
 			else planAct(me, leekProfile, context)
 		}
 		equipOpeningWeapon(me, plan, mpStart)
