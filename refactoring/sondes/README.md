@@ -22,5 +22,6 @@ Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gar
 | `bulbes-compteur/` | Compteur d'opérations d'un tour de bulbe, protéines suivies de dégâts |
 | `budget-recherche/` | Statistiques d'opérations par tour, variantes de largeur du faisceau |
 | `accesseurs-ops/` | Modèle de coût en opérations (`instrument.mjs`, `vworld.mjs`, `replay_turn.mjs`) |
+| `heuristiques/` | Règles à seuil hors du score : seuil de PV des boosts, approche passive, coffre, salutation |
 
 À supprimer avec le dossier `refactoring/` quand le plan est soldé.

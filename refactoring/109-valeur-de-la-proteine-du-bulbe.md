@@ -18,7 +18,7 @@ etat: a-faire
 | Niveau de réflexion | **élevé (`high`)** |
 | Parallèle avec la fiche précédente (108) | Non : même couloir. |
 | Dépend de | 108 |
-| Débloque | 110 |
+| Débloque | 110, 120 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P1 — à faire d'abord |
 | Taille | M (une journée d'agent) |
@@ -44,39 +44,39 @@ Source : vérification « bulbes-compteur », verdict 8 ; constats d'audit : com
 
 ### Constat 2 — confirmé avec corrections, gravité mineure, effort S
 
+Source : vérification « heuristiques », verdict 8 ; constats d'audit : livre-preparation-7, coherence-docs-code-8.
+
+**Ce qui est établi.** `allyBoostGain` (AllySupport.ts:94) valorise un boost lancé sur un allié sur durée − 1 tours, alors que le moteur lui en donne durée ; `bulbWorthOf` (`cover` = durée) et `bulbsRound` (BookBeam.ts:1716) comptent déjà la durée entière.
+
+**Ampleur.** MESURÉ (allyboost.py) : 9 tours archivés où un boost d'allié était candidat (protéine d'un bulbe sur Kassbi, valeur 81,2), choisi 9 fois sur 9 : aucune décision n'aurait changé. Boost de poireau à poireau : aucun combat archivé.
+
+### Constat 3 — confirmé avec corrections, gravité mineure, effort S
+
 Source : vérification « bulbes-compteur », verdict 10 ; constats d'audit : livre-preparation-15.
 
 **Ce qui est établi.** bulbWorthOf prend cycle = max(1, cooldown) : NaN si cooldown est absent, 1 si cooldown vaut -1 (une fois par combat), et une couverture comptée à chaque tour si la recharge est plus courte que la durée ; une case d'invocation mortelle garde la valeur pleine ; les taux 0,48 / 0,33 / 0,13 viennent de bulbes joués avec l'ancienne règle.
 
 **Ampleur.** Nulle aujourd'hui (DEDUIT de l'équipement réel et des données officielles des puces). Latent pour un futur bulbe au boost à recharge courte.
 
-### Constat 3 — audit, gravité moyenne (reproduit-par-script)
-
-Source : constat d'audit livre-preparation-7, non repris par un vérificateur : relire le code avant d'agir.
-
-**Ce qui est établi.** Boost lancé sur un allié : valorisé sur durée − 1 tours, le moteur en donne durée
-
-**Emplacements.** src/Classes/Plannification/AllySupport.ts:94, src/Classes/Plannification/AllySupport.ts:11, src/Classes/Plannification/BookBeam.ts:1716, src/Classes/Plannification/BookSummonValue.ts:60
-
-**Effet.** Deux chemins censés donner la même chose divergent : la protéine d'un bulbe sur son invocateur et le boost d'un poireau sur un allié sont sous-évalués de moitié (durée 2) dans le choix réel, et un boost d'un tour vaut 0. Le soin ou le caillou passent devant à tort.
-
 ## Travail demandé
 
 **Pour le constat 1.** Conforme à la règle d'or (une valeur du score tirée de la simulation, pas un seuil). Pour un bulbe du chef, l'information exacte existe dans le module : valeur du boost = somme, sur les tours du chef couverts, des dégâts de SON enchaînement retenu (tours 2 et 3 du meilleur noeud du faisceau) x gain / (100 + force). Etendre TacticalPlan.later avec ces dégâts, les garder dans le module à la fin du tour du chef, les lire dans allyBoostGain quand la cible est le chef. Pour un autre allié : le modèle de contact déjà écrit pour mes propres boosts sans tir (idleBoostCredit, BookBeam.ts:1646). Doublon : dans planForAllies, marquer « force déjà boostée ce tour » dès qu'un plan d'allié la booste, pour les alliés suivants.
 
-**Pour le constat 2.** Deux gardes dans bulbWorthOf, sans changer le cas réel : cycle = max(1, cover, cooldown) quand cooldown est fini et positif ; cooldown négatif = une seule protéine sur l'horizon. Rien de plus tant que les combats du code actuel ne sont pas archivés ; le recalibrage des taux se fera sur ces combats.
+**Pour le constat 2.** `covered = turns` quand la cible n'est pas le lanceur, multiplié par la survie du lanceur si c'est un bulbe (`BULB_SURVIVAL`), et, dans le même commit, le taux d'usage réel du boost : le modèle suppose l'allié tirant de tous ses PT à chaque tour couvert, alors que combats-equipe-4 mesure 0,33. Corrigée seule, la durée double une valeur déjà jugée trop haute. Mettre à jour le commentaire d'en-tête et docs/strategies.md ; deux tests fixent aujourd'hui la valeur erronée.
 
-**Pour le constat 3.** `covered = turns` pour une cible alliée dans `allyBoostGain` ; garder durée − 1 pour un boost sur soi après le tour du lancer. Mettre à jour le commentaire d'en-tête et docs/strategies.md.
+**Pour le constat 3.** Deux gardes dans bulbWorthOf, sans changer le cas réel : cycle = max(1, cover, cooldown) quand cooldown est fini et positif ; cooldown négatif = une seule protéine sur l'horizon. Rien de plus tant que les combats du code actuel ne sont pas archivés ; le recalibrage des taux se fera sur ces combats.
 
 ## Tests de régression attendus
 
 - **Constat 1.** Scénario A de probe_bulb.mjs (chef à 210/564, ennemi à 27 cases, enchaînement du chef à 0 dégât) : le bulbe choisit le bandage. Deux bulbes planifiés au même tour par le chef : une seule protéine. Chef qui prévoit 200 dégâts au tour suivant : la protéine reste choisie.
-- **Constat 2.** tests/summon-value.test.mjs : bulbWorthOf avec cooldown -1 donne une valeur inférieure ou égale à celle du cycle 3 ; avec recharge 1 et durée 2, cycle vaut 2 ; avec la protéine réelle, total inchangé (24,36 sur les entrées de la sonde).
+- **Constat 2.** Boost de durée 2 sur un allié poireau : valeur = 2 × gain par tour ; durée 1 : valeur > 0 ; lanceur bulbe : valeur × survie.
+- **Constat 3.** tests/summon-value.test.mjs : bulbWorthOf avec cooldown -1 donne une valeur inférieure ou égale à celle du cycle 3 ; avec recharge 1 et durée 2, cycle vaut 2 ; avec la protéine réelle, total inchangé (24,36 sur les entrées de la sonde).
 
 ## Risques et points d'attention
 
 - **Constat 1.** Une protéine posée à l'avance ne sera plus lancée si le chef ne prévoit pas de tir : baisse voulue, à suivre par la part des protéines suivies de dégâts. Si l'enchaînement du chef est coupé (profondeur 1), aucun dégât futur connu : retomber sur le modèle de contact, pas sur zéro.
-- **Constat 2.** Aucun pour le bulbe chétif (cycle 3, cover 2 inchangés).
+- **Constat 2.** Survalorisation de la protéine du bulbe face à son soin (81 -> 162 contre 29,6) si la durée est corrigée sans la survie ni le taux d'usage.
+- **Constat 3.** Aucun pour le bulbe chétif (cycle 3, cover 2 inchangés).
 
 ## Fichiers concernés (prévision)
 
@@ -103,7 +103,7 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 ## Critères de fin
 
 - Indicateur à suivre en combat : part des protéines de bulbe suivies de dégâts du chef (1 sur 9 avant).
-- Le constat d'audit « durée − 1 » (livre-preparation-7) est tranché dans la même fiche : dire ce que le moteur donne et aligner le calcul.
+- La durée du boost d'allié (durée − 1 dans le code, durée dans le moteur) se corrige dans le même commit que la valeur : corrigée seule, elle double une valeur déjà trop haute (81 devient 162 contre 29,6 pour le soin).
 - Touche `TeamPlans.ts` : ne pas intégrer pendant une fiche EQP en cours.
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
@@ -122,13 +122,13 @@ Code : src/Classes/Plannification/AllySupport.ts:49-66 (allyTurnDamage : meilleu
 <details>
 <summary>Constat 2</summary>
 
-Sonde V5 de probe_ally.mjs relancée : référence 24,36 ; cycle 1 : 55,95 ; cooldown absent : NaN. Mais ces entrées n'existent pas avec l'équipement réel : API publique chip/get-all relue, protéine = recharge 3, durée 2, effet 38 (80 à 100) ; aucune puce de boost de force n'a de recharge -1 ; ferocity et doping (recharge 1, durée 2 et 3) sont de niveau 107 et 207 et ne font pas partie du bulbe chétif (caillou, protéine, bandage, casque), seule invocation de Kassbi avant corn (niveau 63) et rocky_bulb (105). cooldown est toujours défini par le jeu. La case mortelle : chooseSummonCell (BookSummon.ts:356-365) classe les cases non mortelles d'abord ; la survie moyenne S(k) s'applique partout, hypothèse écrite dans le fichier.
+Moteur relu (state/Entity.java, `startTurn`, lignes 1016-1035) : un effet non périodique est décompté au début du tour de son LANCEUR ; lancé par X sur Y, il couvre `durée` tours de Y quel que soit l'ordre de jeu. Vérifié dans fight.json 55082504 : protéine lancée sur soi au tour 1, retirée (`[303, 3]`) au début du tour 3. Sonde P4 relancée (durée 2 : 90 au lieu de 180). Correction à la proposition : `Entity.die()` (lignes 1078-1083) retire de leurs cibles tous les effets LANCÉS par l'entité morte ; la durée entière est donc un maximum, perdu si le lanceur (un bulbe) meurt avant.
 
 </details>
 
 <details>
 <summary>Constat 3</summary>
 
-Moteur `Entity.startTurn` : un effet non périodique perd un tour au début du tour de son LANCEUR et tombe à 0 ; la cible alliée joue donc `durée` fois sous l'effet, quel que soit l'ordre de jeu. `allyBoostGain` compte `turns − 1`, alors que `bulbsRound` et `bulbWorthOf` comptent déjà la durée entière (correctif « c = 2 » de la doc). Script probe_misc.mjs (P4) : gain de 90 par tour, durée 2 → valeur 90 (moteur : 180) ; durée 1 → 0 (moteur : 90).
+Sonde V5 de probe_ally.mjs relancée : référence 24,36 ; cycle 1 : 55,95 ; cooldown absent : NaN. Mais ces entrées n'existent pas avec l'équipement réel : API publique chip/get-all relue, protéine = recharge 3, durée 2, effet 38 (80 à 100) ; aucune puce de boost de force n'a de recharge -1 ; ferocity et doping (recharge 1, durée 2 et 3) sont de niveau 107 et 207 et ne font pas partie du bulbe chétif (caillou, protéine, bandage, casque), seule invocation de Kassbi avant corn (niveau 63) et rocky_bulb (105). cooldown est toujours défini par le jeu. La case mortelle : chooseSummonCell (BookSummon.ts:356-365) classe les cases non mortelles d'abord ; la survie moyenne S(k) s'applique partout, hypothèse écrite dans le fichier.
 
 </details>

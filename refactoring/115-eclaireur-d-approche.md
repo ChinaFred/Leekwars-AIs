@@ -1,6 +1,6 @@
 ---
 id: "115"
-titre: "Un candidat d'approche dans le faisceau, puis l'approche passive jugée par le score"
+titre: "Un candidat d'approche dans le faisceau quand aucun tir n'existe"
 couloir: FSC
 priorite: P2
 moteur: fable
@@ -10,7 +10,7 @@ depend_de: [105, 114]
 parallele_avec_precedente: non
 etat: a-faire
 ---
-# 115 · Un candidat d'approche dans le faisceau, puis l'approche passive jugée par le score
+# 115 · Un candidat d'approche dans le faisceau quand aucun tir n'existe
 
 | | |
 |---|---|
@@ -18,7 +18,7 @@ etat: a-faire
 | Niveau de réflexion | **élevé (`high`)** |
 | Parallèle avec la fiche précédente (114) | Non : même couloir. |
 | Dépend de | 105, 114 |
-| Débloque | 116 |
+| Débloque | 116, 307 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P2 — après les premières mesures |
 | Taille | M (une journée d'agent) |
@@ -28,7 +28,7 @@ Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes l
 
 ## Mission
 
-Quand aucun tir n'existe ce tour, le faisceau ne garde qu'une case sans tir, choisie sur la seule note du tour : une approche en deux tours à travers le danger n'est jamais explorée. Ajouter au tour 1 un « éclaireur » (le candidat sans tir non mortel de plus grand progrès) et laisser les tours 2 et 3 décider. Ensuite seulement, faire de l'approche passive un candidat du faisceau.
+Quand aucun tir n'existe ce tour, le faisceau ne garde qu'une case sans tir, choisie sur la seule note du tour : une approche en deux tours à travers le danger n'est jamais explorée. Ajouter au tour 1 un « éclaireur » (le candidat sans tir non mortel de plus grand progrès) et laisser les tours 2 et 3 décider. C'est aussi le préalable de la fiche 307 (approche passive jugée par le score).
 
 ## Constats vérifiés
 
@@ -50,16 +50,6 @@ Source : vérification « tours-simules », verdict 5 ; constats d'audit : objec
 
 **Ampleur.** MESURÉ : les faits du combat 55082502. NON VÉRIFIÉ : « 6 guerres d'usure sur 19 combats non gagnés » dues à ce défaut ; l'attribution est une interprétation. SUPPOSÉ : le gain des deux propositions.
 
-### Constat 3 — audit, gravité majeure (mesure-dans-journaux)
-
-Source : constat d'audit execution-repli-budget-6, non repris par un vérificateur : relire le code avant d'agir.
-
-**Ce qui est établi.** L'approche passive (seuil de 3 tours) court-circuite le livre, n'emploie aucun PT pendant la marche et confie le tir au plan B gelé
-
-**Emplacements.** src/Classes/Plannification/PassiveApproach.ts:15, src/Classes/Plannification/PassiveApproach.ts:26, src/Brain/BookTurn.ts:84, src/Brain/BookTurn.ts:98, src/Classes/Plannification/TacticalStagnation.ts:125
-
-**Effet.** Une décision de déplacement et de ciblage du chemin principal est prise par une règle à seuil (3 tours, 0,75 x mes PV) avec le code du repli gelé ; le livre ne compare jamais cette marche à ses propres plans, et le tir qui suit ignore les combos du livre.
-
 ## Travail demandé
 
 **Pour le constat 1.** La plus petite modification de la génération : au tour 1 seulement, ajouter AUX cinq étapes gardées le candidat sans tir non létal de meilleur potentiel « danger mis à part », c'est-à-dire de plus grand progrès (à égalité, le moindre danger), puis garder six nœuds à l'issue du niveau 1 et de nouveau cinq ensuite. C'est le critère que le code applique déjà aux groupes de tir pour le raffinement (`ceilingOf`). Rien n'est retiré ; c'est la valeur des tours 2 et 3 qui décide ; aucun seuil.
@@ -75,8 +65,6 @@ Ordre : après la correction des PT simulés et du danger figé, car l'éclaireu
 - Pour (a) : laisser la valeur du tour 2 trancher en donnant au faisceau un candidat d'approche (voir le verdict sur faisceau-2 ; sa variante qui admet les tirs couvre « tirer d'ici puis mieux tirer de plus près »), et traiter d'abord la valeur de la victoire et le soin ennemi (autre lot).
 - Pour (b) : porter dans `SimEnemy` les boucliers de la cible avec leurs tours restants (effets de l'entité : type, valeur, tours) et résoudre la table du tour k avec le bouclier restant. Modèle exact du moteur, sans seuil. À faire après les corrections de modèle des tours simulés.
 
-**Pour le constat 3.** Faire de la marche vers la zone de tir un candidat du faisceau (progrès = baisse de la distance de marche, passivité = poids), ce qui supprime le seuil. À défaut : après la marche, relancer `planWithBook` depuis la nouvelle case (la carte de début de tour reste valable, comme `startThreat`), et rendre à l'appelant les listes natives déjà obtenues.
-
 ## Tests de régression attendus
 
 - **Constat 1.** Scénario de approach.mjs : moi en (2,5), 3 PM, portée 6, ennemi immobile en (14,5), danger 40 à 10 cases ou moins. Le meilleur enchaînement doit finir le tour 1 en (5,5) et tirer au tour 2 (total 17,31) ; aujourd'hui (3,5), total 1,25. Second test : avec protéine et motivation prêtes et un ennemi qui avance, le tour 1 garde ses boosts (total 122,41).
@@ -90,21 +78,21 @@ Ordre : après la correction des PT simulés et du danger figé, car l'éclaireu
 ## Fichiers concernés (prévision)
 
 - src/Classes/Plannification/BookBeam.ts
-- src/Classes/Plannification/PassiveApproach.ts
-- src/Brain/BookTurn.ts
-- tests/
+- tests/combat-book-beam.test.mjs
 - docs/strategies.md
+- docs/observation-et-faisceau.md
 
 ## Commits attendus
 
 Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Tests:` dès que `src/**/*.ts` change).
 
 - `feat(livre): un éclaireur d'approche au tour 1 du faisceau`
-- `fix(tour): l'approche passive devient un candidat du livre` (second temps, après mesure du premier)
 
 ## Hors périmètre
 
 - Le « progrès au prorata des dégâts manquants » : nouveau terme heuristique, écarté.
+- Retirer l'approche passive : fiche 307.
+- La partie « boucliers adverses » du second constat : fiche 118.
 
 ## Critères de fin
 
@@ -137,12 +125,5 @@ FAITS du combat 55082502, refaits (f502.py) : nul en 64 tours, 4 143 dégâts in
 Ce qui reste vrai, par lecture : après un tir, la seule case finale générée en plus est celle de moindre danger (`bestRetreat`, BookBeam.ts:814-861) ; « tirer puis avancer » n'est jamais un candidat. othercell.mjs, sur les 36 mondes aléatoires où un faisceau large garde le même groupe d'actions sur une autre case : la case du large est plus PRÈS de l'ennemi 21 fois.
 Cause dominante du nul, déduite : le score crédite chaque tour 94 dégâts que l'ennemi soigne ensuite (4 143 infligés et soignés), à danger 0 ; entrer dans la zone coûte 0,5 x 92 à 201. C'est le défaut « la victoire n'a pas de valeur » d'un autre lot.
 (b) LECTURE : `shieldOf` lit `enemy.enemy.absoluteShield` de l'entité réelle pour tout k (BookBeam.ts:1135, 1146). Exact. La géométrie rejouée par l'auditeur (ligne de vue seulement depuis une case à 15 PM) n'a pas été refaite.
-
-</details>
-
-<details>
-<summary>Constat 3</summary>
-
-MESURÉ : 43 tours dans 11 combats (1,7 % ; 14 sur 359 tours des 6 dernières versions). 20 tours « marche seule » : 0 PT utilisé sur 208 (ni boost, ni soin, ni bouclier, ni invocation : le plan de marche n'en porte pas). 23 tours arrivés en zone de tir : tir décidé par le plan B (`planAct` avec `reachable: null`), 210 PT sur 232, 1 199 dégâts, soit 52 dégâts par tour contre 95 pour les tours d'attaque du livre (1 392 tours). Combat 55055291 tours 6 à 8 : marche vers une case de danger 190,9 (origine 142,1), puis trois `spark` à 0 dégât par tour sur un ennemi sous bouclier, 27 PT pour 0 dégât, le compteur passif ne redescend donc pas. Tentative refusée : 53 des 96 tours commencés avec 3 tours passifs ou plus ; `stagnationEscape` y appelle les listes natives de toutes les armes et puces offensives (TacticalStagnation.ts:125-135) sans les ranger dans la préparation : opérations hors planification du livre 355 000 en médiane contre 195 000 pour un tour normal à 3 000 000 (DÉDUIT par différence, 50 tours contre 671).
 
 </details>

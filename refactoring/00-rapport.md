@@ -24,8 +24,9 @@
 - **Audit** : dix lecteurs indépendants (observation, carte de danger, faisceau, préparation du livre, équipe, exécution et
   repli, cohérence documents-code, mesures d'opérations, combats d'équipe, objectifs en combat). 137 constats.
 - **Vérification contradictoire** : dix vérificateurs par thème, chargés de réfuter. Chaque constat important a été refait par
-  script sur le code compilé, recompté dans les journaux, ou confronté à la source du moteur officiel. Résultat : 1 constat
-  réfuté, la moitié des autres confirmés avec une ampleur corrigée (voir la section 9).
+  script sur le code compilé, recompté dans les journaux, ou confronté à la source du moteur officiel. Résultat sur 82 verdicts :
+  1 constat réfuté, 28 confirmés tels quels, 53 confirmés avec une ampleur ou une correction modifiée (voir la section 9),
+  et 12 défauts nouveaux trouvés en chemin.
 - **Données** : 443 combats archivés, le moteur officiel (lu en ligne), l'API publique, et quatre combats non archivés lus par
   l'API, dont le seul combat d'équipe réel (55086002).
 - **Limites.** Aucun combat archivé ne porte le code actuel (dernière version archivée : `2f97ffa`). Les fréquences « en combat »
@@ -61,9 +62,12 @@ L'objectif déclaré est la règle d'or : une décision tactique se tranche par 
 | La victoire n'a pas de valeur terminale | 2 mises à mort certaines refusées, 0 défaite (mesuré) ; 577 victoires refusées sur 1 698 en mondes aléatoires (sonde) | 102, 103 |
 | Un plan fait du seul soutien d'un allié est jeté comme « ne fait rien » | 4 actions perdues (2 bandages, 2 protéines), 1 combat (mesuré) | 101 |
 | Un meilleur enchaînement qui commence par attendre rend la main au repli gelé | 3,6 % des tours récents ; sur 12 tours, 10 inutiles ou pires, 175 PV subis pour 0 dégât (mesuré) | 106 |
-| Aucun boost examiné sous 50 % de PV | Environ 9 % des tours de Kassbi (déduit) | 111 |
-| Approche passive jouée avant le livre après 3 tours passifs | 24 tours sur 631 (mesuré) | 115 |
-| Cible et soutien imposés à un allié par filtre dur | 4 tours de bulbe ; jamais mesuré pour un poireau | 302 |
+| Aucun boost examiné sous 50 % de PV | 51 tours dans 10 des 33 combats récents de Kassbi (mesuré) ; au moins 618 dégâts manqués, dont 473 dans un seul combat (déduit, borne basse) | 111 |
+| Approche passive jouée à la place du livre après 3 tours passifs | 43 tours dans 11 combats, 3,4 % des tours récents ; 208 PT inemployés sur 20 marches ; 54 PT tirés à 0 dégât (mesuré) | 307, 401 |
+| Cible et soutien imposés à un allié par filtre dur | 4 tours de bulbe, sans effet (un seul ennemi) ; jamais mesuré pour un poireau | 302 |
+| Un bulbe ennemi qui n'a pas pu me toucher n'est jamais visé | Sa mort retirerait les boucliers et boosts qu'il a lancés (moteur relu) ; gain non mesuré | 120 |
+| La salutation coûte 1 PT avant le plan du tour 1 | Contraignante dans 1 tour sur 179 (mesuré) | 306 |
+| La fuite du coffre déplace le poireau avant le plan | 0 occurrence dans 443 combats : défaut latent | 306 |
 | La valeur d'une invocation ignore les PV des ennemis | 55,6 points que l'ennemi ait 5 ou 600 PV (sonde) | 108 |
 | La protéine d'un bulbe est valorisée sans regarder si le chef frappe | 1 protéine sur 9 suivie de dégâts (mesuré) | 109 |
 
@@ -170,7 +174,11 @@ Pour mémoire, afin de ne pas agir sur une première estimation.
 | « 9 % des tours partent au repli gelé » | 9,0 % sur toute l'archive, 3,6 % sur les cinq versions récentes |
 | « 6 soins ou protéines perdus » | 4 actions, dans un seul combat |
 | « L'observation pèse 22 % du tour, levier de 30 % » | 9 à 12 % ; gain atteignable 17,5 %, et il est dans le faisceau |
-| « 63 % du budget est inutilisé » | Vrai pour d'anciennes versions ; 45 % environ sur les tours récents |
+| « 63 % du budget est inutilisé » | Vrai pour d'anciennes versions ; les 16 tours les plus récents emploient 54,9 % du maximum en médiane |
+| « 430 PT laissés sous 50 % de PV » | Recompte exact, mais 148 PT seulement sont sur des tours de tir |
+| « La salutation gêne 39 tours » | 1 tour sur 179 |
+| « La fuite du coffre coûte 44 dégâts » | 0 occurrence archivée ; même monde, règle neutralisée : 0 dégât des deux côtés |
+| « Faire de l'approche passive un candidat du faisceau » | Sa case est déjà candidate : c'est le score et la largeur 5 qui l'écartent |
 | « Chaque bulbe repart avec un compteur neuf » | Réfuté : report des opérations hôte de l'invocateur |
 | « Le danger se réalise à 34 % » | 0,38 en moyenne ; 0,50 en duel, cohérent avec le poids 0,5 ; le défaut est la dispersion |
 | « L'arme dominée écartée fausse la carte » | Vrai dans le code, 0 tour sur 4 800 |
