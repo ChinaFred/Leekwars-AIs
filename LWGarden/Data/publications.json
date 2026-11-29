@@ -549,5 +549,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "87a028c",
+  "account": "Kassbi",
+  "published_at": 1795944718,
+  "published_at_iso": "2026-11-29T09:31:58Z",
+  "commit": "87a028c02aaaeac28379d8ded5d24c7a5345a1c5",
+  "committed_at": 1795904666,
+  "subject": "feat(equipe): chef élu, succession et invocation de bulbes",
+  "message": "feat(equipe): chef élu, succession et invocation de bulbes\n\nVersion: Prépare les bulbes : un chef est élu à chaque tour (Kassbi, puis le plus petit id), les bulbes le suivent et sont invoqués avec les PT restants.\nStratégie: aucun changement de comportement tant qu'aucune puce d'invocation n'est équipée ; avec une puce, invocation en fin de tour avec les PT non utilisés par le plan.\nTests: npm run typecheck, npm test (nouveau tests/team-bulbs.test.mjs : élection, succession, invocation, tour du bulbe).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6zcWUFCieD5dFtmKk",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
