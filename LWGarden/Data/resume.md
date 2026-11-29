@@ -5,10 +5,10 @@ Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ;
 ## 51a215f — perf(book): candidats des tours simulés regroupés par classe
 Compte Kassbi, publié le 2026-11-29T10:14:05Z.
 Stratégie : aucun changement de comportement. Table lue par (variante, cible, classe de case) au premier besoin, à tous les tours. Tours simulés (k >= 1) : candidats notés en scalaires (même calcul que stepOf sans soin ; sans tir, une note par case, l'objectif ne lisant ni tpSpent ni boostsCast) ; seuls sont construits les 5 meilleurs, le meilleur des 5 meilleurs groupes et celui des 12 groupes raffinés, à leur rang d'arrivée ; le repli part de toutes les cases de tir du groupe. Tour 1 construit en entier. Caches de ligne de vue et de zones à clé numérique. Comptage sous Node (2 ennemis, 7 PM, 10 puces, profondeur 3) : étapes construites 9 405 -> 2 076, lectures de table 8 801 -> 3 102, appels à objective.score 11 787 -> 10 121, lignes de vue 527 -> 527, unités de travail 64 686 inchangées ; gain en ops du jeu pas encore mesuré en combat.
-Combats : 16 — 7 victoires, 9 défaites, 0 nuls (44 % de victoires), 0 sans logs.
-Ops : pic maximal 77 % (combat 55080670), médiane des pics 53 %.
-Ressources : 148 tours joués, 25 sans aucune action payante (17 %), 21 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 28 % inutilisés sur 1522 disponibles.
+Combats : 19 — 9 victoires, 10 défaites, 0 nuls (47 % de victoires), 0 sans logs.
+Ops : pic maximal 77 % (combat 55080670), médiane des pics 52 %.
+Ressources : 168 tours joués, 25 sans aucune action payante (15 %), 21 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 27 % inutilisés sur 1735 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55080657 (2/5, défaite), 55080661 (12/31, défaite), 55080653 (3/9, défaite), 55080670 (2/10, victoire), 55080666 (1/6, défaite).
 
 Défaites :
@@ -21,6 +21,7 @@ Défaites :
 - 55080666 : 7 tours · vs NainDispensable · pic ops 62 %
 - 55080671 : 8 tours · vs LittleBug38 · pic ops 47 %
 - 55080673 : 9 tours · vs BabyTangLad · pic ops 58 %
+- 55080992 : 7 tours · vs Albertus · pic ops 53 %
 
 ## 91a3a43 — feat(book): jouer les puces de poison pur (CHIP_VENOM)
 Compte Kassbi, publié le 2026-11-28T21:25:41Z.
