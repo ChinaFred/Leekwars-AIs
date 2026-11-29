@@ -796,5 +796,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "36528b4",
+  "account": "Kassbi",
+  "published_at": 1795968072,
+  "published_at_iso": "2026-11-29T16:01:12Z",
+  "commit": "36528b447358086510fd524b26562b0bc3249eaf",
+  "committed_at": 1795967957,
+  "subject": "Merge pull request #79 from ChinaFred/claude/clever-galileo-l91ave",
+  "message": "Merge pull request #79 from ChinaFred/claude/clever-galileo-l91ave\n\nfix(danger): carte de danger fiable (ligne de vue, poison, carte d'allié)",
+  "has_strategy_section": false,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
