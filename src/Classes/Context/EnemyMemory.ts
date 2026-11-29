@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -167,6 +167,11 @@ export class EnemyMemory {
 	/** PV perdus depuis la fin de mon tour précédent (`endMyTurn`), nets des soins reçus ; 0 au premier tour. */
 	lifeLostSinceMyTurn(me: Me): number {
 		return this.lastLife === null ? 0 : Math.max(0, this.lastLife - me.life)
+	}
+
+	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */
+	hasHitMe(enemyId: number): boolean {
+		return (this.profiles.get(enemyId)?.damageToMe ?? 0) > 0
 	}
 
 	getProfile(enemyId: number): EnemyProfile | null {
@@ -490,6 +495,7 @@ export class EnemyMemory {
 			}
 			reported = { turn, amount: effect.value, item: resolveItem(profile, effect.item), source: "effect" }
 			profile.addHit(reported)
+			profile.damageToMe += Math.max(0, effect.value)
 			loss -= effect.value
 		}
 		if (loss <= 0) {
@@ -513,6 +519,8 @@ export class EnemyMemory {
 		}
 		reported = { turn, amount: loss, item, source: item === null ? "ambiguous" : "inferred" }
 		profile.addHit(reported)
+		// Comme `recordEnemyTurn` : avec plusieurs ennemis vivants, une perte de PV n'est attribuée à personne.
+		if (aliveEnemies <= 1) profile.damageToMe += loss
 		return reported
 	}
 }

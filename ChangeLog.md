@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats des tours simulés notés sans étape (Node, 2 ennemis, 7 PM : étapes 9 405 → 2 076, lectures 8 801 → 3 102) ; même comportement.
 - 2026-11-29 — Mesure du faisceau : ligne `[Book] ops` détaillée par niveau (candidats, repli, soin/bouclier, lignes de vue réelles) ; aucun changement de comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.

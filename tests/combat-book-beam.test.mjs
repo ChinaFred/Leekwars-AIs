@@ -147,6 +147,23 @@ test("several enemies: the target is the one that maximizes the score", () => {
 	assert.ok(step.outcome.kills)
 })
 
+test("enemy summons: a bulb that never hit me is not a target while a leek lives (fights 55080661, 55080673), one that hit me is", () => {
+	globalThis.Bulb = class Bulb {}
+	try {
+		// Même monde que ci-dessus : le bulbe (30 PV, tuable sans danger) était la cible du meilleur plan.
+		const target = (options, enemies = [[12, 5, 1000], [9, 5, 30]]) => {
+			const w = world({ enemies })
+			Object.setPrototypeOf(w.foes.at(-1), Bulb.prototype)
+			return planWithBook(w.me, w.context, w.profile, { depth: 1, ...options }).target.id
+		}
+		assert.equal(target({}), 2, "le poireau, pas le bulbe qui ne m'a jamais touché")
+		assert.equal(target({ hitMe: (id) => id === 3 }), 3, "un bulbe qui m'a touché reste une cible")
+		assert.equal(target({}, [[9, 5, 30]]), 2, "sans ennemi non invoqué vivant, le bulbe est une cible")
+	} finally {
+		delete globalThis.Bulb
+	}
+})
+
 test("enemy hypotheses are replaceable functions", () => {
 	const w = world({ enemies: [[10, 5, 100]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3 }

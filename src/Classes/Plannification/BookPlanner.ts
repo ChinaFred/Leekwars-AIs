@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
 import { toCandidate } from "../Context/ShotPlan.js"
-import { aliveChests, aliveEnemies } from "../Context/Targets.js"
+import { aliveChests, aliveEnemies, targetEnemies } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
@@ -36,6 +36,8 @@ export interface BookOptions {
 	readonly stanceOf?: (enemyId: number) => EnemyStance
 	/** Il s'est rapproché à son dernier tour (`EnemyStanceReport.approaching`) ; faux : il reste en place aux tours simulés. Défaut : vrai. */
 	readonly approaching?: (enemyId: number) => boolean
+	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; défaut : jamais. Lu pour les invocations (`targetEnemies`). */
+	readonly hitMe?: (enemyId: number) => boolean
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -57,6 +59,12 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 }
 type Catalog = ReturnType<typeof catalogFor>
 
+/** Ennemis vivants que le livre vise : sans les invocations qui ne m'ont jamais touché (`targetEnemies`). */
+function bookTargets(options: BookOptions): { living: Entity[]; targets: Entity[] } {
+	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
+	return { living, targets: targetEnemies(living, options.hitMe ?? (() => false)) }
+}
+
 export interface BeamRun {
 	readonly result: BeamResult
 	readonly catalog: Catalog
@@ -70,7 +78,11 @@ export interface BeamRun {
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const enemies = aliveEnemies().filter((enemy) => enemy.life > 0)
+	const { living, targets: enemies } = bookTargets(options)
+	if (enemies.length < living.length) {
+		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
+			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
 	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
 	if (enemies.length > TACTICAL_LIMITS.enemies) {
 		logSearchCut("livre", `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
@@ -177,7 +189,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const enemies = aliveEnemies().filter((enemy) => enemy.life > 0)
+	const enemies = bookTargets(options).targets
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Un plan qui ne fait rien arrête la liste (repli). Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()

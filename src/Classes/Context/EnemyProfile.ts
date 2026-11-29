@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 
@@ -54,6 +54,11 @@ export class EnemyProfile extends EntityProfile {
 	readonly observedWeapons = new Map<number, ObservedItem<Weapon>>()
 	readonly observedChips = new Map<number, ObservedItem<Chip>>()
 	readonly hits: EnemyHit[] = []
+	/**
+	 * Dégâts sur moi qui lui sont attribués, cumulés sur tout le combat (`hits` est borné) : effet dont il est le lanceur, ou perte
+	 * de PV quand il était le seul ennemi vivant. Avec plusieurs ennemis vivants, une perte sans effet (coup instantané) n'y entre pas.
+	 */
+	damageToMe = 0
 	/** Historique de ses tours (déplacement, frappe, soin, armure), `MAX_TURN_LOG` au plus ; voir `EnemyBehavior`. */
 	readonly turnLog: EnemyTurnRecord[] = []
 	/** Photographie à la fin de mon dernier tour, consommée par la mise à jour suivante. */

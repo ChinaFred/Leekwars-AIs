@@ -252,6 +252,7 @@ test("a unique compatible candidate is inferred as the source of a life loss", (
 	const result = memory.update(makeEnemy({ weapon: pistol, tp: 3, chips: [shield] }), makeMe(82), 2)
 	assert.deepEqual(result.hit, { turn: 2, amount: 18, item: pistol, source: "inferred" })
 	assert.deepEqual(memory.getProfile(2).hits, [result.hit])
+	assert.equal(memory.hasHitMe(2), true)
 	// Une inférence ne marque pas d'usage observé ni de cooldown
 	assert.deepEqual(memory.observedWeapons(2).length, 1) // seulement l'arme équipée vue
 	assert.deepEqual(memory.observedChips(2), [])
@@ -350,6 +351,7 @@ test("a damage-over-time effect from the enemy is journaled as an effect hit and
 	const result = memory.update(make(), makeMe(93, [poison]), 2)
 	assert.deepEqual(result.hit, { turn: 2, amount: 7, item: dart, source: "effect" })
 	assert.equal(memory.getProfile(2).hits.length, 1)
+	assert.equal(memory.hasHitMe(2), true, "effet dont il est le lanceur : attribué")
 })
 
 test("with several living enemies a life loss is never attributed to one item", () => {
@@ -360,6 +362,11 @@ test("with several living enemies a life loss is never attributed to one item", 
 	memory.endMyTurn(makeMe(100), 1)
 	const result = memory.update(make(), makeMe(82), 2, 2)
 	assert.deepEqual(result.hit, { turn: 2, amount: 18, item: null, source: "ambiguous" })
+	assert.equal(memory.hasHitMe(2), false, "coup instantané avec plusieurs ennemis vivants : à personne (invocation comprise)")
+	// Un poison dont il est le lanceur lui reste attribué, même avec plusieurs ennemis vivants.
+	memory.endMyTurn(makeMe(82), 2)
+	memory.update(makeEnemy({ weapon: pistol, tp: 3, chips: [dart] }), makeMe(75, [{ ...effectOf(dart, 2, 1, 3, 5), value: 7 }]), 3, 2)
+	assert.equal(memory.hasHitMe(2), true)
 })
 
 test("the hit journal is bounded and keeps the most recent entries", () => {
