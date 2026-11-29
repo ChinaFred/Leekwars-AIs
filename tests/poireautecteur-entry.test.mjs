@@ -9,26 +9,35 @@ const { SPEECH_GREETINGS, SPEECH_LEEK_LIFE, SPEECH_POIREAUTECTEUR_LIFE } = await
 const orders = await import("../dist/Team/TeamOrders.js")
 
 // Tour complet : 2 tirs de 4 PT sur 10, il reste 2 PT pour le récit (2 `say` au plus par tour).
-const play = (entry, turnNumber) => {
+const play = (entry, turnNumber, meName) => {
 	const said = []
-	const world = makeTurnWorld({ turnNumber, say: (message) => { said.push(message) } })
+	const world = makeTurnWorld({ turnNumber, meName, say: (message) => { said.push(message) } })
 	captureLines(entry.turn)
 	return { said, actions: world.actions }
 }
 
 test("Poireautecteur tells his own story, in order across turns, and Kassbi keeps his own story and cursor", () => {
 	// Premier tour du processus : salutation (état de module partagé), puis la première ligne de son récit.
-	const first = play(poireautecteur, 1)
+	const first = play(poireautecteur, 1, "Poireautecteur")
 	assert.deepEqual(first.actions, ["shoot", "shoot"])
 	assert.equal(first.said.length, 2)
 	assert.ok(SPEECH_GREETINGS.includes(first.said[0]))
 	assert.equal(first.said[1], SPEECH_POIREAUTECTEUR_LIFE[0])
 
-	assert.deepEqual(play(poireautecteur, 2).said, SPEECH_POIREAUTECTEUR_LIFE.slice(1, 3))
+	assert.deepEqual(play(poireautecteur, 2, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(1, 3))
 	// Kassbi commence son propre récit : les tours de Poireautecteur n'ont pas avancé son curseur.
-	assert.deepEqual(play(kassbi, 3).said, SPEECH_LEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 3, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 2))
 	// Et le tour de Kassbi n'a pas avancé celui de Poireautecteur.
-	assert.deepEqual(play(poireautecteur, 4).said, SPEECH_POIREAUTECTEUR_LIFE.slice(3, 5))
+	assert.deepEqual(play(poireautecteur, 4, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(3, 5))
+})
+
+// Combat test 55085719 : le poireau Kassbi jouait l'IA `Poireautecteur_Book` et disait le récit de Poireautecteur. Le récit suit
+// le NOM du poireau, quel que soit le fichier d'IA qui le joue (échoue si le récit revient au fichier).
+test("the story follows the leek's name, whichever AI file plays it", () => {
+	assert.deepEqual(play(poireautecteur, 5, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 6, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(0, 2))
+	// Un nom inconnu (subalterne) dit le récit de Kassbi.
+	assert.deepEqual(play(kassbi, 7, "Subalterne").said, SPEECH_LEEK_LIFE.slice(0, 2))
 })
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)

@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
-import { LeekStory, SPEECH_LEEK_LIFE } from "../Toolbox/Speeches.js"
+import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
 
 /**
@@ -17,7 +17,8 @@ import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js
  *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`. Les messages d'équipe reçus
  *   (`TEAM_MESSAGE`, `[Team] message from …`) sont affichés par défaut : `.showTeamMessages(false)` les coupe.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
- * - Le récit dit en fin de tour (`story`, `TurnSpeech.tellLeekLife`) : celui de Kassbi par défaut, `.lifeStory(lignes)` le remplace.
+ * - Le récit dit en fin de tour (`storyOf`, `TurnSpeech.tellLeekLife`) : choisi par le NOM du poireau qui joue le profil
+ *   (`lifeLinesOf`), pas par le fichier d'IA.
  */
 export class LeekProfile {
 	public readonly weights: PlanWeights
@@ -27,8 +28,9 @@ export class LeekProfile {
 	public allowHiding = true
 	/** Configuration de journalisation installée par ce profil (modifiable : les méthodes `show*` et `logContext`). */
 	public readonly logConfig: LogConfig
-	/** Récit du poireau, curseur propre à ce profil (persiste d'un tour à l'autre). */
-	public story = new LeekStory(SPEECH_LEEK_LIFE)
+	/** Récit en cours et nom du poireau pour lequel il a été choisi (curseur propre à ce profil, persiste d'un tour à l'autre). */
+	private story: LeekStory | null = null
+	private storyLeek = ""
 
 	constructor(weights: Partial<PlanWeights> = {}, fallbackAggression = 50) {
 		this.weights = planWeights(weights)
@@ -61,10 +63,13 @@ export class LeekProfile {
 		return this.logContext(LOG_CONTEXT.TEAM_MESSAGE, enabled)
 	}
 
-	/** Remplace le récit dit en fin de tour (repart de sa première ligne). */
-	lifeStory(lines: readonly string[]): this {
-		this.story = new LeekStory(lines)
-		return this
+	/** Récit du poireau `leekName` (`lifeLinesOf`) ; son curseur persiste d'un tour à l'autre, il repart de zéro si le nom change. */
+	storyOf(leekName: string): LeekStory {
+		if (this.story === null || this.storyLeek !== leekName) {
+			this.story = new LeekStory(lifeLinesOf(leekName))
+			this.storyLeek = leekName
+		}
+		return this.story
 	}
 
 	/** Active ou désactive un contexte de journalisation quelconque. */
