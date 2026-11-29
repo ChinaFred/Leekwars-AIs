@@ -14,6 +14,7 @@ const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
 const { enemyMemory, observeForBulb } = await import("../dist/Brain/TurnObservation.js")
 const { planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 
 const KAMIKAZE = { attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 }
 /** Poids de Kassbi et du subalterne (`Main/`), et ceux du soigneur Poireautecteur (soin perso et allié à 2). */
@@ -75,6 +76,61 @@ test("plan encoding: a sent plan survives the message round trip; foreign or mal
 	const aimed = plans.sentPlanOf(world.me.id, ally, { ...sentPlanInput(world, ally), chips: [{ id: 301 }, { id: 302 }], chipAims: [world.cell(9, 5), null] })
 	assert.deepEqual(aimed.chipAims, [[9, 5], null])
 	assert.deepEqual(plans.decodePlan(plans.encodePlan(aimed)).chipAims, [[9, 5], null])
+})
+
+// Suite du livre (« achever puis entamer ») : champ final optionnel du message ; un message sans lui (25 champs) reste valide.
+test("plan encoding: the follow-up travels as an optional last field; an old message without it decodes unchanged", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const other = { id: 3, cell: world.cell(9, 7) }
+	const followUp = { target: other, chips: [{ id: 301 }], chipAims: [world.cell(9, 6)], weaponSegments: [{ weapon: { id: 39 }, shots: 2 }], usefulDamage: 30 }
+	const sent = plans.sentPlanOf(world.me.id, ally, { ...sentPlanInput(world, ally), followUp })
+	assert.deepEqual(sent.followUp, { target: 3, chips: [301], chipAims: [[9, 6]], segments: [[39, 2]], usefulDamage: 30 })
+	const message = plans.encodePlan(sent)
+	assert.equal(message.length, 26)
+	assert.deepEqual(plans.decodePlan(message), sent)
+	// Ancien message : 25 champs, décodé à l'identique, sans suite.
+	const old = plans.sentPlanOf(world.me.id, ally, sentPlanInput(world, ally))
+	assert.equal(plans.encodePlan(old).length, 25)
+	assert.deepEqual(plans.decodePlan(plans.encodePlan(old)), old)
+	assert.equal("followUp" in plans.decodePlan(plans.encodePlan(old)), false)
+	assert.deepEqual(plans.decodePlan(message.slice(0, 25)), old, "the follow-up field dropped: the same plan without it")
+	// Suite malformée : le message est refusé.
+	assert.equal(plans.decodePlan([...message.slice(0, 25), [3, ["x"], [], [], 30]]), null)
+	assert.equal(plans.decodePlan([...message.slice(0, 25), [3, [301], [], [[39, 2]], 30]]), null, "one aimed cell per chip")
+})
+
+test("bulb: a leader plan with a follow-up is executed as is, follow-up included (A dies, the second weapon goes to B)", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	// B (#3) en (9,7), à 4 cases du bulbe ; A (#2) à 20 PV, à 7 cases : portée 8 pour les deux armes du bulbe.
+	const other = { id: 3, name: "B", level: 10, life: 300, maxLife: 300, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0, resistance: 0, science: 0,
+		magic: 0, weapon: null, weapons: [], chips: [], effects: [], launchedEffects: [] }
+	const at = world.cell(9, 7)
+	at.entity = other; at.empty = false; other.cell = at
+	const foes = [world.enemy, other]
+	Object.assign(globalThis.Fight, { getAliveEnemies: () => foes.filter((e) => e.life > 0), getEnemies: () => foes })
+	world.enemy.life = 20
+	ally.weapon = { ...ally.weapon, maxRange: 8 }
+	const pistol = { ...ally.weapon, id: 39, name: "pistol", cost: 3 }
+	ally.weapons = [ally.weapon, pistol]
+	const sent = {
+		turn: 3, leader: world.me.id, ally: ally.id, origin: [5, 7], target: world.enemy.id, shot: [5, 7], destination: [5, 7], beforeMp: 0, afterMp: 0,
+		tpUsed: 8, segments: [[ally.weapon.id, 1]], chips: [], chipAims: [], protection: [], boosts: [], tpGain: 0, mpBoost: -1, mpGain: 0, supports: [],
+		enemies: [[world.enemy.id, 10, 5], [3, 9, 7]], laserAllies: [], usefulDamage: 42, danger: 0, score: 40,
+		followUp: { target: 3, chips: [], chipAims: [], segments: [[39, 1]], usefulDamage: 22 }
+	}
+	withNetwork({ inbox: () => [teamMessage(world.me.id, plans.encodePlan(sent))] }, () => {
+		let plan = null
+		const { lines, actions } = playAs(world, ally, () => {
+			plan = plans.followLeaderPlan(ally, world.me.id, false).plan
+			executeTacticalPlan(ally, plan)
+		})
+		assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
+		assert.deepEqual([plan.followUp.target, plan.followUp.weaponSegments.map((s) => `${s.weapon.name}x${s.shots}`).join()], [other, "pistolx1"])
+		assert.deepEqual(actions, ["shoot", "equip", "shoot"], "A, swap to the pistol, then B")
+	})
+	assert.deepEqual([world.enemy.life <= 0, other.life], [true, 278])
 })
 
 test("leader: it computes a plan for its bulb and sends it; the bulb executes it as is, without a search of its own", () => {

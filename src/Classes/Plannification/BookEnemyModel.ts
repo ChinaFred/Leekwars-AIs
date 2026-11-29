@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
- * `EnemyMover` ou `futureDangerOf` change l'hypothèse sans toucher au faisceau.
+ * `EnemyMover` ou `nearestKnownOf` change l'hypothèse sans toucher au faisceau.
  */
 
 /** Position de l'ennemi après son tour, sachant que je finis le mien sur `me`. */
@@ -79,26 +79,42 @@ export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approa
 	}
 }
 
+/** Case de la carte du tour 1 (ou de la zone du boost de PM) : son danger sans coffre et la part de chaque ennemi. */
+export interface KnownDanger {
+	readonly cell: Cell
+	readonly danger: number
+	/** Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement) ; absentes : aucune part connue. */
+	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number }>
+}
+
 /**
- * Danger d'une case hors de la carte du tour 1 : celui de la case connue la plus proche (Manhattan). Hypothèse simple :
- * la menace dépend surtout de la distance aux ennemis, pas de la case exacte.
+ * Case connue qui donne le danger d'une case : elle-même si elle est sur la carte du tour 1, sinon la case connue la plus proche
+ * (Manhattan, la première à égalité) ; null sans case connue. Hypothèse simple : la menace dépend surtout de la distance aux
+ * ennemis, pas de la case exacte. L'entrée est mémoïsée par case : danger et parts par ennemi se lisent sur la même.
  */
-export function futureDangerOf(known: ReadonlyMap<number, { cell: Cell; danger: number }>): (cell: Cell) => number {
-	const memo = new Map<number, number>()
+export function nearestKnownOf(known: ReadonlyMap<number, KnownDanger>): (cell: Cell) => KnownDanger | null {
+	const memo = new Map<number, KnownDanger | null>()
 	return (cell) => {
 		const key = cell.x * 4096 + cell.y
 		const direct = known.get(key)
-		if (direct !== undefined) return direct.danger
-		let value = memo.get(key)
-		if (value === undefined) {
+		if (direct !== undefined) return direct
+		let nearest = memo.get(key)
+		if (nearest === undefined) {
 			let best = Infinity
-			value = 0
+			nearest = null
 			for (const entry of known.values()) {
 				const distance = Math.abs(entry.cell.x - cell.x) + Math.abs(entry.cell.y - cell.y)
-				if (distance < best) { best = distance; value = entry.danger }
+				if (distance < best) { best = distance; nearest = entry }
 			}
-			memo.set(key, value)
+			memo.set(key, nearest)
 		}
-		return value
+		return nearest
 	}
+}
+
+/** Part de l'ennemi `enemyId` dans le danger de cette case connue ; 0 sans case ou sans part. */
+export function partOf(entry: KnownDanger | null, enemyId: number): number {
+	if (entry === null || entry.parts === undefined) return 0
+	for (const part of entry.parts) if (part.enemyId === enemyId) return part.damage
+	return 0
 }
