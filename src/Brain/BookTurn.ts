@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -52,9 +52,11 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		let plan: TacticalPlan | null = null
 		// Un seul tir sur le coffre contesté (il se réveille), puis le plan normal joue avec les PT restants.
 		springChestTrap(me)
+		// `hitMe` : règle des cibles (`livingTargets`) commune au livre, au plan conjoint, au plan B et à l'approche passive.
+		const hitMe = (id: number): boolean => enemyMemory.hasHitMe(id)
 		const context = {
 			reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
-			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me)
+			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
 		}
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
 		const before = operations()
@@ -62,14 +64,13 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		const approach: TacticalPlan | null = guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
 		plan = approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
-			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false,
-			hitMe: (id) => enemyMemory.hasHitMe(id), healOf: (id) => enemyMemory.expectedHeal(id)
+			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id)
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {
 			executeTacticalPlan(me, plan)
-			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (sans carte du tour : plan B), pas de PT perdus.
-			if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) planAct(me, leekProfile)
+			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (cartes du tour périmées : plan B), mêmes cibles.
+			if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) planAct(me, leekProfile, { reachable: null, threat: null, hitMe })
 		}
 		else planAct(me, leekProfile, context)
 		equipOpeningWeapon(me, plan, mpStart)

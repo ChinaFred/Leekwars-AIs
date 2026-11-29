@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -34,8 +34,10 @@ export function executeTacticalPlan(me: Me, plan: TacticalPlan): void {
 
 function execute(me: Me, plan: TacticalPlan): void {
 	const executionBudget = new ExecutionBudget()
+	// Un ennemi mort pendant mes actions (PV 0, `Entity.dead` de la doc) n'a pas « bougé » : il ne périme ni le plan ni le recul final
+	// (combat 55082504 tour 3 : bulbe tué, recul final annulé, 290 PV subis).
 	const currentState = (): boolean => !plan.state || (plan.state.turn === Fight.turn &&
-		plan.state.enemies.every(({ enemy, cell }) => same(enemy.cell, cell)))
+		plan.state.enemies.every(({ enemy, cell }) => enemy.life <= 0 || same(enemy.cell, cell)))
 	const available = (): boolean => {
 		if (executionBudget.available()) return true
 		interrupted("global operations reserve; stop")

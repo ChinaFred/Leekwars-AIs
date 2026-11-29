@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /** Un coffre n'est pas un adversaire : suivi à part, jamais ciblé ni compté dans le danger. */
 export function isChest(entity: Entity): boolean {
@@ -17,13 +17,23 @@ export function isSummon(entity: Entity): boolean {
 }
 
 /**
- * Cibles du livre : `enemies` sans les invocations à qui aucun dégât sur moi n'a été attribué de tout le combat (`hitMe` faux),
+ * Cibles : `enemies` sans les invocations à qui aucun dégât sur moi n'a été attribué de tout le combat (`hitMe` faux),
  * tant qu'un ennemi non invoqué est vivant : une invocation meurt avec son invocateur (combat 55080670), tuer le dernier poireau
  * gagne. Elles restent des obstacles (`Cell.entity`) et comptent dans la carte de danger, qui lit `aliveEnemies`.
  */
 export function targetEnemies(enemies: readonly Entity[], hitMe: (enemyId: number) => boolean): Entity[] {
 	if (!enemies.some((enemy) => !isSummon(enemy))) return [...enemies]
 	return enemies.filter((enemy) => !isSummon(enemy) || hitMe(enemy.id))
+}
+
+/**
+ * Une seule règle de cibles pour le livre, le plan conjoint, le plan B et l'approche passive : `living` (vivants hors coffres) sert
+ * au danger, aux positions et au contrôle `ThreatMap.enemyCount` ; `targets` (`targetEnemies`) aux tirs, au progrès et à la victoire.
+ * `hitMe` absent : aucun dégât attribué (combats 55082497, 55082504, 55082494 : 623 dégâts du repli sur des bulbes inoffensifs).
+ */
+export function livingTargets(hitMe: (enemyId: number) => boolean = () => false): { living: Entity[]; targets: Entity[] } {
+	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
+	return { living, targets: targetEnemies(living, hitMe) }
 }
 
 /** Coffres vivants (sans appel API si le moteur ne fournit pas la classe `Chest`). */

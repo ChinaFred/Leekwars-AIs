@@ -154,14 +154,14 @@ test("enemy summons: a bulb that never hit me is not a target while a leek lives
 	globalThis.Bulb = class Bulb {}
 	try {
 		// Même monde que ci-dessus : le bulbe (30 PV, tuable sans danger) était la cible du meilleur plan.
-		const target = (options, enemies = [[12, 5, 1000], [9, 5, 30]]) => {
+		const target = (hitMe, enemies = [[12, 5, 1000], [9, 5, 30]]) => {
 			const w = world({ enemies })
 			Object.setPrototypeOf(w.foes.at(-1), Bulb.prototype)
-			return planWithBook(w.me, w.context, w.profile, { depth: 1, ...options }).target.id
+			return planWithBook(w.me, { ...w.context, hitMe }, w.profile, { depth: 1 }).target.id
 		}
-		assert.equal(target({}), 2, "le poireau, pas le bulbe qui ne m'a jamais touché")
-		assert.equal(target({ hitMe: (id) => id === 3 }), 3, "un bulbe qui m'a touché reste une cible")
-		assert.equal(target({}, [[9, 5, 30]]), 2, "sans ennemi non invoqué vivant, le bulbe est une cible")
+		assert.equal(target(undefined), 2, "le poireau, pas le bulbe qui ne m'a jamais touché")
+		assert.equal(target((id) => id === 3), 3, "un bulbe qui m'a touché reste une cible")
+		assert.equal(target(undefined, [[9, 5, 30]]), 2, "sans ennemi non invoqué vivant, le bulbe est une cible")
 	} finally {
 		delete globalThis.Bulb
 	}

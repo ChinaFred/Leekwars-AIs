@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { LaserHits, isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
-import { aliveEnemies } from "../Context/Targets.js"
+import { livingTargets } from "../Context/Targets.js"
 import { ShotCandidate, selfHitRadius, toCandidate } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
@@ -158,9 +158,10 @@ function evaluate(
 	if (tp > TACTICAL_LIMITS.tp) budget.bound("PT", tp, TACTICAL_LIMITS.tp, "cells/PT bound")
 	if (!Number.isInteger(tp) || tp < 0) throw new Unavailable("cells/PT bound")
 
-	const enemies = aliveEnemies().filter((enemy) => enemy.life > 0)
-	preparation.enemies.push(...enemies.map((enemy) => ({ enemy, cell: enemy.cell })))
-	if (threat.enemyCount !== enemies.length) throw new Unavailable("stale/inconsistent enemy count")
+	// Cibles (`livingTargets`, règle du livre) : sans les invocations qui ne m'ont jamais touché ; `living` : positions, carte de danger.
+	const { living, targets: enemies } = livingTargets(context?.hitMe)
+	preparation.enemies.push(...living.map((enemy) => ({ enemy, cell: enemy.cell })))
+	if (threat.enemyCount !== living.length) throw new Unavailable("stale/inconsistent enemy count")
 	// La validation fait partie du budget, pas seulement la recherche qui la suit.
 	// Un seul appel fournisseur par case ; les scores relisent cet instantané validé.
 	const dangers = new Map<number, number>()
@@ -186,7 +187,7 @@ function evaluate(
 	const lifeRatio = me.life / me.maxLife
 	let closest: Entity | null = null
 	let closestDistance = Infinity
-	for (const enemy of enemies) {
+	for (const enemy of living) {
 		const range = Math.abs(me.cell.x - enemy.cell.x) + Math.abs(me.cell.y - enemy.cell.y)
 		if (range < closestDistance) { closest = enemy; closestDistance = range }
 	}
@@ -792,7 +793,7 @@ function evaluate(
 		const currentDanger = dangers.get(key(me.cell))!
 		if (stagnation && planned && planned.afterMp > 0 && planned.protection.length === 0 &&
 			planned.danger >= currentDanger && stagnation.visited(planned.destination)) {
-			const toEnemy = Math.min(...enemies.map((enemy) =>
+			const toEnemy = Math.min(...living.map((enemy) =>
 				Math.abs(planned.destination.x - enemy.cell.x) + Math.abs(planned.destination.y - enemy.cell.y)))
 			if (!stagnation.beatsRecord(toEnemy)) {
 				log(() => `[Tactical] stagnation: move back to visited cell (${planned.destination.x},` +
