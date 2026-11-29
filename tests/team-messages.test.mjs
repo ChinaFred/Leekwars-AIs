@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+import { captureLines, installGlobals, makeTurnWorld, MESSAGE_TYPE, teamMessage, withNetwork } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const channel = await import("../dist/Team/TeamChannel.js")
@@ -15,17 +15,11 @@ const { LOG_CONTEXT, log, TEAM_MESSAGE_COLOR_RGB } = await import("../dist/Toolb
 const messageLines = (lines) => lines.filter((text) => text.startsWith("[Team] message"))
 const leaderAlly = () => ({ id: 0, name: "Kassbi", life: 300, maxLife: 300, weapons: [], chips: [], effects: [], launchedEffects: [] })
 
-/** Canal simulé sur `globalThis` ; `reads` compte les appels à `getMessages`. */
+/** Canal simulé (`Network`, `Message.Type`) ; `reads` compte les appels à `getMessages`. */
 function withChannel(inbox, run) {
-	const counter = { reads: 0 }
-	globalThis.sendAll = () => {}
-	globalThis.getMessages = () => { counter.reads++; return inbox }
-	try {
-		return { result: run(), reads: counter.reads }
-	} finally {
-		delete globalThis.sendAll
-		delete globalThis.getMessages
-	}
+	let reads = 0
+	const result = withNetwork({ inbox: () => { reads++; return inbox } }, run)
+	return { result, reads }
 }
 
 /** Tour du subalterne (chef Kassbi #0) dans un monde neuf, avec `inbox` (null : pas de canal). */
@@ -40,11 +34,11 @@ function playSubordinate(inbox) {
 }
 
 test("follower: each received message is logged once (author, type, raw params), even though the turn reads them twice", () => {
-	const inbox = [[0, 7, ["kassbi-orders-1", 4, 0, 2]], [5, 3, "hello"], { author: { id: 6 }, type: "x", params: [1] }]
+	const inbox = [teamMessage(0, ["kassbi-orders-1", 4, 0, 2]), teamMessage(5, "hello", MESSAGE_TYPE.ATTACK), teamMessage(6, [1], "x")]
 	const { world, lines, reads } = playSubordinate(inbox)
 	assert.deepEqual(messageLines(lines), [
-		"[Team] message from #0 type 7: [\"kassbi-orders-1\",4,0,2]",
-		"[Team] message from #5 type 3: \"hello\"",
+		`[Team] message from #0 type ${MESSAGE_TYPE.CUSTOM}: ["kassbi-orders-1",4,0,2]`,
+		`[Team] message from #5 type ${MESSAGE_TYPE.ATTACK}: "hello"`,
 		"[Team] message from #6 type ?: [1]"
 	])
 	assert.ok(reads >= 3, `journal + plan + order reads: ${reads}`)
@@ -59,7 +53,7 @@ test("follower: no channel gives one 'no message channel' line; a channel with n
 })
 
 test("TEAM_MESSAGE off: no line and no extra read; the follower plays the same actions", () => {
-	const inbox = [[0, 7, ["kassbi-orders-1", 4, 0, 2]]]
+	const inbox = [teamMessage(0, ["kassbi-orders-1", 4, 0, 2])]
 	const on = playSubordinate(inbox)
 	const profile = new LeekProfile().showTeamMessages(false)
 	try {

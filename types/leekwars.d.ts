@@ -186,6 +186,49 @@ declare const Color: ColorApi
 
 declare const System: SystemApi
 
+/**
+ * Messages d'équipe (doc officielle : `leekwars.d.ts` du client, github.com/leek-wars/leek-wars `public/leekwars.d.ts` : classe
+ * `Message`, objet `Network`, espace `Message.Type` ; pages sendAll, sendTo, getMessages). Doc LeekScript : `sendAll` coûte
+ * 40 opérations, `sendTo` 15 ; un message est effacé à la fin du tour de son destinataire ; 200 messages alliés au plus entre deux tours.
+ */
+declare class Message {
+	/** Tableau brut [auteur, type, params]. */
+	readonly raw: any[]
+	/** Entité alliée qui a envoyé le message. Toujours définie. */
+	readonly author: Entity
+	/** Type du message (Message.Type.*). */
+	readonly type: Message.Type
+	readonly params: any
+}
+
+declare namespace Message {
+	type Type = number
+	namespace Type {
+		const ATTACK: Message.Type
+		const BUFF_AGILITY: Message.Type
+		const BUFF_MP: Message.Type
+		const BUFF_STRENGTH: Message.Type
+		const BUFF_TP: Message.Type
+		const CUSTOM: Message.Type
+		const DEBUFF: Message.Type
+		const HEAL: Message.Type
+		const MOVE_AWAY: Message.Type
+		const MOVE_AWAY_CELL: Message.Type
+		const MOVE_TOWARD: Message.Type
+		const MOVE_TOWARD_CELL: Message.Type
+		const SHIELD: Message.Type
+	}
+}
+
+declare const Network: {
+	/** Envoie un message typé (Message.Type.*) à une entité alliée ; true si l'envoi a été effectué. */
+	sendTo(entity: Entity | number, type: Message.Type, params: any): boolean
+	/** Envoie un message typé à toutes les entités alliées. */
+	sendAll(type: Message.Type, params: any): void
+	/** Messages reçus (de `entity` seulement si fourni). */
+	getMessages(entity?: Entity | number): Message[]
+}
+
 declare const Weapon: {
 	readonly pistol: Weapon
 }

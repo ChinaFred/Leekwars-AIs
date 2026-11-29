@@ -69,7 +69,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure.
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un suiveur ou
-  d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `getMessages`, les nôtres
+  d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
   rien si aucun message. Ordre ou plan lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>`,
   le contenu que le message aurait porté (`encodeOrders`, `encodePlan`). Contexte coupé : les messages ne sont même pas lus.
@@ -215,7 +215,7 @@ Garde-fous :
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
 puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
 journal `[Team] summon`, ou `[Team] summon failed` avec le code de retour), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
-règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
+règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `Network.sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
 (`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire),
 enregistrement des PV de fin de tour pour
