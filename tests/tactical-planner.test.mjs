@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { TACTICAL_LIMITS } from "../dist/Classes/Plannification/TacticalTypes.js"
 import { riskWeight, RETREAT_RISK_FACTOR } from "../dist/Classes/Plannification/TacticalScore.js"
-import { evaluateTacticalPlans, selfHitRadius } from "../dist/Classes/Plannification/TacticalPlanner.js"
+import { evaluateTacticalPlans } from "../dist/Classes/Plannification/TacticalPlanner.js"
+import { selfHitRadius } from "../dist/Classes/Context/ShotPlan.js"
 import { executeTacticalPlan } from "../dist/Classes/Plannification/TacticalExecution.js"
 import { computeReachableCells } from "../dist/Classes/Context/ReachableCells.js"
 import { EnemyMemory } from "../dist/Classes/Context/EnemyMemory.js"
@@ -500,6 +501,7 @@ test("area chips: no shot cell inside the effect zone unless every effect exclud
 	const feature = (targets) => [{ type: Effect.DAMAGE, minValue: 40, maxValue: 40, targets }]
 	assert.equal(selfHitRadius({ area: 4, features: feature(27) }), 0, "Lightning: circle 2, caster excluded (no bit 4)")
 	assert.equal(selfHitRadius({ area: 4, features: feature(31) }), 2)
+	assert.equal(selfHitRadius({ area: 3, features: feature(31) }), 1, "Flash (API chip/get-all: area 3, targets 31): hits its caster, 55080670 turn 9")
 	assert.equal(selfHitRadius({ area: 4, features: feature(undefined) }), 2, "unreadable targets: caster assumed hit")
 	assert.deepEqual([1, 2, 3, 5, 13, undefined].map((area) => selfHitRadius({ area, features: feature(31) })), [0, 0, 1, 3, 0, 0])
 	// Ennemi à 2 cases : ma case est dans le cercle de rayon 2. (-1,0) est à 3 : recul d'une case, puis tir.

@@ -86,7 +86,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   (case et PV) et l'arme en main.
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un
   alignement, un nombre de PT et les puces disponibles, elle donne directement le meilleur enchaînement d'armes et de
-  puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs.
+  puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs. Une puce de
+  zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans sa zone (`selfHitRadius` : Éclair, 1 case).
 
 ### Un niveau de recherche = un tour simulé
 

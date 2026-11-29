@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { LaserHits, isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
 import { aliveEnemies } from "../Context/Targets.js"
-import { ShotCandidate, toCandidate } from "../Context/ShotPlan.js"
+import { ShotCandidate, selfHitRadius, toCandidate } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	BoostOption, FUTURE_TURN_WEIGHT, MIN_LIFE_RATIO_FOR_BOOST, agilityCritGain, boostReach
@@ -23,23 +23,6 @@ import {
 	NEXT_TURN_FRACTION, NEXT_TURN_WEIGHT, NextTurn, futureWeaponRoute, nextTurnDamages
 } from "./TacticalNextTurn.js"
 import { stagnationEscape } from "./TacticalStagnation.js"
-
-/**
- * Zone d'effet d'une puce offensive : distance de Manhattan à la cible jusqu'à laquelle le lanceur peut se trouver
- * dans la zone (zones de puce non simulées ; le laser d'ARME l'est : voir `laserHitsFrom`). Clés : types `area` du moteur officiel (leek-wars-generator,
- * `Area.java`) : cercles 1-3 (3, 4, 5), plus 2-3 (6, 7), X 1-3 (8, 9, 10), carrés 1-2 (11, 12). Case seule, laser,
- * premier en ligne, `area` absent ou inconnu : 0. Renvoie 0 si chaque effet exclut le lanceur (`targets` sans le
- * bit 4, `TARGET_CASTER` du moteur ; Éclair : 27). HYPOTHÈSE non vérifiée en combat : `chip.area` et
- * `feature.targets` de l'API ont ces valeurs ; `targets` illisible = lanceur supposé touché.
- */
-const AREA_SELF_RADIUS: Readonly<Record<number, number>> = { 3: 1, 4: 2, 5: 3, 6: 2, 7: 3, 8: 2, 9: 4, 10: 6, 11: 2, 12: 4 }
-const TARGET_CASTER = 4
-export function selfHitRadius(chip: Chip): number {
-	const radius = AREA_SELF_RADIUS[chip.area ?? 1] ?? 0
-	if (radius === 0 || chip.features.every((feature) =>
-		Number.isInteger(feature.targets) && (feature.targets & TARGET_CASTER) === 0)) return 0
-	return radius
-}
 
 /**
  * Phase pure côté combat : aucun PT/PM dépensé. Une carte complète reste une estimation incomplète

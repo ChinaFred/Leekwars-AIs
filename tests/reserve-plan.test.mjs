@@ -348,6 +348,21 @@ test("plan B casts an offensive chip without base cooldown as often as TP allow,
 	}
 })
 
+test("plan B never casts an area chip from inside its zone: flash refused at distance 1, cast at distance 2 (fight 55080670 turn 9)", () => {
+	const casts = (x) => {
+		const flash = { name: "flash", cost: 3, cooldown: 1, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1, area: 3,
+			features: [{ type: 1, minValue: 32, maxValue: 35, targets: 31 }] }
+		// Arme sans portée, 0 PM : la puce lancée de ma case est la seule attaque possible.
+		const w = world({ chips: [flash], positions: [[x, 0]], range: 0, mp: 0 })
+		w.me.canUseChip = (chip, target) => target !== w.me && target.life > 0
+		w.me.useChip = (chip, target) => { w.events.push("flash"); w.me.tp -= chip.cost; target.life -= 33; return 1 }
+		w.run()
+		return w.events.filter((event) => event === "flash").length
+	}
+	assert.equal(casts(1), 0, "ennemi adjacent : je serais dans le cercle de rayon 1")
+	assert.equal(casts(2), 1)
+})
+
 test("plan B never reserves more chip casts than the kill needs: the spare TP stay available for support", () => {
 	const spark = { name: "spark", cost: 3, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1,
 		features: [{ type: 1, minValue: 20, maxValue: 20 }] }

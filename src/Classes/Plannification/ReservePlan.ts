@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds, laserRefusal } from "../Context/LaserShot.js"
 import { aliveEnemies } from "../Context/Targets.js"
-import { maxUsesOf, toCandidate } from "../Context/ShotPlan.js"
+import { maxUsesOf, selfHitRadius, toCandidate } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	BoostOption, MIN_LIFE_RATIO_FOR_BOOST, boostNetDamage, boostReach, pickBoost, readyBoosts, readyTpBoosts,
@@ -350,6 +350,8 @@ export function executeReservePlan(
 				const candidate = toCandidate(chip, true, me.strength)
 				if (!candidate || !Number.isInteger(candidate.cost) || chip.currentCooldown !== 0 || chip.cost > me.tp) continue
 				if (mayReach(target, chip.maxRange)) attackMayBeReachable = true
+				// Puce de zone : jamais lancée si ma case est dans sa zone centrée sur la cible (même règle que le livre et le plan conjoint).
+				if (Math.abs(me.cell.x - target.cell.x) + Math.abs(me.cell.y - target.cell.y) <= selfHitRadius(chip)) continue
 				if (!searchBudget() || !me.canUseChip(chip, target)) continue
 				// Restrictions hypothétiques non vérifiées : puces uniquement depuis la case actuelle.
 				// Jamais plus de lancers que le coup fatal : les PT restants vont au soin ou au bouclier.
