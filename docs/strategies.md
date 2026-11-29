@@ -161,16 +161,16 @@ par type et par tour (le plus grand gain), jamais tant que l'effet est actif. Fo
 
 `new LeekProfile(poids, agressivité du repli = 50)` configure une IA (déclaration dans `Main/` : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts`, `Poireautecteur_Book.ts`, chacun avec le profil de ses bulbes) et installe la journalisation (premier profil construit seulement). **Livre** : les poids remplacent l'agressivité (avant : `objectiveFor`, interpolation à 0/50/100) ; chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`), un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi, anciennement l'agressivité 50 : jeu inchangé). Soin et bouclier ne sont pas filtrés par des seuils : permis si le profil l'autorise (`allow*`, tous vrais, à revoir ; mon soin seulement s'il manque des PV), le score tranche. Poids non calibrés :
 
-| Poids | Terme du tour | Kassbi | Bulbe |
-|---|---|---|---|
-| `attack` | dégâts utiles | 1 | 1 |
-| `kill` | prime de mise à mort (part des dégâts du tour qui tue) | 0,5 | 0,5 |
-| `defense` | danger exposé de la case finale (retranché) | 0,5 | 0 |
-| `shield` | danger évité par mes boucliers | 0 | 0 |
-| `selfHeal` / `allyHeal` | mon soin / soin d'un poireau allié | 0,5 / 0,5 | 0 / 1 |
-| `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | 0,5 | 1 |
-| `progress` | progrès vers l'ennemi, sans dégâts seulement | 1,25 | 1,25 |
-| `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) ; règle dure : un tour 1 mortel n'est jamais choisi s'il existe un autre plan (étapes et nœuds classés « non mortel d'abord »), le poids ne départage que des tours tous mortels (0 : le plus de dégâts ; 1 : le moins exposé) | 1 | 0 |
+| Poids | Terme du tour | Kassbi | Poireautecteur | Bulbe |
+|---|---|---|---|---|
+| `attack` | dégâts utiles | 1 | 1 | 1 |
+| `kill` | prime de mise à mort (part des dégâts du tour qui tue) | 0,5 | 0,5 | 0,5 |
+| `defense` | danger exposé de la case finale (retranché) | 0,5 | 0,5 | 0 |
+| `shield` | danger évité par mes boucliers | 0 | 0 | 0 |
+| `selfHeal` / `allyHeal` | mon soin / soin d'un poireau allié | 0,5 / 0,5 | 2 / 2 | 0 / 1 |
+| `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | 0,5 | 0,5 | 1 |
+| `progress` | progrès vers l'ennemi, sans dégâts seulement | 1,25 | 1,25 | 1,25 |
+| `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) ; règle dure : un tour 1 mortel n'est jamais choisi s'il existe un autre plan (étapes et nœuds classés « non mortel d'abord »), le poids ne départage que des tours tous mortels (0 : le plus de dégâts ; 1 : le moins exposé) | 1 | 1 | 0 |
 
 **Repli gelé** (plan conjoint, plan B ; il ne lit pas les poids : fonctions de `TacticalScore.ts`, `vie` = PV / PV max, `d` = distance à la cible, `a` = `fallbackAggression` / 100, valeur à 0,5 entre parenthèses) :
 
