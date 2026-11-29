@@ -165,7 +165,7 @@ par type et par tour (le plus grand gain), jamais tant que l'effet est actif. Fo
 |---|---|---|---|
 | `attack` | dégâts utiles | 1 | 1 |
 | `kill` | prime de mise à mort (part des dégâts du tour qui tue) | 0,5 | 0,5 |
-| `defense` | danger exposé de la case finale (retranché) | 0,5 | 0 |
+| `defense` | danger exposé de la case finale (retranché) : sans la part d'un ennemi mort (`ThreatMap.breakdownAt`, `BeamEnv.partAt` ; cible tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent : un mort ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés ; avant, le livre gardait sa part, 2 contre 2 analysé ; effet en combat non mesuré) ; 0 si le tour tue le dernier ennemi | 0,5 | 0 |
 | `shield` | danger évité par mes boucliers | 0 | 0 |
 | `selfHeal` / `allyHeal` | mon soin / soin d'un poireau allié | 0,5 / 0,5 | 0 / 1 |
 | `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | 0,5 | 1 |

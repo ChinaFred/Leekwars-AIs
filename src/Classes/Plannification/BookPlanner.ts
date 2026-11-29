@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -20,7 +20,7 @@ import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
-import { EnemyMover, advanceToward, advanceTowardMe, futureDangerOf, moverByStance } from "./BookEnemyModel.js"
+import { EnemyMover, KnownDanger, advanceToward, advanceTowardMe, moverByStance, nearestKnownOf, partOf } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
@@ -187,13 +187,16 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
-	// danger SANS coffre, le terme de coffre est rajouté à toute case (zone du tour 1 ou case simulée) par `dangerAt`.
+	// danger SANS coffre, le terme de coffre est rajouté à toute case (zone du tour 1 ou case simulée) par `dangerAt`. Les parts par
+	// ennemi (`breakdownAt`, sans coffre) servent à retirer du danger un ennemi mort (`BeamEnv.partAt`).
 	const chestDanger = chestDangerOf(aliveChests(), me.maxLife)
-	const known = new Map<number, { cell: Cell; danger: number }>()
+	const known = new Map<number, KnownDanger>()
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
 		if (danger === null || !Number.isFinite(danger) || danger < 0) return null
-		known.set(entry.cell.x * 4096 + entry.cell.y, { cell: entry.cell, danger: Math.max(0, danger - chestDanger(entry.cell)) })
+		known.set(entry.cell.x * 4096 + entry.cell.y, {
+			cell: entry.cell, danger: Math.max(0, danger - chestDanger(entry.cell)), parts: threat.breakdownAt(entry.cell)
+		})
 	}
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
@@ -210,22 +213,23 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const boosted = mpGain > 0 ? context.mpZone!(mpGain) : null
 	let boostedZone: Zone | null = null
 	if (boosted !== null && !boosted.reachable.truncated && !boosted.threat.truncated && !boosted.threat.inputsTruncated) {
-		const extra: Array<{ key: number; cell: Cell; danger: number }> = []
+		const extra: Array<KnownDanger & { key: number }> = []
 		const entries = [...boosted.reachable.entries()]
 		for (const entry of entries) {
 			const danger = boosted.threat.dangerAt(entry.cell)
 			if (danger === null || !Number.isFinite(danger) || danger < 0) { extra.length = 0; break }
-			extra.push({ key: entry.cell.x * 4096 + entry.cell.y, cell: entry.cell, danger })
+			extra.push({ key: entry.cell.x * 4096 + entry.cell.y, cell: entry.cell, danger, parts: boosted.threat.breakdownAt(entry.cell) })
 		}
 		if (extra.length === entries.length) {
-			for (const entry of extra) if (!known.has(entry.key)) known.set(entry.key, { cell: entry.cell, danger: entry.danger })
+			for (const entry of extra) if (!known.has(entry.key)) known.set(entry.key, { cell: entry.cell, danger: entry.danger, parts: entry.parts })
 			boostedZone = toZone(entries)
 		}
 	}
 	// Caches à clé numérique : identifiants de case < 4096, PM < 128.
 	const zones = new Map<number, Zone>()
 	const sight = new Map<number, boolean>()
-	const futureDanger = futureDangerOf(known)
+	// Case connue d'une case (elle-même, sinon la plus proche) : danger et parts par ennemi se lisent sur la même entrée mémoïsée.
+	const nearestKnown = nearestKnownOf(known)
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
 	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 }
 	const lineOfSight = (from: Cell, to: Cell): boolean => {
@@ -289,7 +293,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			}
 			return zone
 		},
-		dangerAt: (cell) => futureDanger(cell) + chestDanger(cell),
+		dangerAt: (cell) => (nearestKnown(cell)?.danger ?? 0) + chestDanger(cell),
+		partAt: (cell, enemyId) => partOf(nearestKnown(cell), enemyId),
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),

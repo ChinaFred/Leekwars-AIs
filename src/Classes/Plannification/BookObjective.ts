@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -17,7 +17,10 @@ export interface TurnOutcome {
 	readonly allyBoost?: number
 	/** Danger évité par les boucliers de ce tour : min(danger, A + danger × R / 100). */
 	readonly shield: number
-	/** Danger de la case finale après boucliers ; 0 si le tour tue le dernier ennemi. */
+	/**
+	 * Danger de la case finale après boucliers, sans la part des ennemis morts (morts d'un tour simulé précédent, et cible tuée ce tour
+	 * avec la marge `KILL_MARGIN` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi.
+	 */
 	readonly exposed: number
 	/** Distance de Manhattan gagnée vers l'ennemi vivant le plus proche (négative si je recule). */
 	readonly progress: number

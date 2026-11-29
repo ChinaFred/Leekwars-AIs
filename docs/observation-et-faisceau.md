@@ -130,7 +130,12 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    d'un tour de l'allié (meilleur item répété dans ses PT, le plus grand `tp` vu) × (durée − 1) ; 0 si la caractéristique est déjà boostée.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
-   - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
+   - danger de la case finale = carte de danger (somme des ennemis vivants au tour réel, coffres compris) moins la part de chaque
+     ennemi mort de l'état simulé (`ThreatMap.breakdownAt`, `BeamEnv.partAt`) ; si le tir tue sa cible sans gagner (avec la même marge
+     de 10 % que la victoire), sa part est retirée aussi : un mort ne frappe plus. C'est le danger affiché (`TurnStep.danger`, plan,
+     messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort (leur combo, relu à PT réduits,
+     peut ne plus tuer) ;
+   - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de
      `survie × (1000 + excès)` et, au classement des étapes comme des enchaînements, passe après tout candidat qui ne l'est pas :
@@ -140,7 +145,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    l'ennemi` seulement si le tour n'inflige aucun dégât. La pénalité létale s'ajoute dans tous les profils.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
    les 12 meilleurs groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche :
-   - la **meilleure case de recul** : la case de moindre danger atteignable avec les PM qui restent après le tir ;
+   - la **meilleure case de recul** : la case de moindre danger atteignable avec les PM qui restent après le tir (sans la part de la
+     cible si le groupe la tue sans gagner) ;
    - le meilleur **soin ou bouclier** à ajouter, si le profil l'autorise ;
    - la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale : puce prête, PT (le combo est relu avec les
      PT restants, soin/bouclier et soutien d'allié compris), place dans la limite d'équipe du moteur (8 invocations vivantes), case
@@ -159,13 +165,13 @@ juste après moi (le dernier invoqué d'abord, comme le moteur), un tour léger 
 désignée (ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) si une puce à dégâts prête l'atteint, sinon chaque
 ennemi ; cases candidates : la sienne, en avançant vers chaque cible ou vers moi ; sur chacune, soins (moi si blessé ; autres poireaux
 au tour 1) et boosts lançables d'ici, puis le meilleur combo de dégâts avec les PT restants ; case non mortelle pour lui (danger de ma
-carte < ses PV) d'abord, puis score, PT, PM. Leurs dégâts retirent des PV aux ennemis, leur soin m'en rend, leur boost sur moi devient
+carte, sans les ennemis morts après mon tour, < ses PV) d'abord, puis score, PT, PM. Leurs dégâts retirent des PV aux ennemis, leur soin m'en rend, leur boost sur moi devient
 un bonus de mes tours suivants (durée − 1 tours) ; la valeur de leur tour pour moi (`bulbValue`) s'ajoute au score du tour, au même
 poids. Un bulbe simulé ne meurt pas. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
 (`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
-proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
+proche, et la part de chaque ennemi aussi (`nearestKnownOf`, entrée mémoïsée par case) ; un ennemi mort (0 PV) n'y compte plus. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** : le tour réel compte plus que
 les tours imaginés.
