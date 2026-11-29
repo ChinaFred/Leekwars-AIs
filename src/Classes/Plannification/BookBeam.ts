@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -127,6 +127,8 @@ export interface BeamEnv {
 	 * vue (`BookAim.ts`, mémoïsé par couple de cases).
 	 */
 	aim(shot: Cell, enemy: Cell, distance: number, los: boolean, shape: number): number
+	/** Soin attendu de l'ennemi à chaque phase adverse simulée, avant plafond (`EnemyMemory.expectedHeal`) ; 0 sans donnée. */
+	enemyHeal(enemyId: number): number
 	/** Soin et bouclier permis par le profil à cet état ; l'agressivité les départage par le score (`objectiveFor`). */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
 	/** Retraite après tir permise (`allowHiding`). */
@@ -958,7 +960,11 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
 		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
 	const enemies = state.enemies.map((enemy) => {
-		const life = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
+		const hurt = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
+		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
+		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire, prime de mise à mort) lit ces PV.
+		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
+		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
 		return life > 0
 			? { enemy: enemy.enemy, life, cell: moveEnemy(env, enemy, step.finalCell) }
 			: { enemy: enemy.enemy, life, cell: enemy.cell }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -39,6 +39,8 @@ export interface BookOptions {
 	readonly approaching?: (enemyId: number) => boolean
 	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; défaut : jamais. Lu pour les invocations (`targetEnemies`). */
 	readonly hitMe?: (enemyId: number) => boolean
+	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
+	readonly healOf?: (enemyId: number) => number
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -178,7 +180,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		dangerAt: (cell) => futureDanger(cell) + chestDanger(cell),
 		lineOfSight,
 		aim: aimer.bits,
+		enemyHeal: options.healOf ?? (() => 0),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding })
+	}
+	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
+	if (healed.length > 0) {
+		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}`).join(", ")}`,
+			LOG_CONTEXT.PLANNING)
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, options.depth ?? BEAM_DEPTH)

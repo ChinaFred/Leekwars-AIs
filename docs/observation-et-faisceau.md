@@ -124,7 +124,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
-**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se soigne ni ne se protège. Cette
+**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
+(`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
@@ -156,6 +157,7 @@ les tours imaginés.
 Lignes de journal (contexte `planning`) :
 
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
+- `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis dont le soin attendu est simulé (absente sans soigneur).
 - `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure). Sert à recalibrer `NODE_COST_MARGIN`. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés), soin et bouclier (`support`), et les appels réels à `Field.lineOfSight` (`LoS`, hors cache) ; le reste du niveau (variantes, zone, tables, sélection, état suivant) est la différence ; niveau coupé : le raffinement du nœud coupé n'est pas ventilé. Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.

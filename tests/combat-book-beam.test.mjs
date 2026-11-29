@@ -14,6 +14,7 @@ const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
+const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -247,6 +248,32 @@ test("area chip (b), hidden target: aimed at a visible cell next to the enemy, r
 		delete globalThis.Bulb
 		delete globalThis.Chest
 	}
+})
+
+// Combat 55080673 tour 3 (défaite) : corps à corps à 372,8 de danger retenu pour une mise à mort simulée plus tard, l'ennemi (507 PV)
+// simulé sans soin ; il s'est soigné de 70 puis 54. Ici : moi 513 PV en (9,5), 3 PM ; ennemi immobile en (12,5), 507 PV ; danger 372,8 à
+// 4 cases de lui ou moins. Corps à corps : 2 x 135 (10 PT) ; à distance : 3 x 38 (9 PT), sans danger.
+test("enemy heals in simulated turns (fight 55080673 turn 3): the melee bet on a later kill is no longer taken against a healer", () => {
+	const blade = () => chip(30, "broadsword", 5, 0, [feature(1, 135, 135)], { minRange: 1, maxRange: 1, maxUses: 2 })
+	const spark = () => chip(31, "spark", 3, 0, [feature(1, 38, 38)], { minRange: 0, maxRange: 10 })
+	const cure = { id: 40, name: "cure", cost: 4, cooldown: 1, minRange: 0, maxRange: 5, features: [feature(2, 38, 46)] }
+	const first = (enemyChips) => {
+		const w = world({ me: [9, 5], life: 513, mp: 3, chips: [blade(), spark()], enemies: [[12, 5, 507, { mp: 0, chips: enemyChips, wisdom: 20 }]],
+			danger: (cell) => Math.abs(cell.x - 12) + Math.abs(cell.y - 5) <= 4 ? 372.8 : 0 })
+		w.me.maxLife = 513
+		const memory = new EnemyMemory()
+		memory.identify(w.foes[0], 1)
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (id) => memory.expectedHeal(id) })
+		return { heal: memory.expectedHeal(2), names: names(run, run.result.best.steps[0]), danger: run.result.best.steps[0].danger }
+	}
+	const plain = first([])
+	assert.equal(plain.heal, 0)
+	assert.deepEqual(plain.names, ["broadsword", "broadsword"], "sans puce de soin : corps à corps, mise à mort au tour simulé suivant")
+	assert.equal(plain.danger, 372.8)
+	const healer = first([cure])
+	assert.ok(Math.abs(healer.heal - 42 * 1.2) < 1e-9, "cure : 42 x (1 + 20/100), cooldown 1")
+	assert.ok(healer.names.every((name) => name === "spark"), `soigneur : tir à distance (${healer.names})`)
+	assert.equal(healer.danger, 0)
 })
 
 test("enemy hypotheses are replaceable functions", () => {
