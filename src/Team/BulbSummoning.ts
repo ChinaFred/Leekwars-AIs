@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { noteSummoned } from "./BulbPlans.js"
 import { playBulbTurn } from "./BulbTurn.js"
 import { isAllySummon } from "./TeamRoles.js"
 
@@ -104,6 +105,9 @@ export function summonBulbIfSpare(me: Me, bulbProfile: LeekProfile): boolean {
 		return false
 	}
 	const result = summoner.summon(chip, cell, () => playBulbTurn(bulbProfile))
+	// Bulbe invoqué par ce module : le chef lui calculera son plan (`BulbPlans.ts`).
+	const summonedEntity = result > 0 ? Field.cellFromXY(cell.x, cell.y)?.entity ?? null : null
+	if (summonedEntity !== null) noteSummoned(summonedEntity.id)
 	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
 	return true
 }

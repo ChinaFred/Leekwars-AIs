@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 2
+// file version: 3
+import { isCellInLaunchPattern } from "../Classes/Context/LaunchPattern.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -138,8 +139,14 @@ export function focusInReach(me: Me, focus: Entity, reachable: ReachableCells | 
 		const cost = weapon.cost + (me.weapon !== null && me.weapon.id === weapon.id ? 0 : 1)
 		if (cost <= me.tp && damages(weapon) && reached(Fight.weaponCells(focus, weapon))) return true
 	}
+	// Entité sans `chipCells` (bulbe vu par le chef, `BulbPlans.ts`) : portée et forme de lancer, sans ligne de vue.
+	const chipCells = (chip: Chip): readonly Cell[] => typeof me.chipCells === "function" ? me.chipCells(chip, focus)
+		: [...reachable.entries()].map((entry) => entry.cell).filter((cell) => {
+			const dx = focus.cell.x - cell.x, dy = focus.cell.y - cell.y, range = Math.abs(dx) + Math.abs(dy)
+			return range >= chip.minRange && range <= chip.maxRange && isCellInLaunchPattern(chip.launchType, dx, dy)
+		})
 	for (const chip of me.chips) {
-		if (chip.currentCooldown === 0 && chip.cost <= me.tp && damages(chip) && reached(me.chipCells(chip, focus))) return true
+		if (chip.currentCooldown === 0 && chip.cost <= me.tp && damages(chip) && reached(chipCells(chip))) return true
 	}
 	return false
 }

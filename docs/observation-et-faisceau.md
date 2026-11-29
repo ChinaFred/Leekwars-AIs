@@ -199,12 +199,14 @@ Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), i
 puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
 journal `[Team] summon`), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
-ligne `[Team] orders`),
+ligne `[Team] orders`), puis plan complet de chacun des bulbes que j'ai invoqués
+(`planForBulbs`, `Team/BulbPlans.ts`, ligne `[Team] leader plan for bulb`),
 enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
 
-**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : observation
+**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : plan du chef
+exécuté tel quel s'il vaut encore (`takeBulbPlan`, ligne `[Team] bulb #… : executes the leader plan` ou la raison du refus) ; sinon observation
 légère (`observeForBulb` : sa zone atteignable et sa carte de danger, avec la mémoire des ennemis de l'invocateur ; ni attribution
 des dégâts, ni stagnation, ni historique, ni duel), ordre du chef lu sur le tableau de l'invocateur (`[Team] follow`, `[Team] bulb`),
 livre avec le profil des bulbes, exécution comme ci-dessus ; plan B sans plan du livre.

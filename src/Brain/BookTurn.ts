@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -16,6 +16,7 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { planForBulbs } from "../Team/BulbPlans.js"
 import { summonBulbIfSpare } from "../Team/BulbSummoning.js"
 import { followerFocus, issueOrders, publishOrders } from "../Team/TeamOrders.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
@@ -38,7 +39,8 @@ function operations(): number {
  * chaque phase sont journalisées (`[Book]`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
- * propre soin : le score le compare aux tirs. Seul, Kassbi n'a pas d'allié à soigner : jeu inchangé.
+ * propre soin : le score le compare aux tirs. En fin de tour, le chef calcule aussi le plan complet de chacun de ses bulbes
+ * (`Team/BulbPlans.ts`). Seul, Kassbi n'a pas d'allié à soigner : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
@@ -85,10 +87,15 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
 		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me, bulbProfile))
 		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
-		if (leading) guarded(FILE, "publishOrders", () => {
-			const { orders, source } = issueOrders(me, plan?.target ?? null)
-			publishOrders(orders, source)
-		})
+		if (leading) {
+			const issued = guarded(FILE, "publishOrders", () => {
+				const { orders, source } = issueOrders(me, plan?.target ?? null)
+				publishOrders(orders, source)
+				return orders
+			})
+			// Chef : plan complet de chacun de mes bulbes, avec les opérations qui restent (`Team/BulbPlans.ts`).
+			guarded(FILE, "planForBulbs", () => planForBulbs(me, bulbProfile, issued?.focus ?? null))
+		}
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.
