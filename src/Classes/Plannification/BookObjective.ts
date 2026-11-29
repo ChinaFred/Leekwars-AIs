@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -30,6 +30,8 @@ export interface BookObjective {
 	readonly name: string
 	/** Valeur d'un tour : plus grand = meilleur. */
 	score(outcome: TurnOutcome): number
+	/** Multiplicateur de la pénalité létale (`BookBeam.ts`) ; absent : 1. */
+	readonly survival?: number
 }
 
 /**
@@ -51,6 +53,12 @@ export interface PlanWeights {
 	readonly allyHeal: number
 	/** Progrès vers l'ennemi le plus proche, compté seulement quand le tour n'inflige aucun dégât. */
 	readonly progress: number
+	/**
+	 * Survie : multiplicateur de la pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV). Il ne départage que
+	 * des plans tous mortels : un tour 1 mortel n'est JAMAIS choisi s'il existe un plan qui ne l'est pas (`BookBeam.ts`). 0 : kamikaze,
+	 * la mort certaine ne coûte rien, le plus de dégâts l'emporte ; 1 : le moins exposé l'emporte.
+	 */
+	readonly survival: number
 }
 
 /** Poids du progrès sans tir (comme `a` du plan conjoint) : seulement quand le tour n'inflige rien. Non calibré. */
@@ -58,7 +66,7 @@ export const PROGRESS_WEIGHT = 1.25
 
 /** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). */
 export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: PROGRESS_WEIGHT
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: PROGRESS_WEIGHT, survival: 1
 }
 
 /** Poids complets : les absents, négatifs ou non finis prennent la valeur par défaut. */
@@ -76,7 +84,8 @@ export function objectiveOf(weights: PlanWeights, name?: string): BookObjective 
 	const w = weights
 	return {
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
-			`allyHeal ${w.allyHeal}, progress ${w.progress}`,
+			`allyHeal ${w.allyHeal}, progress ${w.progress}, survival ${w.survival}`,
+		survival: w.survival,
 		score: (o) => w.attack * o.damage + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.shield * o.shield -
 			w.defense * o.exposed + (o.kills ? w.kill * o.damage : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
 	}
@@ -85,7 +94,7 @@ export function objectiveOf(weights: PlanWeights, name?: string): BookObjective 
 /** Jeux de poids nommés (tests, essais) ; le profil de Kassbi est `damage` (`DEFAULT_PLAN_WEIGHTS`). */
 export const OBJECTIVES: Readonly<Record<"damage" | "heal" | "support" | "survival", BookObjective>> = {
 	damage: objectiveOf(DEFAULT_PLAN_WEIGHTS, "damage"),
-	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 0.5, shield: 0.3, selfHeal: 1, allyHeal: 1, progress: 0.2 }, "heal"),
-	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 0.5, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, progress: 0.2 }, "support"),
-	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 2, shield: 0.5, selfHeal: 1, allyHeal: 1, progress: 0 }, "survival")
+	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 0.5, shield: 0.3, selfHeal: 1, allyHeal: 1, progress: 0.2, survival: 1 }, "heal"),
+	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 0.5, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, progress: 0.2, survival: 1 }, "support"),
+	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 2, shield: 0.5, selfHeal: 1, allyHeal: 1, progress: 0, survival: 1 }, "survival")
 }

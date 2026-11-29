@@ -169,6 +169,7 @@ par type et par tour (le plus grand gain), jamais tant que l'effet est actif. Fo
 | `shield` | danger évité par mes boucliers | 0 |
 | `selfHeal` / `allyHeal` | mon soin / soin d'un poireau allié | 0,5 / 0,5 |
 | `progress` | progrès vers l'ennemi, sans dégâts seulement | 1,25 |
+| `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) ; règle dure : un tour 1 mortel n'est jamais choisi s'il existe un autre plan (étapes et nœuds classés « non mortel d'abord »), le poids ne départage que des tours tous mortels (0 : le plus de dégâts ; 1 : le moins exposé) | 1 |
 
 **Repli gelé** (plan conjoint, plan B ; il ne lit pas les poids : fonctions de `TacticalScore.ts`, `vie` = PV / PV max, `d` = distance à la cible, `a` = `fallbackAggression` / 100, valeur à 0,5 entre parenthèses) :
 

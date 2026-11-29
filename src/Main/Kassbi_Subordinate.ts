@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { guarded } from "../Toolbox/Debug.js"
@@ -14,7 +14,7 @@ import { logRole } from "../Team/TeamRoles.js"
  */
 /** Poids du choix des plans du subalterne (voir `Kassbi_Book.ts` pour le sens de chacun). */
 const leekProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: 1.25
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: 1.25, survival: 1
 })
 
 /** Point d'entrée appelé par le jeu à chaque tour. */

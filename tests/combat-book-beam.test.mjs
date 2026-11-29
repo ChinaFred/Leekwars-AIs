@@ -308,6 +308,34 @@ test("profile weights pick the scenario: a profile that values healing heals fir
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)
 })
 
+// Règle demandée : un tour mortel n'est jamais choisi s'il existe un autre plan, quel que soit le poids de survie (avant : la seule
+// pénalité létale, que des poids kamikaze annulent, aurait envoyé le poireau tirer depuis une case mortelle).
+test("a lethal turn is never chosen while another plan exists, even with kamikaze weights (survival 0, defense 0)", () => {
+	const reach = (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 6
+	const w = world({ me: [3, 5], danger: (cell) => reach(cell) ? 1000 : 0 })
+	w.profile = new LeekProfile({ defense: 0, survival: 0 })
+	w.profile.allowHiding = false
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	assert.ok(run.result.beam.some((node) => node.steps[0].lethal && node.steps[0].outcome.damage > 0), "a lethal shot exists")
+	const best = run.result.best.steps[0]
+	assert.equal(best.lethal, false)
+	assert.equal(best.outcome.damage, 0)
+})
+
+// Tous les tours mortels : le poids de survie départage. Kamikaze : le tir ; survie 1 : le bouclier qui expose le moins.
+test("every turn lethal: survival 0 strikes, survival 1 takes the shield that exposes least", () => {
+	const wall = chip(14, "wall", 10, 3, [feature(6, 600, 600)])
+	const first = (weights) => {
+		const w = world({ mp: 0, chips: [wall], danger: () => 1000 })
+		w.profile = new LeekProfile(weights)
+		return planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+	}
+	const kamikaze = first({ defense: 0, survival: 0 })
+	assert.ok(kamikaze.lethal && kamikaze.outcome.damage > 0 && kamikaze.supports.length === 0, "kamikaze strikes")
+	const careful = first({ survival: 1 })
+	assert.ok(careful.lethal && careful.supports.length === 1 && careful.outcome.damage === 0, "survival 1 shields")
+})
+
 test("search cut: the book is refused by the enemy bound or truncated data with one red line each; within the bounds, none", async () => {
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -456,7 +456,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		...(allyHeal > 0 ? { allyHeal } : {})
 	}
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
-	const score = env.objective.score(judged) - (lethal ? LETHAL_PENALTY + exposed - limit : 0)
+	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0)
 	const group = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
 		(p.allyHeal === undefined ? "" : `:a${p.allyHeal.ally.entity.id}`)
 	return {
@@ -467,11 +467,22 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	}
 }
 
+/** Poids de survie de l'objectif (`PlanWeights.survival`) : multiplie la pénalité létale ; 1 si l'objectif n'en donne pas. */
+function survivalOf(env: BeamEnv): number {
+	const survival = env.objective.survival
+	return survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival
+}
+
 /** Ce que `betterStep` lit : une étape, ou un candidat sans tir pas encore construit en étape. */
-interface Rank { readonly score: number; readonly danger: number; readonly tpUsed: number; readonly beforeMp: number; readonly afterMp: number }
+interface Rank {
+	readonly score: number; readonly danger: number; readonly tpUsed: number; readonly beforeMp: number; readonly afterMp: number
+	/** Tour mortel : classé après tout tour qui ne l'est pas, quel que soit le score. */
+	readonly lethal: boolean
+}
 
 function betterStep(a: Rank, b: Rank): number {
-	return b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+	return Number(a.lethal) - Number(b.lethal) ||
+		b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
 }
 
 /**
@@ -791,7 +802,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const prune = keep !== undefined && keep >= 1 && k > 0
 	// Tours simulés : `scratch` (champs de `TurnOutcome`) et `probe` (rang) notent un candidat sans allocation ; `top` : les `keep` meilleurs.
 	const scratch = { damage: 0, heal: 0, shield: 0, exposed: 0, kills: false, won: false, progress: 0, tpSpent: 0, boostsCast: 0 }
-	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0 }
+	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0, lethal: false }
 	const top: Pending[] = []
 	const relative = Math.min(100, facts.relative)
 	const limit = state.life * (facts.duel === null ? 1 : facts.duel.accept)
@@ -904,14 +915,15 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						scratch.progress = progress
 						scratch.tpSpent = tpUsed
 						scratch.boostsCast = pv.variant.boosts.length
-						score = env.objective.score(scratch) - (!read.won && lethal ? LETHAL_PENALTY + exposed - limit : 0)
+						score = env.objective.score(scratch) - (!read.won && lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0)
 						if (!shot) idleScore = score
 					} else score = idleScore
 					probe.score = score; probe.danger = danger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
+					probe.lethal = !read.won && lethal
 					const leads = group.best === null || betterStep(probe, group.best) < 0
 					const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 					if (!leads && !ranks) continue
-					const pending: Pending = { score, danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, entry, enemyIdx, read, nearest, group, step: null }
+					const pending: Pending = { score, danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: probe.lethal, entry, enemyIdx, read, nearest, group, step: null }
 					if (leads) group.best = pending
 					if (ranks) insertTop(top, pending, keep!)
 				}
@@ -1175,6 +1187,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	return { best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels }
 }
 
+/** Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis le score. */
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
-	return selectTop(nodes, width, (a, b) => b.score - a.score || (a.steps[0]?.danger ?? 0) - (b.steps[0]?.danger ?? 0))
+	return selectTop(nodes, width, (a, b) => Number(a.steps[0]?.lethal ?? false) - Number(b.steps[0]?.lethal ?? false) ||
+		b.score - a.score || (a.steps[0]?.danger ?? 0) - (b.steps[0]?.danger ?? 0))
 }
