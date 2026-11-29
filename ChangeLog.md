@@ -4,6 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.
+- 2026-11-29 — Livre : puce de zone visée sur une case voisine de la cible si je serais dans sa zone ou si la cible est cachée (Éclair × 0,8 ; jamais derrière la cible, qui bloque la vue).
+- 2026-11-29 — Carte de danger : éclaboussure des items de zone ennemis comptée (Éclair visé sur la case voisine × 0,8 ; 55082496 : 296 PV perdus sur des cases à danger 0).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Puces de zone : jamais lancées de leur zone (livre, plan B) ; l'Éclair au contact a coûté 481 PV à Kassbi pour 434 infligés (6 combats).
 - 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).

@@ -19,7 +19,8 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 3. **Cases atteignables** : pour moi, mes alliés et les ennemis, avec les PM de chacun.
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
    m'y infliger au tour suivant. Elle est calculée à partir des cases atteignables des ennemis, de leurs armes et puces
-   connues et de la ligne de vue. Le danger des coffres y est ajouté.
+   connues et de la ligne de vue. Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case,
+   moteur `1 − 0,2 × distance`). Le danger des coffres y est ajouté.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut, car ils coûtent beaucoup
    d'opérations (290 000 à 690 000 pour la zone visée).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès.
@@ -88,6 +89,10 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   alignement, un nombre de PT et les puces disponibles, elle donne directement le meilleur enchaînement d'armes et de
   puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs. Une puce de
   zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans sa zone (`selfHitRadius` : Éclair, 1 case).
+  Chaque puce de zone a aussi un **item d'éclaboussure** par distance de sa zone (`withSplashItems` : Éclair × 0,8), hors du
+  masque par défaut : il n'est ajouté à la lecture d'un couple (case de tir, ennemi) que si le tir direct est refusé parce que
+  je serais dans la zone ou que l'ennemi est caché, et qu'une case voisine T convient (`BookAim.ts`, mémoïsé par couple, voir
+  `docs/strategies.md`, « Puces de zone »).
 
 ### Un niveau de recherche = un tour simulé
 
@@ -119,7 +124,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
-**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se soigne ni ne se protège. Cette
+**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
+(`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
@@ -142,7 +148,7 @@ les tours imaginés.
   dépensés, moins de PM.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible, case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`), puces, protections,
-  boosts, case finale, PM avant et après le tir.
+  boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure (`chipAims`, null : sur la cible).
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou
   si les alliés touchés coûtent plus que l'ennemi ne rapporte. Un plan à deux armes dont l'une est un laser est écarté.
 - Si la meilleure suite ne fait rien ce tour-ci, ou si aucun plan n'existe, le plan de repli `planAct` joue : un tour
@@ -151,11 +157,12 @@ les tours imaginés.
 Lignes de journal (contexte `planning`) :
 
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
+- `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis dont le soin attendu est simulé (absente sans soigneur).
 - `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure). Sert à recalibrer `NODE_COST_MARGIN`. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés), soin et bouclier (`support`), et les appels réels à `Field.lineOfSight` (`LoS`, hors cache) ; le reste du niveau (variantes, zone, tables, sélection, état suivant) est la différence ; niveau coupé : le raffinement du nœud coupé n'est pas ventilé. Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
-- `[Book] chosen: ...` : le plan retenu.
+- `[Book] chosen: ...` : le plan retenu. Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible.
 
 ## 3. Exécution du plan
 
@@ -169,7 +176,8 @@ Ordre des actions :
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
 4. protections (soin, bouclier) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
-6. puces offensives ;
+6. puces offensives (sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
+   puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ;
 8. déplacement final vers la case de moindre danger.
 

@@ -447,6 +447,25 @@ test("line of sight blocks only needsLos items; the cache shares one call betwee
 	assert.equal(shared.danger, 0)
 })
 
+// Combat 55082496 (Ryüku) : 3 Éclairs lancés sur la case VOISINE de Kassbi (cercle 1, lancer en ligne), 296 PV perdus sur des cases à
+// danger 0 (tours 2, 3 et 12). Ennemi immobile en (5,10) ; la case visée T doit être alignée avec lui, sa zone doit contenir ma case.
+// [cas, ma case, obstacles, zone de la puce, danger attendu]
+const splashCases = [
+	["neighbour (10,10) aligned with the enemy, mine (10,11) is not: 0.8 x 33.5", [10, 11], [], 3, 26.8],
+	["the only aligned neighbour is a wall: no threat", [10, 11], [[10, 10]], 3, 0],
+	["a wall between the enemy and the aimed cell (sight S -> T): no threat", [10, 11], [[8, 10]], 3, 0],
+	["my cell aligned: direct hit at full damage, unchanged", [10, 10], [], 3, 33.5],
+	["circle 2 (Foudre's zone): aimed cell 2 cells away, 0.6 x 33.5", [10, 12], [], 4, 20.1]
+]
+for (const [label, at, obstacles, area, expected] of splashCases) {
+	test(`fight 55082496: an enemy area chip aimed next to my cell threatens it, ${label}`, () => {
+		const flash = chip({ id: 7, name: "flash", cost: 3, min: 32, max: 35, minRange: 1, maxRange: 10, cooldown: 1, needsLos: true, launchType: LAUNCH_TYPE.LINE, area })
+		const { map, me, breakdown } = dangerOf(makeGrid(21, 21, obstacles), { chips: [flash], tp: 3 }, at, [5, 10])
+		assert.ok(Math.abs(map.dangerAt(me.cell) - expected) < 1e-9, `${map.dangerAt(me.cell)} != ${expected}`)
+		if (expected > 0) assert.deepEqual([breakdown[0].shotCell.x, breakdown[0].shotCell.y, breakdown[0].chips[0].name], [5, 10, "flash"])
+	})
+}
+
 test("line of sight is not queried for a pair outside the item's range", () => {
 	const grid = makeGrid(21, 21)
 	const result = dangerOf(grid, { weaponItem: weapon({ minRange: 1, maxRange: 3, needsLos: true }) }, [15, 10], [2, 10])

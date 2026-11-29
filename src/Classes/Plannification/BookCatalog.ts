@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import {
 	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
 	strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { CombatBook, bookItemOf } from "./CombatBook.js"
+import { CombatBook, bookItemOf, withSplashItems } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
 /** Boost actif sur moi : `turns` = tours restants, le tour courant compte (1 = dernier tour). */
@@ -71,7 +71,7 @@ function bookTp(me: Me, tpGain: number): number {
 	return Math.min(30, Math.ceil(Math.max(1, me.tp + tpGain) / 5) * 5)
 }
 
-/** Livre du combat : reconstruit seulement si les armes, les puces ou le plafond de PT changent. */
+/** Livre du combat (items d'éclaboussure des puces de zone compris, `withSplashItems`) : reconstruit seulement si les armes, les puces ou le plafond de PT changent. */
 export function bookFor(me: Me, tpGain = 0): CombatBook {
 	const refs = [...new Set([...(me.weapon ? [me.weapon] : []), ...me.weapons, ...me.chips])]
 	const need = Math.min(30, Math.max(1, me.tp + tpGain))
@@ -80,7 +80,7 @@ export function bookFor(me: Me, tpGain = 0): CombatBook {
 	const weapons = new Set<Weapon | Chip>([...(me.weapon ? [me.weapon] : []), ...me.weapons])
 	const items = refs.map((ref) => ({ ref, item: validCost(ref.cost) ? bookItemOf(ref, !weapons.has(ref)) : null }))
 		.filter((entry) => entry.item !== null)
-	const book = new CombatBook(items.map((entry) => entry.item!), bookTp(me, tpGain))
+	const book = new CombatBook(withSplashItems(items.map((entry) => entry.item!)), bookTp(me, tpGain))
 	cached = { refs, book }
 	return book
 }

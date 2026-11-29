@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 25
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -121,6 +121,14 @@ export interface BeamEnv {
 	/** Danger de la case au tour simulé `k` : carte du jeu au tour 0, hypothèse de `BookEnemyModel` ensuite. */
 	dangerAt(cell: Cell, k: number): number
 	lineOfSight(from: Cell, to: Cell): boolean
+	/**
+	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
+	 * (distance, ligne de vue S → E, forme) : bits dans `book.items`, 0 si le tir direct n'est refusé ni par ma zone ni par la ligne de
+	 * vue (`BookAim.ts`, mémoïsé par couple de cases).
+	 */
+	aim(shot: Cell, enemy: Cell, distance: number, los: boolean, shape: number): number
+	/** Soin attendu de l'ennemi à chaque phase adverse simulée, avant plafond (`EnemyMemory.expectedHeal`) ; 0 sans donnée. */
+	enemyHeal(enemyId: number): number
 	/** Soin et bouclier permis par le profil à cet état ; l'agressivité les départage par le score (`objectiveFor`). */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
 	/** Retraite après tir permise (`allowHiding`). */
@@ -640,7 +648,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const variants = boostVariants(env, state, k)
 	// Une seule zone, à PM + meilleur gain : une variante sans boost de PM en ignore les cases au-delà de ses PM (le coût est celui du trajet).
 	const zone = env.zone(state, k, state.mp + Math.max(...variants.map((variant) => variant.mpGain)))
-	const mask = book.maskOf((item) => state.cooldowns[catalog.chipIndex.get(item.ref as Chip)!] === 0)
+	const ready = (item: { readonly ref?: unknown }): boolean => state.cooldowns[catalog.chipIndex.get(item.ref as Chip)!] === 0
+	const mask = book.maskOf(ready)
+	// Items d'éclaboussure de puces prêtes : ajoutés au masque couple (case, ennemi) par couple, quand la géométrie le permet (`env.aim`).
+	const readySplash = book.splashMaskOf(ready)
 	const stats = { strength: catalog.base.strength, magic: catalog.base.magic }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const startNearest = nearestAlive(state.enemies, state.cell)!
@@ -674,9 +685,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const dx = plan.shotCell.x - enemy.cell.x
 		const dy = plan.shotCell.y - enemy.cell.y
 		const resolved = prepared[plan.variantIdx]!.resolved[plan.enemyIdx]!
-		const combo = resolved.table.read({
-			distance: Math.abs(dx) + Math.abs(dy), los: env.lineOfSight(plan.shotCell, enemy.cell), shape: shapeOf(dx, dy), tp, mask, held: state.held
-		})
+		const distance = Math.abs(dx) + Math.abs(dy)
+		const los = env.lineOfSight(plan.shotCell, enemy.cell)
+		const shape = shapeOf(dx, dy)
+		const splash = readySplash === 0 || distance > book.maxDistance ? 0 : env.aim(plan.shotCell, enemy.cell, distance, los, shape) & readySplash
+		const combo = resolved.table.read({ distance, los, shape, tp, mask: mask | splash, held: state.held })
 		return { combo, net: combo.total * resolved.netFactor }
 	}
 	const facts = factsOf(env, state)
@@ -704,8 +717,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// travail compté reste celui d'une lecture par case. Le groupe d'un tir naît avec son premier candidat.
 	const classCount = (book.maxDistance + 1) * 6
 	const reads = new Map<number, Array<ClassRead | undefined>>()
-	const readClass = (pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number): ClassRead => {
-		query.distance = distance; query.los = los; query.shape = shape; query.tp = pv.variant.tp
+	const readClass = (pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number, splash: number): ClassRead => {
+		query.distance = distance; query.los = los; query.shape = shape; query.tp = pv.variant.tp; query.mask = mask | splash
 		const resolved = pv.resolved[enemyIdx]!
 		const combo = resolved.table.read(query)
 		const net = combo.total * resolved.netFactor
@@ -777,17 +790,19 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				if (inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape)) {
 					los = env.lineOfSight(cell, enemy.cell)
 				}
+				// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
+				const splash = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
 				let row: Array<ClassRead | undefined> | undefined
 				for (const pv of prepared) {
 					if (entry.cost > state.mp + pv.variant.mpGain) continue
 					let read = NO_READ
 					if (inRange && pv.variant.tp > 0) {
 						if (row === undefined) {
-							const slot = enemyIdx * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape
+							const slot = (splash * alive.length + enemyIdx) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape
 							row = reads.get(slot)
 							if (row === undefined) reads.set(slot, row = new Array(prepared.length))
 						}
-						read = row[pv.variantIdx] ??= readClass(pv, enemyIdx, distance, los, shape)
+						read = row[pv.variantIdx] ??= readClass(pv, enemyIdx, distance, los, shape, splash)
 					}
 					const shot = read.group !== null
 					// Sans tir : un seul candidat par case et variante, contre l'ennemi le plus proche.
@@ -945,7 +960,11 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
 		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
 	const enemies = state.enemies.map((enemy) => {
-		const life = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
+		const hurt = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
+		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
+		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire, prime de mise à mort) lit ces PV.
+		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
+		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
 		return life > 0
 			? { enemy: enemy.enemy, life, cell: moveEnemy(env, enemy, step.finalCell) }
 			: { enemy: enemy.enemy, life, cell: enemy.cell }

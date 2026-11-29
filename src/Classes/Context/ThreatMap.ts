@@ -1,11 +1,14 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "./ReachableCells.js"
 import {
+	AreaOffset,
+	areaFactor,
+	areaOffsets,
 	EMPTY_PLAN,
 	planShots,
 	ShotCandidate,
@@ -70,9 +73,9 @@ export const TARGET_ZONE_OPERATIONS_FRACTION = OPS_BUDGET.TARGET_ZONE
  */
 export interface ShotCellsProvider {
 	/**
-	 * Un tir de `item` lancé depuis `from` peut-il toucher `target` (tir direct, sans zone d'effet) ? Doit
-	 * impliquer que la distance de Manhattan `from`–`target` est dans [minRange, maxRange] : `buildThreatMap`
-	 * écarte sans appel les paires hors de toutes les portées.
+	 * `item` peut-il être lancé depuis `from` sur la case `target` (portée, motif, ligne de vue ; la zone d'effet n'est pas lue ici :
+	 * `bestThreat` demande aussi les cases visées T autour de ma case) ? Doit impliquer que la distance de Manhattan
+	 * `from`–`target` est dans [minRange, maxRange] : `buildThreatMap` écarte sans appel les paires hors de toutes les portées.
 	 */
 	canHit(from: Cell, target: Cell, item: ShotItem): boolean
 	/**
@@ -104,9 +107,9 @@ function pairKey(from: Cell, to: Cell): number {
  * lancer (`isCellInLaunchPattern`, hypothèse de masque), puis — seulement si `item.needsLos` et seulement
  * après ces deux filtres — `Field.lineOfSight(from, target)`, mémorisée par paire ordonnée (S, X). Le cache
  * peut être FOURNI et partagé entre cartes (`EnemyMemory` le garde tout le combat) : les obstacles sont fixes,
- * une paire déjà vue ne coûte plus d'appel. Hypothèse non vérifiée : `Field.lineOfSight` ne tient compte que
- * des obstacles de la grille, pas des entités ; dans le jeu une entité peut bloquer la vue (le cache partagé
- * figerait alors une réponse dépendant de la position d'une entité).
+ * une paire déjà vue ne coûte plus d'appel. Vérifié dans le moteur (leek-wars-generator, `FieldClass.lineOfSight` →
+ * `Map.verifyLoS`) : une case occupée par une entité, hors départ, arrivée et case du poireau qui appelle, bloque la vue ;
+ * le cache partagé fige donc une réponse qui dépend de la position des entités au moment de l'appel (non corrigé).
  * `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`).
  *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
@@ -425,20 +428,43 @@ interface PreparedVariant {
 	readonly chips: readonly PreparedChip[]
 }
 
+/**
+ * Éclaboussure d'un item de zone sur ma case X : X à `distance` (Manhattan) de la case visée T, dégâts × `factor`
+ * (`areaFactor`). Chaque niveau est un item « virtuel » de la paire (position `index` dans `hits` / `weights`, après les items
+ * directs) : dans les configurations, une copie du candidat de l'item aux dégâts × `factor`.
+ */
+interface SplashLevel {
+	readonly distance: number
+	readonly factor: number
+	/** Décalages T − X de ce niveau (masque symétrique : X est dans la zone de T). */
+	readonly offsets: readonly AreaOffset[]
+	readonly index: number
+}
+
+interface PreparedSplash {
+	/** Item de zone (position dans `PreparedEnemy.items`). */
+	readonly item: number
+	/** Niveaux par distance croissante, facteur > 0. */
+	readonly levels: readonly SplashLevel[]
+}
+
 /** Préparation d'un ennemi, calculée une fois par carte (aucune valeur dépendante de la case). */
 interface PreparedEnemy {
 	readonly enemy: ThreatEnemy
 	readonly variants: readonly PreparedVariant[]
 	/** Items distincts (armes et puces de toutes les configurations). */
 	readonly items: readonly ShotItem[]
+	/** Items de zone (vide pour la zone visée, `prepare(…, false)`). */
+	readonly splash: readonly PreparedSplash[]
+	/** Portées élargies du plus grand niveau d'éclaboussure de chaque item de zone (T à k de X : S à d(S, T) ± k de X). */
 	readonly minRange: number
 	readonly maxRange: number
 	readonly shotCells: readonly Cell[]
 	/** Plans déjà calculés, par (configuration, arme, masque de puces qui touchent) : un seul `planShots` par combinaison. */
 	readonly plans: Map<number, ShotPlan>
-	/** Réponses de `canHit` de la paire en cours (réutilisé, entièrement réécrit à chaque paire). */
+	/** Réponses de `canHit` de la paire en cours, items directs puis niveaux d'éclaboussure (réutilisé, réécrit à chaque paire). */
 	readonly hits: boolean[]
-	/** 2^i pour l'item i : la signature d'une paire est la somme des poids des items qui touchent. */
+	/** 2^i pour l'item ou le niveau i : la signature d'une paire est la somme des poids de ce qui touche. */
 	readonly weights: readonly number[]
 	/** Meilleur plan d'une paire par signature (un même ensemble d'items qui touchent donne le même résultat). */
 	readonly outcomes: Map<number, PairOutcome | null>
@@ -467,9 +493,11 @@ interface PairOutcome {
 /** Au-delà, 2^i n'est plus exact en nombre à virgule flottante : pas de mémo par signature. */
 const MAX_SIGNATURE_ITEMS = 52
 
-/** Puces offensives retenues par configuration (les mieux classées en dégâts/PT) : borne le masque de plans. */
+/** Puces offensives retenues par configuration (les mieux classées en dégâts/PT, niveaux d'éclaboussure ensuite) : borne le masque de plans. */
 const MAX_MASK_CHIPS = 30
 const MASK_RADIX = 1073741824 // 2^30
+/** Armes d'une configuration dans la clé des plans : `MAX_THREAT_WEAPONS` × (1 + 4 niveaux d'éclaboussure au plus) + « aucune ». */
+const WEAPON_SLOTS = 32
 
 /** Dégâts d'une arme seule dans le budget de PT (changement d'arme déduit). */
 function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
@@ -478,15 +506,38 @@ function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
 }
 
 /**
- * `a` rend `b` inutile : portées incluses, même motif, pas plus exigeante en ligne de vue, et au moins autant
- * de dégâts seule. Évite des appels `canHit` pour une arme qui ne peut jamais faire mieux.
+ * `a` rend `b` inutile : portées incluses, même motif, pas plus exigeante en ligne de vue, même zone d'effet si `b` en a une
+ * (sinon `b` touche par éclaboussure là où `a` ne touche pas), et au moins autant de dégâts seule. Évite des appels `canHit`
+ * pour une arme qui ne peut jamais faire mieux.
  */
 function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
 	const x = a.candidate.item as Weapon
 	const y = b.candidate.item as Weapon
 	return x.minRange <= y.minRange && x.maxRange >= y.maxRange &&
 		x.launchType === y.launchType && (!x.needsLos || y.needsLos) &&
+		(areaOffsets(y.area).length === 0 || x.area === y.area) &&
 		weaponOnlyDamage(a, tp) >= weaponOnlyDamage(b, tp)
+}
+
+/** Candidat aux dégâts × `factor` (niveau d'éclaboussure). */
+function scaled(candidate: ShotCandidate, factor: number): ShotCandidate {
+	return { ...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor }
+}
+
+/** Configuration complétée des niveaux d'éclaboussure de ses armes et puces de zone (après les directs, `MAX_MASK_CHIPS` puces en tout). */
+function withSplash(variant: PreparedVariant, splash: readonly PreparedSplash[]): PreparedVariant {
+	const levelsOf = new Map<number, readonly SplashLevel[]>(splash.map((entry) => [entry.item, entry.levels]))
+	const weapons = [...variant.weapons]
+	for (const weapon of variant.weapons) {
+		for (const level of levelsOf.get(weapon.index) ?? []) {
+			weapons.push({ candidate: scaled(weapon.candidate, level.factor), swapTp: weapon.swapTp, index: level.index })
+		}
+	}
+	const chips = [...variant.chips]
+	for (const chip of variant.chips) {
+		for (const level of levelsOf.get(chip.index) ?? []) chips.push({ candidate: scaled(chip.candidate, level.factor), index: level.index })
+	}
+	return { ...variant, weapons, chips: chips.slice(0, MAX_MASK_CHIPS) }
 }
 
 /** Configurations de force et de PT : aucun boost, puis combinaisons de puces de boost (≤ `MAX_THREAT_BOOSTS`), non dominées. */
@@ -606,7 +657,8 @@ function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${MAX_THREAT_BOOSTS})`, `${cutOperations()} repli=puces en trop ignorées`)
 }
 
-function prepare(enemy: ThreatEnemy, cuts: PrepareCuts): PreparedEnemy | null {
+/** `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. */
+function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, withSplashLevels = true): PreparedEnemy | null {
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const items: ShotItem[] = []
 	const indexOf = (item: ShotItem): number => {
@@ -627,18 +679,32 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts): PreparedEnemy | null {
 	if (variants.length === 0) {
 		return null
 	}
+	// Niveaux d'éclaboussure des items de zone, numérotés après les items directs.
+	const splash: PreparedSplash[] = []
+	let slots = items.length
 	let minRange = Number.POSITIVE_INFINITY
 	let maxRange = Number.NEGATIVE_INFINITY
-	for (const item of items) {
-		minRange = Math.min(minRange, item.minRange)
-		maxRange = Math.max(maxRange, item.maxRange)
-	}
+	items.forEach((item, i) => {
+		const levels: Array<{ distance: number; factor: number; offsets: AreaOffset[]; index: number }> = []
+		for (const offset of withSplashLevels ? areaOffsets(item.area) : []) {
+			const distance = Math.abs(offset[0]) + Math.abs(offset[1])
+			const factor = areaFactor(distance)
+			if (factor <= 0) continue
+			let level = levels[levels.length - 1]
+			if (level === undefined || level.distance !== distance) levels.push(level = { distance, factor, offsets: [], index: slots++ })
+			level.offsets.push(offset)
+		}
+		const reach = levels[levels.length - 1]?.distance ?? 0
+		if (levels.length > 0) splash.push({ item: i, levels })
+		minRange = Math.min(minRange, item.minRange - reach)
+		maxRange = Math.max(maxRange, item.maxRange + reach)
+	})
 	const shotCells: Cell[] = []
 	for (const reachable of enemy.reachable.entries()) {
 		shotCells.push(reachable.cell)
 	}
 	const weights: number[] = []
-	for (let i = 0, weight = 1; i < items.length; i++, weight *= 2) {
+	for (let i = 0, weight = 1; i < slots; i++, weight *= 2) {
 		weights.push(weight)
 	}
 	const shaped: number[] = []
@@ -646,8 +712,9 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts): PreparedEnemy | null {
 		if (item.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
 	})
 	return {
-		enemy, variants, items, minRange, maxRange, shotCells,
-		plans: new Map(), hits: new Array<boolean>(items.length).fill(false), weights, outcomes: new Map(),
+		enemy, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, splash,
+		minRange, maxRange, shotCells,
+		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(),
 		shaped, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
 }
@@ -657,7 +724,7 @@ function planFor(
 	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number
 ): ShotPlan {
 	const variant = prepared.variants[variantIndex]!
-	const key = (variantIndex * 8 + weaponIndex + 1) * MASK_RADIX + mask
+	const key = (variantIndex * WEAPON_SLOTS + weaponIndex + 1) * MASK_RADIX + mask
 	const cached = prepared.plans.get(key)
 	if (cached !== undefined) {
 		return cached
@@ -748,11 +815,98 @@ function distanceInfo(prepared: PreparedEnemy, distance: number): number {
 			else plain += weights[i]!
 		}
 	}
+	// Item de zone hors de portée directe : son meilleur niveau d'éclaboussure possible à cette distance.
+	for (const entry of prepared.splash) {
+		for (const level of entry.levels) hits[level.index] = false
+		const level = hits[entry.item] ? null : reachableLevel(entry, items[entry.item]!, distance)
+		if (level !== null) hits[level.index] = true
+	}
 	prepared.plainByDistance[distance] = plain
 	prepared.sightByDistance[distance] = sight
 	const bound = pairOutcome(prepared)?.plan.damage ?? 0
 	prepared.boundByDistance[distance] = bound
 	return bound
+}
+
+/**
+ * Premier niveau d'éclaboussure possible pour une case de tir S à `distance` de ma case X : une case visée T à k de X est à
+ * d(S, T) ∈ [d − k, d + k] (inégalité triangulaire), qui doit couper la portée de l'item. Null : aucun niveau possible.
+ */
+function reachableLevel(entry: PreparedSplash, item: ShotItem, distance: number): SplashLevel | null {
+	const gap = distance < item.minRange ? item.minRange - distance : distance > item.maxRange ? distance - item.maxRange : 0
+	for (const level of entry.levels) {
+		if (level.distance >= gap) return level
+	}
+	return null
+}
+
+/** Meilleur plan d'une signature, mémoïsé (`hits` réécrits d'après elle) ; seulement si la signature est exacte (`MAX_SIGNATURE_ITEMS`). */
+function outcomeOf(prepared: PreparedEnemy, signature: number): PairOutcome | null {
+	if (signature === 0) return null
+	let outcome = prepared.outcomes.get(signature)
+	if (outcome === undefined) {
+		hitsFromSignature(prepared, signature)
+		outcome = pairOutcome(prepared)
+		prepared.outcomes.set(signature, outcome)
+	}
+	return outcome
+}
+
+/** Case de la grille, mémoïsée pour la carte (`Field.cellFromXY` : null hors carte). */
+function cellAt(cells: Map<number, Cell | null>, x: number, y: number): Cell | null {
+	const key = x * 4096 + y
+	let cell = cells.get(key)
+	if (cell === undefined) cells.set(key, cell = Field.cellFromXY(x, y))
+	return cell
+}
+
+/**
+ * Éclaboussure de la paire (S, X) : poids des niveaux qui touchent X, à ajouter à la signature directe `direct`. Pour chaque item
+ * de zone qui ne touche pas X en direct, le premier niveau (distance croissante de T à X, facteur décroissant) où une case visée
+ * T = X + décalage convient : sur la carte, non obstacle, et `provider.canHit(S, T)` (portée, motif, ligne de vue S → T si l'item
+ * l'exige). Avant toute géométrie (signature exacte seulement) : la paire est d'abord majorée en mettant chaque item de zone à son
+ * meilleur niveau possible (`reachableLevel`) ; −1 si ce majorant ne bat pas le meilleur plan connu (`floor`, et `tieWins` : à
+ * dégâts égaux la paire gagne-t-elle ?), 0 sans aucune case visée examinée si le tir direct atteint déjà ce majorant (à dégâts
+ * égaux, le plan direct est gardé). Sans signature exacte, `hits` des niveaux est réécrit.
+ */
+function splashSignature(
+	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, target: Cell, provider: ShotCellsProvider,
+	cells: Map<number, Cell | null>, memoizable: boolean, floor: number, tieWins: boolean
+): number {
+	const { items, splash, weights, hits } = prepared
+	const touches = (i: number): boolean => memoizable ? Math.floor(direct / weights[i]!) % 2 === 1 : hits[i]!
+	if (memoizable) {
+		let optimistic = direct
+		for (const entry of splash) {
+			const level = touches(entry.item) ? null : reachableLevel(entry, items[entry.item]!, distance)
+			if (level !== null) optimistic += weights[level.index]!
+		}
+		if (optimistic === direct) return 0
+		const top = outcomeOf(prepared, optimistic)
+		if (top === null || top.plan.damage < floor || (top.plan.damage === floor && !tieWins)) return -1
+		if ((outcomeOf(prepared, direct)?.plan.damage ?? 0) >= top.plan.damage) return 0
+	}
+	let extra = 0
+	for (const entry of splash) {
+		for (const level of entry.levels) hits[level.index] = false
+		if (touches(entry.item)) continue
+		const item = items[entry.item]!
+		const first = reachableLevel(entry, item, distance)
+		if (first === null) continue
+		search:
+		for (const level of entry.levels) {
+			if (level.distance < first.distance) continue
+			for (const [dx, dy] of level.offsets) {
+				const center = cellAt(cells, target.x + dx, target.y + dy)
+				if (center !== null && !center.obstacle && provider.canHit(from, center, item)) {
+					extra += weights[level.index]!
+					hits[level.index] = true
+					break search
+				}
+			}
+		}
+	}
+	return extra
 }
 
 /**
@@ -777,19 +931,27 @@ function distanceInfo(prepared: PreparedEnemy, distance: number): number {
  * plan, ou, à majorant égal, une fois dépassé l'indice de la case retenue (une case d'indice plus grand ne peut que
  * l'égaler). Le gagnant est donc exactement l'ancien : le premier maximum dans l'ordre de `shotCells` (à dégâts égaux,
  * l'indice d'origine le plus petit).
+ *
+ * Zone d'effet (`splashSignature`) : un item de zone qui ne touche pas X en direct menace X depuis S s'il peut être lancé sur une
+ * case visée T dont la zone contient X (T non obstacle, portée et motif depuis S, ligne de vue S → T, pas S → X), aux dégâts ×
+ * `areaFactor(d(T, X))` (moteur : `1 − 0,2 × distance`, Éclair sur une case voisine : × 0,8). Chaque niveau de distance est un item
+ * de la signature ; le majorant par distance compte chaque item de zone à son meilleur niveau possible (portées élargies du plus
+ * grand niveau) : l'arrêt anticipé reste exact. Les cases T ne sont examinées (lignes de vue comprises) que si ce majorant de la
+ * paire bat le meilleur plan connu et dépasse le tir direct ; les cases T ne comptent pas dans `budget.pairs`.
  */
 function bestThreat(
 	prepared: PreparedEnemy,
 	target: Cell,
 	provider: ShotCellsProvider,
-	budget: { pairs: number, max: number }
+	budget: { pairs: number, max: number },
+	cells: Map<number, Cell | null>
 ): EnemyThreat | null | "aborted" {
-	const { enemy, variants, items, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped } = prepared
+	const { enemy, variants, items, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, splash } = prepared
 	const origin = enemy.reachable.startCell
 	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - enemy.reachable.mp > prepared.maxRange) {
 		return null
 	}
-	const memoizable = items.length <= MAX_SIGNATURE_ITEMS
+	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
 	const geometric = memoizable && provider instanceof GeometricShotCells ? provider : null
 
 	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
@@ -872,12 +1034,19 @@ function bestThreat(
 					}
 				}
 			}
+			if (splash.length > 0) {
+				const extra = splashSignature(prepared, signature, distance, from, target, provider, cells, memoizable, best.damage, k < bestIndex)
+				if (extra < 0) {
+					continue
+				}
+				signature += extra
+			}
 			if (signature === 0) {
 				continue
 			}
 			let outcome: PairOutcome | null | undefined = memoizable ? outcomes.get(signature) : undefined
 			if (outcome === undefined) {
-				if (geometric !== null) {
+				if (memoizable) {
 					hitsFromSignature(prepared, signature)
 				}
 				outcome = pairOutcome(prepared)
@@ -952,6 +1121,7 @@ export function buildThreatMap(
 	const byKey = new Map<number, ThreatCell>()
 	let truncated = false
 	let cause = ""
+	const cells = new Map<number, Cell | null>()
 	evaluation:
 	for (const candidate of myReachable.entries()) {
 		if (overCeiling(ceiling)) {
@@ -962,7 +1132,7 @@ export function buildThreatMap(
 		let danger = 0
 		const breakdown: EnemyThreat[] = []
 		for (const item of prepared) {
-			const threat = bestThreat(item, candidate.cell, provider, budget)
+			const threat = bestThreat(item, candidate.cell, provider, budget, cells)
 			if (threat === "aborted") {
 				truncated = true
 				cause = "pairs cap"
@@ -1272,8 +1442,9 @@ function zoneThreat(
 
 /**
  * Zone visée : toutes les cases qu'au moins un ennemi peut toucher à son prochain tour, que je puisse les atteindre
- * ou non, avec le même modèle et les mêmes dégâts que la carte de danger (« si j'étais sur cette case », sans zone
- * d'effet ; voir `zoneThreat`). Les cases à danger nul ne sont pas retenues. Le planificateur ne la lit pas.
+ * ou non, avec le modèle de la carte de danger (« si j'étais sur cette case ») au tir DIRECT seulement : sans l'éclaboussure
+ * des items de zone (`prepare(…, false)`), sauf sur les cases reprises de `known` ; voir `zoneThreat`. Les cases à danger nul ne
+ * sont pas retenues. Le planificateur ne la lit pas (affichage).
  *
  * Candidates : par ennemi, un parcours en largeur sur les coordonnées (obstacles et bords traversés : seule la
  * distance de Manhattan compte) depuis toutes ses cases de tir, jusqu'à sa portée maximale ; il donne à chaque point
@@ -1305,7 +1476,7 @@ export function buildTargetZone(
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	for (const enemy of enemies) {
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated
-		const item = prepare(enemy, cuts)
+		const item = prepare(enemy, cuts, false)
 		if (item === null) {
 			continue
 		}

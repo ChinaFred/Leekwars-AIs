@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -21,6 +21,27 @@ export const DAMAGE_TOLERANCE = 1
 export const NEVER_ATTRIBUTE_DAMAGE = Number.POSITIVE_INFINITY
 
 type Item = Weapon | Chip
+
+/**
+ * Soin attendu d'un ennemi par tour (livre : phase adverse de chaque tour simulé, `BookBeam.nextState`) : Σ sur ses puces de soin
+ * (features `HEAL`) de soin moyen × (1 + sagesse / 100) / cadence, cadence = max(1, cooldown de base) (une puce ne se relance qu'à son
+ * cooldown). Sagesse de BASE (`EnemyProfile.stats`, vue à l'identification) : ses boosts de sagesse ne sont pas modélisés (Leekay :
+ * cure 139 sous Connaissance, la surestimer ferait attendre Kassbi). Ni critique (× 1,3 occasionnel), ni PT (le soin et l'attaque se
+ * disputent les PT), ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne compte pas. Conforme aux combats
+ * de 1290bf4 relevés par le stratège : Ryüku (sagesse 160) cure attendue 99-120, observée 105 en moyenne.
+ */
+export function expectedHealOf(chips: readonly Chip[], wisdom: number): number {
+	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
+	let heal = 0
+	for (const chip of chips) {
+		const cooldown = Number.isFinite(chip.cooldown) ? chip.cooldown : 0
+		if (cooldown < 0) continue
+		let mean = 0
+		for (const feature of chip.features ?? []) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
+		if (mean > 0) heal += mean * scale / Math.max(1, cooldown)
+	}
+	return heal
+}
 
 export interface EnemyUpdate {
 	/** Noms des armes/puces vues pour la première fois pendant cet appel. */
@@ -167,6 +188,12 @@ export class EnemyMemory {
 	/** PV perdus depuis la fin de mon tour précédent (`endMyTurn`), nets des soins reçus ; 0 au premier tour. */
 	lifeLostSinceMyTurn(me: Me): number {
 		return this.lastLife === null ? 0 : Math.max(0, this.lastLife - me.life)
+	}
+
+	/** Soin attendu par tour (`expectedHealOf` sur ses puces connues : identifiées et observées) ; 0 pour un ennemi inconnu. */
+	expectedHeal(enemyId: number): number {
+		const profile = this.profiles.get(enemyId)
+		return profile === undefined ? 0 : expectedHealOf(profile.knownChips, profile.stats.wisdom)
 	}
 
 	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */
