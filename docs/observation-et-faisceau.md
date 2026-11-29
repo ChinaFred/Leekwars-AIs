@@ -81,8 +81,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cibles** (`targetEnemies`, `Targets.ts`) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
   aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
-- **Alliés soignables** (équipe) : les poireaux alliés vivants et blessés (jamais un bulbe, jamais moi), si le profil permet le soin
-  (`BookOptions.allies`, `BeamEnv.allies`) : patients possibles du tour 1 seulement.
+- **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`) :
+  soignables s'ils sont blessés et que le profil permet le soin, boostables sinon aussi ; au tour 1 seulement.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
   (message de ce tour ou du précédent ; sinon règle locale : ennemi le plus proche du chef, à égalité le plus petit `id`). Si une
   case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
@@ -106,9 +106,11 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
    note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
    meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
-   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce de soin pur
-   prête atteint un poireau allié blessé (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » est construit
-   aussi (combo relu avec les PT restants), dans son propre groupe d'actions.
+   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
+   un poireau allié (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » (puce de soin pur, allié blessé) ou
+   « boost de cet allié » (puce de boost de force, PT ou agilité non lancée sur moi par la variante, valeur > 0) est construit aussi
+   (combo relu avec les PT restants), dans son propre groupe d'actions. Valeur d'un boost (`AllySupport.ts`) : gain de dégâts moyens
+   d'un tour de l'allié (meilleur item répété dans ses PT, le plus grand `tp` vu) × (durée − 1) ; 0 si la caractéristique est déjà boostée.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
@@ -178,7 +180,7 @@ Ordre des actions :
 1. boost de PM, s'il y en a un (échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
 2. déplacement vers la case de tir ;
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
-4. protections (soin, bouclier), puis soin d'un poireau allié si le livre l'a retenu (`plan.allyHeals`, journal `ally heal`) ;
+4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
 6. puces offensives ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ;

@@ -14,16 +14,16 @@ import { logRole } from "../Team/TeamRoles.js"
  */
 /** Poids du choix des plans du subalterne (voir `Kassbi_Book.ts` pour le sens de chacun). */
 const leekProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: 1.25, survival: 1
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1
 })
 
 /**
  * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : kamikazes, ils frappent les ennemis et soignent les
- * poireaux alliés, jamais eux-mêmes ; leur propre danger et leur survie ne comptent pas (un tour mortel reste écarté s'il existe
+ * poireaux alliés et les boostent, jamais eux-mêmes ; leur propre danger et leur survie ne comptent pas (un tour mortel reste écarté s'il existe
  * un autre plan).
  */
 const bulbProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, progress: 1.25, survival: 0
+	attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0
 })
 
 /** Point d'entrée appelé par le jeu à chaque tour. */

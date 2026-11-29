@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -11,8 +11,10 @@ export interface TurnOutcome {
 	readonly damage: number
 	/** Soin crédité : au plus mes PV manquants. */
 	readonly heal: number
-	/** Soin crédité sur un poireau allié (tour 1) : au plus ses PV manquants ; pesé comme `heal`, sans effet sur mes PV simulés. Absent : 0. */
+	/** Soin crédité sur un poireau allié (tour 1) : au plus ses PV manquants ; sans effet sur mes PV simulés. Absent : 0. */
 	readonly allyHeal?: number
+	/** Boost lancé sur un poireau allié (tour 1) : gain de dégâts estimé de l'allié sur la durée du boost (`AllySupport.ts`). Absent : 0. */
+	readonly allyBoost?: number
 	/** Danger évité par les boucliers de ce tour : min(danger, A + danger × R / 100). */
 	readonly shield: number
 	/** Danger de la case finale après boucliers ; 0 si le tour tue le dernier ennemi. */
@@ -51,6 +53,8 @@ export interface PlanWeights {
 	readonly selfHeal: number
 	/** Soin crédité sur un poireau allié. */
 	readonly allyHeal: number
+	/** Boost d'un poireau allié : gain de dégâts estimé de l'allié (force, PT, agilité) sur la durée du boost. */
+	readonly allyBoost: number
 	/** Progrès vers l'ennemi le plus proche, compté seulement quand le tour n'inflige aucun dégât. */
 	readonly progress: number
 	/**
@@ -66,7 +70,7 @@ export const PROGRESS_WEIGHT = 1.25
 
 /** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). */
 export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: PROGRESS_WEIGHT, survival: 1
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: PROGRESS_WEIGHT, survival: 1
 }
 
 /** Poids complets : les absents, négatifs ou non finis prennent la valeur par défaut. */
@@ -84,9 +88,9 @@ export function objectiveOf(weights: PlanWeights, name?: string): BookObjective 
 	const w = weights
 	return {
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
-			`allyHeal ${w.allyHeal}, progress ${w.progress}, survival ${w.survival}`,
+			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
-		score: (o) => w.attack * o.damage + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.shield * o.shield -
+		score: (o) => w.attack * o.damage + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
 			w.defense * o.exposed + (o.kills ? w.kill * o.damage : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }
@@ -94,7 +98,7 @@ export function objectiveOf(weights: PlanWeights, name?: string): BookObjective 
 /** Jeux de poids nommés (tests, essais) ; le profil de Kassbi est `damage` (`DEFAULT_PLAN_WEIGHTS`). */
 export const OBJECTIVES: Readonly<Record<"damage" | "heal" | "support" | "survival", BookObjective>> = {
 	damage: objectiveOf(DEFAULT_PLAN_WEIGHTS, "damage"),
-	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 0.5, shield: 0.3, selfHeal: 1, allyHeal: 1, progress: 0.2, survival: 1 }, "heal"),
-	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 0.5, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, progress: 0.2, survival: 1 }, "support"),
-	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 2, shield: 0.5, selfHeal: 1, allyHeal: 1, progress: 0, survival: 1 }, "survival")
+	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 0.5, shield: 0.3, selfHeal: 1, allyHeal: 1, allyBoost: 0.2, progress: 0.2, survival: 1 }, "heal"),
+	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 0.5, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, allyBoost: 0.6, progress: 0.2, survival: 1 }, "support"),
+	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 2, shield: 0.5, selfHeal: 1, allyHeal: 1, allyBoost: 0.2, progress: 0, survival: 1 }, "survival")
 }

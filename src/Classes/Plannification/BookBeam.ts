@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -9,6 +9,7 @@ import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
 
 /**
@@ -108,17 +109,24 @@ export interface BeamMeter {
 	lineOfSight: number
 }
 
-/** Poireau allié blessé, soignable au tour 1 (`BeamEnv.allies`) : sa case et ses PV manquants, lus au début du tour. */
-export interface AllyPatient {
+/** Poireau allié vivant (`BeamEnv.allies`) : sa case et ses PV manquants (0 : indemne, ou soin interdit par le profil), lus au début du tour. */
+export interface AllyTarget {
 	readonly entity: Entity
 	readonly cell: Cell
 	readonly missing: number
 }
 
-/** Soin lancé sur un poireau allié au tour 1 : puce de soin du catalogue et patient. */
-export interface AllyHeal {
-	readonly support: SupportItem
-	readonly ally: AllyPatient
+/**
+ * Soutien d'un poireau allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin moyen de BASE, × sagesse au tour, plafonné
+ * par ses PV manquants) ou boost (`boost` : gain de dégâts estimé de l'allié sur la durée du boost, `AllySupport.ts`).
+ */
+export interface AllyAid {
+	readonly chip: Chip
+	readonly cost: number
+	readonly ally: AllyTarget
+	readonly kind: "heal" | "boost"
+	readonly heal: number
+	readonly boost: number
 }
 
 export interface BeamEnv {
@@ -138,10 +146,10 @@ export interface BeamEnv {
 	/** Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
 	/**
-	 * Poireaux alliés blessés que je peux soigner au TOUR 1 seulement (leur case et leurs PV aux tours simulés ne sont pas
-	 * modélisés) ; vide ou absent : aucun soin d'allié. Le soin crédité entre au score avec le poids du soin (`TurnOutcome.allyHeal`).
+	 * Poireaux alliés que je peux soigner (blessés) ou booster au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
+	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
 	 */
-	readonly allies?: readonly AllyPatient[]
+	readonly allies?: readonly AllyTarget[]
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Duel constaté ; null sinon (comportement inchangé). */
@@ -165,8 +173,8 @@ export interface Plan {
 	readonly net: number
 	readonly variant: Variant
 	readonly supports: readonly SupportItem[]
-	/** Soin d'un poireau allié (tour 1), lancé depuis `shotCell` avec les protections ; absent : aucun. */
-	readonly allyHeal?: AllyHeal
+	/** Soin ou boost d'un poireau allié (tour 1), lancé depuis `shotCell` après les protections ; absent : aucun. */
+	readonly allyAid?: AllyAid
 	readonly critical: number
 	/** Plus petite distance d'ennemi depuis ma case de départ (pour le progrès). */
 	readonly startDistance: number
@@ -185,7 +193,7 @@ export interface TurnStep {
 	readonly net: number
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
-	readonly allyHeal: AllyHeal | null
+	readonly allyAid: AllyAid | null
 	/** Boucliers encore actifs après la phase adverse de ce tour (avant décompte des tours) : actifs + lancés − consommés. */
 	readonly shields: readonly ShieldBuff[]
 	readonly tpGain: number
@@ -372,19 +380,23 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const danger = view === undefined ? env.dangerAt(p.finalCell, p.k) : view.danger
 	let heal = 0
 	let allyHeal = 0
+	let allyBoost = 0
 	let absolute: number
 	let relative: number
 	let supportCost = 0
 	let supportMask = 0
 	let cast: ShieldBuff[] | null = null
-	if (p.allyHeal !== undefined) {
-		// Sagesse du tour comme pour mon soin : base + boosts actifs + boosts lancés CE tour.
-		let wisdom = env.catalog.base.wisdom
-		for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
-		for (const buff of variant.buffs) if (buff.stat === "wisdom") wisdom += buff.value
-		allyHeal = Math.min(p.allyHeal.ally.missing, p.allyHeal.support.heal * (1 + wisdom / 100))
-		supportCost += p.allyHeal.support.cost
-		supportMask |= 1 << env.catalog.chipIndex.get(p.allyHeal.support.chip)!
+	if (p.allyAid !== undefined) {
+		const aid = p.allyAid
+		if (aid.kind === "heal") {
+			// Sagesse du tour comme pour mon soin : base + boosts actifs + boosts lancés CE tour.
+			let wisdom = env.catalog.base.wisdom
+			for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+			for (const buff of variant.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+			allyHeal = Math.min(aid.ally.missing, aid.heal * (1 + wisdom / 100))
+		} else allyBoost = aid.boost
+		supportCost += aid.cost
+		supportMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
 	}
 	if (p.supports.length === 0) {
 		// Sans soin ni bouclier lancé : seuls les boucliers actifs comptent (somme déjà faite pour l'état).
@@ -453,15 +465,15 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const outcome: TurnOutcome = {
 		damage, heal, shield: won ? 0 : credit, exposed, kills: p.target !== null && damage >= p.target.life, won,
 		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length,
-		...(allyHeal > 0 ? { allyHeal } : {})
+		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {})
 	}
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0)
 	const group = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
-		(p.allyHeal === undefined ? "" : `:a${p.allyHeal.ally.entity.id}`)
+		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`)
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyHeal: p.allyHeal ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, outcome, lethal, limit, score, fleePenalty: 0,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, outcome, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:${group}` : view.prefix + group, group, plan: p
 	}
@@ -574,10 +586,10 @@ function bestRetreat(
 }
 
 /**
- * Puce de soin lançable de `from` sur la case `to` : portée (Manhattan), forme de lancer, ligne de vue si la puce l'exige. La
- * permission native (`canUseChip`) est revérifiée à l'exécution.
+ * Puce lançable de `from` sur la case `to` : portée (Manhattan), forme de lancer, ligne de vue si la puce l'exige. La permission
+ * native (`canUseChip`) est revérifiée à l'exécution.
  */
-function canHealFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boolean {
+function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boolean {
 	const dx = to.x - from.x
 	const dy = to.y - from.y
 	const range = Math.abs(dx) + Math.abs(dy)
@@ -595,17 +607,17 @@ function bestSupport(
 ): TurnStep | null {
 	let best: TurnStep | null = null
 	const plan = base.plan
-	const allyHeal = plan.allyHeal
+	const aid = plan.allyAid
 	// Même case finale pour tous les sous-ensembles : danger, distance au plus proche et début de clé lus une fois.
 	const view: CellView = {
 		facts: factsOf(env, state), danger: base.danger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
-	const tp = plan.variant.tp - (allyHeal?.support.cost ?? 0)
+	const tp = plan.variant.tp - (aid?.cost ?? 0)
 	for (const subset of supportSubsets(env, state, tp)) {
-		if (allyHeal !== undefined && subset.includes(allyHeal.support)) continue
+		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
-		const spent = subset.reduce((sum, support) => sum + support.cost, 0) + (allyHeal?.support.cost ?? 0)
+		const spent = subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
 		let combo = plan.combo
 		let net = plan.net
 		if (plan.target !== null && combo.tp > plan.variant.tp - spent) ({ combo, net } = read(plan, plan.variant.tp - spent))
@@ -651,8 +663,8 @@ interface Group {
 	/** Meilleur membre (`betterStep`, le premier arrivé à égalité) : étape au tour 0, candidat en attente aux tours simulés. */
 	stay: TurnStep | null
 	best: Pending | null
-	/** Soin d'un poireau allié porté par tout le groupe (tour 1) ; absent : aucun. */
-	allyHeal?: AllyHeal
+	/** Soutien d'un poireau allié porté par tout le groupe (tour 1) ; absent : aucun. */
+	allyAid?: AllyAid
 }
 
 /** Candidat d'un tour simulé noté sans être construit (même rang que son étape) ; `step` : construit s'il peut être lu. */
@@ -783,18 +795,34 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const damage = Math.min(target.life, dealt)
 		return { combo, net, group, damage, won: facts.alive === 1 && dealt >= target.life * KILL_MARGIN, kills: damage >= target.life }
 	}
-	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyHeal?: AllyHeal): Plan => ({
+	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid): Plan => ({
 		state, k, target: combo.items.length > 0 ? alive[enemyIdx]! : null, enemyIdx, variantIdx: pv.variantIdx, shotCell: entry.cell,
 		finalCell: entry.cell, beforeMp: entry.cost, afterMp: 0, combo, net, variant: pv.variant, supports: [], critical: pv.critical,
-		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyHeal === undefined ? {} : { allyHeal })
+		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid })
 	})
-	// Tour 1 : soins d'allié possibles (puce de soin pur prête × poireau allié blessé), essayés à chaque case candidate d'où la puce
-	// atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le score tranche.
-	const allyOptions: AllyHeal[] = []
-	if (k === 0 && env.allies !== undefined) {
+	// Tour 1 : soutiens d'allié possibles (puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau allié, valeur
+	// > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier
+	// comme les autres), le score tranche.
+	const allyOptions: AllyAid[] = []
+	if (k === 0 && env.allies !== undefined && env.allies.length > 0) {
+		const ready = (chip: Chip): boolean => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0
 		for (const support of env.catalog.supports) {
-			if (!support.heals || support.shields || state.cooldowns[env.catalog.chipIndex.get(support.chip)!] !== 0) continue
-			for (const ally of env.allies) allyOptions.push({ support, ally })
+			if (!support.heals || support.shields || !ready(support.chip)) continue
+			for (const ally of env.allies) {
+				if (ally.missing > 0) allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+			}
+		}
+		const byChip = new Map<Chip, BoostItem[]>()
+		for (const boost of env.catalog.boosts) {
+			if (!ready(boost.chip)) continue
+			const items = byChip.get(boost.chip)
+			if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
+		}
+		for (const [chip, items] of byChip) {
+			for (const ally of env.allies) {
+				const value = allyBoostValue(ally.entity, items)
+				if (value > 0) allyOptions.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
+			}
 		}
 	}
 	const allyGroups = new Map<string, Group>()
@@ -875,9 +903,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						sink.push(step)
 						if (group.stay === null || betterStep(step, group.stay) < 0) group.stay = step
 						for (let h = 0; h < allyOptions.length; h++) {
-							const allyHeal = allyOptions[h]!
-							const tp = pv.variant.tp - allyHeal.support.cost
-							if (tp < 0 || !canHealFrom(env, allyHeal.support.chip, cell, allyHeal.ally.cell)) continue
+							const allyAid = allyOptions[h]!
+							const tp = pv.variant.tp - allyAid.cost
+							// Une puce de boost lancée sur moi par cette variante ne peut pas l'être aussi sur l'allié.
+							if (tp < 0 || pv.variant.boosts.some((boost) => boost.chip === allyAid.chip) ||
+								!canCastFrom(env, allyAid.chip, cell, allyAid.ally.cell)) continue
 							budget.tick(1)
 							// Le soin passe d'abord : le combo est relu avec les PT qui restent.
 							let combo = read.combo
@@ -894,10 +924,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							let healGroup = allyGroups.get(name)
 							if (healGroup === undefined) {
 								allyGroups.set(name, healGroup = newGroup(name, pv, shoots ? enemyIdx : -1))
-								healGroup.allyHeal = allyHeal
+								healGroup.allyAid = allyAid
 							}
 							if (shoots && env.allowRetreat) { healGroup.cells.push(cellIdx); healGroup.costs.push(entry.cost); healGroup.combos.push(combo) }
-							const healed = stepOf(env, planOf(entry, enemyIdx, pv, combo, net, allyHeal), view!, name)
+							const healed = stepOf(env, planOf(entry, enemyIdx, pv, combo, net, allyAid), view!, name)
 							sink.push(healed)
 							if (healGroup.stay === null || betterStep(healed, healGroup.stay) < 0) healGroup.stay = healed
 						}
@@ -977,7 +1007,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			if (found !== null) {
 				// L'étape de repli part du plan de la case de tir d'origine.
 				const combo = group.combos[found.origin]!
-				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor, group.allyHeal)
+				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor, group.allyAid)
 				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp })
 				sink.push(retreat)
 				if (betterStep(retreat, best) < 0) best = retreat
@@ -1042,7 +1072,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 	for (const index of step.combo.items) { const ref = catalog.book.items[index]!.ref; if (!catalog.book.items[index]!.isWeapon) used.add(ref as Chip) }
 	for (const boost of step.boosts) used.add(boost.chip)
 	for (const support of step.supports) used.add(support.chip)
-	if (step.allyHeal !== null) used.add(step.allyHeal.support.chip)
+	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
 	const buffs = [...state.buffs, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))]
 		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
