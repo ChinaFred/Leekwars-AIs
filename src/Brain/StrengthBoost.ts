@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { cutOperations, logSearchCut } from "../Toolbox/Logger.js"
 import { ReachableCells, computeReachableCells } from "../Classes/Context/ReachableCells.js"
 import {
@@ -23,7 +23,7 @@ import {
 } from "../Classes/Context/ShotPlan.js"
 import { CRITICAL_FACTOR } from "../Classes/Context/EnemyMemory.js"
 import { WEAPON_SWAP_TP } from "../Classes/Context/ThreatMap.js"
-import { SEARCH_GLOBAL_FRACTION } from "../Classes/Plannification/ExecutionBudget.js"
+import { searchGlobalCap } from "../Classes/Plannification/ExecutionBudget.js"
 import { TacticalPreparation } from "../Classes/Plannification/TacticalTypes.js"
 
 /** Part créditée des tours futurs couverts par le boost (le contact avec l'ennemi n'est pas garanti). */
@@ -223,10 +223,10 @@ function boostedZone(me: Me, option: BoostOption, cellLimit: number): ReachableC
 	return `${cells} cells with ${boostedMp} MP > ${cellLimit}`
 }
 
-/** Même garde que les recherches (plan conjoint, plan B, carte de danger) : rien ne démarre passé 80 % des opérations. */
+/** Même garde que les recherches (plan conjoint, plan B, carte de danger) : rien ne démarre passé le plafond global de recherche (`searchGlobalCap()`). */
 export function hasSearchRoom(): boolean {
 	return typeof System === "undefined" || !Number.isFinite(System.maxOperations) || System.maxOperations <= 0 ||
-		System.operations < System.maxOperations * SEARCH_GLOBAL_FRACTION
+		System.operations < System.maxOperations * searchGlobalCap()
 }
 
 /** Une case de `zone` est-elle à portée de Manhattan [min, max] de `target` ? Sinon la liste native est inutile. */
@@ -259,7 +259,7 @@ function mayReach(zone: ReachableCells, target: Entity, item: Weapon | Chip): bo
  * Coût : un parcours en largeur de plus, puis une liste native par couple (ennemi, item) dont la portée de Manhattan
  * touche la zone ; aucune liste si l'arme équipée tire déjà d'ici ou si rien n'est à portée de la zone boostée.
  * `cells` : listes natives déjà obtenues par la recherche, réutilisées et complétées. Non mesuré sur le moteur.
- * Garde : rien ne démarre passé `SEARCH_GLOBAL_FRACTION` des opérations.
+ * Garde : rien ne démarre passé `searchGlobalCap()` des opérations.
  */
 export function decideMpBoost(
 	me: Me, reachable: ReachableCells | null, enemies: readonly Entity[], cellLimit: number, cells?: NativeCells
@@ -358,7 +358,7 @@ export function decideMpBoost(
  * Boost de PM pour FUIR : même lecture seule, sans condition de tir ni de PV (le plan boosté avec tir reste refusé sous
  * `MIN_LIFE_RATIO_FOR_BOOST` par le planificateur). Appelé seulement quand le meilleur plan sans boost est létal ; le
  * score décide si la zone élargie offre mieux. Mêmes gardes : puce prête et utilisable, cartes fraîches, au plus
- * `cellLimit` cases, opérations < `SEARCH_GLOBAL_FRACTION`.
+ * `cellLimit` cases, opérations < `searchGlobalCap()`.
  */
 export function decideFleeMpBoost(
 	me: Me, reachable: ReachableCells | null, enemies: readonly Entity[], cellLimit: number

@@ -1,17 +1,18 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { toCandidate } from "../Context/ShotPlan.js"
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { STAGNATION_TURNS } from "../Context/StagnationTracker.js"
+import { searchGlobalCap } from "./ExecutionBudget.js"
 import { Budget, Skipped, TacticalPlan, TacticalPreparation, NATIVE_CELLS_LIMIT, key, validCost } from "./TacticalTypes.js"
 import { PASSIVE_DANGER_LIFE_FRACTION } from "./TacticalScore.js"
 
 /**
  * Sortie de stagnation : au plus 613 cases explorées (toute la carte) et un arrêt facultatif en part de
  * `System.maxOperations` depuis son entrée : `STAGNATION_ROUTE` (10 %) par tour bloqué (le premier tour où la sortie
- * agit compte 1), au plus `STAGNATION_ROUTE_MAX` (45 %), et jamais au-delà du plafond global de recherche. Combat
+ * agit compte 1), au plus `STAGNATION_ROUTE_MAX` (45 %), et jamais au-delà du plafond global de recherche (`searchGlobalCap()`, réserve des plans d'alliés déduite). Combat
  * 54994953 : 2 % arrêtaient la recherche à chaque tour (61 tours immobiles à distance 25). Coût réel du BFS non mesuré.
  */
 const STAGNATION_ROUTE_CELLS = 613
@@ -142,7 +143,7 @@ export function stagnationEscape(input: StagnationInput): TacticalPlan | null {
 	for (const [id, cell] of goals) { walk.set(id, 0); queue.push(cell); if (wanted.has(id)) missing-- }
 	const metered = typeof System !== "undefined" && Number.isFinite(System.maxOperations) && System.maxOperations > 0
 	const limit = metered ? Math.min(System.operations + System.maxOperations * stagnationRouteFraction(turns),
-		System.maxOperations * OPS_BUDGET.SEARCH_GLOBAL) : Number.POSITIVE_INFINITY
+		System.maxOperations * searchGlobalCap()) : Number.POSITIVE_INFINITY
 	for (let head = 0; head < queue.length && missing > 0 && queue.length < STAGNATION_ROUTE_CELLS; head++) {
 		budget.tick()
 		if (metered && System.operations >= limit) {

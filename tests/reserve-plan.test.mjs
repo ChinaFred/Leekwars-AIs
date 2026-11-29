@@ -6,6 +6,7 @@ import { computeReachableCells } from "../dist/Classes/Context/ReachableCells.js
 import { executeReservePlan } from "../dist/Classes/Plannification/ReservePlan.js"
 import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
+import { setSearchReserve } from "../dist/Classes/Plannification/ExecutionBudget.js"
 import { initLeekLogging, getLogConfig, LogConfig, LOG_CONTEXT } from "../dist/Toolbox/Logger.js"
 
 function world({ obstacles = [], los = () => true, danger = c => c.x === -2 ? 0 : 100,
@@ -210,6 +211,22 @@ test("plan B search ceiling is 95 percent (before 80): full search at 800000 and
 	for (const ops of [950000, 950001]) {
 		const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
 		assert.deepEqual(w.events, [], `plan B starting at ${ops}`)
+	}
+})
+
+test("plan B search ceiling of a leader with allies to plan for: 95 percent minus the ally plans reserve (0.20: nothing from 750000)", () => {
+	setSearchReserve(0.2)
+	try {
+		for (const ops of [700000, 749999]) {
+			const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
+			assert.deepEqual(w.events, [["move", 1, 0, 1], "shoot", "shoot", ["move", -2, 0, 3]], `plan B starting at ${ops}`)
+		}
+		for (const ops of [750000, 800000, 949999]) {
+			const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
+			assert.deepEqual(w.events, [], `plan B starting at ${ops}`)
+		}
+	} finally {
+		setSearchReserve(0)
 	}
 })
 

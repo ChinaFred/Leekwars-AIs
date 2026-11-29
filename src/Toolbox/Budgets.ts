@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 
 /**
  * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
@@ -27,14 +27,33 @@ export const OPS_BUDGET = {
 	 * Plafond absolu du tour : au-delà, ni la recherche tactique, ni le livre, ni le plan B, ni la carte de danger ne continuent.
 	 * 0,80 → 0,95 (demande : « ça ne sert à rien de conserver 20 % de marge ») : la fin de tour reste protégée par la réserve
 	 * d'exécution (`EXECUTION_TAIL` + deux fois le plus gros segment observé). Risque : un dépassement des 100 % arrête l'IA.
+	 * Le chef qui a un allié vivant à planifier s'arrête à `SEARCH_GLOBAL` moins la réserve des plans d'alliés
+	 * (`ALLY_PLANS_RESERVE_*`, `searchGlobalCap()` de `ExecutionBudget.ts`) : sans elle, sa recherche prenait tout (combat 55085491
+	 * tour 1 : 2 831 302 ops de planification, 96,7 % au total) et `TEAM_PLANS` n'avait plus rien.
 	 */
 	SEARCH_GLOBAL: 0.95,
 	/**
 	 * Plans que le chef calcule pour ses alliés en FIN de tour, après toutes ses actions (`Team/TeamPlans.ts`) : plafond absolu de la
 	 * carte de danger de l'allié et de son livre. Rien ne reste à jouer ensuite que des écritures en mémoire et le journal. Avant :
 	 * les plafonds de mon tour (0,60 pour la carte), coupés dès le 2e allié (combat 55084891 : 13 tours sur 32, coupure à 60 %).
+	 * Ce plafond n'est PAS réduit par la réserve : elle ne retire de la place qu'à la recherche du chef, pour que les plans d'alliés
+	 * l'utilisent (premier allié garanti, les suivants selon le coût mesuré du précédent).
 	 */
 	TEAM_PLANS: 0.95,
+	/**
+	 * Amorce de la réserve des plans d'alliés (part de `System.maxOperations` retirée à la recherche du chef), tant qu'aucun plan
+	 * d'allié n'a été mesuré (tour 1 du chef, ou aucun plan jamais calculé : sans amorce, « jamais mesuré, donc jamais réservé,
+	 * donc jamais calculé »). Ordre de grandeur, NON mesuré directement : les lignes `[Book] ops: prepare + beam` du plan d'un allié
+	 * donnent 321 k à 448 k ops (11 à 15 % de 3 000 000, médiane 390 k, combat 55084979 et 55084891, un bulbe), plus l'exécution du
+	 * chef (~50 k) et la carte de danger de l'allié, non journalisées : 0,20 (600 k) en laisse la marge. Remplacée par la mesure
+	 * dès qu'un plan d'allié a été calculé (la ligne `[Team] ally plans cost` la journalise).
+	 */
+	ALLY_PLANS_RESERVE_PRIMER: 0.20,
+	/**
+	 * Plafond de la réserve, en part de `SEARCH_GLOBAL` : la moitié, pour qu'un plan d'allié mesuré très long n'affame pas le chef
+	 * (sa recherche garde au moins 0,475 du tour). Valeur de politique, non calibrée.
+	 */
+	ALLY_PLANS_RESERVE_MAX_SHARE: 0.5,
 	/**
 	 * Réserve de fin de tour du garde d'exécution, en plus de deux fois le plus gros segment observé (la protection mesurée).
 	 * 0,03 → 0,01 avec la recherche à 0,95 : à 3 %, il ne restait presque rien pour jouer le plan (exécution ~52 000 ops, 2,6 % de

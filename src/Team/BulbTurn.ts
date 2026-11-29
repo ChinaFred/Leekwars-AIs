@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -7,6 +7,7 @@ import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { followerPlanning } from "./TeamPlans.js"
 import { electLeader, isAllySummon, teamMembers } from "./TeamRoles.js"
 
@@ -19,9 +20,11 @@ const FILE = "src/Team/BulbTurn.ts"
  * `TeamOrders.ts`), puis le livre (`planWithBook`) avec SES poids (profil kamikaze dans `Main/`), qui choisit entre frapper, se
  * soigner et soigner un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du livre : plan B (`planAct`). Le bulbe
  * n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Observation légère (`observeForBulb`) : la mémoire est celle de
- * l'invocateur.
+ * l'invocateur. Il partage le module du chef, donc la réserve des plans d'alliés (`AllyPlanReserve.ts`) : il ne planifie pour personne,
+ * elle est levée avant sa recherche.
  */
 export function playBulbTurn(profile: LeekProfile): void {
+	releaseAllyPlansReserve()
 	guarded(FILE, "playBulbTurn", () => {
 		const me = Fight.me
 		// Le bulbe ne peut être chef, même si le jeu ne le marque pas comme invocation.
