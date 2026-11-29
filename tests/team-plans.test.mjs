@@ -8,6 +8,8 @@ const profiles = await import("../dist/Team/TeamProfiles.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const support = await import("../dist/Classes/Plannification/AllySupport.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
+const reserve = await import("../dist/Team/AllyPlanReserve.js")
+const { searchGlobalCap, SEARCH_GLOBAL_FRACTION } = await import("../dist/Classes/Plannification/ExecutionBudget.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
 const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
@@ -29,7 +31,7 @@ function teamWorld({ bulb = true } = {}) {
 	plans.resetTeamPlans()
 	profiles.resetTeamProfiles()
 	support.resetAllyTp()
-	plans.resetAllyPlanCost()
+	reserve.resetAllyPlansReserve()
 	const ally = {
 		id: 9, name: bulb ? "puny_bulb" : "Sub", level: 10, life: 100, maxLife: 100, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0,
 		science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summoned: bulb
@@ -150,7 +152,7 @@ test("leader: an ally plan is still computed past 60% of the operations, under t
 	const { world } = teamWorld()
 	captureLines(kassbi.turn)
 	plans.resetTeamPlans()
-	plans.resetAllyPlanCost()
+	reserve.resetAllyPlansReserve()
 	globalThis.System = { operations: 1850000, maxOperations: 3000000 }
 	try {
 		const lines = captureLines(() => plans.planForAllies(world.me, new LeekProfile(KAMIKAZE), world.enemy.id))
@@ -166,6 +168,168 @@ test("leader: one more ally plan only if the last measured ally plan cost still 
 	assert.equal(plans.allyPlanAffordable(2700000, 3000000, 300000), false)
 	assert.equal(plans.allyPlanAffordable(2840000, 3000000, 0), true, "first ally plan: no measure yet")
 	assert.equal(plans.allyPlanAffordable(5000000, Number.POSITIVE_INFINITY, 300000), true, "outside the game")
+})
+
+// Combat 55085491 tour 1 : la recherche du chef a pris 2 831 302 ops (96,7 % au total, plafond de recherche à 95 %) ; `TEAM_PLANS` (95 %)
+// n'avait plus rien pour les plans d'alliés (« skipped », ou livre coupé : l'allié joue sans plan, `leader plan: none received`). Le chef qui
+// a un allié vivant s'arrête à 95 % moins la réserve de ses plans d'alliés ; les plans d'alliés gardent leur plafond de 95 %.
+const MAX_OPS = 3000000
+const near = (value, expected) => Math.abs(value - expected) < 1e-9
+const reserveLine = (lines) => lines.find((text) => text.startsWith("[Team] ops reserve for ally plans")) ?? ""
+
+/** `System` simulé le temps de `run` : horloge qui avance de `step` opérations à chaque lecture (`step()` rend le pas courant). */
+function withClock({ start = 0, step = () => 0 }, run) {
+	const clock = { now: start, reads: 0 }
+	globalThis.System = { maxOperations: MAX_OPS, get operations() { clock.reads++; clock.now += step(); return clock.now } }
+	try {
+		return run(clock)
+	} finally {
+		delete globalThis.System
+	}
+}
+
+test("ally plans reserve: the primer without a measure, then the measure, capped at half of the global cap", () => {
+	assert.deepEqual(reserve.allyPlansReserve(null, MAX_OPS), { fraction: 0.2, source: "primer" })
+	assert.deepEqual(reserve.allyPlansReserve(450000, MAX_OPS), { fraction: 0.15, source: "measured" })
+	assert.deepEqual(reserve.allyPlansReserve(2000000, MAX_OPS), { fraction: 0.475, source: "capped" }, "a very long ally plan does not starve the leader")
+	assert.equal(SEARCH_GLOBAL_FRACTION, 0.95, "the base cap is unchanged")
+})
+
+test("ally plans reserve: set at the start of the leader's turn with a living ally, zero for a follower, a bulb, no ally and outside the game", () => {
+	const { world, ally } = teamWorld()
+	globalThis.System = { operations: 0, maxOperations: MAX_OPS }
+	try {
+		const arm = (me, leading) => { const lines = captureLines(() => reserve.armAllyPlansReserve(me, leading)); return { cap: searchGlobalCap(), lines } }
+		const leader = arm(world.me, true)
+		assert.ok(near(leader.cap, 0.75), `leader with a living ally: cap ${leader.cap}`)
+		assert.equal(reserveLine(leader.lines), "[Team] ops reserve for ally plans: 600000 ops (20.0 % of 3000000, primer, no ally plan measured yet), leader search cap 75.0 %")
+		assert.equal(arm(world.me, false).cap, SEARCH_GLOBAL_FRACTION, "a follower plans for nobody: the reserve of the previous turn does not leak")
+		arm(world.me, true)
+		assert.equal(arm(ally, true).cap, SEARCH_GLOBAL_FRACTION, "a bulb plans for nobody")
+		arm(world.me, true)
+		ally.life = 0
+		const alone = arm(world.me, true)
+		assert.equal(alone.cap, SEARCH_GLOBAL_FRACTION, "no living ally")
+		assert.equal(reserveLine(alone.lines), "")
+		ally.life = 100
+		arm(world.me, true)
+		reserve.resetAllyPlansReserve()
+		assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION, "reset by the tests")
+	} finally {
+		delete globalThis.System
+	}
+	const outside = captureLines(() => reserve.armAllyPlansReserve(world.me, true))
+	assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION, "no System: no reserve")
+	assert.equal(reserveLine(outside), "")
+})
+
+test("ally plans reserve: the measure replaces the primer, 0 or a missing measure falls back on the primer, and the reset forgets it", () => {
+	const { world } = teamWorld()
+	globalThis.System = { operations: 0, maxOperations: MAX_OPS }
+	try {
+		reserve.noteAllyPlansCost(450000)
+		const lines = captureLines(() => reserve.armAllyPlansReserve(world.me, true))
+		assert.ok(near(searchGlobalCap(), 0.8), `cap ${searchGlobalCap()}`)
+		assert.equal(reserveLine(lines), "[Team] ops reserve for ally plans: 450000 ops (15.0 % of 3000000, measured at the last turn with ally plans), leader search cap 80.0 %")
+		reserve.noteAllyPlansCost(2400000)
+		const capped = captureLines(() => reserve.armAllyPlansReserve(world.me, true))
+		assert.ok(near(searchGlobalCap(), 0.475), "half of the global cap stays for the leader")
+		assert.match(reserveLine(capped), /1425000 ops \(47\.5 % of 3000000, measured 2400000 ops, capped at half of the global cap\), leader search cap 47\.5 %$/)
+		reserve.noteAllyPlansCost(0)
+		reserve.armAllyPlansReserve(world.me, true)
+		assert.ok(near(searchGlobalCap(), 0.75), "no usable measure: primer")
+		reserve.noteAllyPlansCost(450000)
+		reserve.resetAllyPlansReserve()
+		reserve.armAllyPlansReserve(world.me, true)
+		assert.ok(near(searchGlobalCap(), 0.75), "the reset forgets the measure")
+	} finally {
+		delete globalThis.System
+	}
+})
+
+// Sans le correctif, la recherche du chef va jusqu'à 95 % (cut `operations reserve (global cap)` vers 2 850 000), `planForAllies` voit
+// plus de 95 % et écrit `skipped` : aucun plan pour l'allié. Horloge simulée : 15 000 ops par lecture pendant la recherche du chef, 1 000
+// ensuite (dès l'envoi des ordres, qui précède les plans d'alliés), départ à 1 000 000 (observation faite).
+test("leader: its search stops at 95% minus the ally plans reserve, which leaves the ally plan to be computed and sent", () => {
+	teamWorld()
+	let step = 15000
+	const lines = withNetwork({ onSend: () => { step = 1000 } }, () => withClock({ start: 1000000, step: () => step }, () => captureLines(kassbi.turn)))
+	const cuts = lines.filter((text) => text.startsWith("SEARCH CUT [livre]") && text.includes("global cap")).map((text) => Number(/ops=(\d+)\//.exec(text)[1]))
+	assert.equal(cuts.length, 1, `the leader's book search reaches its cap\n${lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
+	assert.ok(cuts[0] >= MAX_OPS * 0.75 && cuts[0] < MAX_OPS * SEARCH_GLOBAL_FRACTION, `cut at ${cuts[0]}: at the leader's cap, before 95 %`)
+	assert.ok(lines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(lines))
+	assert.ok(!lines.some((text) => text.includes("skipped")), teamLines(lines))
+	assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION, "the reserve is lifted once the ally plans start")
+	assert.match(reserveLine(lines), /primer, no ally plan measured yet\), leader search cap 75\.0 %$/)
+})
+
+test("leader: the cost measured at one turn (execution + biggest ally plan) is the reserve of the next turn, logged both times", () => {
+	const { world } = teamWorld()
+	const turns = [1, 2].map((i) => {
+		Object.assign(globalThis.Fight, { turn: 2 + i })
+		Object.assign(world.me, { tp: 10, mp: 3 })
+		let step = 15000
+		return withNetwork({ onSend: () => { step = 1000 } }, () => withClock({ start: 1000000, step: () => step }, () => captureLines(kassbi.turn)))
+	})
+	const cost = turns[0].find((text) => text.startsWith("[Team] ally plans cost: ")) ?? ""
+	const measured = Number(/reserve for the next turns (\d+) ops$/.exec(cost)?.[1])
+	assert.ok(measured > 0, cost)
+	assert.match(cost, /^\[Team\] ally plans cost: \d+ ops after \d+ ops of leader execution, reserve for the next turns \d+ ops$/)
+	const second = reserveLine(turns[1])
+	assert.ok(second.startsWith(`[Team] ops reserve for ally plans: ${measured} ops (`) && second.includes("measured at the last turn with ally plans"), second)
+	assert.ok(turns[1].some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(turns[1]))
+})
+
+test("leader: the ally plans keep the 95% ceiling: the reserve is lifted when they start, for the danger map and the book", () => {
+	const { world } = teamWorld()
+	captureLines(kassbi.turn)
+	globalThis.System = { operations: 0, maxOperations: MAX_OPS }
+	try {
+		reserve.armAllyPlansReserve(world.me, true)
+		assert.ok(near(searchGlobalCap(), 0.75))
+		const caps = new Set()
+		Object.defineProperty(globalThis.System, "operations", { get() { caps.add(searchGlobalCap()); return 1500000 } })
+		const lines = captureLines(() => plans.planForAllies(world.me, new LeekProfile(KAMIKAZE), world.enemy.id))
+		assert.ok(lines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(lines))
+		assert.deepEqual([...caps], [SEARCH_GLOBAL_FRACTION], "every check made by an ally plan reads the base cap")
+	} finally {
+		delete globalThis.System
+	}
+})
+
+// Un plan d'allié refusé pour le coût du tour précédent aurait annulé la réserve : le premier allié d'un tour n'est jamais refusé pour son
+// coût (la recherche du chef lui a gardé sa place), seul un allié de plus dépend du coût mesuré du plan précédent de CE tour.
+test("leader: the first ally plan of a turn is not refused for the cost of the previous turn's plans", () => {
+	const { world } = teamWorld()
+	captureLines(kassbi.turn)
+	const profile = new LeekProfile(KAMIKAZE)
+	let now = 1000000
+	globalThis.System = { maxOperations: MAX_OPS, get operations() { now += 1000; return now } }
+	try {
+		const first = captureLines(() => plans.planForAllies(world.me, profile, world.enemy.id))
+		assert.ok(first.some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(first))
+		now = MAX_OPS * 0.93
+		const second = captureLines(() => plans.planForAllies(world.me, profile, world.enemy.id))
+		assert.ok(!second.some((text) => text.includes("skipped")), `93 % used, the plan of the turn before cost more than the 2 % left\n${teamLines(second)}`)
+	} finally {
+		delete globalThis.System
+	}
+})
+
+test("bulb: its turn lifts the leader's reserve, it shares the module and plans for nobody", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const caps = new Set()
+	globalThis.System = { maxOperations: MAX_OPS, get operations() { caps.add(searchGlobalCap()); return 1500000 } }
+	try {
+		reserve.armAllyPlansReserve(world.me, true)
+		assert.ok(near(searchGlobalCap(), 0.75))
+		playAs(world, ally, playBulb)
+		assert.ok(caps.size > 0, "the bulb's search reads the operations")
+		assert.deepEqual([...caps], [SEARCH_GLOBAL_FRACTION], "its own search keeps the base cap")
+	} finally {
+		delete globalThis.System
+	}
 })
 
 // Hors de son tour, `tp`/`mp` d'un allié sont ses restes (0 juste après une invocation) : le plan part de `maxTP`/`maxMP`.

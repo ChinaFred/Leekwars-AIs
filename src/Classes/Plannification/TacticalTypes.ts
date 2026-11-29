@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
 import { ThreatMap } from "../Context/ThreatMap.js"
-import { SEARCH_GLOBAL_FRACTION } from "./ExecutionBudget.js"
+import { searchGlobalCap } from "./ExecutionBudget.js"
 import { StagnationTracker } from "../Context/StagnationTracker.js"
 import type { BoostOption } from "../../Brain/StrengthBoost.js"
 
@@ -199,7 +199,7 @@ export class Budget {
 	check(): void {
 		if (typeof System !== "undefined" &&
 			Number.isFinite(System.maxOperations) && System.maxOperations > 0) {
-			if (System.operations >= System.maxOperations * SEARCH_GLOBAL_FRACTION) this.cut("operations reserve (global cap)")
+			if (System.operations >= System.maxOperations * searchGlobalCap()) this.cut("operations reserve (global cap)")
 			if (System.operations - this.start >= System.maxOperations * this.fraction) this.cut("operations reserve (search fraction)")
 		}
 	}

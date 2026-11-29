@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -15,7 +15,7 @@ import { TacticalContext, TacticalPreparation } from "./TacticalTypes.js"
 import { netDamage, riskWeight, shouldHeal, shouldHealWithThreat, shouldShield } from "./TacticalScore.js"
 import { track } from "../Context/StagnationTracker.js"
 import { cutOperations, log, LOG_CONTEXT, LogText, getLogConfig, logSearchCut } from "../../Toolbox/Logger.js"
-import { ExecutionBudget, EXECUTION_BUDGET_POLICY, SEARCH_GLOBAL_FRACTION, hasExecutionRoom } from "./ExecutionBudget.js"
+import { ExecutionBudget, EXECUTION_BUDGET_POLICY, searchGlobalCap, hasExecutionRoom } from "./ExecutionBudget.js"
 
 const key = (cell: Cell): number => cell.x * 4096 + cell.y
 const same = (a: Cell, b: Cell): boolean => key(a) === key(b)
@@ -149,7 +149,7 @@ export function executeReservePlan(
 	}
 	const globalBudget = (): boolean => typeof System === "undefined" ||
 		!Number.isFinite(System.maxOperations) || System.maxOperations <= 0 ||
-		System.operations < System.maxOperations * SEARCH_GLOBAL_FRACTION
+		System.operations < System.maxOperations * searchGlobalCap()
 	let executionBudget: ExecutionBudget | null = null
 	// Une seule ligne rouge par plan B : au premier refus d'un des deux budgets, qui décide la coupure.
 	let cutLogged = false
@@ -519,7 +519,7 @@ export function executeReservePlan(
 				ops: typeof System === "undefined" ? null : {
 					current: System.operations, relative: System.operations - startOps,
 					searchConsumed: System.operations - startOps - loggingOps, loggingConsumed: loggingOps,
-					searchFraction: SEARCH_FRACTION, researchGlobalFraction: SEARCH_GLOBAL_FRACTION,
+					searchFraction: SEARCH_FRACTION, researchGlobalFraction: searchGlobalCap(),
 					executionMargin: EXECUTION_BUDGET_POLICY
 				},
 				approach: shot ? { to: { x: shot.cell.x, y: shot.cell.y }, mpCost: shot.cost,
