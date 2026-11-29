@@ -106,6 +106,13 @@ interface Me extends Entity {
 	useChip(chip: Chip, target: Entity): number
 	canUseWeapon(target: Entity, weapon?: Weapon): boolean
 	canUseChip(chip: Chip, target: Entity): boolean
+	/**
+	 * Lancer et contrôle sur une CASE (doc officielle : `leekwars.d.ts` du client, github.com/leek-wars/leek-wars `public/leekwars.d.ts` :
+	 * `useChipOnCell(chip, cell): Fight.Use` « Une valeur supérieure à 0 si l'attaque a été lancée », `canUseChipOnCell(chip, cell): boolean` ;
+	 * pages useChipOnCell et canUseChipOnCell). Non vérifié en combat.
+	 */
+	useChipOnCell(chip: Chip, cell: Cell): number
+	canUseChipOnCell(chip: Chip, cell: Cell): boolean
 	chipCells(chip: Chip, target: Entity): Cell[]
 	say(message: string): void
 }

@@ -12,6 +12,8 @@ const { computeReachableCells } = await import("../dist/Classes/Context/Reachabl
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
+const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -164,17 +166,87 @@ test("enemy summons: a bulb that never hit me is not a target while a leek lives
 	}
 })
 
-test("area chip: flash is not cast when I am inside its zone (adjacent target), still cast at distance 2 (fight 55080670 turn 9)", () => {
-	// Éclair : cercle 1 (area 3), targets 31 avec le bit du lanceur ; arme de 4 PT x 20 aussi en main, 0 PM : pas de recul possible.
-	const flash = () => chip(20, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, launchType: 1, area: 3 })
-	const first = (x) => {
-		const w = world({ mp: 0, chips: [flash()], enemies: [[x, 5, 1000]] })
-		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-		return names(run, run.result.best.steps[0])
+// Éclair : cercle 1 (area 3), lancer en ligne, targets 31 avec le bit du lanceur ; Boule de feu : cercle 1, lancer en cercle, portée 2-6.
+const flash = () => chip(20, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, launchType: 1, area: 3, needsLos: true })
+const fireball = () => chip(21, "fire_ball", 6, 1, [feature(1, 80, 90)], { minRange: 2, maxRange: 6, launchType: 7, area: 3, needsLos: true })
+/** Ligne de vue du moteur (`Map.verifyLoS` : une entité sur la ligne bloque, hors départ et arrivée) à la place de la vue toujours dégagée. */
+const engineSight = (w) => { globalThis.Field.lineOfSight = engineLineOfSight((x, y) => w.cells.get(`${x},${y}`) ?? null, () => w.me.cell) }
+const aimOf = (plan, name) => {
+	const i = plan.chips.findIndex((c) => c.name === name)
+	return i < 0 ? undefined : plan.chipAims?.[i] ?? null
+}
+const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+test("area chip (a), adjacent target (fight 55080670 turn 9): aimed at a cell next to the enemy, never mine nor one putting me in its zone", () => {
+	// 0 PM, moi en (6,5), arme de 4 PT x 20 en main ; l'ennemi en (7,5) est collé à moi : je serais dans la zone d'un tir direct.
+	const plan = (chips, x, sight) => {
+		const w = world({ mp: 0, chips, enemies: [[x, 5, 1000]] })
+		if (sight) engineSight(w)
+		return { w, plan: planWithBook(w.me, w.context, w.profile, { depth: 1 }) }
 	}
-	assert.ok(!first(7).includes("flash"), "à 1 case, je serais dans le cercle de rayon 1")
-	assert.ok(first(7).includes("gun"), "l'arme tire toujours au contact")
-	assert.ok(first(8).includes("flash"), "à 2 cases, hors de la zone")
+	for (const sight of [false, true]) {
+		// Lancer en cercle : la voisine (7,4), en diagonale de moi, est visible et hors de ma zone (pas ma case (6,5), ni (8,5) cachée par l'ennemi).
+		const round = plan([fireball()], 7, sight)
+		const aim = aimOf(round.plan, "fire_ball")
+		assert.ok(aim, `sight ${sight}: lancée sur une case, pas sur l'ennemi`)
+		assert.deepEqual([aim.x, aim.y], [7, 4])
+		assert.ok(manhattan(aim, round.w.me.cell) > 1 && manhattan(aim, round.w.foes[0].cell) <= 1)
+		// Éclair (lancer en ligne) : la seule voisine alignée avec moi est derrière l'ennemi, qui la cache (moteur `Map.verifyLoS`) : pas d'Éclair.
+		const line = plan([flash()], 7, sight)
+		assert.equal(aimOf(line.plan, "flash"), undefined)
+		assert.ok(line.plan.weaponShots > 0, "l'arme tire toujours au contact")
+		// À 2 cases : tir direct sur l'ennemi, sans case visée.
+		assert.equal(aimOf(plan([flash()], 8, sight).plan, "flash"), null)
+	}
+})
+
+test("area chip (b), hidden target: aimed at a visible cell next to the enemy, refused when a chest is in its zone; execution casts on that cell", () => {
+	globalThis.Bulb = class Bulb {}
+	globalThis.Chest = class Chest {}
+	try {
+		// Ennemi en (10,5) caché par son bulbe en (9,5) (une entité bloque la vue) : l'Éclair vise la case du bulbe, visible (arrivée).
+		const hidden = (extra = () => {}) => {
+			const w = world({ mp: 0, tp: 13, chips: [flash()], enemies: [[10, 5, 1000], [9, 5, 30]] })
+			Object.setPrototypeOf(w.foes[1], Bulb.prototype)
+			engineSight(w)
+			extra(w)
+			return { w, plan: planWithBook(w.me, w.context, w.profile, { depth: 1 }) }
+		}
+		// Exécution (chaque `world` remplace les globaux du jeu : exécuter juste après son plan) : lancer sur la case (useChipOnCell),
+		// après revérification de la zone ; un allié arrivé dans la zone l'annule.
+		const execute = (w, plan) => {
+			const calls = []
+			Object.assign(w.me, {
+				canUseChip: () => true, useChip: (c, t) => { calls.push(`chip ${c.name} #${t.id}`); w.me.tp -= c.cost; return 1 },
+				canUseChipOnCell: () => true, useChipOnCell: (c, cell) => { calls.push(`cell ${c.name} ${cell.x},${cell.y}`); w.me.tp -= c.cost; return 1 },
+				canUseWeapon: () => true, useWeapon: (t) => { calls.push(`weapon #${t.id}`); w.me.tp -= 4; return 1 }, setWeapon: () => true
+			})
+			executeTacticalPlan(w.me, plan)
+			return calls
+		}
+		const behind = hidden()
+		assert.equal(behind.plan.target.id, 2)
+		const aim = aimOf(behind.plan, "flash")
+		assert.deepEqual([aim.x, aim.y], [9, 5])
+		assert.ok(execute(behind.w, behind.plan).includes("cell flash 9,5"))
+		const late = hidden()
+		late.w.cells.get("9,6").entity = { id: 8, name: "ally", life: 100, maxLife: 100 }
+		assert.ok(!execute(late.w, late.plan).some((call) => call.includes("flash")))
+		// Un coffre dans la zone de la case visée : refusée (le blesser le réveille), aucune autre voisine ne convient.
+		const chested = hidden((w) => {
+			const box = Object.setPrototypeOf({ id: 9, name: "chest", life: 500, maxLife: 500 }, Chest.prototype)
+			w.cells.get("9,4").entity = box
+		})
+		assert.equal(aimOf(chested.plan, "flash"), undefined)
+		// Derrière un mur, lancer en cercle : la voisine (10,4) est visible depuis (6,5).
+		const walled = world({ mp: 0, chips: [fireball()], enemies: [[10, 5, 1000]], walls: [[9, 5]] })
+		engineSight(walled)
+		const round = planWithBook(walled.me, walled.context, walled.profile, { depth: 1 })
+		assert.deepEqual([aimOf(round, "fire_ball").x, aimOf(round, "fire_ball").y], [10, 4])
+	} finally {
+		delete globalThis.Bulb
+		delete globalThis.Chest
+	}
 })
 
 test("enemy hypotheses are replaceable functions", () => {

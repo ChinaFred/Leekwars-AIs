@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
@@ -75,6 +75,11 @@ export interface TacticalPlan {
 	/** Arme laser : ids des alliés que la ligne touche et que le plan accepte de toucher (jamais de coffre) ; revérifié avant chaque tir. */
 	readonly laserAllies?: readonly number[]
 	readonly chips: readonly Chip[]
+	/**
+	 * Livre : case visée de chaque lancer de `chips` (même indice) quand une puce de zone vise une case voisine de la cible
+	 * (`BookAim.ts`) ; null : lancer sur la cible. Absent : tous les lancers sur la cible.
+	 */
+	readonly chipAims?: readonly (Cell | null)[]
 	readonly protection: readonly Chip[]
 	/** Boosts lancés avant la protection (PT, force, puis agilité de remplissage) ; `tpGain` : PT que le plan compte recevoir du boost de PT. */
 	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number }

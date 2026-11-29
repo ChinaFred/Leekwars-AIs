@@ -89,6 +89,10 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   alignement, un nombre de PT et les puces disponibles, elle donne directement le meilleur enchaînement d'armes et de
   puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs. Une puce de
   zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans sa zone (`selfHitRadius` : Éclair, 1 case).
+  Chaque puce de zone a aussi un **item d'éclaboussure** par distance de sa zone (`withSplashItems` : Éclair × 0,8), hors du
+  masque par défaut : il n'est ajouté à la lecture d'un couple (case de tir, ennemi) que si le tir direct est refusé parce que
+  je serais dans la zone ou que l'ennemi est caché, et qu'une case voisine T convient (`BookAim.ts`, mémoïsé par couple, voir
+  `docs/strategies.md`, « Puces de zone »).
 
 ### Un niveau de recherche = un tour simulé
 
@@ -143,7 +147,7 @@ les tours imaginés.
   dépensés, moins de PM.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible, case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`), puces, protections,
-  boosts, case finale, PM avant et après le tir.
+  boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure (`chipAims`, null : sur la cible).
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou
   si les alliés touchés coûtent plus que l'ennemi ne rapporte. Un plan à deux armes dont l'une est un laser est écarté.
 - Si la meilleure suite ne fait rien ce tour-ci, ou si aucun plan n'existe, le plan de repli `planAct` joue : un tour
@@ -156,7 +160,7 @@ Lignes de journal (contexte `planning`) :
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
-- `[Book] chosen: ...` : le plan retenu.
+- `[Book] chosen: ...` : le plan retenu. Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible.
 
 ## 3. Exécution du plan
 
@@ -170,7 +174,8 @@ Ordre des actions :
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
 4. protections (soin, bouclier) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
-6. puces offensives ;
+6. puces offensives (sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
+   puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ;
 8. déplacement final vers la case de moindre danger.
 
