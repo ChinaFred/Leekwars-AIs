@@ -126,6 +126,11 @@ interface Me extends Entity {
 interface FightApi {
 	readonly me: Me
 	readonly turn: number
+	/**
+	 * Invocations vivantes au plus par équipe (doc officielle : `leekwars.d.ts` du client, `declare namespace Fight` :
+	 * `const SUMMON_LIMIT: number` ; page SUMMON_LIMIT : 8 ; page summon : `USE_TOO_MANY_SUMMONS` quand l'équipe l'atteint).
+	 */
+	readonly SUMMON_LIMIT: number
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]
