@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -48,6 +48,11 @@ export interface BookOptions {
 	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
 	 */
 	readonly allies?: readonly Entity[]
+	/**
+	 * Seul soutien d'allié permis (intention d'un plan du chef qui n'a pas pu être exécuté tel quel, `Team/TeamPlans.ts`) : ce
+	 * soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible.
+	 */
+	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -196,7 +201,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return seen
 		},
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies: alliesOf(me, options.allies, profile.allowHealing)
+		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, options.depth ?? BEAM_DEPTH)
@@ -314,7 +319,7 @@ function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], dep
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
 		chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip),
 		protection: step.supports.map((support) => support.chip),
-		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity }],
+		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
 		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,

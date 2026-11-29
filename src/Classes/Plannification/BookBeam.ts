@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -150,6 +150,8 @@ export interface BeamEnv {
 	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
 	 */
 	readonly allies?: readonly AllyTarget[]
+	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
+	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Duel constaté ; null sinon (comportement inchangé). */
@@ -806,10 +808,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const allyOptions: AllyAid[] = []
 	if (k === 0 && env.allies !== undefined && env.allies.length > 0) {
 		const ready = (chip: Chip): boolean => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0
+		const only = env.allyAidOnly
+		const permitted = (ally: AllyTarget, kind: "heal" | "boost"): boolean => only === undefined || (only.allyId === ally.entity.id && only.kind === kind)
 		for (const support of env.catalog.supports) {
 			if (!support.heals || support.shields || !ready(support.chip)) continue
 			for (const ally of env.allies) {
-				if (ally.missing > 0) allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+				if (ally.missing > 0 && permitted(ally, "heal")) allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
 			}
 		}
 		const byChip = new Map<Chip, BoostItem[]>()
@@ -820,6 +824,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		}
 		for (const [chip, items] of byChip) {
 			for (const ally of env.allies) {
+				if (!permitted(ally, "boost")) continue
 				const value = allyBoostValue(ally.entity, items)
 				if (value > 0) allyOptions.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
 			}

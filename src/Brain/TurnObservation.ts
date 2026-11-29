@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
@@ -339,6 +339,19 @@ export function observeForBulb(me: Me): TacticalContext {
 		enemyMemory.updateReachable(me, Fight.getAllies(), enemies, Fight.turn)
 		enemyMemory.updateThreatMap(me, enemies, Fight.turn, aliveChests())
 		context = { reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap() }
+	})
+	return context
+}
+
+/**
+ * Zone atteignable et carte de danger d'un ALLIÉ pour qui le chef calcule un plan (fin de son tour, `Team/TeamPlans.ts`) : la
+ * carte part des ennemis observés au début de mon tour (`threatMapFor`) ; rien n'est rangé dans la mémoire, ma carte du tour reste.
+ */
+export function contextForAlly(ally: Me): TacticalContext {
+	let context: TacticalContext = { reachable: null, threat: null }
+	guarded("contextForAlly", () => {
+		const reachable = computeReachableCells(ally, ally.mp, Fight.turn)
+		context = { reachable, threat: enemyMemory.threatMapFor(ally, reachable, Fight.turn) }
 	})
 	return context
 }

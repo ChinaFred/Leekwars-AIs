@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).
 - 2026-11-29 — Équipe : en fin de tour, le chef calcule le plan complet de ses bulbes ; le bulbe l'exécute s'il vaut encore, sinon il cherche lui-même.
 - 2026-11-29 — Livre : booster un poireau allié (force, PT, agilité) devient une option du plan, poids `allyBoost` (Kassbi 0,5, bulbes 1).
 - 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre avec un profil kamikaze) ; leur soin passe par le plan, fin de `TeamHeal.ts`.
