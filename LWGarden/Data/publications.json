@@ -853,5 +853,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "650733f",
+  "account": "Kassbi",
+  "published_at": 1795969017,
+  "published_at_iso": "2026-11-29T16:16:57Z",
+  "commit": "650733fa2eb8cdfd939d53e11581bfc6b62037b6",
+  "committed_at": 1795968940,
+  "subject": "chore(merge): fusionne Master (réserve d'ops du chef pour ses alliés)",
+  "message": "chore(merge): fusionne Master (réserve d'ops du chef pour ses alliés)\n\nFusion de Master (achever puis entamer, danger du faisceau, journal RAM, marche d'impasse) dans la branche du correctif `fix(budget)` ; conflits : numéros de version, ChangeLog, ligne Équipe de docs/strategies.md (les deux apports gardés).\nVersion: Le chef laisse de la place aux plans de ses alliés : sa recherche s'arrête plus tôt quand il a un allié vivant, pour que l'allié reçoive son plan du chef.\nStratégie: avec un allié vivant, la recherche du chef (livre, plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % moins une réserve au lieu de 95 % ; réserve = amorce 20 % du tour puis coût mesuré du tour précédent (exécution du chef + plus gros plan d'allié), au plus 47,5 % ; plans d'allié inchangés (plafond 95 %, premier allié jamais refusé pour son coût) ; sans allié, pour un bulbe ou hors chef : aucun changement. Observé au combat de test 55086002 : plans d'allié refusés ou coupés aux tours 1, 3 et 4, chef à 95,6-96,5 % des opérations.\nTests: npm run typecheck, npm test (suite complète, code 0) sur l'état fusionné ; nouveau tests/search-reserve.test.mjs et ajouts à team-plans, reserve-plan, stagnation-route-allowance, threat-map.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6e1iTRRuFfoceWG9NG",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
