@@ -568,5 +568,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "51a215f",
+  "account": "Kassbi",
+  "published_at": 1795947245,
+  "published_at_iso": "2026-11-29T10:14:05Z",
+  "commit": "51a215f090cee5e8546c664ea23c5e4f7f1cd801",
+  "committed_at": 1795946827,
+  "subject": "perf(book): candidats des tours simulés regroupés par classe",
+  "message": "perf(book): candidats des tours simulés regroupés par classe\n\nPourquoi : expandTurn construisait une étape complète (clé texte, issue, plan) par case x ennemi x variante, alors que le combo ne dépend que de la classe de case (distance, ligne de vue, forme) et que le livre pèse 59 / 76 / 89 % des ops du tour (quartiles, 80 combats).\nVersion: Le faisceau du livre calcule moins pour le même choix : table lue une fois par classe de case, candidats des tours simulés notés sans être construits.\nStratégie: aucun changement de comportement. Table lue par (variante, cible, classe de case) au premier besoin, à tous les tours. Tours simulés (k >= 1) : candidats notés en scalaires (même calcul que stepOf sans soin ; sans tir, une note par case, l'objectif ne lisant ni tpSpent ni boostsCast) ; seuls sont construits les 5 meilleurs, le meilleur des 5 meilleurs groupes et celui des 12 groupes raffinés, à leur rang d'arrivée ; le repli part de toutes les cases de tir du groupe. Tour 1 construit en entier. Caches de ligne de vue et de zones à clé numérique. Comptage sous Node (2 ennemis, 7 PM, 10 puces, profondeur 3) : étapes construites 9 405 -> 2 076, lectures de table 8 801 -> 3 102, appels à objective.score 11 787 -> 10 121, lignes de vue 527 -> 527, unités de travail 64 686 inchangées ; gain en ops du jeu pas encore mesuré en combat.\nTests: npm run typecheck, npm test ; 3 cas durs ajoutés à tests/book-beam-equivalence.test.mjs (valeurs figées avant le changement, work compris, inchangées après) ; comparaison aléatoire avant/après hors dépôt sur plus de 3 000 mondes (égalités, coupures, profils sans repli) : aucune différence.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bzyzv9SkCyhAjeimi",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
