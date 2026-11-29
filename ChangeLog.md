@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Livre : achever puis entamer ; un plan qui achève sa cible peut frapper un 2e ennemi avec les PT restants, depuis la même case (deux cibles au plus).
 - 2026-11-29 — Livre : un ennemi tué ne menace plus ; sa part du danger quitte ma case finale, ma case de repli et les tours simulés (avant, seul le dernier ennemi tué l'annulait).
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.

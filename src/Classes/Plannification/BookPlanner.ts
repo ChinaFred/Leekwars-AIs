@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -30,7 +30,7 @@ import { TACTICAL_LIMITS, TacticalContext, TacticalPlan, WeaponSegment, weaponSe
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
  * ni n'appelle). Le tour 1 du meilleur enchaînement devient un `TacticalPlan` exécuté par `executeTacticalPlan`
- * (ordre : boost, protection, équipement, puces, tirs, déplacement) ; on replanifie à chaque tour (horizon glissant).
+ * (ordre : boost, protection, équipement, puces, tirs, suite, déplacement) ; on replanifie à chaque tour (horizon glissant).
  */
 export interface BookOptions {
 	readonly objective?: BookObjective
@@ -79,10 +79,13 @@ export interface BookOptions {
 }
 
 function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
+	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution).
+	const namesOf = (combo: TurnStep["combo"]): string =>
+		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
 	return node.steps.map((step) => {
-		// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution).
-		const names = step.combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`)
-		return `[${step.shotCell.id}>${step.finalCell.id} ${names.join("+") || "-"}` +
+		// Suite : `flame+spark>#2 puis magnum>#3` (la cible achevée, puis la cible de la suite).
+		const follow = step.follow === null ? "" : `>#${step.target?.enemy.id ?? "-"} puis ${namesOf(step.follow.combo)}>#${step.follow.target.enemy.id}`
+		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
@@ -379,7 +382,8 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 /**
  * Laser : le faisceau ne simule pas la ligne. Le plan est écarté (`planWithBook` prend alors le plan suivant du faisceau) si la ligne
  * touche un coffre, ou si les alliés touchés coûtent plus que les ennemis ne rapportent ; sinon il note les alliés acceptés
- * pour la revérification avant tir. Pas d'optimisation de la visée dans le livre.
+ * pour la revérification avant tir. Pas d'optimisation de la visée dans le livre. Une suite (`followUp`) qui tire au laser est
+ * écartée comme un plan à deux armes avec laser : sa ligne n'est pas vérifiée (sa cible peut changer à l'exécution).
  */
 function laserChecked(me: Me, plan: TacticalPlan): TacticalPlan | null {
 	const segments = weaponSegmentsOf(plan)
@@ -388,11 +392,16 @@ function laserChecked(me: Me, plan: TacticalPlan): TacticalPlan | null {
 		log(() => "[Book] multi-weapon plan with a laser: fallback", LOG_CONTEXT.PLANNING)
 		return null
 	}
+	if (plan.followUp !== undefined && plan.followUp.weaponSegments.some((segment) => isLaser(segment.weapon))) {
+		log(() => "[Book] follow-up with a laser: fallback", LOG_CONTEXT.PLANNING)
+		return null
+	}
 	if (plan.weapon === null || plan.weaponShots === 0 || !isLaser(plan.weapon)) return plan
 	const hits = laserHitsFrom(me, plan.shotCell, plan.target.cell, plan.weapon)
 	const item = toCandidate(plan.weapon, false, me.strength)
 	const balance = item === null ? 0 : laserBalance(hits, plan.weaponShots, (entity) => netDamage(item, entity), plan.target)
-	if (hits.chests.length > 0 || plan.usefulDamage + balance <= 0) {
+	// Dégâts de la cible du laser seulement : ceux de la suite ne compensent pas les alliés touchés par la ligne.
+	if (hits.chests.length > 0 || plan.usefulDamage - (plan.followUp?.usefulDamage ?? 0) + balance <= 0) {
 		log(() => `[Book] laser line ${hits.chests.length > 0 ? "hits a chest" : `costs more on allies (balance ${balance})`}: fallback`,
 			LOG_CONTEXT.PLANNING)
 		return null
@@ -422,39 +431,54 @@ export function unchosen(chosen: TurnStep, trace: BeamTrace, items: Catalog["boo
 	return `[Book] unchosen with more damage: ${describe({ state: chosen.plan.state, score: alt.score, steps: [alt], key: "", group: "" }, items)} reason: ${reason}`
 }
 
-/** Tours simulés après le tour 1 du meilleur enchaînement et première arme qu'ils utilisent (`TacticalPlan.later`). */
+/** Tours simulés après le tour 1 du meilleur enchaînement et première arme qu'ils utilisent, suite comprise (`TacticalPlan.later`). */
 function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<TacticalPlan["later"]> {
 	const items = catalog.book.items
 	for (const step of steps.slice(1)) {
-		const index = step.combo.items.find((i) => items[i]!.isWeapon)
+		const index = [...step.combo.items, ...(step.follow?.combo.items ?? [])].find((i) => items[i]!.isWeapon)
 		if (index !== undefined) return { turns: steps.length - 1, weapon: items[index]!.ref as Weapon }
 	}
 	return { turns: steps.length - 1, weapon: null }
 }
 
-function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
-	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
-	const items = catalog.book.items
-	// Segments d'arme : les indices d'arme consécutifs du combo (l'ordre du combo est l'ordre joué).
+/** Segments d'arme d'un combo : les indices d'arme consécutifs (l'ordre du combo est l'ordre joué). */
+function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): WeaponSegment[] {
 	const segments: WeaponSegment[] = []
 	let previous = -1
-	for (const i of step.combo.items) {
+	for (const i of combo.items) {
 		if (!items[i]!.isWeapon) continue
 		if (i === previous) segments[segments.length - 1] = { weapon: segments[segments.length - 1]!.weapon, shots: segments[segments.length - 1]!.shots + 1 }
 		else segments.push({ weapon: items[i]!.ref as Weapon, shots: 1 })
 		previous = i
 	}
+	return segments
+}
+
+function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
+	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
+	const items = catalog.book.items
+	const segments = segmentsOf(items, step.combo)
 	const nearest = [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
-	const chipItems = step.combo.items.filter((i) => !items[i]!.isWeapon)
 	// Puce de zone visée sur une case voisine de la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie).
-	const aims = chipItems.map((i) => items[i]!.splash !== undefined && step.target !== null ? aimCell(step.shotCell, step.target.cell, i) : null)
+	const chipsOn = (combo: TurnStep["combo"], target: Cell): { chips: Chip[]; aims: Array<Cell | null> | undefined } => {
+		const chipItems = combo.items.filter((i) => !items[i]!.isWeapon)
+		const aims = chipItems.map((i) => items[i]!.splash !== undefined ? aimCell(step.shotCell, target, i) : null)
+		return { chips: chipItems.map((i) => items[i]!.ref as Chip), aims: aims.some((cell) => cell !== null) ? aims : undefined }
+	}
+	const own = step.target === null ? { chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip), aims: undefined }
+		: chipsOn(step.combo, step.target.cell)
+	// Suite (cible achevée, puis un 2e ennemi depuis la même case) : ses puces, leurs cases visées et ses segments d'arme.
+	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target.cell), segments: segmentsOf(items, step.follow.combo) }
 	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
 	return {
 		target: step.target?.enemy ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
-		chips: chipItems.map((i) => items[i]!.ref as Chip), chipAims: aims.some((cell) => cell !== null) ? aims : undefined,
+		chips: own.chips, chipAims: own.aims,
+		followUp: step.follow === null || follow === null ? undefined : {
+			target: step.follow.target.enemy, chips: follow.chips, chipAims: follow.aims, weaponSegments: follow.segments, usefulDamage: step.follow.damage
+		},
 		protection: step.supports.map((support) => support.chip),
 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,

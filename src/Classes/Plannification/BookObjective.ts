@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -7,7 +7,7 @@
  * (`LETHAL_PENALTY`) quel que soit l'objectif.
  */
 export interface TurnOutcome {
-	/** Dégâts utiles infligés à la cible (net des boucliers, critiques espérés, plafonnés par ses PV). */
+	/** Dégâts utiles infligés à la cible, et à celle de la suite s'il y en a une (net des boucliers, critiques espérés, chacun plafonné par ses PV). */
 	readonly damage: number
 	/** Soin crédité : au plus mes PV manquants. */
 	readonly heal: number
@@ -25,6 +25,11 @@ export interface TurnOutcome {
 	/** Distance de Manhattan gagnée vers l'ennemi vivant le plus proche (négative si je recule). */
 	readonly progress: number
 	readonly kills: boolean
+	/**
+	 * Plan avec suite (`BookBeam.ts`, « achever puis entamer ») : dégâts utiles sur les seules cibles TUÉES, base de la prime de mise à
+	 * mort. Absent (une seule cible) : `damage` quand `kills`.
+	 */
+	readonly killed?: number
 	readonly won: boolean
 	/** Lus par aucun objectif (`weighted`) : `expandTurn` note une fois par case le candidat sans tir de toutes les variantes de boost. */
 	readonly tpSpent: number
@@ -46,7 +51,7 @@ export interface BookObjective {
 export interface PlanWeights {
 	/** Attaque : dégâts utiles infligés. */
 	readonly attack: number
-	/** Prime de mise à mort, en part des dégâts du tour qui tue la cible (un mort ne frappe plus). */
+	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
 	readonly kill: number
 	/** Défense : danger exposé de la case finale, retranché. */
 	readonly defense: number
@@ -94,7 +99,7 @@ export function objectiveOf(weights: PlanWeights, name?: string): BookObjective 
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
 		score: (o) => w.attack * o.damage + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			w.defense * o.exposed + (o.kills ? w.kill * o.damage : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
+			w.defense * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }
 

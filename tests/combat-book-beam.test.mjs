@@ -781,3 +781,23 @@ test("summoned bulb after a kill: the enemy I just killed no longer makes its ce
 	assert.ok(summoned.length > 0, "A achevé avec une invocation")
 	for (const step of summoned) assert.deepEqual([step.danger, step.summon.turn.lethal], [10, false], step.key)
 })
+
+test("summon with a follow-up (finish A, then hit B): the follow-up gives up its TP first, then disappears; A stays finished", () => {
+	// A (#2, 30 PV) : rock (5 PT, 40 >= 1,1 x 30) l'achève ; suite : gun (4 PT, 20) sur B (#3). Invocation : 6 PT, prise d'abord à la suite.
+	const summonsOn = (tp) => {
+		const w = world({ tp, chips: [punyBulb(bulbKit()), rock()], enemies: [[10, 5, 30], [10, 7, 1000]], threats: () => [[2, 50], [3, 10]] })
+		w.me.level = 49
+		w.me.summon = () => 1
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
+		return { run, steps: run.trace.candidates.filter((step) => step.summon !== null && step.target?.enemy.id === 2 && step.outcome.kills) }
+	}
+	const rich = summonsOn(19)
+	const followed = rich.steps.filter((step) => step.follow !== null)
+	assert.ok(followed.length > 0, "summon kept with a follow-up")
+	for (const step of followed) {
+		assert.deepEqual([names(rich.run, step), names(rich.run, { combo: step.follow.combo }), step.tpUsed], [["rock"], ["gun", "gun"], 19], step.key)
+	}
+	// 11 PT : rock (5) + invocation (6), plus rien pour B : la suite disparaît, A reste achevé.
+	const poor = summonsOn(11)
+	assert.ok(poor.steps.length > 0 && poor.steps.every((step) => step.follow === null && step.tpUsed === 11))
+})

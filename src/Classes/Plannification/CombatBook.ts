@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
 
@@ -505,6 +505,21 @@ export class CombatTable {
 		let row = this.cache.get(key)
 		if (row === undefined) this.cache.set(key, row = this.build(usable, query.held, option))
 		return row[tp]!
+	}
+
+	/**
+	 * Ligne mémoïsée de `read` pour la même requête sans les PT : indice T = meilleur combo de coût ≤ T (0 à `maxTp`), la même que
+	 * `read` lit ; null hors des distances de la table. Sert à trouver le combo le moins cher qui atteint un seuil (`BookBeam.ts`).
+	 */
+	row(query: Omit<BookQuery, "tp">): readonly Combo[] | null {
+		const book = this.book
+		if (!(query.distance >= 0 && query.distance <= book.maxDistance)) return null
+		const usable = book.usableAt(query.distance, query.los, query.shape) & query.mask
+		const option = query.weapon ?? ANY
+		const key = ((usable * 16 + query.held + 1) * 16) + option + 2
+		let row = this.cache.get(key)
+		if (row === undefined) this.cache.set(key, row = this.build(usable, query.held, option))
+		return row
 	}
 
 	private build(usable: number, held: number, option: number): Combo[] {
