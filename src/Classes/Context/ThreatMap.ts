@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
-import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
+import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "./ReachableCells.js"
 import {
@@ -32,17 +32,18 @@ import {
 export const MAX_THREAT_PAIRS = 16000
 
 /**
- * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : `OPS_BUDGET.THREAT_MAP` (0,60) de
- * `System.maxOperations`, sous le plafond global de recherche (`SEARCH_GLOBAL_FRACTION`, 0,95) pour laisser au repli
+ * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : `fraction` (carte de mon tour `OPS_BUDGET.THREAT_MAP`,
+ * 0,60) de `System.maxOperations`, jamais au-delà du plafond global de recherche (`searchGlobalCap()` : 0,95 moins la réserve des
+ * plans d'alliés du chef, nulle pendant ces plans) pour laisser au repli
  * (recherche tactique, plan B) de quoi jouer : à 0,80 la carte pouvait épuiser le tour seule (combat 55041971 tour 6).
  * Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
  * d'exécution, aucune action) ; avec lui, la carte s'arrête et le planificateur se replie sur `operations reserve`.
  * Contrôlé une fois par case X (au plus les cases de tir de chaque ennemi entre deux contrôles). Sans `System` : aucun plafond d'ops.
  */
-function operationsCeiling(fraction: number = SEARCH_GLOBAL_FRACTION): number {
+function operationsCeiling(fraction: number): number {
 	return typeof System === "undefined" || !Number.isFinite(System.maxOperations) || System.maxOperations <= 0
 		? Number.POSITIVE_INFINITY
-		: System.maxOperations * fraction
+		: System.maxOperations * Math.min(fraction, searchGlobalCap())
 }
 
 function overCeiling(ceiling: number): boolean {

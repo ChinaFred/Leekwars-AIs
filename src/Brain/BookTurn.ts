@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -16,6 +16,7 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, logTurnRam, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { armAllyPlansReserve } from "../Team/AllyPlanReserve.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { followerPlanning, planForAllies } from "../Team/TeamPlans.js"
 import { issueOrders, publishOrders } from "../Team/TeamOrders.js"
@@ -54,6 +55,11 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		}
 		startTurnSpeech()
 		guarded(FILE, "greeting", () => greetOnce(me))
+		// Chef élu ce tour (règle déterministe sur l'état visible) : avant toute recherche, car s'il a un allié vivant sa recherche
+		// (carte de danger, boost de PM, livre, plan B) s'arrête à `SEARCH_GLOBAL` moins la réserve de ses plans d'alliés.
+		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
+		const leading = leaderId === null || leaderId === me.id
+		guarded(FILE, "allyPlansReserve", () => armAllyPlansReserve(me, leading))
 		// Avant `observeTurn` : il ouvre le tour dans l'historique, `lastDealt` serait alors celui du tour qui commence (0).
 		const dealtLastTurn = actionHistory.lastDealt
 		observeTurn(me)
@@ -69,11 +75,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
 		}
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
-		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; chef élu ce tour ; un suiveur lit le plan du chef
-		// (exécuté s'il vaut encore), sinon son intention ou l'ordre de cible.
+		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; un suiveur lit le plan du chef (exécuté s'il vaut
+		// encore), sinon son intention ou l'ordre de cible.
 		guarded(FILE, "exchangeProfiles", () => exchangeProfiles(me, leekProfile))
-		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
-		const leading = leaderId === null || leaderId === me.id
 		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false))
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
@@ -85,6 +89,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			bulbProfile
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : team?.plan ? "leader plan" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
+		const searchEnd = operations()
 		if (plan !== null) {
 			// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours, avec le profil des bulbes.
 			executeTacticalPlan(me, plan, () => playBulbTurn(bulbProfile))
@@ -102,8 +107,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				return orders
 			})
 			// Chef : un plan pour chaque allié (profil qu'il a annoncé, celui des bulbes pour un bulbe), envoyé (tableau et message), avec
-			// les opérations qui restent (`Team/TeamPlans.ts`).
-			guarded(FILE, "planForAllies", () => planForAllies(me, bulbProfile, issued?.focus ?? null))
+			// les opérations qui restent (`Team/TeamPlans.ts`) ; l'exécution de mon plan (depuis la fin de ma recherche) compte dans la
+			// réserve du tour suivant.
+			guarded(FILE, "planForAllies", () => planForAllies(me, bulbProfile, issued?.focus ?? null, plan === null ? 0 : operations() - searchEnd))
 		}
 		recordMyTurnEnd(me)
 		actionHistory.end()

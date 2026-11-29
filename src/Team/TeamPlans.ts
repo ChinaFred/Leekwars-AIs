@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
+import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { contextForAlly, enemyModelOptions, teamTargetRule } from "../Brain/TurnObservation.js"
@@ -184,15 +185,7 @@ function viewOf(ally: Entity): Me {
 	} as unknown as Me
 }
 
-/** Coût mesuré (opérations) du dernier plan calculé pour un allié : un plan de plus n'est ouvert que s'il tient sous le plafond. */
-let lastAllyPlanCost = 0
-
-/** Tests : coût mesuré remis à zéro. */
-export function resetAllyPlanCost(): void {
-	lastAllyPlanCost = 0
-}
-
-/** Un plan d'allié de plus tient sous `TEAM_PLANS` : opérations du tour + coût mesuré du dernier plan d'allié (0 au premier). */
+/** Un plan d'allié de plus tient sous `TEAM_PLANS` : opérations du tour + coût mesuré du dernier plan d'allié du tour (0 au premier). */
 export function allyPlanAffordable(used: number, maximum: number, lastCost: number): boolean {
 	return !Number.isFinite(maximum) || maximum <= 0 || used + lastCost <= maximum * OPS_BUDGET.TEAM_PLANS
 }
@@ -205,10 +198,15 @@ function operations(): number {
  * Chef, fin de tour : un plan pour chaque allié vivant (poireaux d'abord, puis bulbes), posé sur le tableau et envoyé par message.
  * Profil : celui qu'un poireau allié a annoncé (`announcedProfile`), `bulbProfile` pour un bulbe ; poireau sans annonce reçue
  * (tour 1 si le chef joue avant lui) : aucun plan, il cherche lui-même avec ses poids. Plafond `TEAM_PLANS` (0,95 du total : il ne
- * reste rien à jouer) pour la carte de danger de l'allié et son livre ; un allié de plus seulement si le coût mesuré du dernier plan
- * d'allié y tient. Lignes `[Team] plan sent to #… <poids>`, `[Team] plan for #… : …`.
+ * reste rien à jouer) pour la carte de danger de l'allié et son livre, SANS la réserve de la recherche du chef (levée ici, voir
+ * `AllyPlanReserve.ts`) ; le premier allié du tour n'est jamais refusé pour son coût (la réserve lui a gardé sa place), un allié de
+ * plus seulement si le coût mesuré du plan précédent de ce tour y tient. Les plans mesurés fixent la réserve du tour suivant :
+ * `executionOps` (dépensé par le chef entre la fin de sa recherche et ici, son plan exécuté ; 0 sans plan) + le plus gros plan.
+ * Lignes `[Team] plan sent to #… <poids>`, `[Team] plan for #… : …`, `[Team] ally plans cost: …`.
  */
-export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: number | null): void {
+export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: number | null, executionOps = 0): void {
+	releaseAllyPlansReserve()
+	const costs: number[] = []
 	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0)
 	allies.sort((a, b) => Number(isAllySummon(a)) - Number(isAllySummon(b)) || a.id - b.id)
 	for (const ally of allies) {
@@ -220,8 +218,9 @@ export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: numbe
 			continue
 		}
 		const maximum = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations
-		if (!allyPlanAffordable(operations(), maximum, lastAllyPlanCost)) {
-			log(() => `[Team] plan for #${ally.id}: skipped, ops ${operations()}/${maximum} + last ally plan ${Math.round(lastAllyPlanCost)} ` +
+		const lastCost = costs.length === 0 ? 0 : costs[costs.length - 1]!
+		if (!allyPlanAffordable(operations(), maximum, lastCost)) {
+			log(() => `[Team] plan for #${ally.id}: skipped, ops ${operations()}/${maximum} + last ally plan ${Math.round(lastCost)} ` +
 				`> ${OPS_BUDGET.TEAM_PLANS * 100}%: it searches itself`, LOG_CONTEXT.STRATEGY)
 			break
 		}
@@ -251,8 +250,13 @@ export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: numbe
 				`${sent.supports.map((s) => `, ally ${s[2]} #${s[1]}`).join("")}, ${channel === null ? "board only" : `board + message (${channel.where})`}` +
 				`, ${bulb ? "bulb" : "announced"} weights ${weightsText(profile.weights)}`, LOG_CONTEXT.STRATEGY)
 		})
-		lastAllyPlanCost = operations() - before
+		costs.push(operations() - before)
 	}
+	if (costs.length === 0) return
+	const biggest = Math.max(...costs)
+	noteAllyPlansCost(executionOps + biggest)
+	log(() => `[Team] ally plans cost: ${costs.map((cost) => Math.round(cost)).join(" + ")} ops after ${Math.round(executionOps)} ops of leader execution, ` +
+		`reserve for the next turns ${Math.round(executionOps + biggest)} ops`, LOG_CONTEXT.STRATEGY)
 }
 
 /**
