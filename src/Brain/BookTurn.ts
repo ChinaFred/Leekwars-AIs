@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -93,8 +93,12 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		if (plan !== null) {
 			// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours, avec le profil des bulbes.
 			executeTacticalPlan(me, plan, () => playBulbTurn(bulbProfile))
-			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (cartes du tour périmées : plan B), mêmes cibles.
-			if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) planAct(me, leekProfile, { reachable: null, threat: null, hitMe })
+			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (cartes du tour périmées : plan B), mêmes cibles. Seule la
+			// carte de danger du tour reste valable (elle ne dépend pas de ma case) : le plan B la lit, avec l'état où l'approche l'a vue.
+			if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) {
+				const startThreat = context.threat !== null && approach.state ? { threat: context.threat, state: approach.state } : undefined
+				planAct(me, leekProfile, { reachable: null, threat: null, startThreat, hitMe })
+			}
 		}
 		else planAct(me, leekProfile, context)
 		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
