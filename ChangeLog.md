@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Mesure du faisceau : ligne `[Book] ops` détaillée par niveau (candidats, repli, soin/bouclier, lignes de vue réelles) ; aucun changement de comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.
 - 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.

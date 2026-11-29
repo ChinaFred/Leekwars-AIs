@@ -420,3 +420,25 @@ test("levels: each level tried reports its nodes and its ops (measure for NODE_C
 	assert.equal(cut.result.depth, 1, "the cut level is dropped, level 1 stays")
 	assert.deepEqual(cut.result.levels.map((level) => level.cut), [false, true])
 })
+
+test("levels: each level reports the ops of its candidate loop, grouping + retreat and support, and its real line-of-sight calls", async () => {
+	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
+	const budget = new class extends BookBudget {
+		ops() { return this.work * 250 }
+		guard() {}
+	}()
+	const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { needsLos: true, maxRange: 8 })
+	const w = world({ life: 200, chips: [rock(), cure(), spark], danger: (c) => (c.x >= 8 ? 40 : 0) })
+	let calls = 0
+	const sight = globalThis.Field.lineOfSight
+	globalThis.Field.lineOfSight = (from, to) => { calls++; return sight(from, to) }
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget })
+	assert.equal(run.result.levels.length, 2)
+	for (const level of run.result.levels) {
+		assert.ok(level.candidates > 0 && level.retreat > 0 && level.support >= 0)
+		assert.ok(level.candidates + level.retreat + level.support <= level.ops, "the sub-phases are parts of the level")
+	}
+	assert.ok(run.result.levels.some((level) => level.support > 0), "wounded: a heal is tried")
+	assert.ok(calls > 0)
+	assert.equal(run.result.levels.reduce((sum, level) => sum + level.lineOfSight, 0), calls, "real calls only: cached sight is not counted")
+})

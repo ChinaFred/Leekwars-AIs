@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -93,11 +93,26 @@ export interface BeamTrace {
 	groups: Map<string, { stay: TurnStep; retreat: TurnStep | null; reachedMp: number }>
 }
 
+/**
+ * Mesure cumulée sur le faisceau (lue par niveau dans `BeamResult.levels`) : opérations du jeu des sous-phases de `expandTurn`
+ * par différence de `BookBudget.ops` (0 hors jeu), et appels réels à `Field.lineOfSight` (hors cache, comptés par `lineOfSight`).
+ */
+export interface BeamMeter {
+	/** Boucle des candidats : lecture de table, construction des étapes, élagage des candidats sans tir. */
+	candidates: number
+	/** Regroupement, classement des groupes et repli (`bestRetreat`). */
+	retreat: number
+	/** Soin et bouclier ajoutés aux groupes (`bestSupport`). */
+	support: number
+	lineOfSight: number
+}
+
 export interface BeamEnv {
 	readonly me: Me
 	readonly catalog: Catalog
 	readonly objective: BookObjective
 	readonly budget: BookBudget
+	readonly meter: BeamMeter
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
 	readonly rootMpGain: number
 	readonly mover: EnemyMover
@@ -180,9 +195,14 @@ export interface BeamResult {
 	readonly cut: string | null
 	/** Pourquoi un niveau n'a pas été ouvert (règle de profondeur, budget) ; null sinon. */
 	readonly skipped: string | null
-	/** Un élément par niveau tenté : nœuds développés, opérations consommées (jusqu'à la coupure), coupé ou non. Mesure du coût par niveau. */
-	readonly levels: ReadonlyArray<{ readonly nodes: number; readonly ops: number; readonly cut: boolean }>
+	/**
+	 * Un élément par niveau tenté : nœuds développés, opérations consommées (jusqu'à la coupure), coupé ou non, et la part de
+	 * `BeamMeter` de ce niveau (sous-phases d'`expandTurn`, lignes de vue réelles). Mesure du coût par niveau.
+	 */
+	readonly levels: ReadonlyArray<BeamLevel>
 }
+
+export interface BeamLevel extends Readonly<BeamMeter> { readonly nodes: number; readonly ops: number; readonly cut: boolean }
 
 function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
 	let best: { enemy: SimEnemy; distance: number } | null = null
@@ -641,6 +661,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			}, undefined, idleGroup[candidate.pv.variantIdx])
 		}
 	}
+	// Sous-phases mesurées (`env.meter`) : quelques lectures d'opérations par appel, jamais par candidat. Coupure : la boucle des candidats
+	// est comptée jusqu'à la coupure, le raffinement du nœud coupé ne l'est pas (le total du niveau reste exact).
+	const meter = env.meter
+	let mark = budget.ops()
 	try {
 		for (const entry of zone.cells) {
 			budget.tick(1)
@@ -718,7 +742,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		}
 	} finally {
 		flushIdle()
+		const now = budget.ops()
+		meter.candidates += now - mark
+		mark = now
 	}
+	let supportOps = 0
 	budget.tick(candidates) // regroupement et tri des candidats
 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
 	// Raffinement par GROUPE d'actions, classé sur le potentiel (danger final nul) et non sur le score « sur place » : une
@@ -745,9 +773,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			if (retreat !== null) { sink.push(retreat); if (betterStep(retreat, best) < 0) best = retreat }
 		}
 		if (env.trace !== undefined && k === 0) env.trace.groups.set(group.stay.group, { stay: group.stay, retreat, reachedMp: reached.reachedMp })
+		const before = budget.ops()
 		const support = bestSupport(env, state, best, readAt)
+		supportOps += budget.ops() - before
 		if (support !== null) sink.push(support)
 	}
+	meter.retreat += budget.ops() - mark - supportOps
+	meter.support += supportOps
 }
 
 /**
@@ -870,7 +902,13 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let cut: string | null = null
 	let skipped: string | null = null
 	let nodeOps = 0
-	const levels: Array<{ nodes: number; ops: number; cut: boolean }> = []
+	const levels: BeamLevel[] = []
+	const meter = env.meter
+	// Part du niveau dans la mesure cumulée : différence avec l'état du compteur au début du niveau.
+	const levelOf = (nodes: number, startOps: number, start: Readonly<BeamMeter>, cut: boolean): BeamLevel => ({
+		nodes, ops: env.budget.ops() - startOps, cut, candidates: meter.candidates - start.candidates, retreat: meter.retreat - start.retreat,
+		support: meter.support - start.support, lineOfSight: meter.lineOfSight - start.lineOfSight
+	})
 	const opsDetail = (): string => `ops=${env.budget.ops()}/${typeof System === "undefined" ? "?" : System.maxOperations}`
 	for (let k = 0; k < depth; k++) {
 		let nodes = beam
@@ -897,6 +935,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		const next: BeamNode[] = []
 		let sink: TurnStep[] = []
 		const startOps = env.budget.ops()
+		const startMeter = { ...meter }
 		try {
 			for (const node of nodes) {
 				if (!node.state.enemies.some((enemy) => enemy.life > 0)) { next.push(node); continue }
@@ -913,7 +952,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		} catch (error) {
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
-			levels.push({ nodes: nodes.length, ops: env.budget.ops() - startOps, cut: true })
+			levels.push(levelOf(nodes.length, startOps, startMeter, true))
 			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
 			if (k === 0) penalizeFleeNoShot(sink)
@@ -923,7 +962,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			break
 		}
-		levels.push({ nodes: nodes.length, ops: env.budget.ops() - startOps, cut: false })
+		levels.push(levelOf(nodes.length, startOps, startMeter, false))
 		if (next.length === 0) break
 		beam = selectNodes(next, width)
 		reached = k + 1
