@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -19,10 +19,11 @@ import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
  * boosts actifs, ennemis : case et PV, mes bulbes) et le chemin qui y mène. Chaque tour : tous les couples (case atteignable, cible,
- * variante de boost) sont lus dans la table, plus, quand le tir achève sa cible sans gagner, une suite sur chaque autre ennemi
- * (`FollowUp`, « achever puis entamer ») ; les `REFINE_KEEP` meilleurs GROUPES d'actions (classés sur leur potentiel,
- * danger mis à part) reçoivent une case finale de repli, un soin/bouclier et une invocation (`bestSummon`) ; puis les `BEAM_WIDTH`
- * meilleurs enchaînements sont gardés, dédupliqués par clé. Seul le tour 1 du meilleur est exécuté.
+ * variante de boost ; cible : la cible désignée seule tant qu'elle vit, `BeamEnv.focus`) sont lus dans la table, plus, quand le tir
+ * achève sa cible sans gagner, une suite sur chaque autre ennemi (`FollowUp`, « achever puis entamer ») ; les `REFINE_KEEP` meilleurs
+ * GROUPES d'actions (classés sur leur potentiel, danger mis à part) reçoivent une case finale de repli, un soin/bouclier et une
+ * invocation (`bestSummon`) ; puis les `BEAM_WIDTH` meilleurs enchaînements sont gardés, dédupliqués par clé. Seul le tour 1 du
+ * meilleur est exécuté.
  */
 export const BEAM_WIDTH = 5
 /** Tours simulés : le 2e seulement si le duel est actif ou si un autre plan non létal promet plus ; un 3e si le budget le permet. */
@@ -180,6 +181,12 @@ export interface BeamEnv {
 	readonly allies?: readonly AllyTarget[]
 	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/**
+	 * Cible désignée par le chef (`BookOptions.focus`) : tant qu'elle vit dans l'état simulé, tirs principaux, candidat sans tir et progrès
+	 * ne portent que sur elle (`StateFacts.focus`) ; morte (tour réel ou simulé), ciblage libre, suite comprise. Absente ou null : aucune
+	 * restriction. Les autres ennemis restent dans l'état (victoire, danger, déplacement, soin).
+	 */
+	readonly focus?: number | null
 	/** Origine des lignes de coupure (plan d'un chef pour un allié) ; absente : « livre ». */
 	readonly cutOrigin?: string
 	/** Retraite après tir permise (`allowHiding`). */
@@ -252,7 +259,7 @@ export interface Plan {
 	/** Soin ou boost d'un poireau allié (tour 1), lancé depuis `shotCell` après les protections ; absent : aucun. */
 	readonly allyAid?: AllyAid
 	readonly critical: number
-	/** Plus petite distance d'ennemi depuis ma case de départ (pour le progrès). */
+	/** Distance de ma case de départ à l'ennemi visé le plus proche (`nearestTarget`), pour le progrès. */
 	readonly startDistance: number
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
@@ -340,6 +347,13 @@ function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEne
 		if (best === null || distance < best.distance) best = { enemy, distance }
 	}
 	return best
+}
+
+/** Ennemi visé le plus proche de `cell` (progrès) : la cible désignée tant qu'elle vit dans l'état (`StateFacts.focus`), sinon `nearestAlive`. */
+function nearestTarget(facts: StateFacts, enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
+	const focus = facts.focus
+	if (focus === null) return nearestAlive(enemies, cell)
+	return { enemy: focus, distance: Math.abs(focus.cell.x - cell.x) + Math.abs(focus.cell.y - cell.y) }
 }
 
 export interface Variant {
@@ -451,6 +465,8 @@ interface StateFacts {
 	readonly alive: number
 	/** Identifiants des ennemis morts de l'état (PV <= 0) : leur part est retirée du danger des cases (`stateDanger`). */
 	readonly dead: readonly number[]
+	/** Cible désignée (`env.focus`) si elle vit dans l'état : seule cible des tirs principaux et du progrès ; null : ciblage libre. */
+	readonly focus: SimEnemy | null
 	/** Duel appliqué à cet état (`env.duel`, sauf sous le seuil de PV des boosts). */
 	readonly duel: DuelState | null
 }
@@ -463,11 +479,17 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 	let alive = 0
 	let dead: number[] | null = null
+	let focus: SimEnemy | null = null
 	for (const enemy of state.enemies) {
-		if (enemy.life > 0) alive++
-		else (dead ??= []).push(enemy.enemy.id)
+		if (enemy.life > 0) {
+			alive++
+			if (enemy.enemy.id === env.focus) focus = enemy
+		} else (dead ??= []).push(enemy.enemy.id)
 	}
-	return { absolute, relative, alive, dead: dead ?? NO_DEAD, duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null }
+	return {
+		absolute, relative, alive, dead: dead ?? NO_DEAD, focus,
+		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null
+	}
 }
 
 /** `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. */
@@ -506,7 +528,7 @@ interface CellView {
 	readonly facts: StateFacts
 	/** Danger de la case dans l'état (`stateDanger`), AVANT la mise à mort de l'étape : `stepOf` retire la part de la cible qu'elle tue. */
 	readonly danger: number
-	/** Distance à l'ennemi vivant le plus proche depuis la case finale ; null sans ennemi vivant. */
+	/** Distance à l'ennemi visé le plus proche depuis la case finale (`nearestTarget`) ; null sans ennemi vivant. */
 	readonly distance: number | null
 	/** Début de `TurnStep.key` : `finalCell:shotCell:`. */
 	readonly prefix: string
@@ -611,7 +633,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		}
 		shields = left
 	}
-	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
+	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
 	const summon = p.summon === undefined || won ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal,
@@ -871,8 +893,9 @@ function bestSupport(
 	const aid = plan.allyAid
 	// Même case finale pour tous les sous-ensembles : danger, distance au plus proche et début de clé lus une fois. Danger d'AVANT la
 	// mise à mort : le combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
+	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts: factsOf(env, state), danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
+		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
@@ -907,8 +930,9 @@ function bestSummon(
 	const cost = option.chip.cost
 	if (state.cooldowns[option.chipIdx] !== 0 || cost > tp || state.bulbs.length - summon.rootBulbs >= summon.slots) return null
 	// Danger d'AVANT la mise à mort, comme `bestSupport` : le combo relu peut ne plus tuer.
+	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts: factsOf(env, state), danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
+		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
@@ -1050,7 +1074,7 @@ interface Pending extends Rank {
 	readonly entry: ZoneCell
 	readonly enemyIdx: number
 	readonly read: ClassRead
-	/** Distance à l'ennemi vivant le plus proche depuis la case. */
+	/** Distance à l'ennemi visé le plus proche depuis la case (la cible désignée tant qu'elle vit). */
 	readonly nearest: number
 	readonly group: Group
 	step: TurnStep | null
@@ -1076,7 +1100,9 @@ function insertTop(list: Pending[], item: Pending, width: number): void {
  * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case. Un tir qui achève sa
  * cible sans gagner (`ClassRead.finishes`) ajoute un candidat « achever puis entamer » par autre ennemi touché (`followOf`, mémoïsé
  * par classe de case des deux ennemis), en concurrence avec le tir ordinaire (tout sur la cible) : le score tranche. Pas de suite
- * avec un soutien d'allié (tour 1). Aucun ennemi achevable : aucune lecture de plus.
+ * avec un soutien d'allié (tour 1). Aucun ennemi achevable : aucune lecture de plus. Cible désignée vivante (`StateFacts.focus`) :
+ * elle est la seule cible des tirs principaux, du candidat sans tir et du progrès (les autres ennemis sont sautés avant tout travail
+ * compté) ; sa suite peut viser tout autre ennemi, puisqu'elle est alors morte.
  *
  * Tour 0 (ou sans `keep`) : chaque candidat est construit en étape dès sa lecture ; une coupure du budget laisse `sink` rempli
  * d'étapes COMPLÈTES (diagnostic `env.trace.candidates`, pénalité de fuite `penalizeFleeNoShot` qui décale le score d'une partie des
@@ -1102,7 +1128,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const readySplash = book.splashMaskOf(ready)
 	const stats = { strength: catalog.base.strength, magic: catalog.base.magic }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
-	const startNearest = nearestAlive(state.enemies, state.cell)!
+	const facts = factsOf(env, state)
+	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
+	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
+	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
 	const shieldOf = (enemy: SimEnemy): Shield => ({ relative: enemy.enemy.relativeShield || 0, absolute: enemy.enemy.absoluteShield || 0 })
 	// Une résolution par (variante de boost, cible), pas par case : table à lire et facteurs (`CombatBook.resolveBoost`).
 	const preparedBase = variants.map((variant, variantIdx) => {
@@ -1149,7 +1178,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const combo = resolved.table.read({ distance, los, shape, tp, mask: mask | splash, held: state.held })
 		return { combo, net: combo.total * resolved.netFactor }
 	}
-	const facts = factsOf(env, state)
 	// Nom du groupe : une chaîne par (variante, cible, combo), pas par candidat (les combos d'une table sont des objets stables).
 	const groupNames: Array<Map<Combo, string>> = []
 	const shotGroup = (variantIdx: number, enemyIdx: number, combo: Combo): string => {
@@ -1350,12 +1378,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const entry = zone.cells[cellIdx]!
 			budget.tick(1)
 			const cell = entry.cell
-			// Distance à chaque ennemi vivant ; le plus proche est le premier à égalité, comme `nearestAlive`.
+			// Distance à chaque ennemi vivant (les suites les lisent) ; le plus proche est le premier à égalité, comme `nearestAlive`, ou la
+			// cible désignée tant qu'elle vit (`nearestTarget`).
 			let closest = 0
 			for (let e = 0; e < alive.length; e++) {
 				distances[e] = Math.abs(alive[e]!.cell.x - cell.x) + Math.abs(alive[e]!.cell.y - cell.y)
 				if (distances[e]! < distances[closest]!) closest = e
 			}
+			if (focusIdx >= 0) closest = focusIdx
 			const nearest = distances[closest]!
 			const danger = stateDanger(env, facts, cell, k)
 			const view = prune ? null : viewOf(cell, danger, nearest)
@@ -1374,6 +1404,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			}
 			let idleScore: number | null = null
 			for (let enemyIdx = 0; enemyIdx < alive.length; enemyIdx++) {
+				// Cible désignée vivante : aucun tir principal sur un autre ennemi (sauté avant tout travail compté).
+				if (focusIdx >= 0 && enemyIdx !== focusIdx) continue
 				const enemy = alive[enemyIdx]!
 				budget.tick(variants.length)
 				// Tours simulés, tir qui tue cet ennemi sans gagner : mêmes termes sans sa part du danger, au premier besoin (une fois par case et cible).
@@ -1401,7 +1433,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						read = row[pv.variantIdx] ??= readClass(pv, enemyIdx, distance, los, shape, splash)
 					}
 					const shot = read.group !== null
-					// Sans tir : un seul candidat par case et variante, contre l'ennemi le plus proche.
+					// Sans tir : un seul candidat par case et variante, contre l'ennemi le plus proche (la cible désignée tant qu'elle vit).
 					if (!shot && enemyIdx !== closest) continue
 					candidates++
 					const group = read.group ?? (idleGroups[pv.variantIdx] ??= newGroup(idleGroup[pv.variantIdx]!, pv, -1))

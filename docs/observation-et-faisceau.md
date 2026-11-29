@@ -94,7 +94,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 ### Préparation
 
-- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape` : danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV ; hors zone de tir, une case plus exposée que la mienne seulement faute de case conforme plus proche) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
+- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape` : danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV ; hors zone de tir, une case plus exposée que la mienne seulement faute de case conforme plus proche) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire : `{ reachable: null, threat: null, startThreat, hitMe }` (cases atteignables et carte du tour périmées par la marche). `startThreat` = la carte de danger du DÉBUT du tour et l'état (tour, ennemis et leurs cases) de l'approche (`TacticalPlan.state`) : le plan conjoint la refuse comme avant (aucun `reachable`), le plan B (`ReservePlan.ts`) recalcule mes cases atteignables depuis ma nouvelle case et lit la carte case par case (tour, ennemis aux mêmes cases, carte complète, toute case atteignable présente), sinon danger inconnu ; journal `[Reserve] start; danger modeled (all enemies; map of the turn start, after the walk)`. La carte ne dépend pas de ma case : zones ennemies calculées en ignorant mon corps (`EnemyMemory.enemyInputs`), ligne de vue où l'appelant ne bloque pas.
 - Le livre ne joue que s'il y a au moins un ennemi vivant, que les cases et la carte de danger sont complètes et à
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
@@ -105,8 +105,13 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
   (message de ce tour ou du précédent ; sinon règle locale : ennemi le plus proche du chef, à égalité le plus petit `id`). Si une
   case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
-  livre ne vise qu'elle (`BookOptions.focus`) ; sinon il choisit librement. Lignes `[Team] follow leader #… : focus #… (message |
-  local rule), in reach | out of reach` et `[Book] team focus`. Le chef, et Kassbi seul, ne sont pas restreints.
+  livre ne vise qu'elle tant qu'elle vit dans l'état simulé (`BookOptions.focus`, `BeamEnv.focus`) ; sinon il choisit librement.
+  L'état de départ garde tous les ennemis éligibles : sa mise à mort ne gagne pas tant qu'un autre vit, les autres bougent et se
+  soignent aux tours simulés, et leur danger reste (avant : état réduit à elle, la tuer comptait comme une victoire). Morte au tour
+  réel ou simulé, le ciblage redevient libre, comme à l'exécution (`[Team] follow leader … free targeting`) : une suite peut alors
+  viser un autre ennemi. Lignes `[Team] follow leader #… : focus #… (message | local rule), in reach | out of reach` et
+  `[Book] team focus`. Le chef, et Kassbi seul, ne sont pas restreints. Borne `enemies bound` : ennemis visés au tour réel (la cible
+  désignée seule).
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; ceux de Kassbi : `DEFAULT_PLAN_WEIGHTS`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
   (case et PV), l'arme en main et, avec une puce d'invocation, mes bulbes vivants (`summoner`, case, recharges de leurs puces ; ils
@@ -130,7 +135,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun boost, force, PT,
    agilité, PM), on lit le combo dans la table, une fois par classe de case (distance, ligne de vue, alignement) et non
-   par case. Sans tir possible, un seul candidat par case (contre l'ennemi le plus proche). Au tour 1, chaque candidat
+   par case. Sans tir possible, un seul candidat par case (contre l'ennemi le plus proche). Cible désignée vivante dans l'état : elle
+   seule est cible d'un tir principal, du candidat sans tir et du progrès (les autres ennemis sont sautés avant tout travail compté) ;
+   sa suite peut viser les autres, puisqu'elle est alors morte. Au tour 1, chaque candidat
    est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
    note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
    meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
@@ -219,7 +226,8 @@ les tours imaginés.
 - La meilleure suite est celle dont le score total est le plus haut. En cas d'égalité : danger plus bas, moins de PT
   dépensés, moins de PM.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
-- Le premier tour est transformé en plan (`toPlan`) : cible, case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`), puces, protections,
+- Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : la cible désignée, sinon l'ennemi le plus proche ; `state` :
+  tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`), puces, protections,
   boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure (`chipAims`, null : sur la cible) ;
   avec une suite, `followUp` (cible B, puces et leurs cases visées, segments d'arme, dégâts prévus) ; `tpUsed` et `usefulDamage` totalisent les deux.
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou
@@ -231,7 +239,8 @@ les tours imaginés.
 Lignes de journal (contexte `planning`) :
 
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
-- `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis dont le soin attendu est simulé (absente sans soigneur).
+- `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis de l'état dont le soin attendu est simulé (absente sans soigneur).
+- `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
 - `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure). Sert à recalibrer `NODE_COST_MARGIN`. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés), soin et bouclier (`support`), et les appels réels à `Field.lineOfSight` (`LoS`, hors cache) ; le reste du niveau (variantes, zone, tables, sélection, état suivant) est la différence ; niveau coupé : le raffinement du nœud coupé n'est pas ventilé. Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.

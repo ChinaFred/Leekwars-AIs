@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -48,8 +48,9 @@ export interface BookOptions {
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
 	/**
-	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle
-	 * (dégâts, mise à mort, progrès) ; les autres ennemis restent des obstacles et comptent dans la carte de danger.
+	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle tant
+	 * qu'elle vit dans l'état simulé (tirs principaux, candidat sans tir, progrès : `BeamEnv.focus`) ; morte, ciblage libre (suite
+	 * comprise). Tous les ennemis éligibles restent dans l'état : victoire, danger, déplacement et soin simulés les comptent.
 	 */
 	readonly focus?: number
 	/**
@@ -104,13 +105,13 @@ function bulbValueText(value: SummonValue): string {
 }
 
 /**
- * Ennemis vivants que le livre vise : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher écartées),
- * puis la seule cible désignée par le chef si elle en fait partie (`focused`). `eligible` : la liste avant la cible désignée.
+ * Ennemis vivants de l'état du livre (`eligible`) : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher
+ * écartées). `focused` : la cible désignée par le chef si elle en fait partie, seule visée tant qu'elle vit (`BeamEnv.focus`).
  */
-function bookTargets(context: TacticalContext, options: BookOptions): { living: Entity[]; eligible: Entity[]; targets: Entity[]; focused: Entity | null } {
+function bookTargets(context: TacticalContext, options: BookOptions): { living: Entity[]; eligible: Entity[]; focused: Entity | null } {
 	const { living, targets: eligible } = livingTargets(context.hitMe)
 	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
-	return { living, eligible, targets: focused === null ? eligible : [focused], focused }
+	return { living, eligible, focused }
 }
 
 /** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
@@ -134,19 +135,21 @@ export interface BeamRun {
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, eligible, targets: enemies, focused } = bookTargets(context, options)
+	const { living, eligible: enemies, focused } = bookTargets(context, options)
 	const cutOrigin = options.cutLabel?.origin ?? "livre"
 	const cutFallback = options.cutLabel?.fallback ?? "plan conjoint puis plan B"
-	if (eligible.length < living.length) {
-		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
+	if (enemies.length < living.length) {
+		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
-	if (focused !== null && eligible.length > 1) {
-		log(() => `[Book] team focus ${focused.name} #${focused.id}: other enemies not targeted`, LOG_CONTEXT.PLANNING)
+	if (focused !== null && enemies.length > 1) {
+		log(() => `[Book] team focus ${focused.name} #${focused.id}: other enemies not targeted while it lives`, LOG_CONTEXT.PLANNING)
 	}
-	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
-	if (enemies.length > TACTICAL_LIMITS.enemies) {
-		logSearchCut(cutOrigin, `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=${cutFallback}`)
+	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Ennemis visés au tour
+	// réel : la cible désignée seule, sinon tous ceux de l'état.
+	const targeted = focused === null ? enemies.length : 1
+	if (targeted > TACTICAL_LIMITS.enemies) {
+		logSearchCut(cutOrigin, `enemies bound (${targeted} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=${cutFallback}`)
 		return null
 	}
 	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
@@ -309,7 +312,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin
+		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {
@@ -365,7 +368,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const enemies = bookTargets(context, options).targets
+	const { eligible: enemies, focused } = bookTargets(context, options)
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Un plan qui ne fait rien arrête la liste (repli). Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
@@ -377,7 +380,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 			log(() => "[Book] best sequence does nothing this turn: fallback", LOG_CONTEXT.PLANNING)
 			return null
 		}
-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, laterOf(catalog, node.steps), run.aimCell))
+		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, focused, result.depth, result.cut, node.score, laterOf(catalog, node.steps), run.aimCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(first, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
@@ -461,11 +464,15 @@ function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): 
 	return segments
 }
 
-function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
+/**
+ * Plan du tour 1 d'un enchaînement. `enemies` : tous les ennemis de l'état (`state`, contrôle de l'exécution) ; cible d'un plan sans tir :
+ * la cible désignée (`focused`, vivante au tour réel), sinon l'ennemi le plus proche.
+ */
+function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], focused: Entity | null, depth: number, cut: string | null, score: number,
 	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
 	const items = catalog.book.items
 	const segments = segmentsOf(items, step.combo)
-	const nearest = [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
+	const nearest = focused ?? [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
 	// Puce de zone visée sur une case voisine de la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie).
 	const chipsOn = (combo: TurnStep["combo"], target: Cell): { chips: Chip[]; aims: Array<Cell | null> | undefined } => {
 		const chipItems = combo.items.filter((i) => !items[i]!.isWeapon)
