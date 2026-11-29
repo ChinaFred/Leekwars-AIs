@@ -587,5 +587,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "1290bf4",
+  "account": "Kassbi",
+  "published_at": 1795951136,
+  "published_at_iso": "2026-11-29T11:18:56Z",
+  "commit": "1290bf444bcad0d169af4f254be3168c99616f6e",
+  "committed_at": 1795950812,
+  "subject": "fix(livre): puce de zone jamais lancée depuis sa propre zone",
+  "message": "fix(livre): puce de zone jamais lancée depuis sa propre zone\n\nPourquoi : le livre ne vérifiait aucune zone d'effet ; 6 éclairs lancés au contact ont touché Kassbi (55033471, 55041949, 55055187, 55055294, 55080670, 55080683 : 481 PV sur Kassbi pour 434 sur la cible ; 55080670 tour 9 : 89 contre 50). Éclair : area 3 (cercle 1), targets 31 avec le bit TARGET_CASTER (API publique chip/get-all ; filtre Attack.filterTarget du moteur) : le commentaire « Éclair : 27 » de selfHitRadius visait la Foudre.\nVersion: Kassbi ne se blesse plus avec ses propres puces de zone : l'Éclair n'est plus lancé au contact.\nStratégie: une puce de zone n'est plus lancée d'une case à distance <= son rayon d'auto-touche de la cible (selfHitRadius, déplacé dans ShotPlan.ts, règle unique) : livre (BookItem.selfRadius, la table ne la propose plus à ces distances ; avant : aucune garde), plan B (avant : aucune garde), plan conjoint inchangé (garde déjà là). Exception targets sans bit 4 conservée (confirmée par le moteur). Éclair : refusé à 1 case, permis dès 2. Risque : plus d'éclair au contact (50 à 93 dégâts par lancer).\nTests: combat-book-beam et reserve-plan (éclair refusé à 1 case, lancé à 2 ; échouent sans le changement), tactical-planner (rayon de l'Éclair = 1, import déplacé) ; npm run typecheck, npm test (817 passés, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bzyzv9SkCyhAjeimi",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
