@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { isAllySummon } from "./TeamRoles.js"
 
 /**
- * Soin en équipe : un bulbe ou un poireau suiveur soigne lui-même ou un autre POIREAU allié (jamais un autre bulbe). Le soin ne
+ * Soin en équipe : tout poireau (chef compris) soigne un POIREAU allié ; un bulbe soigne lui-même ou un poireau allié ; jamais un
+ * bulbe allié. Le poireau laisse son propre soin au livre (`includeSelf` faux), qui le pèse contre ses tirs. Le soin ne
  * passe pas par l'ordre du chef : les PV changent entre les tours, chacun décide sur les PV visibles au moment de son tour, avec
  * la même règle, donc la même priorité pour tous.
  *
@@ -21,7 +22,7 @@ export const MIN_MISSING_HEAL_FRACTION = 0.5
 const MAX_HEALS = 4
 
 export interface HealOptions {
-	/** Je suis un patient possible (bulbe ; suiveur après son plan). */
+	/** Je suis un patient possible (bulbe seulement : le poireau laisse son propre soin au livre). */
 	readonly includeSelf: boolean
 	/** Seulement les patients urgents. */
 	readonly urgentOnly: boolean

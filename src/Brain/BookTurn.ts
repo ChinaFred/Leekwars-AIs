@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -38,8 +38,8 @@ function operations(): number {
  * coupé, aucune action utile), le plan conjoint gelé (`planAct`) joue : un tour n'est jamais perdu. Les opérations de
  * chaque phase sont journalisées (`[Book]`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
- * désignée quand il peut la toucher ce tour ; il soigne un autre poireau en urgence avant son plan, puis, avec les PT restants,
- * lui-même ou un poireau allié (`TeamHeal.ts`). Seul, Kassbi est chef : son jeu est inchangé.
+ * désignée quand il peut la toucher ce tour. Tout poireau, chef compris, soigne un poireau allié (`TeamHeal.ts`) : en urgence avant
+ * son plan, sinon avec les PT restants ; son propre soin reste au livre. Seul, Kassbi n'a pas d'allié à soigner : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
@@ -66,8 +66,8 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		// Équipe : chef élu ce tour ; un suiveur lit l'ordre du chef (cible désignée, gardée si elle est touchable ce tour).
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
 		const leading = leaderId === null || leaderId === me.id
-		// Suiveur : un autre poireau en urgence passe avant mon plan (le livre gère déjà mon propre soin).
-		if (!leading) guarded(FILE, "urgentHeal", () => healTeam(me, { includeSelf: false, urgentOnly: true, move: false }))
+		// Chef ou suiveur : un poireau allié en urgence passe avant mon plan (le livre gère mon propre soin).
+		guarded(FILE, "urgentHeal", () => healTeam(me, { includeSelf: false, urgentOnly: true, move: false }))
 		const focus = leading ? undefined : guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable)) ?? undefined
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
@@ -84,8 +84,8 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		}
 		else planAct(me, leekProfile, context)
 		equipOpeningWeapon(me, plan, mpStart)
-		// Suiveur : PT restants pour un soin non gâché, sur moi ou un poireau allié.
-		if (!leading) guarded(FILE, "spareHeal", () => healTeam(me, { includeSelf: true, urgentOnly: false, move: false }))
+		// Chef ou suiveur : PT restants pour un soin non gâché sur un poireau allié (mon propre soin reste au livre).
+		guarded(FILE, "spareHeal", () => healTeam(me, { includeSelf: false, urgentOnly: false, move: false }))
 		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
 		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me))
 		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).

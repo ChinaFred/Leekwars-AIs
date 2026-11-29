@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const heal = await import("../dist/Team/TeamHeal.js")
@@ -121,10 +121,35 @@ test("follower: PT left after the plan heal a wounded leek", () => {
 	assert.deepEqual(world.actions, ["shoot", "shoot", "heal:0"])
 })
 
-test("leader: Kassbi does not run the team heal (its own play is unchanged)", () => {
+// Avant : le chef ne lançait pas le soin d'équipe, son allié à 100/300 n'était pas soigné.
+test("leader: Kassbi heals an urgent allied leek before his plan, then plays with the PT left", () => {
 	orders.resetTeamOrders()
 	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: leek(4, "Sub", 100), allyAt: [5, 7] })
+	giveHeal(world)
+	kassbi.turn()
+	assert.deepEqual(world.actions, ["heal:4", "shoot"])
+	assert.equal(world.ally.life, 130)
+})
+
+test("leader: Kassbi heals a wounded allied leek with the PT left after his plan", () => {
+	orders.resetTeamOrders()
+	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: leek(4, "Sub", 250), allyAt: [5, 7] })
 	giveHeal(world, healChip({ cost: 2 }))
 	kassbi.turn()
-	assert.deepEqual(world.actions, ["shoot", "shoot"])
+	assert.deepEqual(world.actions, ["shoot", "shoot", "heal:4"])
+})
+
+// Un poireau laisse son propre soin au livre : Kassbi seul, blessé, avec des PT restants, ne lance pas le soin d'équipe sur lui.
+test("leek: the team heal never heals the leek itself (its own heal stays with the book), alone or follower", () => {
+	const alone = () => makeTurnWorld({ turnNumber: 4, meName: "Kassbi" })
+	// Suiveur blessé, chef en pleine santé (avant : le suiveur se soignait lui-même avec ses PT restants).
+	const follower = () => makeTurnWorld({ turnNumber: 4, ally: leek(0, "Kassbi", 300), allyAt: [5, 7] })
+	for (const [entry, makeWorld] of [[kassbi, alone], [subordinate, alone], [subordinate, follower]]) {
+		orders.resetTeamOrders()
+		const world = makeWorld()
+		world.me.life = 200
+		giveHeal(world, healChip({ cost: 2 }))
+		const lines = captureLines(entry.turn)
+		assert.equal(lines.some((text) => text.startsWith("[Team] heal")), false)
+	}
 })
