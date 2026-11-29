@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -10,7 +10,8 @@
 // - Un contexte actif => le texte est émis tel quel (aucun préfixe ajouté) ; inactif => aucune sortie.
 // - Par défaut TOUS les contextes sont actifs, même sans `initLeekLogging` explicite.
 // - Désactiver `ERROR` masque aussi les rapports d'erreur de `reportError` (choix assumé : configurable).
-// - Le contexte `ERROR` sort en ROUGE : `Debug.log(texte, rouge)`. Aucun équivalent TypeScript de `debugE`
+// - Le contexte `ERROR` sort en ROUGE, `TEAM_MESSAGE` en VERT FONCÉ : `Debug.log(texte, couleur)` (couleur explicite
+//   `options.color` prioritaire ; `Color.rgb` indisponible : ligne sans couleur). Aucun équivalent TypeScript de `debugE`
 //   n'est documenté (la doc officielle ne donne que la forme LeekScript) ; la forme à 2 arguments
 //   `Debug.log(valeur, couleur)` n'est pas non plus confirmée par la doc TypeScript (voir `emit`).
 // - `log` ne lève jamais (configuration absente, texte non chaîne, console indisponible, texte paresseux qui lève).
@@ -54,7 +55,9 @@ export const LOG_CONTEXT = {
 	/** Zone de danger de mon poireau : log, marques colorées avec les dégâts + pause (voir `Marker.ts`). */
 	DANGER_ZONE: "danger_zone",
 	/** Zone visée : toutes les cases qu'un ennemi peut toucher, mêmes marques que la zone de danger (voir `Marker.ts`). */
-	TARGET_ZONE: "target_zone"
+	TARGET_ZONE: "target_zone",
+	/** Messages d'équipe reçus par un suiveur ou un bulbe, ordre ou plan lu sur le tableau (`Team/TeamChannel.ts`). */
+	TEAM_MESSAGE: "team_message"
 } as const
 
 export type LogContext = (typeof LOG_CONTEXT)[keyof typeof LOG_CONTEXT]
@@ -176,10 +179,20 @@ export function isLogEnabled(context: LogContext): boolean {
 /** Rouge des messages d'erreur (composantes RVB). */
 export const ERROR_COLOR_RGB: readonly [number, number, number] = [255, 0, 0]
 
-/** Couleur rouge via `Color.rgb` (évaluée seulement quand une erreur est réellement émise) ; null si indisponible. */
-function errorColor(): number | null {
+/** Vert foncé (« darkgreen » CSS) des messages d'équipe (composantes RVB). */
+export const TEAM_MESSAGE_COLOR_RGB: readonly [number, number, number] = [0, 100, 0]
+
+/** Couleur par défaut d'un contexte (RVB), null : sans couleur. */
+function defaultColorOf(context: LogContext): readonly [number, number, number] | null {
+	if (context === LOG_CONTEXT.ERROR) return ERROR_COLOR_RGB
+	if (context === LOG_CONTEXT.TEAM_MESSAGE) return TEAM_MESSAGE_COLOR_RGB
+	return null
+}
+
+/** Couleur via `Color.rgb` (évaluée seulement quand une ligne colorée est réellement émise) ; null si indisponible. */
+function colorOf(rgb: readonly [number, number, number]): number | null {
 	try {
-		const color = Color.rgb(ERROR_COLOR_RGB[0], ERROR_COLOR_RGB[1], ERROR_COLOR_RGB[2])
+		const color = Color.rgb(rgb[0], rgb[1], rgb[2])
 		return typeof color === "number" ? color : null
 	} catch (_error) {
 		return null
@@ -238,11 +251,12 @@ export function log(text: LogText, context: LogContext, options?: LogOptions): v
 			return
 		}
 		let effective = options
-		if (context === LOG_CONTEXT.ERROR && options?.color === undefined) {
-			// Erreurs en rouge ; la couleur n'est calculée que pour un message réellement émis.
-			const red = errorColor()
-			if (red !== null) {
-				effective = { ...options, color: red }
+		const rgb = defaultColorOf(context)
+		if (rgb !== null && options?.color === undefined) {
+			// Erreurs en rouge, messages d'équipe en vert foncé ; la couleur n'est calculée que pour un message réellement émis.
+			const color = colorOf(rgb)
+			if (color !== null) {
+				effective = { ...options, color }
 			}
 		}
 		emit(typeof text === "function" ? text() : text, effective)

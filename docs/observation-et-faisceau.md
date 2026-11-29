@@ -38,12 +38,13 @@ plan de repli (`planAct`) prend le relais.
 Toute sortie passe par une seule fonction, `log(texte, contexte)` (`src/Toolbox/Logger.ts`) :
 
 - Chaque ligne appartient à un **contexte** : `movement`, `strategy`, `combat`, `weapon`, `armor`, `chip`, `planning`,
-  `memory`, `reachable`, `threat`, `operations`, `speech`, `error`, `system`, `debug`, plus les trois contextes
+  `memory`, `reachable`, `threat`, `operations`, `speech`, `error`, `system`, `debug`, `team_message`, plus les trois contextes
   d'affichage (`accessible_zone`, `danger_zone`, `target_zone`).
 - Un contexte inactif n'écrit rien. Le texte peut être donné sous forme de fonction : elle n'est exécutée que si le
   contexte est actif, ce qui évite de payer le formatage inutilement.
-- La configuration est installée par `new LeekProfile(...)` (`LeekProfile.ts`) : tout est actif sauf les trois contextes d'affichage, activés par `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()`.
-- La sortie va à `console.log`. Les erreurs (contexte `error`) sortent en rouge via `Debug.log`.
+- La configuration est installée par `new LeekProfile(...)` (`LeekProfile.ts`) : tout est actif sauf les trois contextes d'affichage, activés par `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()` ; `.showTeamMessages(false)` coupe `team_message`.
+- La sortie va à `console.log`. Les erreurs (contexte `error`) sortent en rouge et les messages d'équipe (`team_message`) en vert
+  foncé (RVB 0, 100, 0) via `Debug.log(texte, couleur)` ; une couleur explicite l'emporte, sans `Color.rgb` la ligne sort sans couleur.
 - `log` ne lève jamais d'exception : un journal ne doit pas interrompre un tour.
 - Seul `Logger.ts` appelle `console.log` ou `Debug.log` ; un test (`logging-policy`) le vérifie.
 
@@ -67,6 +68,11 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure.
+- `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un suiveur ou
+  d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `getMessages`, les nôtres
+  comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
+  rien si aucun message. Ordre ou plan lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>`,
+  le contenu que le message aurait porté (`encodeOrders`, `encodePlan`). Contexte coupé : les messages ne sont même pas lus.
 
 Ces lignes sont ce que lit `python LWGarden/src/FightSummary.py --fight <id> --turns`.
 

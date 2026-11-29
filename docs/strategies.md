@@ -226,7 +226,7 @@ armes, sélection bornée des boosts, élagage des configurations dominées (`te
 
 Toute sortie passe par `log(texte, contexte)` ; `Logger.ts` est le seul fichier qui écrit dans le log de combat,
 `Marker.ts` le seul qui marque le terrain ou met en pause. Tous les contextes sont actifs par défaut (`LogConfig`), sauf `ACCESSIBLE_ZONE`, `DANGER_ZONE` et `TARGET_ZONE`, coupés par `LeekProfile` : la zone visée coûte 290k à 690k ops par tour ; les réactiver pour une mise au point en chaînant
-`new LeekProfile().showDangerZone()` (ou `showAccessibleZone`, `showTargetZone`). Un texte paresseux (`() => string`) n'est évalué que si son contexte est actif.
+`new LeekProfile().showDangerZone()` (ou `showAccessibleZone`, `showTargetZone`). Un texte paresseux (`() => string`) n'est évalué que si son contexte est actif. `TEAM_MESSAGE` (actif par défaut, `showTeamMessages(false)` le coupe, vert foncé `TEAM_MESSAGE_COLOR_RGB` = 0, 100, 0 via `Debug.log(texte, couleur)`, sans couleur si `Color.rgb` manque) : au tour d'un suiveur ou d'un bulbe, une ligne `[Team] message from #<auteur> type <type>: <paramètres JSON>` par message reçu, une fois par entité et par tour (`[Team] messages: no message channel` sans canal), et `[Team] message from #<chef> (board): …` pour l'ordre ou le plan lu sur le tableau ; aucun effet sur le jeu.
 
 Contextes utiles à l'analyse : `PLANNING` (plan avant exécution, replis `[Tactical]`, `[Reserve]`), `THREAT`,
 `REACHABLE`, `MEMORY`, `CHIP` (`[Boost]`), `OPERATIONS` (ligne `Operations:` de fin de tour), `ERROR` (en rouge).
