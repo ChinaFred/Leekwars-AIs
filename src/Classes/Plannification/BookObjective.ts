@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -22,7 +22,7 @@ export interface TurnOutcome {
 	 * avec la marge `KILL_MARGIN` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi.
 	 */
 	readonly exposed: number
-	/** Distance de Manhattan gagnée vers l'ennemi vivant le plus proche (négative si je recule). */
+	/** Distance de Manhattan gagnée vers l'ennemi vivant le plus proche, la cible désignée tant qu'elle vit (négative si je recule). */
 	readonly progress: number
 	readonly kills: boolean
 	/**
