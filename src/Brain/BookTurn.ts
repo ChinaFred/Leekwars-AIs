@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -14,7 +14,7 @@ import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
-import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
+import { guarded, logTurnOperations, logTurnRam, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { followerPlanning, planForAllies } from "../Team/TeamPlans.js"
@@ -111,5 +111,6 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		logTurnOperations()
+		logTurnRam()
 	})
 }

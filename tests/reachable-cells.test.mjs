@@ -476,24 +476,28 @@ test("turn() still plays when the reachable-cells computation fails, and reports
 	assert.equal(debugLogs.some((entry) => entry.includes("observeReachableCells") && entry.includes("grid down")), true)
 })
 
-test("turn() logs the operations line after TURN END, and still works when System is undefined", async () => {
+test("turn() logs the operations line then the RAM line after TURN END, and still works when System is undefined", async () => {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
 
 	makeCombatWorld({ enemy: 50, ally: 51 })
 	assert.equal(typeof globalThis.System, "undefined")
 	const withoutSystem = await runTurnCapturingLogs(turn)
-	assert.equal(withoutSystem.at(-1), "Operations: 0/0 (0.0%)")
+	assert.equal(withoutSystem.at(-2), "Operations: 0/0 (0.0%)")
+	assert.equal(withoutSystem.at(-1), "RAM: 0/0 (0.0%)")
 
-	globalThis.System = { operations: 1234567, maxOperations: 20000000 }
+	globalThis.System = { operations: 1234567, maxOperations: 20000000, usedRAM: 1234, maxRAM: 50000 }
 	try {
 		const { actions } = makeCombatWorld({ enemy: 52, ally: 53 })
 		const lines = await runTurnCapturingLogs(turn)
 		const endIndex = lines.findIndex((line) => line.includes("=== KASSBI BOOK TURN END ==="))
 		const operationsIndex = lines.findIndex((line) => line.startsWith("Operations:"))
+		const ramIndex = lines.findIndex((line) => line.startsWith("RAM:"))
 		assert.notEqual(endIndex, -1)
 		assert.equal(operationsIndex, endIndex + 1)
-		assert.equal(operationsIndex, lines.length - 1)
+		assert.equal(ramIndex, operationsIndex + 1)
+		assert.equal(ramIndex, lines.length - 1)
 		assert.equal(lines[operationsIndex], "Operations: 1234567/20000000 (6.2%)")
+		assert.equal(lines[ramIndex], "RAM: 1234/50000 (2.5%)")
 		assert.equal(shots(actions), 2)
 	} finally {
 		delete globalThis.System

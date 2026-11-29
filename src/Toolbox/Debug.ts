@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { COLORS } from "./Constants.js"
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
 import { pauseFight } from "./Marker.js"
@@ -100,6 +100,36 @@ export function logTurnOperations(): void {
 			// System indisponible (hors jeu) : valeurs par défaut.
 		}
 		log(formatOperationsLine(operations, maxOperations), LOG_CONTEXT.OPERATIONS)
+	} catch (_error) {
+		// Un log de diagnostic ne doit jamais interrompre le tour.
+	}
+}
+
+/** Ligne de log pure de la RAM, ex. `RAM: 1234/50000 (2.5%)` : valeurs brutes de `System`, puis pourcentage à une décimale. */
+export function formatRamLine(usedRam: number | null | undefined, maxRam: number | null | undefined): string {
+	const used = typeof usedRam === "number" && Number.isFinite(usedRam) ? usedRam : 0
+	const max = typeof maxRam === "number" && Number.isFinite(maxRam) ? maxRam : 0
+	return `RAM: ${used}/${max} (${operationsPercentage(used, max).toFixed(1)}%)`
+}
+
+/**
+ * Journalise la RAM en fin de tour, juste après la ligne des opérations (`logTurnOperations`) : brut `utilisée/max` et
+ * pourcentage. Même contexte `OPERATIONS` (coût du tour). Ne lève jamais (System absent ou incomplet : 0/0 (0.0%)).
+ */
+export function logTurnRam(): void {
+	try {
+		if (!isLogEnabled(LOG_CONTEXT.OPERATIONS)) {
+			return
+		}
+		let usedRam: number | undefined
+		let maxRam: number | undefined
+		try {
+			usedRam = System.usedRAM
+			maxRam = System.maxRAM
+		} catch (_error) {
+			// System indisponible (hors jeu) : valeurs par défaut.
+		}
+		log(formatRamLine(usedRam, maxRam), LOG_CONTEXT.OPERATIONS)
 	} catch (_error) {
 		// Un log de diagnostic ne doit jamais interrompre le tour.
 	}

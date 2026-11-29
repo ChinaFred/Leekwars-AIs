@@ -79,7 +79,7 @@ ACTION_LIFE_DAMAGE = (101, 108, 109, 110, 111)
 LOG_TEXT_TYPES = (1, 2, 3)
 # Lines repeated every turn that carry no decision.
 LOG_NOISE = ("Accessible zone", "Danger zone", "[Reachable]", "===", "\n===", "Enemy HP",
-             "[Chips]", "[Speech]", "Operations:")
+             "[Chips]", "[Speech]", "Operations:", "RAM:")
 PLAN_LINE = re.compile(r"^\[(Tactical|Reserve)\] plan before execution (\{.*)$", re.DOTALL)
 PLAN_KEYS = ("tp", "tpAvailable", "mp", "mpAvailable", "weapon", "chips", "protection", "attack",
              "usefulDamage", "danger", "nextTurn", "score", "searchStatus")
