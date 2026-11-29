@@ -1,0 +1,26 @@
+# Sondes de l'étude
+
+Scripts écrits par les vérificateurs pendant l'étude du 29 novembre 2026, gardés parce que plusieurs fiches partent d'eux
+(04 : `modele-ennemi/scripts/replay.mjs` ; 05 : `accesseurs-ops/`).
+
+- **Non maintenus, non testés.** Ils ne font pas partie de `npm test`.
+- **Chemins absolus à adapter.** Ils pointent vers le répertoire de travail de l'étude, qui n'existe plus : remplacer par le
+  dépôt (`dist/` compilé, `LWGarden/Data/` pour les combats).
+- Beaucoup tournaient sur une **copie modifiée de `dist/`** (variantes d'un correctif) : la copie n'est pas gardée, la fiche
+  correspondante décrit le correctif.
+- Un script cité dans une fiche et absent ici n'a pas été conservé.
+- Les fichiers `.py` lisent l'archive des combats ; les `.mjs` rejouent une décision sur le code compilé.
+
+| Dossier | Sert à |
+|---|---|
+| `victoire/` | Refus de mise à mort, probabilité de tuer (`killprob.mjs`), comparaison de variantes (`compare.mjs`) |
+| `plan-jete/` | Plans jetés comme « ne fait rien », comparaison livre contre repli |
+| `boucliers-degats/` | Boucliers par coup, danger prévu contre dégâts subis |
+| `modele-ennemi/` | Rejeu de 4 800 tours (`scripts/replay.mjs`), recharges, PT et PM ennemis |
+| `tours-simules/` | Prévision des tours 2 et 3, éclaireur d'approche (`patch-scout.mjs`), suite avec le même item |
+| `equipe-protocole/` | Plan périmé, collisions, élection, ligne de vue d'un plan d'allié |
+| `bulbes-compteur/` | Compteur d'opérations d'un tour de bulbe, protéines suivies de dégâts |
+| `budget-recherche/` | Statistiques d'opérations par tour, variantes de largeur du faisceau |
+| `accesseurs-ops/` | Modèle de coût en opérations (`instrument.mjs`, `vworld.mjs`, `replay_turn.mjs`) |
+
+À supprimer avec le dossier `refactoring/` quand le plan est soldé.
