@@ -739,5 +739,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "2f97ffa",
+  "account": "Kassbi",
+  "published_at": 1795965339,
+  "published_at_iso": "2026-11-29T15:15:39Z",
+  "commit": "2f97ffa9e69ad182733c9eb6ad990d19b97e6145",
+  "committed_at": 1795965233,
+  "subject": "Merge origin/Master into claude/kind-bell-vpdmed",
+  "message": "Merge origin/Master into claude/kind-bell-vpdmed\n\nConflits : en-tête de src/Brain/BookTurn.ts (version 15, imports des deux côtés gardés : exchangeProfiles et playBulbTurn) ; src/Team/TeamPlans.ts fusionné automatiquement (version 8 : annonce des profils et bulbProfile passé au livre de l'allié) ; ChangeLog, README (Main/ et Team/), docs/strategies.md l.32 (profil annoncé + invocation dans le plan) et docs/observation-et-faisceau.md (profils d'équipe + invocation hors plan supprimée) réunis.\nTests: npm run typecheck, npm test (880 tests) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6az5Pf32FH5Etcd7Xw",
+  "has_strategy_section": false,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
