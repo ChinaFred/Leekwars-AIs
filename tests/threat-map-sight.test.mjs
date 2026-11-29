@@ -10,16 +10,18 @@ globalThis.Fight = { turn: 1 }
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 
 /**
- * Grille 21 × 21 sans obstacle ; `Field.lineOfSight` = algorithme du moteur (`helpers/engine-sight.mjs`) : une entité vivante bloque,
- * sauf aux cases de départ et d'arrivée et à celle de l'appelant (`Fight.me`).
+ * Grille sans obstacle (21 × 21 par défaut) ; `Field.lineOfSight` = algorithme du moteur (`helpers/engine-sight.mjs`) : une entité
+ * vivante bloque, sauf aux cases de départ et d'arrivée et à celle de l'appelant (`Fight.me`) ou de l'entité ignorée.
  */
-function makeWorld() {
+function makeWorld(width = 21, height = 21) {
 	const cells = new Map()
-	for (let x = 0; x < 21; x++) {
-		for (let y = 0; y < 21; y++) cells.set(`${x},${y}`, { id: y * 21 + x, x, y, empty: true, obstacle: false, entity: null })
+	const entities = new Map()
+	for (let x = 0; x < width; x++) {
+		for (let y = 0; y < height; y++) cells.set(`${x},${y}`, { id: y * width + x, x, y, empty: true, obstacle: false, entity: null })
 	}
 	const cellAt = (x, y) => cells.get(`${x},${y}`) ?? null
-	globalThis.Field = { cellFromXY: cellAt, lineOfSight: engineLineOfSight(cellAt, () => globalThis.Fight.me?.cell ?? null) }
+	const sight = engineLineOfSight(cellAt, () => globalThis.Fight.me?.cell ?? null, (id) => entities.get(id)?.cell ?? null)
+	globalThis.Field = { cellFromXY: cellAt, lineOfSight: sight }
 	return {
 		cell: cellAt,
 		place(entity, x, y) {
@@ -27,6 +29,7 @@ function makeWorld() {
 			const cell = cellAt(x, y)
 			cell.entity = entity
 			entity.cell = cell
+			entities.set(entity.id, entity)
 			return entity
 		}
 	}
@@ -97,4 +100,37 @@ test("sight cache: an answer seen during a bulb's turn (my body on the segment) 
 	const again = memory.threatMapFor(me, memory.getReachable(me.id), 2)
 	assert.equal(again.dangerAt(behindMe), SHOTS)
 	assert.equal(again.lineOfSightCalls, 0)
+})
+
+/**
+ * Chef en fin de tour : sa carte du tour (début de tour), puis la carte qu'il calcule pour l'allié (`updateAllyContext` sans ennemis,
+ * comme `contextForAlly` : alliés et ennemis du jeu). Puis l'allié à son tour, avec sa propre mémoire (poireau allié) : même danger.
+ */
+function chiefAndAllyViews(world, leader, ally, enemy, cells) {
+	const memory = new EnemyMemory()
+	myTurn(memory, 1, leader, [ally], enemy)
+	const planned = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, enemy]).threat
+	const own = new EnemyMemory()
+	myTurn(own, 1, ally, [leader], enemy)
+	return cells.map((cell) => [planned.dangerAt(cell), own.getThreatMap().dangerAt(cell)])
+}
+
+test("ally map planned by the chief: the ally's own body neither hides a cell behind it nor walls the enemy; the chief's still does", () => {
+	// Ligne de vue : X = (8,5) derrière l'allié vu de l'ennemi ; Y = (6,7) derrière le chef, qui reste sur sa case.
+	const world = makeWorld()
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 2, 5)
+	const ally = world.place(makeEntity(3, 2), 6, 5)
+	const leader = world.place(makeEntity(1, 0), 4, 6) // sur le segment (2,5) → (6,7)
+	const [behindAlly, behindLeader] = chiefAndAllyViews(world, leader, ally, enemy, [world.cell(8, 5), world.cell(6, 7)])
+	assert.deepEqual(behindAlly, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié cachait sa case d'arrivée")
+	assert.deepEqual(behindLeader, [0, 0], "avant : 45 dans la carte du chef, dont la case était ignorée")
+
+	// Déplacement (couloir) : l'ennemi au contact passe par la case que l'allié quitte pour frapper X = (7,0).
+	const corridor = makeWorld(21, 1)
+	const melee = { ...gun, id: 41, minRange: 1, maxRange: 1, needsLos: false }
+	const runner = corridor.place(makeEntity(2, 6, { weapon: melee, weapons: [melee] }), 2, 0)
+	const blocker = corridor.place(makeEntity(3, 1), 6, 0)
+	const chief = corridor.place(makeEntity(1, 0), 12, 0)
+	const [step] = chiefAndAllyViews(corridor, chief, blocker, runner, [corridor.cell(7, 0)])
+	assert.deepEqual(step, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié bouchait le couloir")
 })

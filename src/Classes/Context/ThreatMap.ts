@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -110,8 +110,10 @@ function pairKey(from: Cell, to: Cell): number {
  * peut être FOURNI et partagé entre cartes : une paire déjà vue ne coûte plus d'appel. Vérifié dans le moteur
  * (leek-wars-generator, `FieldClass.lineOfSight` → `Map.verifyLoS`) : une case occupée par une entité, hors départ, arrivée
  * et case du poireau qui appelle, bloque la vue ; la réponse dépend donc de la position des entités, et le fournisseur du
- * cache le vide dès qu'elle change (`EnemyMemory.sightProvider`).
- * `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`).
+ * cache le vide dès qu'elle change (`EnemyMemory.sightProvider`). `ignoredEntity` (carte qu'un chef calcule pour un allié) :
+ * `Field.lineOfSight(from, target, id)` (doc officielle `leekwars.d.ts`, `ignoredEntities` ; moteur `FieldClass.lineOfSight` :
+ * un id seul ignore la case de cette entité SEULE, celle de l'appelant bloque alors comme les autres) ; null : appel à deux
+ * arguments. `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`).
  *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
  * appel, une seule lecture de dx/dy/distance et une seule ligne de vue par paire. Mêmes réponses et mêmes appels
@@ -121,7 +123,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 	lineOfSightCalls = 0
 	readonly launchPatterns = true
 
-	constructor(private readonly sight: Map<number, boolean> = new Map()) {}
+	constructor(private readonly sight: Map<number, boolean> = new Map(), private readonly ignoredEntity: number | null = null) {}
 
 	canHit(from: Cell, target: Cell, item: ShotItem): boolean {
 		const dx = target.x - from.x
@@ -176,7 +178,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 		let visible = this.sight.get(key)
 		if (visible === undefined) {
 			this.lineOfSightCalls++
-			visible = Field.lineOfSight(from, target) === true
+			visible = (this.ignoredEntity === null ? Field.lineOfSight(from, target) : Field.lineOfSight(from, target, this.ignoredEntity)) === true
 			if (this.sight.size >= MAX_SIGHT_CACHE) {
 				this.sight.clear()
 			}
