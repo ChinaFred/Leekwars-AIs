@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
@@ -26,6 +26,21 @@ export interface TacticalContext {
 	readonly mpZone?: (gain: number) => { readonly reachable: ReachableCells; readonly threat: ThreatMap } | null
 	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; absent : jamais. Lu pour les invocations (`livingTargets`). */
 	readonly hitMe?: (enemyId: number) => boolean
+	/**
+	 * Plan B APRÈS une marche (`Brain/BookTurn.ts` ; `reachable` et `threat` y sont nuls : ma case et mes PM ont changé, ils sont
+	 * périmés) : la carte de danger du DÉBUT du tour et l'état (tour, positions ennemies) où elle a été calculée. Elle ne dépend pas de
+	 * ma case (zones de tir ennemies calculées en ignorant mon corps, `EnemyMemory.enemyInputs` ; ligne de vue où mon corps ne bloque
+	 * pas, `GeometricShotCells`), et mes cases atteignables d'après la marche sont parmi celles du début du tour (coût de la marche +
+	 * coût restant <= mes PM du début). Le plan B ne la lit que si l'état est toujours celui des ennemis et si elle couvre TOUTES ses
+	 * cases atteignables ; sinon il joue comme sans elle (danger inconnu, jamais fictif). Absent : aucun effet.
+	 */
+	readonly startThreat?: StartThreat
+}
+
+/** Carte de danger d'un début de tour et état (tour, ennemis et leurs cases) où elle a été calculée. */
+export interface StartThreat {
+	readonly threat: ThreatMap
+	readonly state: { readonly turn: number; readonly enemies: ReadonlyArray<{ readonly enemy: Entity; readonly cell: Cell }> }
 }
 
 /** Zone atteignable et carte de danger à PM + gain d'un boost de PM, pour la seconde recherche du planificateur. */

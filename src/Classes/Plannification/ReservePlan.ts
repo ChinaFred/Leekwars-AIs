@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -203,10 +203,16 @@ export function executeReservePlan(
 				}
 			}
 		}
-		const threat = context?.threat
+		// Après une marche (`TacticalContext.startThreat`) : la carte du début du tour, valable tant que les ennemis sont aux cases de
+		// son calcul. Elle n'est pas bâtie sur MES cases atteignables d'aujourd'hui : la lecture une à une plus bas (case absente =
+		// inconnu) remplace `candidateCells === reachable.size && supplied === reachable`.
+		const walked = context?.threat ? null : context?.startThreat ?? null
+		const threat = context?.threat ?? walked?.threat
+		const walkedBasis = walked !== null && walked.state.turn === turn && walked.state.enemies.length === allEnemies.length &&
+			walked.state.enemies.every(({ enemy, cell }) => allEnemies.includes(enemy) && same(enemy.cell, cell))
 		let known = !!(reachable && threat && !reachable.truncated && !threat.truncated &&
 			!threat.inputsTruncated && threat.turn === turn && threat.entityId === me.id &&
-			threat.candidateCells === reachable.size && supplied === reachable &&
+			(walked !== null ? walkedBasis : threat.candidateCells === reachable.size && supplied === reachable) &&
 			threat.enemyCount === allEnemies.length &&
 			(!preparation || preparation.enemies.every(({ enemy, cell }) => same(enemy.cell, cell))))
 		const cachedDangers = known ? reusable?.dangers : null
@@ -251,7 +257,7 @@ export function executeReservePlan(
 				"partial scan; only evaluated origin/destination eligible")
 		}
 		if (reusable) message("reuse current evaluation: validated danger/native weapon cells; no second full search")
-		message(() => `start; danger ${known ? "modeled (all enemies)" :
+		message(() => `start; danger ${known ? `modeled (all enemies${walked !== null ? "; map of the turn start, after the walk" : ""})` :
 			validationInterrupted ? "partial; evaluated cells only, map incomplete" : "unknown; geometric fallback"}; ` +
 			`PM ${initialMp}; targets ${enemies.length}/${allEnemies.length}; ` +
 			`after validation ops delta ${typeof System === "undefined" ? "unknown" : System.operations - startOps}`)
