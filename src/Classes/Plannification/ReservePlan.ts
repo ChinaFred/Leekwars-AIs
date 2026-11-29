@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -437,8 +437,8 @@ export function executeReservePlan(
 			return (heal || shield) && chip.features.every((f) =>
 				f.type === Effect.HEAL || f.type === Effect.ABSOLUTE_SHIELD || f.type === Effect.RELATIVE_SHIELD) &&
 				(!heal || (profile.allowHealing &&
-				(shouldHeal(profile.aggression, life) || shouldHealWithThreat(profile.aggression, life, distance)))) &&
-				(!shield || (profile.allowShielding && shouldShield(profile.aggression, life, distance,
+				(shouldHeal(profile.fallbackAggression, life) || shouldHealWithThreat(profile.fallbackAggression, life, distance)))) &&
+				(!shield || (profile.allowShielding && shouldShield(profile.fallbackAggression, life, distance,
 					target.mp + (target.weapon?.maxRange ?? 1))))
 		}
 		const supportSteps: Array<{ chip: Chip; selected: boolean; tpBefore: number; tpAfter: number;

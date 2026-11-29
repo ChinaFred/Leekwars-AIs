@@ -48,7 +48,7 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chi
 	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	const profile = new LeekProfile(50)
+	const profile = new LeekProfile()
 	return { me, foes, profile, context: { reachable, threat }, cells }
 }
 const names = (run, step) => step.combo.items.map((i) => run.catalog.book.items[i].ref.name)
@@ -295,13 +295,14 @@ test("boost durations in the archived fight 55005067: protein lasts 2 turns, mot
 	for (const r of protein) { assert.equal(r.turns, 2); assert.equal(r.removedTurn - r.turn, 2); assert.equal(r.removedBy, 0, "removed in my own turn section") }
 })
 
-test("aggression picks the scenario: a cautious profile heals first, a bold one strikes", () => {
-	const first = (aggression) => {
+test("profile weights pick the scenario: a profile that values healing heals first, one that values attack strikes", () => {
+	const first = (weights) => {
 		const w = world({ life: 60, chips: [cure(40)], enemies: [[9, 5, 1000]], danger: () => 20 })
-		w.profile = new LeekProfile(aggression)
+		w.profile = new LeekProfile(weights)
 		return planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
 	}
-	const cautious = first(0), bold = first(100)
+	const cautious = first({ attack: 0.8, kill: 0.3, defense: 1.2, shield: 0.4, selfHeal: 1, progress: 0.4 })
+	const bold = first({ attack: 1.2, kill: 0.7, defense: 0.2, shield: 0, selfHeal: 0.1, progress: 2.5 })
 	assert.equal(cautious.supports.length, 1, "peu agressif : se soigne")
 	assert.equal(bold.supports.length, 0, "très agressif : garde ses PT pour frapper")
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)

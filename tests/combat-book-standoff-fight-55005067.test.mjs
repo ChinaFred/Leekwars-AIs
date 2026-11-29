@@ -102,7 +102,7 @@ function replay(turn, { hiding = true, life, danger, enemyAt, extraChips = [], m
 	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: dangerOf.get(cell.id), breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	const profile = new LeekProfile(50); profile.allowHiding = hiding
+	const profile = new LeekProfile(); profile.allowHiding = hiding
 	return { me, enemy, profile, context: { reachable, threat }, zone: [...reachable.entries()].map(({ cell }) => cell.id).sort((a, b) => a - b), dangerOf }
 }
 

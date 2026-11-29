@@ -1,27 +1,33 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
+import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
 
 /**
- * Profil du poireau : tout ce qui le configure, en une déclaration (`new LeekProfile(50)`).
+ * Profil d'une IA : tout ce qui la configure, en une déclaration (`new LeekProfile({ attack: 1, defense: 0.5, ... })`).
  *
- * - L'agressivité (0 à 100) est fixée à la construction. Elle pèse sur le choix des scénarios du livre (`objectiveFor`,
- *   `BookObjective.ts`) et sur les seuils du repli gelé (`TacticalScore.ts`).
+ * - Les POIDS du choix des plans (`PlanWeights`, `BookObjective.ts`) : attaque, mise à mort, défense, bouclier, soin
+ *   personnel, soin des alliés, progrès. Le livre note chaque plan avec eux (`objectiveOf`) ; un poids absent prend sa valeur
+ *   par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi).
+ * - `fallbackAggression` (0 à 100, 50 par défaut) : réglage du seul repli gelé (plan conjoint, plan B : seuils et posture de
+ *   `TacticalScore.ts`) ; le livre ne le lit pas.
  * - La journalisation du poireau est installée à la construction : tous les contextes actifs sauf les trois zones
  *   affichées (accessible, danger, visée), coupées par défaut car la zone visée coûte 290k à 690k ops par tour. Pour une
- *   mise au point, on les active par une méthode chaînée : `new LeekProfile(50).showTargetZone()`.
+ *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
  */
 export class LeekProfile {
-	public readonly aggression: number
+	public readonly weights: PlanWeights
+	public readonly fallbackAggression: number
 	public allowHealing = true
 	public allowShielding = true
 	public allowHiding = true
 	/** Configuration de journalisation installée par ce profil (modifiable : les méthodes `show*` et `logContext`). */
 	public readonly logConfig: LogConfig
 
-	constructor(aggression = 50) {
-		this.aggression = Math.max(0, Math.min(100, aggression))
+	constructor(weights: Partial<PlanWeights> = {}, fallbackAggression = 50) {
+		this.weights = planWeights(weights)
+		this.fallbackAggression = Number.isFinite(fallbackAggression) ? Math.max(0, Math.min(100, fallbackAggression)) : 50
 		// Une configuration déjà installée (tests, autre profil) est conservée : seul le premier profil installe la sienne.
 		this.logConfig = isLeekLoggingInstalled() ? getLogConfig() : initLeekLogging(new LogConfig({
 			[LOG_CONTEXT.ACCESSIBLE_ZONE]: false,

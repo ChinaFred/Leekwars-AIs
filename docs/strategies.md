@@ -18,7 +18,7 @@ Un tour, dans l'ordre :
 2. **Observer** (`observeTurn`, `src/Brain/TurnObservation.ts`) : mémoire de l'adversaire, coffres, cases atteignables, carte de danger, stagnation, historique. Chaque collecte est protégée : une erreur est journalisée (`ERROR`) sans interrompre le tour.
 3. **Invocations ennemies** (`Targets.ts` : `isSummon` = `instanceof Bulb`, classe de la doc JavaScript_and_TypeScript ; `targetEnemies`, livre seulement) : tant qu'un ennemi non invoqué est vivant, une invocation à qui aucun dégât sur moi n'a été attribué de tout le combat (`EnemyMemory.hasHitMe`, cumul `EnemyProfile.damageToMe` : effet sur moi dont elle est le lanceur, ou perte de PV quand elle était le seul ennemi vivant) n'est pas une cible du livre : ni dégâts, ni prime de mise à mort, ni progrès vers elle ; tuer le dernier poireau compte comme victoire (ses invocations meurent avec lui : 55080670). Elle reste un obstacle (`Cell.entity`) et compte dans la carte de danger. Ligne `[Book] summons not targeted` (`PLANNING`). Avant : 7 défaites sur 7 contre des invocateurs, 1 776 dégâts sur des bulbes qui n'avaient jamais touché Kassbi (55080661 : 6 bulbes de 91 PV tués). Repli (`planAct`, plan B) inchangé : il n'a visé aucune invocation dans ces 7 combats. Risques : bulbe qui soigne son invocateur ignoré ; bulbe qui bloque une ligne de tir non modélisé ; avec plusieurs ennemis vivants un coup instantané n'est attribué à personne, donc une invocation ne redevient cible qu'après un coup par effet (poison) : celle qui frappe d'un coup instantané reste ignorée (1 coup de 5 PV d'un bulbe sur Kassbi dans les 11 combats archivés avec invocations).
 **Piège du coffre** (`springChestTrap`) : un seul tir sur un coffre intact contesté, puis le plan normal joue avec les PT restants.
-4. **Livre** (`planWithBook`, `BookPlanner.ts`) avec `leekProfile` (`Kassbi_Book.ts`, seule déclaration du fichier : `new LeekProfile(50)`, agressivité fixée à la construction, soin/bouclier/repli autorisés), l'objectif `OBJECTIVES.damage` (`BookObjective.ts`) et le compteur de duel `StandoffTracker`. Le tour 1 du meilleur enchaînement est exécuté par `executeTacticalPlan`.
+4. **Livre** (`planWithBook`, `BookPlanner.ts`) avec `leekProfile` (`Kassbi_Book.ts`, seule déclaration du fichier : `new LeekProfile({ attack: 1, ... })`, poids des plans, soin/bouclier/repli autorisés), l'objectif `objectiveOf(poids)` (`BookObjective.ts`) et le compteur de duel `StandoffTracker`. Le tour 1 du meilleur enchaînement est exécuté par `executeTacticalPlan`.
 5. **Repli** : sans plan du livre (données absentes, budget coupé, aucune action utile, erreur), `planAct` (`src/Brain/PlanActScenario.ts`) avec le même `leekProfile` :
    - **plan conjoint** (`TacticalPlanner.ts`) si les cartes du tour sont complètes ;
    - sinon **plan B** (`ReservePlan.ts`), séquentiel et borné ;
@@ -52,9 +52,9 @@ Une puce refusée à l'arrivée est journalisée (`chip unavailable`) et sautée
 | `D` | danger brut de la case finale (carte de danger) |
 | `H` | soin crédité = `min(PV manquants, Σ soin moyen × (1 + sagesse/100))` |
 | `C` | crédit d'armure = `min(D, A + D × R/100)` (`A` bouclier absolu, `R` relatif plafonné à 100) |
-| `w` | poids du risque (`riskWeight`, commun au plan B) = 0,5 × `(1,5 − agressivité/100)` ; × `RETREAT_RISK_FACTOR` (2) sous le seuil de repli |
+| `w` | poids du risque (`riskWeight`, commun au plan B) = 0,5 × `(1,5 − fallbackAggression/100)` ; × `RETREAT_RISK_FACTOR` (2) sous le seuil de repli |
 | `p` | facteur de passivité (`riskFactor`, `StagnationTracker.ts`), de 1 à 0, (plancher 0) : voir « Passivité » |
-| `a` | poids d'approche = 1,25 × `(0,5 + agressivité/100)`, borné à [0,5 ; 1/`NEXT_TURN_WEIGHT`] : `a` × `NEXT_TURN_WEIGHT` ≤ 1, des dégâts remis au tour suivant ne valent jamais plus que ceux de ce tour |
+| `a` | poids d'approche = 1,25 × `(0,5 + fallbackAggression/100)`, borné à [0,5 ; 1/`NEXT_TURN_WEIGHT`] : `a` × `NEXT_TURN_WEIGHT` ≤ 1, des dégâts remis au tour suivant ne valent jamais plus que ceux de ce tour |
 | `G` | progrès sans tir = distance gagnée vers la cible (Manhattan, ou trajet futur) ; le journal garde la distance brute |
 | `F` | crédit des tours suivants d'un boost (voir « Boosts ») ; 0 sans boost |
 | `N` | valeur de la case finale au tour suivant = `a` × `NEXT_TURN_WEIGHT` (0,75) × `min(PV cible − U_max, dégâts moyens possibles au tour suivant depuis cette case)`, `U_max` = plus grand `U` qu'un plan quelconque peut infliger ce tour ; voir « Anticipation » |
@@ -68,13 +68,13 @@ Une puce refusée à l'arrivée est journalisée (`chip unavailable`) et sautée
 - **Tour condamné** (`doomed`) : si le seuil de `LETHAL_PENALTY` est atteint sur la case de moindre danger avec **chaque** protection candidate (donc pour tout plan) : une cible tuée (dégâts moyens ≥ ses PV) passe avant le score, et `F` = 0 avec ou sans tir (un boost ne vaut que par les dégâts de ce tour). Soin, protection et case finale gardent le score ; ligne `doomed turn` (`PLANNING`). Si une protection ramène une case sous le seuil : règle normale.
 - Égalités : danger brut inférieur, PT dépensés inférieurs, distance de tir futur inférieure, PM inférieurs.
 
-À agressivité 50 `w = 0,5` et `a = 1,25`. Le score échange des dégâts moyens de ce tour et la valeur de la position au suivant contre une menace potentielle au tour ennemi : ni probabilité de survie ni minimax.
+À `fallbackAggression` 50 `w = 0,5` et `a = 1,25`. Le score échange des dégâts moyens de ce tour et la valeur de la position au suivant contre une menace potentielle au tour ennemi : ni probabilité de survie ni minimax.
 
 **Passivité** (contre le refus de combat) : `p = 1 − 0,5 × (tours passifs − 2)`, soit 1 jusqu'à 2 tours passifs, 0,5 au 3e, puis 0 au 4e (`PASSIVE_TURNS_AT_FULL_RISK`, `PASSIVE_RISK_STEP`). Un tour est **actif** si une de mes actions a fait perdre des PV à sa cible, mesurés autour de l'appel natif (`StagnationTracker.ts`), quel que soit le soin adverse ; tir raté ou absorbé (0 PV), dégât d'allié ou de poison : tour passif. Un tour qui bat la plus petite distance à l'ennemi depuis la dernière mort d'un ennemi (approche) gèle le compteur.
 Dès que le compteur réduit le poids (3e tour passif), `m` garde le danger accepté sous 75 % de mes PV (critiques × 1,3 non modélisés) ; `w × H` n'est pas réduit. Le plan B n'applique pas `p`.
 **Ennemi blessé** (`woundedRiskFactor`, `TacticalScore.ts`) : si la cible de progression (`enemies[0]`) a moins de 30 % de ses PV max (`WOUNDED_ENEMY_LIFE_FRACTION`), `p` vaut 0 (`WOUNDED_RISK_FACTOR`, le plus petit des deux facteurs s'applique) et `m` garde 75 % de mes PV : Kassbi poursuit au lieu de tenir une case sans danger (54995131, tour 5 : 98/318 PV, 10 PT et 5 PM perdus). 30 % et 0 non mesurés.
 
-**Comportement configuré** (seuils de « Agressivité », repli gelé, `vie` et distance à l'ennemi vivant le plus proche prises au début du tour, depuis ma case) : une puce de **soin** n'est candidate que si le profil l'autorise et que le seuil « Soin » ou « Soin si menace » est atteint ; un **bouclier**, que si le seuil « Bouclier » l'est ; sous le seuil de **repli** (profil autorisant le repli), `w` double : le danger de la case finale pèse deux fois plus, donc le plan préfère une case sûre et un recul après tir, et le recul sans tir est admis (voir « Score »). `RETREAT_RISK_FACTOR` est heuristique, non calibré.
+**Comportement configuré** (seuils du repli gelé, `fallbackAggression`, `vie` et distance à l'ennemi vivant le plus proche prises au début du tour, depuis ma case) : une puce de **soin** n'est candidate que si le profil l'autorise et que le seuil « Soin » ou « Soin si menace » est atteint ; un **bouclier**, que si le seuil « Bouclier » l'est ; sous le seuil de **repli** (profil autorisant le repli), `w` double : le danger de la case finale pèse deux fois plus, donc le plan préfère une case sûre et un recul après tir, et le recul sans tir est admis (voir « Score »). `RETREAT_RISK_FACTOR` est heuristique, non calibré.
 **Posture** (`posture`, `TacticalScore.ts`, seul endroit où le comportement règle le plan conjoint en dehors des seuils) : `w` × 0,5, `a` × 1,25, plancher de `p` 0, recul sans tir en tête cédant à un plan à dégâts puis à une avance, arme visée par le trajet futur = meilleurs dégâts moyens sur un tour (tirs permis par PT et `maxUses`, 1 PT si hors main). Valeurs heuristiques (anciennement `AGGRESSIVE`), non calibrées en combat.
 
 **Anticipation** (un seul ennemi, sinon `N` = 0). **`N`** (`nextTurn` dans le journal du plan) valorise la **position** finale, jamais des dégâts non infligés : il ne dépend que de la case finale et de l'arme en main à la fin du plan.
@@ -157,22 +157,20 @@ par type et par tour (le plus grand gain), jamais tant que l'effet est actif. Fo
   Le candidat porte la zone à PM + gain et SA carte de danger (`EnemyMemory.threatMapFor`, entrées ennemies de la carte du tour, ligne de vue partagée). **Seconde recherche** complète (`evaluate` avec `Frame` : PM + gain, PT − coût, zone et danger boostés ; listes natives d'armes et de puces réutilisées, jamais refaites ; aucun effet de bord sur la stagnation ; prochain tour à PM + gain si durée ≥ 2). Le plan boosté (`tpUsed` + coût) remplace le plan sans boost seulement s'il le **bat strictement au même score** : le danger des cases débloquées y compte (coût de risque, létalité), la fuite aussi. Référence : le score du plan sans boost, sinon celui du meilleur plan classé sans action (rester sur place). Tour condamné : tuer d'abord. Plan boosté avec tir refusé sous 50 % de PV ; erreur, limite ou absence de plan de la seconde recherche : plan sans boost gardé. Ligne `[Boost] MP:` (`PLANNING`) : scores, dangers, motif, ticks de la seconde recherche (et opérations si `System`). Exécution : lancer du boost, puis approche avec les PM réels ; refus natif ou PM non gagnés = **arrêt du plan** (rien d'autre n'est tenté).
   Un plan boosté qui reste sur place (boost seul) est possible : il vaut par `N` à PM + gain.
 
-## Agressivité (`LeekProfile`, `BookObjective.ts`, `TacticalScore.ts`)
+## Poids des plans (`LeekProfile`, `BookObjective.ts`) et repli gelé (`TacticalScore.ts`)
 
-`LeekProfile(agressivité)` fixe l'agressivité (0–100, immuable ; `Kassbi_Book.ts` : 50) et installe la journalisation du poireau (premier profil construit seulement). Les comportements permis (`allowHealing`, `allowShielding`, `allowHiding`, tous vrais) sont à revoir.
+`new LeekProfile(poids, agressivité du repli = 50)` configure une IA (déclaration dans `Main/` : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts`) et installe la journalisation (premier profil construit seulement). **Livre** : les poids remplacent l'agressivité (avant : `objectiveFor`, interpolation à 0/50/100) ; chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`), un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi, anciennement l'agressivité 50 : jeu inchangé). Soin et bouclier ne sont pas filtrés par des seuils : permis si le profil l'autorise (`allow*`, tous vrais, à revoir ; mon soin seulement s'il manque des PV), le score tranche. Poids non calibrés :
 
-**Livre** : l'agressivité choisit le scénario retenu par le score (`objectiveFor`, interpolation linéaire des poids du `TurnOutcome`, 50 = `OBJECTIVES.damage`). Soin et bouclier ne sont plus filtrés par des seuils : permis si le profil l'autorise (soin seulement s'il manque des PV), le score tranche. La pénalité létale ne dépend pas de l'agressivité. Poids non calibrés :
+| Poids | Terme du tour | Kassbi |
+|---|---|---|
+| `attack` | dégâts utiles | 1 |
+| `kill` | prime de mise à mort (part des dégâts du tour qui tue) | 0,5 |
+| `defense` | danger exposé de la case finale (retranché) | 0,5 |
+| `shield` | danger évité par mes boucliers | 0 |
+| `selfHeal` / `allyHeal` | mon soin / soin d'un poireau allié | 0,5 / 0,5 |
+| `progress` | progrès vers l'ennemi, sans dégâts seulement | 1,25 |
 
-| Poids | 0 (prudent) | 50 | 100 (ardent) |
-|---|---|---|---|
-| dégâts | 0,8 | 1 | 1,2 |
-| soin | 1 | 0,5 | 0,1 |
-| bouclier | 0,4 | 0 | 0 |
-| danger exposé | 1,2 | 0,5 | 0,2 |
-| progrès sans tir | 0,4 | 1,25 | 2,5 |
-| prime de mise à mort | 0,3 | 0,5 | 0,7 |
-
-**Repli gelé** (plan conjoint, plan B ; fonctions de `TacticalScore.ts`, `vie` = PV / PV max, `d` = distance à la cible, `a` = agressivité / 100, valeur à 0,5 entre parenthèses) :
+**Repli gelé** (plan conjoint, plan B ; il ne lit pas les poids : fonctions de `TacticalScore.ts`, `vie` = PV / PV max, `d` = distance à la cible, `a` = `fallbackAggression` / 100, valeur à 0,5 entre parenthèses) :
 
 | Décision | Seuil |
 |---|---|
@@ -226,7 +224,7 @@ armes, sélection bornée des boosts, élagage des configurations dominées (`te
 
 Toute sortie passe par `log(texte, contexte)` ; `Logger.ts` est le seul fichier qui écrit dans le log de combat,
 `Marker.ts` le seul qui marque le terrain ou met en pause. Tous les contextes sont actifs par défaut (`LogConfig`), sauf `ACCESSIBLE_ZONE`, `DANGER_ZONE` et `TARGET_ZONE`, coupés par `LeekProfile` : la zone visée coûte 290k à 690k ops par tour ; les réactiver pour une mise au point en chaînant
-`new LeekProfile(50).showDangerZone()` (ou `showAccessibleZone`, `showTargetZone`). Un texte paresseux (`() => string`) n'est évalué que si son contexte est actif.
+`new LeekProfile().showDangerZone()` (ou `showAccessibleZone`, `showTargetZone`). Un texte paresseux (`() => string`) n'est évalué que si son contexte est actif.
 
 Contextes utiles à l'analyse : `PLANNING` (plan avant exécution, replis `[Tactical]`, `[Reserve]`), `THREAT`,
 `REACHABLE`, `MEMORY`, `CHIP` (`[Boost]`), `OPERATIONS` (ligne `Operations:` de fin de tour), `ERROR` (en rouge).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -135,7 +135,7 @@ export interface BeamEnv {
 	/** Danger de la case au tour simulé `k` : carte du jeu au tour 0, hypothèse de `BookEnemyModel` ensuite. */
 	dangerAt(cell: Cell, k: number): number
 	lineOfSight(from: Cell, to: Cell): boolean
-	/** Soin et bouclier permis par le profil à cet état ; l'agressivité les départage par le score (`objectiveFor`). */
+	/** Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
 	/**
 	 * Poireaux alliés blessés que je peux soigner au TOUR 1 seulement (leur case et leurs PV aux tours simulés ne sont pas

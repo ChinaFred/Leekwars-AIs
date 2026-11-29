@@ -169,7 +169,7 @@ export function run(M, s, interruptAfter = null, act = false) {
 		const value = danger(cell); dangers.set(cell.x * 4096 + cell.y, value)
 		return [cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: value, breakdown: [] }]
 	})), { candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: enemies.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	const profile = new M.LeekProfile(s.profile.aggression)
+	const profile = new M.LeekProfile({}, s.profile.aggression)
 	;[profile.allowHealing, profile.allowShielding, profile.allowHiding] = s.profile.support
 	let stagnation
 	if (s.stag) {
@@ -227,7 +227,7 @@ export function run(M, s, interruptAfter = null, act = false) {
 			geo: dist(startCell, enemies[0].cell) - dist(p.destination, enemies[0].cell),
 			noop: p.beforeMp + p.afterMp === 0 && p.weaponShots === 0 && p.chips.length === 0 && p.protection.length === 0 && !(p.boost?.chips ?? []).length }
 	}
-	const hide = profile.allowHiding && M.shouldHide(profile.aggression, s.life / s.maxLife, near(startCell))
+	const hide = profile.allowHiding && M.shouldHide(profile.fallbackAggression, s.life / s.maxLife, near(startCell))
 	return { end, plan: summary, reason: result.reason, logs, work, reads, originDanger, minDanger: Math.min(...dangers.values()), cells: reachable.size, hide,
 		closest: near(startCell), m, stayLethal: originDanger >= s.life * m,
 		refused: logs.filter((l) => l.startsWith("[Tactical] retreat without damage refused")).length, doomed: logs.some((l) => l.startsWith("[Tactical] doomed turn")) }

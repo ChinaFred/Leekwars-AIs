@@ -88,7 +88,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
   livre ne vise qu'elle (`BookOptions.focus`) ; sinon il choisit librement. Lignes `[Team] follow leader #… : focus #… (message |
   local rule), in reach | out of reach` et `[Book] team focus`. Le chef, et Kassbi seul, ne sont pas restreints.
-- L'**objectif** de score dépend de l'agressivité du profil (50 aujourd'hui, donc l'objectif `damage`).
+- L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; ceux de Kassbi : `DEFAULT_PLAN_WEIGHTS`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
   (case et PV) et l'arme en main.
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un
@@ -114,7 +114,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de 1000.
-3. **Score d'un tour** (objectif `damage`, agressivité 50) :
+3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts si la cible meurt`, et `+ 1,25 × progrès vers
    l'ennemi` seulement si le tour n'inflige aucun dégât. La pénalité létale s'ajoute dans tous les profils.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
@@ -206,7 +206,7 @@ Exemple : combat 55029810, tour 2 (lignes abrégées).
 
 ```
 [Threat] 47/47 cells, danger max 249.3 min 0.0 ...      carte de danger
-[Book] profile aggression 50: depth 1, 5 plans, ...      faisceau, une seule profondeur
+[Book] profile weights attack 1, ...: depth 1, 5 plans    faisceau, une seule profondeur
 [Book] beam 79.5: [340>340 flame+flash+spark dmg 204.1 heal 0.0 danger 249.3 s 79.5]
 [Book] chosen: [340>340 flame+flash+spark ...]           plan retenu
 [Tactical] phase before action {"phase":"approach",...}  déplacement

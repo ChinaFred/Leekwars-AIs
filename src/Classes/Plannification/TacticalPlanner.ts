@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { LaserHits, isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
@@ -191,9 +191,9 @@ function evaluate(
 		if (range < closestDistance) { closest = enemy; closestDistance = range }
 	}
 	const support = protections(me,
-		profile.allowHealing && (shouldHeal(profile.aggression, lifeRatio) ||
-			shouldHealWithThreat(profile.aggression, lifeRatio, closestDistance)),
-		profile.allowShielding && closest !== null && shouldShield(profile.aggression, lifeRatio, closestDistance,
+		profile.allowHealing && (shouldHeal(profile.fallbackAggression, lifeRatio) ||
+			shouldHealWithThreat(profile.fallbackAggression, lifeRatio, closestDistance)),
+		profile.allowShielding && closest !== null && shouldShield(profile.fallbackAggression, lifeRatio, closestDistance,
 			closest.mp + (closest.weapon?.maxRange ?? 1)),
 		budget, tp)
 	const weight = riskWeight(profile, lifeRatio, closestDistance)
@@ -248,7 +248,7 @@ function evaluate(
 	// le remplacent ; sans un tel plan, ou s'il vise une case déjà visitée par une sortie de stagnation (refusée ensuite :
 	// plan nul), le recul est gardé. Vaut aussi quand aucune attaque n'est possible ce tour (phase d'approche).
 	const freeRetreat = stance.retreat === "free" || doomed || enemies.length !== 1 ||
-		(profile.allowHiding && shouldHide(profile.aggression, lifeRatio, closestDistance))
+		(profile.allowHiding && shouldHide(profile.fallbackAggression, lifeRatio, closestDistance))
 	const originDanger = dangers.get(key(me.cell))!
 	let leaderRetreat = false
 	let substitute: TacticalPlan | null = null

@@ -198,7 +198,7 @@ function arena(name, dangerOverride = {}, change = {}) {
 	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: dangerOf.get(cell.id), breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	const profile = new LeekProfile(50)
+	const profile = new LeekProfile()
 	const logs = []
 	const print = console.log
 	console.log = text => logs.push(String(text))

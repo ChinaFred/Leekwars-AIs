@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -32,44 +32,60 @@ export interface BookObjective {
 	score(outcome: TurnOutcome): number
 }
 
-/** `kill` : prime en part des dégâts d'un tour qui tue la cible (un mort ne frappe plus ; sans elle, 40 sur un ennemi à 1000 PV battrait 30 pour tuer). */
-interface Weights { damage: number; heal: number; shield: number; exposed: number; progress: number; kill: number }
+/**
+ * Poids du choix des plans : c'est la configuration d'une IA (`LeekProfile`, déclarée dans `Main/`). Chaque terme du
+ * `TurnOutcome` reçoit son poids ; un poids négatif ou non fini est ramené à la valeur par défaut. Non calibrés en combat.
+ */
+export interface PlanWeights {
+	/** Attaque : dégâts utiles infligés. */
+	readonly attack: number
+	/** Prime de mise à mort, en part des dégâts du tour qui tue la cible (un mort ne frappe plus). */
+	readonly kill: number
+	/** Défense : danger exposé de la case finale, retranché. */
+	readonly defense: number
+	/** Danger évité par mes boucliers. */
+	readonly shield: number
+	/** Soin personnel crédité. */
+	readonly selfHeal: number
+	/** Soin crédité sur un poireau allié. */
+	readonly allyHeal: number
+	/** Progrès vers l'ennemi le plus proche, compté seulement quand le tour n'inflige aucun dégât. */
+	readonly progress: number
+}
 
 /** Poids du progrès sans tir (comme `a` du plan conjoint) : seulement quand le tour n'inflige rien. Non calibré. */
 export const PROGRESS_WEIGHT = 1.25
 
-function weighted(name: string, w: Weights): BookObjective {
+/** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). */
+export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: PROGRESS_WEIGHT
+}
+
+/** Poids complets : les absents, négatifs ou non finis prennent la valeur par défaut. */
+export function planWeights(partial: Partial<PlanWeights> = {}): PlanWeights {
+	const out: Record<string, number> = {}
+	for (const key of Object.keys(DEFAULT_PLAN_WEIGHTS) as Array<keyof PlanWeights>) {
+		const value = partial[key]
+		out[key] = typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : DEFAULT_PLAN_WEIGHTS[key]
+	}
+	return out as unknown as PlanWeights
+}
+
+/** Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`). */
+export function objectiveOf(weights: PlanWeights, name?: string): BookObjective {
+	const w = weights
 	return {
-		name,
-		score: (o) => w.damage * o.damage + w.heal * (o.heal + (o.allyHeal ?? 0)) + w.shield * o.shield - w.exposed * o.exposed + (o.kills ? w.kill * o.damage : 0) +
-			(o.damage > 0 ? 0 : w.progress * o.progress)
+		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
+			`allyHeal ${w.allyHeal}, progress ${w.progress}`,
+		score: (o) => w.attack * o.damage + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.shield * o.shield -
+			w.defense * o.exposed + (o.kills ? w.kill * o.damage : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }
 
-/** Profils interchangeables (valeurs heuristiques, non calibrées en combat). Le profil par défaut est `damage`. */
+/** Jeux de poids nommés (tests, essais) ; le profil de Kassbi est `damage` (`DEFAULT_PLAN_WEIGHTS`). */
 export const OBJECTIVES: Readonly<Record<"damage" | "heal" | "support" | "survival", BookObjective>> = {
-	damage: weighted("damage", { damage: 1, heal: 0.5, shield: 0, exposed: 0.5, progress: PROGRESS_WEIGHT, kill: 0.5 }),
-	heal: weighted("heal", { damage: 0.2, heal: 1, shield: 0.3, exposed: 0.5, progress: 0.2, kill: 0.2 }),
-	support: weighted("support", { damage: 0.3, heal: 0.6, shield: 0.6, exposed: 0.5, progress: 0.2, kill: 0.2 }),
-	survival: weighted("survival", { damage: 0.2, heal: 1, shield: 0.5, exposed: 2, progress: 0, kill: 0.5 })
+	damage: objectiveOf(DEFAULT_PLAN_WEIGHTS, "damage"),
+	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 0.5, shield: 0.3, selfHeal: 1, allyHeal: 1, progress: 0.2 }, "heal"),
+	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 0.5, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, progress: 0.2 }, "support"),
+	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 2, shield: 0.5, selfHeal: 1, allyHeal: 1, progress: 0 }, "survival")
 }
-
-/** Poids à agressivité 0 (prudent : se soigne, se protège, pèse le danger) et 100 (ardent : va au contact et frappe). Non calibrés. */
-const PRUDENT: Weights = { damage: 0.8, heal: 1, shield: 0.4, exposed: 1.2, progress: 0.4, kill: 0.3 }
-const ARDENT: Weights = { damage: 1.2, heal: 0.1, shield: 0, exposed: 0.2, progress: 2.5, kill: 0.7 }
-const BASE: Weights = { damage: 1, heal: 0.5, shield: 0, exposed: 0.5, progress: PROGRESS_WEIGHT, kill: 0.5 }
-
-/**
- * Objectif du livre pour une agressivité de 0 à 100 : c'est elle qui départage les scénarios retenus. Peu agressif :
- * soin et bouclier valent plus, le danger exposé pèse plus, l'approche sans tir presque rien. Très agressif : les
- * dégâts, la mise à mort et l'approche priment, soin et bouclier ne servent plus que s'ils évitent la mort (la pénalité
- * létale de `BookBeam.ts` ne dépend pas de l'agressivité). 50 = `OBJECTIVES.damage`.
- */
-export function objectiveFor(aggression: number): BookObjective {
-	const a = Math.max(0, Math.min(100, aggression))
-	const [from, to, t] = a <= 50 ? [PRUDENT, BASE, a / 50] : [BASE, ARDENT, (a - 50) / 50]
-	const mix = (key: keyof Weights): number => from[key] + (to[key] - from[key]) * t
-	return weighted(`aggression ${a}`, { damage: mix("damage"), heal: mix("heal"), shield: mix("shield"),
-		exposed: mix("exposed"), progress: mix("progress"), kill: mix("kill") })
-}
-

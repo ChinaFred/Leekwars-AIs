@@ -66,7 +66,7 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, chips = [], enemi
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSight: 0, lineOfSightCalls: 0 })
-	return { me, context: { reachable, threat }, profile: new LeekProfile(50) }
+	return { me, context: { reachable, threat }, profile: new LeekProfile() }
 }
 
 const stepJson = (step) => JSON.stringify([step.key, step.group, step.shotCell.id, step.finalCell.id, step.beforeMp, step.afterMp, step.combo.items, step.net,

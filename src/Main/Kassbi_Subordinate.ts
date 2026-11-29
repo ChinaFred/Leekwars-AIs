@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { guarded } from "../Toolbox/Debug.js"
@@ -12,7 +12,10 @@ import { logRole } from "../Team/TeamRoles.js"
  * chef (Kassbi mort, ou seul), il publie à son tour ses ordres. Chaque poireau exécute sa propre IA : l'état
  * du module (mémoire, historique, tableau d'ordres) est le sien, seul un message passe de l'un à l'autre.
  */
-const leekProfile = new LeekProfile(50)
+/** Poids du choix des plans du subalterne (voir `Kassbi_Book.ts` pour le sens de chacun). */
+const leekProfile = new LeekProfile({
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: 1.25
+})
 
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
