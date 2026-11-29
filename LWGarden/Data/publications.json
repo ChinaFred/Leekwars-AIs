@@ -606,5 +606,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "17d36bc",
+  "account": "Kassbi",
+  "published_at": 1795954106,
+  "published_at_iso": "2026-11-29T12:08:26Z",
+  "commit": "17d36bc66f51ad353d79407cceb922a1e2a9b8f7",
+  "committed_at": 1795953982,
+  "subject": "feat(livre): soins ennemis dans les tours simulés du faisceau",
+  "message": "feat(livre): soins ennemis dans les tours simulés du faisceau\n\nPourquoi : combat 55080673 tour 3 (défaite), corps à corps à 372,8 de danger retenu pour une mise à mort simulée sur BabyTangLad (507 PV) simulé sans soin ; il s'est soigné de 70 puis 54, Kassbi est tombé à 122 PV.\nVersion: Dans les tours simulés du livre, l'ennemi se soigne d'après ses puces de soin connues.\nStratégie: à chaque phase adverse simulée (nextState, y compris celle qui suit le tour réel), un ennemi vivant regagne EnemyMemory.expectedHeal = somme sur ses puces de soin connues de soin moyen x (1 + sagesse de base / 100) / max(1, cooldown), plafonné à ses PV manquants ; avant : aucun soin. Ni critique, ni boost de sagesse, ni PT, ni bulbes. Mise à mort au tour réel inchangée ; aux tours simulés victoire et prime lisent les PV soignés. Risque : Kassbi plus prudent contre des soigneurs qu'il bat aujourd'hui ; un soin surestimé rend tout tir inutile (Kassbi attend), limite létale inchangée.\nTests: npm run typecheck ; npm test (825 réussis, 0 échec) ; combat-book-beam : cas 55080673 (soigneur : tir à distance au lieu du corps à corps ; sans puce de soin : inchangé ; échoue sans le soin simulé).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bzyzv9SkCyhAjeimi",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 11,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
