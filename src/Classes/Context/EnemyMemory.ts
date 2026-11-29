@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
-import { hasDamage, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
+import { hasDamage, purePoisonOf, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
 import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
@@ -305,7 +305,7 @@ export class EnemyMemory {
 	 * buffs en cours) ; PT = max(`maxTpSeen`, `entity.tp`) (hypothèse : `entity.tp` pendant mon tour peut être
 	 * ses PT restants, le maximum observé estime ses PT au prochain tour) ; armes = l'ÉQUIPÉE (sans coût) et
 	 * les autres armes connues à dégâts (1 PT de changement, une seule arme par plan) ;
-	 * puces = connues, offensives et prêtes (`isChipReady`) ; cases de tir = cases atteignables avec ses PM
+	 * puces = connues, prêtes (`isChipReady`), à dégâts ou de poison pur (`purePoisonOf`, × (1 + magie / 100)) ; cases de tir = cases atteignables avec ses PM
 	 * (`maxMpSeen`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
 	 * offensif, ≤ ~4 × 500 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
@@ -356,7 +356,7 @@ export class EnemyMemory {
 			const weapon = enemy.weapon ?? null
 			const otherWeapons = profile.knownWeapons.filter((known) =>
 				hasDamage(known) && known.id !== weapon?.id)
-			const chips = profile.knownChips.filter((chip) => hasDamage(chip) && profile.isChipReady(chip))
+			const chips = profile.knownChips.filter((chip) => (hasDamage(chip) || purePoisonOf(chip) > 0) && profile.isChipReady(chip))
 			const science = enemy.science ?? 0
 			const boosts = profile.knownChips.filter((chip) =>
 				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && profile.isChipReady(chip))
@@ -373,6 +373,7 @@ export class EnemyMemory {
 				chips,
 				boosts,
 				science,
+				magic: enemy.magic ?? 0,
 				reachable: computeReachableCells(enemy, profile.maxMpSeen, turn, { ignoreEntityId: me.id })
 			})
 		}

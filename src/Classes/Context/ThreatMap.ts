@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -11,6 +11,7 @@ import {
 	areaOffsets,
 	EMPTY_PLAN,
 	planShots,
+	poisonCandidate,
 	ShotCandidate,
 	ShotItem,
 	ShotPlan,
@@ -201,8 +202,8 @@ export interface ThreatEnemy {
 	 */
 	readonly otherWeapons?: readonly Weapon[]
 	/**
-	 * Puces connues et PRÊTES (cooldown déjà filtré par l'appelant) ; seules celles avec dégâts comptent. Une puce
-	 * sans cooldown de base compte autant de fois que ses PT et `maxUses` le permettent (`chipUsesOf`).
+	 * Puces connues et PRÊTES (cooldown déjà filtré par l'appelant) ; seules celles avec dégâts ou de poison pur (`poisonCandidate`)
+	 * comptent. Une puce sans cooldown de base compte autant de fois que ses PT et `maxUses` le permettent (`chipUsesOf`).
 	 */
 	readonly chips: readonly Chip[]
 	/**
@@ -214,6 +215,8 @@ export interface ThreatEnemy {
 	readonly boosts?: readonly Chip[]
 	/** Science de l'ennemi (amplifie `BUFF_STRENGTH` et `BUFF_TP`) ; absente = 0. */
 	readonly science?: number
+	/** Magie de l'ennemi (amplifie le poison de ses puces de poison pur, `poisonCandidate`) ; absente = 0. */
+	readonly magic?: number
 	/** Cases atteignables par l'ennemi EN IGNORANT mon entité comme obstacle. */
 	readonly reachable: ReachableCells
 }
@@ -637,7 +640,7 @@ function prepareVariant(
 		.map((entry) => ({ ...entry, index: indexOf(entry.candidate.item) }))
 	const chips: ShotCandidate[] = []
 	for (const chip of enemy.chips) {
-		const candidate = toCandidate(chip, true, strength)
+		const candidate = toCandidate(chip, true, strength) ?? poisonCandidate(chip, enemy.magic ?? 0)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			chips.push(candidate)
 		}
