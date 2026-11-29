@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -34,7 +34,7 @@ export const SPEECH_LEEK_LIFE = [
   "Je suis le prédateur ultime du potager.",
   "Approche ; j'ai justement un petit creux."
 ];
-/** Récit de Poireautecteur (`Main/Poireautecteur_Book.ts`) : la mangeaille et la fête. */
+/** Récit de Poireautecteur (dit par le poireau de ce nom, `lifeLinesOf`) : la mangeaille et la fête. */
 export const SPEECH_POIREAUTECTEUR_LIFE = [
   "Je suis né au fond du potager, juste sous la fenêtre de la cuisine.",
   "Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote.",
@@ -61,6 +61,13 @@ export const SPEECH_POIREAUTECTEUR_LIFE = [
   "Vous êtes tous invités au banquet… après votre défaite.",
   "Allez, un dernier tour de piste et on passe à table !"
 ];
+/**
+ * Récit du poireau qui parle, choisi par son NOM et non par le fichier d'IA exécuté (un test ou une affectation du site peut mettre
+ * n'importe quelle IA sur un poireau) : Poireautecteur a le sien, Kassbi `SPEECH_LEEK_LIFE`, tout autre nom (subalterne) aussi.
+ */
+export function lifeLinesOf(leekName: string): readonly string[] {
+	return leekName === "Poireautecteur" ? SPEECH_POIREAUTECTEUR_LIFE : SPEECH_LEEK_LIFE
+}
 export const SPEECH_GREETINGS = [
   "Salut à vous.",
   "Bien le bonjour.",
