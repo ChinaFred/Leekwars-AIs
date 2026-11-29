@@ -1,8 +1,11 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "./BulbTurn.js"
+import { sendAttackOrder } from "./TeamOrders.js"
+import { electLeader, teamMembers } from "./TeamRoles.js"
+import { nearestEnemy } from "../Classes/Context/Targets.js"
 
 /**
  * Invocation de bulbes, jouée EN FIN DE TOUR avec les PT que le plan n'a pas utilisés : elle ne retire jamais un tir au
@@ -106,4 +109,15 @@ export function summonBulbIfSpare(me: Me): boolean {
 	const result = summoner.summon(chip, cell, bulbAi)
 	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
 	return true
+}
+
+/**
+ * Le chef (équipé d'une puce d'invocation) envoie en fin de tour sa cible aux bulbes : celle de son plan, sinon l'ennemi le plus
+ * proche. Sans puce d'invocation ou si je ne suis pas le chef élu : aucun message.
+ */
+export function publishTargetToBulbs(me: Me, planTarget: Entity | null): boolean {
+	if (!me.chips.some(isSummonChip)) return false
+	if (electLeader(teamMembers()) !== me.id) return false
+	const target = planTarget ?? nearestEnemy()
+	return target !== null && sendAttackOrder(me, target.id)
 }

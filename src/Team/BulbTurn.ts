@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { readAttackOrder } from "./TeamOrders.js"
 import { electLeader, teamMembers } from "./TeamRoles.js"
 
 const FILE = "src/Team/BulbTurn.ts"
@@ -16,8 +17,8 @@ function distance(a: Cell, b: Cell): number {
 
 /**
  * Ennemi visé par le bulbe : celui que le chef menace en premier, soit le plus proche du chef (à égalité le plus
- * petit `id`). Sans chef vivant, le plus proche du bulbe. Le chef ne communique pas sa cible (messages non confirmés) :
- * c'est une approximation, à remplacer par l'ordre du chef quand le protocole sera connu.
+ * petit `id`). Sans chef vivant, le plus proche du bulbe. Sans ordre
+ * valide du chef (message `TeamOrders.ts`), c'est une approximation.
  */
 export function focusEnemy(from: Cell, enemies: readonly Entity[]): Entity | null {
 	let best: Entity | null = null
@@ -58,8 +59,16 @@ function strike(me: Me, target: Entity, budget: { left: number }): boolean {
 	return acted
 }
 
+/** Cible du bulbe : l'ordre du chef s'il est valide (ennemi vivant), sinon l'approximation `focusEnemy`. */
+export function bulbTarget(me: Me, leaderId: number | null, leaderCell: Cell, enemies: readonly Entity[]): Entity | null {
+	const ordered = leaderId === null ? null : readAttackOrder(me, leaderId)
+	const target = ordered === null ? undefined : enemies.find((enemy) => enemy.id === ordered)
+	log(() => target === undefined ? `[Team] bulb: no valid order (${ordered ?? "none"}), fallback focus` : `[Team] bulb: order from leader, attack #${target.id}`, LOG_CONTEXT.STRATEGY)
+	return target ?? focusEnemy(leaderCell, enemies)
+}
+
 /**
- * Tour du bulbe : il suit le chef élu (`TeamRoles.ts`), attaque l'ennemi `focusEnemy` de ce chef, s'approche s'il ne peut
+ * Tour du bulbe : il suit le chef élu (`TeamRoles.ts`), attaque l'ennemi que le chef lui ordonne (`bulbTarget`), s'approche s'il ne peut
  * pas encore le frapper, puis frappe. Il ne soigne pas, ne se protège pas et ne planifie pas : un bulbe a peu de PT et de
  * puces, ce premier jeu est volontairement simple. Un bulbe qui ne reconnaît pas de chef joue pour lui-même.
  */
@@ -69,7 +78,7 @@ export function playBulbTurn(): void {
 		const enemies = aliveEnemies()
 		const leaderId = electLeader(teamMembers())
 		const leader = leaderId === null ? undefined : Fight.getAllies().find((ally) => ally.id === leaderId)
-		const target = focusEnemy((leader ?? me).cell, enemies)
+		const target = bulbTarget(me, leaderId, (leader ?? me).cell, enemies)
 		log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, target #${target?.id ?? "none"}`, LOG_CONTEXT.STRATEGY)
 		if (target === null) return
 		const budget = { left: MAX_ACTIONS }

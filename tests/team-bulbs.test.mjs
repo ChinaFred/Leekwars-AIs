@@ -6,6 +6,7 @@ installGlobals()
 const roles = await import("../dist/Team/TeamRoles.js")
 const summoning = await import("../dist/Team/BulbSummoning.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
+const orders = await import("../dist/Team/TeamOrders.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 
 const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon })
@@ -103,4 +104,40 @@ test("bulb focus: the enemy closest to the leader, lowest id on a tie", () => {
 	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, [far, near]).id, 4)
 	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, [near, tie]).id, 1)
 	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, []), null)
+})
+
+test("leader with a summon chip sends its target by message at the end of the turn", () => {
+	const world = makeTurnWorld({ turnNumber: 6 })
+	world.me.chips = [bulbChip()]
+	const sent = []
+	world.me.sendAll = (type, params) => { sent.push([type, params]); return true }
+	kassbi.turn()
+	assert.deepEqual(sent, [[2, world.enemy.id]])
+})
+
+test("no summon chip: no message", () => {
+	const world = makeTurnWorld({ turnNumber: 6 })
+	const sent = []
+	world.me.sendAll = (type, params) => { sent.push([type, params]) }
+	kassbi.turn()
+	assert.deepEqual(sent, [])
+})
+
+test("order: last attack message of the leader only, array or object form, missing API tolerated", () => {
+	const me = { getMessages: () => [[5, 2, [7]], [9, 2, 8], [5, 1, 3], { author: { id: 5 }, type: 2, params: 6 }] }
+	assert.equal(orders.readAttackOrder(me, 5), 6)
+	assert.equal(orders.readAttackOrder(me, 9), 8)
+	assert.equal(orders.readAttackOrder(me, 4), null)
+	assert.equal(orders.readAttackOrder({}, 5), null)
+	assert.equal(orders.sendAttackOrder({}, 3), false)
+})
+
+test("bulb target: the leader's order, else the closest-to-leader fallback", () => {
+	const near = { id: 4, cell: { x: 3, y: 3 } }
+	const far = { id: 2, cell: { x: 9, y: 9 } }
+	const withOrder = { getMessages: () => [[5, 2, 2]] }
+	assert.equal(bulbTurn.bulbTarget(withOrder, 5, { x: 3, y: 4 }, [near, far]).id, 2)
+	const deadOrder = { getMessages: () => [[5, 2, 99]] }
+	assert.equal(bulbTurn.bulbTarget(deadOrder, 5, { x: 3, y: 4 }, [near, far]).id, 4)
+	assert.equal(bulbTurn.bulbTarget({}, 5, { x: 3, y: 4 }, [near, far]).id, 4)
 })
