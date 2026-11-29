@@ -16,6 +16,7 @@ const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
+const { BULB_BEHAVIOR, effectiveBulbTurns } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -635,8 +636,9 @@ test("levels: each level reports the ops of its candidate loop, grouping + retre
 })
 
 // Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 : casque, caillou 2-34, bandage 23-28, protéine 80-100
-// force brute 2 tours), Kassbi niveau 49 et force 160 (combat 55084891). Le bulbe joue juste après moi avec SES poids (profil des
-// bulbes) ; ses actions valent avec les miens. Arme : 2 tirs de 4 PT sur 10 ; l'invocation (6 PT) coûte un tir au tour 1.
+// force brute 2 tours), Kassbi niveau 49 et force 160 (combat 55084891). Le bulbe invoqué n'est pas joué : sa valeur est la moyenne
+// N_eff x V̄ (`BookSummonValue.ts`) ; un bulbe déjà sur le terrain joue son tour simulé avec SES poids (profil des bulbes). Arme : 2 tirs
+// de 4 PT sur 10 ; l'invocation (6 PT) coûte un tir au tour 1.
 const bulbKit = () => [
 	chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)], { maxRange: 4 }), chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 }),
 	chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { needsLos: true, maxRange: 6 }), chip(8, "protein", 3, 3, [feature(38, 80, 100, 2)], { maxRange: 4 })
@@ -645,17 +647,29 @@ const punyBulb = (kit) => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
 	minRange: 1, maxRange: 3, needsLos: true, bulbChips: kit, bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 12: [0, 100], 13: [0, 0] }
 })
 const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 })
-const summonBeam = (damage, { kit = bulbKit(), life = 300 } = {}) => {
-	const w = world({ chips: [punyBulb(kit)], strength: 160, life })
+/** Bulbe chétif vivant de `w.me` (invocateur niveau 49 : 90 PV, force, agilité, sagesse, science 16, 4 PT, 3 PM) sur la case (x, y). */
+const bulbOnField = (w, id, [x, y], life = 90) => {
+	const entity = { id, name: "puny_bulb", summoned: true, summoner: w.me, life, maxLife: 90, tp: 4, maxTP: 4, mp: 3, maxMP: 3, strength: 16, agility: 16,
+		wisdom: 16, science: 16, magic: 0, resistance: 0, absoluteShield: 0, relativeShield: 0, effects: [], launchedEffects: [], weapons: [],
+		chips: bulbKit(), cell: w.cells.get(`${x},${y}`) }
+	entity.cell.entity = entity
+	return entity
+}
+const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)] } = {}) => {
+	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }) })
 	w.me.level = 49
 	w.me.summon = () => 1
 	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
 	w.me.weapons = [w.me.weapon]
-	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, bulbProfile })
+	const field = bulbs.map(([id, at, hp]) => bulbOnField(w, id, at, hp))
+	if (field.length > 0) Fight.getAllies = () => [w.me, ...field]
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth, bulbProfile })
 	const bestWith = (summons) => run.result.beam.find((node) => (node.steps[0].summon !== null) === summons) ?? null
 	return { run, best: run.result.best, withSummon: bestWith(true), without: bestWith(false) }
 }
-const casts = (step) => step.summon.turn.casts.map((cast) => cast.aid.chip.name).join()
+/** Meilleure invocation candidate du tour 1 (score de l'étape). */
+const topSummon = (run) => run.trace.candidates.filter((step) => step.summon !== null).sort((a, b) => b.score - a.score)[0]
+const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message ?? ""} ${actual} != ${expected}`)
 
 test("summon in the beam: a clearly better combo in range is kept, the summon candidate loses on the score", () => {
 	const { run, best, withSummon } = summonBeam(30)
@@ -663,29 +677,97 @@ test("summon in the beam: a clearly better combo in range is kept, the summon ca
 	assert.equal(best.steps[0].combo.weaponShots, 2)
 	const candidates = run.trace.candidates.filter((step) => step.summon !== null)
 	assert.ok(candidates.length > 0, "the summon was a candidate of turn 1")
-	assert.equal(Math.max(...candidates.map((step) => step.score)).toFixed(2), "78.00", "1 shot (78) + the bulb's protein on me (worth my next turn) against 2 shots (156)")
-	assert.equal(casts(withSummon.steps[0]), "protein")
-	assert.deepEqual([best.score.toFixed(2), withSummon.score.toFixed(2)], ["312.00", "287.38"])
+	const top = topSummon(run)
+	assert.equal(top.combo.weaponShots, 1, "the summon takes the TP of one shot")
+	near(top.score, 78 + top.summon.value.total, "1 shot (30 x 2.6 = 78) + the average value of the bulb")
+	assert.ok(top.score < 156, "against 2 shots (156)")
+	assert.equal(best.score.toFixed(2), "312.00")
+	assert.ok(withSummon.score < best.score)
 })
 
-// Seuil : 1 tir + bulbe (protéine sur moi : +90 de force à mon tour 2, poids 0,6 ; puis 2 cailloux 20,98 aux tours 2 et 3) contre 2 tirs.
-// À 15 : le bulbe choisit la protéine (gain estimé 27 pour lui) qui ne me rapporte que 0,6 × 27 = 16,2 ; un bulbe au seul caillou
-// (modèle d'avant, 20,98 dès ce tour) ferait invoquer. Blessé (200/300 PV), il soigne (29,58, pesé 0,5 chez moi) et frappe : 35,77.
-test("summon in the beam: the simulated value decides between one shot + the bulb and two shots (bulb's choice, my weights)", () => {
-	const at13 = summonBeam(13)
-	assert.notEqual(at13.best.steps[0].summon, null, "13: summon now")
-	assert.equal(at13.best.steps[0].combo.weaponShots, 1)
-	assert.deepEqual([at13.best.score.toFixed(2), at13.without.score.toFixed(2)], ["136.42", "135.20"])
-	const at15 = summonBeam(15)
-	assert.equal(at15.best.steps[0].summon, null, "15: two shots")
-	assert.deepEqual([at15.best.score.toFixed(2), at15.withSummon.score.toFixed(2), casts(at15.withSummon.steps[0])], ["156.00", "154.18", "protein"])
-	const pebbleOnly = summonBeam(15, { kit: [bulbKit()[1]] })
-	assert.notEqual(pebbleOnly.best.steps[0].summon, null, "a pebble-only bulb would be summoned")
-	assert.deepEqual([pebbleOnly.best.score.toFixed(2), pebbleOnly.without.score.toFixed(2)], ["158.96", "156.00"])
-	const wounded = summonBeam(15, { life: 200 })
-	const first = wounded.best.steps[0]
-	assert.deepEqual([casts(first), first.summon.turn.damage.toFixed(2), first.summon.value.toFixed(2)], ["bandage", "20.98", "35.77"])
-	assert.deepEqual([wounded.best.score.toFixed(2), wounded.without.score.toFixed(2)], ["188.54", "168.37"])
+// (a) Avant, le tour du bulbe invoqué était joué à chaque tour simulé (`bulbsRound`) : sa valeur croissait avec la profondeur (1 tour à
+// profondeur 1, 2 à 2, 3 à 3, souvent 1 quand la recherche était coupée). Maintenant : la même valeur au tour 1, rien d'autre dans le
+// score de l'enchaînement (`node.score` = somme pondérée des scores d'étapes, aucun tour de bulbe simulé), à toute profondeur.
+test("summon value: the same at depth 1, 2 and 3, and the only trace of the bulb in a sequence (no simulated bulb turn)", () => {
+	const valuesAt = (depth) => new Map(summonBeam(15, { depth }).run.trace.candidates.filter((step) => step.summon !== null)
+		.map((step) => [step.key, step.summon.value.total]))
+	const [one, two, three] = [1, 2, 3].map(valuesAt)
+	assert.ok(one.size > 0)
+	assert.deepEqual([...two], [...one])
+	assert.deepEqual([...three], [...one])
+	for (const depth of [1, 2, 3]) {
+		const { run } = summonBeam(15, { depth })
+		const nodes = run.result.beam.filter((node) => node.steps[0].summon !== null)
+		assert.ok(nodes.length > 0, `depth ${depth}: a sequence summons now`)
+		for (const node of nodes) {
+			near(node.score, node.steps.reduce((sum, step, k) => sum + TURN_WEIGHTS[k] * step.score, 0), `depth ${depth}: ${node.key}`)
+			assert.ok(node.state.bulbs.length === 1 && node.state.bulbs[0].id < 0, "the summoned bulb is kept in the state, valued, never played")
+		}
+	}
+})
+
+// (f) Seule la valeur change : même monde, même arme. Un bulbe vaut plus quand je suis blessé (soin) : le score de l'invocation monte, et
+// l'enchaînement qui invoque passe devant les tirs à partir d'une faiblesse des tirs qui dépend de cette valeur, jamais d'un numéro de tour.
+test("summon in the beam: its score rises with the average value and decides against shots, without any turn rule", () => {
+	const at = (life, damage) => {
+		const { run, best } = summonBeam(damage, { life })
+		return { value: topSummon(run).summon.value.total, score: topSummon(run).score, summoned: best.steps[0].summon !== null }
+	}
+	const lives = [300, 270, 240, 200]
+	const values = lives.map((life) => at(life, 15).value)
+	for (let i = 1; i < values.length; i++) assert.ok(values[i] > values[i - 1], `life ${lives[i]}: more value than life ${lives[i - 1]}`)
+	const scores = lives.map((life) => at(life, 15).score)
+	for (let i = 1; i < scores.length; i++) assert.ok(scores[i] > scores[i - 1], "the score of the candidate follows its value")
+	// Plus mes tirs sont faibles, plus l'invocation passe devant ; blessé, elle passe devant plus tôt. Aucune autre règle.
+	const firstSummon = (life) => { for (let damage = 40; damage >= 1; damage--) if (at(life, damage).summoned) return damage; return 0 }
+	const healthy = firstSummon(300)
+	const wounded = firstSummon(200)
+	assert.ok(healthy > 0 && wounded > healthy, `summon beats shots up to ${healthy} per shot healthy, ${wounded} wounded`)
+	assert.ok(wounded < 40, "two shots of 40 beat the bulb however wounded I am")
+	assert.equal(at(300, healthy).summoned && !at(300, healthy + 1).summoned, true, "one threshold, no hole")
+})
+
+// (c) Soin : jamais au-delà de mes PV manquants (plus les dégâts que j'encaisse). Intact et sans exposition : 0.
+test("summon value: intact, no heal value; wounded, the heal follows what I miss; exposed, the damage to come counts", () => {
+	const turns = effectiveBulbTurns()
+	const heal = (options) => topSummon(summonBeam(15, options).run).summon.value.heal
+	assert.equal(heal({}), 0, "intact and nothing exposed")
+	near(heal({ life: 270 }), 0.5 * BULB_BEHAVIOR.heal * 30 / turns, "30 missing, shared over the turns of the bulb")
+	near(heal({ life: 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "a wound over the bandage: one bandage per turn at most")
+	// Intact mais exposé (danger 100 sur chaque case, rien de bloqué) : le faisceau compte 50 % du danger exposé comme dégâts du tour.
+	near(heal({ danger: () => 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "intact, 50 damage taken per turn: a bandage is useful")
+})
+
+// (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.
+test("summon value: with a bulb already alive, the second candidate is worth less and counts no protein and no heal", () => {
+	const first = topSummon(summonBeam(15, { life: 200 }).run).summon.value
+	const { run } = summonBeam(15, { life: 200, bulbs: [[20, [5, 4]]] })
+	const second = topSummon(run).summon.value
+	assert.ok(first.heal > 0 && first.boost > 0, "alone, the bulb heals and boosts")
+	assert.deepEqual([second.heal, second.boost], [0, 0])
+	near(second.total, effectiveBulbTurns() * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "only the pebble: 18 x 1.16 x 1.0048")
+	assert.ok(second.total < first.total)
+	// Dans l'enchaînement : la puce d'invocation ne revient pas avant 4 tours, une seconde puce d'un autre bulbe voit le premier (invoqué
+	// au tour 1, valorisé, non joué) : sa protéine et son soin ne comptent plus.
+	const twice = summonBeam(1, { life: 200, depth: 2, chips: [punyBulb(bulbKit()), { ...punyBulb(bulbKit()), id: 74, name: "puny_bulb_2" }] })
+	const chained = twice.run.result.beam.find((node) => node.steps.length === 2 && node.steps[0].summon !== null && node.steps[1].summon !== null)
+	assert.ok(chained !== undefined, "a sequence summons twice")
+	const [one, two] = chained.steps.map((step) => step.summon.value)
+	assert.ok(one.heal > 0 && one.boost > 0)
+	assert.deepEqual([two.heal, two.boost], [0, 0])
+	assert.equal(chained.state.bulbs.length, 2)
+})
+
+// (b) Protéine d'un bulbe sur moi : elle couvre 2 de mes tours (le moteur la fait tomber au début du tour du bulbe T + 2 : mes tours T + 1
+// et T + 2 ; combats 55084891, 55084979). Avant : durée − 1 = 1 tour. Un bulbe mort ou absent ne donne rien.
+test("a bulb on the field: its protein on me lasts 2 of my turns (not 1); a dead bulb, or none, gives nothing", () => {
+	const boostsAfterTurn = (bulbs) => summonBeam(15, { depth: 1, bulbs }).run.result.beam.map((node) => node.state.buffs.filter((buff) => buff.stat === "strength"))
+	const alive = boostsAfterTurn([[20, [5, 4]]])
+	assert.ok(alive.every((buffs) => buffs.length === 1 && buffs[0].value === 90 && buffs[0].turns === 2), JSON.stringify(alive))
+	assert.deepEqual(boostsAfterTurn([[20, [5, 4], 0]]).flat(), [], "dead bulb")
+	assert.deepEqual(boostsAfterTurn([]).flat(), [], "no bulb: the summon is valued, no boost is simulated")
+	// Deux bulbes sur le terrain : une seule protéine (elle ne s'empile pas).
+	assert.ok(boostsAfterTurn([[20, [5, 4]], [21, [5, 6]]]).every((buffs) => buffs.length === 1))
 })
 
 // --- un mort ne frappe plus : parts du danger par ennemi (`ThreatMap.breakdownAt`, `BeamEnv.partAt`) ---------------------------------
@@ -772,14 +854,24 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
 })
 
 test("summoned bulb after a kill: the enemy I just killed no longer makes its cells lethal", () => {
-	// 14 PT : invocation (6) + 2 tirs (40 >= 1,1 x 30) achèvent A, qui menacerait chaque case de 500 (plus que les PV du bulbe) ; B : 10.
-	const w = world({ tp: 14, chips: [punyBulb(bulbKit())], enemies: [[10, 5, 30], [10, 7, 1000]], threats: () => [[2, 500], [3, 10]] })
+	// 14 PT : invocation (6) + 2 tirs (40 >= 1,1 x 30) achèvent A, qui menacerait chaque case de x >= 7 de 500 (plus que les PV du bulbe) ;
+	// B : 10. A mort, ces cases ne sont plus mortelles : le bulbe se pose sur la case valide la plus proche de B.
+	const w = world({ tp: 14, chips: [punyBulb(bulbKit())], enemies: [[10, 5, 30], [10, 7, 1000]], threats: (cell) => [[2, cell.x >= 7 ? 500 : 0], [3, 10]] })
 	w.me.level = 49
 	w.me.summon = () => 1
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
 	const summoned = run.trace.candidates.filter((step) => step.summon !== null && step.target?.enemy.id === 2 && step.outcome.kills)
 	assert.ok(summoned.length > 0, "A achevé avec une invocation")
-	for (const step of summoned) assert.deepEqual([step.danger, step.summon.turn.lethal], [10, false], step.key)
+	const reach = (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 7)
+	for (const step of summoned) {
+		assert.equal(step.danger, 10, step.key)
+		const from = step.finalCell
+		const nearest = Math.min(...[...w.cells.values()].filter((cell) => {
+			const d = Math.abs(cell.x - from.x) + Math.abs(cell.y - from.y)
+			return d >= 1 && d <= 3 && cell.entity === null && cell.id !== from.id
+		}).map(reach))
+		assert.equal(reach(step.summon.cell), nearest, `${step.key}: the safe cell nearest to B`)
+	}
 })
 
 test("summon with a follow-up (finish A, then hit B): the follow-up gives up its TP first, then disappears; A stays finished", () => {
