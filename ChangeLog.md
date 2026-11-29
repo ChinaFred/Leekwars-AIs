@@ -4,6 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Bulbes : invocation jusqu'à la limite du jeu `Fight.SUMMON_LIMIT` (8 invocations vivantes par équipe, repli 8) au lieu de notre borne de 3.
+- 2026-11-29 — Équipe : canal limité à `Network` et `Message.Type.CUSTOM` des typings officiels (fin de la recherche par nom et des types devinés).
+- 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %, livre 75 % / 70 % en duel) ; réserve d'exécution 1 % + 2 segments (avant 3 %).
 - 2026-11-29 — Messages d'équipe par `Network` (doc officielle) ; avant, canal introuvable à chaque tour (« no message channel ») : le subalterne ne recevait ni ordre ni plan.
 - 2026-11-29 — Plans d'alliés : plafond propre à 95 % des ops (avant : carte coupée à 60 % dès le 2e allié) et PT/PM `maxTP`/`maxMP` (avant : plan à 0 PT après invocation).

@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isCellInLaunchPattern } from "../Classes/Context/LaunchPattern.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { teamChannel } from "./TeamChannel.js"
+import { logBoardMessage, teamChannel } from "./TeamChannel.js"
 
 /**
  * Ordres du chef : la CIBLE DÉSIGNÉE de l'équipe (`focus`). Le chef (`TeamRoles.ts`) la fixe en fin de tour : la cible du plan
@@ -98,11 +98,16 @@ function fresh(orders: TeamOrders, leaderId: number): boolean {
 
 /**
  * Ordre du chef `leaderId` encore valable (tour courant ou précédent) : sur le tableau si `useBoard` (bulbe, module de son
- * invocateur), sinon dans les messages reçus ; un ordre reçu par message est recopié sur le tableau. Null : aucun.
+ * invocateur), sinon dans les messages reçus ; un ordre reçu par message est recopié sur le tableau. Null : aucun. Ordre lu sur le
+ * tableau : ligne `[Team] message from #… (board)` (`TEAM_MESSAGE`).
  */
 export function receiveOrders(leaderId: number | null, useBoard: boolean): { orders: TeamOrders; source: OrdersSource } | null {
 	if (leaderId === null) return null
-	if (useBoard && board !== null && fresh(board, leaderId)) return { orders: board, source: "board" }
+	if (useBoard && board !== null && fresh(board, leaderId)) {
+		const orders = board
+		logBoardMessage(orders.leader, () => encodeOrders(orders))
+		return { orders, source: "board" }
+	}
 	let best: TeamOrders | null = null
 	for (const message of teamChannel()?.received() ?? []) {
 		if (message.author !== leaderId) continue

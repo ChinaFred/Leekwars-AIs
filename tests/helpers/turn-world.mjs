@@ -90,6 +90,33 @@ export function makeTurnWorld({
 	return { actions, me, enemy, ally, calls, cell: (x, y) => cells.get(`${x},${y}`) }
 }
 
+/** Types `Message.Type` des tests : valeurs arbitraires (les typings officiels ne donnent pas les valeurs). */
+export const MESSAGE_TYPE = { CUSTOM: 13, ATTACK: 2 }
+
+/** Message reçu, forme de la classe officielle `Message` : `author` est une entité (son `id`). */
+export function teamMessage(authorId, params, type = MESSAGE_TYPE.CUSTOM) {
+	return { raw: [authorId, type, params], author: { id: authorId }, type, params }
+}
+
+/**
+ * API officielle simulée le temps de `run` : `Network` (`sendAll` et `sendTo` appellent `onSend(type, params)`, `getMessages`
+ * rend `inbox()`) et `Message.Type`, retirés ensuite. Renvoie le résultat de `run`.
+ */
+export function withNetwork({ inbox = () => [], onSend = () => {} }, run) {
+	globalThis.Network = {
+		sendAll: (type, params) => { onSend(type, params) },
+		sendTo: (entity, type, params) => { onSend(type, params); return true },
+		getMessages: () => inbox()
+	}
+	globalThis.Message = { Type: { ...MESSAGE_TYPE } }
+	try {
+		return run()
+	} finally {
+		delete globalThis.Network
+		delete globalThis.Message
+	}
+}
+
 /** Joue `turn` et renvoie les lignes de `console.log` et de `Debug.log` (rapports d'erreur) dans l'ordre. */
 export function captureLines(turn) {
 	const lines = []

@@ -85,7 +85,7 @@ const engineSummon = (world, code = 1) => (chip, cell, callback) => {
 	return code
 }
 
-test("summon passes the bulb AI to the engine; a refusal logs its return code; 3 living bulbs: no summon", () => {
+test("summon passes the bulb AI to the engine; a refusal logs its return code", () => {
 	let world = makeTurnWorld({ turnNumber: 2 })
 	world.me.chips = [bulbChip()]
 	world.me.summon = engineSummon(world)
@@ -99,14 +99,44 @@ test("summon passes the bulb AI to the engine; a refusal logs its return code; 3
 	const lines = captureLines(() => { result = summoning.summonBulbIfSpare(world.me, bulbProfile) })
 	assert.equal(result, false)
 	assert.ok(lines.some((line) => line.includes("[Team] summon failed: puny_bulb on (8,5) -> -5 TOO_MANY_SUMMONS")), lines.join("\n"))
-	world = makeTurnWorld({ turnNumber: 2 })
+})
+
+/** Équipe avec `living` bulbes vivants et `dead` bulbes morts ; `Fight.SUMMON_LIMIT = limit`, absent si `limit` n'est pas donné. */
+const worldWithBulbs = ({ living, dead = 0, limit }) => {
+	const world = makeTurnWorld({ turnNumber: 2 })
 	world.me.chips = [bulbChip()]
 	world.me.summon = engineSummon(world)
-	const bulbs = [1, 2, 3].map((i) => ({ id: 20 + i, name: "puny_bulb", life: 91, summoned: true }))
+	const bulb = (i, life) => ({ id: 20 + i, name: "puny_bulb", life, summoned: true })
+	const bulbs = Array.from({ length: living + dead }, (_, i) => bulb(i, i < living ? 91 : 0))
 	const allies = Fight.getAllies
 	Fight.getAllies = () => [...allies(), ...bulbs]
-	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), false, `MAX_ACTIVE_BULBS = ${summoning.MAX_ACTIVE_BULBS}`)
+	if (limit !== undefined) Fight.SUMMON_LIMIT = limit
+	return world
+}
+
+// Limite du jeu (doc officielle : SUMMON_LIMIT = 8 invocations vivantes par équipe ; au-delà `summon` renvoie USE_TOO_MANY_SUMMONS).
+// Avant : notre propre borne, 3 bulbes vivants au plus.
+test("summon limit: the game's Fight.SUMMON_LIMIT on living summons of the team, 8 if absent", () => {
+	let world = worldWithBulbs({ living: 3, limit: 8 })
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), true, "3 living bulbs under a limit of 8: the summon is attempted")
+	assert.deepEqual(world.actions, ["summon:8,5"])
+	world = worldWithBulbs({ living: 8, limit: 8 })
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), false, "SUMMON_LIMIT living bulbs: no summon")
 	assert.deepEqual(world.actions, [])
+	world = worldWithBulbs({ living: 7, dead: 1, limit: 8 })
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), true, "a dead bulb does not count")
+	world = worldWithBulbs({ living: 4, limit: 4 })
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), false, "the value of Fight.SUMMON_LIMIT is the one read")
+	world = worldWithBulbs({ living: 7 })
+	assert.equal(summoning.SUMMON_LIMIT_FALLBACK, 8)
+	assert.equal(summoning.summonLimit(), 8, "Fight.SUMMON_LIMIT absent: fallback 8")
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), true)
+	world = worldWithBulbs({ living: 8 })
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), false)
+	for (const invalid of [0, -1, 2.5, "8", Number.NaN]) {
+		Fight.SUMMON_LIMIT = invalid
+		assert.equal(summoning.summonLimit(), 8, `invalid Fight.SUMMON_LIMIT ${String(invalid)}: fallback 8`)
+	}
 })
 
 test("summon detection: Entity.summoned, or instanceof Bulb; never the summon() method of Me", () => {

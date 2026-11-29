@@ -1,88 +1,52 @@
 // @version:5.8
-// file version: 2
+// file version: 4
+import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
  * Canal de messages entre alliés. Chaque poireau exécute sa propre IA : seul un message passe de l'un à l'autre (un bulbe, lui,
  * partage le module de son invocateur et lit ses ordres sans message, `TeamOrders.ts`).
  *
- * Doc officielle TypeScript (`leekwars.d.ts` du client) : objet `Network`, « communication entre les poireaux de votre équipe » :
- * `Network.sendTo(entity, type, params)`, `sendAll(type, params)`, `getMessages(entity?)` ; un message est un `Message` (`author` :
- * l'entité alliée qui l'a envoyé, `type`, `params`, `raw` = `[auteur, type, params]`). Aide LeekScript : un message adressé à une
- * entité est effacé à la fin de son tour (le suiveur lit ceux reçus depuis son tour précédent). Avant : `Network` n'était pas
- * cherché, canal absent à chaque tour (`no message channel`, combat 55084891). Les fonctions restent cherchées par nom (`Network`,
- * puis `globalThis`, `Fight`, `Fight.me`), sans erreur si absentes : chacun applique alors la règle locale. Type du message :
- * `Message.CUSTOM` (ou `Message.Type.CUSTOM`), sinon `MESSAGE_CUSTOM`, `MESSAGE_ATTACK`, sinon 0 ; nos messages se reconnaissent
- * à leur étiquette, pas au type.
+ * API officielle (`leekwars.d.ts` du client, github.com/leek-wars/leek-wars `public/leekwars.d.ts`, copie partielle dans
+ * `types/leekwars.d.ts`) : `Network.sendAll(type, params)` envoie à toutes les entités alliées, `Network.getMessages()` rend mes
+ * messages, des objets `Message` (`author` : l'entité, `type`, `params`). Doc LeekScript : `sendAll` coûte 40 opérations (`sendTo`,
+ * vers un seul allié, 15) ; un message est effacé à la fin du tour de son destinataire (le suiveur lit donc ceux reçus depuis son
+ * tour précédent) ; 200 messages alliés au plus entre deux tours. Type envoyé : `Message.Type.CUSTOM` (paramètres libres) ; nos
+ * messages se reconnaissent à leur étiquette, pas au type. Sans `Network`, sans `Message` (hors du jeu) ou sans `Message.Type.CUSTOM`
+ * numérique : pas de canal, chacun applique la règle locale de `TeamOrders.ts`. Pas de type de repli : `ATTACK` est une demande
+ * d'attaque, que l'IA d'un allié d'un autre éleveur pourrait suivre.
+ * Journal (contexte `TEAM_MESSAGE`) : `logTeamMessages` affiche les messages reçus au tour d'un suiveur ou d'un bulbe,
+ * `logBoardMessage` l'ordre ou le plan qu'un bulbe lit sur le tableau.
  */
-type Callable = (...args: unknown[]) => unknown
-
 export interface Received {
 	readonly author: number
+	/** `type` du `Message`, null s'il n'est pas un nombre. */
+	readonly type: number | null
 	readonly params: unknown
 }
 
 export interface Channel {
-	/** Objet où les fonctions ont été trouvées (`Network`, `global`, `Fight`, `me`), pour le journal. */
+	/** API qui porte le canal (`Network`), pour le journal. */
 	readonly where: string
 	sendAll(params: readonly unknown[]): void
 	received(): Received[]
 }
 
-function holders(): Array<[string, unknown]> {
-	const fight = typeof Fight === "undefined" ? undefined : Fight
-	// Constante globale du moteur (`declare const Network`) : pas forcément une propriété de `globalThis`, lue par son nom.
-	const network = typeof Network === "undefined" ? undefined : Network
-	return [["Network", network], ["global", globalThis], ["Fight", fight], ["me", fight?.me]]
+/** `Message` officiel : `author` est l'entité auteur (son `id`) ; null si l'auteur n'a pas d'`id` numérique. */
+function parse(message: Message | null | undefined): Received | null {
+	if (typeof message?.author?.id !== "number") return null
+	return { author: message.author.id, type: typeof message.type === "number" ? message.type : null, params: message.params }
 }
 
-function find(name: string): { call: Callable; where: string } | null {
-	for (const [where, holder] of holders()) {
-		if (holder === null || holder === undefined) continue
-		const value = (holder as Record<string, unknown>)[name]
-		if (typeof value === "function") return { call: (...args) => (value as Callable).apply(holder, args), where }
-	}
-	return null
-}
-
-function messageType(): number {
-	const constants = globalThis as Record<string, unknown>
-	const message = typeof Message === "undefined" ? undefined : Message as { CUSTOM?: unknown; Type?: { CUSTOM?: unknown } } | undefined
-	for (const value of [message?.CUSTOM, message?.Type?.CUSTOM, constants.MESSAGE_CUSTOM, constants.MESSAGE_ATTACK]) {
-		if (typeof value === "number") return value
-	}
-	return 0
-}
-
-function idOf(value: unknown): number | null {
-	if (typeof value === "number") return value
-	const id = (value as { id?: unknown } | null | undefined)?.id
-	return typeof id === "number" ? id : null
-}
-
-/** Message documenté `[auteur, type, paramètres]`, ou objet `{ author, params }` si l'API TypeScript le rend ainsi. */
-function parse(message: unknown): Received | null {
-	if (Array.isArray(message)) {
-		const author = idOf(message[0])
-		return author === null ? null : { author, params: message[2] }
-	}
-	if (message !== null && typeof message === "object") {
-		const record = message as { author?: unknown; params?: unknown }
-		const author = idOf(record.author)
-		return author === null ? null : { author, params: record.params }
-	}
-	return null
-}
-
-/** Canal disponible ce tour, ou null si `sendAll` ou `getMessages` est introuvable. */
+/** Canal disponible ce tour, ou null hors du jeu (`Network` ou `Message` absent) ou sans `Message.Type.CUSTOM` numérique. */
 export function teamChannel(): Channel | null {
-	const send = find("sendAll")
-	const read = find("getMessages")
-	if (send === null || read === null) return null
+	if (typeof Network === "undefined" || typeof Message === "undefined") return null
+	const type: unknown = Message.Type?.CUSTOM
+	if (typeof type !== "number") return null
 	return {
-		where: send.where,
-		sendAll(params) { send.call(messageType(), [...params]) },
+		where: "Network",
+		sendAll(params) { Network.sendAll(type, [...params]) },
 		received() {
-			const raw = read.call()
+			const raw: unknown = Network.getMessages()
 			if (!Array.isArray(raw)) return []
 			const out: Received[] = []
 			for (const message of raw) {
@@ -92,4 +56,36 @@ export function teamChannel(): Channel | null {
 			return out
 		}
 	}
+}
+
+/** Dernier tour journalisé par entité : le module d'une IA est partagé avec ses bulbes, chacun a donc sa propre entrée. */
+const messagesLogged = new Map<number, number>()
+
+/** Tests : chaque IA du jeu a son propre module, les tests les partagent. */
+export function resetTeamMessages(): void {
+	messagesLogged.clear()
+}
+
+/**
+ * Tour d'un suiveur ou d'un bulbe : une ligne `[Team] message from #<auteur> type <type>: <paramètres JSON>` par message rendu
+ * par `Network.getMessages` (tous, pas seulement les nôtres), ou `[Team] messages: no message channel` sans canal ; rien si aucun
+ * message. Une fois par entité et par tour. Contexte `TEAM_MESSAGE` coupé : ni lecture des messages, ni ligne.
+ */
+export function logTeamMessages(entityId: number): void {
+	if (!isLogEnabled(LOG_CONTEXT.TEAM_MESSAGE) || messagesLogged.get(entityId) === Fight.turn) return
+	messagesLogged.set(entityId, Fight.turn)
+	const channel = teamChannel()
+	if (channel === null) {
+		log("[Team] messages: no message channel", LOG_CONTEXT.TEAM_MESSAGE)
+		return
+	}
+	for (const message of channel.received()) {
+		log(() => `[Team] message from #${message.author} type ${message.type ?? "?"}: ${JSON.stringify(message.params)}`,
+			LOG_CONTEXT.TEAM_MESSAGE)
+	}
+}
+
+/** Ordre ou plan lu sur le tableau du module (bulbe) : le contenu que le message aurait porté, `[Team] message from #<auteur> (board): …`. */
+export function logBoardMessage(author: number, params: () => readonly unknown[]): void {
+	log(() => `[Team] message from #${author} (board): ${JSON.stringify(params())}`, LOG_CONTEXT.TEAM_MESSAGE)
 }

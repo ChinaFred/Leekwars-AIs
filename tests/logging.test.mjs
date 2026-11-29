@@ -18,7 +18,7 @@ const { LOG_CONTEXT, LOG_CONTEXTS, LogConfig, log, initLeekLogging, resetLeekLog
 const REQUIRED_CONTEXTS = [
 	"MOVEMENT", "STRATEGY", "COMBAT", "WEAPON", "ARMOR", "CHIP", "PLANNING", "MEMORY",
 	"REACHABLE", "THREAT", "OPERATIONS", "SPEECH", "ERROR", "SYSTEM", "SHOOTING", "DEBUG", "ACCESSIBLE_ZONE", "DANGER_ZONE",
-	"TARGET_ZONE"
+	"TARGET_ZONE", "TEAM_MESSAGE"
 ]
 
 /** Capture `console.log` (arguments conservés tels quels) pendant `action`. */
@@ -124,9 +124,9 @@ test("setAll(false) silences every context, setAll(true) restores them", () => {
 		assert.deepEqual(silent, [])
 		assert.deepEqual(debugLogs, [])
 		config.setAll(true)
-		// ERROR sort désormais en rouge par Debug.log (et non plus par console.log) : adaptation de canal assumée.
-		assert.equal(captureConsole(() => LOG_CONTEXTS.forEach((context) => log("x", context))).length, LOG_CONTEXTS.length - 1)
-		assert.equal(debugLogs.length, 1)
+		// ERROR (rouge) et TEAM_MESSAGE (vert foncé) sortent par Debug.log (et non par console.log) : adaptation de canal assumée.
+		assert.equal(captureConsole(() => LOG_CONTEXTS.forEach((context) => log("x", context))).length, LOG_CONTEXTS.length - 2)
+		assert.equal(debugLogs.length, 2)
 	})
 })
 

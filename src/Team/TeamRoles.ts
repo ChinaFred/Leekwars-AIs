@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { isSummon } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
  * Rôles d'équipe : chef (`leader`), suiveur (`follower`, poireau allié) ou bulbe (`bulb`, invocation). Le chef est
  * ÉLU À CHAQUE TOUR par une règle déterministe sur l'état visible du combat : tous les alliés (poireaux et bulbes)
- * aboutissent au même chef sans message ni `Registers` (non confirmés en TypeScript, voir `Main/Probe_Team.ts`).
+ * aboutissent au même chef sans message (`Network`, `TeamChannel.ts`) ni `Registers` (non confirmé en TypeScript, `Main/Probe_Team.ts`).
  * La succession est donc automatique : un chef mort disparaît des vivants, le suivant dans la règle prend la relève.
  *
  * Règle : parmi les alliés vivants qui ne sont pas des invocations, le poireau nommé `LEADER_NAME` (Kassbi) si présent,

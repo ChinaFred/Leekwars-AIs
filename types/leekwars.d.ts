@@ -129,6 +129,11 @@ interface Me extends Entity {
 interface FightApi {
 	readonly me: Me
 	readonly turn: number
+	/**
+	 * Invocations vivantes au plus par équipe (doc officielle : `leekwars.d.ts` du client, `declare namespace Fight` :
+	 * `const SUMMON_LIMIT: number` ; page SUMMON_LIMIT : 8 ; page summon : `USE_TOO_MANY_SUMMONS` quand l'équipe l'atteint).
+	 */
+	readonly SUMMON_LIMIT: number
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]
@@ -169,20 +174,6 @@ declare const Chest: abstract new (...args: never[]) => Entity
 /** Classe officielle `Bulb`, « a summon » (arbre des classes, doc JavaScript_and_TypeScript) : test par `instanceof`. */
 declare const Bulb: abstract new (...args: never[]) => Entity
 
-/**
- * Messages d'équipe (doc officielle `leekwars.d.ts` du client : `declare const Network`, « communication entre les poireaux de votre
- * équipe » ; `sendTo(entity, type, params): boolean` lu tel quel, `sendAll` et `getMessages(entity?): Message[]` lus dans la
- * description du fichier). Membres optionnels : `TeamChannel.ts` vérifie chaque fonction avant de l'appeler.
- */
-declare const Network: {
-	sendTo?(entity: Entity | number, type: number, params: unknown): boolean
-	sendAll?(type: number, params: unknown): void
-	getMessages?(entity?: Entity | number): unknown[]
-} | undefined
-
-/** Types de message (doc officielle : `namespace Message`, constantes `CUSTOM`, `ATTACK`… ; forme exacte non vérifiée). */
-declare const Message: { readonly CUSTOM?: number; readonly Type?: { readonly CUSTOM?: number } } | undefined
-
 declare const Field: FieldApi
 
 declare const Debug: DebugApi
@@ -202,6 +193,49 @@ interface SystemApi {
 declare const Color: ColorApi
 
 declare const System: SystemApi
+
+/**
+ * Messages d'équipe (doc officielle : `leekwars.d.ts` du client, github.com/leek-wars/leek-wars `public/leekwars.d.ts` : classe
+ * `Message`, objet `Network`, espace `Message.Type` ; pages sendAll, sendTo, getMessages). Doc LeekScript : `sendAll` coûte
+ * 40 opérations, `sendTo` 15 ; un message est effacé à la fin du tour de son destinataire ; 200 messages alliés au plus entre deux tours.
+ */
+declare class Message {
+	/** Tableau brut [auteur, type, params]. */
+	readonly raw: any[]
+	/** Entité alliée qui a envoyé le message. Toujours définie. */
+	readonly author: Entity
+	/** Type du message (Message.Type.*). */
+	readonly type: Message.Type
+	readonly params: any
+}
+
+declare namespace Message {
+	type Type = number
+	namespace Type {
+		const ATTACK: Message.Type
+		const BUFF_AGILITY: Message.Type
+		const BUFF_MP: Message.Type
+		const BUFF_STRENGTH: Message.Type
+		const BUFF_TP: Message.Type
+		const CUSTOM: Message.Type
+		const DEBUFF: Message.Type
+		const HEAL: Message.Type
+		const MOVE_AWAY: Message.Type
+		const MOVE_AWAY_CELL: Message.Type
+		const MOVE_TOWARD: Message.Type
+		const MOVE_TOWARD_CELL: Message.Type
+		const SHIELD: Message.Type
+	}
+}
+
+declare const Network: {
+	/** Envoie un message typé (Message.Type.*) à une entité alliée ; true si l'envoi a été effectué. */
+	sendTo(entity: Entity | number, type: Message.Type, params: any): boolean
+	/** Envoie un message typé à toutes les entités alliées. */
+	sendAll(type: Message.Type, params: any): void
+	/** Messages reçus (de `entity` seulement si fourni). */
+	getMessages(entity?: Entity | number): Message[]
+}
 
 declare const Weapon: {
 	readonly pistol: Weapon

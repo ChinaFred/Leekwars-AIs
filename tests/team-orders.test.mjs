@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+import { captureLines, installGlobals, makeTurnWorld, MESSAGE_TYPE, teamMessage, withNetwork } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const orders = await import("../dist/Team/TeamOrders.js")
+const channel = await import("../dist/Team/TeamChannel.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
@@ -11,17 +12,10 @@ const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
 const TAG = "kassbi-orders-1"
 
-/** Canal de messages simulé (`sendAll` / `getMessages` sur `globalThis`), retiré après `run`. */
+/** Canal de messages simulé (`Network`, `Message.Type`), retiré après `run` ; renvoie les paramètres envoyés. */
 function withChannel(inbox, run) {
 	const sent = []
-	globalThis.sendAll = (type, params) => { sent.push(params) }
-	globalThis.getMessages = () => inbox
-	try {
-		run()
-	} finally {
-		delete globalThis.sendAll
-		delete globalThis.getMessages
-	}
+	withNetwork({ inbox: () => inbox, onSend: (type, params) => { sent.push(params) } }, run)
 	return sent
 }
 
@@ -69,6 +63,33 @@ test("leader alone: the board is written, nothing is sent", () => {
 	assert.equal(orders.receiveOrders(world.me.id, true)?.orders.focus, world.enemy.id)
 })
 
+// Régression (combat 55084891, 23 lignes « no message channel ») : l'API TypeScript est `Network` / `Message`, pas de `sendAll` global.
+test("channel: through Network only, the leader's order goes out as Message.Type.CUSTOM and the follower acts on it", () => {
+	orders.resetTeamOrders()
+	const sub = { id: 4, name: "Sub", life: 300, maxLife: 300, weapons: [], chips: [], effects: [], launchedEffects: [] }
+	const leaderWorld = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: sub, allyAt: [2, 5] })
+	const leader = leaderWorld.me
+	// Ce que le chef envoie arrive au suiveur sous la forme officielle : `author` est l'entité du chef.
+	const inbox = []
+	const deliver = (type, params) => { inbox.push({ raw: [leader.id, type, params], author: leader, type, params }) }
+	const lines = withNetwork({ inbox: () => inbox, onSend: deliver }, () => {
+		assert.equal(globalThis.sendAll, undefined)
+		assert.equal(globalThis.getMessages, undefined)
+		const leaderLines = captureLines(kassbi.turn)
+		assert.ok(leaderLines.some((text) => text.includes("[Team] orders: focus #2 (leader plan), sent (Network)")), leaderLines.join("\n"))
+		assert.deepEqual(inbox.map((message) => [message.type, message.params]), [[MESSAGE_TYPE.CUSTOM, [TAG, 4, leader.id, 2]]])
+		// Tour du suiveur (#5) dans un monde neuf : son allié Kassbi est le chef, même id que l'auteur du message.
+		orders.resetTeamOrders()
+		channel.resetTeamMessages()
+		const follower = makeTurnWorld({ turnNumber: 4, ally: { ...leaderAlly(), id: leader.id }, allyAt: [2, 5] })
+		follower.me.id = 5
+		return captureLines(subordinate.turn)
+	})
+	assert.ok(lines.some((text) => text.includes(`[Team] follow leader #${leader.id}: focus #2 (message)`)), lines.join("\n"))
+	assert.ok(lines.includes(`[Team] message from #${leader.id} type ${MESSAGE_TYPE.CUSTOM}: ["${TAG}",4,${leader.id},2]`), lines.join("\n"))
+	assert.ok(!lines.some((text) => text.includes("[object Object]")))
+})
+
 // Deux ennemis à portée : sans ordre, le livre choisit lui-même ; l'ordre du chef impose sa cible au suiveur (les deux cas).
 test("follower: the book targets only the enemy designated by the leader when it can hit it", () => {
 	for (const focusId of [2, 3]) {
@@ -76,7 +97,7 @@ test("follower: the book targets only the enemy designated by the leader when it
 		const world = makeTurnWorld({ turnNumber: 4, ally: leaderAlly(), allyAt: [2, 5] })
 		const other = addEnemy(world, 3, 8, 7)
 		const lines = []
-		withChannel([[0, 0, [TAG, 4, 0, focusId]]], () => lines.push(...captureLines(subordinate.turn)))
+		withChannel([teamMessage(0, [TAG, 4, 0, focusId])], () => lines.push(...captureLines(subordinate.turn)))
 		const focus = focusId === 2 ? world.enemy : other
 		const spared = focusId === 2 ? other : world.enemy
 		assert.ok(focus.life < 300, `focus #${focusId} hit`)
@@ -90,7 +111,7 @@ test("follower: stale orders (two turns old) are ignored, the local rule designa
 	const world = makeTurnWorld({ turnNumber: 6, ally: leaderAlly(), allyAt: [9, 7] })
 	const other = addEnemy(world, 3, 5, 9)
 	const lines = []
-	withChannel([[0, 0, [TAG, 4, 0, other.id]]], () => lines.push(...captureLines(subordinate.turn)))
+	withChannel([teamMessage(0, [TAG, 4, 0, other.id])], () => lines.push(...captureLines(subordinate.turn)))
 	assert.ok(lines.some((text) => text.includes(`focus #${world.enemy.id} (local rule)`)))
 	assert.equal(other.life, 300)
 })
@@ -109,20 +130,23 @@ test("bulb: attacks the target published by its summoner on the board, not the e
 
 // Doc officielle `leekwars.d.ts` : les messages passent par l'objet `Network`, un message est un `Message` (author, type, params).
 // Avant : `Network` n'était pas cherché, « no message channel » à chaque tour (combat 55084891).
-test("channel: Network.sendAll / Network.getMessages are found, Message objects are read, Message.CUSTOM is the type", async () => {
+test("channel: Network.sendAll / Network.getMessages are found, Message objects are read, Message.Type.CUSTOM is the type", async () => {
 	const channelModule = await import("../dist/Team/TeamChannel.js")
 	const sent = []
 	globalThis.Network = {
 		sendAll(type, params) { sent.push([type, params]) },
 		getMessages() { return [{ author: { id: 0 }, type: 13, params: [TAG, 4, 0, 3], raw: [0, 13, [TAG, 4, 0, 3]] }] }
 	}
+	// Typings officiels : `declare namespace Message { namespace Type { const CUSTOM } }` ; un `Message.CUSTOM` seul ne suffit pas.
 	globalThis.Message = { CUSTOM: 13 }
 	try {
+		assert.equal(channelModule.teamChannel(), null)
+		globalThis.Message = { Type: { CUSTOM: 13 } }
 		const channel = channelModule.teamChannel()
 		assert.equal(channel?.where, "Network")
 		channel.sendAll([TAG, 4, 1, 2])
 		assert.deepEqual(sent, [[13, [TAG, 4, 1, 2]]])
-		assert.deepEqual(channel.received(), [{ author: 0, params: [TAG, 4, 0, 3] }])
+		assert.deepEqual(channel.received(), [{ author: 0, type: 13, params: [TAG, 4, 0, 3] }])
 	} finally {
 		delete globalThis.Network
 		delete globalThis.Message

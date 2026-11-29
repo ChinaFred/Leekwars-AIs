@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
 
@@ -13,7 +13,8 @@ import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js
  *   `TacticalScore.ts`) ; le livre ne le lit pas.
  * - La journalisation du poireau est installée à la construction : tous les contextes actifs sauf les trois zones
  *   affichées (accessible, danger, visée), coupées par défaut car la zone visée coûte 290k à 690k ops par tour. Pour une
- *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`.
+ *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`. Les messages d'équipe reçus
+ *   (`TEAM_MESSAGE`, `[Team] message from …`) sont affichés par défaut : `.showTeamMessages(false)` les coupe.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
  */
 export class LeekProfile {
@@ -49,6 +50,11 @@ export class LeekProfile {
 	/** Affiche (ou masque) la zone visée (toutes les cases qu'un ennemi peut toucher). */
 	showTargetZone(enabled = true): this {
 		return this.logContext(LOG_CONTEXT.TARGET_ZONE, enabled)
+	}
+
+	/** Affiche (ou masque) les messages d'équipe reçus par un suiveur ou un bulbe (`Team/TeamChannel.ts`). */
+	showTeamMessages(enabled = true): this {
+		return this.logContext(LOG_CONTEXT.TEAM_MESSAGE, enabled)
 	}
 
 	/** Active ou désactive un contexte de journalisation quelconque. */

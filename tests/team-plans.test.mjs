@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+import { captureLines, installGlobals, makeTurnWorld, teamMessage, withNetwork } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const plans = await import("../dist/Team/TeamPlans.js")
@@ -93,20 +93,15 @@ test("bulb: a plan made stale by an enemy move inspires its own plan (same targe
 test("subordinate: the leader sends its plan by message; the subordinate executes it as is", () => {
 	const { world, ally } = teamWorld({ bulb: false })
 	const inbox = []
-	globalThis.sendAll = (type, params) => { inbox.push([world.me.id, type, params]) }
-	globalThis.getMessages = () => inbox
-	try {
+	withNetwork({ inbox: () => inbox, onSend: (type, params) => { inbox.push(teamMessage(world.me.id, params, type)) } }, () => {
 		const leaderLines = captureLines(kassbi.turn)
-		assert.ok(leaderLines.some((text) => text.startsWith("[Team] plan sent to #9 (leek): target #2") && text.includes("board + message (global)")),
+		assert.ok(leaderLines.some((text) => text.startsWith("[Team] plan sent to #9 (leek): target #2") && text.includes("board + message (Network)")),
 			teamLines(leaderLines))
 		const { lines, actions } = playAs(world, ally, subordinate.turn)
 		assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
 		assert.ok(lines.some((text) => text.includes("[Book] planning ops") && text.includes("plan leader plan")))
 		assert.ok(actions.includes("shoot"), actions.join(","))
-	} finally {
-		delete globalThis.sendAll
-		delete globalThis.getMessages
-	}
+	})
 })
 
 // Intention d'un plan non exécutable : le seul soutien d'allié permis est celui que le chef avait prévu.
