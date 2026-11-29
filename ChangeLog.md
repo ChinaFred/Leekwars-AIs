@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Livre : invoquer un bulbe est une action du plan jugée par le score (bulbe simulé, données officielles : 20,98 dégâts/tour au niveau 49) ; plus aucune invocation hors plan.
 - 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.
 - 2026-11-29 — Invocations : un bulbe armé à portée quand je perds des PV sans attribution redevient une cible (5 bulbes frappeurs sur 5 repérés, 3 faux suspects sur 51).
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.

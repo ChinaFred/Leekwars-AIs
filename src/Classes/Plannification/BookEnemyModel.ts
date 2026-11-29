@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 
@@ -16,9 +16,12 @@ export const stayStill: EnemyMover = (enemy) => enemy.cell
 
 /**
  * Hypothèse par défaut : il avance vers moi de ses PM, un pas à la fois sur l'axe de plus grand écart (puis l'autre),
- * sans entrer dans un obstacle ni une case occupée, et s'arrête au contact. Non vérifiée en combat.
+ * sans entrer dans un obstacle ni une case occupée, et s'arrête au contact. Non vérifiée en combat. Mêmes pas pour le bulbe
+ * simulé (`moveToward` de `playBulbTurn`), avec un cache de cases (`cellAt`).
  */
-export const advanceTowardMe: EnemyMover = (enemy, me) => {
+export const advanceTowardMe: EnemyMover = (enemy, me) => advanceToward(enemy, me, (x, y) => Field.cellFromXY(x, y))
+
+export function advanceToward(enemy: { cell: Cell; mp: number }, me: Cell, cellAt: (x: number, y: number) => Cell | null): Cell {
 	let cell = enemy.cell
 	for (let step = 0; step < enemy.mp; step++) {
 		const dx = me.x - cell.x
@@ -29,7 +32,7 @@ export const advanceTowardMe: EnemyMover = (enemy, me) => {
 		let moved = false
 		for (const [sx, sy] of axes) {
 			if (sx === 0 && sy === 0) continue
-			const next = Field.cellFromXY(cell.x + sx, cell.y + sy)
+			const next = cellAt(cell.x + sx, cell.y + sy)
 			if (next !== null && !next.obstacle && next.entity === null) { cell = next; moved = true; break }
 		}
 		if (!moved) break

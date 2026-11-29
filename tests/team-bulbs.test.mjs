@@ -4,7 +4,8 @@ import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-worl
 
 installGlobals()
 const roles = await import("../dist/Team/TeamRoles.js")
-const summoning = await import("../dist/Team/BulbSummoning.js")
+const bookSummon = await import("../dist/Classes/Plannification/BookSummon.js")
+const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 
@@ -40,36 +41,31 @@ test("observeLeader logs the succession once, when the leader changes", () => {
 	assert.equal(lines.filter((text) => text.includes("succession: leader #5 -> #7")).length, 1)
 })
 
+// Puce d'invocation officielle (API `chip/get-all` : puny_bulb 6 PT, portée 1-3, ligne de vue, cooldown 4 ; `summon/get-templates` :
+// modèle 1, puces casque, caillou, bandage, protéine) ; caillou : 2 à 34 dégâts, 2 PT, portée 0-5, cooldown 1.
+const pebble = { id: 19, name: "pebble", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 5, needsLos: true, launchType: 7, maxUses: -1, area: 1,
+	features: [{ type: 1, minValue: 2, maxValue: 34, turns: 0, targets: 31, modifiers: 0 }] }
+const bandage = { id: 3, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: true, launchType: 7, maxUses: -1, area: 1,
+	features: [{ type: 2, minValue: 23, maxValue: 28, turns: 0, targets: 31, modifiers: 0 }] }
+const PUNY_STATS = { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 11: [0, 100], 12: [0, 100], 13: [0, 0] }
 const bulbChip = (overrides = {}) => ({
-	id: 200, name: "puny_bulb", cost: 2, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 3, needsLos: false,
-	features: [{ type: 14, minValue: 0, maxValue: 0 }], ...overrides
+	id: 73, name: "puny_bulb", cost: 6, cooldown: 4, currentCooldown: 0, minRange: 1, maxRange: 3, needsLos: true, launchType: 7, maxUses: -1, area: 1,
+	features: [{ type: 14, minValue: 1, maxValue: 1, turns: 0, targets: 31, modifiers: 0 }], bulbChips: [bandage, pebble], bulbStats: PUNY_STATS, ...overrides
 })
 
-test("summon cell: free, in range, closest to the enemy", () => {
-	const world = makeTurnWorld({ turnNumber: 2, enemyAt: [10, 5] })
-	const cell = summoning.summonCell(world.me, bulbChip(), [world.enemy])
-	assert.deepEqual([cell.x, cell.y], [8, 5])
-})
-
-test("no summon chip: no API call, no action", () => {
-	const world = makeTurnWorld({ turnNumber: 2 })
-	assert.equal(summoning.summonBulbIfSpare(world.me), false)
-	assert.equal(world.calls.allies, 0)
-})
-
-test("summon chip is skipped when not ready or too expensive", () => {
-	const world = makeTurnWorld({ turnNumber: 2 })
-	world.me.chips = [bulbChip({ currentCooldown: 1 }), bulbChip({ cost: 11 })]
-	assert.equal(summoning.readySummonChip(world.me), null)
-})
-
-test("turn: the summon comes after the plan and uses only spare PT", () => {
-	const world = makeTurnWorld({ turnNumber: 5 })
-	world.me.chips = [bulbChip()]
-	world.me.summon = (chip, cell) => { world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; return 1 }
-	kassbi.turn()
-	assert.deepEqual(world.actions.filter((a) => a === "shoot").length, 2)
-	assert.equal(world.actions.at(-1), "summon:8,5")
+// Caractéristiques : formule du moteur (`BulbTemplate.createInvocation`), relevées sur des bulbes chétifs de combats archivés.
+test("bulb model: official template scaled by the summoner level (archived fights 55055182, 55005849, 54982229)", () => {
+	const cases = [[49, 90, 16, 4, 3], [50, 91, 16, 4, 3], [105, 137, 35, 5, 3], [142, 168, 47, 5, 3], [301, 300, 100, 7, 5]]
+	for (const [level, life, strength, tp, mp] of cases) {
+		const model = bookSummon.bulbModelOf(bulbChip(), level)
+		assert.deepEqual([model.life, model.strength, model.tp, model.mp], [life, strength, tp, mp], `level ${level}`)
+	}
+	const kassbi = bookSummon.bulbModelOf(bulbChip(), 49)
+	assert.deepEqual(kassbi.chips.map((chip) => chip.name), ["pebble"], "playBulbTurn only casts damage chips")
+	const combo = kassbi.book.at({ strength: kassbi.strength, magic: 0 }).read({ distance: 3, los: true, shape: 0, tp: kassbi.tp, mask: 1, held: -1, weapon: -1 })
+	assert.equal(combo.items.length, 1, "one pebble per turn (cooldown 1)")
+	assert.equal((combo.total * kassbi.critical).toFixed(2), "20.98", "18 x 1.16 strength x 1.0048 agility")
+	assert.equal(bookSummon.bulbModelOf(bulbChip({ bulbStats: undefined }), 49), null, "no official data: no model, no summon")
 })
 
 // Contrat du moteur (`ChipClass.summon`, leek-wars-generator ; doc officielle `summon(chip, cell, callback, name?)`) : sans fonction
@@ -79,29 +75,84 @@ const engineSummon = (world, code = 1) => (chip, cell, callback) => {
 	if (code > 0) { world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; world.bulbAI = callback }
 	return code
 }
+const summonWorld = (options = {}) => {
+	const world = makeTurnWorld({ turnNumber: 2, ...options })
+	world.me.level = 49
+	world.me.chips = [bulbChip()]
+	world.me.summon = engineSummon(world)
+	world.me.canUseChipOnCell = (chip, cell) => {
+		const d = Math.abs(cell.x - world.me.cell.x) + Math.abs(cell.y - world.me.cell.y)
+		return d >= chip.minRange && d <= chip.maxRange
+	}
+	return world
+}
+const planJson = (lines) => JSON.parse(lines.find((line) => line.startsWith("[Tactical] plan before execution")).slice("[Tactical] plan before execution ".length))
 
-test("summon passes the bulb AI to the engine; a refusal logs its return code; 3 living bulbs: no summon", () => {
-	let world = makeTurnWorld({ turnNumber: 2 })
-	world.me.chips = [bulbChip()]
-	world.me.summon = engineSummon(world)
-	assert.equal(summoning.summonBulbIfSpare(world.me), true)
-	assert.deepEqual(world.actions, ["summon:8,5"])
+// Ennemi à 12 cases : aucun tir de Kassbi possible (portée 6 + 3 PM), un bulbe invoqué maintenant frappe dès ce tour (portée 3 + 3 PM + 5).
+test("enemy out of reach, no shot possible, summon chip ready: the book plan summons, execution calls summon with playBulbTurn on the planned cell", () => {
+	const world = summonWorld({ enemyAt: [17, 5] })
+	const lines = captureLines(() => kassbi.turn())
+	assert.ok(lines.some((line) => line.startsWith("[Book] chosen:") && line.includes("summon:puny_bulb@")), lines.filter((l) => l.includes("[Book]")).join("\n"))
+	const plan = planJson(lines)
+	assert.equal(plan.order.at(-1), "summon", "summon is the last action of the plan")
+	assert.ok(!world.actions.includes("shoot"))
+	assert.equal(world.actions.at(-1), `summon:${plan.summon.cell.x},${plan.summon.cell.y}`, "the planned cell")
 	assert.equal(world.bulbAI, bulbTurn.playBulbTurn, "the bulb plays playBulbTurn at each of its turns")
-	world = makeTurnWorld({ turnNumber: 2 })
-	world.me.chips = [bulbChip()]
+	assert.ok(lines.some((line) => line.startsWith(`[Tactical] summon: puny_bulb on (${plan.summon.cell.x},${plan.summon.cell.y}) -> 1 SUCCESS`)), lines.join("\n"))
+})
+
+// Avant : `summonBulbIfSpare` invoquait en fin de tour avec les PT que le plan laissait (tour 1 de 55084738 : 3 PT, jamais assez).
+test("no summon outside the plan: a summon the beam did not plan is never cast, even with the TP to spare", () => {
+	const world = summonWorld({ enemyAt: [22, 5] })
+	world.me.chips = [bulbChip({ bulbStats: null })]
+	const lines = captureLines(() => kassbi.turn())
+	assert.ok(lines.some((line) => line.includes("[Book] summon: puny_bulb not modeled")), lines.filter((l) => l.includes("[Book]")).join("\n"))
+	assert.ok(world.me.tp >= 6, "TP to spare")
+	assert.ok(!world.actions.some((action) => action.startsWith("summon")), world.actions.join(","))
+})
+
+// Limite du moteur : `State.SUMMON_LIMIT` = 8 invocations vivantes par équipe (refus -5), et non 3 (ancienne borne `MAX_ACTIVE_BULBS`).
+test("summon not a candidate: chip in cooldown, not enough TP, or the team at the engine limit of 8 living summons", () => {
+	const cases = [
+		[(world) => { world.me.chips = [bulbChip({ currentCooldown: 2 })] }, "cooldown 2"],
+		[(world) => { world.me.tp = 5 }, "tp 5 < cost 6"],
+		[(world) => {
+			const bulbs = Array.from({ length: 8 }, (_, i) => ({ id: 20 + i, name: "puny_bulb", life: 91, summoned: true }))
+			const allies = Fight.getAllies
+			Fight.getAllies = () => [...allies(), ...bulbs]
+		}, "team summons at the limit (8)"]
+	]
+	for (const [setup, reason] of cases) {
+		const world = summonWorld({ enemyAt: [22, 5] })
+		setup(world)
+		const lines = captureLines(() => kassbi.turn())
+		assert.ok(lines.some((line) => line.includes(`[Book] summon: puny_bulb: ${reason}`)), `${reason}\n${lines.filter((l) => l.includes("[Book]")).join("\n")}`)
+		assert.ok(!world.actions.some((action) => action.startsWith("summon")), reason)
+	}
+})
+
+const summonPlan = (world, cell) => ({
+	target: world.enemy, shotCell: world.me.cell, destination: world.me.cell, beforeMp: 0, afterMp: 0, weapon: world.me.weapon, weaponShots: 2,
+	chips: [], protection: [], tpUsed: 14, usefulDamage: 44, danger: 0, score: 0, summon: { chip: world.me.chips[0], cell }
+})
+
+test("execution: a summon cell taken since the plan is refused and logged, the rest of the plan is played", () => {
+	const world = summonWorld()
+	world.me.tp = 14
+	const cell = world.cell(7, 5)
+	cell.entity = { id: 30, name: "ally" }
+	const lines = captureLines(() => executeTacticalPlan(world.me, summonPlan(world, cell), bulbTurn.playBulbTurn))
+	assert.deepEqual(world.actions, ["shoot", "shoot"], "the shots are played")
+	assert.ok(lines.some((line) => line.includes("[Tactical] execution: summon refused: cell (7,5) not free")), lines.join("\n"))
+})
+
+test("execution: the engine refusal code of a summon is logged (-5 TOO_MANY_SUMMONS)", () => {
+	const world = summonWorld()
+	world.me.tp = 14
 	world.me.summon = engineSummon(world, -5)
-	let result
-	const lines = captureLines(() => { result = summoning.summonBulbIfSpare(world.me) })
-	assert.equal(result, false)
-	assert.ok(lines.some((line) => line.includes("[Team] summon failed: puny_bulb on (8,5) -> -5 TOO_MANY_SUMMONS")), lines.join("\n"))
-	world = makeTurnWorld({ turnNumber: 2 })
-	world.me.chips = [bulbChip()]
-	world.me.summon = engineSummon(world)
-	const bulbs = [1, 2, 3].map((i) => ({ id: 20 + i, name: "puny_bulb", life: 91, summoned: true }))
-	const allies = Fight.getAllies
-	Fight.getAllies = () => [...allies(), ...bulbs]
-	assert.equal(summoning.summonBulbIfSpare(world.me), false, `MAX_ACTIVE_BULBS = ${summoning.MAX_ACTIVE_BULBS}`)
-	assert.deepEqual(world.actions, [])
+	const lines = captureLines(() => executeTacticalPlan(world.me, summonPlan(world, world.cell(7, 5)), bulbTurn.playBulbTurn))
+	assert.deepEqual(world.actions, ["shoot", "shoot"])
+	assert.ok(lines.some((line) => line.startsWith("[Tactical] summon: puny_bulb on (7,5) -> -5 TOO_MANY_SUMMONS")), lines.join("\n"))
 })
 
 const bulbWorld = (options = {}) => {

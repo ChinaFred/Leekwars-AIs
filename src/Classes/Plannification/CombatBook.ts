@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
 
@@ -109,6 +109,14 @@ export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0
 	}
+}
+
+/** Multiplicateur d'un coup critique (CRITICAL_FACTOR officiel = 1,3), chance = agilité / 1000 : partagé par mes tirs et ceux d'un bulbe simulé. */
+export const CRITICAL_FACTOR = 1.3
+
+/** Facteur des dégâts moyens d'un tireur d'agilité `agility` (critiques espérés, chance plafonnée à 100 %). */
+export function criticalFactorOf(agility: number): number {
+	return 1 + (CRITICAL_FACTOR - 1) * Math.min(1, Math.max(0, agility) / 1000)
 }
 
 /** Alignement du tireur sur la cible : le motif de lancer distingue ligne, diagonale et autres cases. */

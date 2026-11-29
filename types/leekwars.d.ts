@@ -25,6 +25,11 @@ interface Entity {
 	readonly launchedEffects: Effect[]
 	/** Invocation (bulbe) : `summoned` (doc officielle `leekwars.d.ts` : isSummon ; moteur `objects.js` : `get summoned()`). */
 	readonly summoned: boolean
+	/** Invocateur d'une invocation, null sinon (doc officielle `leekwars.d.ts` : getSummoner). Optionnel : absent des mocks. */
+	readonly summoner?: Entity | null
+	/** PT et PM maximaux (doc officielle `leekwars.d.ts` : getTotalTP, getTotalMP). Optionnels : absents des mocks. */
+	readonly maxTP?: number
+	readonly maxMP?: number
 	distance(target: Entity): number
 }
 
@@ -91,6 +96,15 @@ interface Chip {
 	readonly launchType?: number
 	readonly area?: number
 	readonly maxUses?: number
+	/**
+	 * Puce d'invocation : puces du bulbe invoqué et caractéristiques min/max de son modèle, indexées par les constantes `STAT_*`
+	 * (doc officielle `leekwars.d.ts` : getBulbChips, getBulbStats ; moteur `FightClass.getBulbStats`, objet à clés numériques en JS,
+	 * `TestPolyglotObjectApi.jsApiMapsStayPlainObjects`). Null pour une autre puce. Optionnels : absents des mocks ; non vérifiés en combat.
+	 */
+	readonly bulbChips?: Chip[] | null
+	readonly bulbStats?: Readonly<Record<number, readonly number[]>> | null
+	/** Cooldown de la puce pour une autre entité (doc officielle `leekwars.d.ts` : getCooldown(chip, entity)). Optionnel. */
+	currentCooldownOf?(entity: Entity): number
 }
 
 interface Me extends Entity {

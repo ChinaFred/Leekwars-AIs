@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
@@ -87,7 +87,9 @@ export interface TacticalPlan {
 	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number }
 	/** Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. */
 	readonly mpBoost?: { readonly chip: Chip; readonly gain: number }
-	/** PT dépensés, boosts compris, boost de PM compris (les PT gagnés ne sont pas déduits). */
+	/** Livre : invocation d'un bulbe, DERNIÈRE action exécutée, sur `cell` (choisie par le faisceau depuis `destination`, `BookSummon.ts`). */
+	readonly summon?: { readonly chip: Chip; readonly cell: Cell }
+	/** PT dépensés, boosts compris, boost de PM et invocation compris (les PT gagnés ne sont pas déduits). */
 	readonly tpUsed: number
 	readonly usefulDamage: number
 	/** Danger brut conservé, même si les dégâts moyens dépassent les PV de la cible. */

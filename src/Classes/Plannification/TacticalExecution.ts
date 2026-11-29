@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -8,6 +8,7 @@ import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 import { ExecutionBudget, EXECUTION_BUDGET_POLICY } from "./ExecutionBudget.js"
 import { track } from "../Context/StagnationTracker.js"
 import { aimRefusal } from "./BookAim.js"
+import { summonResultName } from "../../Team/BulbSummoning.js"
 import { TacticalPlan, same, weaponSegmentsOf } from "./TacticalTypes.js"
 
 function interrupted(reason: string): void {
@@ -20,9 +21,12 @@ function phase(me: Me, name: string, details: () => unknown): void {
 	})}`, LOG_CONTEXT.PLANNING)
 }
 
-/** Contrôles natifs répétés : un échec ne déclenche jamais une seconde séquence après dépense. */
-export function executeTacticalPlan(me: Me, plan: TacticalPlan): void {
-	try { execute(me, plan) }
+/**
+ * Contrôles natifs répétés : un échec ne déclenche jamais une seconde séquence après dépense. `bulbAI` : IA d'un bulbe invoqué par le
+ * plan (`playBulbTurn`, passée par `Brain/BookTurn.ts`) ; sans elle, l'invocation du plan est refusée et journalisée.
+ */
+export function executeTacticalPlan(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null = null): void {
+	try { execute(me, plan, bulbAI) }
 	catch (error) {
 		log(() => JSON.stringify({
 			level: "ERROR", file: "TacticalPlanner.ts", function: "executeTacticalPlan",
@@ -32,7 +36,7 @@ export function executeTacticalPlan(me: Me, plan: TacticalPlan): void {
 	}
 }
 
-function execute(me: Me, plan: TacticalPlan): void {
+function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void {
 	const executionBudget = new ExecutionBudget()
 	// Un ennemi mort pendant mes actions (PV 0, `Entity.dead` de la doc) n'a pas « bougé » : il ne périme ni le plan ni le recul final
 	// (combat 55082504 tour 3 : bulbe tué, recul final annulé, 290 PV subis).
@@ -46,7 +50,8 @@ function execute(me: Me, plan: TacticalPlan): void {
 	const segments = weaponSegmentsOf(plan)
 	log(() => `[Tactical] plan before execution ${JSON.stringify({
 		mode: "complete intent; native checks may cancel actions",
-		order: [...(plan.mpBoost ? ["mp boost"] : []), "approach", "boost", "protection", "equipment if needed", "offensive chips", "weapon shots", "final move"],
+		order: [...(plan.mpBoost ? ["mp boost"] : []), "approach", "boost", "protection", "equipment if needed", "offensive chips", "weapon shots", "final move",
+			...(plan.summon ? ["summon"] : [])],
 		target: { id: plan.target.id, position: { x: plan.target.cell.x, y: plan.target.cell.y } },
 		origin: { x: me.cell.x, y: me.cell.y },
 		shotCell: { x: plan.shotCell.x, y: plan.shotCell.y },
@@ -63,6 +68,7 @@ function execute(me: Me, plan: TacticalPlan): void {
 			return aim === null ? { name: chip.name, cost: chip.cost } : { name: chip.name, cost: chip.cost, aim: { x: aim.x, y: aim.y } }
 		}),
 		mpBoost: plan.mpBoost === undefined ? null : { name: plan.mpBoost.chip.name, cost: plan.mpBoost.chip.cost, gain: plan.mpBoost.gain },
+		...(plan.summon ? { summon: { name: plan.summon.chip.name, cost: plan.summon.chip.cost, cell: { x: plan.summon.cell.x, y: plan.summon.cell.y } } } : {}),
 		boost: (plan.boost?.chips ?? []).map((chip) => ({ name: chip.name, cost: chip.cost })),
 		protection: plan.protection.map((chip) => ({ name: chip.name, cost: chip.cost })),
 		attackLegality: plan.weaponShots > 0 || plan.chips.length > 0
@@ -192,6 +198,11 @@ function execute(me: Me, plan: TacticalPlan): void {
 		}
 		if (stopped) break
 	}
+	finalMove(me, plan, available, currentState)
+	if (plan.summon !== undefined) summonLast(me, plan.summon, bulbAI, available)
+}
+
+function finalMove(me: Me, plan: TacticalPlan, available: () => boolean, currentState: () => boolean): void {
 	if (me.life <= 0 || same(me.cell, plan.destination) || !available()) return
 	if (!currentState()) { interrupted("danger stale after actions; final move cancelled"); return }
 	const current = computeReachableCells(me, Math.min(me.mp, plan.afterMp), Fight.turn)
@@ -202,4 +213,28 @@ function execute(me: Me, plan: TacticalPlan): void {
 	if (!available()) return
 	track(me, "move", null, () => me.moveToward(plan.destination, cost))
 	if (!same(me.cell, plan.destination)) interrupted("final cell not reached")
+}
+
+/**
+ * Invocation, DERNIÈRE action : le bulbe joue juste après tout mon tour quel que soit le moment de l'invocation (moteur
+ * `Order.addSummon`) ; en dernier, il ne bouche ni ma ligne de vue ni mon chemin. Revérifiée sur l'état réel (fonction `summon`,
+ * puce prête, PT, case libre relue, portée et vue depuis ma case actuelle par `canUseChipOnCell`) ; un refus est journalisé sans
+ * autre action ; le code du moteur est journalisé (`[Tactical] summon`).
+ */
+function summonLast(me: Me, summon: NonNullable<TacticalPlan["summon"]>, bulbAI: (() => void) | null, available: () => boolean): void {
+	const { chip, cell } = summon
+	if (me.life <= 0 || !available()) return
+	const now = Field.cellFromXY(cell.x, cell.y)
+	const at = `(${cell.x},${cell.y})`
+	const refusal = typeof me.summon !== "function" ? "summon() unavailable" : bulbAI === null ? "no bulb AI"
+		: !me.chips.includes(chip) || chip.currentCooldown !== 0 ? `${chip.name} not ready`
+		: me.tp < chip.cost ? `not enough TP (${me.tp} < ${chip.cost})`
+		: now === null || now.obstacle || (now.entity !== null && now.entity !== undefined) ? `cell ${at} not free`
+		: !me.canUseChipOnCell(chip, now) ? `cell ${at} out of range or sight`
+		: null
+	if (refusal !== null) { interrupted(`summon refused: ${refusal}; ${chip.name} on ${at} cancelled`); return }
+	phase(me, "summon", () => ({ chip: chip.name, cell: { x: cell.x, y: cell.y }, tpCost: chip.cost }))
+	if (!available()) return
+	const result = track(me, chip, null, () => me.summon(chip, now!, bulbAI!))
+	log(() => `[Tactical] summon: ${chip.name} on ${at} -> ${result} ${summonResultName(result)}, tp left ${me.tp}`, LOG_CONTEXT.PLANNING)
 }

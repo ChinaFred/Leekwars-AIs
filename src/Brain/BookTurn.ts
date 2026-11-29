@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -16,7 +16,7 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { summonBulbIfSpare } from "../Team/BulbSummoning.js"
+import { playBulbTurn } from "../Team/BulbTurn.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
 const standoff = new StandoffTracker()
@@ -68,14 +68,14 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {
-			executeTacticalPlan(me, plan)
+			// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours.
+			executeTacticalPlan(me, plan, playBulbTurn)
 			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (cartes du tour périmées : plan B), mêmes cibles.
 			if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) planAct(me, leekProfile, { reachable: null, threat: null, hitMe })
 		}
 		else planAct(me, leekProfile, context)
+		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
 		equipOpeningWeapon(me, plan, mpStart)
-		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
-		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me))
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.

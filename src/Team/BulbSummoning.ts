@@ -1,29 +1,30 @@
 // @version:5.8
-// file version: 2
-import { aliveEnemies } from "../Classes/Context/Targets.js"
-import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { playBulbTurn } from "./BulbTurn.js"
-
+// file version: 3
 /**
- * Invocation de bulbes, jouée EN FIN DE TOUR avec les PT que le plan n'a pas utilisés : elle ne retire jamais un tir au
- * plan. Sans puce d'invocation dans l'équipement, rien ne se passe (aucun appel d'API, aucun changement de comportement).
- * Appel : `me.summon(chip, cell, playBulbTurn)` (doc officielle `leekwars.d.ts`) : la fonction est l'IA du bulbe, rejouée à chaque
- * tour du bulbe, qui joue sous la gouverne du chef élu (`TeamRoles.ts`). Sans elle le moteur renvoie -1 (`ChipClass.summon` :
- * fonction absente) : 65 invocations sur 65 à -1 dans 8 combats (55082099 à 55082504), Kassbi n'a jamais eu de bulbe.
- * Moteur (`State.summonEntity`) : -2 PT, -3 recharge, -4 case hors portée, hors vue ou occupée, -5 limite d'invocations de
- * l'équipe. Non vérifié en combat : l'effet `Effect.SUMMON` (14 si la constante est absente) et le jeu du bulbe.
+ * Invocation de bulbes : ce que le moteur impose (effet, limite d'équipe, codes de retour). La DÉCISION (invoquer ou non, quand,
+ * sur quelle case) est une action du plan du livre, jugée par le score du faisceau (`BookSummon.ts`), jouée par
+ * `TacticalExecution.ts` : `me.summon(chip, cell, playBulbTurn)` (doc officielle `leekwars.d.ts`) ; la fonction est l'IA du bulbe,
+ * rejouée à chacun de ses tours, sans elle le moteur renvoie -1 (`ChipClass.summon`). Ce module n'importe pas `BulbTurn.ts` :
+ * `Brain/BookTurn.ts` passe l'IA du bulbe à l'exécution (le planificateur et l'exécution restent chargeables sans `Debug`).
  */
 
-/** Codes de retour d'une invocation (`Fight.Use`, valeurs de `FightConstants.java` du moteur). */
+/** Codes de retour d'une invocation (`State.summonEntity` du moteur leek-wars-generator, valeurs de `Attack.java`). */
 const SUMMON_RESULTS: Readonly<Record<number, string>> = {
-	0: "FAILED", [-1]: "INVALID_TARGET (AI function, cell or chip refused)", [-2]: "NOT_ENOUGH_TP", [-3]: "INVALID_COOLDOWN",
-	[-4]: "INVALID_POSITION", [-5]: "TOO_MANY_SUMMONS"
+	0: "FAILED", 1: "SUCCESS", 2: "CRITICAL", [-1]: "INVALID_TARGET (AI function, cell or chip refused)", [-2]: "NOT_ENOUGH_TP",
+	[-3]: "INVALID_COOLDOWN", [-4]: "INVALID_POSITION", [-5]: "TOO_MANY_SUMMONS", [-8]: "INVALID_STATE (sterile summoner)"
+}
+
+export function summonResultName(code: number): string {
+	return SUMMON_RESULTS[code] ?? "unknown code"
 }
 
 export const SUMMON_EFFECT_FALLBACK = 14
 
-/** Bulbes alliés vivants au plus (invocations de toute l'équipe) : au-delà, on n'en invoque plus. */
-export const MAX_ACTIVE_BULBS = 3
+/**
+ * Invocations VIVANTES par équipe au plus : moteur `State.SUMMON_LIMIT` = 8 ; au-delà, `summonEntity` renvoie -5
+ * (`Team.getSummonCount` compte toutes les invocations vivantes de l'équipe, pas seulement les miennes).
+ */
+export const SUMMON_LIMIT = 8
 
 function summonEffect(): number {
 	return typeof Effect !== "undefined" && Effect.SUMMON !== undefined ? Effect.SUMMON : SUMMON_EFFECT_FALLBACK
@@ -32,80 +33,4 @@ function summonEffect(): number {
 export function isSummonChip(chip: Chip): boolean {
 	const effect = summonEffect()
 	return chip.features.some((feature) => feature.type === effect)
-}
-
-/** Puce d'invocation prête et payable avec les PT restants, la moins chère d'abord ; null sinon. */
-export function readySummonChip(me: Me): Chip | null {
-	let best: Chip | null = null
-	for (const chip of me.chips) {
-		if (!isSummonChip(chip) || chip.currentCooldown > 0 || chip.cost > me.tp) continue
-		if (best === null || chip.cost < best.cost) best = chip
-	}
-	return best
-}
-
-function before(a: readonly number[], b: readonly number[]): boolean {
-	for (let i = 0; i < a.length; i++) {
-		if (a[i] !== b[i]) return a[i]! < b[i]!
-	}
-	return false
-}
-
-/**
- * Case d'invocation : libre, dans la portée de la puce (et en vue si elle l'exige), la plus proche de l'ennemi visé
- * (le bulbe arrive en soutien), à égalité la plus proche de moi puis la plus petite (x, y) : choix déterministe.
- */
-export function summonCell(me: Me, chip: Chip, enemies: readonly Entity[]): Cell | null {
-	const from = me.cell
-	let best: Cell | null = null
-	let bestKey: [number, number, number, number] | null = null
-	const reach = chip.maxRange
-	for (let dx = -reach; dx <= reach; dx++) {
-		for (let dy = -reach; dy <= reach; dy++) {
-			const range = Math.abs(dx) + Math.abs(dy)
-			if (range < chip.minRange || range > reach) continue
-			const cell = Field.cellFromXY(from.x + dx, from.y + dy)
-			if (cell === null || cell.obstacle || !cell.empty) continue
-			if (chip.needsLos && !Field.lineOfSight(from, cell)) continue
-			let toEnemy = Number.POSITIVE_INFINITY
-			for (const enemy of enemies) {
-				toEnemy = Math.min(toEnemy, Math.abs(enemy.cell.x - cell.x) + Math.abs(enemy.cell.y - cell.y))
-			}
-			const key: [number, number, number, number] = [toEnemy, range, cell.x, cell.y]
-			if (bestKey === null || before(key, bestKey)) {
-				best = cell
-				bestKey = key
-			}
-		}
-	}
-	return best
-}
-
-/** Nombre de bulbes alliés vivants (`Entity.summoned`). */
-function activeBulbs(): number {
-	return Fight.getAllies().filter((ally) => ally.summoned === true && ally.life > 0).length
-}
-
-/** Invoque un bulbe avec les PT restants si une puce est prête ; renvoie vrai si le bulbe a été invoqué (retour > 0). */
-export function summonBulbIfSpare(me: Me): boolean {
-	const chip = readySummonChip(me)
-	if (chip === null) return false
-	if (typeof me.summon !== "function") {
-		log(`[Team] summon: chip ${chip.name} ready but summon() is not available`, LOG_CONTEXT.STRATEGY)
-		return false
-	}
-	if (activeBulbs() >= MAX_ACTIVE_BULBS) return false
-	const cell = summonCell(me, chip, aliveEnemies())
-	if (cell === null) {
-		log(`[Team] summon: no free cell in range for ${chip.name}`, LOG_CONTEXT.STRATEGY)
-		return false
-	}
-	const result = me.summon(chip, cell, playBulbTurn)
-	if (result > 0) {
-		log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
-		return true
-	}
-	log(() => `[Team] summon failed: ${chip.name} on (${cell.x},${cell.y}) -> ${result} ${SUMMON_RESULTS[result] ?? "unknown code"}, ` +
-		`tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
-	return false
 }

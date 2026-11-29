@@ -598,3 +598,42 @@ test("levels: each level reports the ops of its candidate loop, grouping + retre
 	assert.ok(calls > 0)
 	assert.equal(run.result.levels.reduce((sum, level) => sum + level.lineOfSight, 0), calls, "real calls only: cached sight is not counted")
 })
+
+// Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 ; caillou 2-34, cooldown 1), Kassbi niveau 49 : 20,98 dégâts
+// moyens par tour du bulbe, qui joue juste après moi. Sur l'horizon (poids 1 + 0,6 + 0,4), il vaut 2 × 20,98 = 41,96 contre un tir
+// sacrifié au tour 1 (6 PT sur 10 : un tir de 4 PT de moins).
+const punyBulb = () => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
+	minRange: 1, maxRange: 3, needsLos: true, bulbChips: [chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 })],
+	bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 13: [0, 0] }
+})
+const summonBeam = (damage) => {
+	const w = world({ chips: [punyBulb()] })
+	w.me.level = 49
+	w.me.summon = () => 1
+	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
+	w.me.weapons = [w.me.weapon]
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	const bestWith = (summons) => run.result.beam.find((node) => (node.steps[0].summon !== null) === summons) ?? null
+	return { run, best: run.result.best, withSummon: bestWith(true), without: bestWith(false) }
+}
+
+test("summon in the beam: a clearly better combo in range is kept, the summon candidate loses on the score", () => {
+	const { run, best, withSummon } = summonBeam(60)
+	assert.equal(best.steps[0].summon, null)
+	assert.equal(best.steps[0].combo.weaponShots, 2)
+	const candidates = run.trace.candidates.filter((step) => step.summon !== null)
+	assert.ok(candidates.length > 0, "the summon was a candidate of turn 1")
+	assert.equal(Math.max(...candidates.map((step) => step.score)).toFixed(2), "80.98", "1 shot (60) + the bulb (20.98) against 2 shots (120)")
+	assert.equal(best.score.toFixed(2), "240.00")
+	assert.equal(withSummon.score.toFixed(2), "221.96")
+})
+
+test("summon in the beam: the simulated value decides between one shot + the bulb and two shots (threshold 41.96 per shot)", () => {
+	const at40 = summonBeam(40)
+	assert.notEqual(at40.best.steps[0].summon, null, "40 < 41.96: summon now")
+	assert.equal(at40.best.steps[0].combo.weaponShots, 1)
+	assert.deepEqual([at40.best.score.toFixed(2), at40.without.score.toFixed(2)], ["161.96", "160.00"])
+	const at45 = summonBeam(45)
+	assert.equal(at45.best.steps[0].summon, null, "45 > 41.96: two shots")
+	assert.deepEqual([at45.best.score.toFixed(2), at45.withSummon.score.toFixed(2)], ["180.00", "176.96"])
+})
