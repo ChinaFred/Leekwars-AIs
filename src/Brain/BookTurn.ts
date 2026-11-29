@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -17,6 +17,8 @@ import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { summonBulbIfSpare } from "../Team/BulbSummoning.js"
+import { followerFocus, issueOrders, publishOrders } from "../Team/TeamOrders.js"
+import { electLeader, teamMembers } from "../Team/TeamRoles.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
 const standoff = new StandoffTracker()
@@ -34,6 +36,8 @@ function operations(): number {
  * 2 à 3 tours (`BookBeam.ts`), seul le tour 1 du meilleur est exécuté. Sans plan par table (données absentes, budget
  * coupé, aucune action utile), le plan conjoint gelé (`planAct`) joue : un tour n'est jamais perdu. Les opérations de
  * chaque phase sont journalisées (`[Book]`).
+ * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
+ * désignée quand il peut la toucher ce tour. Seul, Kassbi est chef : son jeu est inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
@@ -57,12 +61,16 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me)
 		}
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
+		// Équipe : chef élu ce tour ; un suiveur lit l'ordre du chef (cible désignée, gardée si elle est touchable ce tour).
+		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
+		const leading = leaderId === null || leaderId === me.id
+		const focus = leading ? undefined : guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable)) ?? undefined
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
 		const approach: TacticalPlan | null = guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
 		plan = approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
-			hitMe: (id) => enemyMemory.hasHitMe(id)
+			hitMe: (id) => enemyMemory.hasHitMe(id), focus
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {
@@ -74,6 +82,11 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		equipOpeningWeapon(me, plan, mpStart)
 		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
 		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me))
+		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
+		if (leading) guarded(FILE, "publishOrders", () => {
+			const { orders, source } = issueOrders(me, plan?.target ?? null)
+			publishOrders(orders, source)
+		})
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.

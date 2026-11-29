@@ -81,6 +81,11 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cibles** (`targetEnemies`, `Targets.ts`) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
   aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
+- **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
+  (message de ce tour ou du précédent ; sinon règle locale : ennemi le plus proche du chef, à égalité le plus petit `id`). Si une
+  case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
+  livre ne vise qu'elle (`BookOptions.focus`) ; sinon il choisit librement. Lignes `[Team] follow leader #… : focus #… (message |
+  local rule), in reach | out of reach` et `[Book] team focus`. Le chef, et Kassbi seul, ne sont pas restreints.
 - L'**objectif** de score dépend de l'agressivité du profil (50 aujourd'hui, donc l'objectif `damage`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
   (case et PV) et l'arme en main.
@@ -184,7 +189,10 @@ Garde-fous :
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
 puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
-journal `[Team] summon`), enregistrement des PV de fin de tour pour
+journal `[Team] summon`), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
+règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
+ligne `[Team] orders`),
+enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
 

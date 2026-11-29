@@ -369,7 +369,9 @@ const CONTEXT_LINES = {
 	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("[Book] planning ops"),
 	[LOG_CONTEXT.WEAPON]: (line) => line.startsWith("[Weapon] "),
 	[LOG_CONTEXT.CHIP]: (line) => line.startsWith("[Boost] "),
-	[LOG_CONTEXT.PLANNING]: (line) => /^\[(Tactical|Reserve|Plannification)\] |^\[Book\] (?!planning ops)/.test(line)
+	[LOG_CONTEXT.PLANNING]: (line) => /^\[(Tactical|Reserve|Plannification)\] |^\[Book\] (?!planning ops)/.test(line),
+	// Équipe : ordre du chef (l'alliée de ce monde rend la ligne `[Team] orders` utile).
+	[LOG_CONTEXT.STRATEGY]: (line) => line.startsWith("[Team] ")
 }
 // Ni arme à équiper au tour 1 (une seule arme, déjà en main) ni boost dans ce scénario.
 const SCENARIO_DEPENDENT = new Set([LOG_CONTEXT.WEAPON, LOG_CONTEXT.CHIP])

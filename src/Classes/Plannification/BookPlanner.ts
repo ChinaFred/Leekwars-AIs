@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -38,6 +38,11 @@ export interface BookOptions {
 	readonly approaching?: (enemyId: number) => boolean
 	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; défaut : jamais. Lu pour les invocations (`targetEnemies`). */
 	readonly hitMe?: (enemyId: number) => boolean
+	/**
+	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle
+	 * (dégâts, mise à mort, progrès) ; les autres ennemis restent des obstacles et comptent dans la carte de danger.
+	 */
+	readonly focus?: number
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -59,10 +64,15 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 }
 type Catalog = ReturnType<typeof catalogFor>
 
-/** Ennemis vivants que le livre vise : sans les invocations qui ne m'ont jamais touché (`targetEnemies`). */
-function bookTargets(options: BookOptions): { living: Entity[]; targets: Entity[] } {
+/**
+ * Ennemis vivants que le livre vise : sans les invocations qui ne m'ont jamais touché (`targetEnemies`), puis la seule cible
+ * désignée par le chef si elle en fait partie (`focused`). `eligible` : la liste avant la cible désignée.
+ */
+function bookTargets(options: BookOptions): { living: Entity[]; eligible: Entity[]; targets: Entity[]; focused: Entity | null } {
 	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
-	return { living, targets: targetEnemies(living, options.hitMe ?? (() => false)) }
+	const eligible = targetEnemies(living, options.hitMe ?? (() => false))
+	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
+	return { living, eligible, targets: focused === null ? eligible : [focused], focused }
 }
 
 export interface BeamRun {
@@ -78,10 +88,13 @@ export interface BeamRun {
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, targets: enemies } = bookTargets(options)
-	if (enemies.length < living.length) {
-		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
+	const { living, eligible, targets: enemies, focused } = bookTargets(options)
+	if (eligible.length < living.length) {
+		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
+	if (focused !== null && eligible.length > 1) {
+		log(() => `[Book] team focus ${focused.name} #${focused.id}: other enemies not targeted`, LOG_CONTEXT.PLANNING)
 	}
 	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
 	if (enemies.length > TACTICAL_LIMITS.enemies) {

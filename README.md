@@ -27,8 +27,8 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 
 | Dossier | Rôle |
 |---|---|
-| `src/Main/` | Points d'entrée déployés : `Kassbi_Book.ts` (déclare le profil, `turn()` délègue à `Brain/BookTurn.ts`) ; `Kassbi_Subordinate.ts` (2e poireau d'équipe, joue comme Kassbi en attendant les ordres du chef) ; `Probe_Team.ts` (sonde jetable : API de messages, `Registers`, ordre de jeu) |
-| `src/Team/` | Équipe : chef élu à chaque tour et succession (`TeamRoles.ts`), invocation de bulbes (`BulbSummoning.ts`), tour du bulbe (`BulbTurn.ts`, fonction passée à `me.summon` : le bulbe la joue dans le module de son invocateur) |
+| `src/Main/` | Points d'entrée déployés : `Kassbi_Book.ts` (déclare le profil, `turn()` délègue à `Brain/BookTurn.ts`) ; `Kassbi_Subordinate.ts` (2e poireau d'équipe : livre de Kassbi, vise la cible désignée par le chef) ; `Probe_Team.ts` (sonde jetable : API de messages, `Registers`, ordre de jeu) |
+| `src/Team/` | Équipe : chef élu à chaque tour et succession (`TeamRoles.ts`), cible désignée par le chef (`TeamOrders.ts`, messages : `TeamChannel.ts`), invocation de bulbes (`BulbSummoning.ts`), tour du bulbe (`BulbTurn.ts`, fonction passée à `me.summon` : le bulbe la joue dans le module de son invocateur) |
 | `src/Brain/` | Observation du tour (`TurnObservation.ts`), scénario du tour (`planAct`), boosts de force et de PT, arme du tour 1 |
 | `src/Classes/Context/` | Ce que l'IA sait du combat : mémoire de l'adversaire, cases atteignables, carte de danger, stagnation, cibles |
 | `src/Classes/Plannification/` | Livre de combos (`Book*`, `CombatBook`), repli gelé : plan conjoint (`TacticalPlanner` et `Tactical*` : types, score, tour suivant, stagnation, exécution), plan B (`ReservePlan`), budget d'opérations |

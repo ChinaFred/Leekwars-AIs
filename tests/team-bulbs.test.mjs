@@ -6,6 +6,7 @@ installGlobals()
 const roles = await import("../dist/Team/TeamRoles.js")
 const summoning = await import("../dist/Team/BulbSummoning.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
+const orders = await import("../dist/Team/TeamOrders.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 
 const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon })
@@ -126,7 +127,7 @@ test("bulb focus: the enemy closest to the leader, lowest id on a tie", () => {
 	const near = { id: 4, cell: { x: 3, y: 3 } }
 	const far = { id: 2, cell: { x: 9, y: 9 } }
 	const tie = { id: 1, cell: { x: 3, y: 3 } }
-	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, [far, near]).id, 4)
-	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, [near, tie]).id, 1)
-	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, []), null)
+	assert.equal(orders.nearestTo({ x: 3, y: 4 }, [far, near]).id, 4)
+	assert.equal(orders.nearestTo({ x: 3, y: 4 }, [near, tie]).id, 1)
+	assert.equal(orders.nearestTo({ x: 3, y: 4 }, []), null)
 })
