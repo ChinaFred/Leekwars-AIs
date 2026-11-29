@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -160,6 +160,8 @@ export interface BeamEnv {
 	readonly allies?: readonly AllyTarget[]
 	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/** Origine des lignes de coupure (plan d'un chef pour un allié) ; absente : « livre ». */
+	readonly cutOrigin?: string
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Duel constaté ; null sinon (comportement inchangé). */
@@ -1184,17 +1186,17 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// (`BOOK_SEARCH_FRACTION`, 0,80 global) et le coût mesuré d'un nœud (`affordable`) s'appliquent toujours.
 			if (k >= 2 && !investsInBoost(beam) && !env.budget.deepenOk()) {
 				skipped = `level ${k + 1}: budget`
-				logSearchCut("livre", "deepen fraction", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+				logSearchCut(env.cutOrigin ?? "livre", "deepen fraction", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 				break
 			}
 			const affordable = Math.floor(env.budget.remainingOps() / Math.max(1, nodeOps * NODE_COST_MARGIN))
 			if (affordable < 1) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`
-				logSearchCut("livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+				logSearchCut(env.cutOrigin ?? "livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 				break
 			}
 			if (affordable < beam.length) {
-				logSearchCut("livre", `beam nodes bound (${beam.length} > ${affordable})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+				logSearchCut(env.cutOrigin ?? "livre", `beam nodes bound (${beam.length} > ${affordable})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			}
 			nodes = beam.slice(0, affordable)
 		}
@@ -1219,7 +1221,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
 			levels.push(levelOf(nodes.length, startOps, startMeter, true))
-			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+			logSearchCut(env.cutOrigin ?? "livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
 			if (k === 0) penalizeFleeNoShot(sink)
 			if (k === 0) for (const step of selectTop(sink, width, betterStep)) {

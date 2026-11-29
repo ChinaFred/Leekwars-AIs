@@ -211,7 +211,8 @@ puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA d
 journal `[Team] summon`, ou `[Team] summon failed` avec le code de retour), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
-(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire),
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
+plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none` ou `skipped`, l'allié cherche lui-même),
 enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.

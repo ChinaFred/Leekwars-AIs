@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
+import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
 import { guarded as guardedStep, reportError } from "../Toolbox/Debug.js"
@@ -366,7 +367,9 @@ export function enemyModelOptions(): {
 export function contextForAlly(ally: Me): TacticalContext {
 	let context: TacticalContext = { reachable: null, threat: null }
 	guarded("contextForAlly", () => {
-		context = enemyMemory.updateAllyContext(ally, Fight.turn, null, aliveChests())
+		// Fin de mon tour : la carte de l'allié n'a plus à laisser sa place à ma recherche ; plafond des plans d'alliés (`TEAM_PLANS`).
+		context = enemyMemory.updateAllyContext(ally, Fight.turn, null, aliveChests(),
+			{ ceilingFraction: OPS_BUDGET.TEAM_PLANS, label: `carte de danger de l'allié #${ally.id}` })
 	})
 	return context
 }

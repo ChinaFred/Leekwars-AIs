@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -56,6 +56,8 @@ export interface BookOptions {
 	 * soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible.
 	 */
 	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/** Origine et repli affichés dans les lignes de coupure (plan d'un chef pour un allié) ; absents : livre, plan conjoint puis plan B. */
+	readonly cutLabel?: { readonly origin: string; readonly fallback: string }
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -112,6 +114,8 @@ export interface BeamRun {
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
 	const { living, eligible, targets: enemies, focused } = bookTargets(context, options)
+	const cutOrigin = options.cutLabel?.origin ?? "livre"
+	const cutFallback = options.cutLabel?.fallback ?? "plan conjoint puis plan B"
 	if (eligible.length < living.length) {
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
@@ -121,12 +125,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
 	if (enemies.length > TACTICAL_LIMITS.enemies) {
-		logSearchCut("livre", `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
+		logSearchCut(cutOrigin, `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=${cutFallback}`)
 		return null
 	}
 	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
-		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
-			`${cutOperations()} repli=plan conjoint puis plan B`)
+		logSearchCut(cutOrigin, `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
+			`${cutOperations()} repli=${cutFallback}`)
 		return null
 	}
 	if (enemies.length === 0 || !reachable || !threat || reachable.truncated ||
@@ -213,7 +217,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid
+		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {

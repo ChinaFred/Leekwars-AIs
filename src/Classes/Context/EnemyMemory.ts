@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { hasDamage, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
-import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap } from "./ThreatMap.js"
+import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
 export const CRITICAL_FACTOR = 1.3
@@ -378,7 +378,8 @@ export class EnemyMemory {
 	 * bulbe) ; null : celles de ma carte du tour (plan que le chef calcule en fin de son tour ; pas de carte sans carte du tour).
 	 */
 	updateAllyContext(
-		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = []
+		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = [],
+		limits: Pick<ThreatMapOptions, "ceilingFraction" | "label"> = {}
 	): { reachable: ReachableCells; threat: ThreatMap | null } {
 		const profile = this.friendlyProfileOf(ally, turn)
 		profile.observeMp(ally.mp)
@@ -389,7 +390,7 @@ export class EnemyMemory {
 		const inputs = enemies === null ? this.threatInputs : this.enemyInputs(ally, enemies, turn)
 		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
 			provider: new GeometricShotCells(this.sightCache),
-			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined
+			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined, ...limits
 		})
 		if (threat === null) this.allyThreatMaps.delete(ally.id)
 		else this.allyThreatMaps.set(ally.id, threat)

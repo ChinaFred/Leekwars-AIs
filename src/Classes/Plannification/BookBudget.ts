@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { SEARCH_GLOBAL_FRACTION } from "./ExecutionBudget.js"
 
 /** Part du total d'opérations que le faisceau peut consommer depuis sa création. Politique, non mesurée. */
@@ -32,7 +32,10 @@ export class BookBudget {
 	private sourceSeen = 0
 	private readonly start = typeof System === "undefined" ? 0 : System.operations
 	readonly fraction: number
-	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION) { this.fraction = fraction }
+	/** `globalCap` : plafond absolu du tour (`SEARCH_GLOBAL`, 0,80 ; plans d'alliés en fin de tour : `TEAM_PLANS`). */
+	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION, private readonly globalCap: number = SEARCH_GLOBAL_FRACTION) {
+		this.fraction = fraction
+	}
 
 	/** Compte aussi le travail du livre (tables construites à la lecture) depuis maintenant. */
 	link(source: { work: number }): void { this.source = source; this.sourceSeen = source.work }
@@ -47,7 +50,7 @@ export class BookBudget {
 	/** Coupe par le plafond global d'abord (il borne le tour), sinon par la part du livre ; la cause est dans le message. */
 	guard(): void {
 		if (typeof System === "undefined" || !Number.isFinite(System.maxOperations) || !(System.maxOperations > 0)) return
-		if (System.operations >= System.maxOperations * SEARCH_GLOBAL_FRACTION) throw new BookCut("operations reserve (global cap)")
+		if (System.operations >= System.maxOperations * this.globalCap) throw new BookCut("operations reserve (global cap)")
 		if (System.operations - this.start >= System.maxOperations * this.fraction) throw new BookCut("operations reserve (book fraction)")
 	}
 
@@ -63,7 +66,7 @@ export class BookBudget {
 	remainingOps(): number {
 		if (typeof System === "undefined" || !(System.maxOperations > 0)) return Infinity
 		return Math.min(System.maxOperations * this.fraction - (System.operations - this.start),
-			System.maxOperations * SEARCH_GLOBAL_FRACTION - System.operations)
+			System.maxOperations * this.globalCap - System.operations)
 	}
 
 	deepenOk(): boolean { return this.spent() < BOOK_DEEPEN_FRACTION }

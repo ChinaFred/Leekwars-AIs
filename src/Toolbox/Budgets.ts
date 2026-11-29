@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 
 /**
  * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
@@ -25,6 +25,12 @@ export const OPS_BUDGET = {
 	THREAT_MAP: 0.60,
 	/** Plafond absolu du tour : au-delà, ni la recherche tactique, ni le plan B, ni la carte de danger ne continuent. */
 	SEARCH_GLOBAL: 0.80,
+	/**
+	 * Plans que le chef calcule pour ses alliés en FIN de tour, après toutes ses actions (`Team/TeamPlans.ts`) : plafond absolu de la
+	 * carte de danger de l'allié et de son livre. Rien ne reste à jouer ensuite que des écritures en mémoire et le journal. Avant :
+	 * les plafonds de mon tour (0,60 pour la carte), coupés dès le 2e allié (combat 55084891 : 13 tours sur 32, coupure à 60 %).
+	 */
+	TEAM_PLANS: 0.95,
 	/** Réserve de fin de tour du garde d'exécution (avec deux fois le plus gros segment observé). */
 	EXECUTION_TAIL: 0.03,
 	/** Calcul de `N` (valeur de la case finale pour le tour suivant), depuis son entrée. */
