@@ -758,5 +758,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "c3f338b",
+  "account": "Kassbi",
+  "published_at": 1795966403,
+  "published_at_iso": "2026-11-29T15:33:23Z",
+  "commit": "c3f338b7240e2ced1b32f04a24ade20fa4eae42e",
+  "committed_at": 1795965901,
+  "subject": "fix(paroles): le récit de fin de tour suit le nom du poireau",
+  "message": "fix(paroles): le récit de fin de tour suit le nom du poireau\n\nPourquoi : combat test 55085719, le poireau Kassbi jouait l'IA Poireautecteur_Book et disait le récit de Poireautecteur ; le récit tenait au fichier d'IA joué et non au poireau.\nVersion: Chaque poireau raconte sa propre vie selon son nom : Poireautecteur sa mangeaille et sa fête, Kassbi (et tout autre nom) son récit habituel.\nStratégie: aucun changement de comportement en combat ; seul le récit dit en fin de tour change : choisi par le nom du poireau (lifeLinesOf) au lieu du fichier d'IA ; Poireautecteur : SPEECH_POIREAUTECTEUR_LIFE, Kassbi et les autres noms : SPEECH_LEEK_LIFE ; LeekProfile.lifeStory remplacé par storyOf(nom).\nTests: npm run typecheck, npm test (suite complète), nouveau test tests/poireautecteur-entry.test.mjs (les deux entrées jouées sous l'autre nom ; échoue si le récit revient au fichier d'IA).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eW4HN4pLKd1vH13fF",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
