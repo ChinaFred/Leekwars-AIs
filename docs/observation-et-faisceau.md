@@ -202,6 +202,11 @@ enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
 
+**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : observation
+légère (`observeForBulb` : sa zone atteignable et sa carte de danger, avec la mémoire des ennemis de l'invocateur ; ni attribution
+des dégâts, ni stagnation, ni historique, ni duel), ordre du chef lu sur le tableau de l'invocateur (`[Team] follow`, `[Team] bulb`),
+livre avec le profil des bulbes, exécution comme ci-dessus ; plan B sans plan du livre.
+
 ## 4. Lire un tour dans un journal
 
 Exemple : combat 55029810, tour 2 (lignes abrégées).

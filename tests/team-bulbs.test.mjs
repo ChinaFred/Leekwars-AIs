@@ -8,6 +8,10 @@ const summoning = await import("../dist/Team/BulbSummoning.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+
+/** Profil kamikaze des bulbes, comme dans `Main/Kassbi_Book.ts`. */
+const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, progress: 1.25, survival: 0 })
 
 const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon })
 
@@ -54,7 +58,7 @@ test("summon cell: free, in range, closest to the enemy", () => {
 
 test("no summon chip: no API call, no action", () => {
 	const world = makeTurnWorld({ turnNumber: 2 })
-	assert.equal(summoning.summonBulbIfSpare(world.me), false)
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), false)
 	assert.equal(world.calls.allies, 0)
 })
 
@@ -74,15 +78,15 @@ test("turn: the summon comes after the plan and uses only spare PT", () => {
 })
 
 // Doc : `me.summon(chip, cell, ai)`, `ai` = fonction du code de l'invocateur. Avant : deux arguments, `-> -1` à chaque invocation.
-test("summon: the bulb AI is passed as a function, the bulb turn itself", () => {
+test("summon: the bulb AI is passed as a function (the bulb turn with the bulb profile)", () => {
 	const world = makeTurnWorld({ turnNumber: 2 })
 	world.me.chips = [bulbChip()]
 	const calls = []
 	world.me.summon = (...args) => { calls.push(args); return 1 }
-	assert.equal(summoning.summonBulbIfSpare(world.me), true)
+	assert.equal(summoning.summonBulbIfSpare(world.me, bulbProfile), true)
 	assert.equal(calls.length, 1)
 	assert.equal(calls[0].length, 3)
-	assert.equal(calls[0][2], bulbTurn.playBulbTurn)
+	assert.equal(typeof calls[0][2], "function")
 })
 
 test("summon detection: instanceof Bulb, never the summon() method of Me", () => {
@@ -111,7 +115,7 @@ const bulbWorld = (options = {}) => {
 
 test("bulb: strikes the enemy in range without moving", () => {
 	const world = bulbWorld()
-	bulbTurn.playBulbTurn()
+	bulbTurn.playBulbTurn(bulbProfile)
 	assert.deepEqual(world.actions, ["shoot", "shoot"])
 	assert.equal(roles.roleOf(world.me.id, roles.teamMembers()), "bulb")
 })
@@ -119,7 +123,7 @@ test("bulb: strikes the enemy in range without moving", () => {
 test("bulb: approaches when the enemy is out of range", () => {
 	const world = bulbWorld({ enemyAt: [7, 5] })
 	world.me.weapon = { ...world.me.weapon, minRange: 1, maxRange: 1 }
-	bulbTurn.playBulbTurn()
+	bulbTurn.playBulbTurn(bulbProfile)
 	assert.equal(world.actions[0], "move")
 })
 

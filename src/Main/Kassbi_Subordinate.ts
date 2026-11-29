@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { guarded } from "../Toolbox/Debug.js"
@@ -17,9 +17,18 @@ const leekProfile = new LeekProfile({
 	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, progress: 1.25, survival: 1
 })
 
+/**
+ * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : kamikazes, ils frappent les ennemis et soignent les
+ * poireaux alliés, jamais eux-mêmes ; leur propre danger et leur survie ne comptent pas (un tour mortel reste écarté s'il existe
+ * un autre plan).
+ */
+const bulbProfile = new LeekProfile({
+	attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, progress: 1.25, survival: 0
+})
+
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
 	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
 	guarded("src/Main/Kassbi_Subordinate.ts", "logRole", () => logRole(Fight.me))
-	playBookTurn(leekProfile)
+	playBookTurn(leekProfile, bulbProfile)
 }

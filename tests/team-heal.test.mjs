@@ -3,7 +3,7 @@ import test from "node:test"
 import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
 
 installGlobals()
-const heal = await import("../dist/Team/TeamHeal.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
@@ -44,65 +44,38 @@ const bulbWorld = (options = {}) => {
 	return world
 }
 
-test("patients: me and wounded allied leeks, lowest life fraction first; never another bulb, never the full or the dead", () => {
-	const me = { id: 9, life: 50, maxLife: 100 }
-	const allies = [
-		{ id: 0, name: "Kassbi", life: 100, maxLife: 300 }, { id: 4, name: "Sub", life: 300, maxLife: 300 },
-		{ id: 7, name: "bulb", life: 1, maxLife: 100, summon: true }, { id: 5, name: "Dead", life: 0, maxLife: 300 }
-	]
-	assert.deepEqual(heal.patientsOf(me, allies, true).map((p) => p.id), [0, 9])
-	assert.deepEqual(heal.patientsOf(me, allies, false).map((p) => p.id), [0])
-})
+/** Profil kamikaze des bulbes (`Main/Kassbi_Book.ts`) : soin des poireaux à 1, jamais de soin personnel. */
+const KAMIKAZE = { attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, progress: 1.25, survival: 0 }
 
-test("bulb: heals an urgent allied leek before attacking", () => {
+// Les bulbes jouent le livre : soigner un poireau, se soigner ou frapper se décide par le score de leurs poids.
+test("bulb: its plan heals a wounded allied leek when the heal is worth more than the shot it costs", () => {
 	orders.resetTeamOrders()
 	const world = bulbWorld({ ally: leek(0, "Kassbi", 100) })
 	giveHeal(world)
-	bulbTurn.playBulbTurn()
-	assert.equal(world.actions[0], "heal:0")
-	assert.ok(world.actions.includes("shoot"))
+	bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
+	assert.deepEqual(world.actions, ["heal:0", "shoot"])
 	assert.equal(world.ally.life, 130)
 })
 
-test("bulb: heals itself when it is the one in danger", () => {
-	orders.resetTeamOrders()
-	const world = bulbWorld()
-	world.me.life = 30
-	giveHeal(world)
-	bulbTurn.playBulbTurn()
-	assert.equal(world.actions[0], "heal:9")
+test("bulb: the kamikaze profile never heals itself; a profile with a self-heal weight does", () => {
+	for (const [weights, expected] of [[KAMIKAZE, ["shoot", "shoot"]], [{ ...KAMIKAZE, selfHeal: 1 }, ["heal:9", "shoot"]]]) {
+		orders.resetTeamOrders()
+		const world = bulbWorld()
+		world.me.life = 30
+		giveHeal(world)
+		bulbTurn.playBulbTurn(new LeekProfile(weights))
+		assert.deepEqual(world.actions, expected, `selfHeal ${weights.selfHeal}`)
+	}
 })
 
-test("bulb: walks toward an urgent leek out of range, then heals it", () => {
+test("bulb: its plan walks within reach of a wounded leek to heal it and still shoots", () => {
 	orders.resetTeamOrders()
 	const world = bulbWorld({ ally: leek(0, "Kassbi", 100), allyAt: [5, 0] })
 	giveHeal(world)
-	// Comme le jeu : `moveToward` avance de tous ses PM vers la cible (ici en ligne droite, colonne x = 5).
-	world.me.moveToward = (target) => {
-		const steps = Math.min(world.me.mp, distance(world.me.cell, target.cell) - 1)
-		const to = world.cell(world.me.cell.x, world.me.cell.y - steps)
-		world.me.cell.entity = null
-		world.me.cell.empty = true
-		to.entity = world.me
-		to.empty = false
-		world.me.cell = to
-		world.me.mp -= steps
-		world.actions.push("move")
-		return steps
-	}
-	bulbTurn.playBulbTurn()
-	assert.deepEqual(world.actions.slice(0, 2), ["move", "heal:0"])
-})
-
-test("bulb: spare PT after its strikes heal a wound worth the chip, not a scratch", () => {
-	for (const [life, healed] of [[290, false], [250, true]]) {
-		orders.resetTeamOrders()
-		const world = bulbWorld({ ally: leek(0, "Kassbi", life) })
-		world.me.tp = 11
-		giveHeal(world)
-		bulbTurn.playBulbTurn()
-		assert.deepEqual(world.actions, healed ? ["shoot", "shoot", "heal:0"] : ["shoot", "shoot"], `ally at ${life}`)
-	}
+	bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
+	assert.equal(world.actions[0], "move")
+	assert.ok(world.actions.includes("heal:0"), world.actions.join(","))
+	assert.equal(world.ally.life, 130)
 })
 
 // Le soin d'un poireau allié est une option du livre (tour 1), notée par le même score que les tirs et que mon propre soin.

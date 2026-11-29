@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -30,7 +30,7 @@ function operations(): number {
 }
 
 /**
- * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec le profil) : le plan du tour est décidé par LECTURE de la table de combos (`CombatBook.ts`,
+ * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec son profil et celui de ses bulbes) : le plan du tour est décidé par LECTURE de la table de combos (`CombatBook.ts`,
  * `BookPlanner.ts`) : cases de tir par index, boost de force par facteur, puis exécution par `executeTacticalPlan`.
  * Paroles : salutation au tour 1, récit du poireau avec les PT restants. Le plan est un faisceau de 5 enchaînements sur
  * 2 à 3 tours (`BookBeam.ts`), seul le tour 1 du meilleur est exécuté. Sans plan par table (données absentes, budget
@@ -40,7 +40,7 @@ function operations(): number {
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
  * propre soin : le score le compare aux tirs. Seul, Kassbi n'a pas d'allié à soigner : jeu inchangé.
  */
-export function playBookTurn(leekProfile: LeekProfile): void {
+export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
 		const me = Fight.me
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
@@ -83,7 +83,7 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		else planAct(me, leekProfile, context)
 		equipOpeningWeapon(me, plan, mpStart)
 		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
-		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me))
+		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me, bulbProfile))
 		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
 		if (leading) guarded(FILE, "publishOrders", () => {
 			const { orders, source } = issueOrders(me, plan?.target ?? null)

@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { aliveEnemies } from "../Classes/Context/Targets.js"
+import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "./BulbTurn.js"
 import { isAllySummon } from "./TeamRoles.js"
@@ -12,7 +13,8 @@ import { isAllySummon } from "./TeamRoles.js"
  * Appel documenté (encyclopédie JavaScript_and_TypeScript, classe `Me` ; aide `summon`) : `me.summon(chip, cell, ai)`, où `ai` est
  * une FONCTION du code de l'invocateur (page « Bulbs » : le bulbe partage ses variables globales et ses opérations). L'IA du bulbe
  * est donc `playBulbTurn` (`BulbTurn.ts`), exécutée dans le module de l'invocateur : elle lit directement les ordres qu'il a
- * publiés (`TeamOrders.ts`). Avant : appel à deux arguments, refusé (`-> -1` à chaque invocation, combats 55082099, 55082120).
+ * publiés (`TeamOrders.ts`) et joue avec le profil des bulbes. Avant : appel à deux arguments, refusé (`-> -1` à chaque invocation,
+ * combats 55082099, 55082120).
  * Retour : codes de `useChip`, plus `USE_TOO_MANY_SUMMONS` (8 invocations vivantes par équipe). Hypothèses non vérifiées : une
  * puce d'invocation porte l'effet `Effect.SUMMON` (14 si la constante TypeScript est absente) ; la puce se lance dans sa portée
  * (minRange..maxRange, distance de Manhattan) sur une case libre.
@@ -86,8 +88,8 @@ function activeBulbs(): number {
 	return Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0).length
 }
 
-/** Invoque un bulbe avec les PT restants si une puce est prête ; renvoie vrai si l'invocation a été lancée. */
-export function summonBulbIfSpare(me: Me): boolean {
+/** Invoque un bulbe (qui jouera avec `bulbProfile`) avec les PT restants si une puce est prête ; vrai si l'invocation a été lancée. */
+export function summonBulbIfSpare(me: Me, bulbProfile: LeekProfile): boolean {
 	const chip = readySummonChip(me)
 	if (chip === null) return false
 	const summoner = me as unknown as Summoner
@@ -101,7 +103,7 @@ export function summonBulbIfSpare(me: Me): boolean {
 		log(`[Team] summon: no free cell in range for ${chip.name}`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
-	const result = summoner.summon(chip, cell, playBulbTurn)
+	const result = summoner.summon(chip, cell, () => playBulbTurn(bulbProfile))
 	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
 	return true
 }

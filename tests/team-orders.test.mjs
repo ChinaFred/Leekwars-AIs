@@ -7,6 +7,7 @@ const orders = await import("../dist/Team/TeamOrders.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
 const TAG = "kassbi-orders-1"
 
@@ -101,7 +102,7 @@ test("bulb: attacks the target published by its summoner on the board, not the e
 	world.me.id = 9
 	const other = addEnemy(world, 3, 5, 8)
 	orders.publishOrders({ turn: 2, leader: 0, focus: other.id }, "leader plan")
-	bulbTurn.playBulbTurn()
+	bulbTurn.playBulbTurn(new LeekProfile({ defense: 0, selfHeal: 0, allyHeal: 1, survival: 0 }))
 	assert.ok(other.life < 300)
 	assert.equal(world.enemy.life, 300)
 })

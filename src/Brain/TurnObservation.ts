@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
@@ -324,6 +324,23 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 			return null
 		}
 	}
+}
+
+/**
+ * Observation du tour d'un BULBE (`Team/BulbTurn.ts`) : il s'exécute dans le module de son invocateur et partage donc cette
+ * mémoire. Seules sa zone atteignable et sa carte de danger sont calculées (positions actuelles, armes et puces ennemies connues
+ * de l'invocateur) ; ni attribution des dégâts, ni stagnation, ni historique : l'invocateur recalcule tout au début de son tour.
+ * Null : zone ou carte indisponible (le bulbe joue alors le plan B).
+ */
+export function observeForBulb(me: Me): TacticalContext {
+	let context: TacticalContext = { reachable: null, threat: null }
+	guarded("observeForBulb", () => {
+		const enemies = aliveEnemies()
+		enemyMemory.updateReachable(me, Fight.getAllies(), enemies, Fight.turn)
+		enemyMemory.updateThreatMap(me, enemies, Fight.turn, aliveChests())
+		context = { reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap() }
+	})
+	return context
 }
 
 /** Mémorise mes PV de fin de tour (attribution des dégâts subis au tour suivant). */

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre avec un profil kamikaze) ; leur soin passe par le plan, fin de `TeamHeal.ts`.
 - 2026-11-29 — Livre : poids de survie (× pénalité d'un tour mortel) ; un tour mortel n'est jamais choisi s'il existe un autre plan, quels que soient les poids.
 - 2026-11-29 — Profil : l'IA se configure par des poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès) ; fin de l'agressivité du livre.
 - 2026-11-29 — Livre : soigner un poireau allié devient une option du plan, notée par le score (poids du soin), sans seuil ; fin de la règle d'urgence à 50 %.

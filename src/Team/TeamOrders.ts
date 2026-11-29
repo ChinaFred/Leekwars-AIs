@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -14,7 +14,7 @@ import { teamChannel } from "./TeamChannel.js"
  * Le suiveur lit le message du chef (tour courant ou précédent : il peut jouer avant le chef dans le tour), le recopie sur son
  * propre tableau pour SES bulbes, et vise la cible désignée s'il peut la toucher ce tour. Sans ordre reçu, la règle locale
  * (ennemi le plus proche du chef, à égalité le plus petit `id`) donne la même cible à tous les alliés sans message.
- * Les soins ne passent pas par l'ordre : chaque allié les décide sur les PV visibles au moment de son tour (`TeamHeal.ts`).
+ * Les soins ne passent pas par l'ordre : le livre de chaque allié les choisit sur les PV visibles au moment de son tour.
  */
 export interface TeamOrders {
 	readonly turn: number
@@ -145,11 +145,12 @@ export function focusInReach(me: Me, focus: Entity, reachable: ReachableCells | 
 }
 
 /**
- * Tour du suiveur : cible désignée (ordre reçu du chef, sinon règle locale) et son id si elle est touchable ce tour (le livre ne
- * vise alors qu'elle) ; `undefined` sinon (le livre choisit librement). Une ligne `[Team] follow`.
+ * Tour du suiveur ou du bulbe : cible désignée (ordre reçu du chef, sinon règle locale) et son id si elle est touchable ce tour
+ * (le livre ne vise alors qu'elle) ; `undefined` sinon (le livre choisit librement). `useBoard` : bulbe, ordre lu sur le tableau
+ * du module de son invocateur. Une ligne `[Team] follow`.
  */
-export function followerFocus(me: Me, leaderId: number, reachable: ReachableCells | null): number | undefined {
-	const received = receiveOrders(leaderId, false)
+export function followerFocus(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard = false): number | undefined {
+	const received = receiveOrders(leaderId, useBoard)
 	const leader = Fight.getAllies().find((ally) => ally.id === leaderId)
 	const focus = designatedFocus(received?.orders ?? null, leader, me.cell)
 	if (focus === null) return undefined
