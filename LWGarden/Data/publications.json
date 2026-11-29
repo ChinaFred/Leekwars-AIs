@@ -815,5 +815,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "aae815d",
+  "account": "Kassbi",
+  "published_at": 1795968112,
+  "published_at_iso": "2026-11-29T16:01:52Z",
+  "commit": "aae815d2ce55db1e707727eb8ac3a847f83f08e7",
+  "committed_at": 1795968026,
+  "subject": "docs(journal): décrit les lignes Operations et RAM, version à déployer",
+  "message": "docs(journal): décrit les lignes Operations et RAM, version à déployer\n\nPourquoi : Master a reçu #77, #78 et #79 en parallèle ; leurs commits de fusion combinent des changements de src/ sans ligne Version ni Stratégie, que Garden publierait comme « non renseignée ». Ce commit, le dernier à toucher src/, décrit le delta depuis la publication 7dadf93.\nVersion: La carte de danger compte le poison des puces ennemies et suit mieux les lignes de vue (alliés, bulbes) ; le journal de fin de tour ajoute la RAM utilisée.\nStratégie: résumé des commits de #79 (non rejoués en combat) : puces ennemies à poison pur valent moyenne POISON x tours x (1 + magie/100) (Venin : danger 0 -> 249 à portée) ; cache de ligne de vue de la carte de danger vidé quand les entités bougent ; carte d'allié du plan du chef vue depuis l'allié. Journal (ce commit et 0c44886) : ligne `RAM: utilisée/max (x%)` après `Operations:`, aucun changement de comportement. La marche d'impasse de #77 est déjà publiée (7dadf93).\nTests: npm run typecheck et npm test (suite complète) sur l'état final, exit 0.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cntk3NcWwed2BtDwL",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
