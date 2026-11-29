@@ -67,6 +67,8 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>`
   (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour.
+- `RAM: utilisée/max (pourcentage)` (contexte `operations`, `logTurnRam`) : toute dernière ligne du tour, juste après `Operations:` ;
+  valeurs brutes de `System.usedRAM` / `System.maxRAM`, pourcentage à une décimale ; `RAM: 0/0 (0.0%)` si `System` est absent ou incomplet.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure.
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un suiveur ou
   d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
