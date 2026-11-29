@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -19,6 +19,7 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { followerPlanning, planForAllies } from "../Team/TeamPlans.js"
 import { issueOrders, publishOrders } from "../Team/TeamOrders.js"
+import { exchangeProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
@@ -39,9 +40,10 @@ function operations(): number {
  * chaque phase sont journalisées (`[Book]`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
- * propre soin : le score le compare aux tirs. En fin de tour, le chef calcule aussi un plan pour chaque allié et le lui envoie
- * (`Team/TeamPlans.ts`) ; un suiveur exécute le plan reçu s'il vaut encore, sinon construit le sien avec la même cible et le même
- * soutien d'allié. Seul, Kassbi n'a pas d'allié : jeu inchangé.
+ * propre soin : le score le compare aux tirs. Chaque poireau annonce ses poids à l'équipe et garde ceux annoncés par les autres
+ * (`Team/TeamProfiles.ts`). En fin de tour, le chef calcule aussi un plan pour chaque allié, avec le profil que l'allié a annoncé,
+ * et le lui envoie (`Team/TeamPlans.ts`) ; un suiveur exécute le plan reçu s'il vaut encore, sinon construit le sien avec la même
+ * cible et le même soutien d'allié. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
@@ -67,7 +69,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
 		}
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
-		// Équipe : chef élu ce tour ; un suiveur lit le plan du chef (exécuté s'il vaut encore), sinon son intention ou l'ordre de cible.
+		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; chef élu ce tour ; un suiveur lit le plan du chef
+		// (exécuté s'il vaut encore), sinon son intention ou l'ordre de cible.
+		guarded(FILE, "exchangeProfiles", () => exchangeProfiles(me, leekProfile))
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
 		const leading = leaderId === null || leaderId === me.id
 		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false))
@@ -97,8 +101,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				publishOrders(orders, source)
 				return orders
 			})
-			// Chef : un plan pour chaque allié, envoyé (tableau et message), avec les opérations qui restent (`Team/TeamPlans.ts`).
-			guarded(FILE, "planForAllies", () => planForAllies(me, leekProfile, bulbProfile, issued?.focus ?? null))
+			// Chef : un plan pour chaque allié (profil qu'il a annoncé, celui des bulbes pour un bulbe), envoyé (tableau et message), avec
+			// les opérations qui restent (`Team/TeamPlans.ts`).
+			guarded(FILE, "planForAllies", () => planForAllies(me, bulbProfile, issued?.focus ?? null))
 		}
 		recordMyTurnEnd(me)
 		actionHistory.end()

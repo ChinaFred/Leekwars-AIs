@@ -73,6 +73,8 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
   rien si aucun message. Ordre ou plan lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>`,
   le contenu que le message aurait porté (`encodeOrders`, `encodePlan`). Contexte coupé : les messages ne sont même pas lus.
+- `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
+  (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change, pas à chaque tour.
 
 Ces lignes sont ce que lit `python LWGarden/src/FightSummary.py --fight <id> --turns`.
 
@@ -239,12 +241,21 @@ Garde-fous :
   la recherche (livre, plan conjoint, plan B) s'arrête à 95 % du total (avant 80 %).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
+Profils d'équipe, en début de tour après l'observation et avant l'élection du chef (`exchangeProfiles`, `Team/TeamProfiles.ts`, chef comme suiveur, jamais un bulbe) : s'il
+reste un poireau allié vivant et que le canal existe, le poireau lit les messages reçus (une lecture `Network.getMessages` de plus,
+indépendante du contexte `team_message`), garde dans son module la dernière annonce de chaque auteur (les siennes ignorées ;
+étiquette `kassbi-profile-1` puis les 9 poids dans l'ordre de `DEFAULT_PLAN_WEIGHTS`, sinon ignorée ; un `LeekProfile` construit
+une fois par annonce nouvelle, sans réinstaller la journalisation), puis envoie ses propres poids (`sendAll`, 40 opérations). Le jeu
+efface un message à la fin du tour de son destinataire : le profil gardé sert les tours suivants, et à un nouveau chef.
+
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
 ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `Network.sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
-(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
-plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none` ou `skipped`, l'allié cherche lui-même),
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… , <announced|bulb> weights attack 1, …` : profil annoncé par un
+poireau, celui des bulbes pour un bulbe ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
+plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none`, `none (profile not yet
+announced)` pour un poireau dont aucune annonce n'est reçue, ou `skipped`, l'allié cherche lui-même),
 enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.

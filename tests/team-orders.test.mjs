@@ -11,6 +11,8 @@ const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
 const TAG = "kassbi-orders-1"
+/** Annonce de profil du chef (`TeamProfiles.ts`), envoyée en début de tour dès qu'un poireau allié vit. */
+const PROFILE_TAG = "kassbi-profile-1"
 
 /** Canal de messages simulé (`Network`, `Message.Type`), retiré après `run` ; renvoie les paramètres envoyés. */
 function withChannel(inbox, run) {
@@ -51,7 +53,8 @@ test("leader: at the end of its turn, the target of its plan is published on the
 	const world = makeTurnWorld({ turnNumber: 3, meName: "Kassbi", ally: sub, allyAt: [2, 5] })
 	const sent = withChannel([], () => kassbi.turn())
 	assert.ok(world.actions.includes("shoot"))
-	assert.deepEqual(sent, [[TAG, 3, world.me.id, world.enemy.id]])
+	assert.deepEqual(sent.map((params) => params[0]), [PROFILE_TAG, TAG])
+	assert.deepEqual(sent[1], [TAG, 3, world.me.id, world.enemy.id])
 	assert.deepEqual(orders.receiveOrders(world.me.id, true), { orders: { turn: 3, leader: world.me.id, focus: world.enemy.id }, source: "board" })
 })
 
@@ -77,7 +80,8 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 		assert.equal(globalThis.getMessages, undefined)
 		const leaderLines = captureLines(kassbi.turn)
 		assert.ok(leaderLines.some((text) => text.includes("[Team] orders: focus #2 (leader plan), sent (Network)")), leaderLines.join("\n"))
-		assert.deepEqual(inbox.map((message) => [message.type, message.params]), [[MESSAGE_TYPE.CUSTOM, [TAG, 4, leader.id, 2]]])
+		assert.deepEqual(inbox.map((message) => [message.type, message.params[0]]), [[MESSAGE_TYPE.CUSTOM, PROFILE_TAG], [MESSAGE_TYPE.CUSTOM, TAG]])
+		assert.deepEqual(inbox[1].params, [TAG, 4, leader.id, 2])
 		// Tour du suiveur (#5) dans un monde neuf : son allié Kassbi est le chef, même id que l'auteur du message.
 		orders.resetTeamOrders()
 		channel.resetTeamMessages()
