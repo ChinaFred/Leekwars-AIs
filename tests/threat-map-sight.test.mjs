@@ -1,0 +1,136 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import { engineLineOfSight } from "./helpers/engine-sight.mjs"
+
+globalThis.Color = { rgb: () => 0 }
+globalThis.Debug = { log() {}, pause() {} }
+globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4, POISON: 5, BUFF_STRENGTH: 6 }
+globalThis.Fight = { turn: 1 }
+
+const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
+
+/**
+ * Grille sans obstacle (21 × 21 par défaut) ; `Field.lineOfSight` = algorithme du moteur (`helpers/engine-sight.mjs`) : une entité
+ * vivante bloque, sauf aux cases de départ et d'arrivée et à celle de l'appelant (`Fight.me`) ou de l'entité ignorée.
+ */
+function makeWorld(width = 21, height = 21) {
+	const cells = new Map()
+	const entities = new Map()
+	for (let x = 0; x < width; x++) {
+		for (let y = 0; y < height; y++) cells.set(`${x},${y}`, { id: y * width + x, x, y, empty: true, obstacle: false, entity: null })
+	}
+	const cellAt = (x, y) => cells.get(`${x},${y}`) ?? null
+	const sight = engineLineOfSight(cellAt, () => globalThis.Fight.me?.cell ?? null, (id) => entities.get(id)?.cell ?? null)
+	globalThis.Field = { cellFromXY: cellAt, lineOfSight: sight }
+	return {
+		cell: cellAt,
+		place(entity, x, y) {
+			if (entity.cell) entity.cell.entity = null
+			const cell = cellAt(x, y)
+			cell.entity = entity
+			entity.cell = cell
+			entities.set(entity.id, entity)
+			return entity
+		}
+	}
+}
+
+const gun = { id: 40, name: "gun", cost: 3, minRange: 1, maxRange: 10, needsLos: true, features: [{ type: 1, minValue: 10, maxValue: 20 }] }
+
+function makeEntity(id, mp, extra = {}) {
+	return {
+		id, name: `e${id}`, level: 10, life: 100, maxLife: 100, mp, tp: 10, cell: null, strength: 0,
+		weapon: null, weapons: [], chips: [], effects: [], launchedEffects: [], ...extra
+	}
+}
+
+/** Début du tour de `me` (appelant `Fight.me`) : observation de l'ennemi, cases atteignables, carte de danger (alliés du jeu, moi compris). */
+function myTurn(memory, turn, me, allies, enemy) {
+	globalThis.Fight = { turn, me }
+	memory.identify(enemy, turn)
+	memory.update(enemy, me, turn, 1)
+	memory.updateReachable(me, allies, [enemy], turn)
+	return memory.updateThreatMap(me, [enemy], turn, [], [me, ...allies])
+}
+
+// Tir de l'ennemi : 3 tirs de 15 (10 PT, coût 3).
+const SHOTS = 45
+
+test("sight cache: a pair blocked by an entity that has since moved or died is asked again", () => {
+	const world = makeWorld()
+	const memory = new EnemyMemory()
+	const me = world.place(makeEntity(1, 0), 10, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 2, 5)
+	const bulb = world.place(makeEntity(3, 0), 6, 5) // sur le segment (2,5) → (10,5)
+
+	myTurn(memory, 1, me, [bulb], enemy)
+	assert.equal(memory.getThreatMap().dangerAt(me.cell), 0, "le bulbe cache ma case")
+
+	world.place(bulb, 6, 6)
+	const moved = myTurn(memory, 2, me, [bulb], enemy)
+	assert.equal(memory.getThreatMap().dangerAt(me.cell), SHOTS, "avant : réponse du tour 1 gardée en cache, danger 0")
+	assert.equal(moved.lineOfSightCalls, 1)
+
+	world.place(bulb, 6, 5)
+	myTurn(memory, 3, me, [bulb], enemy)
+	assert.equal(memory.getThreatMap().dangerAt(me.cell), 0)
+	bulb.life = 0
+	myTurn(memory, 4, me, [bulb], enemy)
+	assert.equal(memory.getThreatMap().dangerAt(me.cell), SHOTS, "un bulbe mort ne cache plus ma case")
+})
+
+test("sight cache: an answer seen during a bulb's turn (my body on the segment) is not reused at my turn", () => {
+	// Combat 55084891 tour 16 : paire 338 → 212 bloquée par Kassbi au tour d'un bulbe, visible au tour de Kassbi.
+	const world = makeWorld()
+	const memory = new EnemyMemory()
+	const me = world.place(makeEntity(1, 2), 6, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 2, 5)
+	const bulb = world.place(makeEntity(3, 1), 9, 5)
+	const behindMe = world.cell(8, 5)
+
+	globalThis.Fight = { turn: 1, me: bulb }
+	const bulbView = memory.updateAllyContext(bulb, 1, [enemy], [], {}, [me, bulb])
+	assert.equal(bulbView.threat.dangerAt(behindMe), 0, "au tour du bulbe, mon corps bloque la vue")
+
+	myTurn(memory, 2, me, [bulb], enemy)
+	const mine = memory.getThreatMap()
+	assert.equal(mine.dangerAt(behindMe), SHOTS, "avant : réponse du tour du bulbe gardée, danger 0")
+
+	// Même tour, même appelant, mêmes positions : la carte à PM + gain réutilise toutes les lignes de vue de la carte du tour.
+	const again = memory.threatMapFor(me, memory.getReachable(me.id), 2)
+	assert.equal(again.dangerAt(behindMe), SHOTS)
+	assert.equal(again.lineOfSightCalls, 0)
+})
+
+/**
+ * Chef en fin de tour : sa carte du tour (début de tour), puis la carte qu'il calcule pour l'allié (`updateAllyContext` sans ennemis,
+ * comme `contextForAlly` : alliés et ennemis du jeu). Puis l'allié à son tour, avec sa propre mémoire (poireau allié) : même danger.
+ */
+function chiefAndAllyViews(world, leader, ally, enemy, cells) {
+	const memory = new EnemyMemory()
+	myTurn(memory, 1, leader, [ally], enemy)
+	const planned = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, enemy]).threat
+	const own = new EnemyMemory()
+	myTurn(own, 1, ally, [leader], enemy)
+	return cells.map((cell) => [planned.dangerAt(cell), own.getThreatMap().dangerAt(cell)])
+}
+
+test("ally map planned by the chief: the ally's own body neither hides a cell behind it nor walls the enemy; the chief's still does", () => {
+	// Ligne de vue : X = (8,5) derrière l'allié vu de l'ennemi ; Y = (6,7) derrière le chef, qui reste sur sa case.
+	const world = makeWorld()
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 2, 5)
+	const ally = world.place(makeEntity(3, 2), 6, 5)
+	const leader = world.place(makeEntity(1, 0), 4, 6) // sur le segment (2,5) → (6,7)
+	const [behindAlly, behindLeader] = chiefAndAllyViews(world, leader, ally, enemy, [world.cell(8, 5), world.cell(6, 7)])
+	assert.deepEqual(behindAlly, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié cachait sa case d'arrivée")
+	assert.deepEqual(behindLeader, [0, 0], "avant : 45 dans la carte du chef, dont la case était ignorée")
+
+	// Déplacement (couloir) : l'ennemi au contact passe par la case que l'allié quitte pour frapper X = (7,0).
+	const corridor = makeWorld(21, 1)
+	const melee = { ...gun, id: 41, minRange: 1, maxRange: 1, needsLos: false }
+	const runner = corridor.place(makeEntity(2, 6, { weapon: melee, weapons: [melee] }), 2, 0)
+	const blocker = corridor.place(makeEntity(3, 1), 6, 0)
+	const chief = corridor.place(makeEntity(1, 0), 12, 0)
+	const [step] = chiefAndAllyViews(corridor, chief, blocker, runner, [corridor.cell(7, 0)])
+	assert.deepEqual(step, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié bouchait le couloir")
+})

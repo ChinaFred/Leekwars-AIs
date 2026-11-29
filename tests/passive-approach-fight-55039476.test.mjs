@@ -60,6 +60,27 @@ test("survival guard: every closer cell lethal -> no forced approach (the book p
 	assert.ok(plan === null || plan.destination.id !== chosen, "a cell at danger >= 0.75 x life is never chosen")
 })
 
+test("exposure preference (fight 55085902): a safe cell wins although a closer cell is more exposed than mine", () => {
+	const tracker = passive(PASSIVE_APPROACH_TURNS + 1)
+	const open = world({ turn: 16, e: OTHER, stagnation: tracker })
+	const control = quiet(() => passiveApproach(open.me, open.context))
+	assert.ok(control && control.danger === 0 && control.stagnation.walkAfter > 0, "control: the safe approach, outside the firing zone")
+	// Les cases que la borne de PV écartait (danger >= 0,75 x PV, plus proches à pied que `control`) passent à 100 : exposées, tolérées.
+	const limit = open.me.life * PASSIVE_DANGER_LIFE_FRACTION
+	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell, native) => native >= limit ? 100 : null })
+	const plan = quiet(() => passiveApproach(w.me, w.context))
+	assert.equal(plan?.destination.id, control.destination.id)
+	assert.equal(plan.danger, 0)
+})
+
+test("exposure preference, accepted limit: no cell at danger <= mine is closer -> the walk still crosses the exposed band", () => {
+	const tracker = passive(PASSIVE_APPROACH_TURNS + 1)
+	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell) => cell.id === KASSBI_STUCK ? null : 100 })
+	const plan = quiet(() => passiveApproach(w.me, w.context))
+	assert.ok(plan, "historical behaviour kept: the passivity crosses the frontier")
+	assert.equal(plan.danger, 100)
+})
+
 test("turn(): from the threshold on, an enemy that keeps moving no longer gets the book search, the turn approaches", async () => {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
 	const { stagnation } = await import("../dist/Brain/TurnObservation.js")

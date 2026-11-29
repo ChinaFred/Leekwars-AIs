@@ -777,5 +777,81 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "6152507",
+  "account": "Kassbi",
+  "published_at": 1795967952,
+  "published_at_iso": "2026-11-29T15:59:12Z",
+  "commit": "6152507faa2e17c5fd2f65548a451f2abaf84ddd",
+  "committed_at": 1795967877,
+  "subject": "Merge origin/Master into claude/stoic-edison-4rmt31",
+  "message": "Merge origin/Master into claude/stoic-edison-4rmt31\n\nVersion: La marche d'approche en impasse préfère une case plus proche sans danger supplémentaire, pour arriver en zone de tir et tirer avant l'ennemi.\nStratégie: Passivité (riskFree), stagnationEscape et son repli Manhattan. Avant : la case de plus petite distance parmi tout danger < 0,75 x PV, même plus exposée que la mienne (danger 78,75 contre 0 possible aux tours 14 et 19 du combat 55085902). Après, deux niveaux : (0) zone de tir ou danger <= celui de ma case, (1) toute autre case sous 0,75 x PV, choisie seulement si aucune case de niveau 0 n'est plus proche. Mode non riskFree inchangé. Limite : sans case de niveau 0 plus proche (bande exposée plus profonde que mes PM), la marche peut encore finir exposée sans tir. Effet en combat non mesuré. Le récit de fin de tour par nom de poireau (Master, c3f338b) n'a pas d'effet en combat.\nTests: npm run typecheck et npm test (suite complète) sur l'état fusionné, exit 0 ; cb144b8 : tests de régression de la marche d'impasse.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bsHt5pAJ24fEVcUzp",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "36528b4",
+  "account": "Kassbi",
+  "published_at": 1795968072,
+  "published_at_iso": "2026-11-29T16:01:12Z",
+  "commit": "36528b447358086510fd524b26562b0bc3249eaf",
+  "committed_at": 1795967957,
+  "subject": "Merge pull request #79 from ChinaFred/claude/clever-galileo-l91ave",
+  "message": "Merge pull request #79 from ChinaFred/claude/clever-galileo-l91ave\n\nfix(danger): carte de danger fiable (ligne de vue, poison, carte d'allié)",
+  "has_strategy_section": false,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "aae815d",
+  "account": "Kassbi",
+  "published_at": 1795968112,
+  "published_at_iso": "2026-11-29T16:01:52Z",
+  "commit": "aae815d2ce55db1e707727eb8ac3a847f83f08e7",
+  "committed_at": 1795968026,
+  "subject": "docs(journal): décrit les lignes Operations et RAM, version à déployer",
+  "message": "docs(journal): décrit les lignes Operations et RAM, version à déployer\n\nPourquoi : Master a reçu #77, #78 et #79 en parallèle ; leurs commits de fusion combinent des changements de src/ sans ligne Version ni Stratégie, que Garden publierait comme « non renseignée ». Ce commit, le dernier à toucher src/, décrit le delta depuis la publication 7dadf93.\nVersion: La carte de danger compte le poison des puces ennemies et suit mieux les lignes de vue (alliés, bulbes) ; le journal de fin de tour ajoute la RAM utilisée.\nStratégie: résumé des commits de #79 (non rejoués en combat) : puces ennemies à poison pur valent moyenne POISON x tours x (1 + magie/100) (Venin : danger 0 -> 249 à portée) ; cache de ligne de vue de la carte de danger vidé quand les entités bougent ; carte d'allié du plan du chef vue depuis l'allié. Journal (ce commit et 0c44886) : ligne `RAM: utilisée/max (x%)` après `Operations:`, aucun changement de comportement. La marche d'impasse de #77 est déjà publiée (7dadf93).\nTests: npm run typecheck et npm test (suite complète) sur l'état final, exit 0.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cntk3NcWwed2BtDwL",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "abaa663",
+  "account": "Kassbi",
+  "published_at": 1795968596,
+  "published_at_iso": "2026-11-29T16:09:56Z",
+  "commit": "abaa6632817da491bbe1e01e7268d7e1947d9396",
+  "committed_at": 1795968518,
+  "subject": "chore(merge): fusionne Master dans achever puis entamer",
+  "message": "chore(merge): fusionne Master dans achever puis entamer\n\nVersion: Kassbi sait qu'un ennemi qu'il achève ne frappe plus, et il peut achever un ennemi puis frapper le suivant avec les PT qui restent, dans le même tour.\nStratégie: résumé de 73df60c et 36ed48e (non rejoués en combat) : danger d'une case sans la part (ThreatMap.breakdownAt) des ennemis morts et de la cible tuée ce tour avec la marge KILL_MARGIN 1,1 (avant : seul le dernier ennemi tué annulait le danger) ; candidat « achever puis entamer » : combo le moins cher qui tue A, PT restants sur un 2e ennemi B depuis la même case, prime kill sur les seules cibles tuées, en concurrence avec les plans à une cible (score) ; exécution : suite sur B si A est mort, sur A sinon ; message kassbi-plan-1 avec un 26e champ optionnel. Monde de régression du tour 4 : tout sur B 90 retenu avant, achever A puis magnum sur B 146,5 retenu après.\nConflits : ChangeLog (les deux séries gardées), docs/strategies.md (tableau à 5 colonnes de Master, lignes kill et defense de la suite), TeamPlans.ts (journal du plan envoyé : suite et poids annoncés, file version 9).\nTests: npm run typecheck ; npm test (sortie 0, aucun échec) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cogNrtbZjEq1wNGMo",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

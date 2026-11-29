@@ -1,10 +1,12 @@
 /**
  * Ligne de vue du moteur, recopiée de leek-wars-generator `Map.verifyLoS` (appelé par `Field.lineOfSight`, `FieldClass.lineOfSight`) :
  * cases du segment parcourues colonne par colonne ; une case hors carte ou obstacle bloque ; une case occupée par une entité vivante
- * bloque, sauf la case de départ, la case d'arrivée (vue dégagée) et `ignored` (la case du poireau qui appelle).
+ * bloque, sauf la case de départ, la case d'arrivée (vue dégagée) et les cases ignorées. Cases ignorées (`FieldClass.lineOfSight`) :
+ * sans troisième argument, `ignored()` (la case du poireau qui appelle) ; un id seul, la case de cette entité SEULE
+ * (`cellOfEntity(id)`, l'appelant bloque alors) ; un tableau d'ids, l'appelant et ces entités.
  */
-export function engineLineOfSight(cellAt, ignored = () => null) {
-	return (start, end) => {
+export function engineLineOfSight(cellAt, ignored = () => null, cellOfEntity = () => null) {
+	return (start, end, ignoredEntities) => {
 		const a = Math.abs(start.y - end.y)
 		const b = Math.abs(start.x - end.x)
 		const dx = start.x > end.x ? -1 : 1
@@ -22,7 +24,9 @@ export function engineLineOfSight(cellAt, ignored = () => null) {
 			}
 			path.push(h, a + 1 - h)
 		}
-		const skip = ignored()
+		const skips = ignoredEntities === undefined ? [ignored()]
+			: typeof ignoredEntities === "number" ? [cellOfEntity(ignoredEntities)]
+				: [ignored(), ...ignoredEntities.map(cellOfEntity)]
 		for (let p = 0; p < path.length; p += 2) {
 			for (let i = 0; i < path[p + 1]; ++i) {
 				const cell = cellAt(start.x + (p / 2) * dx, start.y + (path[p] + i) * dy)
@@ -30,7 +34,7 @@ export function engineLineOfSight(cellAt, ignored = () => null) {
 				if (cell.entity !== null && cell.entity !== undefined && cell.entity.life > 0) {
 					if (cell.x === start.x && cell.y === start.y) continue
 					if (cell.x === end.x && cell.y === end.y) return true
-					if (skip === null || skip.x !== cell.x || skip.y !== cell.y) return false
+					if (!skips.some((skip) => skip !== null && skip !== undefined && skip.x === cell.x && skip.y === cell.y)) return false
 				}
 			}
 		}

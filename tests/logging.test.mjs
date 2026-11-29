@@ -247,6 +247,7 @@ test("reportError goes through the ERROR context: logged by default, hidden when
 test("logTurnOperations, begin/end-turn banners, debugSet/debugMap and Operations follow their contexts", () => {
 	withConfig(new LogConfig().setEnabled(LOG_CONTEXT.OPERATIONS, false), () => {
 		assert.deepEqual(captureConsole(() => debug.logTurnOperations()), [])
+		assert.deepEqual(captureConsole(() => debug.logTurnRam()), []) // la RAM suit le contexte OPERATIONS
 		debug.debugBeginTurn()
 		debug.debugEndTurn()
 		assert.equal(debugLogs.length, 4 + 2) // 4 lignes de début + 2 lignes SYSTEM de fin ; OPERATIONS masqué
@@ -366,7 +367,7 @@ const CONTEXT_LINES = {
 	[LOG_CONTEXT.ACCESSIBLE_ZONE]: (line) => line.startsWith("Accessible zone:"),
 	[LOG_CONTEXT.DANGER_ZONE]: (line) => line.startsWith("Danger zone:"),
 	[LOG_CONTEXT.TARGET_ZONE]: (line) => line.startsWith("Target zone:"),
-	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("[Book] planning ops"),
+	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("RAM: ") || line.startsWith("[Book] planning ops"),
 	[LOG_CONTEXT.WEAPON]: (line) => line.startsWith("[Weapon] "),
 	[LOG_CONTEXT.CHIP]: (line) => line.startsWith("[Boost] "),
 	[LOG_CONTEXT.PLANNING]: (line) => /^\[(Tactical|Reserve|Plannification)\] |^\[Book\] (?!planning ops)/.test(line),
@@ -376,7 +377,7 @@ const CONTEXT_LINES = {
 // Ni arme à équiper au tour 1 (une seule arme, déjà en main) ni boost dans ce scénario.
 const SCENARIO_DEPENDENT = new Set([LOG_CONTEXT.WEAPON, LOG_CONTEXT.CHIP])
 
-test("turn() with every context enabled: unchanged lines and order (TURN END, then Operations last)", async () => {
+test("turn() with every context enabled: unchanged lines and order (TURN END, then Operations, then RAM last)", async () => {
 	const originalRandom = Math.random
 	Math.random = () => 0
 	try {
@@ -388,12 +389,14 @@ test("turn() with every context enabled: unchanged lines and order (TURN END, th
 		assert.deepEqual(actions, ["shoot"]) // 10 PV : le premier tir (22) tue, le second est annulé
 		assert.equal(lines[0], "\n=== KASSBI BOOK TURN START ===")
 		assert.equal(lines.some((line) => line.startsWith("Version : ")), false) // la version n'est écrite qu'au tour 1
-		assert.equal(lines.at(-1), "Operations: 10/100 (10.0%)")
-		assert.equal(lines.at(-2), "=== KASSBI BOOK TURN END ===\n")
+		// La RAM suit les opérations ; le monde de test ne fournit pas `System.usedRAM` / `maxRAM` : 0/0.
+		assert.equal(lines.at(-1), "RAM: 0/0 (0.0%)")
+		assert.equal(lines.at(-2), "Operations: 10/100 (10.0%)")
+		assert.equal(lines.at(-3), "=== KASSBI BOOK TURN END ===\n")
 		// Sans provocation, les 2 `say` du tour sont des lignes du récit du poireau.
-		assert.equal(lines.at(-3), "[Speech] Leek life: N")
 		assert.equal(lines.at(-4), "[Speech] Leek life: N")
-		assert.equal(lines.at(-5), "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22")
+		assert.equal(lines.at(-5), "[Speech] Leek life: N")
+		assert.equal(lines.at(-6), "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22")
 		assert.ok(lines.some((line) => line.startsWith("[Tactical] plan before execution")))
 		assert.ok(lines.some((line) => line.startsWith("[Reachable] me:")))
 		assert.ok(lines.some((line) => line.startsWith("[Threat] ")))
@@ -496,7 +499,7 @@ test("importing Kassbi_Book installs the profile's logging, which can be tuned p
 		} finally {
 			console.log = original
 		}
-		assert.equal(lines.some((line) => line.startsWith("Operations: ")), false)
+		assert.equal(lines.some((line) => line.startsWith("Operations: ") || line.startsWith("RAM: ")), false)
 		assert.equal(lines.at(-1), "=== KASSBI BOOK TURN END ===\n")
 	} finally {
 		resetLeekLogging()

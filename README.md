@@ -19,7 +19,7 @@ Point d'entrée : `turn()` dans [`src/Main/Kassbi_Book.ts`](src/Main/Kassbi_Book
    score dégâts − risque, à défaut un plan B séquentiel borné en opérations.
 3. **Exécution** : le plan est affiché en entier avant la première action, puis chaque action est revérifiée
    (PT, portée, cooldown) ; un échec arrête la séquence, sans second plan.
-4. **Après le plan** : arme équipée au tour 1, puis ligne `Operations:` de fin de tour.
+4. **Après le plan** : arme équipée au tour 1, puis lignes `Operations:` et `RAM:` de fin de tour.
 
 Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.md](docs/strategies.md).
 

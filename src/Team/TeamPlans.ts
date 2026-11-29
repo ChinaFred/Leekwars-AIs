@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
@@ -64,6 +64,17 @@ export interface SentPlan {
 	readonly usefulDamage: number
 	readonly danger: number
 	readonly score: number
+	/** Suite du livre (`TacticalPlan.followUp`) : 2e ennemi après la mise à mort de `target` ; absente : tout sur `target`. */
+	readonly followUp?: SentFollowUp
+}
+
+/** Suite envoyée : cible, puces (et leurs cases visées, null : sur la cible), segments [arme, tirs], dégâts utiles prévus. */
+export interface SentFollowUp {
+	readonly target: number
+	readonly chips: readonly number[]
+	readonly chipAims: ReadonlyArray<readonly [number, number] | null>
+	readonly segments: ReadonlyArray<readonly [number, number]>
+	readonly usefulDamage: number
 }
 
 /** Intention d'un plan : ce dont l'allié s'inspire quand il ne peut pas l'exécuter tel quel. */
@@ -92,15 +103,26 @@ export function sentPlanOf(leader: number, ally: Entity, plan: TacticalPlan): Se
 		mpBoost: plan.mpBoost?.chip.id ?? -1, mpGain: plan.mpBoost?.gain ?? 0,
 		supports: (plan.allySupports ?? []).map((aid) => [aid.chip.id, aid.ally.id, aid.kind] as const),
 		enemies: (plan.state?.enemies ?? []).map(({ enemy, cell }) => [enemy.id, cell.x, cell.y] as const),
-		laserAllies: [...(plan.laserAllies ?? [])], usefulDamage: plan.usefulDamage, danger: plan.danger, score: plan.score
+		laserAllies: [...(plan.laserAllies ?? [])], usefulDamage: plan.usefulDamage, danger: plan.danger, score: plan.score,
+		...(plan.followUp === undefined ? {} : { followUp: {
+			target: plan.followUp.target.id, chips: plan.followUp.chips.map((chip) => chip.id),
+			chipAims: plan.followUp.chips.map((_, i) => { const aim = plan.followUp!.chipAims?.[i] ?? null; return aim === null ? null : [aim.x, aim.y] as const }),
+			segments: plan.followUp.weaponSegments.map((segment) => [segment.weapon.id, segment.shots] as const), usefulDamage: plan.followUp.usefulDamage
+		} })
 	}
 }
 
+/** Cases visées encodées : -1 (sur la cible) ou [x, y]. */
+const encodeAims = (aims: SentPlan["chipAims"]): unknown[] => aims.map((aim) => aim === null ? -1 : [...aim])
+
+/** Message `kassbi-plan-1` : 25 champs, puis la suite en champ final optionnel `[cible, puces, cases visées, segments, dégâts]`. */
 export function encodePlan(sent: SentPlan): unknown[] {
+	const follow = sent.followUp
 	return [TAG, sent.turn, sent.leader, sent.ally, [...sent.origin], sent.target, [...sent.shot], [...sent.destination], sent.beforeMp,
 		sent.afterMp, sent.tpUsed, sent.segments.map((s) => [...s]), [...sent.chips], [...sent.protection], [...sent.boosts], sent.tpGain,
 		sent.mpBoost, sent.mpGain, sent.supports.map((s) => [s[0], s[1], s[2] === "heal" ? 0 : 1]), sent.enemies.map((e) => [...e]),
-		[...sent.laserAllies], sent.usefulDamage, sent.danger, sent.score, sent.chipAims.map((aim) => aim === null ? -1 : [...aim])]
+		[...sent.laserAllies], sent.usefulDamage, sent.danger, sent.score, encodeAims(sent.chipAims),
+		...(follow === undefined ? [] : [[follow.target, [...follow.chips], encodeAims(follow.chipAims), follow.segments.map((s) => [...s]), follow.usefulDamage]])]
 }
 
 const isInt = (value: unknown): value is number => Number.isInteger(value)
@@ -109,13 +131,31 @@ const ints = (value: unknown): number[] | null => Array.isArray(value) && value.
 const tuples = (value: unknown, size: number): number[][] | null =>
 	Array.isArray(value) && value.every((entry) => Array.isArray(entry) && entry.length === size && entry.every(isInt)) ? value as number[][] : null
 const pair = (value: unknown): [number, number] | null => { const v = ints(value); return v !== null && v.length === 2 ? [v[0]!, v[1]!] : null }
+/** Cases visées décodées (-1 : sur la cible), ou null si l'une est malformée. */
+const decodeAims = (aims: unknown): Array<[number, number] | null> | null => {
+	if (!Array.isArray(aims)) return null
+	const decoded = aims.map((aim) => aim === -1 ? null : pair(aim))
+	return decoded.some((aim, i) => aim === null && aims[i] !== -1) ? null : decoded
+}
+
+/** Suite décodée (champ final optionnel), ou null si elle est malformée. */
+function decodeFollowUp(value: unknown): SentFollowUp | null {
+	if (!Array.isArray(value) || value.length !== 5) return null
+	const [target, chips, aims, segments, usefulDamage] = value
+	const c = ints(chips), a = decodeAims(aims), seg = tuples(segments, 2)
+	if (!isInt(target) || c === null || a === null || a.length !== c.length || seg === null || !isNum(usefulDamage)) return null
+	return { target, chips: c, chipAims: a, segments: seg.map((x) => [x[0]!, x[1]!] as const), usefulDamage }
+}
 
 export function decodePlan(params: unknown): SentPlan | null {
 	if (!Array.isArray(params) || params[0] !== TAG || params.length < 25) return null
 	const [, turn, leader, ally, origin, target, shot, destination, beforeMp, afterMp, tpUsed, segments, chips, protection, boosts, tpGain,
-		mpBoost, mpGain, supports, enemies, laserAllies, usefulDamage, danger, score, aims] = params
-	const chipAims = Array.isArray(aims) ? aims.map((aim) => aim === -1 ? null : pair(aim)) : null
-	if (chipAims === null || chipAims.some((aim, i) => aim === null && aims[i] !== -1)) return null
+		mpBoost, mpGain, supports, enemies, laserAllies, usefulDamage, danger, score, aims, follow] = params
+	const chipAims = decodeAims(aims)
+	if (chipAims === null) return null
+	// Suite : champ final optionnel ; un ancien message (25 champs) reste valide, une suite malformée invalide le message.
+	const followUp = params.length > 25 ? decodeFollowUp(follow) : undefined
+	if (followUp === null) return null
 	const o = pair(origin), s = pair(shot), d = pair(destination)
 	const seg = tuples(segments, 2), sup = tuples(supports, 3), en = tuples(enemies, 3)
 	const c = ints(chips), p = ints(protection), b = ints(boosts), l = ints(laserAllies)
@@ -126,7 +166,7 @@ export function decodePlan(params: unknown): SentPlan | null {
 		turn, leader, ally, origin: o, target, shot: s, destination: d, beforeMp, afterMp, tpUsed,
 		segments: seg.map((x) => [x[0]!, x[1]!] as const), chips: c, chipAims, protection: p, boosts: b, tpGain, mpBoost, mpGain,
 		supports: sup.map((x) => [x[0]!, x[1]!, x[2] === 0 ? "heal" : "boost"] as const), enemies: en.map((x) => [x[0]!, x[1]!, x[2]!] as const),
-		laserAllies: l, usefulDamage, danger, score
+		laserAllies: l, usefulDamage, danger, score, ...(followUp === undefined ? {} : { followUp })
 	}
 }
 
@@ -205,7 +245,8 @@ export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: numbe
 			board.set(ally.id, sent)
 			const channel = teamChannel()
 			channel?.sendAll(encodePlan(sent))
-			log(() => `[Team] plan sent to #${ally.id} (${bulb ? "bulb" : "leek"}): target #${sent.target}, ${sent.tpUsed} TP` +
+			log(() => `[Team] plan sent to #${ally.id} (${bulb ? "bulb" : "leek"}): target #${sent.target}` +
+				`${sent.followUp === undefined ? "" : ` then #${sent.followUp.target}`}, ${sent.tpUsed} TP` +
 				`${sent.supports.map((s) => `, ally ${s[2]} #${s[1]}`).join("")}, ${channel === null ? "board only" : `board + message (${channel.where})`}` +
 				`, ${bulb ? "bulb" : "announced"} weights ${weightsText(profile.weights)}`, LOG_CONTEXT.STRATEGY)
 		})
@@ -276,11 +317,36 @@ function bindPlan(me: Me, sent: SentPlan): { plan: TacticalPlan } | { reason: st
 		if (chip === undefined || ally === undefined) return { reason: "ally support not available" }
 		supports.push({ chip, ally, kind })
 	}
-	const chipAims: Array<Cell | null> = []
-	for (const aim of sent.chipAims) {
-		const cell = aim === null ? null : Field.cellFromXY(aim[0], aim[1])
-		if (aim !== null && cell === null) return { reason: "aimed cell unknown" }
-		chipAims.push(cell)
+	const cellsOf = (aims: SentPlan["chipAims"]): Array<Cell | null> | null => {
+		const out: Array<Cell | null> = []
+		for (const aim of aims) {
+			const cell = aim === null ? null : Field.cellFromXY(aim[0], aim[1])
+			if (aim !== null && cell === null) return null
+			out.push(cell)
+		}
+		return out
+	}
+	const chipAims = cellsOf(sent.chipAims)
+	if (chipAims === null) return { reason: "aimed cell unknown" }
+	// Suite : cible vivante (parmi les ennemis prévus), puces prêtes, armes connues, cases visées connues.
+	let followUp: TacticalPlan["followUp"]
+	if (sent.followUp !== undefined) {
+		const follow = sent.followUp
+		const other = enemyOf(follow.target)
+		if (other === undefined) return { reason: "follow-up target gone" }
+		const chips = chipsOf(follow.chips)
+		const aims = cellsOf(follow.chipAims)
+		const weapons: Array<{ weapon: Weapon; shots: number }> = []
+		for (const [id, shots] of follow.segments) {
+			const weapon = me.weapons.find((own) => own.id === id)
+			if (weapon === undefined) return { reason: "weapon not available" }
+			weapons.push({ weapon, shots })
+		}
+		if (chips === null) return { reason: "chip not ready" }
+		if (aims === null) return { reason: "aimed cell unknown" }
+		followUp = {
+			target: other, chips, chipAims: aims.some((cell) => cell !== null) ? aims : undefined, weaponSegments: weapons, usefulDamage: follow.usefulDamage
+		}
 	}
 	const shotCell = Field.cellFromXY(sent.shot[0], sent.shot[1])
 	const destination = Field.cellFromXY(sent.destination[0], sent.destination[1])
@@ -296,6 +362,7 @@ function bindPlan(me: Me, sent: SentPlan): { plan: TacticalPlan } | { reason: st
 			allySupports: supports.length > 0 ? supports : undefined,
 			boost: boosts.length > 0 ? { chips: boosts, tpGain: sent.tpGain } : undefined,
 			mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost, gain: sent.mpGain },
+			...(followUp === undefined ? {} : { followUp }),
 			tpUsed: sent.tpUsed, usefulDamage: sent.usefulDamage, danger: sent.danger, score: sent.score,
 			searchStatus: "leader plan", state: { turn: Fight.turn, enemies: state }
 		}

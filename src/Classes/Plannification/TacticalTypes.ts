@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
@@ -54,6 +54,19 @@ export interface TacticalPreparation {
 
 export interface WeaponSegment { readonly weapon: Weapon; readonly shots: number }
 
+/**
+ * Livre : suite d'un plan qui achève sa cible (« achever puis entamer », `BookBeam.ts`) : actions sur un 2e ennemi depuis la même case de
+ * tir, jouées après celles sur `target` (équiper sa 1re arme si besoin, puces, segments). `usefulDamage` : ses dégâts utiles prévus.
+ */
+export interface FollowUpPlan {
+	readonly target: Entity
+	readonly chips: readonly Chip[]
+	/** Case visée de chaque lancer de `chips` (même indice) pour une puce de zone visée à côté de `target` ; absent : sur la cible. */
+	readonly chipAims?: readonly (Cell | null)[]
+	readonly weaponSegments: readonly WeaponSegment[]
+	readonly usefulDamage: number
+}
+
 /** Segments d'arme du plan, dans l'ordre joué (vide sans tir d'arme). */
 export function weaponSegmentsOf(plan: Pick<TacticalPlan, "weapon" | "weaponShots" | "weaponSegments">): readonly WeaponSegment[] {
 	if (plan.weaponSegments !== undefined) return plan.weaponSegments
@@ -91,8 +104,11 @@ export interface TacticalPlan {
 	readonly mpBoost?: { readonly chip: Chip; readonly gain: number }
 	/** Livre : invocation d'un bulbe, DERNIÈRE action exécutée, sur `cell` (choisie par le faisceau depuis `destination`, `BookSummon.ts`). */
 	readonly summon?: { readonly chip: Chip; readonly cell: Cell }
-	/** PT dépensés, boosts compris, boost de PM et invocation compris (les PT gagnés ne sont pas déduits). */
+	/** Livre : suite sur un 2e ennemi après la mise à mort de `target` (`TacticalExecution.ts`) ; absente : tout sur `target`. */
+	readonly followUp?: FollowUpPlan
+	/** PT dépensés, boosts compris, boost de PM, suite et invocation compris (les PT gagnés ne sont pas déduits). */
 	readonly tpUsed: number
+	/** Dégâts utiles prévus, suite comprise (`followUp.usefulDamage`). */
 	readonly usefulDamage: number
 	/** Danger brut conservé, même si les dégâts moyens dépassent les PV de la cible. */
 	readonly danger: number

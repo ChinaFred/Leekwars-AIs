@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 37
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -18,7 +18,8 @@ import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
  * boosts actifs, ennemis : case et PV, mes bulbes) et le chemin qui y mène. Chaque tour : tous les couples (case atteignable, cible,
- * variante de boost) sont lus dans la table ; les `REFINE_KEEP` meilleurs GROUPES d'actions (classés sur leur potentiel,
+ * variante de boost) sont lus dans la table, plus, quand le tir achève sa cible sans gagner, une suite sur chaque autre ennemi
+ * (`FollowUp`, « achever puis entamer ») ; les `REFINE_KEEP` meilleurs GROUPES d'actions (classés sur leur potentiel,
  * danger mis à part) reçoivent une case finale de repli, un soin/bouclier et une invocation (`bestSummon`) ; puis les `BEAM_WIDTH`
  * meilleurs enchaînements sont gardés, dédupliqués par clé. Seul le tour 1 du meilleur est exécuté.
  */
@@ -29,7 +30,7 @@ export const BEAM_DEPTH = 3
 export const TURN_WEIGHTS: readonly number[] = [1, 0.6, 0.4]
 /** Groupes d'actions d'un tour qui reçoivent repli et soin/bouclier. */
 export const REFINE_KEEP = 12
-/** Part des dégâts modélisés (danger de la case finale) retranchée de mes PV au tour simulé suivant. Heuristique. */
+/** Part du danger exposé de la case finale (`TurnOutcome.exposed` : boucliers déduits, morts retirés) retranchée de mes PV au tour simulé suivant. Heuristique. */
 export const DAMAGE_TAKEN_FRACTION = 0.5
 /**
  * Marge sur le coût mesuré d'un nœud pour décider d'ouvrir un niveau de plus. Le coût est mesuré sur le niveau 1 (une seule
@@ -146,8 +147,16 @@ export interface BeamEnv {
 	readonly mover: EnemyMover
 	/** Cases atteignables avec `mp` PM au tour simulé `k` (0 = tour courant) depuis la case de l'état ; `cost` = PM du trajet. */
 	zone(state: SimState, k: number, mp: number): Zone
-	/** Danger de la case au tour simulé `k` : carte du jeu au tour 0, hypothèse de `BookEnemyModel` ensuite. */
+	/**
+	 * Danger de la case au tour simulé `k` (somme des ennemis vivants au tour réel, coffres compris) : carte du jeu au tour 0, hypothèse
+	 * de `BookEnemyModel` ensuite. Le faisceau en retire la part des ennemis morts (`partAt`, `stateDanger`).
+	 */
 	dangerAt(cell: Cell, k: number): number
+	/**
+	 * Part de l'ennemi `enemyId` dans `dangerAt(cell, k)` (`ThreatMap.breakdownAt`, même case connue que le danger) : retirée pour un
+	 * ennemi mort de l'état simulé et pour la cible que l'étape tue sans gagner (un mort ne frappe plus). Absente : 0, un mort menace encore.
+	 */
+	partAt?(cell: Cell, enemyId: number, k: number): number
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
 	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
@@ -199,6 +208,23 @@ export interface SummonEnv {
 	allyBoost(ally: AllyTarget, aid: BulbAid): number
 }
 
+/**
+ * Suite d'un plan qui achève sa cible A (« achever puis entamer », `expandTurn`) : un autre ennemi vivant B frappé depuis la MÊME case
+ * de tir avec les PT laissés par le combo le moins cher qui tue A avec la marge. Table de B, classe de case de B (distance, ligne de
+ * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état ; masque privé des items
+ * tirés sur A (puce et ses items d'éclaboussure, arme comprise). Hypothèse prudente : un 2e lancer encore permis par `maxUses` est perdu.
+ */
+export interface FollowUp {
+	readonly target: SimEnemy
+	/** Indice de B dans les ennemis vivants (tables résolues de la variante). */
+	readonly enemyIdx: number
+	readonly combo: Combo
+	/** Dégâts nets lus dans la table de B (avant critiques et plafond par PV). */
+	readonly net: number
+	/** Lecture de B sans les PT : relue à PT réduits quand un soin, un bouclier ou une invocation prend des PT (`bestSupport`, `bestSummon`). */
+	readonly query: { readonly distance: number; readonly los: boolean; readonly shape: number; readonly mask: number; readonly held: number }
+}
+
 export interface Plan {
 	readonly state: SimState
 	readonly k: number
@@ -222,6 +248,8 @@ export interface Plan {
 	readonly idleCredit: number
 	/** Invocation en dernière action du tour, depuis `finalCell` (`bestSummon`) : la case est choisie par `stepOf` ; absente sinon. */
 	readonly summon?: { readonly option: SummonOption }
+	/** Suite après la mise à mort de `target` (`combo` = le combo le moins cher qui l'achève) ; absente : tout sur `target`. */
+	readonly follow?: FollowUp
 }
 
 /** Invocation d'une étape : puce, case, premier tour du bulbe (joué juste après le mien, sur ce que je laisse) et sa scène. */
@@ -236,6 +264,7 @@ export interface SummonStep {
 }
 
 export interface TurnStep {
+	/** Cible (A) ; avec une suite, `combo` est le combo le moins cher qui l'achève. */
 	readonly target: SimEnemy | null
 	readonly shotCell: Cell
 	readonly finalCell: Cell
@@ -251,7 +280,10 @@ export interface TurnStep {
 	readonly shields: readonly ShieldBuff[]
 	readonly tpGain: number
 	readonly tpUsed: number
+	/** Danger retenu de la case finale : sans la part des ennemis morts de l'état, ni celle de la cible tuée sans gagner (`finishedOf`). */
 	readonly danger: number
+	/** Danger de la case finale AVANT la mise à mort de ce tour (morts de l'état retirés) : relu par soin, bouclier et invocation ajoutés. */
+	readonly cellDanger: number
 	readonly outcome: TurnOutcome
 	readonly lethal: boolean
 	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
@@ -268,6 +300,8 @@ export interface TurnStep {
 	readonly plan: Plan
 	/** Invocation de l'étape ; null sans invocation. */
 	readonly summon: SummonStep | null
+	/** Suite sur un 2e ennemi après la mise à mort de `target` (`damage` : ses dégâts utiles, comptés dans `outcome.damage`) ; null sans suite. */
+	readonly follow: { readonly target: SimEnemy; readonly combo: Combo; readonly net: number; readonly damage: number } | null
 }
 
 export interface BeamNode { readonly state: SimState; readonly score: number; readonly steps: readonly TurnStep[]; readonly key: string; readonly group: string }
@@ -406,22 +440,62 @@ interface StateFacts {
 	readonly relative: number
 	/** Ennemis vivants. */
 	readonly alive: number
+	/** Identifiants des ennemis morts de l'état (PV <= 0) : leur part est retirée du danger des cases (`stateDanger`). */
+	readonly dead: readonly number[]
 	/** Duel appliqué à cet état (`env.duel`, sauf sous le seuil de PV des boosts). */
 	readonly duel: DuelState | null
 }
+
+const NO_DEAD: readonly number[] = []
 
 function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let absolute = 0
 	let relative = 0
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 	let alive = 0
-	for (const enemy of state.enemies) if (enemy.life > 0) alive++
-	return { absolute, relative, alive, duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null }
+	let dead: number[] | null = null
+	for (const enemy of state.enemies) {
+		if (enemy.life > 0) alive++
+		else (dead ??= []).push(enemy.enemy.id)
+	}
+	return { absolute, relative, alive, dead: dead ?? NO_DEAD, duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null }
+}
+
+/** `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. */
+function withoutPart(env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number): number {
+	const part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k)
+	return part > 0 ? Math.max(0, danger - part) : danger
+}
+
+/** Danger de la case dans l'état simulé : `dangerAt` sans la part des ennemis morts (`facts.dead`) ; rien de plus si personne n'est mort. */
+function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): number {
+	let danger = env.dangerAt(cell, k)
+	for (const id of facts.dead) danger = withoutPart(env, danger, cell, id, k)
+	return danger
+}
+
+/**
+ * Cibles tuées SANS gagner : mise à mort sûre (marge `KILL_MARGIN`, la même que pour la victoire) de la cible quand elle n'est pas le
+ * dernier vivant, et de la cible de la suite (`Plan.follow`). Rend leurs identifiants (leur part du danger de ma case finale est
+ * retirée : un mort ne frappe plus) ; aucun si le tour gagne (tous les vivants tués avec la marge) ou ne tue personne. Même règle
+ * que `stepOf`.
+ */
+function finishedOf(p: Plan, alive: number): readonly number[] {
+	if (p.target === null) return NO_DEAD
+	const sure = p.net * p.critical >= p.target.life * KILL_MARGIN
+	const follow = p.follow
+	const followSure = follow !== undefined && follow.net * p.critical >= follow.target.life * KILL_MARGIN
+	if (sure && (follow === undefined ? alive === 1 : followSure && alive === 2)) return NO_DEAD
+	const ids: number[] = []
+	if (sure && alive !== 1) ids.push(p.target.enemy.id)
+	if (followSure) ids.push(follow!.target.enemy.id)
+	return ids.length === 0 ? NO_DEAD : ids
 }
 
 /** Ce qui ne dépend que de la case finale : lu une fois par case au lieu d'une fois par candidat. */
 interface CellView {
 	readonly facts: StateFacts
+	/** Danger de la case dans l'état (`stateDanger`), AVANT la mise à mort de l'étape : `stepOf` retire la part de la cible qu'elle tue. */
 	readonly danger: number
 	/** Distance à l'ennemi vivant le plus proche depuis la case finale ; null sans ennemi vivant. */
 	readonly distance: number | null
@@ -432,7 +506,21 @@ interface CellView {
 function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	const { state, variant } = p
 	const facts = view === undefined ? factsOf(env, state) : view.facts
-	const danger = view === undefined ? env.dangerAt(p.finalCell, p.k) : view.danger
+	const cellDanger = view === undefined ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
+	const follow = p.follow
+	const dealt = p.net * p.critical
+	const followDealt = follow === undefined ? 0 : follow.net * p.critical
+	const sure = p.target !== null && dealt >= p.target.life * KILL_MARGIN
+	const followSure = follow !== undefined && followDealt >= follow.target.life * KILL_MARGIN
+	// Tour gagné : tous les vivants meurent avec la marge (la cible seule, ou la cible et celle de la suite).
+	const won = sure && (follow === undefined ? facts.alive === 1 : followSure && facts.alive === 2)
+	// Cible (et cible de la suite) tuée sans gagner : sa part quitte le danger de ma case finale (exposition, boucliers, létalité, PV du
+	// tour suivant). Même règle que `finishedOf`.
+	let danger = cellDanger
+	if (!won) {
+		if (sure && facts.alive !== 1) danger = withoutPart(env, danger, p.finalCell, p.target!.enemy.id, p.k)
+		if (followSure) danger = withoutPart(env, danger, p.finalCell, follow!.target.enemy.id, p.k)
+	}
 	let heal = 0
 	let allyHeal = 0
 	let allyBoost = 0
@@ -485,9 +573,12 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 		relative = Math.min(100, relative)
 	}
-	const dealt = p.net * p.critical
-	const damage = p.target === null ? 0 : Math.min(p.target.life, dealt)
-	const won = p.target !== null && facts.alive === 1 && dealt >= p.target.life * KILL_MARGIN
+	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
+	const first = p.target === null ? 0 : Math.min(p.target.life, dealt)
+	const second = follow === undefined ? 0 : Math.min(follow.target.life, followDealt)
+	const damage = follow === undefined ? first : first + second
+	const kills = p.target !== null && first >= p.target.life
+	const followKills = follow !== undefined && second >= follow.target.life
 	const credit = Math.min(danger, absolute + danger * relative / 100)
 	const exposed = won ? 0 : danger - credit
 	// Le bouclier absolu consommé par la phase adverse : le relatif réduit d'abord le danger, l'absolu absorbe le reste ; les plus
@@ -514,29 +605,34 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : le bulbe joue juste après moi (même tour de jeu), sur les PV que je laisse ; sans case valide,
 	// pas d'invocation (`bestSummon` écarte l'étape).
-	const summon = p.summon === undefined ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - damage), heal, allyHeal)
-	const tpUsed = p.combo.tp + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
+	const summon = p.summon === undefined ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal, allyHeal,
+		follow === undefined ? 0 : Math.max(0, follow.target.life - second))
+	const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus.
 	const duel = facts.duel
 	const limit = (state.life + heal) * (duel === null ? 1 : duel.accept)
 	const lethal = !won && (exposed >= limit || (duel !== null && duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * state.life))
 	const outcome: TurnOutcome = {
-		damage, heal, shield: won ? 0 : credit, exposed, kills: p.target !== null && damage >= p.target.life, won,
+		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
 		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length,
-		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {})
+		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
+		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) })
 	}
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// Ses dégâts, soins et boosts valent comme les miens (mes poids, `bulbValue`), sans progrès ni victoire (le danger de ma case reste exposé).
 	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0) + (summon?.value ?? 0)
+	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
-		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`)
+		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +
+		(follow === undefined ? "" : `>${follow.target.enemy.id}:${signatureOf(follow.combo)}`)
 	const group = summon === null ? actions : `${actions}:S${p.summon!.option.chipIdx}`
 	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, outcome, lethal, limit, score, fleePenalty: 0,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
-		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon
+		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
+		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second }
 	}
 }
 
@@ -574,8 +670,8 @@ function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: B
 
 /**
  * Ce que voit mon bulbe juste après mon tour `k` : ennemis aux PV `lives`, cible désignée (celle de mon tour si elle vit, sinon la
- * règle locale : l'ennemi vivant le plus proche de ma case finale, à égalité le plus petit id, `TeamOrders.ts`), danger de ma carte,
- * moi d'abord (ma case finale, PV `leaderLife`, boosts `boosted`) puis, au tour 1 seulement, les autres poireaux alliés (`env.allies`,
+ * règle locale : l'ennemi vivant le plus proche de ma case finale, à égalité le plus petit id, `TeamOrders.ts`), danger de ma carte
+ * sans la part des ennemis morts après mon tour (PV `lives` <= 0), moi d'abord (ma case finale, PV `leaderLife`, boosts `boosted`) puis, au tour 1 seulement, les autres poireaux alliés (`env.allies`,
  * PV manquants après mon soin d'allié et ceux déjà soignés par mes bulbes, `healed`).
  */
 function sceneOf(
@@ -584,6 +680,8 @@ function sceneOf(
 ): BulbScene {
 	const summon = env.summon!
 	const foes = state.enemies.map((enemy, i) => ({ enemy: enemy.enemy, cell: enemy.cell, life: lives[i]! }))
+	let dead: number[] | null = null
+	for (const foe of foes) if (!(foe.life > 0)) (dead ??= []).push(foe.enemy.id)
 	let focus = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : -1
 	if (focus < 0) {
 		let best = Number.POSITIVE_INFINITY
@@ -607,7 +705,13 @@ function sceneOf(
 			})
 		}
 	}
-	return { foes, focus, danger: (cell) => env.dangerAt(cell, k), allies }
+	const gone = dead
+	const danger = gone === null ? (cell: Cell) => env.dangerAt(cell, k) : (cell: Cell) => {
+		let value = env.dangerAt(cell, k)
+		for (const id of gone) value = withoutPart(env, value, cell, id, k)
+		return value
+	}
+	return { foes, focus, danger, allies }
 }
 
 /** Poids de survie de l'objectif (`PlanWeights.survival`) : multiplie la pénalité létale ; 1 si l'objectif n'en donne pas. */
@@ -667,11 +771,15 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
  * Meilleure case finale d'un groupe d'actions, sur TOUTES les cases de tir du groupe (`cells` : indices dans la zone, `costs` : PM
  * d'approche, dans l'ordre d'arrivée des candidats) : parcours à sources multiples dans la zone (départ = case de tir au coût
  * d'approche, un PM par pas, au plus `mp` en tout, boost de PM du groupe compris). La case de moindre danger (puis de moindre coût)
- * est retenue : à actions égales le score ne croît qu'avec la baisse du danger exposé. Rend la source d'origine (rang dans `cells`),
- * la case finale et les PM après le tir, ou null si aucune case de moindre danger que le tir lui-même.
+ * est retenue : à actions égales le score ne croît qu'avec la baisse du danger exposé. Danger de l'état (`stateDanger`) et, pour un
+ * groupe qui tue sans gagner (`spared`, `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles.
+ * `spared` est uniforme dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de suite
+ * (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après le
+ * tir, ou null si aucune case de moindre danger que le tir lui-même.
  */
 function bestRetreat(
-	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, trace?: { reachedMp: number }
+	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, facts: StateFacts, spared: readonly number[],
+	trace?: { reachedMp: number }
 ): { origin: number; finalCell: Cell; afterMp: number } | null {
 	const count = zone.cells.length
 	const distance: number[] = new Array(count).fill(Infinity)
@@ -706,7 +814,9 @@ function bestRetreat(
 	let bestDanger = Infinity
 	for (let index = 0; index < count; index++) {
 		if (distance[index] === Infinity) continue
-		const danger = env.dangerAt(zone.cells[index]!.cell, k)
+		const cell = zone.cells[index]!.cell
+		let danger = stateDanger(env, facts, cell, k)
+		for (const id of spared) danger = withoutPart(env, danger, cell, id, k)
 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
 	}
@@ -728,20 +838,29 @@ function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boolean {
 		(!chip.needsLos || env.lineOfSight(from, to))
 }
 
+/** Combo(s) d'un plan relu à PT réduits (`expandTurn`, `reread`) : celui de la cible et la suite éventuelle. */
+interface Reread { readonly combo: Combo; readonly net: number; readonly follow?: FollowUp }
+
+/** PT des combos d'un plan : celui de la cible, plus celui de la suite. */
+function comboTp(plan: Plan): number {
+	return plan.follow === undefined ? plan.combo.tp : plan.combo.tp + plan.follow.combo.tp
+}
+
 /**
- * Meilleur sous-ensemble de soin/bouclier ajouté à `base` (les PT servent d'abord au combo : il est relu à PT réduits). Un soin
- * d'allié déjà porté par le plan (candidat du tour 1, `expandTurn`) est gardé, sans réemployer sa puce.
+ * Meilleur sous-ensemble de soin/bouclier ajouté à `base` (les PT servent d'abord au combo : il est relu à PT réduits, la suite d'abord,
+ * `reread`). Un soin d'allié déjà porté par le plan (candidat du tour 1, `expandTurn`) est gardé, sans réemployer sa puce.
  */
 function bestSupport(
 	env: BeamEnv, state: SimState, base: TurnStep,
-	read: (plan: Plan, tp: number) => { combo: Combo; net: number }
+	reread: (plan: Plan, tp: number) => Reread
 ): TurnStep | null {
 	let best: TurnStep | null = null
 	const plan = base.plan
 	const aid = plan.allyAid
-	// Même case finale pour tous les sous-ensembles : danger, distance au plus proche et début de clé lus une fois.
+	// Même case finale pour tous les sous-ensembles : danger, distance au plus proche et début de clé lus une fois. Danger d'AVANT la
+	// mise à mort : le combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
 	const view: CellView = {
-		facts: factsOf(env, state), danger: base.danger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
+		facts: factsOf(env, state), danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
@@ -749,10 +868,10 @@ function bestSupport(
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
 		const spent = subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
-		let combo = plan.combo
-		let net = plan.net
-		if (plan.target !== null && combo.tp > plan.variant.tp - spent) ({ combo, net } = read(plan, plan.variant.tp - spent))
-		const candidate = stepOf(env, { ...plan, combo, net, supports: subset, target: combo.items.length > 0 ? plan.target : null }, view)
+		let next: Reread = plan
+		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
+		const { combo, net, follow } = next
+		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }, view)
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
 	return best
@@ -761,12 +880,12 @@ function bestSupport(
 /**
  * Invocation ajoutée à `base` en DERNIÈRE action du tour, depuis sa case finale (le bulbe joue après tout mon tour, quel que soit le
  * moment de l'invocation : la lancer en dernier ne bouche ni ma ligne de vue ni mon chemin). Les PT vont d'abord au combo, relu à PT
- * réduits ; chaque sous-ensemble de soin/bouclier (aucun compris) payable avec l'invocation est essayé. La meilleure étape est rendue
+ * réduits (la suite d'abord, `reread`) ; chaque sous-ensemble de soin/bouclier (aucun compris) payable avec l'invocation est essayé. La meilleure étape est rendue
  * (`betterStep`), null si la puce n'est pas prête, pas payable, sans place libre pour l'équipe ou sans case d'invocation valide.
  */
 function bestSummon(
 	env: BeamEnv, state: SimState, base: TurnStep, option: SummonOption, k: number,
-	read: (plan: Plan, tp: number) => { combo: Combo; net: number }
+	reread: (plan: Plan, tp: number) => Reread
 ): TurnStep | null {
 	const summon = env.summon!
 	const plan = base.plan
@@ -775,8 +894,9 @@ function bestSummon(
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
 	const cost = option.chip.cost
 	if (state.cooldowns[option.chipIdx] !== 0 || cost > tp || state.bulbs.length - summon.rootBulbs >= summon.slots) return null
+	// Danger d'AVANT la mise à mort, comme `bestSupport` : le combo relu peut ne plus tuer.
 	const view: CellView = {
-		facts: factsOf(env, state), danger: base.danger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
+		facts: factsOf(env, state), danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
@@ -784,11 +904,11 @@ function bestSummon(
 		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
 		env.budget.tick(2)
 		const spent = cost + subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
-		let combo = plan.combo
-		let net = plan.net
-		if (plan.target !== null && combo.tp > plan.variant.tp - spent) ({ combo, net } = read(plan, plan.variant.tp - spent))
+		let next: Reread = plan
+		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
+		const { combo, net, follow } = next
 		const target = combo.items.length > 0 ? plan.target : null
-		const candidate = stepOf(env, { ...plan, combo, net, supports: subset, target, summon: { option } }, view)
+		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target, summon: { option } }, view)
 		if (candidate.summon === null) continue
 		if (best === null || betterStep(candidate, best) < 0) best = candidate
 	}
@@ -804,14 +924,17 @@ const summonChoices = new WeakMap<SimState, Map<string, { readonly choice: Summo
  * premier tour du bulbe (`playSimBulb`) voit ce que je laisse : ennemis vivants après mon tour, mes PV après mon soin (`heal`), mes
  * boosts actifs et lancés, mon soutien d'allié. Mémoïsé par état sur les ennemis VIVANTS (pas leurs PV : une seule recherche de case
  * par groupe de même case finale) ; ses dégâts sur ma cible sont ensuite plafonnés aux PV que je lui laisse (`left`), valeur recalculée.
+ * Avec une suite (`Plan.follow`), la cible de la suite a les PV que je lui laisse (`followLeft`) ; la cible désignée du bulbe reste la
+ * mienne (morte : sa règle locale), comme l'ordre que le chef publie (`TeamOrders.ts`).
  */
-function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, allyHeal: number): SummonStep | null {
+function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, allyHeal: number, followLeft: number): SummonStep | null {
 	const summon = env.summon!
 	const { state, k } = p
 	const option = p.summon!.option
 	const from = p.finalCell
 	const targetIdx = p.target === null ? -1 : state.enemies.indexOf(p.target)
-	const lives = state.enemies.map((enemy, i) => i === targetIdx ? left : enemy.life)
+	const followIdx = p.follow === undefined ? -1 : state.enemies.indexOf(p.follow.target)
+	const lives = state.enemies.map((enemy, i) => i === targetIdx ? left : i === followIdx ? followLeft : enemy.life)
 	const leaderLife = Math.min(env.me.maxLife, state.life + heal)
 	const boosted = boostedStats(state.buffs, p.variant.buffs)
 	const aid = p.allyAid ?? null
@@ -860,13 +983,34 @@ interface ClassRead {
 	readonly net: number
 	/** Groupe d'actions du tir ; null : combo vide, pas de tir. */
 	readonly group: Group | null
-	/** Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée. */
+	/** Issue du tir, comme `stepOf` : dégâts plafonnés par les PV, tour gagné, cible tuée, cible tuée sans gagner (`finishedOf`). */
 	readonly damage: number
 	readonly won: boolean
 	readonly kills: boolean
+	readonly finishes: boolean
+	/**
+	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
+	 * `damage` les dégâts des deux, `killed` ceux des cibles tuées (`TurnOutcome.killed`), `followSure` : cible de la suite tuée avec la
+	 * marge. Absents : une seule cible.
+	 */
+	readonly follow?: FollowUp
+	readonly killed?: number
+	readonly followSure?: boolean
+	/** Lecture qui achève sa cible : combo le moins cher qui le fait et suites par classe de case de l'autre ennemi, au premier besoin. */
+	finisher?: Finisher
 }
 
-const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false }
+/** Combo le moins cher (en PT) qui tue la cible avec la marge, items qu'il prend à la suite, arme en main après lui, suites mémoïsées. */
+interface Finisher {
+	readonly combo: Combo
+	readonly net: number
+	/** Bits (`book.items`) privés à la suite : armes tirées, puces lancées et leurs items d'éclaboussure. */
+	readonly used: number
+	readonly held: number
+	readonly follows: Map<number, ClassRead | null>
+}
+
+const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false }
 
 /** Groupe d'actions d'un tour (cible, combo, variante ; sans tir : la variante seule), dans l'ordre de première apparition. */
 interface Group {
@@ -878,6 +1022,8 @@ interface Group {
 	readonly cells: number[]
 	readonly costs: number[]
 	readonly combos: Combo[]
+	/** Groupe avec suite : la lecture de la suite de chaque case de tir (même rang que `cells`), pour le repli. */
+	follows?: FollowUp[]
 	/** Meilleur membre (`betterStep`, le premier arrivé à égalité) : étape au tour 0, candidat en attente aux tours simulés. */
 	stay: TurnStep | null
 	best: Pending | null
@@ -889,6 +1035,8 @@ interface Group {
 interface Pending extends Rank {
 	/** Rang d'arrivée : l'ordre d'origine des candidats dans `sink`, qui départage le tri stable de `selectTop`. */
 	readonly seq: number
+	/** Danger de la case AVANT la mise à mort (vue de `stepOf`) ; `danger` (rang) est celui retenu après. */
+	readonly cellDanger: number
 	readonly entry: ZoneCell
 	readonly enemyIdx: number
 	readonly read: ClassRead
@@ -915,7 +1063,10 @@ function insertTop(list: Pending[], item: Pending, width: number): void {
 /**
  * Étapes candidates du tour simulé `k` depuis `state`, ajoutées à `sink` : un candidat par (case atteignable, cible, variante de
  * boost) dont la table donne un tir, et un sans tir par (case, variante) contre l'ennemi le plus proche. La table est lue une fois
- * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case.
+ * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case. Un tir qui achève sa
+ * cible sans gagner (`ClassRead.finishes`) ajoute un candidat « achever puis entamer » par autre ennemi touché (`followOf`, mémoïsé
+ * par classe de case des deux ennemis), en concurrence avec le tir ordinaire (tout sur la cible) : le score tranche. Pas de suite
+ * avec un soutien d'allié (tour 1). Aucun ennemi achevable : aucune lecture de plus.
  *
  * Tour 0 (ou sans `keep`) : chaque candidat est construit en étape dès sa lecture ; une coupure du budget laisse `sink` rempli
  * d'étapes COMPLÈTES (diagnostic `env.trace.candidates`, pénalité de fuite `penalizeFleeNoShot` qui décale le score d'une partie des
@@ -967,7 +1118,16 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		return idleBoostCredit(env, state.mp, startNearest.distance, startNearest.enemy, boost.turns, prepared[0]!, pv, nearestIdx, mask, state.held)
 	}
 	prepared.forEach((entry, index) => { entry.idle = idleOf(index) })
-	const readAt = (plan: Plan, tp: number): { combo: Combo; net: number } => {
+	// Relecture à `tp` PT (soin, bouclier, invocation ajoutés) : avec une suite, la suite est réduite d'abord (cible de la suite relue avec
+	// les PT laissés par le combo qui achève la cible ; rien sur elle : plus de suite) ; si ce combo n'est plus payable, la cible seule.
+	const reread = (plan: Plan, tp: number): Reread => {
+		const follow = plan.follow
+		if (follow !== undefined && plan.combo.tp <= tp) {
+			const resolved = prepared[plan.variantIdx]!.resolved[follow.enemyIdx]!
+			const combo = resolved.table.read({ ...follow.query, tp: tp - plan.combo.tp })
+			return combo.items.length === 0 ? { combo: plan.combo, net: plan.net }
+				: { combo: plan.combo, net: plan.net, follow: { ...follow, combo, net: combo.total * resolved.netFactor } }
+		}
 		const enemy = plan.target!
 		const dx = plan.shotCell.x - enemy.cell.x
 		const dy = plan.shotCell.y - enemy.cell.y
@@ -1009,20 +1169,128 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const resolved = pv.resolved[enemyIdx]!
 		const combo = resolved.table.read(query)
 		const net = combo.total * resolved.netFactor
-		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false }
+		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false }
 		const name = shotGroup(pv.variantIdx, enemyIdx, combo)
 		let group = shotGroups.get(name)
 		if (group === undefined) shotGroups.set(name, group = newGroup(name, pv, enemyIdx))
 		const target = alive[enemyIdx]!
 		const dealt = net * pv.critical
 		const damage = Math.min(target.life, dealt)
-		return { combo, net, group, damage, won: facts.alive === 1 && dealt >= target.life * KILL_MARGIN, kills: damage >= target.life }
+		const sure = dealt >= target.life * KILL_MARGIN
+		return { combo, net, group, damage, won: facts.alive === 1 && sure, kills: damage >= target.life, finishes: facts.alive !== 1 && sure }
 	}
-	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid): Plan => ({
+	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp): Plan => ({
 		state, k, target: combo.items.length > 0 ? alive[enemyIdx]! : null, enemyIdx, variantIdx: pv.variantIdx, shotCell: entry.cell,
 		finalCell: entry.cell, beforeMp: entry.cost, afterMp: 0, combo, net, variant: pv.variant, supports: [], critical: pv.critical,
-		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid })
+		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid }), ...(follow === undefined ? {} : { follow })
 	})
+	// Géométrie (forme, ligne de vue, éclaboussure) de chaque ennemi vivant depuis la case courante, calculée au premier besoin : par la
+	// boucle des ennemis, ou plus tôt par une suite qui vise un ennemi pas encore parcouru (mêmes appels, une fois par case et ennemi).
+	const geoAt: number[] = new Array(alive.length).fill(-1)
+	const shapes: number[] = new Array(alive.length)
+	const sights: boolean[] = new Array(alive.length)
+	const splashes: number[] = new Array(alive.length)
+	const geometry = (e: number, cell: Cell, cellIdx: number, distance: number): void => {
+		if (geoAt[e] === cellIdx) return
+		geoAt[e] = cellIdx
+		const enemy = alive[e]!
+		const shape = shapeOf(cell.x - enemy.cell.x, cell.y - enemy.cell.y)
+		const inRange = distance <= book.maxDistance
+		let los = false
+		if (inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape)) los = env.lineOfSight(cell, enemy.cell)
+		shapes[e] = shape
+		sights[e] = los
+		// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
+		splashes[e] = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
+	}
+	// Suites (« achever puis entamer ») : une puce et ses items d'éclaboussure forment une famille, privée à la suite si l'un est lancé.
+	let families: number[] | null = null
+	const familyOf = (index: number): number => {
+		if (families === null) {
+			const bits = book.items.map((_, i) => 1 << i)
+			for (const group of book.splashGroups) {
+				let family = 1 << group.of
+				for (const level of group.levels) family |= 1 << level
+				bits[group.of] = family
+				for (const level of group.levels) bits[level] = family
+			}
+			families = bits
+		}
+		return families[index]!
+	}
+	/**
+	 * Combo le moins cher qui achève la cible de `read` (lecture qui la tue avec la marge) : le plus petit T de la même ligne mémoïsée
+	 * (meilleur combo de coût ≤ T, dégâts croissants avec T : recherche dichotomique) qui la tue encore avec la marge ; `read.combo` (T =
+	 * ses PT) au pire. Mêmes calculs que `readClass` et `stepOf`.
+	 */
+	const finisherOf = (read: ClassRead, pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number, splash: number): Finisher => {
+		if (read.finisher !== undefined) return read.finisher
+		const resolved = pv.resolved[enemyIdx]!
+		const life = alive[enemyIdx]!.life
+		const row = resolved.table.row({ distance, los, shape, mask: mask | splash, held: state.held })!
+		// Une unité par recherche (quelques lectures de la ligne déjà construite), comme une lecture de suite (`followOf`).
+		budget.tick(1)
+		let low = 1
+		let high = Math.min(Math.floor(pv.variant.tp), book.maxTp)
+		while (low < high) {
+			const middle = (low + high) >> 1
+			if (row[middle]!.total * resolved.netFactor * pv.critical >= life * KILL_MARGIN) high = middle
+			else low = middle + 1
+		}
+		const combo = row[high]!
+		let used = 0
+		let held = state.held
+		for (const index of combo.items) {
+			if (book.items[index]!.isWeapon) { used |= 1 << index; held = index } else used |= familyOf(index)
+		}
+		return read.finisher = { combo, net: combo.total * resolved.netFactor, used, held, follows: new Map() }
+	}
+	/**
+	 * Suite de `read` (variante `pv`, cible `a` achevée) sur l'ennemi `b` depuis la case courante : lecture de la table de `b` à sa classe
+	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a`, son arme en main et sans ses items.
+	 * Mémoïsée par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée ou si rien ne le touche.
+	 */
+	const followOf = (read: ClassRead, pv: PreparedVariant, a: number, b: number, cell: Cell, cellIdx: number,
+		aDistance: number, aLos: boolean, aShape: number, aSplash: number): ClassRead | null => {
+		const distance = distances[b]!
+		if (distance > book.maxDistance) return null
+		geometry(b, cell, cellIdx, distance)
+		const los = sights[b]!
+		const shape = shapes[b]!
+		const splash = splashes[b]!
+		// Aucun item prêt ne touche `b` d'ici : pas de suite, sans chercher le combo qui achève `a`.
+		if ((book.usableAt(distance, los, shape) & (mask | splash)) === 0) return null
+		const finisher = finisherOf(read, pv, a, aDistance, aLos, aShape, aSplash)
+		const slot = (splash * alive.length + b) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape
+		const known = finisher.follows.get(slot)
+		if (known !== undefined) return known
+		budget.tick(1)
+		const resolved = pv.resolved[b]!
+		const followQuery = { distance, los, shape, mask: (mask | splash) & ~finisher.used, held: finisher.held }
+		const tp = pv.variant.tp - finisher.combo.tp
+		// Aucun PT ni aucun item utilisable sur `b` hors de ceux tirés sur `a` : pas de suite, sans lecture (ni ligne de table à construire).
+		const combo = tp <= 0 || (book.usableAt(distance, los, shape) & followQuery.mask) === 0 ? EMPTY_COMBO : resolved.table.read({ ...followQuery, tp })
+		let found: ClassRead | null = null
+		if (combo.items.length > 0) {
+			const target = alive[a]!
+			const other = alive[b]!
+			const net = combo.total * resolved.netFactor
+			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, victoire si les deux étaient les derniers.
+			const first = Math.min(target.life, finisher.net * pv.critical)
+			const dealt = net * pv.critical
+			const second = Math.min(other.life, dealt)
+			const followSure = dealt >= other.life * KILL_MARGIN
+			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
+			let group = shotGroups.get(name)
+			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
+			found = {
+				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: facts.alive === 2 && followSure, kills: true, finishes: true,
+				killed: first + (second >= other.life ? second : 0), followSure, follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
+			}
+		}
+		finisher.follows.set(slot, found)
+		return found
+	}
 	// Tour 1 : soutiens d'allié possibles (puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau allié, valeur
 	// > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier
 	// comme les autres), le score tranche.
@@ -1056,6 +1324,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const prune = keep !== undefined && keep >= 1 && k > 0
 	// Tours simulés : `scratch` (champs de `TurnOutcome`) et `probe` (rang) notent un candidat sans allocation ; `top` : les `keep` meilleurs.
 	const scratch = { damage: 0, heal: 0, shield: 0, exposed: 0, kills: false, won: false, progress: 0, tpSpent: 0, boostsCast: 0 }
+	const followScratch = { damage: 0, heal: 0, shield: 0, exposed: 0, kills: true, won: false, progress: 0, tpSpent: 0, boostsCast: 0, killed: 0 }
 	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0, lethal: false }
 	const top: Pending[] = []
 	const relative = Math.min(100, facts.relative)
@@ -1078,7 +1347,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				if (distances[e]! < distances[closest]!) closest = e
 			}
 			const nearest = distances[closest]!
-			const danger = env.dangerAt(cell, k)
+			const danger = stateDanger(env, facts, cell, k)
 			const view = prune ? null : viewOf(cell, danger, nearest)
 			// Tours simulés : progrès et, tour non gagné, crédit des boucliers actifs, exposition et létalité de la case ; note sans tir au premier besoin.
 			let credit = 0
@@ -1097,17 +1366,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			for (let enemyIdx = 0; enemyIdx < alive.length; enemyIdx++) {
 				const enemy = alive[enemyIdx]!
 				budget.tick(variants.length)
-				const dx = cell.x - enemy.cell.x
-				const dy = cell.y - enemy.cell.y
+				// Tours simulés, tir qui tue cet ennemi sans gagner : mêmes termes sans sa part du danger, au premier besoin (une fois par case et cible).
+				let killDanger = -1
+				let killCredit = 0
+				let killExposed = 0
+				let killJudged = 0
+				let killLethal = false
 				const distance = distances[enemyIdx]!
-				const shape = shapeOf(dx, dy)
 				const inRange = distance <= book.maxDistance
-				let los = false
-				if (inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape)) {
-					los = env.lineOfSight(cell, enemy.cell)
-				}
-				// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
-				const splash = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
+				geometry(enemyIdx, cell, cellIdx, distance)
+				const shape = shapes[enemyIdx]!
+				const los = sights[enemyIdx]!
+				const splash = splashes[enemyIdx]!
 				let row: Array<ClassRead | undefined> | undefined
 				for (const pv of prepared) {
 					if (entry.cost > state.mp + pv.variant.mpGain) continue
@@ -1159,31 +1429,93 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							sink.push(healed)
 							if (healGroup.stay === null || betterStep(healed, healGroup.stay) < 0) healGroup.stay = healed
 						}
-						continue
+					} else {
+						// Même calcul que `stepOf` sans soin ni bouclier lancé : tir (issue de la classe) ou sans tir (une note par case).
+						const tpUsed = read.combo.tp + pv.variant.cost
+						const finishes = read.finishes
+						if (finishes && killDanger < 0) {
+							killDanger = withoutPart(env, danger, cell, enemy.enemy.id, k)
+							killCredit = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
+							killExposed = killDanger - killCredit
+							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? killExposed * facts.duel.riskScale : killExposed
+							killLethal = killExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && killExposed >= STANDOFF_NEVER_EXPOSED * state.life)
+						}
+						const atLethal = !read.won && (finishes ? killLethal : lethal)
+						let score: number
+						if (shot || idleScore === null) {
+							scratch.damage = read.damage
+							scratch.shield = read.won ? 0 : finishes ? killCredit : credit
+							scratch.exposed = read.won ? 0 : finishes ? killJudged : judged
+							scratch.kills = read.kills
+							scratch.won = read.won
+							scratch.progress = progress
+							scratch.tpSpent = tpUsed
+							scratch.boostsCast = pv.variant.boosts.length
+							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + (finishes ? killExposed : exposed) - limit) : 0)
+							if (!shot) idleScore = score
+						} else score = idleScore
+						const rankDanger = finishes ? killDanger : danger
+						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
+						probe.lethal = atLethal
+						const leads = group.best === null || betterStep(probe, group.best) < 0
+						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
+						if (leads || ranks) {
+							const pending: Pending = {
+								score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
+								read, nearest, group, step: null
+							}
+							if (leads) group.best = pending
+							if (ranks) insertTop(top, pending, keep!)
+						}
 					}
-					// Même calcul que `stepOf` sans soin ni bouclier lancé : tir (issue de la classe) ou sans tir (une note par case).
-					const tpUsed = read.combo.tp + pv.variant.cost
-					let score: number
-					if (shot || idleScore === null) {
-						scratch.damage = read.damage
-						scratch.shield = read.won ? 0 : credit
-						scratch.exposed = read.won ? 0 : judged
-						scratch.kills = read.kills
-						scratch.won = read.won
-						scratch.progress = progress
-						scratch.tpSpent = tpUsed
-						scratch.boostsCast = pv.variant.boosts.length
-						score = env.objective.score(scratch) - (!read.won && lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0)
-						if (!shot) idleScore = score
-					} else score = idleScore
-					probe.score = score; probe.danger = danger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-					probe.lethal = !read.won && lethal
-					const leads = group.best === null || betterStep(probe, group.best) < 0
-					const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
-					if (!leads && !ranks) continue
-					const pending: Pending = { score, danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: probe.lethal, entry, enemyIdx, read, nearest, group, step: null }
-					if (leads) group.best = pending
-					if (ranks) insertTop(top, pending, keep!)
+					// Suites (« achever puis entamer ») : le tir achève sa cible sans gagner ; chaque autre ennemi vivant reçoit les PT laissés par
+					// le combo le moins cher qui l'achève, depuis la même case. Un candidat de plus par ennemi touché, noté par le même score.
+					if (!read.finishes) continue
+					for (let other = 0; other < alive.length; other++) {
+						if (other === enemyIdx) continue
+						const followRead = followOf(read, pv, enemyIdx, other, cell, cellIdx, distance, los, shape, splash)
+						if (followRead === null) continue
+						candidates++
+						const followGroup = followRead.group!
+						const follow = followRead.follow!
+						if (env.allowRetreat) {
+							followGroup.cells.push(cellIdx); followGroup.costs.push(entry.cost); followGroup.combos.push(followRead.combo); followGroup.follows!.push(follow)
+						}
+						if (!prune) {
+							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view!, followGroup.name)
+							sink.push(step)
+							if (followGroup.stay === null || betterStep(step, followGroup.stay) < 0) followGroup.stay = step
+							continue
+						}
+						// Même calcul que `stepOf` : sans la part de la cible achevée (`killDanger`, déjà lu par le tir ordinaire) ni, tuée avec la
+						// marge, celle de la cible de la suite ; tour gagné : aucune part retirée, rien d'exposé.
+						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
+						const won = followRead.won
+						const rankDanger = won ? danger : followRead.followSure ? withoutPart(env, killDanger, cell, follow.target.enemy.id, k) : killDanger
+						const shield = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
+						const bare = won ? 0 : rankDanger - shield
+						const atLethal = !won && (bare >= limit || (facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life))
+						followScratch.damage = followRead.damage
+						followScratch.shield = won ? 0 : shield
+						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? bare * facts.duel.riskScale : bare
+						followScratch.won = won
+						followScratch.progress = progress
+						followScratch.tpSpent = tpUsed
+						followScratch.boostsCast = pv.variant.boosts.length
+						followScratch.killed = followRead.killed!
+						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - limit) : 0)
+						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
+						probe.lethal = atLethal
+						const leads = followGroup.best === null || betterStep(probe, followGroup.best) < 0
+						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
+						if (!leads && !ranks) continue
+						const pending: Pending = {
+							score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
+							read: followRead, nearest, group: followGroup, step: null
+						}
+						if (leads) followGroup.best = pending
+						if (ranks) insertTop(top, pending, keep!)
+					}
 				}
 			}
 		}
@@ -1204,11 +1536,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			return { group, tpUsed: stay.tpUsed, ceiling: stay.target === null ? stay.score : ceilingOf(env, stay) }
 		}
 		const best = group.best!
-		const { damage, kills, won } = best.read
+		const { damage, kills, won, killed } = best.read
 		return {
 			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
 				damage, heal: 0, shield: 0, exposed: 0, kills, won, progress: startNearest.distance - best.nearest, tpSpent: best.tpUsed,
-				boostsCast: group.pv.variant.boosts.length
+				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed })
 			})
 		}
 	}).sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
@@ -1220,7 +1552,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		for (const pending of retained) {
 			if (pending.step !== null) continue
 			const { entry, read, group } = pending
-			pending.step = stepOf(env, planOf(entry, pending.enemyIdx, group.pv, read.combo, read.net), viewOf(entry.cell, pending.danger, pending.nearest), group.name)
+			pending.step = stepOf(env, planOf(entry, pending.enemyIdx, group.pv, read.combo, read.net, undefined, read.follow),
+				viewOf(entry.cell, pending.cellDanger, pending.nearest), group.name)
 			sink.push(pending.step)
 		}
 	}
@@ -1232,11 +1565,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, reached)
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, facts, finishedOf(stay.plan, facts.alive), reached)
 			if (found !== null) {
-				// L'étape de repli part du plan de la case de tir d'origine.
+				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
 				const combo = group.combos[found.origin]!
-				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor, group.allyAid)
+				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor,
+					group.allyAid, group.follows?.[found.origin])
 				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp })
 				sink.push(retreat)
 				if (betterStep(retreat, best) < 0) best = retreat
@@ -1244,13 +1578,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		}
 		if (env.trace !== undefined && k === 0) env.trace.groups.set(stay.group, { stay, retreat, reachedMp: reached.reachedMp })
 		const before = budget.ops()
-		const support = bestSupport(env, state, best, readAt)
+		const support = bestSupport(env, state, best, reread)
 		supportOps += budget.ops() - before
 		if (support !== null) sink.push(support)
 		if (env.summon === null) continue
 		const start = budget.ops()
 		for (const option of env.summon.options) {
-			const summoned = bestSummon(env, state, best, option, k, readAt)
+			const summoned = bestSummon(env, state, best, option, k, reread)
 			if (summoned !== null) sink.push(summoned)
 		}
 		summonOps += budget.ops() - start
@@ -1351,13 +1685,18 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number } {
 	const { catalog } = env
 	const used = new Set<Chip>()
+	const follow = step.follow
 	for (const index of step.combo.items) { const ref = catalog.book.items[index]!.ref; if (!catalog.book.items[index]!.isWeapon) used.add(ref as Chip) }
+	if (follow !== null) for (const index of follow.combo.items) if (!catalog.book.items[index]!.isWeapon) used.add(catalog.book.items[index]!.ref as Chip)
 	for (const boost of step.boosts) used.add(boost.chip)
 	for (const support of step.supports) used.add(support.chip)
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	if (step.summon !== null) used.add(step.summon.chip)
 	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
-	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life)
+	// PV après mon tour : la cible perd ses dégâts utiles et, avec une suite, la cible de la suite les siens (mêmes calculs que `stepOf`).
+	const first = follow === null || step.target === null ? step.outcome.damage : Math.min(step.target.life, step.net * step.plan.critical)
+	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - first)
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - follow.damage) : enemy.life)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
 	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
@@ -1378,6 +1717,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	})
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
+	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	return {
 		state: {
 			cell: step.finalCell,

@@ -4,10 +4,11 @@ import { existsSync } from "node:fs"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
-const { OBJECTIVES } = await import("../dist/Classes/Plannification/BookObjective.js")
-const { advanceTowardMe, stayStill, futureDangerOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot } = await import("../dist/Classes/Plannification/BookBeam.js")
-const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
+const { advanceTowardMe, stayStill, nearestKnownOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, selectTop } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
+const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
@@ -27,8 +28,11 @@ const protein = (turns) => chip(11, "protein", 3, 4, [feature(3, 60, 60, turns)]
 const motivation = () => chip(12, "motivation", 2, 6, [feature(8, 4, 4, 3)])
 const cure = (heal = 40) => chip(13, "cure", 4, 2, [feature(2, heal, heal)])
 
-/** Grille ouverte 25 x 11 ; `danger(cell)` : carte de danger du jeu ; ennemis : `[x, y, life, extra]`. */
-function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, turn = 1, effects = [], walls = [] } = {}) {
+/**
+ * Grille ouverte 25 x 11 ; `danger(cell)` : carte de danger du jeu ; ennemis : `[x, y, life, extra]` ; `threats(cell)` : parts par ennemi
+ * `[[id, dégâts], ...]` (`ThreatMap.breakdownAt`), ajoutées au danger de la case.
+ */
+function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, threats = () => [], turn = 1, effects = [], walls = [] } = {}) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
@@ -48,8 +52,10 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chi
 	})
 	globalThis.Fight = { turn, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes, getAllies: () => [me] }
 	const reachable = computeReachableCells(me, me.mp, turn)
-	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) =>
-		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: [] }])),
+	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) => {
+		const breakdown = threats(cell).map(([enemyId, damage]) => ({ enemyId, name: `#${enemyId}`, damage }))
+		return [cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: breakdown.reduce((sum, part) => sum + part.damage, danger(cell)), breakdown }]
+	})),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
 	const profile = new LeekProfile()
 	return { me, foes, profile, context: { reachable, threat }, cells }
@@ -281,8 +287,8 @@ test("enemy hypotheses are replaceable functions", () => {
 	const enemy = { cell: w.foes[0].cell, mp: 3 }
 	assert.equal(advanceTowardMe(enemy, w.me.cell).x, 7)
 	assert.equal(stayStill(enemy, w.me.cell).x, 10)
-	const danger = futureDangerOf(new Map([[1 * 4096 + 1, { cell: { x: 1, y: 1 }, danger: 7 }], [9 * 4096 + 9, { cell: { x: 9, y: 9 }, danger: 3 }]]))
-	assert.equal(danger({ x: 8, y: 8 }), 3, "case la plus proche")
+	const nearest = nearestKnownOf(new Map([[1 * 4096 + 1, { cell: { x: 1, y: 1 }, danger: 7 }], [9 * 4096 + 9, { cell: { x: 9, y: 9 }, danger: 3 }]]))
+	assert.equal(nearest({ x: 8, y: 8 }).danger, 3, "case la plus proche")
 	const run = (mover) => planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, mover }).result.best.steps.length
 	assert.equal(run(stayStill), 2)
 })
@@ -680,4 +686,118 @@ test("summon in the beam: the simulated value decides between one shot + the bul
 	const first = wounded.best.steps[0]
 	assert.deepEqual([casts(first), first.summon.turn.damage.toFixed(2), first.summon.value.toFixed(2)], ["bandage", "20.98", "35.77"])
 	assert.deepEqual([wounded.best.score.toFixed(2), wounded.without.score.toFixed(2)], ["188.54", "168.37"])
+})
+
+// --- un mort ne frappe plus : parts du danger par ennemi (`ThreatMap.breakdownAt`, `BeamEnv.partAt`) ---------------------------------
+// Analyse d'un 2 contre 2 (tour 4 : Hachess blessé et achevable, Domingo à pleine vie) : le livre gardait sur ma case finale la part du
+// danger d'un ennemi qu'il venait de tuer, et un ennemi mort (0 PV) menaçait encore aux tours simulés.
+const finishable = (extra = {}) => world({ tp: 12, enemies: [[10, 5, 30], [10, 7, 1000]], threats: () => [[2, 100], [3, 50]], ...extra })
+const bestOn = (steps, id) => steps.filter((step) => step.target?.enemy.id === id).sort((a, b) => b.score - a.score)[0]
+
+test("kill without winning: the finished enemy's share of the danger leaves my final cell, so the beam finishes A instead of hitting B", () => {
+	// A (#2, 30 PV, 3 tirs = 60 >= 1,1 x 30) menace chaque case de 100, B (#3, 1000 PV) de 50. Tuer A : 30 + 15 (prime) - 0,5 x 50 = 20 ;
+	// frapper B : 60 - 0,5 x 150 = -15. Avant : A gardait sa part (45 - 75 = -30) et B l'emportait.
+	const w = finishable()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const chosen = run.result.best.steps[0]
+	const rival = bestOn(run.trace.candidates, 3)
+	assert.equal(chosen.target.enemy.id, 2, "A achevé")
+	assert.ok(chosen.outcome.kills && !chosen.outcome.won)
+	assert.deepEqual([chosen.danger, chosen.outcome.exposed], [50, 50], "seule la part de B reste sur la case finale")
+	assert.deepEqual([chosen.score, rival.score], [20, -15])
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 1 })
+	assert.deepEqual([plan.target.id, plan.danger], [2, 50], "danger du plan : celui retenu après la mise à mort")
+})
+
+test("simulated turns: an enemy at 0 PV no longer threatens, and the kill turn costs me only the survivor's share", () => {
+	// B hors de portée au tour 1 (distance 16) : A est achevé au tour 1 dans tous les cas. Tour 2 : A mort ne compte plus (danger 50, pas 150) ;
+	// mes PV du tour 2 = 300 - 0,5 x 50 (avant : 300 - 0,5 x 150).
+	const w = finishable({ enemies: [[10, 5, 30], [22, 5, 1000]] })
+	const [one, two] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best.steps
+	assert.equal(one.target.enemy.id, 2)
+	assert.equal(one.danger, 50)
+	assert.equal(two.danger, 50, "A, mort au tour 1, ne menace plus au tour 2")
+	assert.equal(two.limit, 275)
+})
+
+/** Ordre de `betterStep` (`BookBeam.ts`) : non létal d'abord, score, danger, PT, PM. */
+const byRank = (a, b) => Number(a.lethal) - Number(b.lethal) || b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed ||
+	a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+
+test("simulated turn with a dead enemy and a finishing shot: dangers without the dead, pruned scoring identical to the built steps", () => {
+	// A (#2, 30 PV) menace les lignes y <= 5 (100) ; B (#3) 0 sur (3,5) et (4,4) (hors de portée de A), 10 en y <= 3, 30 en y >= 6, 20 ailleurs ;
+	// C (#4) est mort dans l'état (0 PV) et menacerait partout de 80. 10 PT : 2 tirs (40) tuent A ; cure (4 PT) laisse 1 tir (20) qui ne le
+	// tue plus : son danger reste celui d'avant la mise à mort. Achever A : (6,3) (danger 10) sur place, (3,5) ou (4,4) (danger 0) en repli ;
+	// avec la part de A, le meilleur serait au sud (y >= 6, danger 30).
+	const parts = (cell) => ({
+		2: cell.y >= 6 ? 0 : 100, 3: (cell.x === 3 && cell.y === 5) || (cell.x === 4 && cell.y === 4) ? 0 : cell.y <= 3 ? 10 : cell.y >= 6 ? 30 : 20, 4: 80
+	})
+	for (const allowRetreat of [true, false]) for (const duel of [null, { accept: 2, riskScale: 0.5, beyond: 1 }]) {
+		const w = world({ life: 150, chips: [cure()], enemies: [[10, 5, 30], [10, 7, 1000], [12, 5, 1000]] })
+		const catalog = catalogFor(w.me)
+		const toZone = (cells) => ({ cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) })
+		const env = () => {
+			const budget = new BookBudget()
+			budget.link(catalog.book)
+			return {
+				me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat, summon: null, duel,
+				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]),
+				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+			}
+		}
+		const state = {
+			cell: w.me.cell, life: 150, tp: 10, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy, i) => ({ enemy, cell: enemy.cell, life: i === 2 ? 0 : enemy.life })),
+			held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const full = []
+		const pruned = []
+		expandTurn(env(), state, 1, full)
+		expandTurn(env(), state, 1, pruned, 5)
+		const label = `retreat ${allowRetreat}, ${duel === null ? "no duel" : "duel"}`
+		for (const step of full) {
+			const share = parts(step.finalCell)
+			const finished = step.target?.enemy.id === 2 && step.outcome.kills
+			assert.equal(step.danger, (finished ? 0 : share[2]) + share[3], `${label}: ${step.key}`)
+		}
+		assert.ok(full.some((step) => step.target?.enemy.id === 2 && !step.outcome.kills && step.supports.length > 0), `${label}: cure + 1 shot on A`)
+		// Groupe qui achève A : sa case (et son repli) se choisit sans la part de A, à 100 sur la case retenue (rien à fuir d'un mort).
+		const finisher = full.filter((step) => step.target?.enemy.id === 2 && step.outcome.kills).sort(byRank)[0]
+		assert.deepEqual([finisher.danger, parts(finisher.finalCell)[2], finisher.afterMp > 0], [allowRetreat ? 0 : 10, 100, allowRetreat], label)
+		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
+		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
+	}
+})
+
+test("summoned bulb after a kill: the enemy I just killed no longer makes its cells lethal", () => {
+	// 14 PT : invocation (6) + 2 tirs (40 >= 1,1 x 30) achèvent A, qui menacerait chaque case de 500 (plus que les PV du bulbe) ; B : 10.
+	const w = world({ tp: 14, chips: [punyBulb(bulbKit())], enemies: [[10, 5, 30], [10, 7, 1000]], threats: () => [[2, 500], [3, 10]] })
+	w.me.level = 49
+	w.me.summon = () => 1
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
+	const summoned = run.trace.candidates.filter((step) => step.summon !== null && step.target?.enemy.id === 2 && step.outcome.kills)
+	assert.ok(summoned.length > 0, "A achevé avec une invocation")
+	for (const step of summoned) assert.deepEqual([step.danger, step.summon.turn.lethal], [10, false], step.key)
+})
+
+test("summon with a follow-up (finish A, then hit B): the follow-up gives up its TP first, then disappears; A stays finished", () => {
+	// A (#2, 30 PV) : rock (5 PT, 40 >= 1,1 x 30) l'achève ; suite : gun (4 PT, 20) sur B (#3). Invocation : 6 PT, prise d'abord à la suite.
+	const summonsOn = (tp) => {
+		const w = world({ tp, chips: [punyBulb(bulbKit()), rock()], enemies: [[10, 5, 30], [10, 7, 1000]], threats: () => [[2, 50], [3, 10]] })
+		w.me.level = 49
+		w.me.summon = () => 1
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
+		return { run, steps: run.trace.candidates.filter((step) => step.summon !== null && step.target?.enemy.id === 2 && step.outcome.kills) }
+	}
+	const rich = summonsOn(19)
+	const followed = rich.steps.filter((step) => step.follow !== null)
+	assert.ok(followed.length > 0, "summon kept with a follow-up")
+	for (const step of followed) {
+		assert.deepEqual([names(rich.run, step), names(rich.run, { combo: step.follow.combo }), step.tpUsed], [["rock"], ["gun", "gun"], 19], step.key)
+	}
+	// 11 PT : rock (5) + invocation (6), plus rien pour B : la suite disparaît, A reste achevé.
+	const poor = summonsOn(11)
+	assert.ok(poor.steps.length > 0 && poor.steps.every((step) => step.follow === null && step.tpUsed === 11))
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 19
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -14,7 +14,7 @@ import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
-import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
+import { guarded, logTurnOperations, logTurnRam, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { armAllyPlansReserve } from "../Team/AllyPlanReserve.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
@@ -38,7 +38,7 @@ function operations(): number {
  * Paroles : salutation au tour 1, récit du poireau (choisi par son nom) avec les PT restants. Le plan est un faisceau de 5 enchaînements sur
  * 2 à 3 tours (`BookBeam.ts`), seul le tour 1 du meilleur est exécuté. Sans plan par table (données absentes, budget
  * coupé, aucune action utile), le plan conjoint gelé (`planAct`) joue : un tour n'est jamais perdu. Les opérations de
- * chaque phase sont journalisées (`[Book]`).
+ * chaque phase sont journalisées (`[Book]`) ; en fin de tour, les lignes `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
  * propre soin : le score le compare aux tirs. Chaque poireau annonce ses poids à l'équipe et garde ceux annoncés par les autres
@@ -117,5 +117,6 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		logTurnOperations()
+		logTurnRam()
 	})
 }

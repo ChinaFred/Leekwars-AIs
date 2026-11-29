@@ -381,9 +381,10 @@ test("real chronology of the fight (positions and PV embedded, no external data)
 		} else {
 			assert.equal(off.plan, null, "rule off: held in 187")
 			assert.equal(withRule.plan.progressModel, "stagnation walk route")
-			// 5 tours passifs depuis le dégât du tour 7 : poids nul, la sortie prend la case la plus proche à pied (116,
-			// danger 38,88 sous mes PV) au lieu de la plus proche parmi les cases sûres (133).
-			assert.equal(withRule.plan.destination.id, 116)
+			// 5 tours passifs depuis le dégât du tour 7 : poids nul. La case la plus proche à pied (116, danger 38,88 sous mes PV)
+			// est plus exposée que ma case (187, danger 0) : la sortie prend la plus proche parmi les cases conformes (133), comportement
+			// voulu depuis le combat 55085902 (avant : 116). 116 ne serait qu'un repli sans case conforme plus proche.
+			assert.equal(withRule.plan.destination.id, 133)
 			assert.ok(withRule.plan.danger < 339)
 		}
 	})
