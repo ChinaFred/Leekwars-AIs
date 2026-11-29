@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
+import { LeekStory, SPEECH_LEEK_LIFE } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
 
 /**
@@ -16,6 +17,7 @@ import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js
  *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`. Les messages d'équipe reçus
  *   (`TEAM_MESSAGE`, `[Team] message from …`) sont affichés par défaut : `.showTeamMessages(false)` les coupe.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
+ * - Le récit dit en fin de tour (`story`, `TurnSpeech.tellLeekLife`) : celui de Kassbi par défaut, `.lifeStory(lignes)` le remplace.
  */
 export class LeekProfile {
 	public readonly weights: PlanWeights
@@ -25,6 +27,8 @@ export class LeekProfile {
 	public allowHiding = true
 	/** Configuration de journalisation installée par ce profil (modifiable : les méthodes `show*` et `logContext`). */
 	public readonly logConfig: LogConfig
+	/** Récit du poireau, curseur propre à ce profil (persiste d'un tour à l'autre). */
+	public story = new LeekStory(SPEECH_LEEK_LIFE)
 
 	constructor(weights: Partial<PlanWeights> = {}, fallbackAggression = 50) {
 		this.weights = planWeights(weights)
@@ -55,6 +59,12 @@ export class LeekProfile {
 	/** Affiche (ou masque) les messages d'équipe reçus par un suiveur ou un bulbe (`Team/TeamChannel.ts`). */
 	showTeamMessages(enabled = true): this {
 		return this.logContext(LOG_CONTEXT.TEAM_MESSAGE, enabled)
+	}
+
+	/** Remplace le récit dit en fin de tour (repart de sa première ligne). */
+	lifeStory(lines: readonly string[]): this {
+		this.story = new LeekStory(lines)
+		return this
 	}
 
 	/** Active ou désactive un contexte de journalisation quelconque. */

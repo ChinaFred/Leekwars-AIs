@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -33,6 +33,33 @@ export const SPEECH_LEEK_LIFE = [
   "Ma légende s'écrit à coups de crocs et de chlorophylle.",
   "Je suis le prédateur ultime du potager.",
   "Approche ; j'ai justement un petit creux."
+];
+/** Récit de Poireautecteur (`Main/Poireautecteur_Book.ts`) : la mangeaille et la fête. */
+export const SPEECH_POIREAUTECTEUR_LIFE = [
+  "Je suis né au fond du potager, juste sous la fenêtre de la cuisine.",
+  "Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote.",
+  "Petit, je dormais sous la grande table des banquets.",
+  "J'ai appris à compter avec les plats d'un menu de fête.",
+  "Mon parrain était un chou farci, un sacré boute-en-train.",
+  "À la fête du village, j'ai dansé jusqu'à l'aube avec les radis.",
+  "Le cuisinier voulait me mettre en vinaigrette ; j'ai filé à l'arène.",
+  "Il me cherche encore, sa louche à la main.",
+  "Je ne me bats pas pour la gloire : je me bats pour le buffet.",
+  "Une arme dans une feuille, une fourchette dans l'autre.",
+  "Une bonne bagarre, ça creuse l'appétit.",
+  "Je protège les miens comme on protège le dernier morceau de fromage.",
+  "Personne ne touche à mes amis, ni à mon plateau de charcuterie.",
+  "Ma devise : on cogne d'abord, on trinque ensuite.",
+  "Chaque victoire mérite son banquet, chaque défaite son goûter.",
+  "J'ai le fût blanc et le cœur en fête.",
+  "J'ai fêté mon premier niveau avec trois gâteaux et une fanfare.",
+  "Je garde toujours une place pour le dessert.",
+  "Mon rêve : une tarte aux poireaux… sans moi dedans.",
+  "Après le combat, c'est moi qui apporte les petits fours.",
+  "Sonnez les trompettes : ce soir, on fait ripaille !",
+  "Qui veut une part ? Il en restera pour les vaincus.",
+  "Vous êtes tous invités au banquet… après votre défaite.",
+  "Allez, un dernier tour de piste et on passe à table !"
 ];
 export const SPEECH_GREETINGS = [
   "Salut à vous.",
@@ -100,17 +127,22 @@ export function getRandomMessage(type: number): string {
 	return getRandomMessageFromArr(messages)
 }
 
-/** Indice de la prochaine ligne de `SPEECH_LEEK_LIFE` : persiste d'un tour à l'autre. */
-let leekLifeNext = 0
+/** Récit d'un poireau, dit ligne à ligne : son curseur persiste d'un tour à l'autre (un récit par profil, `LeekProfile.story`). */
+export class LeekStory {
+	private next = 0
 
-/** Les `count` lignes suivantes du récit du poireau, en repartant de la première après la dernière. */
-export function takeLeekLifeLines(count: number): string[] {
-	const lines: string[] = []
-	for (let i = 0; i < count; i++) {
-		lines.push(SPEECH_LEEK_LIFE[leekLifeNext])
-		leekLifeNext = (leekLifeNext + 1) % SPEECH_LEEK_LIFE.length
+	constructor(private readonly lines: readonly string[]) {}
+
+	/** Les `count` lignes suivantes, en repartant de la première après la dernière ; récit vide : aucune ligne. */
+	take(count: number): string[] {
+		const taken: string[] = []
+		if (this.lines.length === 0) return taken
+		for (let i = 0; i < count; i++) {
+			taken.push(this.lines[this.next])
+			this.next = (this.next + 1) % this.lines.length
+		}
+		return taken
 	}
-	return lines
 }
 
 export function getRandomMessageFromArr(messages: readonly string[]): string {
