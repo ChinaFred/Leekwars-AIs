@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import type { BoostItem } from "./BookCatalog.js"
 
@@ -71,6 +71,17 @@ function boosted(ally: Entity, test: (type: number) => boolean): boolean {
 
 /** Valeur d'une puce de boost (ses entrées du catalogue) sur `ally` ; 0 si rien de valorisé ou caractéristique déjà boostée. */
 export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[]): number {
+	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
+	if ((valued("strength") && boosted(ally, isStrengthBoostType)) || (valued("tp") && boosted(ally, isTpBoostType)) ||
+		(valued("agility") && boosted(ally, isAgilityBoostType))) return 0
+	return allyBoostGain(ally, boosts)
+}
+
+/**
+ * Même valeur sans regarder les effets actifs de `ally` : le faisceau juge « déjà boosté » sur son état simulé (boost de Kassbi
+ * par un bulbe simulé, `BookSummon.ts`).
+ */
+export function allyBoostGain(ally: Entity, boosts: readonly BoostItem[]): number {
 	let strength = 0, tp = 0, agility = 0, turns = Number.POSITIVE_INFINITY
 	for (const boost of boosts) {
 		if (boost.stat === "strength") strength += boost.gain
@@ -80,8 +91,6 @@ export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[]): numb
 		turns = Math.min(turns, boost.turns)
 	}
 	if (strength === 0 && tp === 0 && agility === 0) return 0
-	if ((strength > 0 && boosted(ally, isStrengthBoostType)) || (tp > 0 && boosted(ally, isTpBoostType)) ||
-		(agility > 0 && boosted(ally, isAgilityBoostType))) return 0
 	const covered = Math.max(0, turns - 1)
 	if (covered === 0) return 0
 	const baseTp = allyTp(ally)

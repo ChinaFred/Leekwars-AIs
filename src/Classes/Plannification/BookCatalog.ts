@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import {
 	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -64,6 +64,27 @@ function featureMean(chip: Chip, type: number): number {
 	return Math.max(0, value)
 }
 
+/**
+ * Boosts d'une puce lancée par un lanceur de science `science` : force, PT, PM, résistance, sagesse, agilité (gains par tour d'effet,
+ * PT et PM entiers ; durée `turns` ≥ 1). Mes boosts (`catalogFor`) et ceux d'un bulbe simulé (`BookSummon.ts`).
+ */
+export function boostItemsOf(chip: Chip, science: number): BoostItem[] {
+	const boosts: BoostItem[] = []
+	const strength = strengthBoostOf(chip, science)
+	const tp = tpBoostOf(chip, science)
+	const agility = agilityBoostOf(chip, science)
+	if (strength > 0) boosts.push({ chip, stat: "strength", gain: strength, turns: Math.max(1, strengthBoostTurns(chip)), cost: chip.cost })
+	if (tp > 0) boosts.push({ chip, stat: "tp", gain: Math.floor(tp), turns: Math.max(1, tpBoostTurns(chip)), cost: chip.cost })
+	const mp = Math.floor(mpBoostOf(chip, science))
+	if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip)), cost: chip.cost })
+	const resistance = resistanceBoostOf(chip)
+	const wisdom = wisdomBoostOf(chip)
+	if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip)), cost: chip.cost })
+	if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip)), cost: chip.cost })
+	if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip)), cost: chip.cost })
+	return boosts
+}
+
 let cached: { refs: readonly (Weapon | Chip)[]; book: CombatBook } | null = null
 
 /** Plafond de PT de la table : PT du tour + meilleur boost de PT, arrondi à 5, au plus 30 (`TACTICAL_LIMITS.tp`). */
@@ -97,21 +118,10 @@ export function catalogFor(me: Me): Catalog {
 	let bestTp = 0
 	for (const chip of chips) {
 		if (!validCost(chip.cost)) continue
-		const strength = strengthBoostOf(chip, science)
-		const tp = tpBoostOf(chip, science)
-		const agility = agilityBoostOf(chip, science)
-		if (strength > 0) boosts.push({ chip, stat: "strength", gain: strength, turns: Math.max(1, strengthBoostTurns(chip)), cost: chip.cost })
-		if (tp > 0) {
-			boosts.push({ chip, stat: "tp", gain: Math.floor(tp), turns: Math.max(1, tpBoostTurns(chip)), cost: chip.cost })
-			bestTp = Math.max(bestTp, Math.floor(tp))
+		for (const boost of boostItemsOf(chip, science)) {
+			boosts.push(boost)
+			if (boost.stat === "tp") bestTp = Math.max(bestTp, boost.gain)
 		}
-		const mp = Math.floor(mpBoostOf(chip, science))
-		if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip)), cost: chip.cost })
-		const resistance = resistanceBoostOf(chip)
-		const wisdom = wisdomBoostOf(chip)
-		if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip)), cost: chip.cost })
-		if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip)), cost: chip.cost })
-		if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip)), cost: chip.cost })
 		const heal = featureMean(chip, Effect.HEAL)
 		const absolute = featureMean(chip, Effect.ABSOLUTE_SHIELD)
 		const relative = featureMean(chip, Effect.RELATIVE_SHIELD)

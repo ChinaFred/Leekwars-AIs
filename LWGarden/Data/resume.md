@@ -2,6 +2,17 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## c7da0ca — chore(merge): fusionne Master (limite Fight.SUMMON_LIMIT, 3e poireau)
+Compte Kassbi, publié le 2026-11-29T14:45:20Z.
+Combats : 21 — 20 victoires, 1 défaites, 0 nuls (95 % de victoires), 0 sans logs.
+Ops : pic maximal 97 % (combat 55085491), médiane des pics 35 %.
+Ressources : 149 tours joués, 65 sans aucune action payante (44 %), 20 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 62 % inutilisés sur 1473 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55085315 (6/9, victoire), 55085306 (7/11, victoire), 55085309 (6/10, victoire), 55085303 (5/9, victoire), 55085295 (5/10, victoire).
+
+Défaites :
+- 55085491 : 4 tours · vs PelouseMoka · pic ops 97 %
+
 ## 361a352 — Merge origin/Master into claude/relaxed-pascal-5y9fpz
 Compte Kassbi, publié le 2026-11-29T14:17:22Z.
 Stratégie : bulbes invoqués jusqu'à Fight.SUMMON_LIMIT invocations vivantes par équipe (8 selon la doc, repli 8 ; avant : 3) ; ordres et plans du chef envoyés au subalterne par Network.sendAll avec Message.Type.CUSTOM seul (avant : Message.CUSTOM deviné, recherche par nom en repli) ; journal vert foncé des messages reçus, sans effet sur le jeu.

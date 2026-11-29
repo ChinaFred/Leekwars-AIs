@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 34
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -7,17 +7,20 @@ import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog
 import { EnemyMover } from "./BookEnemyModel.js"
 import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
-import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, shapeOf } from "./CombatBook.js"
+import {
+	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonChoice, SummonOption, chooseSummonCell, playSimBulb, summonCells
+} from "./BookSummon.js"
+import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
 
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
- * boosts actifs, ennemis : case et PV) et le chemin qui y mène. Chaque tour : tous les couples (case atteignable, cible,
+ * boosts actifs, ennemis : case et PV, mes bulbes) et le chemin qui y mène. Chaque tour : tous les couples (case atteignable, cible,
  * variante de boost) sont lus dans la table ; les `REFINE_KEEP` meilleurs GROUPES d'actions (classés sur leur potentiel,
- * danger mis à part) reçoivent une case finale de repli et un soin/bouclier ; puis les `BEAM_WIDTH` meilleurs
- * enchaînements sont gardés, dédupliqués par clé. Seul le tour 1 du meilleur est exécuté.
+ * danger mis à part) reçoivent une case finale de repli, un soin/bouclier et une invocation (`bestSummon`) ; puis les `BEAM_WIDTH`
+ * meilleurs enchaînements sont gardés, dédupliqués par clé. Seul le tour 1 du meilleur est exécuté.
  */
 export const BEAM_WIDTH = 5
 /** Tours simulés : le 2e seulement si le duel est actif ou si un autre plan non létal promet plus ; un 3e si le budget le permet. */
@@ -53,8 +56,6 @@ export const IDLE_BOOST_SHOT_WEIGHT = 0.75
  * exposé 0,5 × 185,76). Valeur non calibrée.
  */
 export const FLEE_NO_SHOT_WEIGHT = 1.0
-/** Multiplicateur d'un coup critique (CRITICAL_FACTOR officiel = 1,3), chance = agilité / 1000. */
-const CRITICAL_FACTOR = 1.3
 
 export interface SimEnemy { readonly enemy: Entity; readonly cell: Cell; readonly life: number }
 
@@ -73,6 +74,8 @@ export interface SimState {
 	readonly enemies: readonly SimEnemy[]
 	/** Indice (dans `book.items`) de l'arme en main, -1 si aucune. */
 	readonly held: number
+	/** Mes bulbes (`BookSummon.ts`), dans l'ordre où ils jouent après moi : le dernier invoqué d'abord. Vide sans puce d'invocation. */
+	readonly bulbs: readonly SimBulb[]
 }
 
 export interface ZoneCell { readonly cell: Cell; readonly cost: number }
@@ -106,6 +109,8 @@ export interface BeamMeter {
 	retreat: number
 	/** Soin et bouclier ajoutés aux groupes (`bestSupport`). */
 	support: number
+	/** Invocation ajoutée aux groupes (`bestSummon` : cases d'invocation et tours simulés du bulbe). */
+	summon: number
 	lineOfSight: number
 }
 
@@ -164,11 +169,33 @@ export interface BeamEnv {
 	readonly cutOrigin?: string
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
+	/** Invocation et bulbes simulés ; null sans puce d'invocation (faisceau inchangé). */
+	readonly summon: SummonEnv | null
 	/** Duel constaté ; null sinon (comportement inchangé). */
 	readonly duel: DuelState | null
 	/** Impose (true) ou interdit (false) le niveau 2 ; indéfini : règle de `worthDeepening`. */
 	readonly deepen?: boolean
 	readonly trace?: BeamTrace
+}
+
+/**
+ * Invocation dans le faisceau : puces d'invocation dont le bulbe est modélisé, places libres de l'équipe. L'invocation est une
+ * action candidate du tour simulé (`bestSummon`), jugée par le même score que les tirs ; mes bulbes jouent à chaque tour simulé
+ * juste après moi (`bulbsRound`) : ils choisissent avec LEURS poids (`world.objective`), leurs dégâts, soins et boosts comptent avec
+ * les miens (`env.objective`) et les poids des tours (`TURN_WEIGHTS`).
+ */
+export interface SummonEnv {
+	readonly options: readonly SummonOption[]
+	/** Invocations encore permises à l'équipe au tour réel (`summonLimit()`, `Fight.SUMMON_LIMIT` − invocations vivantes de l'équipe). */
+	readonly slots: number
+	/** Bulbes de l'état de départ : `state.bulbs.length − rootBulbs` = invocations faites dans l'enchaînement (un bulbe simulé ne meurt pas). */
+	readonly rootBulbs: number
+	readonly world: BulbWorld
+	readonly cellAt: (x: number, y: number) => Cell | null
+	/** Gain estimé d'un boost de bulbe sur moi (`allyBoostGain`, « déjà boosté » jugé sur l'état simulé), mémoïsé par puce. */
+	leaderBoost(aid: BulbAid): number
+	/** Valeur d'un boost de bulbe sur un poireau allié du tour 1 (`allyBoostValue` : ses effets actifs comptent), mémoïsée. */
+	allyBoost(ally: AllyTarget, aid: BulbAid): number
 }
 
 export interface Plan {
@@ -192,6 +219,19 @@ export interface Plan {
 	readonly startDistance: number
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
+	/** Invocation en dernière action du tour, depuis `finalCell` (`bestSummon`) : la case est choisie par `stepOf` ; absente sinon. */
+	readonly summon?: { readonly option: SummonOption }
+}
+
+/** Invocation d'une étape : puce, case, premier tour du bulbe (joué juste après le mien, sur ce que je laisse) et sa scène. */
+export interface SummonStep {
+	readonly chip: Chip
+	readonly cell: Cell
+	/** Le premier tour du bulbe : `turn.bulb` est le bulbe après ce tour ; cible et alliés indexés comme dans `scene`. */
+	readonly turn: BulbTurn
+	readonly scene: BulbScene
+	/** Valeur de ce tour pour moi (`bulbValue`), comptée dans `score`. */
+	readonly value: number
 }
 
 export interface TurnStep {
@@ -222,9 +262,11 @@ export interface TurnStep {
 	readonly idleCredit: number
 	/** Clé de distinction : actions et cases. */
 	readonly key: string
-	/** Clé des seules actions (items, boosts, soins, cible) : sert à la diversité du faisceau et au regroupement. */
+	/** Clé des seules actions (items, boosts, soins, invocation, cible) : sert à la diversité du faisceau et au regroupement. */
 	readonly group: string
 	readonly plan: Plan
+	/** Invocation de l'étape ; null sans invocation. */
+	readonly summon: SummonStep | null
 }
 
 export interface BeamNode { readonly state: SimState; readonly score: number; readonly steps: readonly TurnStep[]; readonly key: string; readonly group: string }
@@ -469,7 +511,10 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		shields = left
 	}
 	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
-	const tpUsed = p.combo.tp + variant.cost + supportCost
+	// Invocation (dernière action) : le bulbe joue juste après moi (même tour de jeu), sur les PV que je laisse ; sans case valide,
+	// pas d'invocation (`bestSummon` écarte l'étape).
+	const summon = p.summon === undefined ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - damage), heal, allyHeal)
+	const tpUsed = p.combo.tp + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus.
 	const duel = facts.duel
 	const limit = (state.life + heal) * (duel === null ? 1 : duel.accept)
@@ -480,15 +525,88 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {})
 	}
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
-	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0)
-	const group = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
+	// Ses dégâts, soins et boosts valent comme les miens (mes poids, `bulbValue`), sans progrès ni victoire (le danger de ma case reste exposé).
+	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0) + (summon?.value ?? 0)
+	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
 		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`)
+	const group = summon === null ? actions : `${actions}:S${p.summon!.option.chipIdx}`
+	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, outcome, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
-		key: view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:${group}` : view.prefix + group, group, plan: p
+		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon
 	}
+}
+
+/**
+ * Valeur pour moi (MES poids, `env.objective`) d'un tour de mon bulbe, comme si c'étaient mes actions : dégâts plafonnés et prime de
+ * mise à mort, soin sur moi (poids du soin personnel), soin et boost d'un autre poireau allié (poids des alliés). Un boost sur moi
+ * vaut par mes tours suivants (bonus ajouté à l'état simulé, `bulbsRound`), pas ici.
+ */
+function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, lives?: readonly number[]): number {
+	let heal = 0
+	let allyHeal = 0
+	let allyBoost = 0
+	for (const cast of turn.casts) {
+		if (cast.ally === 0) heal += cast.heal
+		else { allyHeal += cast.heal; allyBoost += cast.boost }
+	}
+	if (turn.damage === 0 && heal === 0 && allyHeal === 0 && allyBoost === 0) return 0
+	const life = turn.target < 0 ? 0 : lives?.[turn.target] ?? scene.foes[turn.target]!.life
+	return env.objective.score({
+		damage: turn.damage, heal, shield: 0, exposed: 0, progress: 0, kills: turn.target >= 0 && turn.damage > 0 && turn.damage >= life, won: false,
+		tpSpent: 0, boostsCast: 0, ...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {})
+	})
+}
+
+/** Caractéristiques dont un boost d'allié a une valeur (`AllySupport.ts`) : un bulbe n'en boost pas une déjà boostée chez moi. */
+const VALUED_BOOSTS: ReadonlySet<Buff["stat"]> = new Set(["strength", "tp", "agility"])
+
+/** Mes caractéristiques boostées au moment du tour de mes bulbes : bonus actifs de ce tour et boosts que je viens de lancer. */
+function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: Buff["stat"] }[]): Set<Buff["stat"]> {
+	const stats = new Set<Buff["stat"]>()
+	for (const buff of active) if (buff.turns > 0) stats.add(buff.stat)
+	for (const boost of cast) stats.add(boost.stat)
+	return stats
+}
+
+/**
+ * Ce que voit mon bulbe juste après mon tour `k` : ennemis aux PV `lives`, cible désignée (celle de mon tour si elle vit, sinon la
+ * règle locale : l'ennemi vivant le plus proche de ma case finale, à égalité le plus petit id, `TeamOrders.ts`), danger de ma carte,
+ * moi d'abord (ma case finale, PV `leaderLife`, boosts `boosted`) puis, au tour 1 seulement, les autres poireaux alliés (`env.allies`,
+ * PV manquants après mon soin d'allié et ceux déjà soignés par mes bulbes, `healed`).
+ */
+function sceneOf(
+	env: BeamEnv, state: SimState, k: number, leaderCell: Cell, lives: readonly number[], targetIdx: number, leaderLife: number,
+	boosted: ReadonlySet<Buff["stat"]>, aided: { readonly aid: AllyAid | null; readonly heal: number }, healed: ReadonlyMap<number, number>
+): BulbScene {
+	const summon = env.summon!
+	const foes = state.enemies.map((enemy, i) => ({ enemy: enemy.enemy, cell: enemy.cell, life: lives[i]! }))
+	let focus = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : -1
+	if (focus < 0) {
+		let best = Number.POSITIVE_INFINITY
+		foes.forEach((foe, i) => {
+			if (foe.life <= 0) return
+			const d = Math.abs(foe.cell.x - leaderCell.x) + Math.abs(foe.cell.y - leaderCell.y)
+			if (d < best || (d === best && foe.enemy.id < foes[focus]!.enemy.id)) { best = d; focus = i }
+		})
+	}
+	const allies: BulbAlly[] = [{
+		id: env.me.id, cell: leaderCell, missing: Math.max(0, env.me.maxLife - leaderLife),
+		boostValue: (aid) => aid.boosts.some((boost) => VALUED_BOOSTS.has(boost.stat) && boost.gain > 0 && boosted.has(boost.stat)) ? 0 : summon.leaderBoost(aid)
+	}]
+	if (k === 0) {
+		for (const ally of env.allies ?? []) {
+			const mine = aided.aid !== null && aided.aid.ally === ally
+			const missing = ally.missing - (mine && aided.aid!.kind === "heal" ? aided.heal : 0) - (healed.get(ally.entity.id) ?? 0)
+			allies.push({
+				id: ally.entity.id, cell: ally.cell, missing: Math.max(0, missing),
+				boostValue: (aid) => mine && aided.aid!.kind === "boost" ? 0 : summon.allyBoost(ally, aid)
+			})
+		}
+	}
+	return { foes, focus, danger: (cell) => env.dangerAt(cell, k), allies }
 }
 
 /** Poids de survie de l'objectif (`PlanWeights.survival`) : multiplie la pénalité létale ; 1 si l'objectif n'en donne pas. */
@@ -639,6 +757,93 @@ function bestSupport(
 	return best
 }
 
+/**
+ * Invocation ajoutée à `base` en DERNIÈRE action du tour, depuis sa case finale (le bulbe joue après tout mon tour, quel que soit le
+ * moment de l'invocation : la lancer en dernier ne bouche ni ma ligne de vue ni mon chemin). Les PT vont d'abord au combo, relu à PT
+ * réduits ; chaque sous-ensemble de soin/bouclier (aucun compris) payable avec l'invocation est essayé. La meilleure étape est rendue
+ * (`betterStep`), null si la puce n'est pas prête, pas payable, sans place libre pour l'équipe ou sans case d'invocation valide.
+ */
+function bestSummon(
+	env: BeamEnv, state: SimState, base: TurnStep, option: SummonOption, k: number,
+	read: (plan: Plan, tp: number) => { combo: Combo; net: number }
+): TurnStep | null {
+	const summon = env.summon!
+	const plan = base.plan
+	// Soutien d'allié porté par le groupe (tour 1) : ses PT sont pris d'abord, sa puce n'est pas réemployée.
+	const aid = plan.allyAid
+	const tp = plan.variant.tp - (aid?.cost ?? 0)
+	const cost = option.chip.cost
+	if (state.cooldowns[option.chipIdx] !== 0 || cost > tp || state.bulbs.length - summon.rootBulbs >= summon.slots) return null
+	const view: CellView = {
+		facts: factsOf(env, state), danger: base.danger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null,
+		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
+	}
+	let best: TurnStep | null = null
+	for (const subset of [[], ...supportSubsets(env, state, tp - cost)]) {
+		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
+		env.budget.tick(2)
+		const spent = cost + subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
+		let combo = plan.combo
+		let net = plan.net
+		if (plan.target !== null && combo.tp > plan.variant.tp - spent) ({ combo, net } = read(plan, plan.variant.tp - spent))
+		const target = combo.items.length > 0 ? plan.target : null
+		const candidate = stepOf(env, { ...plan, combo, net, supports: subset, target, summon: { option } }, view)
+		if (candidate.summon === null) continue
+		if (best === null || betterStep(candidate, best) < 0) best = candidate
+	}
+	return best
+}
+
+/** Choix de case mémoïsé par état simulé : (case finale, ma cible, ennemis encore vivants, mes PV, mes boosts, mon soutien d'allié, puce). */
+const summonChoices = new WeakMap<SimState, Map<string, { readonly choice: SummonChoice; readonly scene: BulbScene } | null>>()
+
+/**
+ * Invocation de `p.summon` depuis ma case finale (`chooseSummonCell`) : cases valides comme le moteur (portée, motif, ligne de vue,
+ * libre : ni ma case finale, ni un ennemi vivant, ni un de mes bulbes de l'état simulé, ni une autre entité du terrain réel) ; le
+ * premier tour du bulbe (`playSimBulb`) voit ce que je laisse : ennemis vivants après mon tour, mes PV après mon soin (`heal`), mes
+ * boosts actifs et lancés, mon soutien d'allié. Mémoïsé par état sur les ennemis VIVANTS (pas leurs PV : une seule recherche de case
+ * par groupe de même case finale) ; ses dégâts sur ma cible sont ensuite plafonnés aux PV que je lui laisse (`left`), valeur recalculée.
+ */
+function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, allyHeal: number): SummonStep | null {
+	const summon = env.summon!
+	const { state, k } = p
+	const option = p.summon!.option
+	const from = p.finalCell
+	const targetIdx = p.target === null ? -1 : state.enemies.indexOf(p.target)
+	const lives = state.enemies.map((enemy, i) => i === targetIdx ? left : enemy.life)
+	const leaderLife = Math.min(env.me.maxLife, state.life + heal)
+	const boosted = boostedStats(state.buffs, p.variant.buffs)
+	const aid = p.allyAid ?? null
+	const key = `${from.id}|${targetIdx}|${lives.map((life) => life > 0 ? 1 : 0).join("")}|${Math.round(leaderLife * 10)}|` +
+		`${[...boosted].sort().join(",")}|${aid === null ? "" : `${aid.ally.entity.id}${aid.kind}${Math.round(allyHeal * 10)}`}|${option.chipIdx}`
+	let memo = summonChoices.get(state)
+	if (memo === undefined) summonChoices.set(state, memo = new Map())
+	let known = memo.get(key)
+	if (known === undefined && !memo.has(key)) {
+		const tracked = new Set<number>([env.me.id, ...state.enemies.map((enemy) => enemy.enemy.id), ...state.bulbs.map((bulb) => bulb.id)])
+		const free = (cell: Cell): boolean => !cell.obstacle && cell.id !== from.id &&
+			!state.enemies.some((enemy, i) => lives[i]! > 0 && enemy.cell.id === cell.id) && !state.bulbs.some((bulb) => bulb.cell.id === cell.id) &&
+			(cell.entity === null || cell.entity === undefined || tracked.has(cell.entity.id))
+		const cells = summonCells(option.chip, from, summon.cellAt, free)
+		env.budget.tick(cells.length + 1)
+		known = null
+		if (cells.length > 0) {
+			// PV d'avant mon tir pour les vivants : le choix vaut pour tout le groupe ; plafond et prime de mise à mort recalculés ensuite.
+			const alive = state.enemies.map((enemy, i) => lives[i]! > 0 ? enemy.life : 0)
+			const scene = sceneOf(env, state, k, from, alive, targetIdx, leaderLife, boosted, { aid, heal: allyHeal }, new Map())
+			const choice = chooseSummonCell(summon.world, option, cells, scene, (turn) => bulbValue(env, turn, scene),
+				(cell) => !option.chip.needsLos || env.lineOfSight(from, cell))
+			if (choice !== null) known = { choice, scene }
+		}
+		memo.set(key, known)
+	}
+	if (known === null || known === undefined) return null
+	const { choice, scene } = known
+	if (choice.turn.target < 0) return { chip: option.chip, cell: choice.cell, turn: choice.turn, scene, value: choice.value }
+	const turn = { ...choice.turn, damage: Math.min(choice.turn.damage, lives[choice.turn.target]!) }
+	return { chip: option.chip, cell: choice.cell, turn, scene, value: bulbValue(env, turn, scene, lives) }
+}
+
 /** Variante de boost préparée pour un tour : table et facteur par cible (`CombatBook.resolveBoost`), critiques, crédit sans tir. */
 interface PreparedVariant {
 	readonly variant: Variant
@@ -746,7 +951,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			else if (buff.stat === "agility") agility += buff.value
 		}
 		return {
-			variant, variantIdx, boosts, critical: 1 + (CRITICAL_FACTOR - 1) * Math.min(1, Math.max(0, agility) / 1000),
+			variant, variantIdx, boosts, critical: criticalFactorOf(agility),
 			resolved: alive.map((enemy) => book.resolveBoost(stats, boosts, 0, shieldOf(enemy)))
 		}
 	})
@@ -987,6 +1192,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		mark = now
 	}
 	let supportOps = 0
+	let summonOps = 0
 	budget.tick(candidates) // regroupement et tri des candidats
 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
 	// Raffinement par GROUPE d'actions, classé sur le potentiel (danger final nul) et non sur le score « sur place » : une
@@ -1040,9 +1246,17 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const support = bestSupport(env, state, best, readAt)
 		supportOps += budget.ops() - before
 		if (support !== null) sink.push(support)
+		if (env.summon === null) continue
+		const start = budget.ops()
+		for (const option of env.summon.options) {
+			const summoned = bestSummon(env, state, best, option, k, readAt)
+			if (summoned !== null) sink.push(summoned)
+		}
+		summonOps += budget.ops() - start
 	}
-	meter.retreat += budget.ops() - mark - supportOps
+	meter.retreat += budget.ops() - mark - supportOps - summonOps
 	meter.support += supportOps
+	meter.summon += summonOps
 }
 
 /**
@@ -1088,20 +1302,71 @@ function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell): Cell {
 	return cell
 }
 
-function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
+/** Ce que le tour de mes bulbes laisse à l'état suivant : bulbes après leur tour, valeur pour moi, soin reçu, bonus reçus. */
+interface BulbsRound { readonly bulbs: readonly SimBulb[]; readonly allies: number; readonly heal: number; readonly buffs: readonly Buff[] }
+
+/**
+ * Tour de mes bulbes juste après le mien (ordre du moteur, `Order.addSummon` : le dernier invoqué d'abord) : celui que j'invoque ce
+ * tour (son tour est déjà dans le score de l'étape), puis ceux de l'état (`playSimBulb` : LEURS poids, sur ce que je laisse et ce
+ * que les précédents ont fait). Rend les bulbes après leur tour, la valeur de leurs tours pour moi (`bulbValue`, ajoutée au score de
+ * l'enchaînement avec le poids du tour), le soin qu'ils me donnent et leurs boosts sur moi (bonus de mes tours suivants : durée − 1
+ * tours, comme un boost d'allié, `AllySupport.ts`). `lives` est diminué de leurs dégâts.
+ */
+function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number[]): BulbsRound {
+	const bulbs: SimBulb[] = []
+	const buffs: Buff[] = []
+	const boosted = boostedStats(state.buffs, step.boosts)
+	const healed = new Map<number, number>()
+	let allies = 0
+	let heal = 0
+	const apply = (turn: BulbTurn, scene: BulbScene): void => {
+		if (turn.target >= 0) lives[turn.target] = Math.max(0, lives[turn.target]! - turn.damage)
+		for (const cast of turn.casts) {
+			if (cast.ally > 0) { const id = scene.allies[cast.ally]!.id; healed.set(id, (healed.get(id) ?? 0) + cast.heal); continue }
+			heal += cast.heal
+			for (const boost of cast.aid.boosts) {
+				boosted.add(boost.stat)
+				if (boost.turns > 1) buffs.push({ stat: boost.stat, value: boost.gain, turns: boost.turns - 1 })
+			}
+		}
+	}
+	if (step.summon !== null) {
+		bulbs.push(step.summon.turn.bulb)
+		apply(step.summon.turn, step.summon.scene)
+	}
+	const targetIdx = step.target === null ? -1 : state.enemies.indexOf(step.target)
+	const aided = { aid: step.allyAid, heal: step.outcome.allyHeal ?? 0 }
+	for (const bulb of state.bulbs) {
+		const leaderLife = Math.min(env.me.maxLife, state.life + step.outcome.heal + heal)
+		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
+		const turn = playSimBulb(env.summon!.world, bulb, scene)
+		allies += bulbValue(env, turn, scene)
+		apply(turn, scene)
+		bulbs.push(turn.bulb)
+	}
+	return { bulbs, allies, heal, buffs }
+}
+
+function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number } {
 	const { catalog } = env
 	const used = new Set<Chip>()
 	for (const index of step.combo.items) { const ref = catalog.book.items[index]!.ref; if (!catalog.book.items[index]!.isWeapon) used.add(ref as Chip) }
 	for (const boost of step.boosts) used.add(boost.chip)
 	for (const support of step.supports) used.add(support.chip)
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
+	if (step.summon !== null) used.add(step.summon.chip)
 	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
+	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life)
+	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
+		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
+	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
 	const buffs = [...state.buffs, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))]
-		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
+		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0).concat(round.buffs)
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
 		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
-	const enemies = state.enemies.map((enemy) => {
-		const hurt = enemy === step.target ? Math.max(0, enemy.life - step.outcome.damage) : enemy.life
+	const { bulbs, allies } = round
+	const enemies = state.enemies.map((enemy, i) => {
+		const hurt = lives[i]!
 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
 		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire, prime de mise à mort) lit ces PV.
 		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
@@ -1113,10 +1378,14 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): SimState {
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	return {
-		cell: step.finalCell, life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal - step.outcome.exposed * DAMAGE_TAKEN_FRACTION)),
-		tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
-		mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-		cooldowns, buffs, shields, enemies, held
+		state: {
+			cell: step.finalCell,
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - step.outcome.exposed * DAMAGE_TAKEN_FRACTION)),
+			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
+			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
+			cooldowns, buffs, shields, enemies, held, bulbs
+		},
+		allies
 	}
 }
 
@@ -1143,7 +1412,7 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 
 /**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
- * dégâts, en recul, sans soin ni bouclier. Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
+ * dégâts, en recul, sans soin, bouclier ni invocation (une action, comme le soin). Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
 export function penalizeFleeNoShot(sink: TurnStep[]): void {
@@ -1153,7 +1422,7 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 	if (penalty <= 0) return
 	for (let i = 0; i < sink.length; i++) {
 		const { outcome } = sink[i]!
-		if (outcome.damage === 0 && outcome.progress < 0 && outcome.heal === 0 && outcome.shield === 0) {
+		if (outcome.damage === 0 && outcome.progress < 0 && outcome.heal === 0 && outcome.shield === 0 && !sink[i]!.summon) {
 			sink[i] = { ...sink[i]!, score: sink[i]!.score - penalty, fleePenalty: penalty }
 		}
 	}
@@ -1175,7 +1444,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	// Part du niveau dans la mesure cumulée : différence avec l'état du compteur au début du niveau.
 	const levelOf = (nodes: number, startOps: number, start: Readonly<BeamMeter>, cut: boolean): BeamLevel => ({
 		nodes, ops: env.budget.ops() - startOps, cut, candidates: meter.candidates - start.candidates, retreat: meter.retreat - start.retreat,
-		support: meter.support - start.support, lineOfSight: meter.lineOfSight - start.lineOfSight
+		support: meter.support - start.support, summon: meter.summon - start.summon, lineOfSight: meter.lineOfSight - start.lineOfSight
 	})
 	const opsDetail = (): string => `ops=${env.budget.ops()}/${typeof System === "undefined" ? "?" : System.maxOperations}`
 	for (let k = 0; k < depth; k++) {
@@ -1211,8 +1480,10 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				expandTurn(env, node.state, k, sink, width)
 				if (k === 0) penalizeFleeNoShot(sink)
 				for (const step of selectTop(sink, width, betterStep)) {
+					// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
+					const after = nextState(env, node.state, step)
 					next.push({
-						state: nextState(env, node.state, step), score: node.score + (TURN_WEIGHTS[k] ?? 0) * step.score,
+						state: after.state, score: node.score + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies),
 						steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`
 					})
 				}
@@ -1225,7 +1496,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
 			if (k === 0) penalizeFleeNoShot(sink)
 			if (k === 0) for (const step of selectTop(sink, width, betterStep)) {
-				next.push({ state: nextState(env, root, step), score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
+				const after = nextState(env, root, step)
+				next.push({ state: after.state, score: (TURN_WEIGHTS[0] ?? 1) * (step.score + after.allies), steps: [step], key: step.key, group: step.group })
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			break

@@ -101,7 +101,11 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   local rule), in reach | out of reach` et `[Book] team focus`. Le chef, et Kassbi seul, ne sont pas restreints.
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; ceux de Kassbi : `DEFAULT_PLAN_WEIGHTS`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
-  (case et PV) et l'arme en main.
+  (case et PV), l'arme en main et, avec une puce d'invocation, mes bulbes vivants (`summoner`, case, recharges de leurs puces).
+- **Bulbe** (`BookSummon.ts`, seulement avec une puce d'invocation) : modèle tiré de la puce (`bulbStats` à mon niveau, formule du
+  moteur ; `bulbChips` : puces à dégâts dans une table de combos à ses caractéristiques, soins purs et boosts qu'il lance sur un
+  poireau allié ; ses boucliers, sur lui seul et à poids nul, sont ignorés), et poids du profil des bulbes (`BookOptions.bulbProfile`,
+  sinon le mien). Sans `bulbStats`/`bulbChips` ou sans `summon` : pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un
   alignement, un nombre de PT et les puces disponibles, elle donne directement le meilleur enchaînement d'armes et de
   puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs. Une puce de
@@ -139,14 +143,27 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
    les 12 meilleurs groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche :
    - la **meilleure case de recul** : la case de moindre danger atteignable avec les PM qui restent après le tir ;
-   - le meilleur **soin ou bouclier** à ajouter, si le profil l'autorise.
+   - le meilleur **soin ou bouclier** à ajouter, si le profil l'autorise ;
+   - la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale : puce prête, PT (le combo est relu avec les
+     PT restants, soin/bouclier et soutien d'allié compris), place dans la limite d'équipe du moteur (8 invocations vivantes), case
+     valide (portée, motif, libre, ligne de vue). Sur chaque case, le premier tour du bulbe, qui joue juste après moi, est simulé
+     (`playSimBulb`, ci-dessous) ; la case retenue est celle où ce tour vaut le plus pour moi, puis non mortelle pour lui, puis la plus
+     proche de sa cible (mémoïsée par état, case finale et ennemis vivants). Ses dégâts (plafonnés aux PV que je laisse, prime de mise
+     à mort), son soin sur moi et ses soins ou boosts d'autres poireaux s'ajoutent au score de l'étape avec mes poids (`bulbValue`).
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque
    groupe d'actions. Cela évite qu'un plan qui investit (un boost par exemple) soit éliminé avant d'avoir payé.
 
 ### Passage au tour simulé suivant
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
-temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
+temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Mes bulbes jouent avant les ennemis,
+juste après moi (le dernier invoqué d'abord, comme le moteur), un tour léger de leur livre avec LEURS poids (`playSimBulb`) : cible
+désignée (ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) si une puce à dégâts prête l'atteint, sinon chaque
+ennemi ; cases candidates : la sienne, en avançant vers chaque cible ou vers moi ; sur chacune, soins (moi si blessé ; autres poireaux
+au tour 1) et boosts lançables d'ici, puis le meilleur combo de dégâts avec les PT restants ; case non mortelle pour lui (danger de ma
+carte < ses PV) d'abord, puis score, PT, PM. Leurs dégâts retirent des PV aux ennemis, leur soin m'en rend, leur boost sur moi devient
+un bonus de mes tours suivants (durée − 1 tours) ; la valeur de leur tour pour moi (`bulbValue`) s'ajoute au score du tour, au même
+poids. Un bulbe simulé ne meurt pas. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
 (`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
@@ -185,7 +202,12 @@ Lignes de journal (contexte `planning`) :
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
-- `[Book] chosen: ...` : le plan retenu. Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible.
+- `[Book] chosen: ...` : le plan retenu. Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible ;
+  `summon:<puce>@<case> bulb <dégâts> <puce>>me <soin> <puce>>#<id> lethal` : invocation de l'étape et premier tour du bulbe
+  (dégâts plafonnés, soins et boosts sur moi ou sur l'allié `#id`, `lethal` s'il finit sur une case mortelle pour lui).
+- `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
+  invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
+  (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`). La ligne `[Book] ops` ajoute alors `summon <ops>`.
 
 ## 3. Exécution du plan
 
@@ -202,7 +224,11 @@ Ordre des actions :
 6. puces offensives (sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
    puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ;
-8. déplacement final vers la case de moindre danger.
+8. déplacement final vers la case de moindre danger ;
+9. invocation (`plan.summon`), en dernier : le bulbe joue après tout mon tour quel que soit le moment de l'invocation (moteur
+   `Order.addSummon`), et ne bouche ainsi ni ma ligne de vue ni mon chemin. Revérifiée (fonction `summon`, puce prête, PT, case relue
+   libre, `canUseChipOnCell` depuis ma case), refus journalisé `execution: summon refused: …` ; sinon `me.summon(chip, cell,
+   () => playBulbTurn(profil des bulbes))` (IA du bulbe passée par `BookTurn.ts`) et `[Tactical] summon: <puce> on (x,y) -> <code> <nom>`.
 
 Garde-fous :
 
@@ -222,9 +248,8 @@ indépendante du contexte `team_message`), garde dans son module la dernière an
 une fois par annonce nouvelle, sans réinstaller la journalisation), puis envoie ses propres poids (`sendAll`, 40 opérations). Le jeu
 efface un message à la fin du tour de son destinataire : le profil gardé sert les tours suivants, et à un nouveau chef.
 
-Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
-puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
-journal `[Team] summon`, ou `[Team] summon failed` avec le code de retour), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
+Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
+ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `Network.sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
 (`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… , <announced|bulb> weights attack 1, …` : profil annoncé par un

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 15
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -16,8 +16,8 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { playBulbTurn } from "../Team/BulbTurn.js"
 import { followerPlanning, planForAllies } from "../Team/TeamPlans.js"
-import { summonBulbIfSpare } from "../Team/BulbSummoning.js"
 import { issueOrders, publishOrders } from "../Team/TeamOrders.js"
 import { exchangeProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
@@ -81,18 +81,19 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		plan = team?.plan ?? approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
 			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id),
-			focus: team?.focus, allyAid: team?.allyAid, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			focus: team?.focus, allyAid: team?.allyAid, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally)),
+			bulbProfile
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : team?.plan ? "leader plan" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {
-			executeTacticalPlan(me, plan)
+			// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours, avec le profil des bulbes.
+			executeTacticalPlan(me, plan, () => playBulbTurn(bulbProfile))
 			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (cartes du tour périmées : plan B), mêmes cibles.
 			if (approach !== null && approach.stagnation?.walkAfter === 0 && me.tp > 0) planAct(me, leekProfile, { reachable: null, threat: null, hitMe })
 		}
 		else planAct(me, leekProfile, context)
+		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
 		equipOpeningWeapon(me, plan, mpStart)
-		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
-		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me, bulbProfile))
 		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
 		if (leading) {
 			const issued = guarded(FILE, "publishOrders", () => {

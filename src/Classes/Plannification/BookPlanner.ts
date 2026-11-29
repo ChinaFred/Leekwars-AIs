@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 31
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -9,13 +9,18 @@ import { toCandidate } from "../Context/ShotPlan.js"
 import { aliveChests, livingTargets } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
+	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep,
+	Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
+import { BulbAid, BulbScene, BulbTurn, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
+import { allyBoostGain, allyBoostValue } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
-import { EnemyMover, advanceTowardMe, futureDangerOf, moverByStance } from "./BookEnemyModel.js"
+import { EnemyMover, advanceToward, advanceTowardMe, futureDangerOf, moverByStance } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
@@ -56,6 +61,11 @@ export interface BookOptions {
 	 * soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible.
 	 */
 	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/**
+	 * Profil des bulbes que j'invoque (`Main/`) : leurs poids choisissent leurs actions dans le faisceau (`BookSummon.ts`). Absent :
+	 * mon profil.
+	 */
+	readonly bulbProfile?: LeekProfile
 	/** Origine et repli affichés dans les lignes de coupure (plan d'un chef pour un allié) ; absents : livre, plan conjoint puis plan B. */
 	readonly cutLabel?: { readonly origin: string; readonly fallback: string }
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
@@ -76,11 +86,19 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
-				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""} ` +
+				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
+			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbTurnText(step.summon.turn, step.summon.scene)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
 type Catalog = ReturnType<typeof catalogFor>
+
+/** Premier tour du bulbe invoqué : `bulb <dégâts>`, puis ses soins et boosts (`<puce>>me` ou `<puce>>#<id>`), et `lethal` si sa case l'est. */
+function bulbTurnText(turn: BulbTurn, scene: BulbScene): string {
+	const casts = turn.casts.map((cast) => ` ${cast.aid.chip.name}>${cast.ally === 0 ? "me" : `#${scene.allies[cast.ally]!.id}`}` +
+		`${cast.heal > 0 ? ` ${cast.heal.toFixed(1)}` : ""}`).join("")
+	return `bulb ${turn.damage.toFixed(1)}${casts}${turn.lethal ? " lethal" : ""}`
+}
 
 /**
  * Ennemis vivants que le livre vise : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher écartées),
@@ -146,6 +164,27 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const opsStart = budget.ops()
 	const catalog = catalogFor(me)
 	budget.link(catalog.book)
+	// Invocation (`BookSummon.ts`) : seulement avec une puce d'invocation ; sans elle, aucun appel d'API et faisceau inchangé. Bulbe
+	// modélisé par les données officielles de la puce (`bulbStats`, `bulbChips`) ; mes bulbes sur le terrain jouent dans l'état simulé.
+	const summonChips = catalog.chips.filter(isSummonChip)
+	const summonOptions: SummonOption[] = []
+	const summonNotes: string[] = []
+	let rootBulbs: SimBulb[] = []
+	let slots = 0
+	// Limite du jeu (`Fight.SUMMON_LIMIT`, repli 8) : lue seulement avec une puce d'invocation.
+	const limit = summonChips.length > 0 ? summonLimit() : 0
+	if (summonChips.length > 0) {
+		for (const chip of summonChips) {
+			const model = typeof me.summon === "function" ? bulbModelOf(chip, me.level) : null
+			if (model !== null) summonOptions.push({ chip, chipIdx: catalog.chipIndex.get(chip)!, model })
+			else summonNotes.push(`${chip.name} not modeled (${typeof me.summon !== "function" ? "summon() unavailable" : "bulbStats/bulbChips unavailable"})`)
+		}
+		// Limite du moteur : invocations vivantes de toute l'équipe (`isAllySummon`) ; seuls mes bulbes (`summoner`) jouent dans le modèle.
+		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
+		slots = limit - summons.length
+		rootBulbs = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id)
+			.map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
+	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
 	// danger SANS coffre, le terme de coffre est rajouté à toute case (zone du tour 1 ou case simulée) par `dangerAt`.
@@ -159,7 +198,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
 		buffs: catalog.buffs, shields: catalog.shields, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })),
-		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon)
+		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs
 	}
 	const toZone = (cells: ReadonlyArray<{ cell: Cell; cost: number }>): Zone =>
 		({ cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) })
@@ -188,7 +227,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const sight = new Map<number, boolean>()
 	const futureDanger = futureDangerOf(known)
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
-	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, lineOfSight: 0 }
+	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 }
 	const lineOfSight = (from: Cell, to: Cell): boolean => {
 		const id = from.id * 4096 + to.id
 		let seen = sight.get(id)
@@ -198,9 +237,47 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const aimer = bookAimer(catalog.book, {
 		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me), tick: (units) => budget.tick(units)
 	})
+	// Cases d'invocation et pas du bulbe : une case de la zone du tour (déjà lue) évite l'appel natif ; sinon `Field.cellFromXY`, une
+	// fois par case pour tout le faisceau. Déplacements du bulbe (`moveToward` : pas de `advanceTowardMe`) mémoïsés.
+	const summonCellsAt = new Map<number, Cell | null>()
+	const cellAt = (x: number, y: number): Cell | null => {
+		const zoned = known.get(x * 4096 + y)
+		if (zoned !== undefined) return zoned.cell
+		const id = (x + 2048) * 4096 + y + 2048
+		let cell = summonCellsAt.get(id)
+		if (cell === undefined) { budget.tick(1); summonCellsAt.set(id, cell = Field.cellFromXY(x, y)) }
+		return cell
+	}
+	const bulbMoves = new Map<number, Cell>()
+	// Boost d'une puce de bulbe sur moi (hors « déjà boosté », jugé sur l'état simulé) ou sur un poireau allié : une fois par puce et allié.
+	const leaderBoosts = new Map<Chip, number>()
+	const allyBoosts = new Map<string, number>()
+	const summon: SummonEnv | null = summonChips.length === 0 ? null : {
+		options: summonOptions, slots, rootBulbs: rootBulbs.length, cellAt,
+		world: {
+			lineOfSight, tick: (units) => budget.tick(units), objective: objectiveOf((options.bulbProfile ?? profile).weights),
+			move: (from, to, mp) => {
+				const id = (from.id * 4096 + to.id) * 128 + mp
+				let cell = bulbMoves.get(id)
+				if (cell === undefined) { budget.tick(mp); bulbMoves.set(id, cell = advanceToward({ cell: from, mp }, to, cellAt)) }
+				return cell
+			}
+		},
+		leaderBoost: (aid: BulbAid) => {
+			let value = leaderBoosts.get(aid.chip)
+			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts)) }
+			return value
+		},
+		allyBoost: (ally: AllyTarget, aid: BulbAid) => {
+			const id = `${ally.entity.id}:${aid.chip.id}`
+			let value = allyBoosts.get(id)
+			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts)) }
+			return value
+		}
+	}
 	const env: BeamEnv = {
 		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe
-			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
+			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp
@@ -231,12 +308,40 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)
 	log(() => `[Book] ops: prepare ${opsPrepared - opsStart}, beam ${budget.ops() - opsPrepared} (units are not ops)` +
 		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}` +
-			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
+			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}${summon === null ? "" : `, summon ${level.summon}`}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
 	for (const node of result.beam) log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
+	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
 		aimCell: aimer.cellOf
 	}
+}
+
+/**
+ * Diagnostic de l'invocation (une ligne par tour, puce d'invocation équipée) : pourquoi elle n'était pas candidate (cooldown, PT,
+ * limite de l'équipe, bulbe non modélisé), sinon la meilleure étape candidate du tour 1 et le nombre d'enchaînements du faisceau
+ * qui l'ouvrent.
+ */
+function summonLine(
+	summon: SummonEnv, limit: number, notes: readonly string[], root: SimState, result: BeamResult, trace: BeamTrace, items: Catalog["book"]["items"]
+): string {
+	const parts = [...notes]
+	for (const { chip, chipIdx } of summon.options) {
+		const cooldown = root.cooldowns[chipIdx]!
+		let status: string
+		if (cooldown > 0) status = `cooldown ${cooldown}`
+		else if (chip.cost > root.tp) status = `tp ${root.tp} < cost ${chip.cost}`
+		else if (summon.slots <= 0) status = `team summons at the limit (${limit})`
+		else {
+			let best: TurnStep | null = null
+			for (const step of trace.candidates) if (step.summon?.chip === chip && (best === null || step.score > best.score)) best = step
+			const inBeam = result.beam.filter((node) => node.steps[0]?.summon?.chip === chip).length
+			status = best === null ? "no candidate (no valid cell from a refined final cell)"
+				: `best candidate ${describe({ state: root, score: best.score, steps: [best], key: "", group: "" }, items)}, in beam ${inBeam}/${result.beam.length}`
+		}
+		parts.push(`${chip.name}: ${status}`)
+	}
+	return `[Book] summon: ${parts.join("; ")}; my bulbs ${summon.rootBulbs}, team slots ${summon.slots}`
 }
 
 /** Plan du tour, ou null (rien d'utile à faire ou faisceau indisponible : l'appelant a un repli). */
@@ -252,7 +357,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	for (const [rank, node] of result.beam.entries()) {
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
-		if (first.combo.items.length === 0 && first.boosts.length === 0 && first.supports.length === 0 &&
+		if (first.combo.items.length === 0 && first.boosts.length === 0 && first.supports.length === 0 && first.summon === null &&
 			first.finalCell === me.cell) {
 			log(() => "[Book] best sequence does nothing this turn: fallback", LOG_CONTEXT.PLANNING)
 			return null
@@ -349,6 +454,7 @@ function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], dep
 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
 		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
+		summon: step.summon === null ? undefined : { chip: step.summon.chip, cell: step.summon.cell },
 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,
 		searchStatus: `book beam depth ${depth}${cut ? `; cut: ${cut}` : ""}`, later,
 		state: { turn: Fight.turn, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell })) }
