@@ -1,13 +1,16 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
+import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
 
 /**
- * Le bulbe dans le faisceau du livre : son modèle (données officielles), son tour simulé (une évaluation légère de SON livre, joué
- * par `Team/BulbTurn.ts` avec le profil des bulbes) et le choix de la case d'invocation. Sources :
+ * Le bulbe dans le faisceau du livre : son modèle (données officielles), le tour simulé d'un bulbe DÉJÀ sur le terrain (une évaluation
+ * légère de SON livre, joué par `Team/BulbTurn.ts` avec le profil des bulbes) et le choix de la case d'invocation. Un bulbe que
+ * j'invoque dans l'enchaînement n'est PAS simulé : sa valeur est une moyenne (`BookSummonValue.ts`, `N_eff × V̄`, mêmes entrées à toute
+ * profondeur) ; avant, son tour était joué sur chaque case d'invocation puis à chaque tour simulé. Sources :
  * - caractéristiques : `Chip.bulbStats` (min et max du modèle, API officielle) et la formule du moteur (`BulbTemplate.createInvocation`) :
  *   c = min(300, niveau de l'invocateur) / 300, valeur = min + ⌊(max − min) × c⌋. Vérifiée sur les combats archivés : 55055182
  *   (invocateur niveau 50 : bulbe chétif 91 PV, force 16, 4 PT, 3 PM), 55005849 (niveau 105 : 137, 35, 5, 3), 54982229 (niveau 142 :
@@ -17,8 +20,8 @@ import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf
  *   vont que sur lui, à poids nul pour un bulbe : jamais lancés (55084891 : 8 bandages et 7 protéines sur Kassbi, 2 casques, 0 caillou) ;
  * - moment : le bulbe joue juste après son invocateur, dans le même tour de jeu (moteur `Order.addSummon` : inséré après lui), puis à
  *   chaque tour juste après lui ; ses cooldowns baissent au début de SON tour (`Entity.startTurn`).
- * Hypothèses (docs/strategies.md) : invocation critique (× 1,2 aux caractéristiques, chance = agilité de l'invocateur / 1000) non
- * comptée ; le bulbe survit à l'horizon et n'encaisse rien pour moi ; son déplacement suit les pas de `advanceTowardMe`.
+ * Hypothèses (docs/strategies.md) du bulbe simulé : le bulbe survit à l'horizon et n'encaisse rien pour moi ; son déplacement suit les
+ * pas de `advanceTowardMe` ; invocation critique (× 1,2 aux caractéristiques, chance = agilité de l'invocateur / 1000) non comptée.
  */
 
 /** Indices de `Chip.bulbStats` : constantes `STAT_*` du moteur (`Entity.java`). */
@@ -115,7 +118,10 @@ export function bulbModelOfEntity(entity: Entity): BulbModel {
 
 export interface SimBulb {
 	readonly model: BulbModel
-	/** Id de l'entité pour un bulbe déjà invoqué ; -1 pour un bulbe simulé. */
+	/**
+	 * Id de l'entité pour un bulbe déjà invoqué (joué à chaque tour simulé, `playSimBulb`) ; -1 pour un bulbe invoqué dans l'enchaînement
+	 * (valorisé en moyenne à son invocation, `BookSummonValue.ts` : jamais joué).
+	 */
 	readonly id: number
 	readonly cell: Cell
 	/** Tours avant que la puce (`model.chips`, puis `model.aids`) soit relançable au début de son prochain tour : 0 = prête. */
@@ -181,8 +187,6 @@ export interface BulbTurn {
 	readonly casts: readonly BulbCast[]
 	/** Sa case finale lui est mortelle (il n'y finit que si toutes ses cases candidates le sont). */
 	readonly lethal: boolean
-	/** Distance de sa case finale à sa cible, sinon à l'ennemi visable le plus proche : sa position pour la suite. */
-	readonly reach: number
 }
 
 function distance(a: Cell, b: Cell): number {
@@ -231,7 +235,8 @@ function castSubsets(casts: readonly BulbCast[], tp: number): BulbCast[][] {
 }
 
 /**
- * Un tour du bulbe : évaluation légère de SON livre (poids du profil des bulbes, `world.objective`), un seul tour, sans faisceau. Cible :
+ * Un tour d'un bulbe DÉJÀ sur le terrain : évaluation légère de SON livre (poids du profil des bulbes, `world.objective`), un seul
+ * tour, sans faisceau (coût mesuré : +4 % à +5 % d'unités de travail avec 1 à 3 bulbes vivants, `docs/strategies.md`). Cible :
  * la cible désignée si une puce à dégâts prête l'atteint ce tour (distance ≤ PM + portée), sinon chaque ennemi vivant. Cases candidates :
  * la sienne, celle atteinte en avançant vers chaque cible, celle atteinte en avançant vers moi (`world.move`). Sur chacune : chaque
  * sous-ensemble de soins et boosts lançables d'ici sur un poireau allié (soin si blessé, plafonné à ses PV manquants ; boost de valeur
@@ -312,25 +317,22 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 	for (const cast of chosen.casts) used.add(cast.aid.slot)
 	const all = [...model.chips, ...model.aids.map((aid) => aid.chip)]
 	const cooldowns = bulb.cooldowns.map((left, i) => used.has(i) ? Math.max(0, all[i]!.cooldown - 1) : Math.max(0, left - 1))
-	const aimed = chosen.target >= 0 ? distance(chosen.cell, foes[chosen.target]!.cell) : nearest(chosen.cell)
-	return {
-		bulb: { ...bulb, cell: chosen.cell, cooldowns }, target: chosen.target, damage: chosen.damage, casts: chosen.casts,
-		lethal: chosen.lethal, reach: aimed
-	}
+	return { bulb: { ...bulb, cell: chosen.cell, cooldowns }, target: chosen.target, damage: chosen.damage, casts: chosen.casts, lethal: chosen.lethal }
 }
 
-/** Une puce d'invocation que le faisceau peut lancer : son bulbe modélisé. */
+/** Une puce d'invocation que le faisceau peut lancer : son bulbe modélisé et ce qu'il apporte par lancer (`BookSummonValue.ts`). */
 export interface SummonOption {
 	readonly chip: Chip
 	/** Indice de la puce dans `catalog.chips` (tableau des cooldowns de l'état simulé). */
 	readonly chipIdx: number
 	readonly model: BulbModel
+	readonly worth: BulbWorth
 }
 
 /**
  * Cases où `chip` peut invoquer depuis `from`, comme le moteur (`State.summonEntity` : `Map.canUseAttack` = portée, motif de lancer ;
  * `Cell.available` = marchable et libre), dans un ordre fixe : dx puis dy croissants. La ligne de vue (`chip.needsLos`) n'est pas
- * vérifiée ici : `chooseSummonCell` ne la demande qu'aux cases retenues (elle ne change pas la valeur simulée d'une case).
+ * vérifiée ici : `chooseSummonCell` ne la demande qu'aux cases classées en tête.
  */
 export function summonCells(chip: Chip, from: Cell, cellAt: (x: number, y: number) => Cell | null, free: (cell: Cell) => boolean): Cell[] {
 	const cells: Cell[] = []
@@ -346,32 +348,19 @@ export function summonCells(chip: Chip, from: Cell, cellAt: (x: number, y: numbe
 	return cells
 }
 
-export interface SummonChoice {
-	readonly cell: Cell
-	/** Le premier tour du bulbe, joué juste après le mien. */
-	readonly turn: BulbTurn
-	/** Sa valeur pour moi (`value`). */
-	readonly value: number
-}
-
 /**
- * Case d'invocation : celle où le PREMIER tour du bulbe (`playSimBulb`, joué juste après le mien) vaut le plus pour moi (`value` :
- * mes poids) ; ses tours suivants sont joués par le faisceau aux tours simulés (`BookBeam.ts`, `bulbsRound`). À valeur égale
- * (fréquent : un boost sur moi vaut par mes tours suivants), une case finale non mortelle pour lui, puis la plus petite distance à
- * sa cible (sa position pour la suite), puis la première case de `cells`. `visible` (ligne de vue de l'invocation) n'est demandée
- * que dans cet ordre, jusqu'à la première case visible : même choix que filtrer d'abord. Null sans case.
+ * Case d'invocation, sans simuler le bulbe : une case de `cells` (valides comme le moteur, `summonCells`) NON mortelle pour lui (danger
+ * de la case < ses PV) d'abord, puis la plus proche d'un ennemi vivant (`foes` : il frappe plus tôt), puis la première de `cells`.
+ * `visible` (ligne de vue de l'invocation) n'est demandée que dans cet ordre, jusqu'à la première case visible : même choix que
+ * filtrer d'abord. Null sans case.
  */
 export function chooseSummonCell(
-	world: BulbWorld, option: SummonOption, cells: readonly Cell[], scene: BulbScene, value: (turn: BulbTurn) => number,
-	visible: (cell: Cell) => boolean
-): SummonChoice | null {
-	const fresh = [...option.model.chips, ...option.model.aids].map(() => 0)
-	const ranked = cells.map((cell, order) => {
-		const turn = playSimBulb(world, { model: option.model, id: -1, cell, cooldowns: fresh, life: option.model.life }, scene)
-		return { choice: { cell, turn, value: value(turn) }, order }
-	})
-	ranked.sort((a, b) => b.choice.value - a.choice.value || Number(a.choice.turn.lethal) - Number(b.choice.turn.lethal) ||
-		a.choice.turn.reach - b.choice.turn.reach || a.order - b.order)
-	for (const entry of ranked) if (visible(entry.choice.cell)) return entry.choice
+	cells: readonly Cell[], model: BulbModel, foes: readonly Cell[], danger: (cell: Cell) => number, visible: (cell: Cell) => boolean
+): Cell | null {
+	const ranked = cells.map((cell, order) => ({
+		cell, order, lethal: danger(cell) >= model.life, reach: foes.reduce((best, foe) => Math.min(best, distance(cell, foe)), Number.POSITIVE_INFINITY)
+	}))
+	ranked.sort((a, b) => Number(a.lethal) - Number(b.lethal) || a.reach - b.reach || a.order - b.order)
+	for (const entry of ranked) if (visible(entry.cell)) return entry.cell
 	return null
 }

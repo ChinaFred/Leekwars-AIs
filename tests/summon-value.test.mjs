@@ -1,0 +1,128 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+
+// Valeur MOYENNE d'un bulbe invoqué (`BookSummonValue.ts`) : `N_eff × V̄`, sans jouer le tour du bulbe. Les constantes (survie, taux de
+// comportement, horizon) sont des mesures d'archive et un choix de politique, à recalibrer : les attendus sont écrits avec elles.
+globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
+const { BULB_BEHAVIOR, BULB_SURVIVAL, SUMMON_HORIZON, bulbWorthOf, effectiveBulbTurns, summonValue, valueWeights } =
+	await import("../dist/Classes/Plannification/BookSummonValue.js")
+const { bulbModelOf, chooseSummonCell } = await import("../dist/Classes/Plannification/BookSummon.js")
+const { DEFAULT_PLAN_WEIGHTS, OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
+
+const feature = (type, min, max, turns = 0) => ({ type, minValue: min, maxValue: max, turns, targets: 31, modifiers: 0 })
+const chip = (id, name, cost, cooldown, features, extra = {}) =>
+	({ id, name, cost, cooldown, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: false, launchType: 7, maxUses: -1, area: 1, features, ...extra })
+// Bulbe chétif officiel (puny_bulb), invocateur niveau 49 : bandage 29,58, protéine +90 force sur 2 tours (recharge 3), caillou 20,98.
+const kit = () => [
+	chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)], { maxRange: 4 }), chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 }),
+	chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { needsLos: true, maxRange: 6 }), chip(8, "protein", 3, 3, [feature(38, 80, 100, 2)], { maxRange: 4 })
+]
+const puny = () => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
+	minRange: 1, maxRange: 3, needsLos: true, bulbChips: kit(), bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 12: [0, 100], 13: [0, 0] }
+})
+const worth = bulbWorthOf(bulbModelOf(puny(), 49))
+const weights = valueWeights(objectiveOf(DEFAULT_PLAN_WEIGHTS))
+// Moi intact, sans exposition, force 160 non boostée, 78 de dégâts par tour à PT pleins, pas de bulbe.
+const facts = { missing: 0, taken: 0, force: 160, boosted: false, damage: 78, hasBulb: false }
+const turns = effectiveBulbTurns()
+const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message ?? ""} ${actual} != ${expected}`)
+
+test("N_eff: sum of the survival of the bulb over R turns = 3.1 with the default constants, and it follows R", () => {
+	assert.equal(SUMMON_HORIZON, 4)
+	assert.equal(turns.toFixed(1), "3.1", "S = 1, 0.88, 0.63, 0.63")
+	assert.equal(effectiveBulbTurns(3).toFixed(1), "2.5")
+	assert.equal(effectiveBulbTurns(5).toFixed(1), "3.8")
+	assert.ok(effectiveBulbTurns(1) < effectiveBulbTurns(2) && effectiveBulbTurns(2) < turns && turns < effectiveBulbTurns(6))
+	assert.equal(effectiveBulbTurns(0), 0)
+	assert.equal(effectiveBulbTurns(BULB_SURVIVAL.length + 2).toFixed(2), (BULB_SURVIVAL.reduce((sum, s) => sum + s, 0) + 2 * BULB_SURVIVAL.at(-1)).toFixed(2),
+		"beyond the table: the last survival")
+})
+
+test("bulb worth: heal, protein (gain, turns covered, cycle) and pebble read from the official model", () => {
+	assert.deepEqual([worth.heal.toFixed(2), worth.boost, worth.cover, worth.cycle, worth.pebble.toFixed(2)], ["29.58", 90, 2, 3, "20.98"],
+		"bandage 25.5 x 1.16, protein 90 raw strength over 2 turns (cooldown 3), pebble 18 x 1.16 x 1.0048")
+	const noBoost = bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: [kit()[1], kit()[2]] }, 49))
+	assert.deepEqual([noBoost.boost, noBoost.cover], [0, 0], "no protein in the kit: no boost value")
+})
+
+test("my weights are read once from the objective by unit evaluations", () => {
+	assert.deepEqual(weights, { attack: 1, selfHeal: 0.5 })
+	assert.deepEqual(valueWeights(OBJECTIVES.heal), { attack: 0.2, selfHeal: 1 })
+})
+
+test("value: N_eff x V̄, V̄ = max(((cycle - 1) x (heal + pebble) + protein) / cycle, heal + pebble), in points of my weights", () => {
+	const value = summonValue(worth, weights, facts)
+	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble
+	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * facts.damage * worth.boost / (100 + facts.force)
+	assert.equal(value.heal, 0)
+	near(value.pebble, pebble)
+	near(value.boost, boost)
+	near(value.perTurn, (2 * pebble + boost) / 3, "two turns of pebble and one turn of protein per cycle of 3")
+	near(value.total, turns * value.perTurn)
+	// Une protéine qui ne vaut rien : V̄ ne descend jamais sous le soin et le caillou.
+	const weak = summonValue(worth, weights, { ...facts, damage: 0 })
+	near(weak.perTurn, pebble)
+	// Mes poids : sans poids d'attaque ni de soin, rien.
+	assert.equal(summonValue(worth, { attack: 0, selfHeal: 0 }, { ...facts, missing: 100 }).total, 0)
+})
+
+test("protein: it covers 2 of my turns (not 1); the value follows the turns covered", () => {
+	assert.equal(worth.cover, 2)
+	const alone = { ...worth, pebble: 0, cycle: 3 }
+	const at = (cover) => summonValue({ ...alone, cover }, weights, facts).boost
+	assert.equal(at(2), 2 * at(1), "the former model (duration - 1 = 1 turn) undervalued it by half")
+	near(at(2), BULB_BEHAVIOR.boost * 2 * 78 * 90 / 260)
+	// Pas de protéine, ou déjà boosté : 0.
+	assert.equal(summonValue({ ...worth, boost: 0 }, weights, facts).boost, 0)
+	assert.equal(summonValue(worth, weights, { ...facts, boosted: true }).boost, 0, "my strength is already boosted: no stacking")
+})
+
+test("heal: never beyond what I miss (plus the damage I take): intact, the heal value is 0", () => {
+	assert.equal(summonValue(worth, weights, facts).heal, 0, "intact, nothing exposed")
+	const heal = (extra) => summonValue(worth, weights, { ...facts, ...extra }).heal
+	const each = weights.selfHeal * BULB_BEHAVIOR.heal
+	// Un bandage par tour de bulbe au plus : le soin moyen est plafonné à `heal`, quel que soit ce qui manque.
+	near(heal({ missing: 1000 }), each * worth.heal)
+	// Ce qui manque est partagé sur les tours du bulbe ; les dégâts encaissés par tour s'y ajoutent.
+	near(heal({ missing: 30 }), each * 30 / turns)
+	near(heal({ taken: 12 }), each * 12, "intact but exposed: the damage to come can be healed")
+	for (const missing of [0, 5, 30, 100, 500]) for (const taken of [0, 10, 40]) {
+		const total = turns * heal({ missing, taken }) / each
+		assert.ok(total <= missing + taken * turns + 1e-9, `missing ${missing}, taken ${taken}: Σ heals <= missing + damage x N_eff`)
+	}
+	assert.ok(heal({ missing: 10 }) < heal({ missing: 40 }) && heal({ missing: 40 }) <= heal({ missing: 400 }))
+})
+
+test("diminishing returns: with a bulb already alive, only the pebble remains (one protein, heal capped by what I miss)", () => {
+	const wounded = { ...facts, missing: 120, taken: 20 }
+	const first = summonValue(worth, weights, wounded)
+	const second = summonValue(worth, weights, { ...wounded, hasBulb: true })
+	assert.ok(first.heal > 0 && first.boost > 0)
+	assert.deepEqual([second.heal, second.boost], [0, 0])
+	near(second.total, turns * weights.attack * BULB_BEHAVIOR.pebble * worth.pebble)
+	assert.ok(second.total < first.total, "the second candidate is worth less than the first")
+})
+
+test("value does not depend on anything but its facts: the same facts give the same value (no turn, no depth)", () => {
+	const a = summonValue(worth, weights, { ...facts, missing: 60, taken: 8 })
+	const b = summonValue(worth, weights, { ...facts, missing: 60, taken: 8 })
+	assert.deepEqual(a, b)
+})
+
+// Case d'invocation, sans simuler le bulbe : non mortelle d'abord, puis la plus proche d'un ennemi vivant, puis l'ordre ; la ligne de vue
+// n'est demandée que dans cet ordre, jusqu'à la première case visible.
+test("summon cell: not lethal first, then nearest to a living enemy, then order; sight asked lazily", () => {
+	const model = bulbModelOf(puny(), 49)
+	const at = (x, y) => ({ id: y * 100 + x, x, y })
+	const cells = [at(0, 0), at(1, 0), at(2, 0), at(3, 0)]
+	const foes = [at(9, 0)]
+	const asked = []
+	const pick = (danger, visible = () => true) => chooseSummonCell(cells, model, foes, danger, (cell) => { asked.push(cell.x); return visible(cell) })
+	assert.equal(pick(() => 0).x, 3, "nearest to the enemy")
+	assert.deepEqual(asked, [3], "sight asked for the first ranked cell only")
+	assert.equal(pick((cell) => cell.x === 3 ? model.life : 0).x, 2, "the nearest cell is lethal (danger >= its HP): the next one")
+	assert.equal(pick(() => model.life).x, 3, "all lethal: nearest")
+	assert.equal(pick(() => 0, (cell) => cell.x !== 3).x, 2, "the nearest is out of sight")
+	assert.equal(pick(() => 0, () => false), null, "no visible cell")
+	assert.equal(chooseSummonCell(cells, model, [], () => 0, () => true).x, 0, "no enemy: the first cell")
+})

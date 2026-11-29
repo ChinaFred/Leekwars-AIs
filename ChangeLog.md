@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
 - 2026-11-29 — Livre : achever puis entamer ; un plan qui achève sa cible peut frapper un 2e ennemi avec les PT restants, depuis la même case (deux cibles au plus).
 - 2026-11-29 — Livre : un ennemi tué ne menace plus ; sa part du danger quitte ma case finale, ma case de repli et les tours simulés (avant, seul le dernier ennemi tué l'annulait).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -12,10 +12,11 @@ import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep,
 	Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
-import { BulbAid, BulbScene, BulbTurn, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+import { SummonValue, bulbWorthOf, valueWeights } from "./BookSummonValue.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import { allyBoostGain, allyBoostValue } from "./AllySupport.js"
+import { allyBoostGain, allyBoostValue, allyTurnDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
@@ -90,17 +91,16 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
 				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
-			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbTurnText(step.summon.turn, step.summon.scene)}` : ""} ` +
+			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
 type Catalog = ReturnType<typeof catalogFor>
 
-/** Premier tour du bulbe invoqué : `bulb <dégâts>`, puis ses soins et boosts (`<puce>>me` ou `<puce>>#<id>`), et `lethal` si sa case l'est. */
-function bulbTurnText(turn: BulbTurn, scene: BulbScene): string {
-	const casts = turn.casts.map((cast) => ` ${cast.aid.chip.name}>${cast.ally === 0 ? "me" : `#${scene.allies[cast.ally]!.id}`}` +
-		`${cast.heal > 0 ? ` ${cast.heal.toFixed(1)}` : ""}`).join("")
-	return `bulb ${turn.damage.toFixed(1)}${casts}${turn.lethal ? " lethal" : ""}`
+/** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou par tour de bulbe, avec mes poids)`. */
+function bulbValueText(value: SummonValue): string {
+	return `bulb ${value.total.toFixed(1)} (${value.turns.toFixed(2)} x ${value.perTurn.toFixed(1)}: heal ${value.heal.toFixed(1)}, ` +
+		`boost ${value.boost.toFixed(1)}, pebble ${value.pebble.toFixed(1)})`
 }
 
 /**
@@ -179,7 +179,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (summonChips.length > 0) {
 		for (const chip of summonChips) {
 			const model = typeof me.summon === "function" ? bulbModelOf(chip, me.level) : null
-			if (model !== null) summonOptions.push({ chip, chipIdx: catalog.chipIndex.get(chip)!, model })
+			if (model !== null) summonOptions.push({ chip, chipIdx: catalog.chipIndex.get(chip)!, model, worth: bulbWorthOf(model) })
 			else summonNotes.push(`${chip.name} not modeled (${typeof me.summon !== "function" ? "summon() unavailable" : "bulbStats/bulbChips unavailable"})`)
 		}
 		// Limite du moteur : invocations vivantes de toute l'équipe (`isAllySummon`) ; seuls mes bulbes (`summoner`) jouent dans le modèle.
@@ -259,8 +259,15 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Boost d'une puce de bulbe sur moi (hors « déjà boosté », jugé sur l'état simulé) ou sur un poireau allié : une fois par puce et allié.
 	const leaderBoosts = new Map<Chip, number>()
 	const allyBoosts = new Map<string, number>()
+	// Mes dégâts par tour à PT pleins (D̂ de la valeur moyenne d'un bulbe invoqué, `BookSummonValue.ts`) : une fois par force.
+	const turnDamages = new Map<number, number>()
 	const summon: SummonEnv | null = summonChips.length === 0 ? null : {
-		options: summonOptions, slots, rootBulbs: rootBulbs.length, cellAt,
+		options: summonOptions, slots, rootBulbs: rootBulbs.length, cellAt, weights: valueWeights(objective),
+		damageAt: (force: number) => {
+			let value = turnDamages.get(force)
+			if (value === undefined) { budget.tick(1); turnDamages.set(force, value = allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility)) }
+			return value
+		},
 		world: {
 			lineOfSight, tick: (units) => budget.tick(units), objective: objectiveOf((options.bulbProfile ?? profile).weights),
 			move: (from, to, mp) => {
