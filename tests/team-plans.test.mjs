@@ -21,6 +21,7 @@ function teamWorld({ bulb = true } = {}) {
 	orders.resetTeamOrders()
 	plans.resetTeamPlans()
 	support.resetAllyTp()
+	plans.resetAllyPlanCost()
 	const ally = {
 		id: 9, name: bulb ? "puny_bulb" : "Sub", level: 10, life: 100, maxLife: 100, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0,
 		science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summoned: bulb
@@ -132,4 +133,37 @@ test("memory: the zone and threat map computed for an ally are stored in the all
 	playAs(world, ally, playBulb)
 	assert.equal(enemyMemory.getThreatMap(), leaderMap, "the bulb's own turn does not replace the leader's map either")
 	assert.equal(enemyMemory.getAllyThreatMap(ally.id).entityId, ally.id)
+})
+
+// Combat 55084891 : à la fin du tour de Kassbi (60 à 70 % des opérations), la carte de danger d'un 2e allié était coupée par le
+// plafond de 60 % de MON tour : pas de plan pour lui. Les plans d'alliés ont leur plafond, 95 % (rien ne reste à jouer ensuite).
+test("leader: an ally plan is still computed past 60% of the operations, under the 95% team plan ceiling", () => {
+	const { world } = teamWorld()
+	captureLines(kassbi.turn)
+	plans.resetTeamPlans()
+	plans.resetAllyPlanCost()
+	globalThis.System = { operations: 1850000, maxOperations: 3000000 }
+	try {
+		const lines = captureLines(() => plans.planForAllies(world.me, new LeekProfile(), new LeekProfile(KAMIKAZE), world.enemy.id))
+		assert.ok(lines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(lines) + lines.filter((t) => t.includes("SEARCH CUT")).join("\n"))
+		assert.ok(!lines.some((text) => text.includes("SEARCH CUT")), "no cut")
+	} finally {
+		delete globalThis.System
+	}
+})
+
+test("leader: one more ally plan only if the last measured ally plan cost still fits under 95%", () => {
+	assert.equal(plans.allyPlanAffordable(2000000, 3000000, 300000), true)
+	assert.equal(plans.allyPlanAffordable(2700000, 3000000, 300000), false)
+	assert.equal(plans.allyPlanAffordable(2840000, 3000000, 0), true, "first ally plan: no measure yet")
+	assert.equal(plans.allyPlanAffordable(5000000, Number.POSITIVE_INFINITY, 300000), true, "outside the game")
+})
+
+// Hors de son tour, `tp`/`mp` d'un allié sont ses restes (0 juste après une invocation) : le plan part de `maxTP`/`maxMP`.
+test("leader: the ally plan starts from the ally's maxTP and maxMP, not from what it has left outside its turn", () => {
+	const { ally } = teamWorld()
+	Object.assign(ally, { tp: 0, mp: 0, maxTP: 10, maxMP: 3 })
+	const lines = captureLines(kassbi.turn)
+	const sent = lines.find((text) => text.startsWith("[Team] plan sent to #9 (bulb)")) ?? ""
+	assert.match(sent, /target #2, ([1-9]\d*) TP/, teamLines(lines))
 })

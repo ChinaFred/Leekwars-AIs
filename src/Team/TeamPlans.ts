@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 5
-import { allyTp } from "../Classes/Plannification/AllySupport.js"
+// file version: 6
+import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
+import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
+import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { contextForAlly, enemyModelOptions, teamTargetRule } from "../Brain/TurnObservation.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
-import { hasExecutionRoom } from "../Classes/Plannification/ExecutionBudget.js"
 import { TacticalPlan, weaponSegmentsOf } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -126,10 +127,13 @@ export function decodePlan(params: unknown): SentPlan | null {
 	}
 }
 
-/** L'allié vu par le planificateur : ses champs copiés, PT = le plus grand `tp` vu (hors de son tour, `tp` peut être ses restes). */
+/**
+ * L'allié vu par le planificateur pour SON prochain tour : ses champs copiés, PT et PM = `maxTP` / `maxMP` (doc officielle ; hors de
+ * son tour, `tp` et `mp` sont ses restes : 0 juste après une invocation, plan à 0 PT au combat 55084891), sinon le plus grand `tp` vu.
+ */
 function viewOf(ally: Entity): Me {
 	return {
-		id: ally.id, name: ally.name, cell: ally.cell, life: ally.life, maxLife: ally.maxLife, mp: ally.mp, tp: allyTp(ally),
+		id: ally.id, name: ally.name, cell: ally.cell, life: ally.life, maxLife: ally.maxLife, mp: allyMp(ally), tp: allyTp(ally),
 		weapon: ally.weapon, weapons: ally.weapons, chips: ally.chips, strength: ally.strength, agility: ally.agility,
 		absoluteShield: ally.absoluteShield, relativeShield: ally.relativeShield, level: ally.level, science: ally.science,
 		magic: ally.magic, resistance: ally.resistance, frequency: ally.frequency, cores: ally.cores, ram: ally.ram,
@@ -138,18 +142,39 @@ function viewOf(ally: Entity): Me {
 	} as unknown as Me
 }
 
+/** Coût mesuré (opérations) du dernier plan calculé pour un allié : un plan de plus n'est ouvert que s'il tient sous le plafond. */
+let lastAllyPlanCost = 0
+
+/** Tests : coût mesuré remis à zéro. */
+export function resetAllyPlanCost(): void {
+	lastAllyPlanCost = 0
+}
+
+/** Un plan d'allié de plus tient sous `TEAM_PLANS` : opérations du tour + coût mesuré du dernier plan d'allié (0 au premier). */
+export function allyPlanAffordable(used: number, maximum: number, lastCost: number): boolean {
+	return !Number.isFinite(maximum) || maximum <= 0 || used + lastCost <= maximum * OPS_BUDGET.TEAM_PLANS
+}
+
+function operations(): number {
+	return typeof System === "undefined" ? 0 : System.operations
+}
+
 /**
- * Chef, fin de tour : un plan pour chaque allié vivant (poireaux d'abord, puis bulbes), tant qu'il reste des opérations ; posé sur
- * le tableau et envoyé par message. Lignes `[Team] plan sent to #…`.
+ * Chef, fin de tour : un plan pour chaque allié vivant (poireaux d'abord, puis bulbes), posé sur le tableau et envoyé par message.
+ * Plafond `TEAM_PLANS` (0,95 du total : il ne reste rien à jouer) pour la carte de danger de l'allié et son livre ; un allié de plus
+ * seulement si le coût mesuré du dernier plan d'allié y tient. Lignes `[Team] plan sent to #…`, `[Team] plan for #… : …`.
  */
 export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile: LeekProfile, focus: number | null): void {
 	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0)
 	allies.sort((a, b) => Number(isAllySummon(a)) - Number(isAllySummon(b)) || a.id - b.id)
 	for (const ally of allies) {
-		if (!hasExecutionRoom()) {
-			log(`[Team] plan for #${ally.id}: no operations left`, LOG_CONTEXT.STRATEGY)
+		const maximum = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations
+		if (!allyPlanAffordable(operations(), maximum, lastAllyPlanCost)) {
+			log(() => `[Team] plan for #${ally.id}: skipped, ops ${operations()}/${maximum} + last ally plan ${Math.round(lastAllyPlanCost)} ` +
+				`> ${OPS_BUDGET.TEAM_PLANS * 100}%: it searches itself`, LOG_CONTEXT.STRATEGY)
 			break
 		}
+		const before = operations()
 		guarded(FILE, "planForAlly", () => {
 			const bulb = isAllySummon(ally)
 			const view = viewOf(ally)
@@ -158,9 +183,15 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 			const plan = planWithBook(view, context, bulb ? bulbProfile : leekProfile, {
 				focus: target !== undefined && focusInReach(view, target, context.reachable) ? target.id : undefined,
 				...enemyModelOptions(),
-				allies: Fight.getAllies().filter((other) => other.id !== ally.id && !isAllySummon(other))
+				allies: Fight.getAllies().filter((other) => other.id !== ally.id && !isAllySummon(other)),
+				budget: new BookBudget(undefined, BOOK_SEARCH_FRACTION, OPS_BUDGET.TEAM_PLANS),
+				cutLabel: { origin: `livre (plan de l'allié #${ally.id})`, fallback: "l'allié cherche lui-même à son tour" }
 			})
-			if (plan === null) { board.delete(ally.id); return }
+			if (plan === null) {
+				board.delete(ally.id)
+				log(() => `[Team] plan for #${ally.id}: none (nothing useful found for it, or data cut): it searches itself`, LOG_CONTEXT.STRATEGY)
+				return
+			}
 			const sent = sentPlanOf(leader.id, ally, plan)
 			board.set(ally.id, sent)
 			const channel = teamChannel()
@@ -169,6 +200,7 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 				`${sent.supports.map((s) => `, ally ${s[2]} #${s[1]}`).join("")}, ${channel === null ? "board only" : `board + message (${channel.where})`}`,
 			LOG_CONTEXT.STRATEGY)
 		})
+		lastAllyPlanCost = operations() - before
 	}
 }
 

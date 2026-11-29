@@ -198,16 +198,16 @@ test("multiple enemies: retreat uses aggregate danger, not distance from the cho
 	assert.deepEqual(w.events, ["shoot", "shoot", ["move", 0, 1, 1]])
 })
 
-test("plan B search ceiling is 80 percent: full search at 750000 and 799999, no search movement from 800000", () => {
+test("plan B search ceiling is 95 percent (before 80): full search at 800000 and 949999, no search movement from 950000", () => {
 	// Même plafond que la recherche tactique (SEARCH_GLOBAL_FRACTION). À 70 % (700 000) le plan B était dégradé :
 	// ses 8 premières cases natives seulement, aucune approche, aucun tir.
 	const fullPlan = [["move", 1, 0, 1], "shoot", "shoot", ["move", -2, 0, 3]]
-	for (const ops of [700000, 750000, 799999]) {
+	for (const ops of [700000, 800000, 949999]) {
 		const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
 		assert.deepEqual(w.events, fullPlan, `plan B starting at ${ops}`)
 		assert.equal(w.me.tp, 2)
 	}
-	for (const ops of [800000, 800001]) {
+	for (const ops of [950000, 950001]) {
 		const w = world(); w.steady(); w.setOps(ops); executeReservePlan(w.me, w.profile, w.context)
 		assert.deepEqual(w.events, [], `plan B starting at ${ops}`)
 	}
@@ -392,14 +392,14 @@ test("rejected native attack must not be reported as two successful attacks", ()
 })
 
 test("tactical validation checks reserve while scanning danger before fallback", () => {
-	const w = world(); let ops = 790000
+	const w = world(); let ops = 940000
 	globalThis.System = { get operations() { return ops }, maxOperations: 1000000 }
 	const dangerAt = w.context.threat.dangerAt.bind(w.context.threat)
-	// Compteur synthétique, pas une mesure d'ops du moteur. Plafond global de la recherche tactique : 80 %.
+	// Compteur synthétique, pas une mesure d'ops du moteur. Plafond global de la recherche tactique : 95 % (avant 80 %).
 	w.context.threat.dangerAt = cell => { ops += 10000; return dangerAt(cell) }
 	const result = evaluateTacticalPlans(w.me, w.profile, w.context)
 	assert.equal(result.reason, "operations reserve")
-	assert.ok(ops <= 810000, `unguarded validation crossed reserve: ${ops} operations`)
+	assert.ok(ops <= 960000, `unguarded validation crossed reserve: ${ops} operations`)
 	assert.deepEqual(w.events, [])
 })
 
@@ -433,8 +433,8 @@ test("reserve validation stops searching at 30%, then may execute a validated sh
 }
 
 {
-	for (const [after, mayAct] of [[969999, true], [970000, false], [970001, false]]) {
-		test(`reserve respects the real 3% execution tail at ${after}`, () => {
+	for (const [after, mayAct] of [[989999, true], [990000, false], [990001, false]]) {
+		test(`reserve respects the real 1% execution tail (before 3%) at ${after}`, () => {
 			const w = world(); w.steady()
 			let ops = 660000
 			globalThis.System = { get operations() { return ops }, maxOperations: 1000000 }

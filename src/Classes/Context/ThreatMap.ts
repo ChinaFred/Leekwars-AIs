@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 21
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -32,7 +32,7 @@ export const MAX_THREAT_PAIRS = 16000
 
 /**
  * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : `OPS_BUDGET.THREAT_MAP` (0,60) de
- * `System.maxOperations`, sous le plafond global de recherche (`SEARCH_GLOBAL_FRACTION`, 0,80) pour laisser au repli
+ * `System.maxOperations`, sous le plafond global de recherche (`SEARCH_GLOBAL_FRACTION`, 0,95) pour laisser au repli
  * (recherche tactique, plan B) de quoi jouer : à 0,80 la carte pouvait épuiser le tour seule (combat 55041971 tour 6).
  * Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
  * d'exécution, aucune action) ; avec lui, la carte s'arrête et le planificateur se replie sur `operations reserve`.
@@ -264,6 +264,13 @@ export interface ThreatMapOptions {
 	readonly maxPairs?: number
 	/** Danger ajouté à chaque case de la carte de danger (coffres : `ChestDanger.ts`) ; absent = 0. N'ajoute aucun ennemi. */
 	readonly extraDanger?: (cell: Cell) => number
+	/**
+	 * Plafond de la construction en part de `System.maxOperations` ; absent : `OPS_BUDGET.THREAT_MAP` (0,60, carte de mon tour :
+	 * elle laisse sa place à ma recherche). Plan qu'un chef calcule pour un allié en fin de tour : plafond global (`TeamPlans.ts`).
+	 */
+	readonly ceilingFraction?: number
+	/** Origine affichée dans les lignes de coupure ; absent : « carte de danger ». */
+	readonly label?: string
 }
 
 export interface TargetZoneOptions extends ThreatMapOptions {
@@ -1115,9 +1122,10 @@ export function buildThreatMap(
 			prepared.push(item)
 		}
 	}
-	logPrepareCuts("carte de danger", cuts)
+	const label = options.label ?? "carte de danger"
+	logPrepareCuts(label, cuts)
 
-	const ceiling = operationsCeiling(OPS_BUDGET.THREAT_MAP)
+	const ceiling = operationsCeiling(options.ceilingFraction ?? OPS_BUDGET.THREAT_MAP)
 	const byKey = new Map<number, ThreatCell>()
 	let truncated = false
 	let cause = ""
@@ -1148,7 +1156,7 @@ export function buildThreatMap(
 	}
 
 	if (truncated) {
-		logSearchCut("carte de danger", cause, `${cutOperations()} paires=${budget.pairs}/${budget.max} cases=${byKey.size}/${myReachable.size}`)
+		logSearchCut(label, cause, `${cutOperations()} paires=${budget.pairs}/${budget.max} cases=${byKey.size}/${myReachable.size}`)
 	}
 	return new ThreatMap(me.id, turn, byKey, {
 		truncated,

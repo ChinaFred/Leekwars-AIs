@@ -4,6 +4,9 @@ interface Entity {
 	readonly cell: Cell
 	readonly life: number
 	readonly maxLife: number
+	/** PT et PM maximaux de l'entité (doc officielle `leekwars.d.ts` : `maxTP`, getTotalTP ; `maxMP`, getTotalMP). Hors de son tour, `tp`/`mp` sont ses restes. */
+	readonly maxTP?: number
+	readonly maxMP?: number
 	readonly mp: number
 	readonly weapon: Weapon | null
 	readonly strength: number

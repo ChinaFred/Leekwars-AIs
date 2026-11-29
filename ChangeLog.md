@@ -5,8 +5,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-11
 
 - 2026-11-29 — Bulbes : invocation jusqu'à la limite du jeu `Fight.SUMMON_LIMIT` (8 invocations vivantes par équipe, repli 8) au lieu de notre borne de 3.
-- 2026-11-29 — Équipe : le canal passe par `Network` et `Message.Type.CUSTOM` (API TypeScript officielle) ; ordres et plans du chef atteignent enfin le subalterne.
+- 2026-11-29 — Équipe : canal limité à `Network` et `Message.Type.CUSTOM` des typings officiels (fin de la recherche par nom et des types devinés).
 - 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
+- 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %, livre 75 % / 70 % en duel) ; réserve d'exécution 1 % + 2 segments (avant 3 %).
+- 2026-11-29 — Messages d'équipe par `Network` (doc officielle) ; avant, canal introuvable à chaque tour (« no message channel ») : le subalterne ne recevait ni ordre ni plan.
+- 2026-11-29 — Plans d'alliés : plafond propre à 95 % des ops (avant : carte coupée à 60 % dès le 2e allié) et PT/PM `maxTP`/`maxMP` (avant : plan à 0 PT après invocation).
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).
 - 2026-11-29 — Équipe : en fin de tour, le chef calcule le plan complet de ses bulbes ; le bulbe l'exécute s'il vaut encore, sinon il cherche lui-même.

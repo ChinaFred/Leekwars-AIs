@@ -663,5 +663,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "eb34554",
+  "account": "Kassbi",
+  "published_at": 1795961198,
+  "published_at_iso": "2026-11-29T14:06:38Z",
+  "commit": "eb345544ec1072e9a6d89bea5f2173d1533149b8",
+  "committed_at": 1795960253,
+  "subject": "perf(budget): recherche jusqu'à 95 % des opérations du tour",
+  "message": "perf(budget): recherche jusqu'à 95 % des opérations du tour\n\nPourquoi : demande « ça ne sert à rien de conserver 20 % de marge, on passe à 95 » : la recherche s'arrêtait à 80 % du tour (livre : 75 %, 70 % en duel). En passant à 95 % avec la réserve d'exécution fixe de 3 % (+ 2 segments), il ne restait presque rien pour jouer le plan (exécution ~52 000 ops, 2,6 % de 2 000 000 ; test de continuité : 2e tir annulé).\nVersion: Kassbi réfléchit avec presque tout son budget d'opérations : sa recherche va jusqu'à 95 % du tour au lieu de 80 %.\nStratégie: OPS_BUDGET.SEARCH_GLOBAL 0,80 -> 0,95 (livre, plan conjoint, plan B, boost de PM, route de stagnation), BOOK_SEARCH_FRACTION 0,75 -> 0,95, BOOK_DUEL_SEARCH_FRACTION 0,70 -> 0,95 ; réserve fixe du garde d'exécution EXECUTION_TAIL 0,03 -> 0,01, la règle « 2 x le plus gros segment observé » reste la protection mesurée. Inchangés : carte de danger du tour (60 %), parts relatives du plan conjoint (60 %) et du plan B (30 %), plans d'alliés (95 %). Risque : un dépassement des 100 % arrête l'IA ; un tour qui pousse la recherche à 95 % joue son plan avec ~4 % moins deux segments.\nTests: tests de politique mis à jour (plafond global 95 %, livre 95 % en duel comme hors duel, réserve 1 %, frontières du plan B, du plan conjoint et du boost de PM ; chacun échoue avec les anciennes valeurs), continuité : les 2 tirs sont joués au-delà de 95 % ; npm run typecheck, npm test (862 passés, 0 échec).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6esDVzqSde9K6nKxhr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
