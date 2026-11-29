@@ -81,6 +81,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cibles** (`targetEnemies`, `Targets.ts`) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
   aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
+- **Soin d'urgence** (équipe, suiveur seulement, `Team/TeamHeal.ts`) : avant la recherche, un autre poireau allié à 50 % de PV ou
+  moins est soigné s'il est à portée d'une puce de soin prête ; le livre planifie ensuite avec les PT restants. Ligne `[Team] heal`.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
   (message de ce tour ou du précédent ; sinon règle locale : ennemi le plus proche du chef, à égalité le plus petit `id`). Si une
   case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
@@ -187,7 +189,8 @@ Garde-fous :
 - L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
-Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
+Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), soin avec les PT restants si je suis suiveur (moi ou
+un poireau allié, soin non gâché : `healTeam`, ligne `[Team] heal`), invocation d'un bulbe avec les PT restants si une
 puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
 journal `[Team] summon`), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et

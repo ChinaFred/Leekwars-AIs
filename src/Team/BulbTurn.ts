@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { guarded } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { healTeam } from "./TeamHeal.js"
 import { designatedFocus, receiveOrders } from "./TeamOrders.js"
 import { electLeader, teamMembers } from "./TeamRoles.js"
 
@@ -40,7 +41,8 @@ function strike(me: Me, target: Entity, budget: { left: number }): boolean {
  * Tour du bulbe, fonction passée à `me.summon` (`BulbSummoning.ts`) : elle s'exécute dans le module de l'invocateur, donc lit son
  * tableau d'ordres (`TeamOrders.ts`). Il suit le chef élu (`TeamRoles.ts`, le bulbe n'est jamais chef), attaque la cible désignée
  * (ordre du chef, sinon la règle locale : ennemi le plus proche du chef), s'approche s'il ne peut pas encore la frapper, puis frappe.
- * Il ne soigne pas, ne se protège pas et ne planifie pas : un bulbe a peu de PT et de puces.
+ * Soin (`TeamHeal.ts`, lui-même ou un poireau allié) : un patient urgent d'abord (il s'en rapproche si besoin), puis, avec les PT
+ * restants après ses coups, un blessé que le soin ne gâche pas. Il ne se protège pas et ne planifie pas : peu de PT et de puces.
  */
 export function playBulbTurn(): void {
 	guarded(FILE, "playBulbTurn", () => {
@@ -52,12 +54,15 @@ export function playBulbTurn(): void {
 		const target = designatedFocus(received?.orders ?? null, leader, me.cell)
 		log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, target #${target?.id ?? "none"} (${received?.source ?? "local rule"})`,
 			LOG_CONTEXT.STRATEGY)
-		if (target === null) return
-		const budget = { left: MAX_ACTIONS }
-		if (strike(me, target, budget)) return
-		if (me.mp > 0) {
-			me.moveToward(target)
-			strike(me, target, budget)
+		// Chaque soin est isolé : une erreur n'annule pas les coups du bulbe.
+		guarded(FILE, "urgentHeal", () => healTeam(me, { includeSelf: true, urgentOnly: true, move: true }))
+		if (target !== null) {
+			const budget = { left: MAX_ACTIONS }
+			if (!strike(me, target, budget) && me.mp > 0) {
+				me.moveToward(target)
+				strike(me, target, budget)
+			}
 		}
+		guarded(FILE, "spareHeal", () => healTeam(me, { includeSelf: true, urgentOnly: false, move: false }))
 	})
 }
