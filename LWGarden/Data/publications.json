@@ -691,8 +691,8 @@
   "commit": "361a352aef38a0210ed069c5e1b1ccb8cf08d119",
   "committed_at": 1795961761,
   "subject": "Merge origin/Master into claude/relaxed-pascal-5y9fpz",
-  "message": "Merge origin/Master into claude/relaxed-pascal-5y9fpz\n\nConflits : canal d'équipe (TeamChannel.ts, types/leekwars.d.ts) gardé dans la forme des typings officiels (Network, Message.Type.CUSTOM, sans recherche par nom) ; imports et plafond TEAM_PLANS de Master gardés dans TeamPlans.ts ; docs et ChangeLog réunis ; test Network de Master adapté à Message.Type.CUSTOM.\nTests: npm run typecheck, npm test (suite complète) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bjCUDkjX7STqrSd4J",
-  "has_strategy_section": false,
+  "message": "Merge origin/Master into claude/relaxed-pascal-5y9fpz\n\nVersion: Les messages d'équipe sont affichés en vert foncé, le canal suit l'API officielle (Network, Message.Type.CUSTOM) et les bulbes vont jusqu'à la limite du jeu (8).\nStratégie: bulbes invoqués jusqu'à Fight.SUMMON_LIMIT invocations vivantes par équipe (8 selon la doc, repli 8 ; avant : 3) ; ordres et plans du chef envoyés au subalterne par Network.sendAll avec Message.Type.CUSTOM seul (avant : Message.CUSTOM deviné, recherche par nom en repli) ; journal vert foncé des messages reçus, sans effet sur le jeu.\nAjouté après coup (2026-11-29) : le commit de fusion n'avait pas ces lignes ; détail dans eacfa31, f5c84ac, f84149f.\nConflits : canal d'équipe (TeamChannel.ts, types/leekwars.d.ts) gardé dans la forme des typings officiels (Network, Message.Type.CUSTOM, sans recherche par nom) ; imports et plafond TEAM_PLANS de Master gardés dans TeamPlans.ts ; docs et ChangeLog réunis ; test Network de Master adapté à Message.Type.CUSTOM.\nTests: npm run typecheck, npm test (suite complète) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bjCUDkjX7STqrSd4J",
+  "has_strategy_section": true,
   "dirty": false,
   "dirty_files": [],
   "changes": {
