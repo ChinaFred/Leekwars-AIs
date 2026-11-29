@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Équipe : chaque poireau annonce ses poids par message ; le chef planifie chaque allié avec ce profil (avant : le sien), aucun plan tant qu'il est inconnu.
 - 2026-11-29 — Poireautecteur soigneur : soin perso et allié pesés 2 (avant 0,5 comme Kassbi), le reste inchangé ; effet seul quand il planifie lui-même.
 - 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
 - 2026-11-29 — Bulbes : invocation jusqu'à la limite du jeu `Fight.SUMMON_LIMIT` (8 invocations vivantes par équipe, repli 8) au lieu de notre borne de 3.
