@@ -183,7 +183,8 @@ Garde-fous :
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
-puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, journal `[Team] summon`), enregistrement des PV de fin de tour pour
+puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
+journal `[Team] summon`), enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
 

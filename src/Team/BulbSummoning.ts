@@ -1,23 +1,24 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { playBulbTurn } from "./BulbTurn.js"
+import { isAllySummon } from "./TeamRoles.js"
 
 /**
  * Invocation de bulbes, jouée EN FIN DE TOUR avec les PT que le plan n'a pas utilisés : elle ne retire jamais un tir au
  * plan. Sans puce d'invocation dans l'équipement, rien ne se passe (aucun appel d'API, aucun changement de comportement).
- * Le bulbe invoqué joue `Main/Kassbi_Bulb.ts` sous la gouverne du chef élu (`TeamRoles.ts`).
  *
- * Hypothèses non vérifiées en combat réel (à confirmer par `Main/Probe_Team.ts`) : une puce d'invocation porte un effet de
- * type `Effect.SUMMON` (14 si la constante TypeScript est absente) ; l'appel est `me.summon(chip, cell)` (`Summoner`) ; la puce se lance
- * dans sa portée (minRange..maxRange, distance de Manhattan) sur une case libre. Comment le jeu associe l'IA du bulbe
- * (`Kassbi_Bulb`) à l'invocation reste à établir : l'appel ne la désigne pas encore.
+ * Appel documenté (encyclopédie JavaScript_and_TypeScript, classe `Me` ; aide `summon`) : `me.summon(chip, cell, ai)`, où `ai` est
+ * une FONCTION du code de l'invocateur (page « Bulbs » : le bulbe partage ses variables globales et ses opérations). L'IA du bulbe
+ * est donc `playBulbTurn` (`BulbTurn.ts`), exécutée dans le module de l'invocateur : elle lit directement les ordres qu'il a
+ * publiés (`TeamOrders.ts`). Avant : appel à deux arguments, refusé (`-> -1` à chaque invocation, combats 55082099, 55082120).
+ * Retour : codes de `useChip`, plus `USE_TOO_MANY_SUMMONS` (8 invocations vivantes par équipe). Hypothèses non vérifiées : une
+ * puce d'invocation porte l'effet `Effect.SUMMON` (14 si la constante TypeScript est absente) ; la puce se lance dans sa portée
+ * (minRange..maxRange, distance de Manhattan) sur une case libre.
  */
-/**
- * Lancement d'invocation : nom et signature NON confirmés en TypeScript (`summon(chip, cell, ai)` en LeekScript). Hors du type
- * `Me` : `Entity.summon` y est déjà l'indicateur d'invocation (booléen), le nom ne peut pas servir aux deux.
- */
-interface Summoner { summon?: (chip: Chip, cell: Cell) => number }
+/** Méthode d'invocation de `Me`, hors du type `Me` : `Entity.summon` y est déclaré comme l'indicateur des fichiers de combat. */
+interface Summoner { summon?: (chip: Chip, cell: Cell, ai: () => void) => number }
 
 export const SUMMON_EFFECT_FALLBACK = 14
 
@@ -80,9 +81,9 @@ export function summonCell(me: Me, chip: Chip, enemies: readonly Entity[]): Cell
 	return best
 }
 
-/** Nombre de bulbes alliés vivants (0 si le jeu ne marque pas les invocations : la limite du jeu et la recharge restent). */
+/** Nombre de bulbes alliés vivants (`instanceof Bulb`) ; 0 si le jeu ne les distingue pas : la limite du jeu et la recharge restent. */
 function activeBulbs(): number {
-	return Fight.getAllies().filter((ally) => ally.summon === true && ally.life > 0).length
+	return Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0).length
 }
 
 /** Invoque un bulbe avec les PT restants si une puce est prête ; renvoie vrai si l'invocation a été lancée. */
@@ -100,7 +101,7 @@ export function summonBulbIfSpare(me: Me): boolean {
 		log(`[Team] summon: no free cell in range for ${chip.name}`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
-	const result = summoner.summon(chip, cell)
+	const result = summoner.summon(chip, cell, playBulbTurn)
 	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
 	return true
 }

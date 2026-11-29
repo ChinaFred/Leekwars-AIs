@@ -23,7 +23,10 @@ interface Entity {
 	readonly wisdom: number
 	readonly effects: Effect[]
 	readonly launchedEffects: Effect[]
-	/** Invocation (bulbe) : nom lu dans les combats archivés (`"summon": true`), NON confirmé dans la doc TypeScript : optionnel. */
+	/**
+	 * Indicateur d'invocation des fichiers de combat archivés (`"summon": true`), absent de la doc TypeScript : dans l'API, `me.summon`
+	 * est la MÉTHODE d'invocation (`Me.summon(chip, cell, ai)`). Tester une invocation par `instanceof Bulb` (`TeamRoles.isAllySummon`).
+	 */
 	readonly summon?: boolean
 	distance(target: Entity): number
 }

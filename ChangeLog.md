@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Invocation : `me.summon(chip, cell, ai)` reçoit l'IA du bulbe (`playBulbTurn`) ; avant, 2 arguments, refusé (`-1`). Bulbe reconnu par `instanceof Bulb`.
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Puces de zone : jamais lancées de leur zone (livre, plan B) ; l'Éclair au contact a coûté 481 PV à Kassbi pour 434 infligés (6 combats).
 - 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).

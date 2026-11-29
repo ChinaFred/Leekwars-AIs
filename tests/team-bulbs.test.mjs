@@ -72,6 +72,32 @@ test("turn: the summon comes after the plan and uses only spare PT", () => {
 	assert.equal(world.actions.at(-1), "summon:8,5")
 })
 
+// Doc : `me.summon(chip, cell, ai)`, `ai` = fonction du code de l'invocateur. Avant : deux arguments, `-> -1` à chaque invocation.
+test("summon: the bulb AI is passed as a function, the bulb turn itself", () => {
+	const world = makeTurnWorld({ turnNumber: 2 })
+	world.me.chips = [bulbChip()]
+	const calls = []
+	world.me.summon = (...args) => { calls.push(args); return 1 }
+	assert.equal(summoning.summonBulbIfSpare(world.me), true)
+	assert.equal(calls.length, 1)
+	assert.equal(calls[0].length, 3)
+	assert.equal(calls[0][2], bulbTurn.playBulbTurn)
+})
+
+test("summon detection: instanceof Bulb, never the summon() method of Me", () => {
+	const previous = globalThis.Bulb
+	globalThis.Bulb = class {}
+	try {
+		const bulb = Object.assign(Object.create(globalThis.Bulb.prototype), { id: 9, name: "puny_bulb", life: 50 })
+		const leek = { id: 3, name: "Kassbi", life: 300, summon() { return 1 } }
+		assert.equal(roles.memberOf(bulb).summon, true)
+		assert.equal(roles.memberOf(leek).summon, false)
+		assert.equal(roles.electLeader([roles.memberOf(bulb), roles.memberOf({ ...leek, id: 12, name: "Sub" })]), 12)
+	} finally {
+		globalThis.Bulb = previous
+	}
+})
+
 const bulbWorld = (options = {}) => {
 	const world = makeTurnWorld({
 		turnNumber: 2, meName: "Bulb", allyAt: [5, 9],

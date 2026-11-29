@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 1
+// file version: 2
+import { isSummon } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -10,8 +11,9 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  *
  * Règle : parmi les alliés vivants qui ne sont pas des invocations, le poireau nommé `LEADER_NAME` (Kassbi) si présent,
  * sinon le plus petit `id` (les poireaux d'origine ont les plus petits identifiants, les invocations viennent après).
- * Un bulbe ne devient jamais chef. Hypothèse non vérifiée en combat réel : `entity.summon` (nom lu dans les fichiers
- * de combat archivés, pas dans la doc TypeScript) ; s'il manque, l'ordre par `id` écarte quand même les bulbes.
+ * Un bulbe ne devient jamais chef : invocation = `instanceof Bulb` (classe de la doc JavaScript_and_TypeScript) ou indicateur
+ * `summon` vrai (fichiers de combat, tests). Dans l'API, `me.summon` est la méthode d'invocation, jamais `true` ; si rien ne
+ * marque un bulbe, l'ordre par `id` l'écarte quand même.
  */
 export const LEADER_NAME = "Kassbi"
 
@@ -25,8 +27,13 @@ export interface TeamMember {
 	readonly summon: boolean
 }
 
+/** Invocation alliée : classe `Bulb`, ou indicateur `summon` à `true` (jamais la méthode `me.summon`). */
+export function isAllySummon(entity: Entity): boolean {
+	return isSummon(entity) || entity.summon === true
+}
+
 export function memberOf(entity: Entity): TeamMember {
-	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: entity.summon === true }
+	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: isAllySummon(entity) }
 }
 
 /** Alliés du combat, moi compris (ajouté si le jeu ne le liste pas). */
