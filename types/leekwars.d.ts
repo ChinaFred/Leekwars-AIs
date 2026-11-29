@@ -23,8 +23,8 @@ interface Entity {
 	readonly wisdom: number
 	readonly effects: Effect[]
 	readonly launchedEffects: Effect[]
-	/** Invocation (bulbe) : nom lu dans les combats archivés (`"summon": true`), NON confirmé dans la doc TypeScript : optionnel. */
-	readonly summon?: boolean
+	/** Invocation (bulbe) : `summoned` (doc officielle `leekwars.d.ts` : isSummon ; moteur `objects.js` : `get summoned()`). */
+	readonly summoned: boolean
 	distance(target: Entity): number
 }
 
@@ -114,6 +114,12 @@ interface Me extends Entity {
 	useChipOnCell(chip: Chip, cell: Cell): number
 	canUseChipOnCell(chip: Chip, cell: Cell): boolean
 	chipCells(chip: Chip, target: Entity): Cell[]
+	/**
+	 * Invocation (doc officielle `leekwars.d.ts` : `summon(chip, cell, callback, name?): Fight.Use`, page summon) : `callback` est l'IA du
+	 * bulbe, rejouée à chaque tour du bulbe (`Fight.me` désigne alors le bulbe). Sans fonction, le moteur renvoie -1
+	 * (`ChipClass.summon`, leek-wars-generator). Retour : celui de `useChip` (> 0 : invoqué).
+	 */
+	summon(chip: Chip, cell: Cell, callback: () => void, name?: string): number
 	say(message: string): void
 }
 

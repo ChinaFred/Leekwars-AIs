@@ -1,23 +1,24 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { playBulbTurn } from "./BulbTurn.js"
 
 /**
  * Invocation de bulbes, jouée EN FIN DE TOUR avec les PT que le plan n'a pas utilisés : elle ne retire jamais un tir au
  * plan. Sans puce d'invocation dans l'équipement, rien ne se passe (aucun appel d'API, aucun changement de comportement).
- * Le bulbe invoqué joue `Main/Kassbi_Bulb.ts` sous la gouverne du chef élu (`TeamRoles.ts`).
- *
- * Hypothèses non vérifiées en combat réel (à confirmer par `Main/Probe_Team.ts`) : une puce d'invocation porte un effet de
- * type `Effect.SUMMON` (14 si la constante TypeScript est absente) ; l'appel est `me.summon(chip, cell)` (`Summoner`) ; la puce se lance
- * dans sa portée (minRange..maxRange, distance de Manhattan) sur une case libre. Comment le jeu associe l'IA du bulbe
- * (`Kassbi_Bulb`) à l'invocation reste à établir : l'appel ne la désigne pas encore.
+ * Appel : `me.summon(chip, cell, playBulbTurn)` (doc officielle `leekwars.d.ts`) : la fonction est l'IA du bulbe, rejouée à chaque
+ * tour du bulbe, qui joue sous la gouverne du chef élu (`TeamRoles.ts`). Sans elle le moteur renvoie -1 (`ChipClass.summon` :
+ * fonction absente) : 65 invocations sur 65 à -1 dans 8 combats (55082099 à 55082504), Kassbi n'a jamais eu de bulbe.
+ * Moteur (`State.summonEntity`) : -2 PT, -3 recharge, -4 case hors portée, hors vue ou occupée, -5 limite d'invocations de
+ * l'équipe. Non vérifié en combat : l'effet `Effect.SUMMON` (14 si la constante est absente) et le jeu du bulbe.
  */
-/**
- * Lancement d'invocation : nom et signature NON confirmés en TypeScript (`summon(chip, cell, ai)` en LeekScript). Hors du type
- * `Me` : `Entity.summon` y est déjà l'indicateur d'invocation (booléen), le nom ne peut pas servir aux deux.
- */
-interface Summoner { summon?: (chip: Chip, cell: Cell) => number }
+
+/** Codes de retour d'une invocation (`Fight.Use`, valeurs de `FightConstants.java` du moteur). */
+const SUMMON_RESULTS: Readonly<Record<number, string>> = {
+	0: "FAILED", [-1]: "INVALID_TARGET (AI function, cell or chip refused)", [-2]: "NOT_ENOUGH_TP", [-3]: "INVALID_COOLDOWN",
+	[-4]: "INVALID_POSITION", [-5]: "TOO_MANY_SUMMONS"
+}
 
 export const SUMMON_EFFECT_FALLBACK = 14
 
@@ -80,17 +81,16 @@ export function summonCell(me: Me, chip: Chip, enemies: readonly Entity[]): Cell
 	return best
 }
 
-/** Nombre de bulbes alliés vivants (0 si le jeu ne marque pas les invocations : la limite du jeu et la recharge restent). */
+/** Nombre de bulbes alliés vivants (`Entity.summoned`). */
 function activeBulbs(): number {
-	return Fight.getAllies().filter((ally) => ally.summon === true && ally.life > 0).length
+	return Fight.getAllies().filter((ally) => ally.summoned === true && ally.life > 0).length
 }
 
-/** Invoque un bulbe avec les PT restants si une puce est prête ; renvoie vrai si l'invocation a été lancée. */
+/** Invoque un bulbe avec les PT restants si une puce est prête ; renvoie vrai si le bulbe a été invoqué (retour > 0). */
 export function summonBulbIfSpare(me: Me): boolean {
 	const chip = readySummonChip(me)
 	if (chip === null) return false
-	const summoner = me as unknown as Summoner
-	if (typeof summoner.summon !== "function") {
+	if (typeof me.summon !== "function") {
 		log(`[Team] summon: chip ${chip.name} ready but summon() is not available`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
@@ -100,7 +100,12 @@ export function summonBulbIfSpare(me: Me): boolean {
 		log(`[Team] summon: no free cell in range for ${chip.name}`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
-	const result = summoner.summon(chip, cell)
-	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
-	return true
+	const result = me.summon(chip, cell, playBulbTurn)
+	if (result > 0) {
+		log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
+		return true
+	}
+	log(() => `[Team] summon failed: ${chip.name} on (${cell.x},${cell.y}) -> ${result} ${SUMMON_RESULTS[result] ?? "unknown code"}, ` +
+		`tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
+	return false
 }
