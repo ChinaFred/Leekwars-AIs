@@ -47,7 +47,7 @@ function world({ enemyX = 20, chips = [], mpZone = true, tp = 10, mp = 3 } = {})
 		reachable, threat: threatOf(reachable),
 		mpZone: mpZone ? (gain) => { zoneCalls++; const zone = computeReachableCells(me, me.mp + gain, 1); return { reachable: zone, threat: threatOf(zone) } } : () => null
 	}
-	return { me, context, profile: new LeekProfile(50), zoneCalls: () => zoneCalls }
+	return { me, context, profile: new LeekProfile(), zoneCalls: () => zoneCalls }
 }
 const run = (w, options = {}) => planBeam(w.me, w.context, w.profile, options)
 const cast = (step) => step.boosts.map((boost) => boost.chip.name)

@@ -2,17 +2,30 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## bfae93f — Merge origin/Master into claude/bold-euler-7sd3cm
+Compte Kassbi, publié le 2026-11-29T13:22:50Z.
+Stratégie : résolution des conflits sans changement de comportement de part et d'autre : invocation alliée = Entity.summoned ou instanceof Bulb (isAllySummon) ; summon reçoit l'IA du bulbe avec son profil, échec journalisé avec son code ; hitMe passe par le contexte (livingTargets) pour le livre, les plans du chef et les bulbes, qui reçoivent le même modèle d'ennemis que Kassbi (posture, approche, fuite, soin attendu) ; la relecture du combo du soutien d'allié reprend le masque d'éclaboussure de la case ; les plans envoyés transportent chipAims.
+Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Ops : pic maximal 73 % (combat 55084891), médiane des pics 73 %.
+Ressources : 66 tours joués, 28 sans aucune action payante (42 %), 40 % des PM inutilisés, 36 tours interrompus ou en erreur.
+PT (ligne [History]) : 68 % inutilisés sur 311 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55084891 (28/66, défaite).
+
+Défaites :
+- 55084891 : 30 tours · vs HellScream · pic ops 73 %
+
 ## 5b54a62 — fix(equipe): l'invocation passe l'IA du bulbe à summon
 Compte Kassbi, publié le 2026-11-29T12:57:14Z.
 Stratégie : me.summon(chip, cell, playBulbTurn) : le bulbe joue playBulbTurn à chacun de ses tours (Fight.me = le bulbe) ; un retour <= 0 donne [Team] summon failed avec le nom du code (FightConstants du moteur : -1 INVALID_TARGET, -2 PT, -3 recharge, -4 position, -5 TOO_MANY_SUMMONS) et summonBulbIfSpare rend faux. Bulbes reconnus par Entity.summoned (doc officielle ; avant entity.summon, absent du moteur) : la limite de 3 bulbes vivants et le rôle bulbe (TeamRoles) s'appliquent enfin. Main/Kassbi_Bulb.ts supprimé (le jeu n'associe pas un fichier d'IA à un bulbe) ; la copie sur le site reste sans effet. Effet en combat attendu : jusqu'à 3 bulbes en fin de tour avec les PT restants ; non mesuré.
-Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
-Ops : pic maximal 31 % (combat 55084738), médiane des pics 31 %.
-Ressources : 7 tours joués, 0 sans aucune action payante (0 %), 34 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 5 % inutilisés sur 73 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55084738 (0/7, défaite).
+Combats : 5 — 3 victoires, 2 défaites, 0 nuls (60 % de victoires), 0 sans logs.
+Ops : pic maximal 42 % (combat 55084855), médiane des pics 36 %.
+Ressources : 137 tours joués, 34 sans aucune action payante (25 %), 57 % des PM inutilisés, 83 tours interrompus ou en erreur.
+PT (ligne [History]) : 49 % inutilisés sur 563 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55084838 (2/7, victoire), 55084846 (2/7, défaite), 55084887 (26/96, victoire), 55084855 (4/20, victoire), 55084738 (0/7, défaite).
 
 Défaites :
 - 55084738 : 8 tours · vs Poireaufesseur · pic ops 31 %
+- 55084846 : 5 tours · vs Legum · pic ops 40 %
 
 ## 1290bf4 — fix(livre): puce de zone jamais lancée depuis sa propre zone
 Compte Kassbi, publié le 2026-11-29T11:18:56Z.

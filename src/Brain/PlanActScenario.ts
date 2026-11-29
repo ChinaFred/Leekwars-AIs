@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { nearestEnemy } from "../Classes/Context/Targets.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
@@ -28,5 +28,5 @@ export function planAct(me: Me, profile = createDefaultProfile(), context?: Tact
 }
 
 function createDefaultProfile(): LeekProfile {
-	return new LeekProfile(50)
+	return new LeekProfile()
 }

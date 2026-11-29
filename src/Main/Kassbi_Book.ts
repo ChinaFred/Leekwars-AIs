@@ -1,16 +1,31 @@
 // @version:5.8
-// file version: 18
+// file version: 21
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 
 /**
- * Profil : l'agressivité fixée ici choisit l'objectif du faisceau (`objectiveFor`) et les seuils du repli gelé. Il installe
- * aussi la journalisation (zones affichées coupées par défaut) : pour une mise au point, `.showTargetZone()`,
- * `.showDangerZone()` ou `.showAccessibleZone()` à la suite de la déclaration. Tout le reste du tour est dans `Brain/BookTurn.ts`.
+ * Profil de Kassbi : les POIDS avec lesquels le livre choisit ses plans (`PlanWeights`, `BookObjective.ts`). Plus un poids est
+ * haut, plus ce terme du tour compte : `attack` (dégâts infligés), `kill` (prime de mise à mort, part des dégâts du tour qui
+ * tue), `defense` (danger exposé retranché), `shield` (danger évité par mes boucliers), `selfHeal` (mon soin), `allyHeal` (soin
+ * d'un poireau allié), `allyBoost` (boost d'un poireau allié : son gain de dégâts estimé), `progress` (approche, seulement sans dégâts), `survival` (pénalité d'un tour mortel : ne départage
+ * que des plans tous mortels, un tour mortel n'est jamais choisi s'il existe un autre plan). Le profil installe aussi la journalisation (zones affichées
+ * coupées par défaut) : pour une mise au point, `.showTargetZone()`, `.showDangerZone()` ou `.showAccessibleZone()` à la suite
+ * de la déclaration. Tout le reste du tour est dans `Brain/BookTurn.ts`.
  */
-const leekProfile = new LeekProfile(50)
+const leekProfile = new LeekProfile({
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1
+})
+
+/**
+ * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : kamikazes, ils frappent les ennemis et soignent les
+ * poireaux alliés et les boostent, jamais eux-mêmes ; leur propre danger et leur survie ne comptent pas (un tour mortel reste écarté s'il existe
+ * un autre plan).
+ */
+const bulbProfile = new LeekProfile({
+	attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0
+})
 
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
-	playBookTurn(leekProfile)
+	playBookTurn(leekProfile, bulbProfile)
 }

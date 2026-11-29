@@ -84,7 +84,14 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
   aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
-- L'**objectif** de score dépend de l'agressivité du profil (50 aujourd'hui, donc l'objectif `damage`).
+- **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`) :
+  soignables s'ils sont blessés et que le profil permet le soin, boostables sinon aussi ; au tour 1 seulement.
+- **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
+  (message de ce tour ou du précédent ; sinon règle locale : ennemi le plus proche du chef, à égalité le plus petit `id`). Si une
+  case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
+  livre ne vise qu'elle (`BookOptions.focus`) ; sinon il choisit librement. Lignes `[Team] follow leader #… : focus #… (message |
+  local rule), in reach | out of reach` et `[Book] team focus`. Le chef, et Kassbi seul, ne sont pas restreints.
+- L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; ceux de Kassbi : `DEFAULT_PLAN_WEIGHTS`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
   (case et PV), l'arme en main et, avec une puce d'invocation, mes bulbes vivants (`summoner`, case, recharges de leurs puces).
 - **Bulbe** (`BookSummon.ts`, seulement avec une puce d'invocation) : modèle tiré de la puce (`bulbStats` à mon niveau, formule du
@@ -109,14 +116,20 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
    note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
    meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
-   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`).
+   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
+   un poireau allié (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » (puce de soin pur, allié blessé) ou
+   « boost de cet allié » (puce de boost de force, PT ou agilité non lancée sur moi par la variante, valeur > 0) est construit aussi
+   (combo relu avec les PT restants), dans son propre groupe d'actions. Valeur d'un boost (`AllySupport.ts`) : gain de dégâts moyens
+   d'un tour de l'allié (meilleur item répété dans ses PT, le plus grand `tp` vu) × (durée − 1) ; 0 si la caractéristique est déjà boostée.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
-   - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de 1000.
-3. **Score d'un tour** (objectif `damage`, agressivité 50) :
-   `1 × dégâts + 0,5 × soin − 0,5 × danger exposé + 0,5 × dégâts si la cible meurt`, et `+ 1,25 × progrès vers
+   - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de
+     `survie × (1000 + excès)` et, au classement des étapes comme des enchaînements, passe après tout candidat qui ne l'est pas :
+     un tour 1 mortel n'est choisi que si tous le sont.
+3. **Score d'un tour** (poids de Kassbi) :
+   `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts si la cible meurt`, et `+ 1,25 × progrès vers
    l'ennemi` seulement si le tour n'inflige aucun dégât. La pénalité létale s'ajoute dans tous les profils.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
    les 12 meilleurs groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche :
@@ -190,7 +203,7 @@ Ordre des actions :
 1. boost de PM, s'il y en a un (échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
 2. déplacement vers la case de tir ;
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
-4. protections (soin, bouclier) ;
+4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
 6. puces offensives (sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
    puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
@@ -199,7 +212,7 @@ Ordre des actions :
 9. invocation (`plan.summon`), en dernier : le bulbe joue après tout mon tour quel que soit le moment de l'invocation (moteur
    `Order.addSummon`), et ne bouche ainsi ni ma ligne de vue ni mon chemin. Revérifiée (fonction `summon`, puce prête, PT, case relue
    libre, `canUseChipOnCell` depuis ma case), refus journalisé `execution: summon refused: …` ; sinon `me.summon(chip, cell,
-   playBulbTurn)` (IA du bulbe passée par `BookTurn.ts`) et `[Tactical] summon: <puce> on (x,y) -> <code> <nom>`.
+   () => playBulbTurn(profil des bulbes))` (IA du bulbe passée par `BookTurn.ts`) et `[Tactical] summon: <puce> on (x,y) -> <code> <nom>`.
 
 Garde-fous :
 
@@ -208,13 +221,29 @@ Garde-fous :
 - Aucun second plan n'est cherché après une dépense de PT : un échec ne déclenche jamais de nouvelle séquence.
 - Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé ; un ennemi mort pendant mes
   actions (PV 0) n'est pas compté comme ayant bougé.
-- L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
+- L'exécution s'arrête quand il reste moins de 1 % des opérations (avant 3 %) plus deux fois le plus gros segment déjà observé ;
+  la recherche (livre, plan conjoint, plan B) s'arrête à 95 % du total (avant 80 %).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
-ni au repli `planAct`) ; enregistrement des PV de fin de tour pour
+ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
+règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
+ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
+plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none` ou `skipped`, l'allié cherche lui-même),
+enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
+
+**Plan du chef reçu** (suiveur et bulbe, `followLeaderPlan`, `Team/TeamPlans.ts`) : exécuté tel quel s'il vaut encore (ligne
+`[Team] leader plan for #… : executed as is`) ; sinon (`… : <raison>, own plan inspired by it`) le livre de l'allié garde la même
+cible si elle est touchable et le même soutien d'allié comme seul permis ; sans plan reçu : ordre de cible.
+
+**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : observation
+légère (`observeForBulb` : sa zone atteignable et sa carte de danger, rangées dans son entrée de la mémoire de l'invocateur, jamais
+à la place des siennes (`updateAllyContext`) ; ni attribution
+des dégâts, ni stagnation, ni historique, ni duel), plan du chef lu sur le tableau de l'invocateur ou par message, puis comme ci-dessus ;
+livre avec le profil des bulbes, exécution comme ci-dessus ; plan B sans plan du livre.
 
 ## 4. Lire un tour dans un journal
 
@@ -222,7 +251,7 @@ Exemple : combat 55029810, tour 2 (lignes abrégées).
 
 ```
 [Threat] 47/47 cells, danger max 249.3 min 0.0 ...      carte de danger
-[Book] profile aggression 50: depth 1, 5 plans, ...      faisceau, une seule profondeur
+[Book] profile weights attack 1, ...: depth 1, 5 plans    faisceau, une seule profondeur
 [Book] beam 79.5: [340>340 flame+flash+spark dmg 204.1 heal 0.0 danger 249.3 s 79.5]
 [Book] chosen: [340>340 flame+flash+spark ...]           plan retenu
 [Tactical] phase before action {"phase":"approach",...}  déplacement

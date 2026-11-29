@@ -4,6 +4,9 @@ interface Entity {
 	readonly cell: Cell
 	readonly life: number
 	readonly maxLife: number
+	/** PT et PM maximaux de l'entité (doc officielle `leekwars.d.ts` : `maxTP`, getTotalTP ; `maxMP`, getTotalMP). Hors de son tour, `tp`/`mp` sont ses restes. */
+	readonly maxTP?: number
+	readonly maxMP?: number
 	readonly mp: number
 	readonly weapon: Weapon | null
 	readonly strength: number
@@ -27,9 +30,6 @@ interface Entity {
 	readonly summoned: boolean
 	/** Invocateur d'une invocation, null sinon (doc officielle `leekwars.d.ts` : getSummoner). Optionnel : absent des mocks. */
 	readonly summoner?: Entity | null
-	/** PT et PM maximaux (doc officielle `leekwars.d.ts` : getTotalTP, getTotalMP). Optionnels : absents des mocks. */
-	readonly maxTP?: number
-	readonly maxMP?: number
 	distance(target: Entity): number
 }
 
@@ -179,6 +179,20 @@ declare const Chest: abstract new (...args: never[]) => Entity
 
 /** Classe officielle `Bulb`, « a summon » (arbre des classes, doc JavaScript_and_TypeScript) : test par `instanceof`. */
 declare const Bulb: abstract new (...args: never[]) => Entity
+
+/**
+ * Messages d'équipe (doc officielle `leekwars.d.ts` du client : `declare const Network`, « communication entre les poireaux de votre
+ * équipe » ; `sendTo(entity, type, params): boolean` lu tel quel, `sendAll` et `getMessages(entity?): Message[]` lus dans la
+ * description du fichier). Membres optionnels : `TeamChannel.ts` vérifie chaque fonction avant de l'appeler.
+ */
+declare const Network: {
+	sendTo?(entity: Entity | number, type: number, params: unknown): boolean
+	sendAll?(type: number, params: unknown): void
+	getMessages?(entity?: Entity | number): unknown[]
+} | undefined
+
+/** Types de message (doc officielle : `namespace Message`, constantes `CUSTOM`, `ATTACK`… ; forme exacte non vérifiée). */
+declare const Message: { readonly CUSTOM?: number; readonly Type?: { readonly CUSTOM?: number } } | undefined
 
 declare const Field: FieldApi
 

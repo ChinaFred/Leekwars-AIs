@@ -9,17 +9,18 @@ function counter(start, run) {
 	try { run(n => { ops += n }) } finally { delete globalThis.System }
 }
 
-test("the search ceiling shared by the tactical search and the plan B is 80 % of the total", () => {
-	assert.equal(SEARCH_GLOBAL_FRACTION, 0.80)
+// 0,80 → 0,95 (demande : plus de marge de 20 % gardée inutilement) ; la réserve d'exécution de 3 % reste.
+test("the search ceiling shared by the tactical search, the book and the plan B is 95 % of the total", () => {
+	assert.equal(SEARCH_GLOBAL_FRACTION, 0.95)
 })
 
-test("execution starts beyond the 80% search ceiling, but keeps the explicit 3% tail", () => {
-	counter(801002, spend => {
-		assert.ok(801002 > 1000000 * SEARCH_GLOBAL_FRACTION)
+test("execution starts beyond the 95% search ceiling, but keeps the explicit 1% tail (before 3%)", () => {
+	counter(951002, spend => {
+		assert.ok(951002 > 1000000 * SEARCH_GLOBAL_FRACTION)
 		const budget = new ExecutionBudget()
 		assert.ok(hasExecutionRoom())
 		assert.ok(budget.available())
-		spend(168997)
+		spend(38997)
 		assert.equal(hasExecutionRoom(), true)
 		spend(1)
 		assert.equal(hasExecutionRoom(), false)
@@ -40,9 +41,10 @@ test("execution observes phase costs and stops early without forgetting the high
 	})
 })
 
-test("strict adaptive boundary uses 3% plus twice the largest observed segment", () => {
+test("strict adaptive boundary uses 1% plus twice the largest observed segment", () => {
+	// Départ 820 000 (avant 800 000, réserve de 3 %) : la frontière reste à 1 % + 2 × le pic de 40 000.
 	for (const [increment, expected] of [[24999, true], [25000, false], [25001, false]]) {
-		counter(800000, spend => {
+		counter(820000, spend => {
 			const budget = new ExecutionBudget()
 			assert.ok(budget.available())
 			spend(40000)
@@ -50,7 +52,7 @@ test("strict adaptive boundary uses 3% plus twice the largest observed segment",
 			spend(25000)
 			assert.ok(budget.available())
 			spend(increment)
-			assert.equal(hasExecutionRoom(), true, "more than the 3% tail remains")
+			assert.equal(hasExecutionRoom(), true, "more than the 1% tail remains")
 			assert.equal(budget.available(), expected, `remaining ${1000000 - System.operations}`)
 			assert.equal(budget.available(), expected, "small checks do not erase the 40k peak")
 		})

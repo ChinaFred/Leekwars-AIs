@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 29
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -9,17 +9,18 @@ import { toCandidate } from "../Context/ShotPlan.js"
 import { aliveChests, livingTargets } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep, Zone,
-	bestReadyBoost, runBeam
+	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep,
+	Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { SUMMON_LIMIT, isSummonChip } from "../../Team/BulbSummoning.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import { EnemyMover, advanceToward, advanceTowardMe, futureDangerOf, moverByStance } from "./BookEnemyModel.js"
-import { BookObjective, objectiveFor } from "./BookObjective.js"
+import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { netDamage } from "./TacticalScore.js"
@@ -44,6 +45,23 @@ export interface BookOptions {
 	readonly retreating?: (enemyId: number) => boolean
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
+	/**
+	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle
+	 * (dégâts, mise à mort, progrès) ; les autres ennemis restent des obstacles et comptent dans la carte de danger.
+	 */
+	readonly focus?: number
+	/**
+	 * Poireaux alliés vivants (sans invocations ni moi) : au tour 1 du livre, chacun peut recevoir un soin (s'il est blessé et que le
+	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
+	 */
+	readonly allies?: readonly Entity[]
+	/**
+	 * Seul soutien d'allié permis (intention d'un plan du chef qui n'a pas pu être exécuté tel quel, `Team/TeamPlans.ts`) : ce
+	 * soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible.
+	 */
+	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/** Origine et repli affichés dans les lignes de coupure (plan d'un chef pour un allié) ; absents : livre, plan conjoint puis plan B. */
+	readonly cutLabel?: { readonly origin: string; readonly fallback: string }
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -61,11 +79,29 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 		return `[${step.shotCell.id}>${step.finalCell.id} ${names.join("+") || "-"}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
+			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
+				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} bulb ${step.summon.damage.toFixed(1)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
 type Catalog = ReturnType<typeof catalogFor>
+
+/**
+ * Ennemis vivants que le livre vise : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher écartées),
+ * puis la seule cible désignée par le chef si elle en fait partie (`focused`). `eligible` : la liste avant la cible désignée.
+ */
+function bookTargets(context: TacticalContext, options: BookOptions): { living: Entity[]; eligible: Entity[]; targets: Entity[]; focused: Entity | null } {
+	const { living, targets: eligible } = livingTargets(context.hitMe)
+	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
+	return { living, eligible, targets: focused === null ? eligible : [focused], focused }
+}
+
+/** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
+function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolean): AllyTarget[] {
+	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0)
+		.map((ally) => ({ entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0 }))
+}
 
 export interface BeamRun {
 	readonly result: BeamResult
@@ -82,19 +118,24 @@ export interface BeamRun {
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, targets: enemies } = livingTargets(context.hitMe)
-	if (enemies.length < living.length) {
-		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
+	const { living, eligible, targets: enemies, focused } = bookTargets(context, options)
+	const cutOrigin = options.cutLabel?.origin ?? "livre"
+	const cutFallback = options.cutLabel?.fallback ?? "plan conjoint puis plan B"
+	if (eligible.length < living.length) {
+		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
+	if (focused !== null && eligible.length > 1) {
+		log(() => `[Book] team focus ${focused.name} #${focused.id}: other enemies not targeted`, LOG_CONTEXT.PLANNING)
 	}
 	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
 	if (enemies.length > TACTICAL_LIMITS.enemies) {
-		logSearchCut("livre", `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
+		logSearchCut(cutOrigin, `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=${cutFallback}`)
 		return null
 	}
 	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
-		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
-			`${cutOperations()} repli=plan conjoint puis plan B`)
+		logSearchCut(cutOrigin, `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
+			`${cutOperations()} repli=${cutFallback}`)
 		return null
 	}
 	if (enemies.length === 0 || !reachable || !threat || reachable.truncated ||
@@ -102,7 +143,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		threat.entityId !== me.id || threat.turn !== Fight.turn || threat.candidateCells !== reachable.size ||
 		!hasExecutionRoom()) return null
 
-	const objective = options.objective ?? objectiveFor(profile.aggression)
+	const objective = options.objective ?? objectiveOf(profile.weights)
 	// Duel : actif dès que le compteur de duel (`BookStandoff.ts`) le constate.
 	const duel: DuelState | null = options.standoff?.active
 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null
@@ -123,8 +164,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			if (model !== null) summonOptions.push({ chip, chipIdx: catalog.chipIndex.get(chip)!, model })
 			else summonNotes.push(`${chip.name} not modeled (${typeof me.summon !== "function" ? "summon() unavailable" : "bulbStats/bulbChips unavailable"})`)
 		}
-		// Limite du moteur : invocations vivantes de toute l'équipe ; seuls mes bulbes (`summoner`) jouent `playBulbTurn` dans le modèle.
-		const summons = Fight.getAllies().filter((ally) => ally.summoned === true && ally.life > 0)
+		// Limite du moteur : invocations vivantes de toute l'équipe (`isAllySummon`) ; seuls mes bulbes (`summoner`) jouent dans le modèle.
+		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
 		slots = SUMMON_LIMIT - summons.length
 		rootBulbs = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id)
 			.map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
@@ -223,7 +264,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
-		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding })
+		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
+		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {
@@ -277,7 +319,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const enemies = livingTargets(context.hitMe).targets
+	const enemies = bookTargets(context, options).targets
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Un plan qui ne fait rien arrête la liste (repli). Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
@@ -378,6 +420,7 @@ function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], dep
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
 		chips: chipItems.map((i) => items[i]!.ref as Chip), chipAims: aims.some((cell) => cell !== null) ? aims : undefined,
 		protection: step.supports.map((support) => support.chip),
+		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
 		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
 		summon: step.summon === null ? undefined : { chip: step.summon.chip, cell: step.summon.cell },

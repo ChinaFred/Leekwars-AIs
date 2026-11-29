@@ -7,7 +7,12 @@ const roles = await import("../dist/Team/TeamRoles.js")
 const bookSummon = await import("../dist/Classes/Plannification/BookSummon.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
+const orders = await import("../dist/Team/TeamOrders.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+
+/** Profil kamikaze des bulbes, comme dans `Main/Kassbi_Book.ts`. */
+const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, progress: 1.25, survival: 0 })
 
 const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon })
 
@@ -88,6 +93,16 @@ const summonWorld = (options = {}) => {
 }
 const planJson = (lines) => JSON.parse(lines.find((line) => line.startsWith("[Tactical] plan before execution")).slice("[Tactical] plan before execution ".length))
 
+const bulbWorld = (options = {}) => {
+	const world = makeTurnWorld({
+		turnNumber: 2, meName: "Bulb", allyAt: [5, 9],
+		ally: { id: 0, name: "Kassbi", life: 300, summoned: false, weapons: [], chips: [], effects: [], launchedEffects: [] }, ...options
+	})
+	world.me.summoned = true
+	world.me.id = 9
+	return world
+}
+
 // Ennemi à 12 cases : aucun tir de Kassbi possible (portée 6 + 3 PM), un bulbe invoqué maintenant frappe dès ce tour (portée 3 + 3 PM + 5).
 test("enemy out of reach, no shot possible, summon chip ready: the book plan summons, execution calls summon with playBulbTurn on the planned cell", () => {
 	const world = summonWorld({ enemyAt: [17, 5] })
@@ -97,8 +112,15 @@ test("enemy out of reach, no shot possible, summon chip ready: the book plan sum
 	assert.equal(plan.order.at(-1), "summon", "summon is the last action of the plan")
 	assert.ok(!world.actions.includes("shoot"))
 	assert.equal(world.actions.at(-1), `summon:${plan.summon.cell.x},${plan.summon.cell.y}`, "the planned cell")
-	assert.equal(world.bulbAI, bulbTurn.playBulbTurn, "the bulb plays playBulbTurn at each of its turns")
 	assert.ok(lines.some((line) => line.startsWith(`[Tactical] summon: puny_bulb on (${plan.summon.cell.x},${plan.summon.cell.y}) -> 1 SUCCESS`)), lines.join("\n"))
+	// L'IA passée au moteur est `playBulbTurn` avec le profil des bulbes de `Main/Kassbi_Book.ts` (kamikaze : défense et survie à 0).
+	const ai = world.bulbAI
+	assert.equal(typeof ai, "function")
+	bulbWorld()
+	const bulbLines = captureLines(() => ai())
+	assert.ok(bulbLines.some((line) => line.startsWith("[Team] bulb #9:")), bulbLines.join("\n"))
+	assert.ok(bulbLines.some((line) => line.startsWith("[Book] profile weights attack 1, kill 0.5, defense 0, shield 0, selfHeal 0, allyHeal 1, allyBoost 1, progress 1.25, survival 0")),
+		bulbLines.filter((line) => line.includes("[Book]")).join("\n"))
 })
 
 // Avant : `summonBulbIfSpare` invoquait en fin de tour avec les PT que le plan laissait (tour 1 de 55084738 : 3 PT, jamais assez).
@@ -141,7 +163,7 @@ test("execution: a summon cell taken since the plan is refused and logged, the r
 	world.me.tp = 14
 	const cell = world.cell(7, 5)
 	cell.entity = { id: 30, name: "ally" }
-	const lines = captureLines(() => executeTacticalPlan(world.me, summonPlan(world, cell), bulbTurn.playBulbTurn))
+	const lines = captureLines(() => executeTacticalPlan(world.me, summonPlan(world, cell), () => bulbTurn.playBulbTurn(bulbProfile)))
 	assert.deepEqual(world.actions, ["shoot", "shoot"], "the shots are played")
 	assert.ok(lines.some((line) => line.includes("[Tactical] execution: summon refused: cell (7,5) not free")), lines.join("\n"))
 })
@@ -150,24 +172,30 @@ test("execution: the engine refusal code of a summon is logged (-5 TOO_MANY_SUMM
 	const world = summonWorld()
 	world.me.tp = 14
 	world.me.summon = engineSummon(world, -5)
-	const lines = captureLines(() => executeTacticalPlan(world.me, summonPlan(world, world.cell(7, 5)), bulbTurn.playBulbTurn))
+	const lines = captureLines(() => executeTacticalPlan(world.me, summonPlan(world, world.cell(7, 5)), () => bulbTurn.playBulbTurn(bulbProfile)))
 	assert.deepEqual(world.actions, ["shoot", "shoot"])
 	assert.ok(lines.some((line) => line.startsWith("[Tactical] summon: puny_bulb on (7,5) -> -5 TOO_MANY_SUMMONS")), lines.join("\n"))
 })
 
-const bulbWorld = (options = {}) => {
-	const world = makeTurnWorld({
-		turnNumber: 2, meName: "Bulb", allyAt: [5, 9],
-		ally: { id: 0, name: "Kassbi", life: 300, summoned: false, weapons: [], chips: [], effects: [], launchedEffects: [] }, ...options
-	})
-	world.me.summoned = true
-	world.me.id = 9
-	return world
-}
+test("summon detection: Entity.summoned, or instanceof Bulb; never the summon() method of Me", () => {
+	const previous = globalThis.Bulb
+	globalThis.Bulb = class {}
+	try {
+		const bulb = Object.assign(Object.create(globalThis.Bulb.prototype), { id: 9, name: "puny_bulb", life: 50 })
+		const flagged = { id: 10, name: "puny_bulb", life: 50, summoned: true }
+		const leek = { id: 3, name: "Kassbi", life: 300, summoned: false, summon() { return 1 } }
+		assert.equal(roles.memberOf(bulb).summon, true)
+		assert.equal(roles.memberOf(flagged).summon, true)
+		assert.equal(roles.memberOf(leek).summon, false)
+		assert.equal(roles.electLeader([roles.memberOf(bulb), roles.memberOf(flagged), roles.memberOf({ ...leek, id: 12, name: "Sub" })]), 12)
+	} finally {
+		globalThis.Bulb = previous
+	}
+})
 
 test("bulb: strikes the enemy in range without moving", () => {
 	const world = bulbWorld()
-	bulbTurn.playBulbTurn()
+	bulbTurn.playBulbTurn(bulbProfile)
 	assert.deepEqual(world.actions, ["shoot", "shoot"])
 	assert.equal(roles.roleOf(world.me.id, roles.teamMembers()), "bulb")
 })
@@ -175,7 +203,7 @@ test("bulb: strikes the enemy in range without moving", () => {
 test("bulb: approaches when the enemy is out of range", () => {
 	const world = bulbWorld({ enemyAt: [7, 5] })
 	world.me.weapon = { ...world.me.weapon, minRange: 1, maxRange: 1 }
-	bulbTurn.playBulbTurn()
+	bulbTurn.playBulbTurn(bulbProfile)
 	assert.equal(world.actions[0], "move")
 })
 
@@ -183,7 +211,7 @@ test("bulb focus: the enemy closest to the leader, lowest id on a tie", () => {
 	const near = { id: 4, cell: { x: 3, y: 3 } }
 	const far = { id: 2, cell: { x: 9, y: 9 } }
 	const tie = { id: 1, cell: { x: 3, y: 3 } }
-	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, [far, near]).id, 4)
-	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, [near, tie]).id, 1)
-	assert.equal(bulbTurn.focusEnemy({ x: 3, y: 4 }, []), null)
+	assert.equal(orders.nearestTo({ x: 3, y: 4 }, [far, near]).id, 4)
+	assert.equal(orders.nearestTo({ x: 3, y: 4 }, [near, tie]).id, 1)
+	assert.equal(orders.nearestTo({ x: 3, y: 4 }, []), null)
 })

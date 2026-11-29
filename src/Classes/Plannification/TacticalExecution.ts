@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -50,8 +50,8 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	const segments = weaponSegmentsOf(plan)
 	log(() => `[Tactical] plan before execution ${JSON.stringify({
 		mode: "complete intent; native checks may cancel actions",
-		order: [...(plan.mpBoost ? ["mp boost"] : []), "approach", "boost", "protection", "equipment if needed", "offensive chips", "weapon shots", "final move",
-			...(plan.summon ? ["summon"] : [])],
+		order: [...(plan.mpBoost ? ["mp boost"] : []), "approach", "boost", "protection", ...(plan.allySupports ? ["ally support"] : []),
+			"equipment if needed", "offensive chips", "weapon shots", "final move", ...(plan.summon ? ["summon"] : [])],
 		target: { id: plan.target.id, position: { x: plan.target.cell.x, y: plan.target.cell.y } },
 		origin: { x: me.cell.x, y: me.cell.y },
 		shotCell: { x: plan.shotCell.x, y: plan.shotCell.y },
@@ -71,6 +71,7 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 		...(plan.summon ? { summon: { name: plan.summon.chip.name, cost: plan.summon.chip.cost, cell: { x: plan.summon.cell.x, y: plan.summon.cell.y } } } : {}),
 		boost: (plan.boost?.chips ?? []).map((chip) => ({ name: chip.name, cost: chip.cost })),
 		protection: plan.protection.map((chip) => ({ name: chip.name, cost: chip.cost })),
+		...(plan.allySupports ? { allySupports: plan.allySupports.map((aid) => ({ name: aid.chip.name, cost: aid.chip.cost, ally: aid.ally.id })) } : {}),
 		attackLegality: plan.weaponShots > 0 || plan.chips.length > 0
 			? "native cells; range/LOS checked in selection, native permission rechecked at execution"
 			: "no attack selected",
@@ -154,6 +155,8 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	// Boost avant tout le reste : les PT, la force et l'agilité (critiques) qu'il donne servent aux actions suivantes du même plan.
 	for (const chip of plan.boost?.chips ?? []) cast(chip, me, "boost")
 	for (const chip of plan.protection) cast(chip, me, "protection")
+	// Soin ou boost d'un poireau allié choisi par le livre (tour 1), depuis la case de tir.
+	for (const aid of plan.allySupports ?? []) cast(aid.chip, aid.ally, "ally support")
 	if (!available()) return
 	const equip = (weapon: Weapon): boolean => {
 		if (me.weapon === weapon || me.tp < 1 || me.life <= 0) return true
