@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 20
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -9,7 +9,7 @@ import { toCandidate } from "../Context/ShotPlan.js"
 import { aliveChests, aliveEnemies } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
+	BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
@@ -131,15 +131,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			boostedZone = toZone(entries)
 		}
 	}
-	const zones = new Map<string, Zone>()
-	const sight = new Map<string, boolean>()
+	// Caches à clé numérique : identifiants de case < 4096, PM < 128.
+	const zones = new Map<number, Zone>()
+	const sight = new Map<number, boolean>()
 	const futureDanger = futureDangerOf(known)
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
+	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, lineOfSight: 0 }
 	const env: BeamEnv = {
-		me, catalog, objective, budget, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe : moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
+		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe : moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
-			const id = `${k}:${state.cell.id}:${mp}`
+			const id = (k * 4096 + state.cell.id) * 128 + mp
 			let zone = zones.get(id)
 			if (zone === undefined) {
 				const computed = computeReachableCells({ id: me.id, cell: state.cell }, mp, Fight.turn + k)
@@ -150,9 +152,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		},
 		dangerAt: (cell) => futureDanger(cell) + chestDanger(cell),
 		lineOfSight(from, to) {
-			const id = `${from.id}:${to.id}`
+			const id = from.id * 4096 + to.id
 			let seen = sight.get(id)
-			if (seen === undefined) { budget.tick(1); sight.set(id, seen = Field.lineOfSight(from, to)) }
+			if (seen === undefined) { budget.tick(1); meter.lineOfSight++; sight.set(id, seen = Field.lineOfSight(from, to)) }
 			return seen
 		},
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding })
@@ -163,7 +165,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		`${catalog.book.tablesBuilt} tables${result.cut ? `, cut: ${result.cut}` : ""}${result.skipped ? `, skipped ${result.skipped}` : ""}` +
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)
 	log(() => `[Book] ops: prepare ${opsPrepared - opsStart}, beam ${budget.ops() - opsPrepared} (units are not ops)` +
-		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}`).join(" ")}`, LOG_CONTEXT.PLANNING)
+		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}` +
+			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
 	for (const node of result.beam) log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
 	return { result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction }
 }

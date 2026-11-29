@@ -88,9 +88,12 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun boost, force, PT,
-   agilité, PM), on lit le combo dans la table. Sans tir possible, un seul candidat par case (contre l'ennemi le plus
-   proche). Aux tours simulés, seuls les 5 meilleurs candidats sans tir de chaque variante de boost sont construits en
-   étape (les autres ne peuvent pas être retenus par la sélection : résultat identique) ; au tour 1, tous le sont.
+   agilité, PM), on lit le combo dans la table, une fois par classe de case (distance, ligne de vue, alignement) et non
+   par case. Sans tir possible, un seul candidat par case (contre l'ennemi le plus proche). Au tour 1, chaque candidat
+   est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
+   note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
+   meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
+   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`).
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
@@ -142,7 +145,7 @@ les tours imaginés.
 Lignes de journal (contexte `planning`) :
 
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
-- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 2:5n/437000 3:3n/400000!` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure). Sert à recalibrer `NODE_COST_MARGIN`.
+- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure). Sert à recalibrer `NODE_COST_MARGIN`. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés), soin et bouclier (`support`), et les appels réels à `Field.lineOfSight` (`LoS`, hors cache) ; le reste du niveau (variantes, zone, tables, sélection, état suivant) est la différence ; niveau coupé : le raffinement du nœud coupé n'est pas ventilé. Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
