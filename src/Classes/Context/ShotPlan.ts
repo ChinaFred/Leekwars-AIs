@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -194,6 +194,20 @@ export function strengthBoostTurns(chip: Chip): number {
 	return turns
 }
 
+/**
+ * Poison total d'un item SANS dégât direct (Venin) : Σ moyenne `POISON` × max(1, tours) ; 0 si l'item a une feature `DAMAGE` de
+ * moyenne > 0 (item mixte : dégâts seuls) ou aucun poison. Même valeur de base que le livre (`CombatBook.bookItemOf`).
+ */
+export function purePoisonOf(item: ShotItem): number {
+	let poison = 0
+	for (const feature of item.features ?? []) {
+		const mean = (feature.minValue + feature.maxValue) / 2
+		if (feature.type === Effect.DAMAGE && mean > 0) return 0
+		if (feature.type === Effect.POISON && mean > 0) poison += mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+	}
+	return poison
+}
+
 /** L'item a-t-il au moins une feature DAMAGE de valeur maximale > 0 ? */
 export function hasDamage(item: ShotItem): boolean {
 	for (const feature of item.features ?? []) {
@@ -310,7 +324,18 @@ export interface ShotCandidate {
  * plusieurs fois par plan, les autres une seule (`chipUsesOf`) ; `maxUses` = 0 l'exclut.
  */
 export function toCandidate(item: ShotItem, isChip: boolean, strength: number): ShotCandidate | null {
-	const damage = meanDamage(item, strength)
+	return candidateOf(item, isChip, meanDamage(item, strength))
+}
+
+/**
+ * Candidat d'une puce de poison pur (`purePoisonOf`) : poison × (1 + magie / 100), sans boucliers ni force, comme le livre ; null pour
+ * une autre puce ou mêmes exclusions que `toCandidate`. `magic` non fini → 0. Sert aux puces ennemies de la carte de danger.
+ */
+export function poisonCandidate(chip: Chip, magic: number): ShotCandidate | null {
+	return candidateOf(chip, true, purePoisonOf(chip) * (1 + (Number.isFinite(magic) ? magic : 0) / 100))
+}
+
+function candidateOf(item: ShotItem, isChip: boolean, damage: number): ShotCandidate | null {
 	const cost = item.cost
 	if (!(damage > 0) || !Number.isFinite(cost) || cost <= 0) {
 		return null

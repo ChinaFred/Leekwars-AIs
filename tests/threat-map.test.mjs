@@ -1034,6 +1034,31 @@ test("EnemyMemory.updateThreatMap: ready offensive chips are used, chips in cool
 	assert.deepEqual(scenario.memory.getThreatMap().breakdownAt(scenario.me.cell)[0].chips, [])
 })
 
+test("EnemyMemory.updateThreatMap: a ready pure poison chip (Venom) counts mean x turns x (1 + magic / 100); mixed items keep damage only", () => {
+	// Venin (API chip/get-all, modèle 61) : poison 15-20 sur 3 tours, 4 PT, portée 1-10, cooldown 1. Faboison (55084887) : magie 375.
+	const venom = chip({ id: 97, name: "venom", cost: 4, cooldown: 1, maxRange: 10, features: [{ type: 5, minValue: 15, maxValue: 20, turns: 3 }] })
+	const alone = memoryScenario({ enemyChips: [venom] })
+	alone.enemy.magic = 375
+	const update = run(alone)
+	assert.equal(update.enemies, 1, "avant : un ennemi au seul poison n'entrait pas dans la carte")
+	assert.equal(alone.memory.getThreatMap().dangerAt(alone.me.cell), 17.5 * 3 * 4.75)
+	assert.deepEqual(alone.memory.getThreatMap().breakdownAt(alone.me.cell)[0].chips, [venom])
+
+	const gun = weapon({ id: 58, cost: 3, min: 10, max: 20 })
+	const armed = memoryScenario({ enemyWeapon: gun, enemyChips: [venom] })
+	run(armed)
+	assert.equal(armed.memory.getThreatMap().dangerAt(armed.me.cell), 17.5 * 3 + 2 * 15, "magie absente : × 1 ; 4 PT de Venin + 2 tirs")
+	armed.memory.getProfile(2).startCooldown(venom)
+	run(armed)
+	assert.equal(armed.memory.getThreatMap().dangerAt(armed.me.cell), 45, "Venin en cooldown : arme seule")
+
+	const mixed = chip({ id: 98, cost: 4, cooldown: 1, features: [{ type: 1, minValue: 10, maxValue: 20 }, { type: 5, minValue: 15, maxValue: 20, turns: 3 }] })
+	const both = memoryScenario({ enemyChips: [mixed] })
+	both.enemy.magic = 375
+	run(both)
+	assert.equal(both.memory.getThreatMap().dangerAt(both.me.cell), 15, "item mixte : dégâts seuls, comme le livre")
+})
+
 test("EnemyMemory.updateThreatMap: the other known weapons count, at 1 TP for the swap", () => {
 	const equipped = weapon({ id: 53, cost: 3, min: 10, max: 10 })
 	const other = weapon({ id: 54, cost: 2, min: 100, max: 100 })
@@ -1214,7 +1239,8 @@ test("turn() builds the threat map, logs one short [Threat] line before TURN END
 	assert.equal(map.size, 23)
 	assert.equal(map.maxDanger, 15) // 5 PT vus / coût 3 = 1 tir × 15
 	assert.equal(debugLogs.some((entry) => entry.includes("observeThreatMap")), false)
-	assert.equal(lines.at(-1), "Operations: 0/0 (0.0%)")
+	assert.equal(lines.at(-2), "Operations: 0/0 (0.0%)")
+	assert.equal(lines.at(-1), "RAM: 0/0 (0.0%)")
 })
 
 test("turn() still plays and logs reachable cells when the threat map fails, and reports the error", async () => {

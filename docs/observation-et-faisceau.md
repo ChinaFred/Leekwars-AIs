@@ -20,8 +20,14 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 3. **Cases atteignables** : pour moi, mes alliés et les ennemis, avec les PM de chacun.
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
    m'y infliger au tour suivant. Elle est calculée à partir des cases atteignables des ennemis, de leurs armes et puces
-   connues et de la ligne de vue. Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case,
-   moteur `1 − 0,2 × distance`). Le danger des coffres y est ajouté.
+   connues et de la ligne de vue. Une puce de poison pur (Venin) y vaut son poison total : moyenne × tours × (1 + magie
+   / 100). Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case, moteur
+   `1 − 0,2 × distance`). Le danger des coffres y est ajouté. Dans le moteur, une entité vivante bloque la vue (sauf
+   l'appelant) : la ligne de vue d'une paire (case de tir, case visée) n'est gardée en cache que tant que les entités vivantes
+   autres que l'appelant restent sur leurs cases. Le cache sert ainsi aux cartes d'un même tour (carte du tour, zone à PM + gain,
+   zone visée) et il est vidé au tour suivant, au tour d'un bulbe, ou quand une entité est déplacée, invoquée ou tuée. La carte
+   qu'un chef calcule pour un allié en fin de tour est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent le corps
+   de l'allié (il quittera sa case), pas celui du chef (`Field.lineOfSight` avec l'allié en entité ignorée).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut, car ils coûtent beaucoup
    d'opérations (290 000 à 690 000 pour la zone visée).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès.
@@ -67,12 +73,16 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>`
   (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour.
+- `RAM: utilisée/max (pourcentage)` (contexte `operations`, `logTurnRam`) : toute dernière ligne du tour, juste après `Operations:` ;
+  valeurs brutes de `System.usedRAM` / `System.maxRAM`, pourcentage à une décimale ; `RAM: 0/0 (0.0%)` si `System` est absent ou incomplet.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure.
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un suiveur ou
   d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
   rien si aucun message. Ordre ou plan lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>`,
   le contenu que le message aurait porté (`encodeOrders`, `encodePlan`). Contexte coupé : les messages ne sont même pas lus.
+- `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
+  (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change, pas à chaque tour.
 
 Ces lignes sont ce que lit `python LWGarden/src/FightSummary.py --fight <id> --turns`.
 
@@ -84,7 +94,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 ### Préparation
 
-- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape`, danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
+- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape` : danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV ; hors zone de tir, une case plus exposée que la mienne seulement faute de case conforme plus proche) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
 - Le livre ne joue que s'il y a au moins un ennemi vivant, que les cases et la carte de danger sont complètes et à
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
@@ -264,12 +274,21 @@ Garde-fous :
   la recherche (livre, plan conjoint, plan B) s'arrête à 95 % du total (avant 80 %).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
+Profils d'équipe, en début de tour après l'observation et avant l'élection du chef (`exchangeProfiles`, `Team/TeamProfiles.ts`, chef comme suiveur, jamais un bulbe) : s'il
+reste un poireau allié vivant et que le canal existe, le poireau lit les messages reçus (une lecture `Network.getMessages` de plus,
+indépendante du contexte `team_message`), garde dans son module la dernière annonce de chaque auteur (les siennes ignorées ;
+étiquette `kassbi-profile-1` puis les 9 poids dans l'ordre de `DEFAULT_PLAN_WEIGHTS`, sinon ignorée ; un `LeekProfile` construit
+une fois par annonce nouvelle, sans réinstaller la journalisation), puis envoie ses propres poids (`sendAll`, 40 opérations). Le jeu
+efface un message à la fin du tour de son destinataire : le profil gardé sert les tours suivants, et à un nouveau chef.
+
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
 ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `Network.sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
-(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
-plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none` ou `skipped`, l'allié cherche lui-même),
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… , <announced|bulb> weights attack 1, …` : profil annoncé par un
+poireau, celui des bulbes pour un bulbe ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
+plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none`, `none (profile not yet
+announced)` pour un poireau dont aucune annonce n'est reçue, ou `skipped`, l'allié cherche lui-même),
 enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.

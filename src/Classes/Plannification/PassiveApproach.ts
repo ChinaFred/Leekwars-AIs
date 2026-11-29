@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 import { livingTargets } from "../Context/Targets.js"
 import { toCandidate } from "../Context/ShotPlan.js"
@@ -16,7 +16,8 @@ export const PASSIVE_APPROACH_TURNS = 3
 
 /**
  * Approche forcée d'un cycle sans action : après `PASSIVE_APPROACH_TURNS` tours passifs, route de marche vers une zone de tir
- * (`stagnationEscape`, même garde-fou que la passivité : jamais une case de danger >= `PASSIVE_DANGER_LIFE_FRACTION` x mes PV).
+ * (`stagnationEscape`, même garde-fou que la passivité : jamais une case de danger >= `PASSIVE_DANGER_LIFE_FRACTION` x mes PV ; hors
+ * zone de tir, une case plus exposée que la mienne seulement faute de case conforme plus proche).
  * Null (le livre joue) : pas assez de tours passifs, données absentes ou périmées, déjà dans une zone de tir, aucune case sûre plus
  * proche, budget coupé. Rien n'est dépensé ici.
  */

@@ -739,5 +739,100 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "2f97ffa",
+  "account": "Kassbi",
+  "published_at": 1795965339,
+  "published_at_iso": "2026-11-29T15:15:39Z",
+  "commit": "2f97ffa9e69ad182733c9eb6ad990d19b97e6145",
+  "committed_at": 1795965233,
+  "subject": "Merge origin/Master into claude/kind-bell-vpdmed",
+  "message": "Merge origin/Master into claude/kind-bell-vpdmed\n\nVersion: Poireautecteur devient soigneur (soin perso et allié pesés 2) et Kassbi prépare le plan de chaque coéquipier avec les poids que celui-ci annonce par message.\nStratégie: profil de Poireautecteur selfHeal et allyHeal 0.5 -> 2, autres poids inchangés (sans puce de soin, jeu inchangé) ; chaque poireau envoie ses 9 poids à chaque tour (Network.sendAll, étiquette kassbi-profile-1, 40 ops) et garde le dernier profil reçu par allié (Team/TeamProfiles.ts) ; planForAllies utilise le profil annoncé par un poireau allié (avant : celui du chef), bulbProfile pour un bulbe ; sans annonce reçue (tour 1 si le chef joue avant l'allié) : aucun plan, l'allié cherche avec ses poids ; Kassbi seul : jeu inchangé. Résume 490be4e et 308461f.\nConflits : en-tête de src/Brain/BookTurn.ts (version 15, imports des deux côtés gardés : exchangeProfiles et playBulbTurn) ; src/Team/TeamPlans.ts fusionné automatiquement (version 8 : annonce des profils et bulbProfile passé au livre de l'allié) ; ChangeLog, README (Main/ et Team/), docs/strategies.md l.32 (profil annoncé + invocation dans le plan) et docs/observation-et-faisceau.md (profils d'équipe + invocation hors plan supprimée) réunis.\nTests: npm run typecheck, npm test (880 tests) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6az5Pf32FH5Etcd7Xw",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "c3f338b",
+  "account": "Kassbi",
+  "published_at": 1795966403,
+  "published_at_iso": "2026-11-29T15:33:23Z",
+  "commit": "c3f338b7240e2ced1b32f04a24ade20fa4eae42e",
+  "committed_at": 1795965901,
+  "subject": "fix(paroles): le récit de fin de tour suit le nom du poireau",
+  "message": "fix(paroles): le récit de fin de tour suit le nom du poireau\n\nPourquoi : combat test 55085719, le poireau Kassbi jouait l'IA Poireautecteur_Book et disait le récit de Poireautecteur ; le récit tenait au fichier d'IA joué et non au poireau.\nVersion: Chaque poireau raconte sa propre vie selon son nom : Poireautecteur sa mangeaille et sa fête, Kassbi (et tout autre nom) son récit habituel.\nStratégie: aucun changement de comportement en combat ; seul le récit dit en fin de tour change : choisi par le nom du poireau (lifeLinesOf) au lieu du fichier d'IA ; Poireautecteur : SPEECH_POIREAUTECTEUR_LIFE, Kassbi et les autres noms : SPEECH_LEEK_LIFE ; LeekProfile.lifeStory remplacé par storyOf(nom).\nTests: npm run typecheck, npm test (suite complète), nouveau test tests/poireautecteur-entry.test.mjs (les deux entrées jouées sous l'autre nom ; échoue si le récit revient au fichier d'IA).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eW4HN4pLKd1vH13fF",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "6152507",
+  "account": "Kassbi",
+  "published_at": 1795967952,
+  "published_at_iso": "2026-11-29T15:59:12Z",
+  "commit": "6152507faa2e17c5fd2f65548a451f2abaf84ddd",
+  "committed_at": 1795967877,
+  "subject": "Merge origin/Master into claude/stoic-edison-4rmt31",
+  "message": "Merge origin/Master into claude/stoic-edison-4rmt31\n\nVersion: La marche d'approche en impasse préfère une case plus proche sans danger supplémentaire, pour arriver en zone de tir et tirer avant l'ennemi.\nStratégie: Passivité (riskFree), stagnationEscape et son repli Manhattan. Avant : la case de plus petite distance parmi tout danger < 0,75 x PV, même plus exposée que la mienne (danger 78,75 contre 0 possible aux tours 14 et 19 du combat 55085902). Après, deux niveaux : (0) zone de tir ou danger <= celui de ma case, (1) toute autre case sous 0,75 x PV, choisie seulement si aucune case de niveau 0 n'est plus proche. Mode non riskFree inchangé. Limite : sans case de niveau 0 plus proche (bande exposée plus profonde que mes PM), la marche peut encore finir exposée sans tir. Effet en combat non mesuré. Le récit de fin de tour par nom de poireau (Master, c3f338b) n'a pas d'effet en combat.\nTests: npm run typecheck et npm test (suite complète) sur l'état fusionné, exit 0 ; cb144b8 : tests de régression de la marche d'impasse.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bsHt5pAJ24fEVcUzp",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "36528b4",
+  "account": "Kassbi",
+  "published_at": 1795968072,
+  "published_at_iso": "2026-11-29T16:01:12Z",
+  "commit": "36528b447358086510fd524b26562b0bc3249eaf",
+  "committed_at": 1795967957,
+  "subject": "Merge pull request #79 from ChinaFred/claude/clever-galileo-l91ave",
+  "message": "Merge pull request #79 from ChinaFred/claude/clever-galileo-l91ave\n\nfix(danger): carte de danger fiable (ligne de vue, poison, carte d'allié)",
+  "has_strategy_section": false,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 7,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "aae815d",
+  "account": "Kassbi",
+  "published_at": 1795968112,
+  "published_at_iso": "2026-11-29T16:01:52Z",
+  "commit": "aae815d2ce55db1e707727eb8ac3a847f83f08e7",
+  "committed_at": 1795968026,
+  "subject": "docs(journal): décrit les lignes Operations et RAM, version à déployer",
+  "message": "docs(journal): décrit les lignes Operations et RAM, version à déployer\n\nPourquoi : Master a reçu #77, #78 et #79 en parallèle ; leurs commits de fusion combinent des changements de src/ sans ligne Version ni Stratégie, que Garden publierait comme « non renseignée ». Ce commit, le dernier à toucher src/, décrit le delta depuis la publication 7dadf93.\nVersion: La carte de danger compte le poison des puces ennemies et suit mieux les lignes de vue (alliés, bulbes) ; le journal de fin de tour ajoute la RAM utilisée.\nStratégie: résumé des commits de #79 (non rejoués en combat) : puces ennemies à poison pur valent moyenne POISON x tours x (1 + magie/100) (Venin : danger 0 -> 249 à portée) ; cache de ligne de vue de la carte de danger vidé quand les entités bougent ; carte d'allié du plan du chef vue depuis l'allié. Journal (ce commit et 0c44886) : ligne `RAM: utilisée/max (x%)` après `Operations:`, aucun changement de comportement. La marche d'impasse de #77 est déjà publiée (7dadf93).\nTests: npm run typecheck et npm test (suite complète) sur l'état final, exit 0.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cntk3NcWwed2BtDwL",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]

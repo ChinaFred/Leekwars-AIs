@@ -10,7 +10,8 @@ correction, pas le coût. La seule mesure réelle vient des logs de combat.
 
 ## Où lire les mesures
 
-- Fin de tour : `Operations: <utilisées>/<max> (<x>%)` (`logTurnOperations`, `src/Toolbox/Debug.ts`).
+- Fin de tour : `Operations: <utilisées>/<max> (<x>%)` (`logTurnOperations`, `src/Toolbox/Debug.ts`), puis
+  `RAM: <utilisée>/<max> (<x>%)` (`logTurnRam`, même fichier), en brut et en pourcentage.
 - Par phase : `<libellé> - # Operations: <n>` avec la classe `Operations` du même fichier, sous le drapeau
   `DEBUGS.OPERATIONS`. Pose-la autour de la phase suspecte, publie, joue quelques combats, archive.
 - Plafonds : `src/Classes/Plannification/ExecutionBudget.ts` (`SEARCH_GLOBAL_FRACTION`).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
@@ -12,6 +12,7 @@ import { TacticalPlan, weaponSegmentsOf } from "../Classes/Plannification/Tactic
 import { guarded } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { logBoardMessage, logTeamMessages, teamChannel } from "./TeamChannel.js"
+import { announcedProfile, weightsText } from "./TeamProfiles.js"
 import { focusInReach, followerFocus } from "./TeamOrders.js"
 import { isAllySummon } from "./TeamRoles.js"
 
@@ -20,9 +21,10 @@ const FILE = "src/Team/TeamPlans.ts"
 /**
  * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque allié (poireaux d'abord, puis
  * bulbes) et le lui ENVOIE ; il ne joue jamais à la place d'un autre. Calcul : le livre vu depuis l'allié (sa case, ses PT et PM,
- * son équipement, sa carte de danger d'après les ennemis observés par le chef, rangées dans l'entrée de l'allié, `contextForAlly`), avec le profil que le chef prête à l'allié (le sien pour
- * un poireau, celui des bulbes pour un bulbe) et la cible désignée. Envoi : sur le tableau du module (lu par les bulbes que le chef
- * a invoqués, qui partagent ce module) et par message (`TeamChannel.ts`, lu par le subalterne et ses bulbes).
+ * son équipement, sa carte de danger d'après les ennemis observés par le chef, rangées dans l'entrée de l'allié, `contextForAlly`), avec le profil de l'allié (pour
+ * un poireau, celui qu'il a annoncé, `TeamProfiles.ts` : sans annonce reçue, aucun plan, il cherche lui-même ; celui des bulbes pour
+ * un bulbe) et la cible désignée. Envoi : sur le tableau du module (lu par les bulbes que le chef a invoqués, qui partagent ce
+ * module) et par message (`TeamChannel.ts`, lu par le subalterne et ses bulbes).
  *
  * À son tour, l'allié (`followLeaderPlan`) EXÉCUTE le plan s'il vaut encore : même tour, allié sur la case prévue, ennemis aux
  * cases prévues et cible vivante, PT et PM suffisants, puces prêtes et armes connues (puces, armes, cible, alliés et cases sont
@@ -201,13 +203,22 @@ function operations(): number {
 
 /**
  * Chef, fin de tour : un plan pour chaque allié vivant (poireaux d'abord, puis bulbes), posé sur le tableau et envoyé par message.
- * Plafond `TEAM_PLANS` (0,95 du total : il ne reste rien à jouer) pour la carte de danger de l'allié et son livre ; un allié de plus
- * seulement si le coût mesuré du dernier plan d'allié y tient. Lignes `[Team] plan sent to #…`, `[Team] plan for #… : …`.
+ * Profil : celui qu'un poireau allié a annoncé (`announcedProfile`), `bulbProfile` pour un bulbe ; poireau sans annonce reçue
+ * (tour 1 si le chef joue avant lui) : aucun plan, il cherche lui-même avec ses poids. Plafond `TEAM_PLANS` (0,95 du total : il ne
+ * reste rien à jouer) pour la carte de danger de l'allié et son livre ; un allié de plus seulement si le coût mesuré du dernier plan
+ * d'allié y tient. Lignes `[Team] plan sent to #… <poids>`, `[Team] plan for #… : …`.
  */
-export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile: LeekProfile, focus: number | null): void {
+export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: number | null): void {
 	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0)
 	allies.sort((a, b) => Number(isAllySummon(a)) - Number(isAllySummon(b)) || a.id - b.id)
 	for (const ally of allies) {
+		const bulb = isAllySummon(ally)
+		const profile = bulb ? bulbProfile : announcedProfile(ally.id)
+		if (profile === null) {
+			board.delete(ally.id)
+			log(() => `[Team] plan for #${ally.id}: none (profile not yet announced): it searches itself`, LOG_CONTEXT.STRATEGY)
+			continue
+		}
 		const maximum = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations
 		if (!allyPlanAffordable(operations(), maximum, lastAllyPlanCost)) {
 			log(() => `[Team] plan for #${ally.id}: skipped, ops ${operations()}/${maximum} + last ally plan ${Math.round(lastAllyPlanCost)} ` +
@@ -216,11 +227,10 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 		}
 		const before = operations()
 		guarded(FILE, "planForAlly", () => {
-			const bulb = isAllySummon(ally)
 			const view = viewOf(ally)
 			const context = { ...contextForAlly(view), hitMe: teamTargetRule }
 			const target = focus === null ? undefined : aliveEnemies().find((enemy) => enemy.id === focus)
-			const plan = planWithBook(view, context, bulb ? bulbProfile : leekProfile, {
+			const plan = planWithBook(view, context, profile, {
 				focus: target !== undefined && focusInReach(view, target, context.reachable) ? target.id : undefined,
 				...enemyModelOptions(),
 				allies: Fight.getAllies().filter((other) => other.id !== ally.id && !isAllySummon(other)), bulbProfile,
@@ -238,8 +248,8 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 			channel?.sendAll(encodePlan(sent))
 			log(() => `[Team] plan sent to #${ally.id} (${bulb ? "bulb" : "leek"}): target #${sent.target}` +
 				`${sent.followUp === undefined ? "" : ` then #${sent.followUp.target}`}, ${sent.tpUsed} TP` +
-				`${sent.supports.map((s) => `, ally ${s[2]} #${s[1]}`).join("")}, ${channel === null ? "board only" : `board + message (${channel.where})`}`,
-			LOG_CONTEXT.STRATEGY)
+				`${sent.supports.map((s) => `, ally ${s[2]} #${s[1]}`).join("")}, ${channel === null ? "board only" : `board + message (${channel.where})`}` +
+				`, ${bulb ? "bulb" : "announced"} weights ${weightsText(profile.weights)}`, LOG_CONTEXT.STRATEGY)
 		})
 		lastAllyPlanCost = operations() - before
 	}

@@ -158,7 +158,12 @@ interface FieldApi {
 	getObstacles(): Cell[]
 	distance(from: Cell, to: Cell): number
 	pathLength(from: Cell, to: Cell): number
-	lineOfSight(from: Cell, to: Cell): boolean
+	/**
+	 * `ignoredEntities` (doc officielle `leekwars.d.ts` du client ; moteur leek-wars-generator `FieldClass.lineOfSight`) : absent, la case
+	 * de l'appelant ne bloque pas ; un id seul, seule la case de cette entité ne bloque pas (l'appelant bloque) ; un tableau, ni l'appelant
+	 * ni les entités listées. Non vérifié en combat.
+	 */
+	lineOfSight(from: Cell, to: Cell, ignoredEntities?: Entity | number | (Entity | number)[]): boolean
 }
 
 /**
