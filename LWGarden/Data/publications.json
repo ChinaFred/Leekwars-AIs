@@ -910,5 +910,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "989e826",
+  "account": "Kassbi",
+  "published_at": 1795973730,
+  "published_at_iso": "2026-11-29T17:35:30Z",
+  "commit": "989e826a4791a3576dcef2cd4a7c4c4b8caaa754",
+  "committed_at": 1795972588,
+  "subject": "chore(merge): fusionne Master (valeur moyenne du bulbe, cible désignée)",
+  "message": "chore(merge): fusionne Master (valeur moyenne du bulbe, cible désignée)\n\nFusion de Master (plan B après marche, cible désignée qui ne réduit plus l'état simulé) dans la branche `feat(livre)` ; conflits : appel de `summonOf` dans BookBeam.ts (mon appel sans simulation + `nearestTarget` de Master), numéros de version, ChangeLog, ligne Équipe de docs/strategies.md (les deux apports gardés).\nVersion: L'invocation d'un bulbe est jugée sur une valeur moyenne par tour multipliée par sa durée de vie probable, au lieu de simuler ses tours : la recherche coûte beaucoup moins cher et la protéine du bulbe est comptée sur 2 tours.\nStratégie: valeur du candidat « invoquer » = N_eff × V̄ (avant : tours du bulbe simulés dans chaque nœud, 1 à 3 tours) ; N_eff = 3,14 (horizon 4 tours, survie mesurée 1 ; 0,88 ; 0,63…) ; V̄ = soin (0,48 × min(29,6 ; manquants/N_eff + dégâts encaissés)) + protéine (0,33 × 2 tours × gain de force × mes dégâts, 0 si déjà boostée) + caillou (0,13 × 20,98) ; pas de soin si je suis intact, protéine non empilée, bulbe déjà vivant = caillou seul ; protéine du bulbe sur 2 tours (avant 1) ; coût de la phase d'invocation −84 % d'unités (monde de test, puce prête) ; effet sur le jeu : invoquer perd plus souvent face à des tirs possibles (seuil de dégâts par tir sous lequel on invoque : 13 → 4 intact, 26 → 15 blessé de 100 PV ou plus). Constantes d'après 17 bulbes de l'ancienne règle d'invocation : hypothèses, regroupées dans BookSummonValue.ts.\nTests: npm run typecheck, npm test (suite complète, code 0) sur l'état fusionné ; nouveau tests/summon-value.test.mjs et combat-book-beam réécrit.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6e1iTRRuFfoceWG9NG",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
