@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -70,7 +70,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Équipe : chef élu ce tour ; un suiveur lit le plan du chef (exécuté s'il vaut encore), sinon son intention ou l'ordre de cible.
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
 		const leading = leaderId === null || leaderId === me.id
-		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false))
+		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false, context.threat))
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
 		const approach: TacticalPlan | null = team?.plan ? null : guarded(FILE, "passiveApproach", () => passiveApproach(me, context))

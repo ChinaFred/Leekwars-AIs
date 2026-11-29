@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { contextForAlly, enemyModelOptions, teamTargetRule } from "../Brain/TurnObservation.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
+import type { ThreatMap } from "../Classes/Context/ThreatMap.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { TacticalPlan, weaponSegmentsOf } from "../Classes/Plannification/TacticalTypes.js"
@@ -26,7 +27,8 @@ const FILE = "src/Team/TeamPlans.ts"
  *
  * À son tour, l'allié (`followLeaderPlan`) EXÉCUTE le plan s'il vaut encore : même tour, allié sur la case prévue, ennemis aux
  * cases prévues et cible vivante, PT et PM suffisants, puces prêtes et armes connues (puces, armes, cible, alliés et cases sont
- * reliés à ses objets du tour par leur `id` et leurs coordonnées). Sinon il S'EN INSPIRE : son propre livre reprend l'INTENTION du
+ * reliés à ses objets du tour par leur `id` et leurs coordonnées), danger annoncé de la case finale au moins celui de SA carte du
+ * tour quand elle la contient. Sinon il S'EN INSPIRE : son propre livre reprend l'INTENTION du
  * plan, même cible (si elle est touchable) et même soutien d'allié (soin ou boost du même poireau, seul soutien d'allié permis).
  * Hypothèses non vérifiées en combat : PT d'un allié hors de son tour (le plus grand `tp` vu), ordre de jeu, coût en opérations.
  */
@@ -225,8 +227,18 @@ function receivePlan(me: Me, leaderId: number, useBoard: boolean): SentPlan | nu
 	return best
 }
 
-/** Plan relié aux objets du tour de `me`, ou la raison pour laquelle il ne vaut plus. */
-function bindPlan(me: Me, sent: SentPlan): { plan: TacticalPlan } | { reason: string } {
+/**
+ * Bruit des nombres à virgule seulement, pas un seuil tactique : le danger du plan est relu `(carte - coffre) + coffre`
+ * (`BookPlanner.ts`), ma carte donne `carte` ; à cartes identiques, aucun rejet.
+ */
+const DANGER_EPSILON = 1e-6
+
+/**
+ * Plan relié aux objets du tour de `me`, ou la raison pour laquelle il ne vaut plus. `threat` : MA carte de danger du tour ; si elle
+ * donne à la case finale plus que le danger annoncé par le chef, le plan ne vaut plus (son livre re-décide). Sans carte de moi pour ce
+ * tour, carte tronquée ou case absente de ma carte (atteinte par un boost de PM) : pas de contrôle.
+ */
+function bindPlan(me: Me, sent: SentPlan, threat: ThreatMap | null): { plan: TacticalPlan } | { reason: string } {
 	if (sent.turn !== Fight.turn) return { reason: "plan from another turn" }
 	if (me.cell.x !== sent.origin[0] || me.cell.y !== sent.origin[1]) return { reason: "not on the planned cell" }
 	const enemies = aliveEnemies()
@@ -272,6 +284,11 @@ function bindPlan(me: Me, sent: SentPlan): { plan: TacticalPlan } | { reason: st
 	const destination = Field.cellFromXY(sent.destination[0], sent.destination[1])
 	if (attack === null || protection === null || boosts === null || (sent.mpBoost >= 0 && mpBoost === undefined) ||
 		shotCell === null || destination === null) return { reason: "chip not ready" }
+	const own = threat === null || threat.truncated || threat.inputsTruncated || threat.entityId !== me.id || threat.turn !== Fight.turn
+		? null : threat.dangerAt(destination)
+	if (own !== null && own > sent.danger + DANGER_EPSILON) {
+		return { reason: `danger underestimated (own ${own.toFixed(1)} > plan ${sent.danger.toFixed(1)} at (${destination.x},${destination.y}))` }
+	}
 	const shots = segments.reduce((sum, segment) => sum + segment.shots, 0)
 	return {
 		plan: {
@@ -294,16 +311,18 @@ export function intentOf(sent: SentPlan): PlanIntent {
 }
 
 /**
- * Tour d'un allié (suiveur ou bulbe) : le plan du chef, relié à ses objets s'il vaut encore (`plan`), sinon son intention
- * (`intent`) et la raison ; rien sans plan reçu. Une ligne `[Team] leader plan`.
+ * Tour d'un allié (suiveur ou bulbe) : le plan du chef, relié à ses objets s'il vaut encore (`plan`, contrôle du danger par MA carte
+ * `threat`, voir `bindPlan`), sinon son intention (`intent`) et la raison ; rien sans plan reçu. Une ligne `[Team] leader plan`.
  */
-export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): { plan: TacticalPlan | null; intent: PlanIntent | null; reason: string } {
+export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean, threat: ThreatMap | null = null): {
+	plan: TacticalPlan | null; intent: PlanIntent | null; reason: string
+} {
 	const sent = receivePlan(me, leaderId, useBoard)
 	if (sent === null) {
 		log(() => `[Team] leader plan for #${me.id}: none received`, LOG_CONTEXT.STRATEGY)
 		return { plan: null, intent: null, reason: "no leader plan" }
 	}
-	const bound = bindPlan(me, sent)
+	const bound = bindPlan(me, sent, threat)
 	if ("plan" in bound) {
 		log(() => `[Team] leader plan for #${me.id}: executed as is (target #${sent.target})`, LOG_CONTEXT.STRATEGY)
 		return { plan: bound.plan, intent: null, reason: "leader plan" }
@@ -317,13 +336,14 @@ export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): {
 /**
  * Ce que le suiveur ou le bulbe donne à son tour : le plan du chef à exécuter (`plan`), sinon de quoi construire le sien, la cible
  * (intention du plan si elle est touchable, sinon l'ordre de cible, `followerFocus`) et le seul soutien d'allié permis (`allyAid`).
- * D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans effet sur le jeu.
+ * D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans effet sur le jeu. `reachable` et `threat` :
+ * ma zone et ma carte de danger du tour.
  */
-export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean): {
+export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean, threat: ThreatMap | null = null): {
 	readonly plan: TacticalPlan | null; readonly focus?: number; readonly allyAid?: { readonly allyId: number; readonly kind: AidKind }
 } {
 	guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
-	const leader = followLeaderPlan(me, leaderId, useBoard)
+	const leader = followLeaderPlan(me, leaderId, useBoard, threat)
 	if (leader.plan !== null) return { plan: leader.plan }
 	if (leader.intent === null) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }
 	const target = aliveEnemies().find((enemy) => enemy.id === leader.intent!.target && enemy.life > 0)

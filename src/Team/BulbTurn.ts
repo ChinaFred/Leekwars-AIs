@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -28,7 +28,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 		const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))
 		const context = { ...observeForBulb(me), hitMe: teamTargetRule }
 		const team = leaderId === null ? null
-			: guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, true))
+			: guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, true, context.threat))
 		log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, ${team?.plan ? "leader plan" : `focus #${team?.focus ?? "free"}`}`,
 			LOG_CONTEXT.STRATEGY)
 		if (team?.plan) {

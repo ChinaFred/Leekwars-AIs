@@ -250,7 +250,11 @@ attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`,
 `Operations`.
 
 **Plan du chef reçu** (suiveur et bulbe, `followLeaderPlan`, `Team/TeamPlans.ts`) : exécuté tel quel s'il vaut encore (ligne
-`[Team] leader plan for #… : executed as is`) ; sinon (`… : <raison>, own plan inspired by it`) le livre de l'allié garde la même
+`[Team] leader plan for #… : executed as is`) : même tour, même case, ennemis aux cases prévues, cible vivante, PT et PM suffisants,
+puces prêtes, armes connues, et danger annoncé de la case finale au moins celui de SA carte du tour (`bindPlan`, contexte du tour :
+`BookTurn.ts`, `observeForBulb` pour un bulbe ; à 1e-6 près, bruit des virgules : le plan relit `(carte − coffre) + coffre`) ; sa
+carte absente, tronquée ou sans cette case (boost de PM) : pas de contrôle ; danger plus élevé sur sa carte : raison `danger underestimated (own … > plan … at (x,y))`.
+Sinon (`… : <raison>, own plan inspired by it`) le livre de l'allié garde la même
 cible si elle est touchable et le même soutien d'allié comme seul permis ; sans plan reçu : ordre de cible.
 
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : observation
