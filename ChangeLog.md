@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Journal : ligne `RAM: utilisée/max (x%)` en fin de tour, juste après `Operations:` (aucun changement de comportement en combat).
 - 2026-11-29 — Paroles : le récit de fin de tour suit le nom du poireau (Poireautecteur : mangeaille et fête, sinon celui de Kassbi), plus le fichier d'IA joué (`LeekProfile.storyOf`).
 - 2026-11-29 — Équipe : chaque poireau annonce ses poids par message ; le chef planifie chaque allié avec ce profil (avant : le sien), aucun plan tant qu'il est inconnu.
 - 2026-11-29 — Poireautecteur soigneur : soin perso et allié pesés 2 (avant 0,5 comme Kassbi), le reste inchangé ; effet seul quand il planifie lui-même.
