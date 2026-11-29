@@ -21,7 +21,10 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
    m'y infliger au tour suivant. Elle est calculée à partir des cases atteignables des ennemis, de leurs armes et puces
    connues et de la ligne de vue. Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case,
-   moteur `1 − 0,2 × distance`). Le danger des coffres y est ajouté.
+   moteur `1 − 0,2 × distance`). Le danger des coffres y est ajouté. Dans le moteur, une entité vivante bloque la vue (sauf
+   l'appelant) : la ligne de vue d'une paire (case de tir, case visée) n'est gardée en cache que tant que les entités vivantes
+   autres que l'appelant restent sur leurs cases. Le cache sert ainsi aux cartes d'un même tour (carte du tour, zone à PM + gain,
+   zone visée) et il est vidé au tour suivant, au tour d'un bulbe, ou quand une entité est déplacée, invoquée ou tuée.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut, car ils coûtent beaucoup
    d'opérations (290 000 à 690 000 pour la zone visée).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès.

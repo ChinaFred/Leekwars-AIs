@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -92,7 +92,7 @@ export interface ShotCellsProvider {
 	readonly lineOfSightCalls?: number
 }
 
-/** Entrées maximales du cache de ligne de vue partagé (mémoire du combat bornée ; vidé au-delà). */
+/** Entrées maximales du cache de ligne de vue partagé (mémoire bornée ; vidé au-delà). */
 export const MAX_SIGHT_CACHE = 20000
 
 /** Clé numérique d'une paire ordonnée de cases (coordonnées décalées pour rester positives). */
@@ -106,10 +106,10 @@ function pairKey(from: Cell, to: Cell): number {
  * Méthode géométrique : distance de Manhattan |dx| + |dy| dans [minRange, maxRange], motif du type de
  * lancer (`isCellInLaunchPattern`, hypothèse de masque), puis — seulement si `item.needsLos` et seulement
  * après ces deux filtres — `Field.lineOfSight(from, target)`, mémorisée par paire ordonnée (S, X). Le cache
- * peut être FOURNI et partagé entre cartes (`EnemyMemory` le garde tout le combat) : les obstacles sont fixes,
- * une paire déjà vue ne coûte plus d'appel. Vérifié dans le moteur (leek-wars-generator, `FieldClass.lineOfSight` →
- * `Map.verifyLoS`) : une case occupée par une entité, hors départ, arrivée et case du poireau qui appelle, bloque la vue ;
- * le cache partagé fige donc une réponse qui dépend de la position des entités au moment de l'appel (non corrigé).
+ * peut être FOURNI et partagé entre cartes : une paire déjà vue ne coûte plus d'appel. Vérifié dans le moteur
+ * (leek-wars-generator, `FieldClass.lineOfSight` → `Map.verifyLoS`) : une case occupée par une entité, hors départ, arrivée
+ * et case du poireau qui appelle, bloque la vue ; la réponse dépend donc de la position des entités, et le fournisseur du
+ * cache le vide dès qu'elle change (`EnemyMemory.sightProvider`).
  * `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`).
  *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un

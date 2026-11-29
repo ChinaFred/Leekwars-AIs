@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
@@ -175,13 +175,13 @@ function observeReachableCells(me: Me, allies: EntityList, living: EntityList): 
 }
 
 /**
- * Calcule la carte de danger utilisée par planAct à partir des cases atteignables.
+ * Calcule la carte de danger utilisée par planAct à partir des cases atteignables (alliés : clé de son cache de ligne de vue).
  * Une erreur est journalisée sans interrompre le tour. Un seul log court par tour ; son coût
  * est inclus dans la ligne d'opérations de `logTurnOperations`.
  */
-function observeThreatMap(me: Me, living: EntityList): void {
+function observeThreatMap(me: Me, allies: EntityList, living: EntityList): void {
 	guarded("observeThreatMap", () => {
-		const update = enemyMemory.updateThreatMap(me, living(), Fight.turn, aliveChests())
+		const update = enemyMemory.updateThreatMap(me, living(), Fight.turn, aliveChests(), allies())
 		if (update === null) {
 			log("[Threat] unavailable", LOG_CONTEXT.THREAT)
 			return
@@ -268,7 +268,7 @@ export function observeTurn(me: Me): void {
 	observeChests(me)
 	observeReachableCells(me, allies, living)
 	displayAccessibleZones(me, allies, living)
-	observeThreatMap(me, living)
+	observeThreatMap(me, allies, living)
 	displayDangerZone()
 	displayTargetZone(me)
 	observeStagnation(me, living)
@@ -340,7 +340,7 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 export function observeForBulb(me: Me): TacticalContext {
 	let context: TacticalContext = { reachable: null, threat: null }
 	guarded("observeForBulb", () => {
-		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests())
+		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests(), {}, Fight.getAllies())
 	})
 	return context
 }
@@ -368,8 +368,9 @@ export function contextForAlly(ally: Me): TacticalContext {
 	let context: TacticalContext = { reachable: null, threat: null }
 	guarded("contextForAlly", () => {
 		// Fin de mon tour : la carte de l'allié n'a plus à laisser sa place à ma recherche ; plafond des plans d'alliés (`TEAM_PLANS`).
+		// Positions actuelles (après mes actions) : clé du cache de ligne de vue.
 		context = enemyMemory.updateAllyContext(ally, Fight.turn, null, aliveChests(),
-			{ ceilingFraction: OPS_BUDGET.TEAM_PLANS, label: `carte de danger de l'allié #${ally.id}` })
+			{ ceilingFraction: OPS_BUDGET.TEAM_PLANS, label: `carte de danger de l'allié #${ally.id}` }, [...Fight.getAllies(), ...aliveEnemies()])
 	})
 	return context
 }

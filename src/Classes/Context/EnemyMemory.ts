@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -105,8 +105,11 @@ export class EnemyMemory {
 	 * leur entrée, jamais à la place de la mienne ; retirées à leur mort.
 	 */
 	private readonly allyThreatMaps = new Map<number, ThreatMap>()
-	/** Lignes de vue (case de tir, case visée) déjà demandées : les obstacles sont fixes pendant le combat. */
+	/** Lignes de vue (case de tir, case visée) déjà demandées, valables tant que `sightKey` ne change pas (`sightProvider`). */
 	private readonly sightCache = new Map<number, boolean>()
+	private sightKey: string | null = null
+	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
+	private threatSightKey = ""
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -306,9 +309,12 @@ export class EnemyMemory {
 	 * (`maxMpSeen`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
 	 * offensif, ≤ ~4 × 500 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
-	 * cases à leur portée (`ChestDanger.ts`).
+	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
+	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`).
 	 */
-	updateThreatMap(me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = []): ThreatUpdate | null {
+	updateThreatMap(
+		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = []
+	): ThreatUpdate | null {
 		// Une exception plus bas ne doit pas laisser la carte du tour précédent passer pour celle du tour courant.
 		this.threatMap = null
 		this.threatInputs = null
@@ -317,8 +323,9 @@ export class EnemyMemory {
 			return null
 		}
 		const inputs = this.enemyInputs(me, enemies, turn)
+		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
 		const map = buildThreatMap(me, mine, inputs, turn, {
-			provider: new GeometricShotCells(this.sightCache),
+			provider: this.sightProvider(this.threatSightKey),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined
 		})
 		this.threatMap = map
@@ -375,11 +382,13 @@ export class EnemyMemory {
 	/**
 	 * Zone atteignable et carte de danger d'un ALLIÉ, rangées DANS SON ENTRÉE (zone : son profil ami, lue par `getReachable` ; carte :
 	 * `getAllyThreatMap`), jamais à la place des miennes. `enemies` : entrées ennemies recalculées aux positions actuelles (tour d'un
-	 * bulbe) ; null : celles de ma carte du tour (plan que le chef calcule en fin de son tour ; pas de carte sans carte du tour).
+	 * bulbe, appelant = l'allié) ; null : celles de ma carte du tour (plan que le chef calcule en fin de son tour, appelant = le chef,
+	 * `Fight.me` ; pas de carte sans carte du tour). `field` : autres entités du combat aux positions actuelles (alliés, et ennemis si
+	 * `enemies` est null), avec `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`).
 	 */
 	updateAllyContext(
 		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = [],
-		limits: Pick<ThreatMapOptions, "ceilingFraction" | "label"> = {}
+		limits: Pick<ThreatMapOptions, "ceilingFraction" | "label"> = {}, field: readonly Entity[] = []
 	): { reachable: ReachableCells; threat: ThreatMap | null } {
 		const profile = this.friendlyProfileOf(ally, turn)
 		profile.observeMp(ally.mp)
@@ -388,8 +397,9 @@ export class EnemyMemory {
 		// Positions actuelles : PM des ennemis relevés comme au début de mon tour (`updateReachable`), puis entrées recalculées.
 		if (enemies !== null) for (const enemy of enemies) if (enemy.life > 0) this.identify(enemy, turn).observeMp(enemy.mp)
 		const inputs = enemies === null ? this.threatInputs : this.enemyInputs(ally, enemies, turn)
+		const caller = enemies === null ? Fight.me?.id : ally.id
 		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
-			provider: new GeometricShotCells(this.sightCache),
+			provider: this.sightProvider(sightKeyOf(caller, [field, enemies, chests])),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined, ...limits
 		})
 		if (threat === null) this.allyThreatMaps.delete(ally.id)
@@ -411,7 +421,7 @@ export class EnemyMemory {
 		if (this.threatMap === null || this.threatInputs === null) {
 			return null
 		}
-		return buildThreatMap(me, reachable, this.threatInputs, turn, { provider: new GeometricShotCells(this.sightCache) })
+		return buildThreatMap(me, reachable, this.threatInputs, turn, { provider: this.sightProvider(this.threatSightKey) })
 	}
 
 	/**
@@ -425,7 +435,23 @@ export class EnemyMemory {
 		if (known === null || this.threatInputs === null) {
 			return null
 		}
-		return buildTargetZone(me, this.threatInputs, known.turn, { provider: new GeometricShotCells(this.sightCache), known })
+		return buildTargetZone(me, this.threatInputs, known.turn, { provider: this.sightProvider(this.threatSightKey), known })
+	}
+
+	/**
+	 * Fournisseur de ligne de vue des cartes. `Field.lineOfSight` dépend des entités (moteur `Map.verifyLoS` : une entité vivante
+	 * bloque, sauf aux cases de départ et d'arrivée et à celle de l'appelant `Fight.me`) ; les obstacles sont fixes. Le cache est
+	 * donc partagé tant que la clé `sightKeyOf` (cases occupées par les entités vivantes autres que l'appelant) ne change pas (cartes
+	 * d'un même tour : carte du tour, zone à PM + gain, zone visée) et vidé sinon : autre tour, autre appelant (tour d'un bulbe), entité
+	 * déplacée, invoquée ou tuée (combat 55084891 tour 16 : paire 338 → 212 bloquée par Kassbi au tour d'un bulbe, gardée en cache,
+	 * Flash de 129 sur une case notée à danger 0).
+	 */
+	private sightProvider(key: string): GeometricShotCells {
+		if (key !== this.sightKey) {
+			this.sightCache.clear()
+			this.sightKey = key
+		}
+		return new GeometricShotCells(this.sightCache)
 	}
 
 	private friendlyProfileOf(entity: Entity, turn: number): EntityProfile {
@@ -638,6 +664,24 @@ export class EnemyMemory {
 		if (aliveEnemies <= 1) profile.damageToMe += loss
 		return reported
 	}
+}
+
+/** Entité vue par la clé de ligne de vue : un coffre (`ChestView`) n'a pas d'id. */
+type Occupant = { readonly id?: number; readonly life: number; readonly cell: Cell | null }
+
+/**
+ * Clé du cache de ligne de vue : cases (id, triés) occupées par une entité vivante des `lists` autre que l'appelant `callerId` (sa case
+ * ne bloque pas). Seule l'occupation compte pour `Field.lineOfSight` : mêmes cases occupées, même clé, quelle que soit la façon de
+ * lister les entités (doublons compris).
+ */
+function sightKeyOf(callerId: number | undefined, lists: readonly (readonly Occupant[] | null)[]): string {
+	const cells = new Set<number>()
+	for (const list of lists) {
+		for (const entity of list ?? []) {
+			if (entity.id !== callerId && entity.life > 0 && entity.cell) cells.add(entity.cell.id)
+		}
+	}
+	return [...cells].sort((a, b) => a - b).join(";")
 }
 
 function isChipItem(item: Item): item is Chip {
