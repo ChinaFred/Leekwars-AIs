@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -11,6 +11,8 @@ export interface TurnOutcome {
 	readonly damage: number
 	/** Soin crédité : au plus mes PV manquants. */
 	readonly heal: number
+	/** Soin crédité sur un poireau allié (tour 1) : au plus ses PV manquants ; pesé comme `heal`, sans effet sur mes PV simulés. Absent : 0. */
+	readonly allyHeal?: number
 	/** Danger évité par les boucliers de ce tour : min(danger, A + danger × R / 100). */
 	readonly shield: number
 	/** Danger de la case finale après boucliers ; 0 si le tour tue le dernier ennemi. */
@@ -39,7 +41,7 @@ export const PROGRESS_WEIGHT = 1.25
 function weighted(name: string, w: Weights): BookObjective {
 	return {
 		name,
-		score: (o) => w.damage * o.damage + w.heal * o.heal + w.shield * o.shield - w.exposed * o.exposed + (o.kills ? w.kill * o.damage : 0) +
+		score: (o) => w.damage * o.damage + w.heal * (o.heal + (o.allyHeal ?? 0)) + w.shield * o.shield - w.exposed * o.exposed + (o.kills ? w.kill * o.damage : 0) +
 			(o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }

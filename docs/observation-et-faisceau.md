@@ -81,9 +81,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cibles** (`targetEnemies`, `Targets.ts`) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
   aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
-- **Soin d'urgence** (équipe, tout poireau, chef compris, `Team/TeamHeal.ts`) : avant la recherche, un poireau allié à 50 % de PV ou
-  moins est soigné s'il est à portée d'une puce de soin prête depuis ma case ; le livre planifie ensuite avec les PT restants. Mon
-  propre soin reste au livre. Ligne `[Team] heal`.
+- **Alliés soignables** (équipe) : les poireaux alliés vivants et blessés (jamais un bulbe, jamais moi), si le profil permet le soin
+  (`BookOptions.allies`, `BeamEnv.allies`) : patients possibles du tour 1 seulement.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
   (message de ce tour ou du précédent ; sinon règle locale : ennemi le plus proche du chef, à égalité le plus petit `id`). Si une
   case de tir native d'une arme ou d'une puce de dégâts prête sur cette cible est dans sa zone atteignable (`focusInReach`), le
@@ -107,14 +106,16 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
    note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
    meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
-   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`).
+   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce de soin pur
+   prête atteint un poireau allié blessé (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » est construit
+   aussi (combo relu avec les PT restants), dans son propre groupe d'actions.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ;
    - danger exposé = danger de la case finale, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de 1000.
 3. **Score d'un tour** (objectif `damage`, agressivité 50) :
-   `1 × dégâts + 0,5 × soin − 0,5 × danger exposé + 0,5 × dégâts si la cible meurt`, et `+ 1,25 × progrès vers
+   `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts si la cible meurt`, et `+ 1,25 × progrès vers
    l'ennemi` seulement si le tour n'inflige aucun dégât. La pénalité létale s'ajoute dans tous les profils.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
    les 12 meilleurs groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche :
@@ -175,7 +176,7 @@ Ordre des actions :
 1. boost de PM, s'il y en a un (échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
 2. déplacement vers la case de tir ;
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
-4. protections (soin, bouclier) ;
+4. protections (soin, bouclier), puis soin d'un poireau allié si le livre l'a retenu (`plan.allyHeals`, journal `ally heal`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
 6. puces offensives ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ;
@@ -190,8 +191,7 @@ Garde-fous :
 - L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
-Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), soin d'un poireau allié avec les PT restants
-(soin non gâché : `healTeam`, ligne `[Team] heal`), invocation d'un bulbe avec les PT restants si une
+Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
 puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA du bulbe passée en 3e argument : `playBulbTurn` ;
 journal `[Team] summon`), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et

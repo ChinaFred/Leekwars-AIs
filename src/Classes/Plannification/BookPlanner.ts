@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -9,7 +9,7 @@ import { toCandidate } from "../Context/ShotPlan.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
+	AllyPatient, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
@@ -43,6 +43,11 @@ export interface BookOptions {
 	 * (dégâts, mise à mort, progrès) ; les autres ennemis restent des obstacles et comptent dans la carte de danger.
 	 */
 	readonly focus?: number
+	/**
+	 * Poireaux alliés vivants (sans invocations ni moi) : ceux qui sont blessés peuvent recevoir un soin au tour 1 du livre
+	 * (`BeamEnv.allies`), si le profil permet le soin ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
+	 */
+	readonly allies?: readonly Entity[]
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -58,7 +63,8 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 		const names = step.combo.items.map((i) => (items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`)
 		return `[${step.shotCell.id}>${step.finalCell.id} ${names.join("+") || "-"}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
-			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""} ` +
+			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
+			`${step.allyHeal !== null ? ` ally heal:${step.allyHeal.support.chip.name}>#${step.allyHeal.ally.entity.id} ${(step.outcome.allyHeal ?? 0).toFixed(1)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
@@ -73,6 +79,12 @@ function bookTargets(options: BookOptions): { living: Entity[]; eligible: Entity
 	const eligible = targetEnemies(living, options.hitMe ?? (() => false))
 	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
 	return { living, eligible, targets: focused === null ? eligible : [focused], focused }
+}
+
+/** Poireaux alliés blessés et vivants (jamais moi), avec leurs PV manquants : patients possibles du tour 1. */
+function woundedAllies(me: Me, allies: readonly Entity[] | undefined): AllyPatient[] {
+	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0 && ally.life < ally.maxLife)
+		.map((ally) => ({ entity: ally, cell: ally.cell, missing: ally.maxLife - ally.life }))
 }
 
 export interface BeamRun {
@@ -182,7 +194,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			if (seen === undefined) { budget.tick(1); meter.lineOfSight++; sight.set(id, seen = Field.lineOfSight(from, to)) }
 			return seen
 		},
-		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding })
+		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
+		allies: profile.allowHealing ? woundedAllies(me, options.allies) : []
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, options.depth ?? BEAM_DEPTH)
@@ -300,6 +313,7 @@ function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], dep
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
 		chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip),
 		protection: step.supports.map((support) => support.chip),
+		allyHeals: step.allyHeal === null ? undefined : [{ chip: step.allyHeal.support.chip, ally: step.allyHeal.ally.entity }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
 		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,
