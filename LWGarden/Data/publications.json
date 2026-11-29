@@ -891,5 +891,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "b0d7f62",
+  "account": "Kassbi",
+  "published_at": 1795970916,
+  "published_at_iso": "2026-11-29T16:48:36Z",
+  "commit": "b0d7f62f8a3594e3858fe48acdd5e6ccefc16970",
+  "committed_at": 1795970210,
+  "subject": "fix(livre): la cible désignée ne réduit plus l'état simulé à elle seule",
+  "message": "fix(livre): la cible désignée ne réduit plus l'état simulé à elle seule\n\nPourquoi : avec une cible désignée par le chef, l'état du faisceau ne contenait qu'elle ; la tuer comptait comme une victoire (exposition 0, aucune pénalité létale, plus de tour simulé) alors que d'autres ennemis vivaient et figuraient dans la carte de danger : un suiveur pouvait finir sur une case mortelle en se croyant en sécurité.\nVersion: Un poireau qui suit la cible du chef sait que les autres ennemis le menacent encore après l'avoir tuée.\nStratégie: l'état simulé contient tous les ennemis éligibles (victoire, danger, déplacement et soin simulés) ; tirs principaux, candidat sans tir et progrès ne visent que la cible désignée tant qu'elle vit dans l'état (BeamEnv.focus), puis ciblage libre (suite « achever puis entamer » comprise) ; borne enemies bound sur les ennemis visés (1 avec cible désignée). Monde de régression (A désignée 81 PV, B 400 PV, mes 300 PV, 1 PM) : avant, A tuée sur X (B y fait 320) comptée victoire, 121,5, pas de tour 2 ; après, X létale (-1058,5), retenu Y sans danger : flame+spark sur A puis magnum sur B, 196,5, tour 2 sur B (profondeur 2 : 286,5). Sans cible désignée : inchangé. Coût (unités) inchangé tant que la cible survit sur l'horizon ; plus de tours et de suites quand elle meurt (109 -> 685, 571 -> 3036) ; déplacements simulés +41 à +72 % ; ops réelles non mesurées. Le plan du chef pour un allié est rejeté (« enemies moved ») dès qu'un ennemi éligible a bougé, comme sans cible désignée.\nTests: npm run typecheck ; npm test (948 réussis, 0 échec) ; book-focus (5, échouent tous sur a4f3991) : fausse victoire, tour 2 après la mort, ciblage restreint, suite après la mise à mort ; book-beam-equivalence, book-follow-up, team-*, poireautecteur-entry, subordinate-entry inchangés.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cogNrtbZjEq1wNGMo",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
