@@ -652,6 +652,21 @@ test("the plan switches between two shots and protection at the score crossover"
 	}
 })
 
+// Moteur : un bouclier absolu retire A à CHAQUE coup (jamais consommé) ; le plan conjoint lit les coups de chaque ennemi (`breakdownAt`).
+test("the shield is judged hit by hit: six small hits are worth a 25-point shield that one big hit of the same total is not", () => {
+	// Bouclier de 25 pour 2 PT contre un tir de 15 (w = 0,5). Danger 60 : six coups de 10 (crédit 60 : 30 > 15, bouclier puis un tir) ou un
+	// coup de 60 (crédit 25 : 12,5 < 15, deux tirs). Avant (réserve) : crédit 25 dans les deux cas, deux tirs.
+	const run = (hits) => {
+		const w = world({ tp: 4, gun: item("gun", 2, 15), chips: [shield(2, 25)], danger: () => 60, ...shieldable })
+		const context = w.context()
+		for (const entry of context.threat.byKey.values()) entry.breakdown = [{ enemyId: 2, name: "enemy0", damage: 60, hits }]
+		planAct(w.me, w.profile, context)
+		return w.events
+	}
+	assert.deepEqual(run([10, 10, 10, 10, 10, 10]), ["chip:shield:1", "shoot:2"])
+	assert.deepEqual(run([60]), ["shoot:2", "shoot:2"])
+})
+
 test("search boundaries retain a complete incumbent where permitted", () => {
 	for (const [start, max, below, boundary] of [
 		[600, 1000, 949, 950], [1000, 10000, 6999, 7000]

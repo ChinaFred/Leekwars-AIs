@@ -181,7 +181,11 @@ export function world({ turn = 12, k = KASSBI_STUCK, e = ENEMY_CORNER, enemyLife
 	const threat = memory.getThreatMap()
 	if (dangerOverride) {
 		const native = threat.dangerAt.bind(threat)
+		const nativeParts = threat.breakdownAt.bind(threat)
 		threat.dangerAt = (cell) => dangerOverride(cell, native(cell)) ?? native(cell)
+		// Danger imposé : le détail par coup de la carte réelle ne le décrit plus ; sans détail, le danger est un seul bloc (mes boucliers
+		// le lisent alors comme avant les coups par ennemi, `ShieldedDanger.ts`).
+		threat.breakdownAt = (cell) => dangerOverride(cell, native(cell)) == null ? nativeParts(cell) : []
 	}
 	const profile = new LeekProfile()
 	const context = { reachable: memory.getReachable(me.id), threat, ...(stagnation ? { stagnation } : {}) }

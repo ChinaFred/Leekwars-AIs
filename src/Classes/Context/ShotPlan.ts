@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -347,6 +347,25 @@ function candidateOf(item: ShotItem, isChip: boolean, damage: number): ShotCandi
 	return { item, isChip, damage, cost, uses, ratio: damage / cost }
 }
 
+/**
+ * Dégâts de chaque coup d'UN tir, un par feature `DAMAGE` (le moteur applique les boucliers à chaque effet : `EffectDamage`), dont la
+ * somme vaut `candidate.damage` (force et éclaboussure comprises). null : aucun coup que les boucliers réduisent (poison pur).
+ */
+export function featureHits(candidate: ShotCandidate): readonly number[] | null {
+	const base = baseMeanDamage(candidate.item)
+	if (!(base > 0)) {
+		return null
+	}
+	const scale = candidate.damage / base
+	const hits: number[] = []
+	for (const feature of candidate.item.features) {
+		if (feature.type === Effect.DAMAGE) {
+			hits.push((feature.minValue + feature.maxValue) / 2 * scale)
+		}
+	}
+	return hits
+}
+
 /** Tri par dégâts/PT décroissant, stable (à égalité l'ordre d'origine est conservé). */
 export function sortByRatio(candidates: readonly ShotCandidate[]): ShotCandidate[] {
 	return candidates
@@ -365,15 +384,21 @@ export interface ShotPlan {
 	readonly chips: readonly Chip[]
 	/** PT dépensés par le plan. */
 	readonly tpUsed: number
+	/** Dégâts de CHAQUE coup soumis aux boucliers (un par feature `DAMAGE` de chaque tir ou lancer, `featureHits`) : `damage` = Σ `hits` + `unshielded`. */
+	readonly hits: readonly number[]
+	/** Part des dégâts qu'aucun bouclier ne réduit (poison pur, `poisonCandidate`). */
+	readonly unshielded: number
 }
 
-export const EMPTY_PLAN: ShotPlan = { damage: 0, weapon: null, weaponShots: 0, chips: [], tpUsed: 0 }
+export const EMPTY_PLAN: ShotPlan = { damage: 0, weapon: null, weaponShots: 0, chips: [], tpUsed: 0, hits: [], unshielded: 0 }
 
 /** État du sac à dos pour un coût EXACT : dégâts, tirs d'arme, et dernier groupe de lancers d'une puce (chaîné). */
 interface ShotState {
 	readonly damage: number
 	readonly shots: number
 	readonly chip: Chip | null
+	/** Candidat de `chip` (dégâts par lancer, force et éclaboussure comprises) : source de `ShotPlan.hits`. */
+	readonly shot: ShotCandidate | null
 	readonly casts: number
 	readonly previous: ShotState | null
 }
@@ -392,11 +417,11 @@ interface ShotState {
 export function planShots(tp: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[]): ShotPlan {
 	const budget = Number.isFinite(tp) && tp > 0 ? Math.floor(tp) : 0
 	let states: Array<ShotState | undefined> = new Array(budget + 1)
-	states[0] = { damage: 0, shots: 0, chip: null, casts: 0, previous: null }
+	states[0] = { damage: 0, shots: 0, chip: null, shot: null, casts: 0, previous: null }
 	if (weapon !== null && Number.isInteger(weapon.cost)) {
 		const limit = Math.min(Math.floor(budget / weapon.cost), weapon.uses)
 		for (let shots = 1; shots <= limit; shots++) {
-			states[shots * weapon.cost] = { damage: shots * weapon.damage, shots, chip: null, casts: 0, previous: null }
+			states[shots * weapon.cost] = { damage: shots * weapon.damage, shots, chip: null, shot: null, casts: 0, previous: null }
 		}
 	}
 	for (const chip of chips) {
@@ -415,7 +440,7 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 				}
 				const damage = previous.damage + casts * chip.damage
 				if (best === undefined || damage > best.damage) {
-					best = { damage, shots: previous.shots, chip: chip.item as Chip, casts, previous }
+					best = { damage, shots: previous.shots, chip: chip.item as Chip, shot: chip, casts, previous }
 				}
 			}
 			next[spent] = best
@@ -439,10 +464,29 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 		groups.push(state)
 	}
 	const picked: Chip[] = []
+	const hits: number[] = []
+	let unshielded = 0
+	// Coups du plan : une fois par plan retenu (O(coups)), jamais pendant la recherche.
+	const addHits = (shot: ShotCandidate, count: number): void => {
+		const per = featureHits(shot)
+		if (per === null) {
+			unshielded += shot.damage * count
+			return
+		}
+		for (let c = 0; c < count; c++) {
+			for (const hit of per) hits.push(hit)
+		}
+	}
+	if (best.shots > 0 && weapon !== null) {
+		addHits(weapon, best.shots)
+	}
 	for (let i = groups.length - 1; i >= 0; i--) {
 		const group = groups[i]!
 		for (let cast = 0; cast < group.casts && group.chip !== null; cast++) {
 			picked.push(group.chip)
+		}
+		if (group.shot !== null) {
+			addHits(group.shot, group.casts)
 		}
 	}
 	return {
@@ -450,7 +494,9 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 		weapon: best.shots > 0 && weapon !== null ? (weapon.item as Weapon) : null,
 		weaponShots: best.shots,
 		chips: picked,
-		tpUsed
+		tpUsed,
+		hits,
+		unshielded
 	}
 }
 

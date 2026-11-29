@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
+import type { ThreatPart } from "../Context/ShieldedDanger.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
@@ -83,8 +84,8 @@ export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approa
 export interface KnownDanger {
 	readonly cell: Cell
 	readonly danger: number
-	/** Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement) ; absentes : aucune part connue. */
-	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number }>
+	/** Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement, coups compris : `ThreatPart`) ; absentes : aucune part connue. */
+	readonly parts?: readonly ThreatPart[]
 }
 
 /**

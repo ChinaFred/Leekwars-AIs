@@ -66,10 +66,13 @@ test("shield duration: a 3-turn shield still absorbs at the next simulated turn,
 	assert.deepEqual(long[1].supports, [], "not recast: only the carried shield is credited")
 })
 
-test("shield duration: the absolute shield is consumed by the hits, not credited twice", () => {
-	// Bouclier 30 sur danger 400 : tout part au premier tour, rien ne reste au suivant.
+test("shield duration: the absolute shield is a fixed removal per hit, never consumed: credited again every turn it lasts", () => {
+	// Moteur (`EffectDamage`) : `d -= d x relatif / 100 + absolu` à chaque coup, aucune réserve de points. Bouclier 30 sur 3 tours, danger 400
+	// (carte sans détail par coup : un seul bloc) : 30 retirés à chaque phase adverse tant qu'il dure (avant : 30 puis 0, modèle de réserve).
 	const steps = credits(best(world({ chips: [shieldChip(3, 30)], danger: () => 400, enemies: [[22, 5, 5000]] })))
-	assert.deepEqual(steps.map((c) => c.shield), [30, 0])
+	assert.deepEqual(steps.map((c) => c.shield), [30, 30])
+	const brief = credits(best(world({ chips: [shieldChip(1, 30)], danger: () => 400, enemies: [[22, 5, 5000]] })))
+	assert.deepEqual(brief.map((c) => c.shield), [30, 0], "a 1-turn shield still ends after the phase it covers")
 })
 
 test("a shield already active on me is credited and expires with its turns", () => {
@@ -106,4 +109,39 @@ test("Knowledge (+250-270 wisdom) is cast before the heal and amplifies it: 40 x
 test("Knowledge is not cast at full life (nothing to heal)", () => {
 	const steps = credits(best(world({ chips: [cure(40), knowledge()], danger: () => 0, enemies: [[22, 5, 5000]] })))
 	assert.deepEqual(steps[0].boosts, [])
+})
+
+// --- boucliers coup par coup : moteur `EffectDamage`, `d -= d x relatif / 100 + absolu` à CHAQUE coup, plancher 0 ; jamais consommé ---
+// La carte de danger donne les coups de chaque ennemi (`ThreatMap.breakdownAt`, `hits`) ; ici posés à la main sur toutes les cases.
+const withHits = (w, parts) => {
+	for (const entry of w.context.threat.byKey.values()) entry.breakdown = parts
+	return w
+}
+const part = (hits, unshielded = 0) => [{ enemyId: 2, name: "enemy0", damage: hits.reduce((a, b) => a + b, unshielded), hits, unshielded }]
+
+test("per hit: five small hits are cancelled by a 10-point shield, one big hit of the same total mostly passes it", () => {
+	const run = (hits) => credits(best(withHits(world({ chips: [shieldChip(1, 10)], danger: () => 50, enemies: [[22, 5, 5000]] }), part(hits))))[0]
+	assert.equal(run([10, 10, 10, 10, 10]).shield, 50, "5 x min(10, 10)")
+	assert.equal(run([50]).shield, 10, "one removal of 10")
+	assert.equal(run([30, 10, 5, 5]).shield, 10 + 10 + 5 + 5)
+})
+
+test("per hit: the beam casts the shield against small hits and keeps its two shots against one big hit", () => {
+	// Même danger 50 : 2 tirs de 20 (40 - 0,5 x 50 = 15) contre bouclier + 1 tir (20 - 0,5 x (50 - crédit)). Petits coups : crédit 50, 20 ;
+	// gros coup : crédit 10, 0. Avant (réserve), crédit 10 dans les deux cas : jamais de bouclier.
+	const first = (hits) => best(withHits(world({ chips: [shieldChip(1, 10)], danger: () => 50, enemies: [[10, 5, 5000]] }), part(hits))).steps[0]
+	assert.deepEqual(first([10, 10, 10, 10, 10]).supports.map((s) => s.chip.name), ["shield"])
+	assert.deepEqual(first([50]).supports, [])
+})
+
+test("per hit: the shield is not consumed, the same hits are removed again at the next simulated turn", () => {
+	// 4 coups de 10 sous un bouclier de 30 sur 3 tours : 40 évités à chaque phase adverse (avant : 30 puis 0).
+	const steps = credits(best(withHits(world({ chips: [shieldChip(3, 30)], danger: () => 40, enemies: [[22, 5, 5000]] }), part([10, 10, 10, 10]))))
+	assert.deepEqual(steps.map((c) => c.shield), [40, 40])
+	assert.deepEqual(steps.map((c) => c.supports), [["shield"], []])
+})
+
+test("per hit: poison is not reduced by shields", () => {
+	const steps = credits(best(withHits(world({ chips: [shieldChip(3, 30)], danger: () => 40, enemies: [[22, 5, 5000]] }), part([], 40))))
+	assert.deepEqual(steps.map((c) => c.shield), [0, 0])
 })

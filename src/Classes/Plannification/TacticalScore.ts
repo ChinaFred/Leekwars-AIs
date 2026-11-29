@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { ShotCandidate, baseMeanDamage, maxUsesOf } from "../Context/ShotPlan.js"
+import { ThreatPart, shieldedCredit } from "../Context/ShieldedDanger.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	BoostOption, agilityBoostFutureDamage, pickAgilityBoost, pickBoost, pickTpBoost, strengthBoostFutureDamage,
@@ -148,9 +149,14 @@ export function protections(me: Me, healing: boolean, shielding: boolean, budget
 	return result
 }
 
-/** Ne crédite qu'un impact d'armure absolue, jamais tous les tirs potentiels. Heuristique, pas PV garantis. */
-export function shieldCredit(protection: Protection, danger: number): number {
-	return Math.min(danger, protection.absolute + danger * protection.relative / 100)
+/**
+ * Danger que mes protections retirent d'une case, COUP PAR COUP comme le moteur (`shieldedCredit` : chaque coup perd min(d, d × R / 100 + A),
+ * le bouclier absolu n'est jamais consommé). `parts` : détail du danger de la case (`ThreatMap.breakdownAt`, coups de chaque ennemi) ; sans
+ * détail, le danger est un seul bloc : `min(danger, A + danger × R / 100)`. Modèle moyen, sans critique, pas PV garantis.
+ */
+export function shieldCredit(protection: Protection, danger: number, parts?: readonly ThreatPart[]): number {
+	if (protection.absolute <= 0 && protection.relative <= 0) return 0
+	return shieldedCredit(danger, parts, protection.absolute, protection.relative)
 }
 
 /**
@@ -337,17 +343,18 @@ export function woundedRiskFactor(target: Entity | undefined): number {
  * Estimation du modèle, pas une garantie de survie (critiques, buffs recastés et armes inconnues non prévus).
  */
 export function riskCost(
-	me: Me, weight: number, protection: Protection, danger: number, kills: boolean, lifeFraction: number
+	me: Me, weight: number, protection: Protection, danger: number, kills: boolean, lifeFraction: number,
+	parts?: readonly ThreatPart[]
 ): number {
 	if (kills) return 0
-	const exposed = danger - shieldCredit(protection, danger)
+	const exposed = danger - shieldCredit(protection, danger, parts)
 	const limit = (me.life + protection.heal) * lifeFraction
 	return weight * exposed + (exposed >= limit ? LETHAL_PENALTY + exposed - limit : 0)
 }
 
 /** Seuil létal de `riskCost` atteint ? Alors `N` = 0 : aucune valeur future ne rachète une case où je peux mourir. */
-export function lethal(me: Me, protection: Protection, danger: number, lifeFraction: number): boolean {
-	return danger - shieldCredit(protection, danger) >= (me.life + protection.heal) * lifeFraction
+export function lethal(me: Me, protection: Protection, danger: number, lifeFraction: number, parts?: readonly ThreatPart[]): boolean {
+	return danger - shieldCredit(protection, danger, parts) >= (me.life + protection.heal) * lifeFraction
 }
 
 export function killsLastEnemy(damage: number, target: Entity, enemyCount: number): boolean {

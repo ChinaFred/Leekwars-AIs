@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 import { LaserHits, isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
 import { livingTargets } from "../Context/Targets.js"
 import { ShotCandidate, selfHitRadius, toCandidate } from "../Context/ShotPlan.js"
+import { ThreatPart } from "../Context/ShieldedDanger.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	BoostOption, FUTURE_TURN_WEIGHT, MIN_LIFE_RATIO_FOR_BOOST, agilityCritGain, boostReach
@@ -222,7 +223,16 @@ function evaluate(
 	// protection candidate, donc pour tout plan (le danger exposé croît avec le danger). Alors : cible tuée d'abord
 	// (`beats`), et aucun crédit des tours suivants d'un boost (`F` = 0, avec ou sans tir : un boost ne vaut que par les
 	// dégâts de CE tour). Combat 54969530, tour 10 : protein sans tir (F = 51,3) + cure, 0 dégât.
-	const doomed = support.every((protection) => lethal(me, protection, minDanger, lifeFraction))
+	// Avec un bouclier, la case la moins exposée n'est plus forcément la moins dangereuse (il annule les petits coups) : chaque case est lue.
+	const shielding = support.some((protection) => protection.absolute > 0 || protection.relative > 0)
+	const lethalEverywhere = (protection: Protection): boolean => {
+		if (protection.absolute <= 0 && protection.relative <= 0) return lethal(me, protection, minDanger, lifeFraction)
+		for (const { cell } of reachable.entries()) {
+			if (!lethal(me, protection, dangers.get(key(cell))!, lifeFraction, threat.breakdownAt(cell))) return false
+		}
+		return true
+	}
+	const doomed = support.every(lethalEverywhere)
 	skipped.doomed = doomed
 	if (doomed) {
 		log(() => `[Tactical] doomed turn: least danger ${minDanger} is lethal with every protection ` +
@@ -295,6 +305,8 @@ function evaluate(
 	const entryIndex = new Map<number, number>()
 	for (let i = 0; i < entries.length; i++) entryIndex.set(key(entries[i]!.cell), i)
 	const entryDanger = entries.map(({ cell }) => dangers.get(key(cell))!)
+	// Coups de chaque ennemi sur la case (`ThreatMap.breakdownAt`), lus seulement si une protection porte un bouclier.
+	const partsOf = (index: number): readonly ThreatPart[] | undefined => shielding ? threat.breakdownAt(entries[index]!.cell) : undefined
 	if (enemies.length && (hasAffordableWeapon || attackChips.length === 0)) {
 		const target = enemies[0]!
 		const distance = (cell: Cell): number => Math.abs(cell.x - target.cell.x) + Math.abs(cell.y - target.cell.y)
@@ -307,7 +319,7 @@ function evaluate(
 			const progress = originDistance - distance(entry.cell)
 			if (!profile.allowHiding && entry.cost > 0 && progress <= 0) continue
 			const danger = entryDanger[index]!
-			const score = approach * progress - riskCost(me, risk, protection, danger, false, lifeFraction) + weight * protection.heal
+			const score = approach * progress - riskCost(me, risk, protection, danger, false, lifeFraction, partsOf(index)) + weight * protection.heal
 			if (score <= stay || (entry.cost === 0 && protection.chips.length === 0)) continue
 			if (!beats(budget.incumbent, doomed, 0, score, danger, protection.cost, target, undefined, undefined, entry.cost)) continue
 			budget.incumbent = {
@@ -346,8 +358,10 @@ function evaluate(
 	/**
 	 * Fins candidates après un tir depuis `shot`, par danger croissant : pour chaque valeur de `N`, la case de moindre
 	 * danger (puis de moindre distance de tir, puis la moins chère en PM), sauf si une case de danger ≤ a un `N`
-	 * supérieur. Le coût de risque croît avec le danger pour toute protection : la meilleure fin en fait partie.
-	 * Sans `N` (ou `N` égal partout) : une seule fin, la case de moindre danger, et la même sortie anticipée.
+	 * supérieur. Le coût de risque croît avec le danger brut (sans bouclier par coup, voir ci-dessous) : la meilleure fin en fait partie.
+	 * Sans `N` (ou `N` égal partout) : une seule fin, la case de moindre danger, et la même sortie anticipée. Ce classement lit le danger
+	 * BRUT : un bouclier annule coup par coup (`shieldCredit`), une case plus dangereuse mais faite de petits coups peut être moins exposée
+	 * avec lui ; seule l'évaluation de la fin retenue est par coup (approximation du repli gelé).
 	 */
 	const endingsFor = (shot: { cell: Cell; cost: number }, state: number): Ending[] => {
 		const start = entryIndex.get(key(shot.cell))!
@@ -389,7 +403,7 @@ function evaluate(
 	}
 	/** `N` d'un plan qui finit sur la case `index`, arme `state` en main ; nul si la case est létale avec cette protection. */
 	const nextValue = (index: number, protection: Protection, state: number): number =>
-		nextValues === null || lethal(me, protection, entryDanger[index]!, lifeFraction) ? 0 : nextValues[state]![index]!
+		nextValues === null || lethal(me, protection, entryDanger[index]!, lifeFraction, partsOf(index)) ? 0 : nextValues[state]![index]!
 	/** Fin qui maximise `N` − coût de risque pour cette protection ; à égalité, la moins dangereuse. */
 	const endingFor = (shot: { cell: Cell; cost: number }, protection: Protection, state: number): Ending => {
 		const endings = endingsFor(shot, state)
@@ -399,7 +413,7 @@ function evaluate(
 		for (const ending of endings) {
 			budget.tick()
 			const score = nextValue(ending.index, protection, state) -
-				riskCost(me, risk, protection, ending.danger, false, lifeFraction)
+				riskCost(me, risk, protection, ending.danger, false, lifeFraction, partsOf(ending.index))
 			if (score > bestScore) { best = ending; bestScore = score }
 		}
 		return best
@@ -428,7 +442,7 @@ function evaluate(
 			const tpUsed = cost + equip + protection.cost
 			const collateral = laser === null ? 0 : laserBalance(laser, attack.weaponShots, (entity) => netDamage(item, entity), target)
 			const score = usefulDamage + collateral -
-				riskCost(me, risk, protection, danger, killsLastEnemy(attack.damage, target, enemies.length), lifeFraction) +
+				riskCost(me, risk, protection, danger, killsLastEnemy(attack.damage, target, enemies.length), lifeFraction, partsOf(ending.index)) +
 				weight * protection.heal
 			if (!beats(budget.incumbent, doomed, usefulDamage, score, danger, tpUsed, target, undefined, undefined, shot.cost + ending.cost)) continue
 			budget.incumbent = {
@@ -742,17 +756,17 @@ function evaluate(
 			const danger = entryDanger[i]!
 			const nextTurn = nextValue(i, protection, 0)
 			// `plan.progress` reste la distance brute ; seul le score porte le poids d'approche.
-			const score = approach * progress - riskCost(me, risk, protection, danger, false, lifeFraction) +
+			const score = approach * progress - riskCost(me, risk, protection, danger, false, lifeFraction, partsOf(i)) +
 				weight * protection.heal + idle.credit + nextTurn
 			const futureRouteDistance = futureDistance?.[i]
 			const tpUsed = protection.cost + idle.variant.cost
-			const useful = protection.heal > 0 || shieldCredit(protection, danger) > 0
+			const useful = protection.heal > 0 || shieldCredit(protection, danger, partsOf(i)) > 0
 			const retreat = !freeRetreat && progress < 0 && geometric[i]! < 0 && danger < originDanger && !useful
 			const leads = beats(progressPlan, doomed, 0, score, danger, tpUsed, target, firingOf[i], futureRouteDistance, ending.cost)
 			// Remplaçant du recul en posture `advance`, suivi à part tant qu'il n'est pas lui-même en tête (voir `freeRetreat`).
 			const standIn = advancePossible && (leads || advance !== progressPlan) &&
 				(progress > 0 || (progress === 0 && (useful || idle.credit > 0))) &&
-				!lethal(me, protection, danger, PASSIVE_DANGER_LIFE_FRACTION)
+				!lethal(me, protection, danger, PASSIVE_DANGER_LIFE_FRACTION, partsOf(i))
 			if (!leads && !(standIn && beats(advance, doomed, 0, score, danger, tpUsed, target, firingOf[i],
 				futureRouteDistance, ending.cost))) continue
 			const candidate: TacticalPlan = {
@@ -860,7 +874,7 @@ function evaluate(
 		for (let p = 0; p < support.length; p++) {
 			const protection = support[p]!
 			// La fin dépend de la case de tir, de la protection et de l'arme en main à la fin, pas du boost. Sans `N`,
-			// D − crédit(D) étant monotone, c'est la même case de moindre danger pour tous les supports.
+			// Sur le danger brut (voir `endingsFor`), c'est la même case de moindre danger pour tous les supports.
 			const picked: Array<Ending | undefined> = []
 			for (const option of offense) for (let v = 0; v < attackBoosts.length; v++) {
 				let variant = attackBoosts[v]!
@@ -885,7 +899,7 @@ function evaluate(
 				if (!ending) picked[state] = ending = endingFor(shot, protection, state)
 				const finalDanger = ending.danger
 				const nextTurn = nextValue(ending.index, protection, state)
-				if (attack.damage > 0 || protection.heal > 0 || shieldCredit(protection, finalDanger) > 0) actionable = true
+				if (attack.damage > 0 || protection.heal > 0 || shieldCredit(protection, finalDanger, partsOf(ending.index)) > 0) actionable = true
 				const usefulDamage = Math.min(option.target.life, attack.damage)
 				// Touches collatérales du laser (ennemis en plus, alliés en moins) ; avec la force boostée, ses dégâts.
 				const shooter = option.laser?.candidates[variant.strength ? 1 : 0] ?? null
@@ -896,7 +910,7 @@ function evaluate(
 				// Sans dégâts (aucun tir, ou tir entièrement absorbé), ce plan n'est qu'un déplacement : même filtre que le
 				// plan sans attaque (voir `freeRetreat`).
 				const retreat = !freeRetreat && !(attack.damage > 0) && progressOf[ending.index]! < 0 &&
-					geometric[ending.index]! < 0 && finalDanger < originDanger && !(protection.heal > 0 || shieldCredit(protection, finalDanger) > 0)
+					geometric[ending.index]! < 0 && finalDanger < originDanger && !(protection.heal > 0 || shieldCredit(protection, finalDanger, partsOf(ending.index)) > 0)
 				// Tours suivants du boost, plafonnés par les PV qui restent à la cible après ce tour, eux aussi pondérés :
 				// des dégâts remis à plus tard ne valent jamais ceux de ce tour (un boost ne bat pas le coup fatal à égalité).
 				if (attack.damage > 0 && !doomed) {
@@ -905,7 +919,7 @@ function evaluate(
 				// Critiques de ce tour (agilité) : sans objet si le tir tue la cible.
 				const critNow = variant.agility && attack.damage > 0 && attack.damage < option.target.life
 					? usefulDamage * agilityCritGain(me, variant.agility) : 0
-				const score = usefulDamage + collateral + critNow - riskCost(me, risk, protection, finalDanger, kills, lifeFraction) +
+				const score = usefulDamage + collateral + critNow - riskCost(me, risk, protection, finalDanger, kills, lifeFraction, partsOf(ending.index)) +
 					weight * protection.heal + future + nextTurn
 				const firingDistanceAtEnd = firingDistance(option.target, ending.cell)
 				// Même départage que le plan de progression (trajet futur, seulement sans tir d'arme à portée).
@@ -915,7 +929,7 @@ function evaluate(
 				// Meilleur plan à dégâts sous la marge de danger, suivi à part tant qu'il n'est pas lui-même en tête (alors
 				// aucun candidat battu par la tête ne peut le battre) : c'est lui qui remplacera un recul sans dégâts.
 				const damaging = retreatPossible && (leads || substitute !== best) && attack.damage > 0 && usefulDamage + collateral > 0 &&
-					(kills || !lethal(me, protection, finalDanger, PASSIVE_DANGER_LIFE_FRACTION))
+					(kills || !lethal(me, protection, finalDanger, PASSIVE_DANGER_LIFE_FRACTION, partsOf(ending.index)))
 				if (!leads && !(damaging && beats(substitute, doomed, usefulDamage, score, finalDanger, tpUsed, option.target,
 					firingDistanceAtEnd, futureRouteAtEnd, shot.cost + ending.cost))) continue
 				const candidate: TacticalPlan = {

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -13,6 +13,7 @@ import {
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import { ThreatPart, shieldedCredit } from "../Context/ShieldedDanger.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
 
@@ -73,7 +74,7 @@ export interface SimState {
 	/** Tours avant que la puce `catalog.chips[i]` soit relançable : 0 = prête. */
 	readonly cooldowns: readonly number[]
 	readonly buffs: readonly Buff[]
-	/** Boucliers actifs au début du tour simulé (restes non consommés, tours restants compris). */
+	/** Boucliers actifs au début du tour simulé (valeurs entières : un bouclier absolu n'est jamais consommé, tours restants compris). */
 	readonly shields: readonly ShieldBuff[]
 	readonly enemies: readonly SimEnemy[]
 	/** Indice (dans `book.items`) de l'arme en main, -1 si aucune. */
@@ -163,6 +164,11 @@ export interface BeamEnv {
 	 * ennemi mort de l'état simulé et pour la cible que l'étape tue sans gagner (un mort ne frappe plus). Absente : 0, un mort menace encore.
 	 */
 	partAt?(cell: Cell, enemyId: number, k: number): number
+	/**
+	 * Parts de tous les ennemis dans `dangerAt(cell, k)` avec leurs COUPS (`ThreatMap.breakdownAt`, même case connue que le danger) : mes
+	 * boucliers les retirent coup par coup (`creditOf`). Absent, ou sans `hits` : danger en un seul bloc (modèle de réserve d'avant).
+	 */
+	partsAt?(cell: Cell, k: number): readonly ThreatPart[] | undefined
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
 	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
@@ -292,7 +298,7 @@ export interface TurnStep {
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
 	readonly allyAid: AllyAid | null
-	/** Boucliers encore actifs après la phase adverse de ce tour (avant décompte des tours) : actifs + lancés − consommés. */
+	/** Boucliers encore actifs après la phase adverse de ce tour (avant décompte des tours) : actifs + lancés, jamais consommés (moteur : retrait fixe par coup). */
 	readonly shields: readonly ShieldBuff[]
 	readonly tpGain: number
 	readonly tpUsed: number
@@ -506,6 +512,20 @@ function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): nu
 }
 
 /**
+ * Danger que mes boucliers (`absolute` par coup, `relative` %) retirent de `danger` sur la case au tour simulé `k`, COUP PAR COUP comme le
+ * moteur (`shieldedCredit` : chaque coup perd min(d, d × R / 100 + A), le bouclier absolu n'est jamais consommé, le poison n'est pas
+ * réduit). `danger` : celui de la case sans les ennemis morts de l'état (`dead`) ni la part des cibles que l'étape tue (`first`, `second` :
+ * identifiants, -1 = aucune). Sans bouclier : 0, rien n'est lu.
+ */
+function creditOf(
+	env: BeamEnv, cell: Cell, k: number, danger: number, absolute: number, relative: number, dead: readonly number[], first = -1, second = -1
+): number {
+	if (!(absolute > 0 || relative > 0)) return 0
+	const gone = first < 0 && second < 0 ? dead : [...dead, ...(first < 0 ? [] : [first]), ...(second < 0 ? [] : [second])]
+	return shieldedCredit(danger, env.partsAt?.(cell, k), absolute, relative, gone)
+}
+
+/**
  * Cibles tuées SANS gagner : mise à mort sûre (marge `KILL_MARGIN`, la même que pour la victoire) de la cible quand elle n'est pas le
  * dernier vivant, et de la cible de la suite (`Plan.follow`). Rend leurs identifiants (leur part du danger de ma case finale est
  * retirée : un mort ne frappe plus) ; aucun si le tour gagne (tous les vivants tués avec la marge) ou ne tue personne. Même règle
@@ -610,29 +630,13 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const damage = follow === undefined ? first : first + second
 	const kills = p.target !== null && first >= p.target.life
 	const followKills = follow !== undefined && second >= follow.target.life
-	const credit = Math.min(danger, absolute + danger * relative / 100)
+	// Crédit coup par coup (`creditOf`), sans les morts de l'état ni les cibles tuées par l'étape (comme `danger`).
+	const credit = won ? 0 : creditOf(env, p.finalCell, p.k, danger, absolute, relative, facts.dead,
+		sure && facts.alive !== 1 ? p.target!.enemy.id : -1, followSure ? follow!.target.enemy.id : -1)
 	const exposed = won ? 0 : danger - credit
-	// Le bouclier absolu consommé par la phase adverse : le relatif réduit d'abord le danger, l'absolu absorbe le reste ; les plus
-	// anciens boucliers s'épuisent en premier. Tour gagné : aucun dégât subi, rien n'est consommé.
-	let toAbsorb = won ? 0 : Math.min(absolute, danger * (1 - relative / 100))
-	let shields: readonly ShieldBuff[]
-	if (cast === null && (toAbsorb === 0 || state.shields.length === 0)) shields = state.shields // rien consommé, rien lancé : mêmes valeurs
-	else {
-		const left: ShieldBuff[] = []
-		for (const shield of state.shields) {
-			const taken = Math.min(shield.absolute, toAbsorb)
-			toAbsorb -= taken
-			left.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
-		}
-		if (cast !== null) {
-			for (const shield of cast) {
-				const taken = Math.min(shield.absolute, toAbsorb)
-				toAbsorb -= taken
-				left.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
-			}
-		}
-		shields = left
-	}
+	// Moteur : un bouclier absolu est un retrait fixe à CHAQUE coup, jamais consommé : actifs + lancés restent entiers jusqu'à la fin de
+	// leurs tours (le décompte est fait par `nextState`).
+	const shields: readonly ShieldBuff[] = cast === null || cast.length === 0 ? state.shields : [...state.shields, ...cast]
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
@@ -1397,7 +1401,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			let progress = 0
 			if (prune) {
 				progress = startNearest.distance - nearest
-				credit = Math.min(danger, facts.absolute + danger * relative / 100)
+				credit = creditOf(env, cell, k, danger, facts.absolute, relative, facts.dead)
 				exposed = danger - credit
 				judged = facts.duel !== null && facts.duel.riskScale !== 1 ? exposed * facts.duel.riskScale : exposed
 				lethal = exposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * state.life)
@@ -1477,7 +1481,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const finishes = read.finishes
 						if (finishes && killDanger < 0) {
 							killDanger = withoutPart(env, danger, cell, enemy.enemy.id, k)
-							killCredit = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
+							killCredit = creditOf(env, cell, k, killDanger, facts.absolute, relative, facts.dead, enemy.enemy.id)
 							killExposed = killDanger - killCredit
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? killExposed * facts.duel.riskScale : killExposed
 							killLethal = killExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && killExposed >= STANDOFF_NEVER_EXPOSED * state.life)
@@ -1534,11 +1538,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
 						const won = followRead.won
 						const rankDanger = won ? danger : followRead.followSure ? withoutPart(env, killDanger, cell, follow.target.enemy.id, k) : killDanger
-						const shield = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
+						const shield = won ? 0 : creditOf(env, cell, k, rankDanger, facts.absolute, relative, facts.dead, enemy.enemy.id,
+							followRead.followSure ? follow.target.enemy.id : -1)
 						const bare = won ? 0 : rankDanger - shield
 						const atLethal = !won && (bare >= limit || (facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life))
 						followScratch.damage = followRead.damage
-						followScratch.shield = won ? 0 : shield
+						followScratch.shield = shield
 						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? bare * facts.duel.riskScale : bare
 						followScratch.won = won
 						followScratch.progress = progress

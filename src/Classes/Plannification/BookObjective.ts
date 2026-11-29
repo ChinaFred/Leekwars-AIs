@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -15,7 +15,7 @@ export interface TurnOutcome {
 	readonly allyHeal?: number
 	/** Boost lancé sur un poireau allié (tour 1) : gain de dégâts estimé de l'allié sur la durée du boost (`AllySupport.ts`). Absent : 0. */
 	readonly allyBoost?: number
-	/** Danger évité par les boucliers de ce tour : min(danger, A + danger × R / 100). */
+	/** Danger évité par les boucliers de ce tour, coup par coup (`shieldedCredit` : Σ min(d, d × R / 100 + A) ; un seul bloc sans coups connus). */
 	readonly shield: number
 	/**
 	 * Danger de la case finale après boucliers, sans la part des ennemis morts (morts d'un tour simulé précédent, et cible tuée ce tour

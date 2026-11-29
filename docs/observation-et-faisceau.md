@@ -161,7 +161,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      de 10 % que la victoire), sa part est retirée aussi, comme celle de la cible de la suite tuée avec la marge : un mort ne frappe plus. C'est le danger affiché (`TurnStep.danger`, plan,
      messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort (leur combo, relu à PT réduits,
      peut ne plus tuer) ;
-   - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
+   - danger exposé = ce danger, moins le crédit de mes boucliers lancés ce tour et encore actifs (`SimState.shields`, durée simulée, jamais consommés), calculé COUP PAR COUP sur les parts de chaque ennemi (`BeamEnv.partsAt`, `ThreatMap` `EnemyThreat.hits` ; `shieldedCredit`) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de
      `survie × (1000 + excès)` et, au classement des étapes comme des enchaînements, passe après tout candidat qui ne l'est pas :

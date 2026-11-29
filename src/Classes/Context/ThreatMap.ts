@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -253,6 +253,13 @@ export interface EnemyThreat {
 	readonly strengthGain: number
 	/** PT gagnés par ces boosts (0 : aucun boost de PT). */
 	readonly tpGain: number
+	/**
+	 * Dégâts de chaque coup du plan que MES boucliers réduisent (`ShotPlan.hits`, `featureHits`) : `damage` = Σ `hits` + `unshielded`.
+	 * Absent (carte construite à la main) : coups inconnus, le danger se lit en un seul bloc (`ShieldedDanger.ts`).
+	 */
+	readonly hits?: readonly number[]
+	/** Part de `damage` qu'aucun bouclier ne réduit (poison pur). */
+	readonly unshielded?: number
 }
 
 /** Une case que je peux atteindre, avec son danger. */
@@ -1095,7 +1102,9 @@ function bestThreat(
 		swapTp: best.weapon === null ? 0 : bestSwap,
 		boostTp: variants[bestVariant]!.boostTp,
 		strengthGain: variants[bestVariant]!.strengthGain,
-		tpGain: variants[bestVariant]!.tpGain
+		tpGain: variants[bestVariant]!.tpGain,
+		hits: best.hits,
+		unshielded: best.unshielded
 	}
 }
 
@@ -1450,7 +1459,9 @@ function zoneThreat(
 		swapTp: outcome.plan.weapon === null ? 0 : outcome.swap,
 		boostTp: variant.boostTp,
 		strengthGain: variant.strengthGain,
-		tpGain: variant.tpGain
+		tpGain: variant.tpGain,
+		hits: outcome.plan.hits,
+		unshielded: outcome.plan.unshielded
 	}
 }
 

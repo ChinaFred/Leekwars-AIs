@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -308,6 +308,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		},
 		dangerAt: (cell) => (nearestKnown(cell)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId) => partOf(nearestKnown(cell), enemyId),
+		partsAt: (cell) => nearestKnown(cell)?.parts,
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),

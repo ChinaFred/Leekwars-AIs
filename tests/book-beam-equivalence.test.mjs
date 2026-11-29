@@ -4,6 +4,10 @@
 // Suites (« achever puis entamer », `BookBeam.ts` `FollowUp`) : les 4 cas à deux ennemis ont été relevés de nouveau (unités de travail,
 // candidats et groupes du tour 1, tours 2 et 3 gagnés par une suite) ; leur tour 1 retenu est inchangé, et la notation élaguée y donne le
 // même faisceau que la construction complète de chaque candidat.
+// Boucliers : les 4 cas à boucliers (support, bouclier actif reporté, duel, deux ennemis blessés) ont été relevés de nouveau quand le
+// bouclier absolu a cessé d'être consommé par les dégâts (moteur : retrait fixe par coup) ; même meilleur enchaînement dans les 4, seuls
+// des scores et des candidats secondaires changent ; les 9 autres cas sont identiques octet pour octet (crédit sans détail par coup
+// = ancienne formule).
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -312,7 +316,12 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/128:129:2:16:2:1/128:128:2:2:0:2",
     "score": 123.92,
-    "steps": "9dd99b0fc1a32ecb"
+    "steps": "c3d24503263b01c1"
+   },
+   {
+    "key": "/128:128:-:0:2:3/128:128:2:18:0:0",
+    "score": 117.69,
+    "steps": "7b4720fbbf2c4cfe"
    },
    {
     "key": "/128:129:2:18:0:0/128:128:2:1:2:1",
@@ -323,16 +332,11 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "key": "/128:129:2:16:2:1/128:128:2:2:1:0",
     "score": 115.52000000000001,
     "steps": "f83ea16ece7125bb"
-   },
-   {
-    "key": "/128:129:2:16:2:1/128:128:2:1:1:2",
-    "score": 111.56,
-    "steps": "f95dda396015124f"
    }
   ],
   "candidates": {
    "count": 110,
-   "hash": "e819e2769b50bc2b"
+   "hash": "86e7bf09a1b30ffb"
   },
   "groups": "97e3f73e8c702ba6"
  },
@@ -374,7 +378,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 28,
-   "hash": "8f52a93c7b6e9830"
+   "hash": "882bbbf1e9875661"
   },
   "groups": "85864df0cf9e8287"
  },
@@ -448,17 +452,17 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/128:129:2:16:0:2/128:128:2:1:0:4",
     "score": 66.96000000000001,
-    "steps": "64e1984d0aa4d8d4"
+    "steps": "dba6ac0c32ee4f40"
    },
    {
     "key": "/128:129:2:17:0:0/125:125:-:0:0:6",
     "score": 64.95,
-    "steps": "a2ad01a0f1578e33"
+    "steps": "f67ca8758ecb720a"
    }
   ],
   "candidates": {
    "count": 28,
-   "hash": "11adfb3ae15bc1a5"
+   "hash": "ad8907f920a375d7"
   },
   "groups": "c647f5c1e6f2435b"
  },
@@ -594,39 +598,39 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "work": 30537,
   "best": {
    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:0:0>2:16",
-   "score": 359.904,
-   "steps": "00e31bbdb1f9b7c7"
+   "score": 361.944,
+   "steps": "411edd3d2999030e"
   },
   "beam": [
    {
     "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:0:0>2:16",
-    "score": 359.904,
-    "steps": "00e31bbdb1f9b7c7"
+    "score": 361.944,
+    "steps": "411edd3d2999030e"
    },
    {
     "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:0:16>2:16",
-    "score": 359.904,
-    "steps": "aa281ae1a98581e7"
+    "score": 361.944,
+    "steps": "fa92a0b69783be27"
    },
    {
     "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:1:0>2:16",
-    "score": 359.904,
-    "steps": "b76e3a9e2b7b3188"
+    "score": 361.944,
+    "steps": "e235f5efe3dc2e97"
    },
    {
     "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:180:2:1808:0:0",
-    "score": 356.988,
-    "steps": "15df244d2857a38c"
+    "score": 359.028,
+    "steps": "17816f74ebd3bbbb"
    },
    {
     "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:179:3:1040:0:0>2:1",
-    "score": 355.784,
-    "steps": "5874b77cd87f80fe"
+    "score": 357.824,
+    "steps": "8c2937905f9e67ac"
    }
   ],
   "candidates": {
    "count": 356,
-   "hash": "2708a2c44e95d99e"
+   "hash": "47bf3e7795207f05"
   },
   "groups": "82bb2e0cd9db9412"
  },

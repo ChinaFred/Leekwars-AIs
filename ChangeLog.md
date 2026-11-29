@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Boucliers : retrait fixe par coup, jamais consommé (moteur) ; livre et plan conjoint créditent chaque coup (6 coups de 22 sous Casque 21 : 126 évités, avant 21) ; poison non réduit.
 - 2026-11-29 — Plan B : un tir ou une puce que le bouclier de la cible absorbe entièrement n'est plus joué ; arme et lancers choisis sur les dégâts nets par coup (relatif puis absolu).
 - 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
