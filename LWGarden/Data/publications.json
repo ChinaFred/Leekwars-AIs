@@ -929,5 +929,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "7ed890c",
+  "account": "Kassbi",
+  "published_at": 1795974360,
+  "published_at_iso": "2026-11-29T17:46:00Z",
+  "commit": "7ed890c2d64afacbc3dd49eec98c25c31a9ad7f8",
+  "committed_at": 1795973762,
+  "subject": "feat(bulbes): profil de soutien qui frappe quand il peut",
+  "message": "feat(bulbes): profil de soutien qui frappe quand il peut\n\nVersion: Les bulbes soignent et boostent les alliés en priorité et frappent quand ils n'ont rien de mieux à faire.\nStratégie: poids des bulbes attack 1→0,4, kill 0,5→0,2, allyHeal 1→2, allyBoost 1→1,5 ; profil unique BULB_WEIGHTS.\nTests: npm run typecheck, npm test (profile-weights, team-bulbs).\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6c8QEPc8mE1WwMr1B7",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 6,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
