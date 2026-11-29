@@ -2,6 +2,24 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 361a352 — Merge origin/Master into claude/relaxed-pascal-5y9fpz
+Compte Kassbi, publié le 2026-11-29T14:17:22Z.
+Stratégie : bulbes invoqués jusqu'à Fight.SUMMON_LIMIT invocations vivantes par équipe (8 selon la doc, repli 8 ; avant : 3) ; ordres et plans du chef envoyés au subalterne par Network.sendAll avec Message.Type.CUSTOM seul (avant : Message.CUSTOM deviné, recherche par nom en repli) ; journal vert foncé des messages reçus, sans effet sur le jeu.
+Combats : 16 — 16 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 48 % (combat 55085117), médiane des pics 34 %.
+Ressources : 120 tours joués, 66 sans aucune action payante (55 %), 24 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 71 % inutilisés sur 1184 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55085109 (10/13, victoire), 55085101 (9/12, victoire), 55085062 (11/16, victoire), 55085105 (6/9, victoire), 55085064 (3/6, victoire).
+
+## eb34554 — perf(budget): recherche jusqu'à 95 % des opérations du tour
+Compte Kassbi, publié le 2026-11-29T14:06:38Z.
+Stratégie : OPS_BUDGET.SEARCH_GLOBAL 0,80 -> 0,95 (livre, plan conjoint, plan B, boost de PM, route de stagnation), BOOK_SEARCH_FRACTION 0,75 -> 0,95, BOOK_DUEL_SEARCH_FRACTION 0,70 -> 0,95 ; réserve fixe du garde d'exécution EXECUTION_TAIL 0,03 -> 0,01, la règle « 2 x le plus gros segment observé » reste la protection mesurée. Inchangés : carte de danger du tour (60 %), parts relatives du plan conjoint (60 %) et du plan B (30 %), plans d'alliés (95 %). Risque : un dépassement des 100 % arrête l'IA ; un tour qui pousse la recherche à 95 % joue son plan avec ~4 % moins deux segments.
+Combats : 1 — 1 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 63 % (combat 55084979), médiane des pics 63 %.
+Ressources : 25 tours joués, 5 sans aucune action payante (20 %), 33 % des PM inutilisés, 13 tours interrompus ou en erreur.
+PT (ligne [History]) : 27 % inutilisés sur 123 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55084979 (5/25, victoire).
+
 ## bfae93f — Merge origin/Master into claude/bold-euler-7sd3cm
 Compte Kassbi, publié le 2026-11-29T13:22:50Z.
 Stratégie : résolution des conflits sans changement de comportement de part et d'autre : invocation alliée = Entity.summoned ou instanceof Bulb (isAllySummon) ; summon reçoit l'IA du bulbe avec son profil, échec journalisé avec son code ; hitMe passe par le contexte (livingTargets) pour le livre, les plans du chef et les bulbes, qui reçoivent le même modèle d'ennemis que Kassbi (posture, approche, fuite, soin attendu) ; la relecture du combo du soutien d'allié reprend le masque d'éclaboussure de la case ; les plans envoyés transportent chipAims.

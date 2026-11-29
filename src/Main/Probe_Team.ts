@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
  * SONDE jetable (combat d'équipe de test, à lancer avec les deux poireaux) : elle ne joue aucune action. Elle sert à
  * confirmer ce que la documentation TypeScript ne dit pas (chef Kassbi, poireau subalterne) :
- *   1. quelles fonctions de message existent en TypeScript (noms, portée), sans les supposer : découverte par nom ;
+ *   1. noms liés aux messages visibles sur `Fight`, `Fight.me` et `globalThis` (l'API, elle, est documentée : `Network` et
+ *      `Message` des typings officiels, utilisés par `Team/TeamChannel.ts`) ;
  *   2. si `Registers` est partagé entre alliés d'un même combat ;
  *   3. l'ordre de jeu des alliés dans un tour (id, fréquence, ordre d'appel de `turn()`).
  * Toute lecture est protégée : un nom absent est journalisé, jamais une erreur. À retirer une fois le protocole confirmé.

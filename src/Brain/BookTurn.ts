@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -103,7 +103,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.
-		guarded(FILE, "tellLeekLife", () => tellLeekLife(me))
+		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.story))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		logTurnOperations()
 	})

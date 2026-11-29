@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -13,7 +13,7 @@ import {
 	Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, BulbScene, BulbTurn, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
-import { SUMMON_LIMIT, isSummonChip } from "../../Team/BulbSummoning.js"
+import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
@@ -171,6 +171,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const summonNotes: string[] = []
 	let rootBulbs: SimBulb[] = []
 	let slots = 0
+	// Limite du jeu (`Fight.SUMMON_LIMIT`, repli 8) : lue seulement avec une puce d'invocation.
+	const limit = summonChips.length > 0 ? summonLimit() : 0
 	if (summonChips.length > 0) {
 		for (const chip of summonChips) {
 			const model = typeof me.summon === "function" ? bulbModelOf(chip, me.level) : null
@@ -179,7 +181,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		}
 		// Limite du moteur : invocations vivantes de toute l'équipe (`isAllySummon`) ; seuls mes bulbes (`summoner`) jouent dans le modèle.
 		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
-		slots = SUMMON_LIMIT - summons.length
+		slots = limit - summons.length
 		rootBulbs = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id)
 			.map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
 	}
@@ -308,7 +310,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}` +
 			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}${summon === null ? "" : `, summon ${level.summon}`}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
 	for (const node of result.beam) log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
-	if (summon !== null) log(() => summonLine(summon, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
+	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
 		aimCell: aimer.cellOf
@@ -320,14 +322,16 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
  * limite de l'équipe, bulbe non modélisé), sinon la meilleure étape candidate du tour 1 et le nombre d'enchaînements du faisceau
  * qui l'ouvrent.
  */
-function summonLine(summon: SummonEnv, notes: readonly string[], root: SimState, result: BeamResult, trace: BeamTrace, items: Catalog["book"]["items"]): string {
+function summonLine(
+	summon: SummonEnv, limit: number, notes: readonly string[], root: SimState, result: BeamResult, trace: BeamTrace, items: Catalog["book"]["items"]
+): string {
 	const parts = [...notes]
 	for (const { chip, chipIdx } of summon.options) {
 		const cooldown = root.cooldowns[chipIdx]!
 		let status: string
 		if (cooldown > 0) status = `cooldown ${cooldown}`
 		else if (chip.cost > root.tp) status = `tp ${root.tp} < cost ${chip.cost}`
-		else if (summon.slots <= 0) status = `team summons at the limit (${SUMMON_LIMIT})`
+		else if (summon.slots <= 0) status = `team summons at the limit (${limit})`
 		else {
 			let best: TurnStep | null = null
 			for (const step of trace.candidates) if (step.summon?.chip === chip && (best === null || step.score > best.score)) best = step

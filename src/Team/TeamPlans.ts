@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
@@ -11,7 +11,7 @@ import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { TacticalPlan, weaponSegmentsOf } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { teamChannel } from "./TeamChannel.js"
+import { logBoardMessage, logTeamMessages, teamChannel } from "./TeamChannel.js"
 import { focusInReach, followerFocus } from "./TeamOrders.js"
 import { isAllySummon } from "./TeamRoles.js"
 
@@ -204,12 +204,16 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 	}
 }
 
-/** Plan du chef `leaderId` pour `me`, du tour courant ou du précédent : tableau (si `useBoard`), sinon messages. Retiré du tableau. */
+/**
+ * Plan du chef `leaderId` pour `me`, du tour courant ou du précédent : tableau (si `useBoard`), sinon messages. Retiré du tableau ;
+ * plan lu sur le tableau : ligne `[Team] message from #… (board)` (`TEAM_MESSAGE`).
+ */
 function receivePlan(me: Me, leaderId: number, useBoard: boolean): SentPlan | null {
 	const fresh = (sent: SentPlan): boolean => sent.leader === leaderId && sent.ally === me.id && sent.turn >= Fight.turn - 1
 	const stored = board.get(me.id)
 	if (useBoard && stored !== undefined && fresh(stored)) {
 		board.delete(me.id)
+		logBoardMessage(stored.leader, () => encodePlan(stored))
 		return stored
 	}
 	let best: SentPlan | null = null
@@ -313,10 +317,12 @@ export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): {
 /**
  * Ce que le suiveur ou le bulbe donne à son tour : le plan du chef à exécuter (`plan`), sinon de quoi construire le sien, la cible
  * (intention du plan si elle est touchable, sinon l'ordre de cible, `followerFocus`) et le seul soutien d'allié permis (`allyAid`).
+ * D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans effet sur le jeu.
  */
 export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean): {
 	readonly plan: TacticalPlan | null; readonly focus?: number; readonly allyAid?: { readonly allyId: number; readonly kind: AidKind }
 } {
+	guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
 	const leader = followLeaderPlan(me, leaderId, useBoard)
 	if (leader.plan !== null) return { plan: leader.plan }
 	if (leader.intent === null) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }

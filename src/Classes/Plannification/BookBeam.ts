@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -186,7 +186,7 @@ export interface BeamEnv {
  */
 export interface SummonEnv {
 	readonly options: readonly SummonOption[]
-	/** Invocations encore permises à l'équipe au tour réel (`SUMMON_LIMIT` − invocations vivantes de l'équipe). */
+	/** Invocations encore permises à l'équipe au tour réel (`summonLimit()`, `Fight.SUMMON_LIMIT` − invocations vivantes de l'équipe). */
 	readonly slots: number
 	/** Bulbes de l'état de départ : `state.bulbs.length − rootBulbs` = invocations faites dans l'enchaînement (un bulbe simulé ne meurt pas). */
 	readonly rootBulbs: number

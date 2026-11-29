@@ -5,6 +5,7 @@ import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-worl
 installGlobals()
 const roles = await import("../dist/Team/TeamRoles.js")
 const bookSummon = await import("../dist/Classes/Plannification/BookSummon.js")
+const summoning = await import("../dist/Team/BulbSummoning.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
@@ -170,23 +171,31 @@ test("no summon outside the plan: a summon the beam did not plan is never cast, 
 	assert.ok(!world.actions.some((action) => action.startsWith("summon")), world.actions.join(","))
 })
 
-// Limite du moteur : `State.SUMMON_LIMIT` = 8 invocations vivantes par équipe (refus -5), et non 3 (ancienne borne `MAX_ACTIVE_BULBS`).
-test("summon not a candidate: chip in cooldown, not enough TP, or the team at the engine limit of 8 living summons", () => {
+// Limite du jeu : `Fight.SUMMON_LIMIT` invocations VIVANTES par équipe (doc officielle : 8, repli si absent ou invalide ; refus -5).
+test("summon not a candidate: chip in cooldown, not enough TP, or the team at the game limit Fight.SUMMON_LIMIT of living summons", () => {
+	const team = (living, dead = 0, limit) => () => {
+		const bulbs = Array.from({ length: living + dead }, (_, i) => ({ id: 20 + i, name: "puny_bulb", life: i < living ? 91 : 0, summoned: true }))
+		const allies = Fight.getAllies
+		Fight.getAllies = () => [...allies(), ...bulbs]
+		if (limit !== undefined) Fight.SUMMON_LIMIT = limit
+	}
 	const cases = [
 		[(world) => { world.me.chips = [bulbChip({ currentCooldown: 2 })] }, "cooldown 2"],
 		[(world) => { world.me.tp = 5 }, "tp 5 < cost 6"],
-		[(world) => {
-			const bulbs = Array.from({ length: 8 }, (_, i) => ({ id: 20 + i, name: "puny_bulb", life: 91, summoned: true }))
-			const allies = Fight.getAllies
-			Fight.getAllies = () => [...allies(), ...bulbs]
-		}, "team summons at the limit (8)"]
+		[team(8), "team summons at the limit (8)"],
+		[team(4, 0, 4), "team summons at the limit (4)"],
+		[team(7, 1, 8), "best candidate"]
 	]
 	for (const [setup, reason] of cases) {
 		const world = summonWorld({ enemyAt: [22, 5] })
 		setup(world)
 		const lines = captureLines(() => kassbi.turn())
 		assert.ok(lines.some((line) => line.includes(`[Book] summon: puny_bulb: ${reason}`)), `${reason}\n${lines.filter((l) => l.includes("[Book]")).join("\n")}`)
-		assert.ok(!world.actions.some((action) => action.startsWith("summon")), reason)
+		if (reason !== "best candidate") assert.ok(!world.actions.some((action) => action.startsWith("summon")), reason)
+	}
+	for (const invalid of [undefined, 0, -1, 2.5, "8", Number.NaN]) {
+		Fight.SUMMON_LIMIT = invalid
+		assert.equal(summoning.summonLimit(), 8, `Fight.SUMMON_LIMIT ${String(invalid)}: fallback 8`)
 	}
 })
 
