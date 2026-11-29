@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
-// garder l'équivalent de la fenêtre de recherche courte (3 %) en fin de tour,
+// garder une petite réserve fixe (`EXECUTION_TAIL`, 1 %) en fin de tour,
 // plus deux segments du plus gros coût observé ENTRE contrôles d'exécution
 // (prochain segment + marge d'erreur). Ne jamais y inclure la recherche passée.
 const TAIL_FRACTION = OPS_BUDGET.EXECUTION_TAIL
@@ -15,7 +15,7 @@ const TAIL_FRACTION = OPS_BUDGET.EXECUTION_TAIL
  */
 export const SEARCH_GLOBAL_FRACTION = OPS_BUDGET.SEARCH_GLOBAL
 export const EXECUTION_BUDGET_POLICY =
-	"remaining > 3% total + 2 * largest observed execution segment; opaque costs not guaranteed"
+	"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed"
 
 function room(used: number, maximum: number, peak: number): boolean {
 	return Number.isFinite(used) && maximum - used > maximum * TAIL_FRACTION + 2 * peak

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import type { BoostItem } from "./BookCatalog.js"
 
@@ -9,7 +9,7 @@ import type { BoostItem } from "./BookCatalog.js"
  * - un tour de l'allié = son meilleur item à dégâts (arme ou puce) répété dans ses PT (`maxUses` ; puce à recharge : une fois),
  *   dégâts moyens × (1 + force / 100), × (1 + 0,3 × agilité / 1000) pour les critiques ; il est supposé attaquer de tous ses PT ;
  * - tours couverts = durée − 1 (le tour du lancer compte pour 1 ; l'allié joue au moins une fois dans la durée restante) ;
- * - PT de l'allié : le plus grand `tp` vu (la doc TypeScript n'a que `tp`, qui peut ne valoir que ses PT restants hors de son tour) ;
+ * - PT de l'allié : `maxTP` (doc officielle), sinon le plus grand `tp` vu ;
  * - aucun boost d'une caractéristique déjà boostée chez lui (pas d'empilement supposé), comme pour mes propres boosts.
  * Boosts valorisés : force, PT, agilité. PM, résistance, sagesse : non valorisés (0).
  */
@@ -17,11 +17,19 @@ const CRITICAL_FACTOR = 1.3
 
 const tpSeen = new Map<number, number>()
 
-/** PT d'un allié : le plus grand `tp` vu depuis le début du combat (lu à chaque appel). */
+/**
+ * PT d'un allié pour son prochain tour : `maxTP` (doc officielle `leekwars.d.ts`, PT maximaux), sinon le plus grand `tp` vu depuis
+ * le début du combat (hors de son tour, `tp` vaut ses restes : 0 juste après une invocation, combat 55084891).
+ */
 export function allyTp(ally: Entity): number {
 	const tp = Math.max(tpSeen.get(ally.id) ?? 0, Number.isFinite(ally.tp) ? ally.tp : 0)
 	tpSeen.set(ally.id, tp)
-	return tp
+	return Number.isFinite(ally.maxTP) && ally.maxTP! > 0 ? ally.maxTP! : tp
+}
+
+/** PM d'un allié pour son prochain tour : `maxMP` (doc officielle), sinon son `mp` actuel. */
+export function allyMp(ally: Entity): number {
+	return Number.isFinite(ally.maxMP) && ally.maxMP! > 0 ? ally.maxMP! : ally.mp
 }
 
 /** Tests : chaque combat repart de zéro. */

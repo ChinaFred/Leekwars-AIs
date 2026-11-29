@@ -203,7 +203,8 @@ Garde-fous :
 - Aucun second plan n'est cherché après une dépense de PT : un échec ne déclenche jamais de nouvelle séquence.
 - Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé ; un ennemi mort pendant mes
   actions (PV 0) n'est pas compté comme ayant bougé.
-- L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
+- L'exécution s'arrête quand il reste moins de 1 % des opérations (avant 3 %) plus deux fois le plus gros segment déjà observé ;
+  la recherche (livre, plan conjoint, plan B) s'arrête à 95 % du total (avant 80 %).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
@@ -211,7 +212,8 @@ puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA d
 journal `[Team] summon`, ou `[Team] summon failed` avec le code de retour), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
-(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire),
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
+plafond `TEAM_PLANS` 95 %, PT/PM de l'allié `maxTP`/`maxMP` ; sans plan : `[Team] plan for #… : none` ou `skipped`, l'allié cherche lui-même),
 enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.

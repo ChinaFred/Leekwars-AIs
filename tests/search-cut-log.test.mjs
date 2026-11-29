@@ -42,10 +42,10 @@ test("search cut: Budget emits one line per cut, however many times the cut is c
 test("search cut: global cap, volume bound of the search and boost origin keep their exception message", () => {
 	const global = capture(() => {
 		globalThis.System = { operations: 0, maxOperations: 1000 }
-		const budget = new Budget(); System.operations = 850
+		const budget = new Budget(); System.operations = 960
 		assert.equal(reason(() => budget.check()), "operations reserve")
 	})
-	assert.deepEqual(global, [`SEARCH CUT [tactique] cause=operations reserve (global cap) ops=850/1000 ticks=0/${TACTICAL_LIMITS.work}`])
+	assert.deepEqual(global, [`SEARCH CUT [tactique] cause=operations reserve (global cap) ops=960/1000 ticks=0/${TACTICAL_LIMITS.work}`])
 
 	const bound = capture(() => {
 		const budget = new Budget()

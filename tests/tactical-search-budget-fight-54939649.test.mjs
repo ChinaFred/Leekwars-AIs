@@ -210,18 +210,18 @@ test("regression: with 60 % (not 30 %), a search costing 300 000 to 590 000 is n
 	}
 })
 
-test("the global ceiling is 80 %: a search crossing 700 000 is no longer abandoned, 800 000 stops it", () => {
+test("the global ceiling is 95 % (before 80 %): a search crossing 800 000 is no longer abandoned, 950 000 stops it", () => {
 	// Avant : plafond global de 70 % → ces deux recherches (relatif < 300 000) étaient abandonnées au passage de 700 000.
 	for (const [startOps, searchCost] of [[500000, 250000], [540000, 250000]]) {
 		const result = turn5({ startOps, searchCost })
 		assert.equal(result.reason, "complete search", `start ${startOps}, cost ${searchCost}`)
 		assert.equal(result.plan.destination.id, SHOT_CELL)
-		assert.ok(result.getOps() > 700000 && result.getOps() < 800000)
+		assert.ok(result.getOps() > 700000 && result.getOps() < 950000)
 	}
-	for (const [startOps, searchCost] of [[550000, 250000], [600000, 260000]]) {
+	for (const [startOps, searchCost] of [[700000, 260000], [720000, 250000]]) {
 		const result = turn5({ startOps, searchCost })
 		assert.equal(result.reason, "operations reserve", `start ${startOps}, cost ${searchCost}`)
 		assert.equal(result.plan, null)
-		assert.ok(result.getOps() >= 800000)
+		assert.ok(result.getOps() >= 950000)
 	}
 })

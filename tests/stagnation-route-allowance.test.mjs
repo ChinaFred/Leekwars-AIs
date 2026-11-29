@@ -114,8 +114,8 @@ test("allowance exhausted, no closer cell and no danger: holds without claiming 
 	assert.ok(messages.some((m) => m.includes("holding")) && !messages.some((m) => m.includes("safety first")))
 })
 
-test("global ceiling: the allowance never extends the search past 80 % of the turn (30 % cap reached)", () => {
-	const { plan, messages } = scenario({ turns: 500, step: 1000, startOps: MAX_OPS * 0.785 })
+test("global ceiling: the allowance never extends the search past 95 % of the turn (before 80 %; 30 % cap reached)", () => {
+	const { plan, messages } = scenario({ turns: 500, step: 1000, startOps: MAX_OPS * 0.935 })
 	assert.equal(plan?.progressModel, "stagnation approach")
 	assert.ok(messages.some((m) => m.includes("operations allowance")))
 })
