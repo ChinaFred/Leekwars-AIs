@@ -322,11 +322,11 @@ test("(e) not cast when the TP left after the boost pay no shot, nor when the tu
 	}
 	assert.match(twoWeapons(11).reason, /no firing cell within 5 MP/)
 	assert.match(twoWeapons(12).reason, /reach sniper on enemy/)
-	// Garde d'opérations : rien ne démarre à 80 % ; juste en dessous, le boost est décidé.
+	// Garde d'opérations : rien ne démarre à 95 % (plafond global, avant 80 %) ; juste en dessous, le boost est décidé.
 	try {
-		globalThis.System = { operations: 80, maxOperations: 100 }
+		globalThis.System = { operations: 95, maxOperations: 100 }
 		assert.match(decide({}).decision.reason, /operations budget/)
-		globalThis.System.operations = 79
+		globalThis.System.operations = 94
 		assert.equal(decide({}).decision.option?.gain, 2)
 	} finally {
 		delete globalThis.System
@@ -392,13 +392,13 @@ test("search cut: a cut of the SECOND (boosted) search emits one red [boost PM] 
 	const alive = Fight.getAliveEnemies
 	Fight.getAliveEnemies = () => {
 		const stack = new Error().stack
-		if (stack.includes("withMpBoost") && /at evaluate /.test(stack)) ops = 900_000
+		if (stack.includes("withMpBoost") && /at evaluate /.test(stack)) ops = 960_000
 		return alive()
 	}
 	let lines
 	try { lines = captureTurn(w) } finally { delete globalThis.System }
 	const cuts = cutsOf(lines)
 	assert.equal(cuts.length, 1, lines.filter((text) => /Boost|Tactical|SEARCH/.test(text)).join("\n"))
-	assert.match(cuts[0], /^SEARCH CUT \[boost PM\] cause=operations reserve \(global cap\) ops=900000\/1000000 ticks=\d+\/\d+$/)
+	assert.match(cuts[0], /^SEARCH CUT \[boost PM\] cause=operations reserve \(global cap\) ops=960000\/1000000 ticks=\d+\/\d+$/)
 	assert.ok(lines.some((text) => text.includes("[Boost] MP: boosted search unavailable (operations reserve); plan without boost kept")))
 })

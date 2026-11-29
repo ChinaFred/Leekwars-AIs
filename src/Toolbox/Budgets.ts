@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 
 /**
  * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
@@ -23,16 +23,24 @@ export const OPS_BUDGET = {
 	 * 1 108 328 (55 %) ; à 0,60 il reste 0,20 avant le plafond global pour le repli.
 	 */
 	THREAT_MAP: 0.60,
-	/** Plafond absolu du tour : au-delà, ni la recherche tactique, ni le plan B, ni la carte de danger ne continuent. */
-	SEARCH_GLOBAL: 0.80,
+	/**
+	 * Plafond absolu du tour : au-delà, ni la recherche tactique, ni le livre, ni le plan B, ni la carte de danger ne continuent.
+	 * 0,80 → 0,95 (demande : « ça ne sert à rien de conserver 20 % de marge ») : la fin de tour reste protégée par la réserve
+	 * d'exécution (`EXECUTION_TAIL` + deux fois le plus gros segment observé). Risque : un dépassement des 100 % arrête l'IA.
+	 */
+	SEARCH_GLOBAL: 0.95,
 	/**
 	 * Plans que le chef calcule pour ses alliés en FIN de tour, après toutes ses actions (`Team/TeamPlans.ts`) : plafond absolu de la
 	 * carte de danger de l'allié et de son livre. Rien ne reste à jouer ensuite que des écritures en mémoire et le journal. Avant :
 	 * les plafonds de mon tour (0,60 pour la carte), coupés dès le 2e allié (combat 55084891 : 13 tours sur 32, coupure à 60 %).
 	 */
 	TEAM_PLANS: 0.95,
-	/** Réserve de fin de tour du garde d'exécution (avec deux fois le plus gros segment observé). */
-	EXECUTION_TAIL: 0.03,
+	/**
+	 * Réserve de fin de tour du garde d'exécution, en plus de deux fois le plus gros segment observé (la protection mesurée).
+	 * 0,03 → 0,01 avec la recherche à 0,95 : à 3 %, il ne restait presque rien pour jouer le plan (exécution ~52 000 ops, 2,6 % de
+	 * 2 000 000) ; à 1 %, il reste ~4 % moins deux segments. Valeur de politique, non calibrée.
+	 */
+	EXECUTION_TAIL: 0.01,
 	/** Calcul de `N` (valeur de la case finale pour le tour suivant), depuis son entrée. */
 	NEXT_TURN: 0.05,
 	/** Plafond absolu de `buildTargetZone`, pour laisser sa fenêtre à la recherche tactique (50 % + fenêtre de recherche : la fenêtre de 60 % dépasse désormais ce reste de 30 %, le plafond global la coupe). */

@@ -203,7 +203,8 @@ Garde-fous :
 - Aucun second plan n'est cherché après une dépense de PT : un échec ne déclenche jamais de nouvelle séquence.
 - Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé ; un ennemi mort pendant mes
   actions (PV 0) n'est pas compté comme ayant bougé.
-- L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
+- L'exécution s'arrête quand il reste moins de 1 % des opérations (avant 3 %) plus deux fois le plus gros segment déjà observé ;
+  la recherche (livre, plan conjoint, plan B) s'arrête à 95 % du total (avant 80 %).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une

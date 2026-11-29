@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { SEARCH_GLOBAL_FRACTION } from "../Plannification/ExecutionBudget.js"
@@ -32,7 +32,7 @@ export const MAX_THREAT_PAIRS = 16000
 
 /**
  * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : `OPS_BUDGET.THREAT_MAP` (0,60) de
- * `System.maxOperations`, sous le plafond global de recherche (`SEARCH_GLOBAL_FRACTION`, 0,80) pour laisser au repli
+ * `System.maxOperations`, sous le plafond global de recherche (`SEARCH_GLOBAL_FRACTION`, 0,95) pour laisser au repli
  * (recherche tactique, plan B) de quoi jouer : à 0,80 la carte pouvait épuiser le tour seule (combat 55041971 tour 6).
  * Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
  * d'exécution, aucune action) ; avec lui, la carte s'arrête et le planificateur se replie sur `operations reserve`.

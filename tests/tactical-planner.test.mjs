@@ -355,7 +355,7 @@ test("bounded search and low operation reserve fall back before any action", () 
 	const w = world({ tp: TACTICAL_LIMITS.tp + 1 })
 	assert.match(w.evaluate().reason, /bound/)
 	w.me.tp = 6
-	globalThis.System = { operations: 851, maxOperations: 1000 }
+	globalThis.System = { operations: 951, maxOperations: 1000 }
 	assert.match(w.evaluate().reason, /operations reserve/)
 	delete globalThis.System
 	assert.deepEqual(w.events, [])
@@ -363,11 +363,11 @@ test("bounded search and low operation reserve fall back before any action", () 
 
 test("provider interruption retains only a complete incumbent when the execution budget permits", () => {
 	for (const { start, max, after, retained } of [
-		{ start: 600, max: 1000, after: 851, retained: true },
+		{ start: 600, max: 1000, after: 951, retained: true },
 		{ start: 1000, max: 10000, after: 7000, retained: true },
-		{ start: 600, max: 1000, after: 969, retained: true },
-		{ start: 600, max: 1000, after: 970, retained: false },
-		{ start: 600, max: 1000, after: 971, retained: false }
+		{ start: 600, max: 1000, after: 989, retained: true },
+		{ start: 600, max: 1000, after: 990, retained: false },
+		{ start: 600, max: 1000, after: 991, retained: false }
 	]) {
 		const w = world()
 		let operations = start
@@ -396,8 +396,8 @@ test("provider interruption retains only a complete incumbent when the execution
 	}
 })
 
-test("global search ceiling is exactly 80 %: 799 999 completes, 800 000 stops (shared with the plan B)", () => {
-	for (const [after, stopped] of [[799999, false], [800000, true], [800001, true]]) {
+test("global search ceiling is exactly 95 % (before 80 %): 949 999 completes, 950 000 stops (shared with the plan B)", () => {
+	for (const [after, stopped] of [[949999, false], [950000, true], [950001, true]]) {
 		const w = world()
 		let operations = 550000 // départ + 249 999 < plafond relatif de 300 000 : seul le plafond global joue
 		globalThis.System = { get operations() { return operations }, maxOperations: 1000000 }
@@ -654,10 +654,10 @@ test("the plan switches between two shots and protection at the score crossover"
 
 test("search boundaries retain a complete incumbent where permitted", () => {
 	for (const [start, max, below, boundary] of [
-		[600, 1000, 849, 850], [1000, 10000, 6999, 7000]
+		[600, 1000, 949, 950], [1000, 10000, 6999, 7000]
 	]) {
 		const cases = [[below, true], [boundary, true], [boundary + 1, true]]
-		if (max === 1000) cases.push([969, true], [970, false], [971, false])
+		if (max === 1000) cases.push([989, true], [990, false], [991, false])
 		for (const [after, shouldPlan] of cases) {
 			const w = world()
 			let operations = start

@@ -382,14 +382,15 @@ for (const path of ["main", "reserve"]) test(`${path}: no later action starts on
 })
 
 for (const path of ["main", "reserve"]) test(`${path}: observed costly shot protects the next action while engine room remains`, () => {
-	const w = arena({ initialOps: path === "reserve" ? 665000 : 645000,
+	// Réserve fixe 1 % (avant 3 %) : départ décalé de 40 000 pour garder le cas « le coût observé du tir protège l'action suivante ».
+	const w = arena({ initialOps: path === "reserve" ? 705000 : 685000,
 		distance: 1, equipped: true, actionCost: 100000, providerCost: 0 })
 	w.me.chips = []
 	try {
 		const t = w.run({ truncated: path === "reserve" }), actions = t.trace.filter(e => e.kind === "action")
 		assert.deepEqual(actions.map(e => e.name), ["shot"])
 		assert.ok(actions[0].ops > 700000 || t.ops > 700000)
-		assert.ok(t.ops < 970000, "stop is adaptive, not an exhausted 3% tail")
+		assert.ok(t.ops < 990000, "stop is adaptive, not an exhausted 1% tail")
 		assert.ok(t.ops - actions[0].ops >= 100000)
 		assert.ok(t.trace.some(e => e.text?.includes("operations reserve; stop")))
 		assert.equal(w.me.tp, 6)
@@ -406,7 +407,7 @@ for (const path of ["main", "reserve"]) test(`${path}: preview reports the actua
 		assert.ok(entry)
 		const preview = JSON.parse(entry.text.split("plan before execution ")[1])
 		const policy = path === "main" ? preview.executionBudget : preview.ops.executionMargin
-		assert.match(policy, /3% total \+ 2 \* largest observed execution segment/)
+		assert.match(policy, /1% total \+ 2 \* largest observed execution segment/)
 		assert.match(policy, /opaque costs not guaranteed/)
 		assert.ok(t.trace.some(e => e.name === "shot"))
 	} finally { delete globalThis.System }
@@ -481,10 +482,10 @@ test("entry without context remains effective and never invents known danger", (
 	} finally { delete globalThis.System }
 })
 
-test("complete main incumbent survives research80% and executes shots plus retreat beyond it", () => {
+test("complete main incumbent survives research95% (before 80%) and executes shots plus retreat beyond it", () => {
 	const w = arena({ turn: 7, distance: 1, life: 160, equipped: true, // 160/333 = 0,48 : soin sous menace (≤ 0,50)
 		
-		initialOps: 750000, danger: c => c.x <= -2 ? 60.3 : 100 })
+		initialOps: 900000, danger: c => c.x <= -2 ? 60.3 : 100 })
 	try {
 		const t = w.run(), actions = t.trace.filter(e => e.kind === "action")
 		const index = t.trace.findIndex(e => e.text?.startsWith("[Tactical] plan before execution "))
@@ -493,7 +494,7 @@ test("complete main incumbent survives research80% and executes shots plus retre
 		assert.match(plan.searchStatus, /bounded search.*complete incumbent/)
 		assert.equal(actions.filter(e => e.name === "shot").length, 2)
 		assert.ok(actions.some(e => e.name === "move"), "reachable modeled retreat must still execute")
-		assert.ok(actions.every(e => e.ops > 800000 && e.ops < 1000000))
+		assert.ok(actions.every(e => e.ops > 950000 && e.ops < 1000000))
 		assert.deepEqual({ x: w.me.cell.x, y: w.me.cell.y }, plan.destination)
 		assert.ok(!t.trace.some(e => e.text?.includes("[Reserve]")), "never launch a second sequence")
 		assert.equal(w.stats.providers.size, 1, "no new native provider after research stops")
