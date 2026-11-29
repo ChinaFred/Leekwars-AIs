@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
@@ -183,7 +183,7 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 			const plan = planWithBook(view, context, bulb ? bulbProfile : leekProfile, {
 				focus: target !== undefined && focusInReach(view, target, context.reachable) ? target.id : undefined,
 				...enemyModelOptions(),
-				allies: Fight.getAllies().filter((other) => other.id !== ally.id && !isAllySummon(other)),
+				allies: Fight.getAllies().filter((other) => other.id !== ally.id && !isAllySummon(other)), bulbProfile,
 				budget: new BookBudget(undefined, BOOK_SEARCH_FRACTION, OPS_BUDGET.TEAM_PLANS),
 				cutLabel: { origin: `livre (plan de l'allié #${ally.id})`, fallback: "l'allié cherche lui-même à son tour" }
 			})

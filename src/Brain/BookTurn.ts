@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -77,7 +77,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		plan = team?.plan ?? approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
 			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id),
-			focus: team?.focus, allyAid: team?.allyAid, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			focus: team?.focus, allyAid: team?.allyAid, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally)),
+			bulbProfile
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : team?.plan ? "leader plan" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {

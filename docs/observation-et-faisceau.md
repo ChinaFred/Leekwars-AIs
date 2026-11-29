@@ -95,8 +95,9 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
   (case et PV), l'arme en main et, avec une puce d'invocation, mes bulbes vivants (`summoner`, case, recharges de leurs puces).
 - **Bulbe** (`BookSummon.ts`, seulement avec une puce d'invocation) : modèle tiré de la puce (`bulbStats` à mon niveau, formule du
-  moteur ; puces à dégâts de `bulbChips`), table de combos à ses caractéristiques. Sans `bulbStats`/`bulbChips` ou sans `summon` :
-  pas d'invocation candidate (`[Book] summon: … not modeled`).
+  moteur ; `bulbChips` : puces à dégâts dans une table de combos à ses caractéristiques, soins purs et boosts qu'il lance sur un
+  poireau allié ; ses boucliers, sur lui seul et à poids nul, sont ignorés), et poids du profil des bulbes (`BookOptions.bulbProfile`,
+  sinon le mien). Sans `bulbStats`/`bulbChips` ou sans `summon` : pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un
   alignement, un nombre de PT et les puces disponibles, elle donne directement le meilleur enchaînement d'armes et de
   puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs. Une puce de
@@ -136,10 +137,11 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - la **meilleure case de recul** : la case de moindre danger atteignable avec les PM qui restent après le tir ;
    - le meilleur **soin ou bouclier** à ajouter, si le profil l'autorise ;
    - la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale : puce prête, PT (le combo est relu avec les
-     PT restants, soin/bouclier compris), place dans la limite d'équipe du moteur (8 invocations vivantes), case valide (portée, motif,
-     libre, ligne de vue). La case est celle où le bulbe simulé vaut le plus sur les tours restants de l'horizon (mémoïsée par état,
-     case finale et ennemis vivants). Le bulbe joue juste après moi : ses dégâts de ce tour, plafonnés aux PV que je laisse, s'ajoutent
-     au score de l'étape avec les poids de l'objectif.
+     PT restants, soin/bouclier et soutien d'allié compris), place dans la limite d'équipe du moteur (8 invocations vivantes), case
+     valide (portée, motif, libre, ligne de vue). Sur chaque case, le premier tour du bulbe, qui joue juste après moi, est simulé
+     (`playSimBulb`, ci-dessous) ; la case retenue est celle où ce tour vaut le plus pour moi, puis non mortelle pour lui, puis la plus
+     proche de sa cible (mémoïsée par état, case finale et ennemis vivants). Ses dégâts (plafonnés aux PV que je laisse, prime de mise
+     à mort), son soin sur moi et ses soins ou boosts d'autres poireaux s'ajoutent au score de l'étape avec mes poids (`bulbValue`).
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque
    groupe d'actions. Cela évite qu'un plan qui investit (un boost par exemple) soit éliminé avant d'avoir payé.
 
@@ -147,8 +149,13 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Mes bulbes jouent avant les ennemis,
-juste après moi (le dernier invoqué d'abord, comme le moteur) : `playBulbTurn` simulé sur l'ennemi le plus proche de ma case finale ;
-leurs dégâts retirent des PV aux ennemis et s'ajoutent au score du tour, au même poids. Un bulbe simulé ne meurt pas. Par hypothèse, un ennemi
+juste après moi (le dernier invoqué d'abord, comme le moteur), un tour léger de leur livre avec LEURS poids (`playSimBulb`) : cible
+désignée (ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) si une puce à dégâts prête l'atteint, sinon chaque
+ennemi ; cases candidates : la sienne, en avançant vers chaque cible ou vers moi ; sur chacune, soins (moi si blessé ; autres poireaux
+au tour 1) et boosts lançables d'ici, puis le meilleur combo de dégâts avec les PT restants ; case non mortelle pour lui (danger de ma
+carte < ses PV) d'abord, puis score, PT, PM. Leurs dégâts retirent des PV aux ennemis, leur soin m'en rend, leur boost sur moi devient
+un bonus de mes tours suivants (durée − 1 tours) ; la valeur de leur tour pour moi (`bulbValue`) s'ajoute au score du tour, au même
+poids. Un bulbe simulé ne meurt pas. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
 (`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
@@ -188,7 +195,8 @@ Lignes de journal (contexte `planning`) :
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
 - `[Book] chosen: ...` : le plan retenu. Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible ;
-  `summon:<puce>@<case> bulb <dégâts>` : invocation de l'étape et dégâts du bulbe à ce tour.
+  `summon:<puce>@<case> bulb <dégâts> <puce>>me <soin> <puce>>#<id> lethal` : invocation de l'étape et premier tour du bulbe
+  (dégâts plafonnés, soins et boosts sur moi ou sur l'allié `#id`, `lethal` s'il finit sur une case mortelle pour lui).
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`). La ligne `[Book] ops` ajoute alors `summon <ops>`.

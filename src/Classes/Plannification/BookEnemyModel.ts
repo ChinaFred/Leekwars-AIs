@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 
@@ -16,8 +16,8 @@ export const stayStill: EnemyMover = (enemy) => enemy.cell
 
 /**
  * Hypothèse par défaut : il avance vers moi de ses PM, un pas à la fois sur l'axe de plus grand écart (puis l'autre),
- * sans entrer dans un obstacle ni une case occupée, et s'arrête au contact. Non vérifiée en combat. Mêmes pas pour le bulbe
- * simulé (`moveToward` de `playBulbTurn`), avec un cache de cases (`cellAt`).
+ * sans entrer dans un obstacle ni une case occupée, et s'arrête au contact. Non vérifiée en combat. Mêmes pas pour les cases
+ * candidates du bulbe simulé (`BookSummon.ts`, vers sa cible ou vers moi), avec un cache de cases (`cellAt`).
  */
 export const advanceTowardMe: EnemyMover = (enemy, me) => advanceToward(enemy, me, (x, y) => Field.cellFromXY(x, y))
 

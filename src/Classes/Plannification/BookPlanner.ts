@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -12,9 +12,10 @@ import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep,
 	Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
-import { SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+import { BulbAid, BulbScene, BulbTurn, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { SUMMON_LIMIT, isSummonChip } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
+import { allyBoostGain, allyBoostValue } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
@@ -60,6 +61,11 @@ export interface BookOptions {
 	 * soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible.
 	 */
 	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/**
+	 * Profil des bulbes que j'invoque (`Main/`) : leurs poids choisissent leurs actions dans le faisceau (`BookSummon.ts`). Absent :
+	 * mon profil.
+	 */
+	readonly bulbProfile?: LeekProfile
 	/** Origine et repli affichés dans les lignes de coupure (plan d'un chef pour un allié) ; absents : livre, plan conjoint puis plan B. */
 	readonly cutLabel?: { readonly origin: string; readonly fallback: string }
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
@@ -81,11 +87,18 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
 				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
-			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} bulb ${step.summon.damage.toFixed(1)}` : ""} ` +
+			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbTurnText(step.summon.turn, step.summon.scene)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
 type Catalog = ReturnType<typeof catalogFor>
+
+/** Premier tour du bulbe invoqué : `bulb <dégâts>`, puis ses soins et boosts (`<puce>>me` ou `<puce>>#<id>`), et `lethal` si sa case l'est. */
+function bulbTurnText(turn: BulbTurn, scene: BulbScene): string {
+	const casts = turn.casts.map((cast) => ` ${cast.aid.chip.name}>${cast.ally === 0 ? "me" : `#${scene.allies[cast.ally]!.id}`}` +
+		`${cast.heal > 0 ? ` ${cast.heal.toFixed(1)}` : ""}`).join("")
+	return `bulb ${turn.damage.toFixed(1)}${casts}${turn.lethal ? " lethal" : ""}`
+}
 
 /**
  * Ennemis vivants que le livre vise : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher écartées),
@@ -234,16 +247,30 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		return cell
 	}
 	const bulbMoves = new Map<number, Cell>()
+	// Boost d'une puce de bulbe sur moi (hors « déjà boosté », jugé sur l'état simulé) ou sur un poireau allié : une fois par puce et allié.
+	const leaderBoosts = new Map<Chip, number>()
+	const allyBoosts = new Map<string, number>()
 	const summon: SummonEnv | null = summonChips.length === 0 ? null : {
-		options: summonOptions, slots, rootBulbs: rootBulbs.length, depth: options.depth ?? BEAM_DEPTH, cellAt,
+		options: summonOptions, slots, rootBulbs: rootBulbs.length, cellAt,
 		world: {
-			lineOfSight, tick: (units) => budget.tick(units),
+			lineOfSight, tick: (units) => budget.tick(units), objective: objectiveOf((options.bulbProfile ?? profile).weights),
 			move: (from, to, mp) => {
 				const id = (from.id * 4096 + to.id) * 128 + mp
 				let cell = bulbMoves.get(id)
 				if (cell === undefined) { budget.tick(mp); bulbMoves.set(id, cell = advanceToward({ cell: from, mp }, to, cellAt)) }
 				return cell
 			}
+		},
+		leaderBoost: (aid: BulbAid) => {
+			let value = leaderBoosts.get(aid.chip)
+			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts)) }
+			return value
+		},
+		allyBoost: (ally: AllyTarget, aid: BulbAid) => {
+			const id = `${ally.entity.id}:${aid.chip.id}`
+			let value = allyBoosts.get(id)
+			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts)) }
+			return value
 		}
 	}
 	const env: BeamEnv = {

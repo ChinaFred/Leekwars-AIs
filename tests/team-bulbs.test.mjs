@@ -12,7 +12,7 @@ const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
 /** Profil kamikaze des bulbes, comme dans `Main/Kassbi_Book.ts`. */
-const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, progress: 1.25, survival: 0 })
+const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 })
 
 const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon })
 
@@ -47,30 +47,67 @@ test("observeLeader logs the succession once, when the leader changes", () => {
 })
 
 // Puce d'invocation officielle (API `chip/get-all` : puny_bulb 6 PT, portée 1-3, ligne de vue, cooldown 4 ; `summon/get-templates` :
-// modèle 1, puces casque, caillou, bandage, protéine) ; caillou : 2 à 34 dégâts, 2 PT, portée 0-5, cooldown 1.
-const pebble = { id: 19, name: "pebble", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 5, needsLos: true, launchType: 7, maxUses: -1, area: 1,
-	features: [{ type: 1, minValue: 2, maxValue: 34, turns: 0, targets: 31, modifiers: 0 }] }
-const bandage = { id: 3, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: true, launchType: 7, maxUses: -1, area: 1,
-	features: [{ type: 2, minValue: 23, maxValue: 28, turns: 0, targets: 31, modifiers: 0 }] }
+// modèle 1, puces casque, caillou, bandage, protéine ; données des puces relevées dans les combats archivés, `fight-54940819-world.mjs`).
+// Types d'effet de ce monde de test (`installGlobals`) : HEAL 2, ABSOLUTE_SHIELD 3 ; protéine : force brute (38, `RAW_BUFF_STRENGTH`).
+const chipOf = (id, name, cost, cooldown, maxRange, needsLos, type, min, max, turns = 0) => ({
+	id, name, cost, cooldown, currentCooldown: 0, minRange: 0, maxRange, needsLos, launchType: 7, maxUses: -1, area: 1,
+	features: [{ type, minValue: min, maxValue: max, turns, targets: 31, modifiers: 0 }]
+})
+const helmet = chipOf(21, "helmet", 3, 3, 4, false, 3, 15, 15, 2)
+const pebble = chipOf(19, "pebble", 2, 1, 5, true, 1, 2, 34)
+const bandage = chipOf(3, "bandage", 2, 1, 6, true, 2, 23, 28)
+const protein = chipOf(8, "protein", 3, 3, 4, false, 38, 80, 100, 2)
 const PUNY_STATS = { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 11: [0, 100], 12: [0, 100], 13: [0, 0] }
 const bulbChip = (overrides = {}) => ({
 	id: 73, name: "puny_bulb", cost: 6, cooldown: 4, currentCooldown: 0, minRange: 1, maxRange: 3, needsLos: true, launchType: 7, maxUses: -1, area: 1,
-	features: [{ type: 14, minValue: 1, maxValue: 1, turns: 0, targets: 31, modifiers: 0 }], bulbChips: [bandage, pebble], bulbStats: PUNY_STATS, ...overrides
+	features: [{ type: 14, minValue: 1, maxValue: 1, turns: 0, targets: 31, modifiers: 0 }], bulbChips: [helmet, pebble, bandage, protein], bulbStats: PUNY_STATS,
+	...overrides
 })
 
 // Caractéristiques : formule du moteur (`BulbTemplate.createInvocation`), relevées sur des bulbes chétifs de combats archivés.
-test("bulb model: official template scaled by the summoner level (archived fights 55055182, 55005849, 54982229)", () => {
+test("bulb model: official template scaled by the summoner level (archived fights 55055182, 55005849, 54982229, 55084891)", () => {
 	const cases = [[49, 90, 16, 4, 3], [50, 91, 16, 4, 3], [105, 137, 35, 5, 3], [142, 168, 47, 5, 3], [301, 300, 100, 7, 5]]
 	for (const [level, life, strength, tp, mp] of cases) {
 		const model = bookSummon.bulbModelOf(bulbChip(), level)
 		assert.deepEqual([model.life, model.strength, model.tp, model.mp], [life, strength, tp, mp], `level ${level}`)
 	}
 	const kassbi = bookSummon.bulbModelOf(bulbChip(), 49)
-	assert.deepEqual(kassbi.chips.map((chip) => chip.name), ["pebble"], "playBulbTurn only casts damage chips")
+	assert.deepEqual(kassbi.chips.map((chip) => chip.name), ["pebble"], "damage chips")
 	const combo = kassbi.book.at({ strength: kassbi.strength, magic: 0 }).read({ distance: 3, los: true, shape: 0, tp: kassbi.tp, mask: 1, held: -1, weapon: -1 })
 	assert.equal(combo.items.length, 1, "one pebble per turn (cooldown 1)")
 	assert.equal((combo.total * kassbi.critical).toFixed(2), "20.98", "18 x 1.16 strength x 1.0048 agility")
+	// Soins et boosts sur un poireau allié (son livre) ; le casque ne protège que lui, à poids nul : absent du modèle.
+	assert.deepEqual(kassbi.aids.map((aid) => [aid.chip.name, aid.kind, aid.heal.toFixed(2), aid.boosts.map((b) => `${b.stat}+${b.gain}/${b.turns}`).join()]),
+		[["bandage", "heal", "29.58", ""], ["protein", "boost", "0.00", "strength+90/2"]], "bandage 25.5 x 1.16 wisdom ; protein 90 raw strength")
 	assert.equal(bookSummon.bulbModelOf(bulbChip({ bulbStats: undefined }), 49), null, "no official data: no model, no summon")
+})
+
+// Tour simulé du bulbe (`playSimBulb`) : SES poids (profil des bulbes) choisissent. Bulbe en (7,5), moi en (5,5), ennemi en (10,5) :
+// caillou à portée (20,98) ; protéine sur moi : 27 de gain estimé (ma valeur `boostValue`), bandage : 29,58 si je suis blessé.
+test("simulated bulb turn: its own weights pick protein on me, pebble, bandage + pebble, and never a lethal cell over a safe one", async () => {
+	const { objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
+	const { advanceToward } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+	const cells = new Map()
+	for (let x = 0; x < 20; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 20 + x, x, y, obstacle: false, entity: null })
+	const at = (x, y) => cells.get(`${x},${y}`) ?? null
+	const world = {
+		lineOfSight: () => true, tick() {}, objective: objectiveOf(bulbProfile.weights), move: (from, to, mp) => advanceToward({ cell: from, mp }, to, at)
+	}
+	const model = bookSummon.bulbModelOf(bulbChip(), 49)
+	const fresh = { model, id: -1, cell: at(7, 5), cooldowns: [0, 0, 0], life: model.life }
+	const play = ({ enemyAt = [10, 5], missing = 0, boost = 27, danger = () => 0 }) => {
+		const foes = [{ enemy: { id: 2, relativeShield: 0, absoluteShield: 0 }, cell: at(...enemyAt), life: 300 }]
+		const turn = bookSummon.playSimBulb(world, fresh, { foes, focus: 0, danger, allies: [{ id: 1, cell: at(5, 5), missing, boostValue: () => boost }] })
+		return [`${turn.bulb.cell.x},${turn.bulb.cell.y}`, turn.damage.toFixed(2), turn.casts.map((cast) => `${cast.aid.chip.name}>${cast.ally}:${cast.heal.toFixed(2)}`).join(), turn.lethal]
+	}
+	assert.deepEqual(play({}), ["9,5", "0.00", "protein>0:0.00", false],
+		"protein on me (27) + progress without damage (1.25 x 2) beats the pebble (20.98); 1 TP left, still in range of me (4)")
+	assert.deepEqual(play({ boost: 0 }), ["7,5", "20.98", "", false], "already boosted: pebble from its cell")
+	assert.deepEqual(play({ missing: 100 }), ["7,5", "20.98", "bandage>0:29.58", false], "wounded: bandage (29.58) + pebble (20.98) beat the protein (27)")
+	const far = { enemyAt: [14, 5], boost: 0 }
+	assert.deepEqual(play(far), ["10,5", "20.98", "", false], "safe: it advances 3 MP and strikes")
+	assert.deepEqual(play({ ...far, danger: (cell) => cell.x >= 9 ? 200 : 0 }), ["7,5", "0.00", "", false],
+		"advancing ends on a lethal cell (200 >= 90 HP): it stays on its safe cell")
 })
 
 // Contrat du moteur (`ChipClass.summon`, leek-wars-generator ; doc officielle `summon(chip, cell, callback, name?)`) : sans fonction
