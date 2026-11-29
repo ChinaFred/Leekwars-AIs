@@ -147,6 +147,36 @@ test("several enemies: the target is the one that maximizes the score", () => {
 	assert.ok(step.outcome.kills)
 })
 
+test("enemy summons: a bulb that never hit me is not a target while a leek lives (fights 55080661, 55080673), one that hit me is", () => {
+	globalThis.Bulb = class Bulb {}
+	try {
+		// Même monde que ci-dessus : le bulbe (30 PV, tuable sans danger) était la cible du meilleur plan.
+		const target = (options, enemies = [[12, 5, 1000], [9, 5, 30]]) => {
+			const w = world({ enemies })
+			Object.setPrototypeOf(w.foes.at(-1), Bulb.prototype)
+			return planWithBook(w.me, w.context, w.profile, { depth: 1, ...options }).target.id
+		}
+		assert.equal(target({}), 2, "le poireau, pas le bulbe qui ne m'a jamais touché")
+		assert.equal(target({ hitMe: (id) => id === 3 }), 3, "un bulbe qui m'a touché reste une cible")
+		assert.equal(target({}, [[9, 5, 30]]), 2, "sans ennemi non invoqué vivant, le bulbe est une cible")
+	} finally {
+		delete globalThis.Bulb
+	}
+})
+
+test("area chip: flash is not cast when I am inside its zone (adjacent target), still cast at distance 2 (fight 55080670 turn 9)", () => {
+	// Éclair : cercle 1 (area 3), targets 31 avec le bit du lanceur ; arme de 4 PT x 20 aussi en main, 0 PM : pas de recul possible.
+	const flash = () => chip(20, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, launchType: 1, area: 3 })
+	const first = (x) => {
+		const w = world({ mp: 0, chips: [flash()], enemies: [[x, 5, 1000]] })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		return names(run, run.result.best.steps[0])
+	}
+	assert.ok(!first(7).includes("flash"), "à 1 case, je serais dans le cercle de rayon 1")
+	assert.ok(first(7).includes("gun"), "l'arme tire toujours au contact")
+	assert.ok(first(8).includes("flash"), "à 2 cases, hors de la zone")
+})
+
 test("enemy hypotheses are replaceable functions", () => {
 	const w = world({ enemies: [[10, 5, 100]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3 }

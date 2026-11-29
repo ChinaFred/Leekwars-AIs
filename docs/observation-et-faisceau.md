@@ -12,7 +12,9 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 
 1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque
    tour, la mémoire (`EnemyMemory`) note les armes et puces qu'il vient de montrer, sa posture (combien de tours il a
-   attaqué, avancé, reculé, soigné, protégé) et le dernier coup qu'il m'a porté (montant, arme ou puce supposée).
+   attaqué, avancé, reculé, soigné, protégé), le dernier coup qu'il m'a porté (montant, arme ou puce supposée) et le cumul
+   des dégâts qui lui sont attribués sur tout le combat (effet dont il est le lanceur, ou perte de PV quand il est seul ennemi
+   vivant ; avec plusieurs ennemis, un coup instantané n'est attribué à personne).
 2. **Coffres** : les coffres vivants sont suivis à part. Ils ne sont jamais comptés comme ennemis.
 3. **Cases atteignables** : pour moi, mes alliés et les ennemis, avec les PM de chacun.
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
@@ -76,12 +78,16 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape`, danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
 - Le livre ne joue que s'il y a au moins un ennemi vivant, que les cases et la carte de danger sont complètes et à
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
+- **Cibles** (`targetEnemies`, `Targets.ts`) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
+  aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
+  ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
 - L'**objectif** de score dépend de l'agressivité du profil (50 aujourd'hui, donc l'objectif `damage`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
   (case et PV) et l'arme en main.
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un
   alignement, un nombre de PT et les puces disponibles, elle donne directement le meilleur enchaînement d'armes et de
-  puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs.
+  puces et ses dégâts nets des boucliers de la cible. Le faisceau lit cette table au lieu de recalculer les tirs. Une puce de
+  zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans sa zone (`selfHitRadius` : Éclair, 1 case).
 
 ### Un niveau de recherche = un tour simulé
 

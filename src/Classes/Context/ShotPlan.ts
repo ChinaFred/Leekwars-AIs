@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -202,6 +202,25 @@ export function hasDamage(item: ShotItem): boolean {
 		}
 	}
 	return false
+}
+
+/**
+ * Rayon d'auto-touche d'une puce de zone : distance de Manhattan à la cible jusqu'à laquelle le lanceur peut se trouver dans la
+ * zone centrée sur la cible ; une puce n'est jamais lancée d'une case à cette distance ou moins (livre : `CombatBook`, plan conjoint,
+ * plan B). Clés : types `area` du moteur (leek-wars-generator, `Area.java`) : cercles 1-3 (3, 4, 5), plus 2-3 (6, 7), X 1-3
+ * (8, 9, 10), carrés 1-2 (11, 12). Case seule, laser, premier en ligne, `area` absent ou inconnu : 0. Renvoie 0 si chaque effet
+ * exclut le lanceur : `targets` sans le bit `TARGET_CASTER` = 4 (filtre `Attack.filterTarget` du moteur) ; Foudre : 27. Éclair
+ * (flash) : `area` 3, `targets` 31 (API publique `chip/get-all`) : rayon 1, lanceur touché en combat (55080670 tour 9 : 89 PV sur
+ * Kassbi pour 50 sur la cible). `targets` illisible : lanceur supposé touché. Non vérifié en combat : valeurs de `area` et `targets`
+ * lues par l'API TypeScript.
+ */
+const AREA_SELF_RADIUS: Readonly<Record<number, number>> = { 3: 1, 4: 2, 5: 3, 6: 2, 7: 3, 8: 2, 9: 4, 10: 6, 11: 2, 12: 4 }
+const TARGET_CASTER = 4
+export function selfHitRadius(chip: Chip): number {
+	const radius = AREA_SELF_RADIUS[chip.area ?? 1] ?? 0
+	if (radius === 0 || chip.features.every((feature) =>
+		Number.isInteger(feature.targets) && (feature.targets & TARGET_CASTER) === 0)) return 0
+	return radius
 }
 
 /**

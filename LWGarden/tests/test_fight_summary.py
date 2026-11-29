@@ -68,6 +68,31 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(second["flags"], ["aucune action payante : PT tous perdus", "PM inutilisés",
                                            "recule alors que l'ennemi s'éloignait"])
 
+    def test_summons_count_only_while_alive_and_poison_is_taken(self):
+        # Like fight 55080661 / 55080653: a bulb listed from the start, summoned later, killed by me
+        # ([5, victim, killer]); poison ticks ([110, target, life, erosion]) at the start of my turn.
+        fight = {"data": {
+            "leeks": [{"id": 0, "farmer": 7, "team": 1, "name": "Kassbi", "cellPos": 35},
+                      {"id": 1, "farmer": 8, "team": 2, "name": "Rival", "cellPos": 215},
+                      {"id": 2, "farmer": 8, "team": 2, "name": "puny_bulb", "cellPos": 89,
+                       "summon": True, "owner": 1}],
+            "actions": [
+                [0],
+                [7, 0], [8, 0, 10, 5],
+                [7, 1], [9, 1, 2, 89, 1], [8, 1, 10, 5],
+                [6, 2],
+                [7, 0], [110, 0, 48, 5], [12, 7, 89, 1], [101, 2, 91, 2], [5, 2, 0], [8, 0, 10, 5],
+            ]}}
+
+        first, second = FightSummary.timeline(fight, {}, 7)
+
+        far, near = FightSummary.cell_distance(35, 215), FightSummary.cell_distance(35, 89)
+        self.assertLess(near, far)
+        self.assertEqual(first["distance_start"], far, "bulb not summoned yet")
+        self.assertEqual(second["distance_start"], near, "bulb summoned")
+        self.assertEqual(second["distance_end"], far, "dead bulb")
+        self.assertEqual((second["taken"], second["dealt"]), (48, 91))
+
 
 if __name__ == "__main__":
     unittest.main()

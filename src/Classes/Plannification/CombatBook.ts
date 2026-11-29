@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { ShotItem, chipUsesOf, maxUsesOf } from "../Context/ShotPlan.js"
+import { ShotItem, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
 
 /**
  * Table de combos précalculée (« CombatBook ») : au lieu de chercher les meilleurs tirs à chaque case et à chaque
@@ -47,6 +47,8 @@ export interface BookItem {
 	readonly poison?: boolean
 	/** Cooldown de base d'une puce en tours (0 : aucun) ; sert à la propagation des cooldowns, pas à la table. */
 	readonly cooldown?: number
+	/** Rayon d'auto-touche (`selfHitRadius`, puces de zone) : la table ne propose pas l'item à une distance ≤ rayon ; absent : 0. */
+	readonly selfRadius?: number
 }
 
 /**
@@ -73,7 +75,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 	return {
 		ref: item, isWeapon: !isChip, hits, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
 		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
-		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0
+		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
+		selfRadius: isChip ? selfHitRadius(item as Chip) : 0
 	}
 }
 
@@ -96,7 +99,7 @@ export interface Combo {
 	/** PT dépensés, changement d'arme compris (1 PT si l'arme n'est pas en main). */
 	readonly tp: number
 	readonly weaponShots: number
-	/** Portée utile du combo : intersection des portées (max des min, min des max) ; ligne de vue dès qu'un item la veut. */
+	/** Portée utile du combo : intersection des portées (max des min, min des max ; au-delà du rayon d'auto-touche) ; ligne de vue dès qu'un item la veut. */
 	readonly minRange: number
 	readonly maxRange: number
 	readonly needsLos: boolean
@@ -223,7 +226,8 @@ export class CombatBook {
 						for (let i = 0; i < items.length; i++) {
 							this.work++
 							const item = items[i]!
-							if (distance >= item.minRange && distance <= item.maxRange && (los === 1 || !item.needsLos) &&
+							const selfHit = (item.selfRadius ?? 0) > 0 && distance <= item.selfRadius!
+							if (distance >= item.minRange && distance <= item.maxRange && !selfHit && (los === 1 || !item.needsLos) &&
 								isCellInLaunchPattern(item.launchType, offset[0], offset[1])) usable |= 1 << i
 						}
 					}
@@ -236,7 +240,7 @@ export class CombatBook {
 	static keyOf(items: readonly BookItem[], maxTp: number): string {
 		return `${maxTp}#` + items.map((item) => [
 			item.isWeapon ? "W" : "C", item.hits.join("+"), item.cost, item.minRange, item.maxRange, item.needsLos ? 1 : 0,
-			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : ""
+			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0
 		].join(",")).join(";")
 	}
 
@@ -412,7 +416,7 @@ export class CombatBook {
 		let needsLos = false
 		for (const index of state.items) {
 			const item = this.items[index]!
-			minRange = Math.max(minRange, item.minRange)
+			minRange = Math.max(minRange, item.minRange, item.selfRadius ? item.selfRadius + 1 : 0)
 			maxRange = Math.min(maxRange, item.maxRange)
 			needsLos ||= item.needsLos
 		}
