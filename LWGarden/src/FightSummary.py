@@ -69,9 +69,13 @@ def opponents(fight, farmer_id):
 
 
 MAP_WIDTH = 18
-ACTION_NEW_TURN, ACTION_LEEK_TURN, ACTION_END_TURN = 6, 7, 8
-ACTION_MOVE, ACTION_DEAD, ACTION_USE_CHIP, ACTION_SET_WEAPON, ACTION_USE_WEAPON = 10, 11, 12, 13, 16
-ACTION_LOST_LIFE, ACTION_AI_ERROR = 101, 1002
+# Action codes of the engine (leek-wars-generator, action/Action.java).
+ACTION_DEAD, ACTION_NEW_TURN, ACTION_LEEK_TURN, ACTION_END_TURN, ACTION_SUMMON = 5, 6, 7, 8, 9
+ACTION_MOVE, ACTION_USE_CHIP, ACTION_SET_WEAPON, ACTION_USE_WEAPON = 10, 12, 13, 16
+ACTION_AI_ERROR = 1002
+# [type, target, life lost, erosion]: direct (LOST_LIFE), DAMAGE_RETURN, LIFE_DAMAGE, POISON_DAMAGE, AFTEREFFECT.
+# NOVA_DAMAGE (107) lowers the maximum life, not the life: not counted.
+ACTION_LIFE_DAMAGE = (101, 108, 109, 110, 111)
 LOG_TEXT_TYPES = (1, 2, 3)
 # Lines repeated every turn that carry no decision.
 LOG_NOISE = ("Accessible zone", "Danger zone", "[Reachable]", "===", "\n===", "Enemy HP",
@@ -134,7 +138,8 @@ def timeline(fight, logs, farmer_id):
     mine = {i for i, leek in leeks.items() if FightArchive._as_int(leek.get("farmer")) == farmer_id}
     my_teams = {leeks[i].get("team") for i in mine}
     cells = {i: leek.get("cellPos") for i, leek in leeks.items()}
-    alive = set(leeks)
+    # A summon is listed from the start but only exists from its SUMMON action [9, summoner, id, cell, result].
+    alive = {i for i, leek in leeks.items() if not leek.get("summon")}
     logs_by_index = _turn_logs(logs)
 
     def nearest_enemy(leek):
@@ -167,9 +172,13 @@ def timeline(fight, logs, farmer_id):
             cells[action[1]] = action[2]
             if current is not None and action[1] == actor:
                 current["mp_used"] += len(action[3])
+        elif kind == ACTION_SUMMON and len(action) > 3:
+            alive.add(action[2])
+            cells[action[2]] = action[3]
         elif kind == ACTION_DEAD and len(action) > 1:
+            # [5, victim, killer] ; a summon dies with its summoner, without a killer ([5, victim]).
             alive.discard(action[1])
-        elif kind == ACTION_LOST_LIFE and len(action) > 2:
+        elif kind in ACTION_LIFE_DAMAGE and len(action) > 2:
             if action[1] in mine:
                 if turns:
                     turns[-1]["taken"] += action[2]
