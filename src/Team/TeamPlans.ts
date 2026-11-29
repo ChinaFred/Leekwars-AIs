@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { allyTp } from "../Classes/Plannification/AllySupport.js"
 import { contextForAlly, enemyMemory } from "../Brain/TurnObservation.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -19,7 +19,7 @@ const FILE = "src/Team/TeamPlans.ts"
 /**
  * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque allié (poireaux d'abord, puis
  * bulbes) et le lui ENVOIE ; il ne joue jamais à la place d'un autre. Calcul : le livre vu depuis l'allié (sa case, ses PT et PM,
- * son équipement, sa carte de danger d'après les ennemis observés par le chef, sans rien ranger dans sa mémoire, `contextForAlly`), avec le profil que le chef prête à l'allié (le sien pour
+ * son équipement, sa carte de danger d'après les ennemis observés par le chef, rangées dans l'entrée de l'allié, `contextForAlly`), avec le profil que le chef prête à l'allié (le sien pour
  * un poireau, celui des bulbes pour un bulbe) et la cible désignée. Envoi : sur le tableau du module (lu par les bulbes que le chef
  * a invoqués, qui partagent ce module) et par message (`TeamChannel.ts`, lu par le subalterne et ses bulbes).
  *

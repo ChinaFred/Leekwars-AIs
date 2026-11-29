@@ -200,7 +200,7 @@ puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, IA d
 journal `[Team] summon`), ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
-(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…`),
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #…` ; zone et carte de l'allié rangées dans son entrée de ma mémoire),
 enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
@@ -210,7 +210,8 @@ attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`,
 cible si elle est touchable et le même soutien d'allié comme seul permis ; sans plan reçu : ordre de cible.
 
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : observation
-légère (`observeForBulb` : sa zone atteignable et sa carte de danger, avec la mémoire des ennemis de l'invocateur ; ni attribution
+légère (`observeForBulb` : sa zone atteignable et sa carte de danger, rangées dans son entrée de la mémoire de l'invocateur, jamais
+à la place des siennes (`updateAllyContext`) ; ni attribution
 des dégâts, ni stagnation, ni historique, ni duel), plan du chef lu sur le tableau de l'invocateur ou par message, puis comme ci-dessus ;
 livre avec le profil des bulbes, exécution comme ci-dessus ; plan B sans plan du livre.
 

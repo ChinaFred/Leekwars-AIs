@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
@@ -328,30 +328,27 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 
 /**
  * Observation du tour d'un BULBE (`Team/BulbTurn.ts`) : il s'exécute dans le module de son invocateur et partage donc cette
- * mémoire. Seules sa zone atteignable et sa carte de danger sont calculées (positions actuelles, armes et puces ennemies connues
- * de l'invocateur) ; ni attribution des dégâts, ni stagnation, ni historique : l'invocateur recalcule tout au début de son tour.
- * Null : zone ou carte indisponible (le bulbe joue alors le plan B).
+ * mémoire. Sa zone atteignable et sa carte de danger (positions actuelles, armes et puces ennemies connues de l'invocateur) sont
+ * rangées dans SON entrée de la mémoire (`updateAllyContext`), jamais à la place de celles de l'invocateur ; ni attribution des
+ * dégâts, ni stagnation, ni historique. Null : zone ou carte indisponible (le bulbe joue alors le plan B).
  */
 export function observeForBulb(me: Me): TacticalContext {
 	let context: TacticalContext = { reachable: null, threat: null }
 	guarded("observeForBulb", () => {
-		const enemies = aliveEnemies()
-		enemyMemory.updateReachable(me, Fight.getAllies(), enemies, Fight.turn)
-		enemyMemory.updateThreatMap(me, enemies, Fight.turn, aliveChests())
-		context = { reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap() }
+		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests())
 	})
 	return context
 }
 
 /**
  * Zone atteignable et carte de danger d'un ALLIÉ pour qui le chef calcule un plan (fin de son tour, `Team/TeamPlans.ts`) : la
- * carte part des ennemis observés au début de mon tour (`threatMapFor`) ; rien n'est rangé dans la mémoire, ma carte du tour reste.
+ * carte part des ennemis observés au début de mon tour ; les deux sont rangées dans l'entrée de l'allié (`updateAllyContext`),
+ * ma zone et ma carte du tour restent les miennes.
  */
 export function contextForAlly(ally: Me): TacticalContext {
 	let context: TacticalContext = { reachable: null, threat: null }
 	guarded("contextForAlly", () => {
-		const reachable = computeReachableCells(ally, ally.mp, Fight.turn)
-		context = { reachable, threat: enemyMemory.threatMapFor(ally, reachable, Fight.turn) }
+		context = enemyMemory.updateAllyContext(ally, Fight.turn, null, aliveChests())
 	})
 	return context
 }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -77,6 +77,11 @@ export class EnemyMemory {
 	private threatMap: ThreatMap | null = null
 	/** Entrées ennemies de `threatMap` (même tour), gardées pour `computeTargetZone` ; null sans carte. */
 	private threatInputs: readonly ThreatEnemy[] | null = null
+	/**
+	 * Cartes de danger de mes ALLIÉS, par id (`updateAllyContext` : plan que le chef calcule pour eux, tour d'un bulbe) : rangées dans
+	 * leur entrée, jamais à la place de la mienne ; retirées à leur mort.
+	 */
+	private readonly allyThreatMaps = new Map<number, ThreatMap>()
 	/** Lignes de vue (case de tir, case visée) déjà demandées : les obstacles sont fixes pendant le combat. */
 	private readonly sightCache = new Map<number, boolean>()
 
@@ -233,6 +238,7 @@ export class EnemyMemory {
 		for (const id of [...this.friendlyProfiles.keys()]) {
 			if (!liveFriendly.has(id)) {
 				this.friendlyProfiles.delete(id)
+				this.allyThreatMaps.delete(id)
 			}
 		}
 		for (const [id, profile] of this.profiles) {
@@ -271,6 +277,28 @@ export class EnemyMemory {
 		if (mine === null || mine.turn !== turn) {
 			return null
 		}
+		const inputs = this.enemyInputs(me, enemies, turn)
+		const map = buildThreatMap(me, mine, inputs, turn, {
+			provider: new GeometricShotCells(this.sightCache),
+			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined
+		})
+		this.threatMap = map
+		this.threatInputs = inputs
+		return {
+			size: map.size,
+			candidateCells: map.candidateCells,
+			maxDanger: map.maxDanger,
+			minDanger: map.minDanger,
+			safestCell: map.safestCells()[0] ?? null,
+			enemies: inputs.length,
+			truncated: map.truncated,
+			pairsEvaluated: map.pairsEvaluated,
+			lineOfSightCalls: map.lineOfSightCalls
+		}
+	}
+
+	/** Entrées ennemies d'une carte de danger vue depuis `me` (zones ennemies calculées en ignorant `me`) : voir `updateThreatMap`. */
+	private enemyInputs(me: Entity, enemies: readonly Entity[], turn: number): ThreatEnemy[] {
 		const inputs: ThreatEnemy[] = []
 		const seen = new Set<number>()
 		for (const enemy of enemies) {
@@ -302,23 +330,36 @@ export class EnemyMemory {
 				reachable: computeReachableCells(enemy, profile.maxMpSeen, turn, { ignoreEntityId: me.id })
 			})
 		}
-		const map = buildThreatMap(me, mine, inputs, turn, {
+		return inputs
+	}
+
+	/**
+	 * Zone atteignable et carte de danger d'un ALLIÉ, rangées DANS SON ENTRÉE (zone : son profil ami, lue par `getReachable` ; carte :
+	 * `getAllyThreatMap`), jamais à la place des miennes. `enemies` : entrées ennemies recalculées aux positions actuelles (tour d'un
+	 * bulbe) ; null : celles de ma carte du tour (plan que le chef calcule en fin de son tour ; pas de carte sans carte du tour).
+	 */
+	updateAllyContext(
+		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = []
+	): { reachable: ReachableCells; threat: ThreatMap | null } {
+		const profile = this.friendlyProfileOf(ally, turn)
+		profile.observeMp(ally.mp)
+		const reachable = computeReachableCells(ally, ally.mp, turn)
+		profile.setReachable(reachable)
+		// Positions actuelles : PM des ennemis relevés comme au début de mon tour (`updateReachable`), puis entrées recalculées.
+		if (enemies !== null) for (const enemy of enemies) if (enemy.life > 0) this.identify(enemy, turn).observeMp(enemy.mp)
+		const inputs = enemies === null ? this.threatInputs : this.enemyInputs(ally, enemies, turn)
+		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
 			provider: new GeometricShotCells(this.sightCache),
-			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined
+			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined
 		})
-		this.threatMap = map
-		this.threatInputs = inputs
-		return {
-			size: map.size,
-			candidateCells: map.candidateCells,
-			maxDanger: map.maxDanger,
-			minDanger: map.minDanger,
-			safestCell: map.safestCells()[0] ?? null,
-			enemies: inputs.length,
-			truncated: map.truncated,
-			pairsEvaluated: map.pairsEvaluated,
-			lineOfSightCalls: map.lineOfSightCalls
-		}
+		if (threat === null) this.allyThreatMaps.delete(ally.id)
+		else this.allyThreatMaps.set(ally.id, threat)
+		return { reachable, threat }
+	}
+
+	/** Carte de danger d'un allié rangée par `updateAllyContext` (null : jamais calculée, ou allié mort). */
+	getAllyThreatMap(allyId: number): ThreatMap | null {
+		return this.allyThreatMaps.get(allyId) ?? null
 	}
 
 	/**

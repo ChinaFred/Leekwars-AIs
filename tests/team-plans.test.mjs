@@ -9,7 +9,7 @@ const support = await import("../dist/Classes/Plannification/AllySupport.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
-const { observeForBulb } = await import("../dist/Brain/TurnObservation.js")
+const { enemyMemory, observeForBulb } = await import("../dist/Brain/TurnObservation.js")
 const { planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 
@@ -116,4 +116,18 @@ test("inspiration: the intended ally support is the only one the book may choose
 	assert.equal(supported(undefined), a.id, "free: the most wounded")
 	assert.equal(supported({ allyId: b.id, kind: "heal" }), b.id, "inspired: the ally the leader chose")
 	assert.equal(supported({ allyId: b.id, kind: "boost" }), undefined, "no heal when the leader planned a boost")
+})
+
+// Le calcul fait pour un allié est rangé dans SON entrée de la mémoire du chef ; la zone et la carte du chef restent les siennes.
+test("memory: the zone and threat map computed for an ally are stored in the ally's entry, the leader keeps its own", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const leaderMap = enemyMemory.getThreatMap()
+	assert.equal(leaderMap.entityId, world.me.id)
+	const allyMap = enemyMemory.getAllyThreatMap(ally.id)
+	assert.equal(allyMap.entityId, ally.id)
+	assert.ok(enemyMemory.getReachable(ally.id).isUpToDate(ally.id, ally.cell, ally.mp, 3), "ally zone of this turn, from its cell")
+	playAs(world, ally, playBulb)
+	assert.equal(enemyMemory.getThreatMap(), leaderMap, "the bulb's own turn does not replace the leader's map either")
+	assert.equal(enemyMemory.getAllyThreatMap(ally.id).entityId, ally.id)
 })
