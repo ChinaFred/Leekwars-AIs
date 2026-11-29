@@ -1,0 +1,609 @@
+{
+ "id": 55085060,
+ "date": 1795962169,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 136559,
+   "name": "Poireautecteur",
+   "level": 1,
+   "talent": 106,
+   "hat": 0,
+   "skin": 2,
+   "farmer": 98285,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 128298,
+   "name": "intellodu3",
+   "level": 1,
+   "talent": 100,
+   "hat": 0,
+   "skin": 7,
+   "farmer": 122006,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "98285": {
+   "id": 98285,
+   "name": "Kassbi",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "122006": {
+   "id": 122006,
+   "name": "Farmer@122006",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 5,
+  "win": 1,
+  "leeks1": [
+   {
+    "id": 136559,
+    "name": "Poireautecteur",
+    "dead": false,
+    "tb": 103,
+    "td": 10,
+    "resources": {},
+    "talent": 100,
+    "talent_gain": 0,
+    "xp": 16,
+    "cur_xp": 32,
+    "next_xp": 74,
+    "prev_xp": 0,
+    "level": 1,
+    "money": 208,
+    "appearance": 1,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 128298,
+    "name": "intellodu3",
+    "dead": true,
+    "tb": 103,
+    "td": 10,
+    "resources": {
+     "193": 1
+    },
+    "talent": 100,
+    "talent_gain": 0,
+    "xp": 10,
+    "cur_xp": 74,
+    "next_xp": 192,
+    "prev_xp": 74,
+    "level": 2,
+    "money": 45,
+    "appearance": 1,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "boosts": {
+   "128298": {
+    "starter": 3
+   }
+  },
+  "flags1": [
+   6
+  ],
+  "flags2": [
+   6
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 98285,
+ "trophies": [],
+ "seed": 2094617912,
+ "team1_name": "Poireautecteur",
+ "team2_name": "intellodu3",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 1,
+    "level": 1,
+    "skin": 7,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 100,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "intellodu3",
+    "cellPos": 401,
+    "farmer": 122006,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": []
+    }
+   },
+   {
+    "id": 0,
+    "level": 1,
+    "skin": 2,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 100,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 10,
+    "mp": 3,
+    "team": 1,
+    "name": "Poireautecteur",
+    "cellPos": 106,
+    "farmer": 98285,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": []
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "2": 1,
+    "5": 1,
+    "7": 1,
+    "15": 1,
+    "24": 1,
+    "26": 1,
+    "70": 1,
+    "90": 1,
+    "126": 1,
+    "141": 2,
+    "168": 1,
+    "171": 1,
+    "191": 2,
+    "227": 1,
+    "245": 1,
+    "246": 1,
+    "259": 1,
+    "262": 1,
+    "273": 1,
+    "278": 1,
+    "283": 1,
+    "285": 1,
+    "305": 1,
+    "307": 1,
+    "324": 2,
+    "325": 1,
+    "327": 1,
+    "331": 1,
+    "344": 2,
+    "349": 2,
+    "370": 2,
+    "381": 2,
+    "392": 1,
+    "410": 2,
+    "411": 1,
+    "420": 1,
+    "421": 2,
+    "448": 2,
+    "453": 2,
+    "491": 1,
+    "503": 1,
+    "518": 2,
+    "532": 2,
+    "547": 1,
+    "552": 1,
+    "562": 1,
+    "566": 2,
+    "574": 1,
+    "582": 1,
+    "596": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    382,
+    [
+     418,
+     400,
+     382
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    203,
+    "On se retrouve enfin."
+   ],
+   [
+    10,
+    0,
+    160,
+    [
+     124,
+     142,
+     160
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Je suis né dans la terre, prêt à en découdre."
+   ],
+   [
+    8,
+    0,
+    10,
+    3
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    328,
+    [
+     364,
+     346,
+     328
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    214,
+    [
+     178,
+     196,
+     214
+    ]
+   ],
+   [
+    203,
+    "J'ai poussé à la dure, sous la pluie et le vent."
+   ],
+   [
+    203,
+    "Dès le potager, j'ai compris la loi du plus fort."
+   ],
+   [
+    8,
+    0,
+    10,
+    3
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    309,
+    [
+     310,
+     292,
+     309
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    268,
+    [
+     232,
+     250,
+     268
+    ]
+   ],
+   [
+    203,
+    "Mes racines ont appris à s'ancrer pour encaisser."
+   ],
+   [
+    203,
+    "On m'a arraché du sol, mais jamais du combat."
+   ],
+   [
+    8,
+    0,
+    10,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    290,
+    [
+     326,
+     308,
+     290
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    269,
+    [
+     251,
+     269
+    ]
+   ],
+   [
+    16,
+    290,
+    1
+   ],
+   [
+    101,
+    1,
+    19,
+    1
+   ],
+   [
+    16,
+    290,
+    1
+   ],
+   [
+    101,
+    1,
+    16,
+    1
+   ],
+   [
+    16,
+    290,
+    1
+   ],
+   [
+    101,
+    1,
+    16,
+    1
+   ],
+   [
+    203,
+    "Je n'ai pas grandi pour finir dans une soupe."
+   ],
+   [
+    8,
+    0,
+    10,
+    3
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    271,
+    [
+     272,
+     289,
+     271
+    ]
+   ],
+   [
+    16,
+    269,
+    1
+   ],
+   [
+    101,
+    0,
+    17,
+    1
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    16,
+    271,
+    1
+   ],
+   [
+    101,
+    1,
+    17,
+    1
+   ],
+   [
+    16,
+    271,
+    1
+   ],
+   [
+    101,
+    1,
+    17,
+    1
+   ],
+   [
+    16,
+    271,
+    1
+   ],
+   [
+    101,
+    1,
+    15,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    203,
+    "Ma seule marmite, c'est l'arène."
+   ],
+   [
+    8,
+    0,
+    10,
+    3
+   ]
+  ],
+  "dead": {
+   "136559": false,
+   "128298": true
+  },
+  "ops": {
+   "0": 1504294,
+   "1": 31925
+  }
+ }
+}
