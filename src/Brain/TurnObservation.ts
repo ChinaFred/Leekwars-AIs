@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 11
+// file version: 14
+import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
@@ -327,6 +328,47 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 			return null
 		}
 	}
+}
+
+/**
+ * Observation du tour d'un BULBE (`Team/BulbTurn.ts`) : il s'exécute dans le module de son invocateur et partage donc cette
+ * mémoire. Sa zone atteignable et sa carte de danger (positions actuelles, armes et puces ennemies connues de l'invocateur) sont
+ * rangées dans SON entrée de la mémoire (`updateAllyContext`), jamais à la place de celles de l'invocateur ; ni attribution des
+ * dégâts, ni stagnation, ni historique. Null : zone ou carte indisponible (le bulbe joue alors le plan B).
+ */
+export function observeForBulb(me: Me): TacticalContext {
+	let context: TacticalContext = { reachable: null, threat: null }
+	guarded("observeForBulb", () => {
+		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests())
+	})
+	return context
+}
+
+/**
+ * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour, les plans que je calcule pour mes alliés et le
+ * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), posture, approche, fuite et soin attendu.
+ */
+export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
+export function enemyModelOptions(): {
+	stanceOf: (id: number) => EnemyStance; approaching: (id: number) => boolean; retreating: (id: number) => boolean; healOf: (id: number) => number
+} {
+	return {
+		stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
+		retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id)
+	}
+}
+
+/**
+ * Zone atteignable et carte de danger d'un ALLIÉ pour qui le chef calcule un plan (fin de son tour, `Team/TeamPlans.ts`) : la
+ * carte part des ennemis observés au début de mon tour ; les deux sont rangées dans l'entrée de l'allié (`updateAllyContext`),
+ * ma zone et ma carte du tour restent les miennes.
+ */
+export function contextForAlly(ally: Me): TacticalContext {
+	let context: TacticalContext = { reachable: null, threat: null }
+	guarded("contextForAlly", () => {
+		context = enemyMemory.updateAllyContext(ally, Fight.turn, null, aliveChests())
+	})
+	return context
 }
 
 /** Mémorise mes PV de fin de tour (attribution des dégâts subis au tour suivant). */

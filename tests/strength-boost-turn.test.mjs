@@ -369,7 +369,7 @@ test("turn() reads leekProfile: at 82 % life the fixed behavior does not heal, a
 		captureTurn(w)
 		return w
 	}
-	assert.equal(leekProfile.aggression, 100)
+	assert.equal(leekProfile.fallbackAggression, 100)
 	assert.deepEqual([leekProfile.allowHealing, leekProfile.allowShielding, leekProfile.allowHiding], [true, true, true])
 	const healthy = play(61, 246) // seuil de soin à agressivité 100 : vie ≤ 0,25 (0,50 sous menace) ; ici 0,82
 	assert.equal(healthy.actions.includes("bandage"), false)

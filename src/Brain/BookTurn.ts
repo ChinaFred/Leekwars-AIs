@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 11
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -16,7 +16,10 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { followerPlanning, planForAllies } from "../Team/TeamPlans.js"
 import { summonBulbIfSpare } from "../Team/BulbSummoning.js"
+import { issueOrders, publishOrders } from "../Team/TeamOrders.js"
+import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
 const standoff = new StandoffTracker()
@@ -28,14 +31,19 @@ function operations(): number {
 }
 
 /**
- * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec le profil) : le plan du tour est décidé par LECTURE de la table de combos (`CombatBook.ts`,
+ * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec son profil et celui de ses bulbes) : le plan du tour est décidé par LECTURE de la table de combos (`CombatBook.ts`,
  * `BookPlanner.ts`) : cases de tir par index, boost de force par facteur, puis exécution par `executeTacticalPlan`.
  * Paroles : salutation au tour 1, récit du poireau avec les PT restants. Le plan est un faisceau de 5 enchaînements sur
  * 2 à 3 tours (`BookBeam.ts`), seul le tour 1 du meilleur est exécuté. Sans plan par table (données absentes, budget
  * coupé, aucune action utile), le plan conjoint gelé (`planAct`) joue : un tour n'est jamais perdu. Les opérations de
  * chaque phase sont journalisées (`[Book]`).
+ * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
+ * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
+ * propre soin : le score le compare aux tirs. En fin de tour, le chef calcule aussi un plan pour chaque allié et le lui envoie
+ * (`Team/TeamPlans.ts`) ; un suiveur exécute le plan reçu s'il vaut encore, sinon construit le sien avec la même cible et le même
+ * soutien d'allié. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
-export function playBookTurn(leekProfile: LeekProfile): void {
+export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
 		const me = Fight.me
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
@@ -59,14 +67,19 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
 		}
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
+		// Équipe : chef élu ce tour ; un suiveur lit le plan du chef (exécuté s'il vaut encore), sinon son intention ou l'ordre de cible.
+		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
+		const leading = leaderId === null || leaderId === me.id
+		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false))
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
-		const approach: TacticalPlan | null = guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
-		plan = approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
+		const approach: TacticalPlan | null = team?.plan ? null : guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
+		plan = team?.plan ?? approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
-			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id)
+			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id),
+			focus: team?.focus, allyAid: team?.allyAid, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 		}))
-		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
+		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : team?.plan ? "leader plan" : approach !== null ? "passive approach" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		if (plan !== null) {
 			executeTacticalPlan(me, plan)
 			// Arrivé dans une zone de tir avec des PT : tir par le plan conjoint (cartes du tour périmées : plan B), mêmes cibles.
@@ -75,7 +88,17 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		else planAct(me, leekProfile, context)
 		equipOpeningWeapon(me, plan, mpStart)
 		// Avec les PT que le plan n'a pas utilisés ; sans puce d'invocation : aucun effet.
-		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me))
+		guarded(FILE, "summonBulb", () => summonBulbIfSpare(me, bulbProfile))
+		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
+		if (leading) {
+			const issued = guarded(FILE, "publishOrders", () => {
+				const { orders, source } = issueOrders(me, plan?.target ?? null)
+				publishOrders(orders, source)
+				return orders
+			})
+			// Chef : un plan pour chaque allié, envoyé (tableau et message), avec les opérations qui restent (`Team/TeamPlans.ts`).
+			guarded(FILE, "planForAllies", () => planForAllies(me, leekProfile, bulbProfile, issued?.focus ?? null))
+		}
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.

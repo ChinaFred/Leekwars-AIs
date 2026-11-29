@@ -129,7 +129,7 @@ function world({ tp = 6, mp = 0, gun = item("gun", 2, 10), weapons, chips = [],
 			pairsEvaluated: 0, lineOfSightCalls: 0, enemyCount: enemies.length, ...options
 		}) }
 	}
-	const profile = new LeekProfile(aggression)
+	const profile = new LeekProfile({}, aggression)
 	const evaluate = (input = context()) => evaluateTacticalPlans(me, profile, input)
 	return { me, enemies, events, cell, grid, profile, context, evaluate }
 }

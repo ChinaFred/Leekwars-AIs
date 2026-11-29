@@ -51,7 +51,7 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chi
 	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	const profile = new LeekProfile(50)
+	const profile = new LeekProfile()
 	return { me, foes, profile, context: { reachable, threat }, cells }
 }
 const names = (run, step) => step.combo.items.map((i) => run.catalog.book.items[i].ref.name)
@@ -394,16 +394,45 @@ test("boost durations in the archived fight 55005067: protein lasts 2 turns, mot
 	for (const r of protein) { assert.equal(r.turns, 2); assert.equal(r.removedTurn - r.turn, 2); assert.equal(r.removedBy, 0, "removed in my own turn section") }
 })
 
-test("aggression picks the scenario: a cautious profile heals first, a bold one strikes", () => {
-	const first = (aggression) => {
+test("profile weights pick the scenario: a profile that values healing heals first, one that values attack strikes", () => {
+	const first = (weights) => {
 		const w = world({ life: 60, chips: [cure(40)], enemies: [[9, 5, 1000]], danger: () => 20 })
-		w.profile = new LeekProfile(aggression)
+		w.profile = new LeekProfile(weights)
 		return planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
 	}
-	const cautious = first(0), bold = first(100)
+	const cautious = first({ attack: 0.8, kill: 0.3, defense: 1.2, shield: 0.4, selfHeal: 1, progress: 0.4 })
+	const bold = first({ attack: 1.2, kill: 0.7, defense: 0.2, shield: 0, selfHeal: 0.1, progress: 2.5 })
 	assert.equal(cautious.supports.length, 1, "peu agressif : se soigne")
 	assert.equal(bold.supports.length, 0, "très agressif : garde ses PT pour frapper")
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)
+})
+
+// Règle demandée : un tour mortel n'est jamais choisi s'il existe un autre plan, quel que soit le poids de survie (avant : la seule
+// pénalité létale, que des poids kamikaze annulent, aurait envoyé le poireau tirer depuis une case mortelle).
+test("a lethal turn is never chosen while another plan exists, even with kamikaze weights (survival 0, defense 0)", () => {
+	const reach = (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 6
+	const w = world({ me: [3, 5], danger: (cell) => reach(cell) ? 1000 : 0 })
+	w.profile = new LeekProfile({ defense: 0, survival: 0 })
+	w.profile.allowHiding = false
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	assert.ok(run.result.beam.some((node) => node.steps[0].lethal && node.steps[0].outcome.damage > 0), "a lethal shot exists")
+	const best = run.result.best.steps[0]
+	assert.equal(best.lethal, false)
+	assert.equal(best.outcome.damage, 0)
+})
+
+// Tous les tours mortels : le poids de survie départage. Kamikaze : le tir ; survie 1 : le bouclier qui expose le moins.
+test("every turn lethal: survival 0 strikes, survival 1 takes the shield that exposes least", () => {
+	const wall = chip(14, "wall", 10, 3, [feature(6, 600, 600)])
+	const first = (weights) => {
+		const w = world({ mp: 0, chips: [wall], danger: () => 1000 })
+		w.profile = new LeekProfile(weights)
+		return planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+	}
+	const kamikaze = first({ defense: 0, survival: 0 })
+	assert.ok(kamikaze.lethal && kamikaze.outcome.damage > 0 && kamikaze.supports.length === 0, "kamikaze strikes")
+	const careful = first({ survival: 1 })
+	assert.ok(careful.lethal && careful.supports.length === 1 && careful.outcome.damage === 0, "survival 1 shields")
 })
 
 test("search cut: the book is refused by the enemy bound or truncated data with one red line each; within the bounds, none", async () => {

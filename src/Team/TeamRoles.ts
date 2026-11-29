@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 2
+// file version: 3
+import { isSummon } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -10,7 +11,8 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  *
  * Règle : parmi les alliés vivants qui ne sont pas des invocations, le poireau nommé `LEADER_NAME` (Kassbi) si présent,
  * sinon le plus petit `id` (les poireaux d'origine ont les plus petits identifiants, les invocations viennent après).
- * Un bulbe ne devient jamais chef : `entity.summoned` (doc officielle `leekwars.d.ts`) ; l'ordre par `id` les écarte aussi.
+ * Un bulbe ne devient jamais chef : `entity.summoned` (doc officielle `leekwars.d.ts`), ou `instanceof Bulb` (classe de la doc
+ * JavaScript_and_TypeScript) ; l'ordre par `id` les écarte aussi.
  */
 export const LEADER_NAME = "Kassbi"
 
@@ -24,8 +26,13 @@ export interface TeamMember {
 	readonly summon: boolean
 }
 
+/** Invocation alliée : `Entity.summoned` (doc officielle), ou classe `Bulb`. */
+export function isAllySummon(entity: Entity): boolean {
+	return entity.summoned === true || isSummon(entity)
+}
+
 export function memberOf(entity: Entity): TeamMember {
-	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: entity.summoned === true }
+	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: isAllySummon(entity) }
 }
 
 /** Alliés du combat, moi compris (ajouté si le jeu ne le liste pas). */

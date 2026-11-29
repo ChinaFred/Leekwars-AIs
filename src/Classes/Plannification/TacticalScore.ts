@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { ShotCandidate, baseMeanDamage, maxUsesOf } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
@@ -163,8 +163,8 @@ export const RETREAT_RISK_FACTOR = 2
 export const MIN_SAFE_DISTANCE = 2
 
 /**
- * Seuils de soin, de bouclier et de repli du repli gelé (plan conjoint et plan B), fonctions de l'agressivité (0 à 100).
- * Le livre n'en dépend pas : l'agressivité y pèse sur le choix des scénarios (`objectiveFor`, `BookObjective.ts`).
+ * Seuils de soin, de bouclier et de repli du repli gelé (plan conjoint et plan B), fonctions de son agressivité (0 à 100,
+ * `LeekProfile.fallbackAggression`). Le livre n'en dépend pas : il choisit ses plans avec les poids du profil (`PlanWeights`).
  * Valeurs heuristiques (anciennement `AGGRESSIVE`), non calibrées en combat.
  */
 export function shouldHeal(aggression: number, lifeRatio: number): boolean {
@@ -217,7 +217,7 @@ export function posture(profile: LeekProfile, approachMax: number): RolePosture 
 	const role = BASE_POSTURE
 	return {
 		...role,
-		approach: Math.max(APPROACH_WEIGHT_MIN, Math.min(approachMax, role.approach * (0.5 + profile.aggression / 100)))
+		approach: Math.max(APPROACH_WEIGHT_MIN, Math.min(approachMax, role.approach * (0.5 + profile.fallbackAggression / 100)))
 	}
 }
 
@@ -227,8 +227,8 @@ export function posture(profile: LeekProfile, approachMax: number): RolePosture 
  * (`distance` : Manhattan à l'ennemi vivant le plus proche ; « trop près » : `distance < MIN_SAFE_DISTANCE`).
  */
 export function riskWeight(profile: LeekProfile, lifeRatio: number, distance: number): number {
-	const weight = BASE_POSTURE.risk * (1.5 - profile.aggression / 100)
-	return profile.allowHiding && shouldHide(profile.aggression, lifeRatio, distance)
+	const weight = BASE_POSTURE.risk * (1.5 - profile.fallbackAggression / 100)
+	return profile.allowHiding && shouldHide(profile.fallbackAggression, lifeRatio, distance)
 		? weight * RETREAT_RISK_FACTOR : weight
 }
 

@@ -75,7 +75,7 @@ function world({ tp, held, weapons }) {
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: 0, breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSight: 0 })
-	return { me, enemy, events, context: { reachable, threat }, profile: new LeekProfile(50) }
+	return { me, enemy, events, context: { reachable, threat }, profile: new LeekProfile() }
 }
 
 test("beam and plan: two weapons in the same turn, executed in order with the swap", () => {

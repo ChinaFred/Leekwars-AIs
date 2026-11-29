@@ -438,8 +438,8 @@ export function executeReservePlan(
 			return (heal || shield) && chip.features.every((f) =>
 				f.type === Effect.HEAL || f.type === Effect.ABSOLUTE_SHIELD || f.type === Effect.RELATIVE_SHIELD) &&
 				(!heal || (profile.allowHealing &&
-				(shouldHeal(profile.aggression, life) || shouldHealWithThreat(profile.aggression, life, distance)))) &&
-				(!shield || (profile.allowShielding && shouldShield(profile.aggression, life, distance,
+				(shouldHeal(profile.fallbackAggression, life) || shouldHealWithThreat(profile.fallbackAggression, life, distance)))) &&
+				(!shield || (profile.allowShielding && shouldShield(profile.fallbackAggression, life, distance,
 					target.mp + (target.weapon?.maxRange ?? 1))))
 		}
 		const supportSteps: Array<{ chip: Chip; selected: boolean; tpBefore: number; tpAfter: number;

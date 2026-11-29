@@ -1,0 +1,140 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+
+installGlobals()
+const plans = await import("../dist/Team/TeamPlans.js")
+const orders = await import("../dist/Team/TeamOrders.js")
+const support = await import("../dist/Classes/Plannification/AllySupport.js")
+const bulbTurn = await import("../dist/Team/BulbTurn.js")
+const kassbi = await import("../dist/Main/Kassbi_Book.js")
+const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const { enemyMemory, observeForBulb } = await import("../dist/Brain/TurnObservation.js")
+const { planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+
+const KAMIKAZE = { attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 }
+const teamLines = (lines) => lines.filter((text) => text.startsWith("[Team]")).join("\n")
+
+/** Kassbi (chef, `me` du monde) et un allié en (5,7) avec la même arme : bulbe ou poireau. */
+function teamWorld({ bulb = true } = {}) {
+	orders.resetTeamOrders()
+	plans.resetTeamPlans()
+	support.resetAllyTp()
+	const ally = {
+		id: 9, name: bulb ? "puny_bulb" : "Sub", level: 10, life: 100, maxLife: 100, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0,
+		science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summoned: bulb
+	}
+	const world = makeTurnWorld({ turnNumber: 3, meName: "Kassbi", ally, allyAt: [5, 7] })
+	ally.weapon = { ...world.me.weapon }
+	ally.weapons = [ally.weapon]
+	return { world, ally }
+}
+
+/** L'allié devient l'entité qui joue (`Fight.me`), avec les actions simulées du monde ; `play` joue son tour. */
+function playAs(world, ally, play) {
+	const me = world.me
+	Object.assign(ally, {
+		canUseWeapon: me.canUseWeapon, useWeapon: me.useWeapon, moveToward: me.moveToward, moveAwayFrom: me.moveAwayFrom,
+		setWeapon: me.setWeapon, canUseChip: () => false, chipCells: () => [], useChip: me.useChip, say() {},
+		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) }
+	})
+	globalThis.Fight.me = ally
+	const start = world.actions.length
+	const lines = captureLines(play)
+	return { lines, actions: world.actions.slice(start) }
+}
+
+const playBulb = () => bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
+
+/** Plan d'exemple pour l'encodage : 2 tirs, un soin sur Kassbi. */
+const sentPlanInput = (world, ally) => ({
+	target: world.enemy, shotCell: world.cell(5, 6), destination: world.cell(5, 6), beforeMp: 1, afterMp: 0, weapon: ally.weapon,
+	weaponShots: 2, chips: [], protection: [], allySupports: [{ chip: { id: 300 }, ally: world.me, kind: "heal" }], tpUsed: 11,
+	usefulDamage: 45, danger: 3, score: 40, state: { turn: 3, enemies: [{ enemy: world.enemy, cell: world.enemy.cell }] }
+})
+
+test("plan encoding: a sent plan survives the message round trip; foreign or malformed messages are refused", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const sent = plans.sentPlanOf(world.me.id, ally, sentPlanInput(world, ally))
+	assert.deepEqual(plans.decodePlan(plans.encodePlan(sent)), sent)
+	assert.equal(plans.decodePlan(["kassbi-orders-1", 3, 1, 2]), null)
+	assert.equal(plans.decodePlan([...plans.encodePlan(sent).slice(0, 10)]), null)
+	assert.deepEqual(plans.intentOf(sent), { target: world.enemy.id, aid: { allyId: world.me.id, kind: "heal" } })
+	// Puce de zone visée sur une case voisine de la cible (`chipAims`) : la case voyage avec le plan.
+	const aimed = plans.sentPlanOf(world.me.id, ally, { ...sentPlanInput(world, ally), chips: [{ id: 301 }, { id: 302 }], chipAims: [world.cell(9, 5), null] })
+	assert.deepEqual(aimed.chipAims, [[9, 5], null])
+	assert.deepEqual(plans.decodePlan(plans.encodePlan(aimed)).chipAims, [[9, 5], null])
+})
+
+test("leader: it computes a plan for its bulb and sends it; the bulb executes it as is, without a search of its own", () => {
+	const { world, ally } = teamWorld()
+	const leaderLines = captureLines(kassbi.turn)
+	assert.ok(leaderLines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb): target #2")), teamLines(leaderLines))
+	const { lines, actions } = playAs(world, ally, playBulb)
+	assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
+	assert.ok(actions.includes("shoot"), actions.join(","))
+	assert.ok(!lines.some((text) => text.startsWith("[Book] chosen")), "no search of its own")
+})
+
+test("bulb: a plan made stale by an enemy move inspires its own plan (same target)", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const from = world.enemy.cell, to = world.cell(10, 6)
+	from.entity = null; from.empty = true; to.entity = world.enemy; to.empty = false; world.enemy.cell = to
+	const { lines, actions } = playAs(world, ally, playBulb)
+	assert.ok(lines.includes("[Team] leader plan for #9: enemies moved, own plan inspired by it (target #2)"), teamLines(lines))
+	assert.ok(lines.some((text) => text.startsWith("[Book] chosen")))
+	assert.ok(actions.includes("shoot"))
+})
+
+test("subordinate: the leader sends its plan by message; the subordinate executes it as is", () => {
+	const { world, ally } = teamWorld({ bulb: false })
+	const inbox = []
+	globalThis.sendAll = (type, params) => { inbox.push([world.me.id, type, params]) }
+	globalThis.getMessages = () => inbox
+	try {
+		const leaderLines = captureLines(kassbi.turn)
+		assert.ok(leaderLines.some((text) => text.startsWith("[Team] plan sent to #9 (leek): target #2") && text.includes("board + message (global)")),
+			teamLines(leaderLines))
+		const { lines, actions } = playAs(world, ally, subordinate.turn)
+		assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
+		assert.ok(lines.some((text) => text.includes("[Book] planning ops") && text.includes("plan leader plan")))
+		assert.ok(actions.includes("shoot"), actions.join(","))
+	} finally {
+		delete globalThis.sendAll
+		delete globalThis.getMessages
+	}
+})
+
+// Intention d'un plan non exécutable : le seul soutien d'allié permis est celui que le chef avait prévu.
+test("inspiration: the intended ally support is the only one the book may choose", () => {
+	const { world } = teamWorld({ bulb: false })
+	const a = { id: 4, name: "A", life: 100, maxLife: 300, cell: world.cell(5, 6), weapons: [], chips: [], effects: [] }
+	const b = { id: 6, name: "B", life: 290, maxLife: 300, cell: world.cell(4, 5), weapons: [], chips: [], effects: [] }
+	const heal = { id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
+		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] }
+	world.me.chips = [heal]
+	const supported = (allyAid) => {
+		const context = observeForBulb(world.me)
+		return planWithBook(world.me, context, new LeekProfile(), { allies: [a, b], allyAid })?.allySupports?.[0]?.ally.id
+	}
+	assert.equal(supported(undefined), a.id, "free: the most wounded")
+	assert.equal(supported({ allyId: b.id, kind: "heal" }), b.id, "inspired: the ally the leader chose")
+	assert.equal(supported({ allyId: b.id, kind: "boost" }), undefined, "no heal when the leader planned a boost")
+})
+
+// Le calcul fait pour un allié est rangé dans SON entrée de la mémoire du chef ; la zone et la carte du chef restent les siennes.
+test("memory: the zone and threat map computed for an ally are stored in the ally's entry, the leader keeps its own", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const leaderMap = enemyMemory.getThreatMap()
+	assert.equal(leaderMap.entityId, world.me.id)
+	const allyMap = enemyMemory.getAllyThreatMap(ally.id)
+	assert.equal(allyMap.entityId, ally.id)
+	assert.ok(enemyMemory.getReachable(ally.id).isUpToDate(ally.id, ally.cell, ally.mp, 3), "ally zone of this turn, from its cell")
+	playAs(world, ally, playBulb)
+	assert.equal(enemyMemory.getThreatMap(), leaderMap, "the bulb's own turn does not replace the leader's map either")
+	assert.equal(enemyMemory.getAllyThreatMap(ally.id).entityId, ally.id)
+})

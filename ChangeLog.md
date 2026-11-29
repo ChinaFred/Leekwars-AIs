@@ -4,6 +4,17 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
+- 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).
+- 2026-11-29 — Équipe : en fin de tour, le chef calcule le plan complet de ses bulbes ; le bulbe l'exécute s'il vaut encore, sinon il cherche lui-même.
+- 2026-11-29 — Livre : booster un poireau allié (force, PT, agilité) devient une option du plan, poids `allyBoost` (Kassbi 0,5, bulbes 1).
+- 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre avec un profil kamikaze) ; leur soin passe par le plan, fin de `TeamHeal.ts`.
+- 2026-11-29 — Livre : poids de survie (× pénalité d'un tour mortel) ; un tour mortel n'est jamais choisi s'il existe un autre plan, quels que soient les poids.
+- 2026-11-29 — Profil : l'IA se configure par des poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès) ; fin de l'agressivité du livre.
+- 2026-11-29 — Livre : soigner un poireau allié devient une option du plan, notée par le score (poids du soin), sans seuil ; fin de la règle d'urgence à 50 %.
+- 2026-11-29 — Équipe : Kassbi aussi soigne ses poireaux alliés (urgence avant son plan, sinon PT restants) ; un poireau laisse son propre soin au livre.
+- 2026-11-29 — Équipe : bulbes et subalterne soignent eux-mêmes ou un poireau allié (urgence ≤ 50 % de PV avant d'attaquer, sinon PT restants) ; avant : aucun soin.
+- 2026-11-29 — Équipe : le chef publie la cible de son plan ; le subalterne ne vise qu'elle quand il peut la toucher, les bulbes la suivent (avant : chacun pour soi).
 - 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.
 - 2026-11-29 — Invocations : un bulbe armé à portée quand je perds des PV sans attribution redevient une cible (5 bulbes frappeurs sur 5 repérés, 3 faux suspects sur 51).
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.

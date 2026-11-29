@@ -154,7 +154,7 @@ function arena(turn, { ops } = {}) {
 	memory.updateReachable(me, [], [enemy], turn)
 	memory.updateThreatMap(me, [enemy], turn)
 	if (ops) globalThis.System = { get operations() { return clock }, maxOperations: 1000000 }
-	const profile = new LeekProfile(50)
+	const profile = new LeekProfile()
 	const context = { reachable: memory.getReachable(me.id), threat: memory.getThreatMap() }
 	const usableNextTurn = (cell, item) => {
 		const zone = computeReachableCells({ ...me, cell }, me.mp, turn)
