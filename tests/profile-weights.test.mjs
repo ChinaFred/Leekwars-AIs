@@ -55,3 +55,16 @@ test("book objective: each outcome term is scaled by its weight; the default wei
 	assert.equal(only("progress").score(turn({ progress: 3, damage: 1 })), 0, "progress only counts without damage")
 	assert.equal(objectiveOf({ ...DEFAULT_PLAN_WEIGHTS, survival: 0 }).survival, 0, "survival scales the lethal penalty in the beam")
 })
+
+test("bulbs: support weights, a hurt ally's heal beats a shot, an intact ally's team gets the shot", async () => {
+	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
+	assert.ok(BULB_WEIGHTS.allyHeal > BULB_WEIGHTS.attack * 2 && BULB_WEIGHTS.allyBoost > BULB_WEIGHTS.attack)
+	assert.ok(BULB_WEIGHTS.attack > 0 && BULB_WEIGHTS.attack < DEFAULT_PLAN_WEIGHTS.attack)
+	assert.deepEqual([BULB_WEIGHTS.selfHeal, BULB_WEIGHTS.defense, BULB_WEIGHTS.survival], [0, 0, 0])
+	const base = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+	const objective = objectiveOf(BULB_WEIGHTS)
+	const shot = objective.score({ ...base, damage: 20 })
+	assert.ok(objective.score({ ...base, allyHeal: 20 }) > shot, "soigner un allié blessé passe avant un tir")
+	assert.ok(shot > objective.score({ ...base, allyHeal: 0 }), "allié intact : le tir l'emporte")
+	assert.ok(shot > 0, "il frappe quand il peut")
+})

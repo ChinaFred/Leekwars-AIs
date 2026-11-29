@@ -151,13 +151,13 @@ test("enemy out of reach, no shot possible, summon chip ready: the book plan sum
 	assert.ok(!world.actions.includes("shoot"))
 	assert.equal(world.actions.at(-1), `summon:${plan.summon.cell.x},${plan.summon.cell.y}`, "the planned cell")
 	assert.ok(lines.some((line) => line.startsWith(`[Tactical] summon: puny_bulb on (${plan.summon.cell.x},${plan.summon.cell.y}) -> 1 SUCCESS`)), lines.join("\n"))
-	// L'IA passée au moteur est `playBulbTurn` avec le profil des bulbes de `Main/Kassbi_Book.ts` (kamikaze : défense et survie à 0).
+	// L'IA passée au moteur est `playBulbTurn` avec le profil des bulbes de `Main/Kassbi_Book.ts` (soutien : défense et survie à 0).
 	const ai = world.bulbAI
 	assert.equal(typeof ai, "function")
 	bulbWorld()
 	const bulbLines = captureLines(() => ai())
 	assert.ok(bulbLines.some((line) => line.startsWith("[Team] bulb #9:")), bulbLines.join("\n"))
-	assert.ok(bulbLines.some((line) => line.startsWith("[Book] profile weights attack 1, kill 0.5, defense 0, shield 0, selfHeal 0, allyHeal 1, allyBoost 1, progress 1.25, survival 0")),
+	assert.ok(bulbLines.some((line) => line.startsWith("[Book] profile weights attack 0.4, kill 0.2, defense 0, shield 0, selfHeal 0, allyHeal 2, allyBoost 1.5, progress 1.25, survival 0")),
 		bulbLines.filter((line) => line.includes("[Book]")).join("\n"))
 })
 
