@@ -34,45 +34,94 @@ Une invocation ennemie qui n'a pas pu me toucher n'est jamais visée : c'est un 
 
 Chaque constat a été établi par l'étude du 29 novembre 2026 (commit `791ed05`), puis vérifié de façon contradictoire. Les numéros de ligne valent pour ce commit : les relire avant de modifier.
 
+Vocabulaire de cette fiche :
+
+- « le livre » : le plan du tour par faisceau (`planBeam` et `planWithBook`, `src/Classes/Plannification/BookPlanner.ts` ; recherche dans `BookBeam.ts`) ;
+- « repli gelé » : `planAct`, c'est-à-dire le plan conjoint (`TacticalPlanner.ts`) puis le plan B (`ReservePlan.ts`) ;
+- « invocation » : un bulbe (`isSummon`, `src/Classes/Context/Targets.ts:15-17`) ;
+- familles de règles posées à côté du score : famille 1, la règle retire des candidats au faisceau ; famille 2, elle joue à la place du faisceau ; famille 3, c'est une garde de budget.
+
 ### Constat 1 — nouveau, trouvé pendant la vérification
 
 Source : vérification « heuristiques », constat nouveau 1.
 
-**Ce qui est établi.** Règle des cibles : un bulbe ennemi de soutien n'est jamais visé, alors que sa mort retire d'un coup les boucliers et boosts qu'il a lancés
+**Ce qui est établi.** La règle des cibles (`targetEnemies`, `src/Classes/Context/Targets.ts:24-27`) écarte toute invocation ennemie à qui aucun dégât sur moi n'a été attribué, tant qu'un ennemi non invoqué vit. Le livre l'applique dans `bookTargets` (`src/Classes/Plannification/BookPlanner.ts:111-115`) : ces invocations n'entrent pas dans l'état du faisceau, et la ligne `[Book] summons not targeted (never hit me)` le dit (`BookPlanner.ts:141-144`). Or, dans le moteur, la mort d'une entité retire de leurs cibles tous les effets qu'elle a lancés (`state/Entity.java`, `die()`, lignes 1074-1083, relu par GET). Tuer un bulbe de soutien retire donc d'un coup ses boucliers et ses boosts, et coûte 6 PT de réinvocation à l'adversaire. Le score ne peut pas le voir : il ne valorise que les dégâts, la mise à mort et la part de danger d'un mort. C'est une règle de la famille 1 : elle retire du faisceau une cible dont la valeur est réelle.
 
-**Emplacements.** src/Classes/Context/Targets.ts:24, src/Classes/Plannification/BookPlanner.ts:111, src/Classes/Plannification/BookPlanner.ts:141
+**Ce que le filtre protège.** Avant lui, le livre tirait sur des bulbes inoffensifs : 7 défaites sur 7 contre des invocateurs et 1 776 dégâts sur des bulbes qui n'avaient jamais touché Kassbi (55080661 : 6 bulbes de 91 PV tués), d'après `docs/strategies.md`, point « Invocations ennemies » (non recompté ici). Le repli gelé avait le même défaut : 623 dégâts et 51 PT sur des bulbes inoffensifs (55082497, 55082504, 55082494). Tests de ce garde-fou : `tests/combat-book-beam.test.mjs:160-175` pour le livre, `tests/summon-targets-fallback.test.mjs` pour le repli.
 
-**Effet.** Famille 1 : le filtre retire du faisceau une cible dont la valeur est réelle (bouclier et protéine retirés immédiatement, 6 PT de réinvocation pour l'adversaire). Le score ne peut pas la voir : il ne valorise que les dégâts, la mise à mort et la part de danger d'un mort. Fréquence mesurée du filtre : 104 tours dans 5 combats.
+**Ampleur.** Mesuré : le filtre agit dans 104 tours de 5 combats (55082494, 55082497, 55082499, 55082504, 55084979). Mesuré sur un seul combat, 55082504 (défaite, 38 tours) : le casque du bulbe #4 donne 17 des 73 points de bouclier absolu de Guirum pendant 16 des tours 11 à 35 ; à ces 25 tours le bulbe (91 PV, sans bouclier propre) est à 10 cases de la case de tir de Kassbi, portée de l'étincelle sans ligne de vue ; 7 PT restent inutilisés à 19 de ces tours. Déduit : deux étincelles font environ 62 dégâts bruts, le bulbe meurt en deux tours ; sans son casque, le flash passe de 14 à 31 dégâts nets par tour. Supposé : le gain en combat.
 
 ### Constat 2 — confirmé avec corrections, gravité mineure, effort M
 
 Source : vérification « heuristiques », verdict 10 ; constats d'audit : observation-11, livre-preparation-16, carte-danger-15.
 
-**Ce qui est établi.** Reste de l'inventaire des règles posées à côté du score, classé par famille : (a) règle des cibles, une invocation qui n'a pas pu me toucher n'est pas visée (Targets.ts:24-27) : famille 1 ; (b) tir de piège sur le coffre avant le plan (ChestTrap.ts:113-128) et arme d'ouverture en fin de tour (BookTurn.ts:105) : famille 2 ; (c) borne de 4 ennemis visés (BookPlanner.ts:151), soutien d'allié au tour 1 seulement (BookBeam.ts:1336) : gardes de budget, famille 3 ; (d) danger forfaitaire du coffre (ChestDanger.ts:17-19), `FLEE_NO_SHOT_WEIGHT`, `IDLE_BOOST_SHOT_WEIGHT` : termes DU score, non calibrés, pas des règles hors score.
+**Ce qui est établi.** Le reste de l'inventaire des règles posées à côté du score se classe ainsi :
 
-**Ampleur.** MESURÉ : seule (a) a un enjeu chiffré (voir le constat nouveau). Arme d'ouverture : 1 PT de reste au tour 1, enjeu nul avec une seule arme utile. Borne d'ennemis : jamais atteinte, mais elle écarterait le livre à chaque tour d'un combat à 5 cibles ou plus.
+- (a) la règle des cibles du constat 1 (`Targets.ts:24-27`) : famille 1 ;
+- (b) le tir de piège sur le coffre avant le plan (`src/Brain/ChestTrap.ts:113-128`) et l'arme d'ouverture en fin de tour (`src/Brain/BookTurn.ts:105`) : famille 2 ;
+- (c) la borne de 4 ennemis visés (`BookPlanner.ts:150-154`, `TACTICAL_LIMITS.enemies`, `TacticalTypes.ts:158`) et le soutien d'allié au tour 1 seulement (`BookBeam.ts:1336`) : gardes de budget, famille 3 ;
+- (d) le danger forfaitaire du coffre (`src/Classes/Context/ChestDanger.ts:17-19`), `FLEE_NO_SHOT_WEIGHT` et `IDLE_BOOST_SHOT_WEIGHT` (`BookBeam.ts:62` et `:55`) : ce sont des termes du score, non calibrés, pas des règles hors score.
+
+**Ampleur.** Mesuré : seule (a) a un enjeu chiffré (constat 1). (b) Tir de piège : 4 tours dans 3 combats ; arme d'ouverture : 248 combats, toujours au tour 1, 1 PT pris sur les restes, enjeu nul avec une seule arme utile. (c) `enemies bound` : 0 occurrence dans l'archive ; la borne écarterait le livre à chaque tour d'un combat à 5 cibles ou plus.
 
 ## Travail demandé
 
-**Pour le constat 1.** Remplacer le filtre par une valeur notée par le score : garder les invocations ennemies dans l'état ; la mort de l'une vaut les effets qu'elle a lancés (lisibles dans les `effects` des ennemis par leur `caster`) plus sa valeur moyenne de soutien restante, modèle symétrique de `BookSummonValue`. Hypothèse de modèle à documenter : un bulbe ennemi se comporte comme la moyenne mesurée de mes bulbes. Le garde-fou d'origine (623 dégâts du repli perdus sur des bulbes inoffensifs) est alors tenu par la valeur, nulle pour un bulbe sans effet lancé. Test : cible à bouclier absolu dont 17 points viennent d'un bulbe à portée d'étincelle, PT restants : le plan tue le bulbe.
+Un seul commit : `feat(livre): la mort d'un bulbe ennemi a une valeur, il n'est plus exclu des cibles`. Seul le point (a) du constat 2 est à faire ; (b), (c) et (d) sont hors périmètre.
 
-**Pour le constat 2.** (a) Remplacer le filtre par une valeur (constat nouveau). (b) Laisser : enjeu nul. (c) Tronquer aux 4 cibles les plus proches au lieu d'écarter le livre, quand un combat à 5 ennemis existera. (d) Rien à déplacer : ce sont des poids à calibrer.
+Les fiches 109 et 119 sont intégrées avant celle-ci (et avec elles 108 et 118) : relis `BookSummonValue.ts` et la lecture des boucliers de la cible tels qu'ils sont alors, pas tels que cette fiche les cite.
+
+1. Lis d'abord les trois lignes « À VÉRIFIER AVANT D'AGIR » de la section « Risques et points d'attention ». Si l'une t'oblige à sortir du périmètre, arrête-toi et propose la version conforme (contrat, section 1).
+2. Relis ce que le filtre protège (constat 1) et écris les tests d'abord (section suivante).
+3. Dans le livre seulement, garde les invocations ennemies dans l'état du faisceau au lieu de les écarter : `bookTargets` (`BookPlanner.ts:111-115`) et l'état racine (`root.enemies`, ligne 209).
+4. Ne change pas la règle `targetEnemies` / `livingTargets` pour ses autres appelants : le repli gelé (`TacticalPlanner.ts:162`, `ReservePlan.ts:172`), l'approche passive tant qu'elle existe (`PassiveApproach.ts:28`) et les ordres d'équipe (`src/Team/TeamOrders.ts:70`). Le repli n'a pas de valeur pour un bulbe : sans le filtre il tirerait de nouveau sur des bulbes inoffensifs.
+5. Donne une valeur à la mort d'une invocation ennemie, lue par le score du faisceau. Elle a deux parts :
+   - les effets qu'elle a lancés et qui tombent à sa mort. Ils se lisent dans les `effects` des ennemis par leur `caster` (objet ou identifiant : gère les deux formes, voir `types/leekwars.d.ts`), ou dans les `launchedEffects` de l'invocation ;
+   - sa valeur moyenne de soutien restante, par un modèle symétrique de `src/Classes/Plannification/BookSummonValue.ts` (survie `BULB_SURVIVAL`, horizon `SUMMON_HORIZON`, taux `BULB_BEHAVIOR`).
+6. La valeur est nulle pour une invocation qui n'a lancé aucun effet : c'est elle qui tient le garde-fou d'origine. Les dégâts infligés à une invocation ne valent donc rien par eux-mêmes ; seule sa mort compte.
+7. Garde ce qui existe pour les autres cas : une invocation qui a pu me toucher (`hitMe` vrai) reste une cible entière, et sans ennemi non invoqué vivant les invocations sont des cibles (`Targets.ts:25`).
+8. Ne casse ni la victoire ni le progrès : tuer le dernier ennemi non invoqué gagne, même avec des invocations vivantes dans l'état (elles meurent avec leur invocateur, combat 55080670) ; le progrès se mesure vers les cibles, pas vers l'invocation la plus proche.
+9. Ne laisse pas les invocations ajoutées à l'état déclencher la borne `enemies bound` (`BookPlanner.ts:150-154`) : elle doit continuer à compter ce qu'elle compte aujourd'hui. Ne retouche pas la borne elle-même.
+10. Remplace la ligne de journal `[Book] summons not targeted` par une ligne qui donne la valeur de chaque invocation de l'état.
+11. Écris l'hypothèse de modèle dans `docs/strategies.md` (point « Invocations ennemies ») : un bulbe ennemi se comporte comme la moyenne mesurée de mes bulbes. Mets à jour `docs/observation-et-faisceau.md` (point « Cibles » de la préparation, journal).
+12. Mesure le coût : plus d'ennemis dans l'état, donc plus de lectures par case. Lis-le sur la ligne `[Book] ops` et rapporte-le.
 
 ## Tests de régression attendus
 
-- À définir par l'agent : un test qui échoue sans le changement (règle du dépôt), ou dire pourquoi aucun test ne s'applique.
+- **Valeur d'un bulbe de soutien.** `tests/combat-book-beam.test.mjs`, ou un nouveau fichier `tests/enemy-bulb-value.test.mjs` (même monde, classe `Bulb` posée comme aux lignes 160-175). Situation : poireau ennemi sous bouclier absolu 73 dont 17 points viennent d'un effet lancé par un bulbe ennemi qui ne m'a jamais touché ; le bulbe est à portée d'étincelle et tuable ce tour avec mes PT. Attendu : le plan tue le bulbe (cible de l'étape, ou bulbe achevé puis poireau entamé). Échoue aujourd'hui : le bulbe n'entre pas dans l'état du faisceau.
+- **Garde-fou du livre.** `tests/combat-book-beam.test.mjs:160-175` (existe). Situation : bulbe de 30 PV sans effet lancé, tuable sans danger, et poireau de 1 000 PV. Attendu, inchangé : la cible est le poireau ; un bulbe qui m'a touché reste une cible ; sans poireau vivant le bulbe est une cible. Passe aujourd'hui, doit passer encore. Si tu dois le réécrire, garde son intention et dis-le.
+- **Repli inchangé.** `tests/summon-targets-fallback.test.mjs` (existe) passe sans modification.
+- **Victoire.** Dans le fichier du premier test. Situation : dernier poireau ennemi tuable ce tour, un bulbe ennemi vivant dans l'état. Attendu : l'étape qui tue le poireau est une victoire (`outcome.won`). Passe aujourd'hui parce que le bulbe est écarté ; doit passer encore.
+- **Borne.** Même fichier. Situation : un poireau ennemi et quatre bulbes qui ne m'ont jamais touché. Attendu : `planBeam` rend un faisceau, sans ligne `enemies bound`. Passe aujourd'hui parce que les bulbes sont écartés ; doit passer encore.
 
 ## Risques et points d'attention
 
+- **À VÉRIFIER AVANT D'AGIR : où retirer le filtre.** La fiche cite `Targets.ts:24` comme emplacement. Vu dans le code : `targetEnemies` et `livingTargets` servent aussi au repli gelé (`TacticalPlanner.ts:162`, `ReservePlan.ts:172`), à `PassiveApproach.ts:28` et à `TeamOrders.ts:70`. Les modifier ferait évoluer le repli gelé, ce que le contrat interdit. Le travail se limite donc au livre (`bookTargets`, `BookPlanner.ts`).
+- **À VÉRIFIER AVANT D'AGIR : la borne de 4 ennemis.** La fiche range le point (c) hors périmètre parce qu'« un combat à 5 ennemis n'existe pas ». Vu dans le code et l'archive : dès que les invocations entrent dans l'état, la borne les compte (`BookPlanner.ts:150`). Mesuré : 5 lignes `summons not targeted` de l'archive listent 4 bulbes à la fois (combat 55082497), soit 5 ennemis avec le poireau ; le livre serait écarté à ces tours et le repli gelé jouerait. D'où l'étape 9.
+- **À VÉRIFIER AVANT D'AGIR : la valeur d'un bulbe sans effet.** La fiche dit à la fois « valeur nulle pour un bulbe sans effet lancé » et « plus sa valeur moyenne de soutien restante ». Les deux ne tiennent ensemble que si le soutien restant n'est crédité qu'à une invocation qui a déjà lancé un effet. C'est la lecture retenue à l'étape 6 ; si tu en retiens une autre, montre que le test du garde-fou passe toujours.
+- **Tuer en un tour.** Dans le combat de référence, le bulbe (91 PV) demande deux tours d'étincelles. Une valeur donnée à la seule mort n'apparaît alors qu'au tour simulé suivant : les PV entamés du bulbe doivent rester dans l'état simulé. Le faisceau ne tire sur deux cibles dans le même tour que si la première meurt (`FollowUp`, « achever puis entamer », `BookBeam.ts:1259-1330`) : les « 7 PT restants » du combat ne deviennent pas un tir sur le bulbe après un tir sur le poireau. N'étends pas le générateur ici ; dis ce que cette limite coûte.
+- **Victoire et progrès.** Aujourd'hui `won` exige que tous les vivants de l'état meurent (`factsOf`, `BookBeam.ts:476-493` ; `stepOf`, ligne 547) et le progrès vise le vivant le plus proche (`nearestAlive`, lignes 342-350). Avec des invocations dans l'état, les deux se trompent si tu ne les distingues pas (étape 8). Même piège pour la cible d'un plan sans tir (`toPlan`, `BookPlanner.ts:475`, l'ennemi le plus proche) : elle devient l'ordre d'équipe du chef (`src/Brain/BookTurn.ts:109`), qui ne doit pas désigner un bulbe.
+- **Tours simulés.** Le modèle de déplacement des ennemis (`mover`, `BookPlanner.ts:296-297` : vers moi par défaut, sinon selon la posture observée) s'appliquera aussi aux invocations de l'état. Un bulbe de soutien n'approche pas forcément : dis l'hypothèse retenue.
+- **Constantes.** `BULB_SURVIVAL`, `SUMMON_HORIZON` et `BULB_BEHAVIOR` sont mesurées sur MES bulbes (17 bulbes, 7 combats, ancienne règle d'invocation) : petits effectifs. Les appliquer à un bulbe ennemi est l'hypothèse de modèle de cette fiche.
 - **Constat 2.** Faible ; (a) dépend d'un modèle de valeur des bulbes ennemis.
+- **Mesure.** Un seul combat archivé (55082504) porte le cas, sur une version ancienne. Le gain reste supposé tant qu'il n'est pas rejoué.
+- **Documents.** `docs/strategies.md` est à 250 lignes pour un budget de 250 : toute ligne ajoutée se compense en condensant.
+- **Sondes.** `refactoring/sondes/heuristiques/bulb_shield.py` (part du bulbe dans le bouclier de la cible, par tour) est un point de départ non maintenu : chemins absolus à adapter, et il lit un fichier `rows.pkl` produit par `counts.py` à partir d'un module `loadlogs` qui n'a pas été conservé. Il ne tourne pas tel quel.
 
 ## Fichiers concernés (prévision)
 
-- src/Classes/Context/Targets.ts
-- src/Classes/Plannification/BookBeam.ts
-- src/Classes/Plannification/BookSummonValue.ts
-- tests/
-- docs/strategies.md
+Vérifiés au commit `791ed05`.
+
+- src/Classes/Plannification/BookPlanner.ts — `bookTargets`, état racine, borne, journal (couloir FSC)
+- src/Classes/Plannification/BookBeam.ts — état du faisceau, victoire, progrès, valeur de la mort (FSC)
+- src/Classes/Plannification/BookSummonValue.ts — modèle symétrique, ou un nouveau fichier voisin s'il clarifie (FSC)
+- src/Classes/Plannification/BookObjective.ts — seulement si un terme entre dans `TurnOutcome` (FSC)
+- src/Classes/Context/Targets.ts — seulement pour exposer les invocations au livre ; la règle `targetEnemies` ne change pas (couloir ENN)
+- tests/combat-book-beam.test.mjs — garde-fou gardé, tests ajoutés
+- tests/enemy-bulb-value.test.mjs — nouveau, si les tests ne vont pas dans le fichier ci-dessus
+- tests/book-beam-equivalence.test.mjs — valeurs figées, seulement si des scores changent
+- docs/strategies.md — point « Invocations ennemies », hypothèse de modèle
+- docs/observation-et-faisceau.md — point « Cibles », journal
+- ChangeLog.md — une ligne (contrat, sections 3 et 6)
 
 ## Commits attendus
 
@@ -83,18 +132,26 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 ## Hors périmètre
 
 - Les points (b), (c) et (d) du second constat : enjeu nul ou combat à 5 ennemis inexistant.
+- Précision sur (c) : la borne de 4 ennemis n'est pas retouchée ; le travail veille seulement à ce que les invocations ajoutées à l'état ne la déclenchent pas (étape 9). La tronquer aux 4 cibles les plus proches reste à faire le jour où un combat à 5 poireaux ennemis existera.
+- Changer la règle des cibles du repli gelé (`TacticalPlanner.ts`, `ReservePlan.ts`) : il ne reçoit que des corrections de bug.
+- Étendre le générateur à un tir sur deux cibles sans mise à mort de la première.
 
 ## Critères de fin
 
 - Le garde-fou d'origine du filtre est relu avant de l'ôter : dire ce qu'il protégeait et montrer que le score le couvre.
 - Hypothèse de modèle écrite dans `docs/strategies.md` : un bulbe ennemi se comporte comme la moyenne mesurée de mes bulbes.
 - Touche `src/Classes/Context/Targets.ts` (couloir ENN).
+- La règle des cibles reste inchangée pour le repli gelé : `tests/summon-targets-fallback.test.mjs` passe sans modification.
+- La borne `enemies bound` n'écarte pas le livre à cause des invocations ajoutées à l'état.
+- Le coût en opérations est mesuré sur la ligne `[Book] ops` et rapporté.
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 
 ## Preuves détaillées
 
 Texte des vérificateurs, pour contrôle. Un script cité sous `refactoring/sondes/` est un point de départ non maintenu (voir `refactoring/sondes/README.md`).
+
+Chemin : le script nommé ci-dessous (`bulb_shield.py`) est dans `refactoring/sondes/heuristiques/`.
 
 <details>
 <summary>Constat 1</summary>

@@ -34,47 +34,109 @@ Après 3 tours passifs, une règle à seuil joue une marche à la place du livre
 
 Chaque constat a été établi par l'étude du 29 novembre 2026 (commit `791ed05`), puis vérifié de façon contradictoire. Les numéros de ligne valent pour ce commit : les relire avant de modifier.
 
+Vocabulaire de cette fiche :
+
+- « le livre » : le plan du tour par faisceau (`planBeam` et `planWithBook`, `src/Classes/Plannification/BookPlanner.ts` ; recherche dans `BookBeam.ts`, score dans `BookObjective.ts`) ;
+- « repli gelé » : `planAct`, c'est-à-dire le plan conjoint (`TacticalPlanner.ts`) puis le plan B (`ReservePlan.ts`) ;
+- « tour passif » : tour où aucune de mes actions n'a fait perdre de PV à sa cible, hors tours d'approche (`StagnationTracker.passiveTurns`, `src/Classes/Context/StagnationTracker.ts`) ;
+- familles de règles posées à côté du score : famille 1, la règle retire des candidats au faisceau ; famille 2, elle joue à la place du faisceau ; famille 3, c'est une garde de budget.
+
 ### Constat 1 — confirmé avec corrections, gravité moyenne, effort L
 
 Source : vérification « heuristiques », verdict 2 ; constats d'audit : execution-repli-budget-6, combats-equipe-6, objectifs-en-combat-8, livre-preparation-16, carte-danger-15, observation-11.
 
-**Ce qui est établi.** À partir de 3 tours passifs (`PASSIVE_APPROACH_TURNS`, PassiveApproach.ts:15 et :26), `passiveApproach` rend une marche (garde : danger < 0,75 × mes PV) et BookTurn.ts:84-85 ne lance pas le livre ; la marche ne porte aucun PT ; arrivé en zone de tir, BookTurn.ts:98-101 confie le tir au plan B gelé, qui compte les dégâts bruts. Famille 2 : la règle joue À LA PLACE du faisceau.
+**Ce qui est établi.** À partir de 3 tours passifs (`PASSIVE_APPROACH_TURNS`, `src/Classes/Plannification/PassiveApproach.ts:15`, test ligne 26), `passiveApproach` rend une marche calculée par `stagnationEscape` (ligne 50 ; garde : danger < 0,75 × mes PV). `src/Brain/BookTurn.ts:84-85` joue alors cette marche et ne lance pas le livre. La marche ne porte aucun PT : ni boost, ni soin, ni tir. Si elle arrive en zone de tir avec des PT, `BookTurn.ts:98-101` confie le tir au plan B du repli gelé. Ce plan B compte les dégâts bruts (`ReservePlan.ts:304` et `:368`), ne lance ses puces que depuis la case courante et retient le tir au moindre coût de marche (`ReservePlan.ts:286`). C'est une règle de la famille 2 : elle joue à la place du faisceau.
 
-**Ampleur.** MESURÉ : 1,7 % des tours (3,4 % récents), 11 combats ; 208 PT inemployés sur 20 marches (55085902 T13, T14, T19 : bandage prêt non lancé à 188, 188 et 192 PV sur 218) ; 54 PT tirés à 0 dégât dans 2 combats. DÉDUIT par différence de médianes (50 tours contre 691, à 3 000 000 d'ops) : une tentative refusée coûte environ 150 000 ops (354 894 contre 201 064 hors planification). Effet sur l'issue des combats : non mesurable sans moteur local.
+Quatre faits de sonde précisent ce que le score fait dans le même état (monde du test `tests/passive-approach-fight-55039476.test.mjs`) :
+
+- La case de l'approche passive est déjà un candidat du faisceau (un candidat finit sur la case 151, noté −2,5). Le score la classe derrière parce que son progrès est compté en distance de Manhattan vers l'ennemi (−2 cases), alors que la distance de marche vers la zone de tir baisse (7 → 5). « En faire un candidat du faisceau » ne change donc rien tel quel.
+- Boosts en recharge : le livre avance de lui-même (cases 169 ou 152) avec un tir promis (52,8 ; 113,4 contre un ennemi à PV pleins). Boosts prêts : le faisceau de largeur 5 est saturé de variantes à 0,0 et rend « ne fait rien » (largeur 10 : 54,0).
+- Bande exposée (danger 100 sur toute case sauf la mienne, 339 PV) : l'approche passive la traverse sans un PT ; le livre de largeur 5 rend 0,0 ; à largeur 20 il traverse déjà (44,9) ; avec le poids du danger × 0,5 il vaut 84,9, et × 0 il vaut 124,9, avec rocher + protéine puis deux rafales.
+- Le plan B d'après-marche lit bien la carte de danger du début du tour depuis le commit `0555ff1` : « plan B sans carte de danger » est périmé.
+
+**Ampleur.** Mesuré : 43 tours dans 11 combats (34 Kassbi, 9 Poireautecteur), soit 1,7 % des 2 490 tours de livre, et 25 tours sur 745 (3,4 %) sur les versions récentes (`51a215f..2f97ffa`). Mesuré : 20 marches seules, 0 PT employé sur 208 (55085902 T13, T14, T19 : bandage prêt non lancé à 188, 188 et 192 PV sur 218) ; 23 tours tirés par le plan B, 210 PT sur 232, 1 199 dégâts, dont 6 tours à 0 dégât (55055291 T6-T8 et 55084891 T11-T13 : 54 PT d'étincelles sur un bouclier absolu). Déduit par différence de médianes (50 tours contre 691, à 3 000 000 d'opérations) : une tentative refusée coûte environ 150 000 opérations (354 894 contre 201 064 hors planification). Non mesurable sans moteur local : l'effet sur l'issue des combats. Une comparaison « 52 contre 95 dégâts par tour » a circulé : elle compare deux populations, ne t'en sers pas.
 
 ### Constat 2 — confirmé, gravité mineure, effort S
 
 Source : vérification « heuristiques », verdict 9 ; constats d'audit : coherence-docs-code-12.
 
-**Ce qui est établi.** Le repli dit « gelé » a reçu cinq commits depuis sa déclaration, dont deux ajoutent de la logique, et `stagnationEscape` (TacticalStagnation.ts) est appelé par `passiveApproach` avant le livre : une partie du code gelé est sur le chemin principal.
+**Ce qui est établi.** Le repli dit « gelé » a reçu cinq commits depuis sa déclaration : `a627a9e`, `1290bf4`, `b4a0c6f`, `cb144b8` et `0555ff1`. Les trois premiers sont des corrections ou des plafonds ; les deux derniers font évoluer l'approche passive. De plus `stagnationEscape` (`src/Classes/Plannification/TacticalStagnation.ts`) est appelé par `passiveApproach` (`PassiveApproach.ts:50`) avant le livre : une partie du code gelé est sur le chemin principal.
 
-**Ampleur.** MESURÉ : 43 tours (1,7 %) décidés par ce code hors du rôle de repli.
+**Ampleur.** Mesuré : 43 tours (1,7 %) décidés par ce code hors de son rôle de repli.
 
 ## Travail demandé
 
-**Pour le constat 1.** Deux temps. (1) S, bug du repli gelé, tout de suite : dégâts du plan B = dégâts nets coup par coup (`netDamage`), aucun tir à 0 net. (2) L, règle d'or : retirer l'appel de BookTurn.ts:84 et le `planAct` de :98-101 ; le livre joue toujours. Ce qui remplace la règle, dans le score : le progrès mesuré en distance de MARCHE vers une case de tir (au lieu de Manhattan), et la passivité comme facteur du poids du danger par le crochet existant (`riskScale` = min(duel, `StagnationTracker.riskFactor`)). Hypothèse de modèle inévitable, à écrire dans docs/strategies.md : « chaque tour sans dégât infligé réduit le poids du danger exposé », le danger étant un majorant. Préalable : la diversité du faisceau (faisceau-2), sans quoi le livre rend « ne fait rien ». `stagnationEscape` ne sert alors plus qu'au repli.
+Ne commence pas avant que les fiches 306, 115, 106 et 401 soient intégrées. Ce que chacune apporte ici :
 
-**Pour le constat 2.** Traiter l'approche passive par le score : le code gelé ne sert alors plus qu'au repli. D'ici là, écrire dans docs/strategies.md que TacticalStagnation et PassiveApproach sont sur le chemin principal.
+- 115 : un candidat d'approche (« éclaireur ») au tour 1 du faisceau. Sans lui le livre rend « ne fait rien » quand le faisceau est saturé de variantes de boost à score égal.
+- 106 : un meilleur enchaînement qui attend est exécuté tel quel, sans repli.
+- 401 : le plan B tire sur les dégâts nets et ne tire plus à 0. C'est le premier temps du constat 1 : ne le refais pas ici.
+- 306 : le compteur de passivité ne compte plus les bulbes ennemis non ciblés.
+
+Deux commits, dans cet ordre. Pour chacun : écris le test d'abord, vois-le échouer, puis corrige. Incrémente `// file version: N` dans chaque `.ts` modifié.
+
+### Commit 1 — `feat(livre): le progrès se mesure en distance de marche vers une case de tir`
+
+1. Repère la mesure actuelle. `TurnOutcome.progress` (`BookObjective.ts:25-26`) est la distance de Manhattan gagnée vers l'ennemi visé le plus proche. Elle est calculée dans `BookBeam.ts` : `nearestTarget` (lignes 352-357), `stepOf` (ligne 648), `expandTurn` (lignes 1132, 1383-1389, 1399 et 1584). Elle est pesée par `objectiveOf` (`BookObjective.ts:110-111`), seulement quand le tour n'inflige aucun dégât.
+2. Remplace cette mesure par la distance de MARCHE gagnée vers une case de tir : distance de marche de la case de départ à la zone de tir sur la cible, moins celle de la case finale.
+3. Ne change ni le poids (`PROGRESS_WEIGHT` = 1,25), ni la condition « seulement sans dégât ». N'ajoute aucun terme nouveau au score.
+4. Si le calcul a besoin d'une donnée préparée une fois par tour, c'est `planBeam` (`BookPlanner.ts`) qui la fournit au faisceau par `BeamEnv`. Compte ses opérations dans le budget du livre et lis le coût sur la ligne `[Book] ops`.
+5. Dis dans le commit comment la distance est obtenue aux tours simulés (l'ennemi y est déplacé par le modèle) et ce qui est approché.
+6. Vérifie les lecteurs du progrès : la pénalité de fuite sans tir lit son signe (`penalizeFleeNoShot`, `BookBeam.ts:1798-1809`), et l'éclaireur de la fiche 115 choisit le candidat de plus grand progrès. Ils doivent garder leur sens avec la nouvelle mesure.
+7. Mets à jour le commentaire de `TurnOutcome.progress`, `docs/strategies.md` (ligne `progress` du tableau des poids) et `docs/observation-et-faisceau.md` (formule du score du faisceau, « progrès vers… »).
+8. Si des scores changent, régénère les valeurs figées de `tests/book-beam-equivalence.test.mjs` et dis dans le commit lesquelles et pourquoi (contrat, section 3).
+
+### Commit 2 — `fix(tour): l'approche passive ne remplace plus le livre`
+
+1. Fais d'abord passer par le livre seul les tests des deux combats de référence (55039476 et 55085902, voir « Tests de régression attendus »). Tant qu'ils ne passent pas, garde la règle et dis ce qui manque : ne la retire pas.
+2. Fais entrer la passivité dans le score par le crochet existant : `riskScale` = min(facteur du duel, `StagnationTracker.riskFactor`). Le crochet est `DuelState.riskScale` (`BookBeam.ts:93-99`), appliqué au danger exposé aux lignes 652, 1402, 1482 et 1542. Il est construit dans `planBeam` (`BookPlanner.ts:167-168`), aujourd'hui seulement quand le duel est actif. Le compteur est déjà dans le contexte du tour (`context.stagnation`, `BookTurn.ts:74`) ; le livre ne le lit pas encore.
+3. Ne change pas la limite létale pour autant : hors duel, `accept` reste à 1.
+4. Écris l'hypothèse de modèle dans `docs/strategies.md` : « chaque tour sans dégât infligé réduit le poids du danger exposé », avec sa justification (le danger est un majorant) et ses constantes (`PASSIVE_TURNS_AT_FULL_RISK` = 2, `PASSIVE_RISK_STEP` = 0,5 : poids plein jusqu'à 2 tours passifs, moitié au 3e, nul au 4e).
+5. Dans `src/Brain/BookTurn.ts` : retire l'appel à `passiveApproach` (ligne 84), la variable `approach` (lignes 84-85 et 91) et le `planAct` d'après-marche (lignes 96-101). Le livre joue toujours. `planAct` ne reste qu'au cas où le livre ne rend pas de plan (ligne 103).
+6. Supprime `src/Classes/Plannification/PassiveApproach.ts` et son import (`BookTurn.ts:12`) une fois qu'il n'a plus d'appelant dans `src/`. Ne garde pas la règle « au cas où » derrière le livre.
+7. Ne modifie pas le repli gelé. `stagnationEscape` ne sert alors plus qu'au repli (`TacticalPlanner.ts`). `startThreat` (`TacticalTypes.ts:37`, lu par `ReservePlan.ts:206-209`) n'a plus d'appelant : laisse-le et signale-le dans ta réponse.
+8. Réécris les tests qui décrivent la règle retirée, en gardant leur intention (liste dans « Tests de régression attendus »).
+9. Mets à jour les documents. `docs/strategies.md` : phrase sur le repli gelé en tête de la chaîne de décision, « Invocations ennemies », « Passivité », « Approche passive », « Après une marche d'approche passive ». `docs/observation-et-faisceau.md` : point « Avant le livre » de la préparation, point « Cibles ». Si `docs/strategies.md` porte une note d'attente disant que `TacticalStagnation` et `PassiveApproach` sont sur le chemin principal (demandée par la fiche 401), remplace-la : après ce commit, le code gelé ne sert plus qu'au repli.
 
 ## Tests de régression attendus
 
-- **Constat 1.** Monde de tests/passive-approach-fight-55039476, 3 tours passifs ou plus, danger 100 sur toute case sauf la mienne : `turn()` journalise `[Book] chosen` (ni `book search skipped` ni `[Reserve]`), la distance de marche à la zone de tir diminue et un boost ou un soin prêt figure au plan. Plan B : cible à bouclier absolu 90, étincelle seule à portée : aucun lancer.
+- **Commit 1, progrès.** `tests/combat-book-beam.test.mjs`, ou un nouveau fichier `tests/book-walk-progress.test.mjs`. Monde de `tests/helpers/fight-54940819-world.mjs` (`world({ turn: 16, … })`, aides `firingZone` et `walkDistances`), comme dans `refactoring/sondes/heuristiques/probe_passive.mjs`. Attendu : le candidat sans tir qui finit sur la case 151 a un progrès de +2 (distance de marche à la zone de tir 7 → 5). Échoue aujourd'hui : progrès −2 en distance de Manhattan, note −2,5.
+- **Commit 2, tour complet.** `tests/passive-approach-fight-55039476.test.mjs` (existe ; son dernier test, lignes 84-105, attend aujourd'hui `book search skipped`). Situation : monde de ce fichier, 3 tours passifs ou plus, danger 100 sur toute case sauf la mienne. Attendu : `turn()` journalise `[Book] chosen`, sans `book search skipped` ni `[Reserve]` ; la distance de marche à la zone de tir diminue ; un boost ou un soin prêt figure au plan. Échoue aujourd'hui : l'approche passive joue et le livre n'est pas lancé.
+- **Commit 2, passivité dans le score.** Même monde, par `planBeam` avec un compteur à 2, 3 puis 4 tours passifs. Attendu : score inchangé à 2 tours passifs ; au 3e le danger exposé est multiplié par 0,5 dans le score de l'étape, au 4e par 0 ; la limite létale ne bouge pas. Échoue aujourd'hui : le livre ne lit pas le compteur. Ordre de grandeur donné par la sonde `probe_passive3.mjs` dans la bande exposée : 44,9 à poids plein, 84,9 à × 0,5, 124,9 à × 0.
+- **Commit 2, tests existants à réécrire en gardant leur intention.** `tests/passive-approach-fight-55039476.test.mjs` (seuil, garde de survie, préférence d'exposition : ils appellent `passiveApproach`) ; `tests/reserve-after-walk.test.mjs`, lignes 131-142 (câblage approche passive puis plan B) ; `tests/summon-targets-fallback.test.mjs`, lignes 9 et 93-95 (route de l'approche vers le poireau, pas vers le bulbe). Dis dans le commit ce que chacun vérifie désormais.
+- **Banc.** Combats 55039476 (cycle de 64 tours, nul) et 55085902 (aucun tir du livre en 22 tours) rejoués sur le banc de la fiche 04 : le livre avance (voir « Critères de fin »).
+- Le test « plan B : cible à bouclier absolu 90, étincelle seule à portée, aucun lancer » appartient à la fiche 401 : ne le réécris pas ici.
 
 ## Risques et points d'attention
 
-- **Constat 1.** Retirer le court-circuit AVANT que le faisceau sache avancer rouvre le cycle de 55039476 (64 tours, nul) et laisse Poireautecteur sans un tir (55085902). Garder la règle tant que les tests de ces deux combats ne passent pas par le livre seul. Coût : une recherche du livre (médiane 22 % du maximum) remplace la route de marche (médiane 197 000 ops).
+- **Constat 1, ordre.** Retirer le court-circuit AVANT que le faisceau sache avancer rouvre le cycle de 55039476 (64 tours, nul) et laisse Poireautecteur sans un tir (55085902 : sans la règle, le livre ne décide aucun tir en 22 tours, les 159 dégâts du combat viennent des trois tours passifs). Garde la règle tant que les tests de ces deux combats ne passent pas par le livre seul.
+- **Constat 1, coût.** Une recherche du livre (médiane 22 % du maximum d'opérations) remplace la route de marche (médiane 197 000 opérations). Le coût de la distance de marche dans le livre n'est pas mesuré ; la fiche 115 a écarté une variante voisine du progrès (voir « Hors périmètre ») en partie pour le coût d'un parcours inverse par cible et par tour. Mesure-le.
+- **Facteur de passivité, utilité.** La sonde montre que le livre traverse déjà la bande exposée sans ce facteur dès que le faisceau est assez large (44,9 à largeur 20). Mesure d'abord les deux combats de référence avec l'éclaireur de la fiche 115 et le commit 1 seuls, et rapporte ce que le facteur ajoute.
+- **Facteur de passivité, crochet.** `factsOf` éteint le duel sous 50 % de mes PV max (`BookBeam.ts:491`, `MIN_LIFE_RATIO_FOR_BOOST`) : passé par ce crochet, le facteur de passivité s'éteindrait aussi sous ce seuil. Dis ce que tu fais de ce cas, et pourquoi. La ligne `[Book] profile` affiche `duel +N` dès que le crochet est rempli (`BookPlanner.ts:324-326`) : distingue la passivité du duel dans le journal.
+- **Facteur de passivité, garde.** La règle retirée refusait toute case de danger ≥ 0,75 × mes PV. Dans le livre, à poids nul, il ne reste que la garde létale (danger exposé ≥ mes PV). L'écart est voulu par le constat, mais dis-le dans `Stratégie:`.
+- **Bulbes et plans d'allié.** Ils n'ont pas de compteur de passivité (`observeForBulb` et `contextForAlly`, `src/Brain/TurnObservation.ts`) : facteur 1 pour eux.
 - **Constat 2.** Aucun.
+- **Documents.** `docs/strategies.md` est à 250 lignes pour un budget de 250 : toute ligne ajoutée se compense en condensant.
+- **Sondes.** `probe_passive.mjs`, `probe_passive3.mjs`, `probe_passive_turn.mjs`, `counts.py` et `passive.py` sont sous `refactoring/sondes/heuristiques/`. Ce sont des points de départ non maintenus : chemins absolus à adapter. Les `.py` dépendent d'un module `loadlogs` qui n'a pas été conservé : ils ne tournent pas tels quels.
 
 ## Fichiers concernés (prévision)
 
-- src/Brain/BookTurn.ts
-- src/Classes/Plannification/PassiveApproach.ts
-- src/Classes/Plannification/BookObjective.ts
-- src/Classes/Plannification/BookBeam.ts
-- src/Classes/Plannification/BookStandoff.ts
-- tests/
-- docs/strategies.md
-- docs/observation-et-faisceau.md
+Vérifiés au commit `791ed05`.
+
+- src/Classes/Plannification/BookBeam.ts — commit 1, calcul du progrès (couloir FSC)
+- src/Classes/Plannification/BookObjective.ts — commit 1, sens de `TurnOutcome.progress` (FSC)
+- src/Classes/Plannification/BookPlanner.ts — commit 1 (donnée de marche fournie au faisceau) et commit 2 (facteur de passivité, journal) (FSC)
+- src/Classes/Plannification/BookStandoff.ts — commit 2, seulement si le facteur y est combiné (FSC)
+- src/Brain/BookTurn.ts — commit 2 (couloir EQP)
+- src/Classes/Plannification/PassiveApproach.ts — commit 2, supprimé (hors des listes de couloir ; les critères de fin le traitent comme FSC)
+- tests/combat-book-beam.test.mjs ou tests/book-walk-progress.test.mjs (nouveau) — commit 1
+- tests/book-beam-equivalence.test.mjs — commit 1, valeurs figées si des scores changent
+- tests/passive-approach-fight-55039476.test.mjs — commit 2, réécrit
+- tests/reserve-after-walk.test.mjs — commit 2, test de câblage réécrit ou retiré
+- tests/summon-targets-fallback.test.mjs — commit 2, partie « approche passive » retirée
+- docs/strategies.md — les deux commits
+- docs/observation-et-faisceau.md — les deux commits
+- ChangeLog.md — une ligne par commit (contrat, sections 3 et 6)
 
 ## Commits attendus
 
@@ -87,6 +149,8 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 
 - Le temps (1) du premier constat (dégâts nets du plan B) : fiche 401.
 - Garder la règle « au cas où » derrière le livre : c'est la règle à seuil qu'on retire.
+- Créditer le progrès au prorata des dégâts manquants, ou l'ajouter à un tour qui inflige des dégâts : variantes écartées par l'étude (nouveau terme heuristique, fiche 115, second constat).
+- Retirer du repli gelé le code que l'approche passive était seule à appeler (`startThreat`) : le repli ne reçoit que des corrections de bug ; à signaler, pas à faire.
 
 ## Critères de fin
 
@@ -94,12 +158,16 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - Rejouer sur le banc de la fiche 04 les combats 55039476 (cycle de 64 tours, nul) et 55085902 (aucun tir du livre en 22 tours) : le livre avance.
 - L'hypothèse « chaque tour sans dégât infligé réduit le poids du danger exposé » est écrite dans `docs/strategies.md` avec sa justification (le danger est un majorant).
 - Touche `BookObjective.ts`, `BookBeam.ts` et `PassiveApproach.ts` (couloir FSC) : ne pas intégrer pendant une fiche FSC en cours.
+- Touche aussi `BookPlanner.ts` (couloir FSC), où le crochet du duel est construit : même précaution.
+- Le coût en opérations de la distance de marche est mesuré sur la ligne `[Book] ops` et rapporté.
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 
 ## Preuves détaillées
 
 Texte des vérificateurs, pour contrôle. Un script cité sous `refactoring/sondes/` est un point de départ non maintenu (voir `refactoring/sondes/README.md`).
+
+Chemin : les scripts nommés ci-dessous (`counts.py`, `passive.py`, `probe_passive_turn.mjs`, `probe_passive.mjs`, `probe_passive3.mjs`) sont dans `refactoring/sondes/heuristiques/`.
 
 <details>
 <summary>Constat 1</summary>

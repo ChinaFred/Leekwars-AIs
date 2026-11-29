@@ -32,70 +32,89 @@ Donner au plan une base mesurée : archiver les combats déjà joués et non arc
 
 ## Constats vérifiés
 
-Chaque constat a été établi par l'étude du 29 novembre 2026 (commit `791ed05`), puis vérifié de façon contradictoire. Les numéros de ligne valent pour ce commit : les relire avant de modifier.
+Chaque constat a été établi par l'étude du 29 novembre 2026 (commit `791ed05`), puis vérifié de façon contradictoire. Les numéros de ligne valent pour ce commit : les relire avant de modifier. Les comptages sur l'archive du dépôt (443 combats) ont été refaits à la relecture de cette fiche, au même commit.
 
 ### Constat 1 — confirmé avec corrections, gravité majeure, effort S
 
 Source : vérification « budget-recherche », verdict 5 ; constats d'audit : mesures-ops-10, coherence-docs-code-5.
 
-**Ce qui est établi.** Dans l'archive du dépôt, les 10 dernières publications (c3f338b à 7ed890c) n'ont aucun combat et Kassbi n'a que 2 combats depuis le plafond à 95 %. Mais l'archive est en retard, pas vide à la source : 29 combats joués après le dernier archivé figurent dans l'historique public du jeu.
+**Ce qui est établi.** L'archive du dépôt est en retard ; elle n'est pas vide à la source. Son dernier combat est 55085902 (29 novembre, 15:22 UTC, version `2f97ffa`). Les 10 publications suivantes (`c3f338b` à `7ed890c`) n'ont aucun combat archivé. L'historique public du jeu, lu par GET pendant l'étude, contenait 29 combats plus récents : 2 de Poireautecteur (16:53 et 16:54) et 1 de Kassbi (55087642, 17:31) sous la version `b0d7f62`, puis 26 de Poireautecteur (22:46 à 22:48 UTC) sous la version publiée `7ed890c`. Depuis le passage de la recherche à 95 % (`eb34554`), Kassbi n'a que 2 combats archivés.
 
-**Ampleur.** MESURÉ : 0 combat archivé pour 10 publications ; 29 combats à archiver, dont 26 sur la version actuelle mais avec Poireautecteur (1 cœur, 1 M ops). Kassbi (3 M ops, celui dont le budget est en question) : 1 seul combat après 15:22 et aucun sur la version actuelle. Aucun combat à plusieurs poireaux.
+**Ampleur.** Mesuré (archive recomptée) : 443 combats, 50 publications, 24 publications sans combat dont les 10 dernières ; 264 combats antérieurs à la première publication ; 39 combats depuis `eb34554`, dont 37 de Poireautecteur et 2 de Kassbi ; un seul de nos poireaux dans chacun des 443 combats. Mesuré pendant l'étude et non relu ici (historique public) : 29 combats à archiver, dont 26 sur la version `7ed890c` mais joués par Poireautecteur (1 cœur, 1 M d'opérations). Pour Kassbi (3 M d'opérations, celui dont le budget est en question) : un seul combat après 15:22, et aucun sur `7ed890c`.
 
 ### Constat 2 — confirmé avec corrections, gravité moyenne, effort M
 
 Source : vérification « bulbes-compteur », verdict 9 ; constats d'audit : combats-equipe-7, mesures-ops-7.
 
-**Ce qui est établi.** L'invocation sous sa forme actuelle (valeur moyenne du bulbe, commit f8909fe) n'a aucun combat archivé : ni son coût en opérations ni son moment ne sont mesurés. Le seul combat avec la sous-phase summon (55085491, ancienne simulation) y passait 58 à 74 % du faisceau. Le terme protéine de la valeur moyenne repose sur le même modèle « je frappe de tous mes PT avec mon meilleur item » que le boost d'allié ; le leurre n'est pas compté.
+**Ce qui est établi.** L'invocation sous sa forme actuelle (valeur moyenne du bulbe, commit `f8909fe`) n'a aucun combat archivé : ni son coût en opérations ni le moment où elle est choisie ne sont mesurés. Le seul combat archivé qui porte la sous-phase `summon` dans `[Book] ops` est 55085491, avec l'ancienne simulation : elle y prenait 58 à 74 % des opérations du faisceau (4 lignes). Le terme « protéine » de la valeur d'un bulbe repose sur le même modèle que le boost d'un allié (« je frappe de tous mes PT avec mon meilleur item ») ; l'effet de leurre du bulbe n'est pas compté.
 
-**Ampleur.** MESURE : 0 combat du code actuel. DEDUIT hors jeu : coût de summon passé d'environ 60-70 % à moins de 10 % du faisceau. SUPPOSE : la valeur du leurre (7 attaques ennemies sur 7 bulbes à 55084891, 0 à 55084887).
+**Ampleur.** Mesuré : 0 combat du code actuel ; dans toute l'archive, 0 ligne `[Tactical] summon`, 0 `[Team] ops reserve`, 0 `RAM:`. Déduit hors jeu (sonde `refactoring/sondes/bulbes-compteur/probe_summon_cost.mjs`, en unités de travail et non en opérations) : la sous-phase `summon` est passée d'environ 60-70 % à moins de 10 % du faisceau (2,7 à 8,4 %). Supposé : la valeur du leurre (7 attaques ennemies sur 7 bulbes dans le combat 55084891, 0 dans 55084887 : deux combats contradictoires).
 
 ### Constat 3 — confirmé avec corrections, gravité moyenne, effort S
 
 Source : vérification « equipe-protocole », verdict 12 ; constats d'audit : combats-equipe-3.
 
-**Ce qui est établi.** Aucun combat archivé ne contient deux poireaux de l'éleveur : la réception de messages entre poireaux, l'échange de profils, le plan envoyé à un poireau et la succession n'ont jamais tourné en jeu.
+**Ce qui est établi.** Aucun combat archivé ne contient deux poireaux de l'éleveur. La réception de messages entre poireaux, l'échange de profils, le plan envoyé à un poireau et la succession du chef n'ont jamais tourné en jeu : tout le code d'équipe pour poireaux n'a tourné que sous Node.
 
-**Ampleur.** Mesuré : 0 combat sur 443. Tout le code d'équipe pour poireaux n'a tourné que sous Node.
+**Ampleur.** Mesuré : 0 combat sur 443 ; 0 ligne `[Team] message from`, `[Team] messages:`, `[Team] profile of`, `[Team] ops reserve`, `[Team] ally plans cost`, `[Team] succession`, `role: follower` ; 166 lignes `role: leader` ; 27 lignes `[Team] plan sent`, toutes vers des bulbes (combats 55084891 et 55084979).
 
 ### Constat 4 — audit, gravité majeure (mesure-dans-journaux)
 
 Source : constat d'audit coherence-docs-code-5, non repris par un vérificateur : relire le code avant d'agir.
 
-**Ce qui est établi.** Les dix dernières publications n'ont aucun combat archivé
+**Ce qui est établi.** Les dix dernières publications n'ont aucun combat archivé. Rien de ce qu'elles apportent n'est mesuré : réserve du chef (amorce 0,20), valeur moyenne d'invocation, profil de soutien des bulbes, « achever puis entamer », cible désignée, recherche à 95 %. Les mentions « ops réelles non mesurées » et « effet en combat non mesuré » des documents ne peuvent pas être levées. Une régression de ces versions passerait inaperçue.
 
-**Emplacements.** LWGarden/Data/publications.json, LWGarden/Data/resume.md:5, ChangeLog.md:7, .claude/skills/profil-ops/SKILL.md:39
+**Emplacements.** `LWGarden/Data/publications.json`, `LWGarden/Data/resume.md:5`, `ChangeLog.md:7`, `.claude/skills/profil-ops/SKILL.md:39` (« Moins de 20 combats par version : ne conclus pas sur le taux de victoire »).
 
-**Effet.** Rien de ce qui suit n'a de mesure : réserve du chef (amorce 0,20), valeur moyenne d'invocation, profil de soutien des bulbes, « achever puis entamer », cible désignée, recherche à 95 %. Les mentions « ops réelles non mesurées » et « effet en combat non mesuré » des documents ne peuvent pas être levées. Une régression de ces versions passerait inaperçue.
+**Ampleur.** Mesuré : sur les 14 dernières versions archivées, deux seulement atteignent 20 combats (`a627a9e` : 50, `c7da0ca` : 21). Lignes `[Book] ops` avec `summon` : une première estimation donnait 9, le recomptage donne 4, toutes dans le combat 55085491 (ancienne méthode). Cadence du 29 novembre : 41 entrées du ChangeLog et 48 commits `feat`, `fix`, `perf` ou `refactor`.
 
 ## Travail demandé
 
-**Pour le constat 1.** Lancer maintenant le workflow « Archive des combats » puis `git pull` (durée de conservation des journaux côté site : non vérifiée), relancer les mesures sur ces 29 combats, puis jouer au moins 20 combats de Kassbi sur la version actuelle, dont des combats avec invocation. Pour les questions de recherche, le banc hors ligne (voir « nouveaux ») retire cette dépendance. Rappel tiré de la mémoire du dépôt : un combat de test (contexte 0) n'est jamais archivé par ce workflow.
+Cette fiche ne modifie aucun code. Deux gestes appartiennent à l'éleveur : lancer le workflow « Archive des combats » et jouer les combats. Toi, tu vérifies, tu lis et tu rends les chiffres. Tu ne lances aucun combat et tu n'envoies aucune IA (contrat, section 7).
 
-**Pour le constat 2.** 1) Mesurer avant tout réglage : archiver au moins 10 combats de Kassbi avec la version publiée (workflow « Archive des combats ») et lire `summon` dans `[Book] ops`, les lignes `[Book] summon`, `[Team] ops reserve` et la nouvelle ligne `[Bulb] ops`. 2) Le terme protéine de summonValue suit la correction du boost d'allié (dégâts prévus du chef, pas allyTurnDamage à PT pleins). 3) Ne PAS ajouter de terme leurre maintenant : deux combats contradictoires, et il faudrait d'abord que la mémoire des ennemis note leurs tirs sur un bulbe. 4) La mémoïsation de bestSummon proposée par mesures-ops-7 n'a plus d'objet tant que la mesure ne montre pas plus de 20 %.
+### Partie A — rattraper l'archive (constats 1 et 4), tout de suite
 
-**Pour le constat 3.** Jouer le combat d'éleveur du jardin proposé (Kassbi avec puny_bulb + Poireautecteur, contexte `team_message` actif), mais APRÈS avoir choisi l'architecture : c'est le combat B de validation. Si les plans sont gardés, les lignes attendues par l'auditeur sont les bonnes.
+1. Demande à l'éleveur de lancer le workflow GitHub « Archive des combats » (`.github/workflows/archive-leek.yml`, lancement manuel). Il exécute `python LWGarden/src/Garden.py archive` et committe `LWGarden/Data` sur la branche par défaut. Fais ensuite `git pull`. N'écris jamais dans `LWGarden/Data/` à la main.
+2. Vérifie que l'archive contient des combats postérieurs à 55085902. L'étude en attend 29 (constat 1). Donne le nombre réel. La durée de conservation des journaux côté site n'a pas été vérifiée : si un combat est archivé sans journal (`logs_status` différent de `ok` dans son `meta.json`), dis-le et ne le compte pas dans les mesures.
+3. Refais les mesures sur ces combats. `python LWGarden/src/FightSummary.py --fight <id> --turns` déroule un combat ; `--fight <id> --grep <motif>` sort ses lignes de journal. Lis d'abord : `[Team] ally plans cost`, `[Team] ops reserve`, `[Book] ops` (sous-phase `summon`), `SEARCH CUT` et `Operations:`.
+4. Range chaque combat par poireau et par version publiée. Les 26 combats de Poireautecteur (1 cœur, 1 M d'opérations, peu de puces) ne disent rien du budget de Kassbi (3 M) : ne mélange jamais leurs chiffres.
 
-**Pour le constat 4.** Avant tout nouveau changement de stratégie : jouer et archiver au moins 20 combats de la version en place (workflow « Archive des combats »), dont des combats d'équipe.
+### Partie B — combats de référence (constats 2, 3 et 4)
 
-Lire d'abord : `[Team] ally plans cost`, `[Team] ops reserve`, `[Book] ops … summon`, `SEARCH CUT` et `Operations:`.
+5. Demande à l'éleveur de jouer au moins 20 combats de Kassbi au potager sur la version publiée, dont des combats où la puce d'invocation (`puny_bulb`) est équipée. Pas de combat de test : un combat de test (contexte 0) n'est jamais archivé par le workflow, car l'archive part de l'historique de l'éleveur et ces combats n'y figurent pas.
+6. Demande à l'éleveur de jouer un combat d'éleveur du potager : Kassbi (avec `puny_bulb`) et Poireautecteur ensemble, contexte de journal `team_message` actif. C'est le réglage par défaut du profil : il suffit de ne pas appeler `.showTeamMessages(false)`. Ce combat est la référence « avant » des fiches d'équipe (301 à 303) ; il sera rejoué après elles.
+7. Attends au moins dix minutes après le dernier combat, puis fais relancer le workflow et refais `git pull`. Avant ce délai le site peut refuser les journaux (`LOGS_NOT_READY_SECONDS = 600` dans `LWGarden/src/FightArchive.py`, hypothèse écrite dans le code). Un combat archivé sans journal est repris au passage suivant du workflow.
+8. Invocation (constat 2) : mesure avant tout réglage. Sur au moins 10 combats de Kassbi avec invocation, lis la sous-phase `summon` de `[Book] ops`, les lignes `[Book] summon`, `[Team] ops reserve`, et la ligne `[Bulb] … ops`. Cette dernière n'existe que si la version jouée contient la fiche 02 : sinon écris « ligne absente de cette version » et ne déduis rien à sa place.
+9. Équipe (constat 3) : dans le combat d'éleveur, relève les lignes jamais vues en jeu : `[Team] message from`, `[Team] messages:`, `[Team] profile of`, `[Team] ops reserve`, `[Team] ally plans cost`, `[Team] plan sent` vers un poireau, `[Team] succession`, `role: follower`. Relève aussi la ligne `Operations:` du chef, les dégâts par cible et les tours sans action de chaque poireau.
+10. Rends le bilan dans ta réponse, pas dans un fichier : victoires, défaites et nuls de Kassbi et de Poireautecteur séparément, par version publiée ; nombre de combats de Kassbi sur la version publiée (20 attendus, sinon le nombre réel et la raison). Si la fiche 03 est déjà intégrée dans ta branche, `python LWGarden/src/FightSummary.py` écrit ce bilan dans `LWGarden/Data/resume.md`. Sinon compte-le toi-même à partir de `fight.json` (`leeks1`, `leeks2`, champ `farmer`) et de `meta.json` (`farmer_id`).
+
+### Ce qu'il ne faut pas faire
+
+- Ne règle rien dans `src/` à partir de ces combats.
+- N'ajoute pas de terme « leurre » à la valeur d'un bulbe : deux combats contradictoires, et il faudrait d'abord que la mémoire des ennemis note leurs tirs sur un bulbe.
+- Ne mémoïse pas `bestSummon` : sans objet tant que la mesure ne montre pas `summon` au-dessus de 20 % du faisceau.
+- Si l'éleveur n'a pas joué les combats de la partie B, arrête-toi après la partie A et dis-le. N'invente aucun chiffre.
+
+Pour une question de recherche (largeur, profondeur ou budget du faisceau), le banc hors ligne de la fiche 04 évite d'attendre ces combats.
 
 ## Tests de régression attendus
 
-- **Constat 1.** Sans objet (donnée, pas code). Contrôle utile : une commande LWGarden qui compare l'historique public aux dossiers archivés et affiche le nombre de combats en attente.
-- **Constat 2.** tests/summon-value.test.mjs : à dégâts prévus nuls sur les tours couverts, la composante boost de summonValue vaut 0 et l'invocation ne bat plus un tir de même coût ; à dégâts prévus élevés, valeur inchangée.
-- **Constat 3.** Sans objet (validation en jeu).
+- Aucun test : cette fiche ne change pas de code. Les constats 1 et 4 portent sur des données, le constat 3 sur une validation en jeu.
+- Le test du terme protéine cité par la vérification du constat 2 (`tests/summon-value.test.mjs`) appartient à la fiche 109 : voir « Hors périmètre ».
 
 ## Risques et points d'attention
 
-- **Constat 1.** Aucun pour le code. Les 26 combats de Poireautecteur (peu de puces, 1 M ops) ne disent rien du budget de Kassbi.
-- **Constat 2.** Baisser le terme protéine retarde l'invocation quand le chef ne frappe pas : effet voulu, à vérifier sur les combats archivés. Aucun risque pour l'étape 1.
-- **Constat 3.** Un combat d'éleveur compte au classement de l'éleveur ; un combat de test n'est pas archivé par le workflow (mémoire du dépôt) mais ses journaux se lisent par l'API.
+- À VÉRIFIER AVANT D'AGIR : les lignes `[Bulb] … ops` (étape 8) et `[Observe] ops` n'existent pas dans le code au commit `791ed05`. Elles arrivent avec la fiche 02, et le bilan par poireau du résumé avec la fiche 03. Des combats joués sur la version publiée `7ed890c` ne les contiendront pas. Demande à l'éleveur s'il déploie les fiches 02 et 03 avant la partie B.
+- **Constat 1.** Aucun risque pour le code. Les 26 combats de Poireautecteur (peu de puces, 1 M d'opérations) ne disent rien du budget de Kassbi.
+- **Constat 2.** La mesure ne présente aucun risque. Ces combats serviront aussi à vérifier l'effet de la fiche 109 : baisser le terme protéine retarde l'invocation quand le chef ne frappe pas (effet voulu).
+- **Constat 3.** Un combat d'éleveur compte au classement de l'éleveur. La vérification demandait de le jouer après le choix d'architecture des fiches d'équipe, comme combat de validation ; la mission de cette fiche le demande aussi avant, comme référence. Le jouer une fois ou deux est une décision de l'éleveur.
+- **Combats de test.** Un combat de test n'est pas archivé par le workflow (constaté sur le combat 55086002). Son déroulé reste lisible par GET (`https://leekwars.com/api/fight/get/<id>`, public) ; ses journaux (`fight/get-logs/<id>`) exigent une clé que l'agent ne voit jamais.
 
 ## Fichiers concernés (prévision)
 
-- LWGarden/Data/ (écrit par le workflow « Archive des combats », jamais à la main)
-- LWGarden/Data/resume.md (régénéré)
+- `LWGarden/Data/fights/<id>/` (`fight.json`, `logs.json`, `meta.json`) : écrits par le workflow « Archive des combats », jamais à la main.
+- `LWGarden/Data/resume.md` : régénéré par le workflow, ou par `python LWGarden/src/FightSummary.py`.
+- Aucun fichier de `src/`, de `tests/` ou de `docs/`. `LWGarden/Data/exports/` n'est pas suivi par Git.
 
 ## Commits attendus
 
@@ -107,6 +126,8 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 
 - Lancer un déploiement : seulement sur demande explicite de l'éleveur (skill `deploie-leek`).
 - Régler quoi que ce soit dans `src/` à partir de ces combats : c'est l'objet des autres fiches.
+- Corriger le terme protéine de `summonValue` (dégâts prévus du chef, au lieu de `allyTurnDamage` à PT pleins) et son test dans `tests/summon-value.test.mjs` (à dégâts prévus nuls sur les tours couverts, la composante boost vaut 0 et l'invocation ne bat plus un tir de même coût ; à dégâts prévus élevés, valeur inchangée) : fiche 109. Cette fiche-ci ne fait que fournir les combats qui la valideront.
+- Écrire une commande LWGarden qui compare l'historique public aux dossiers archivés et affiche le nombre de combats en attente : contrôle utile, mais c'est du code ; non demandé ici.
 
 ## Critères de fin
 
@@ -116,6 +137,7 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - `LWGarden/Data/resume.md` est régénéré ; le bilan de Kassbi et celui de Poireautecteur sont donnés séparément dans la réponse.
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
+- Aucun fichier d'un autre couloir n'est touché. `LWGarden/Data/resume.md` est aussi régénéré par la fiche 03 : en cas de conflit sur ce fichier, le régénérer (`python LWGarden/src/FightSummary.py`), ne pas le fusionner à la main.
 
 ## Preuves détaillées
 
