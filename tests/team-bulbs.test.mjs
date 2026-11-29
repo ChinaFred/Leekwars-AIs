@@ -66,7 +66,7 @@ test("summon chip is skipped when not ready or too expensive", () => {
 test("turn: the summon comes after the plan and uses only spare PT", () => {
 	const world = makeTurnWorld({ turnNumber: 5 })
 	world.me.chips = [bulbChip()]
-	world.me.summon = (chip, cell) => { world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; return 1 }
+	world.me.summon = (chip, cell, ai) => { assert.equal(typeof ai, "function"); world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; return 1 }
 	kassbi.turn()
 	assert.deepEqual(world.actions.filter((a) => a === "shoot").length, 2)
 	assert.equal(world.actions.at(-1), "summon:8,5")

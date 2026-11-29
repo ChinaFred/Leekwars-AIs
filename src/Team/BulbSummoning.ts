@@ -1,23 +1,26 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { playBulbTurn } from "./BulbTurn.js"
 
 /**
  * Invocation de bulbes, jouée EN FIN DE TOUR avec les PT que le plan n'a pas utilisés : elle ne retire jamais un tir au
  * plan. Sans puce d'invocation dans l'équipement, rien ne se passe (aucun appel d'API, aucun changement de comportement).
- * Le bulbe invoqué joue `Main/Kassbi_Bulb.ts` sous la gouverne du chef élu (`TeamRoles.ts`).
+ * Le bulbe invoqué joue `Team/BulbTurn.ts` (fonction passée à `summon`) sous la gouverne du chef élu (`TeamRoles.ts`).
  *
- * Hypothèses non vérifiées en combat réel (à confirmer par `Main/Probe_Team.ts`) : une puce d'invocation porte un effet de
- * type `Effect.SUMMON` (14 si la constante TypeScript est absente) ; l'appel est `me.summon(chip, cell)` (`Summoner`) ; la puce se lance
- * dans sa portée (minRange..maxRange, distance de Manhattan) sur une case libre. Comment le jeu associe l'IA du bulbe
- * (`Kassbi_Bulb`) à l'invocation reste à établir : l'appel ne la désigne pas encore.
+ * Vérifié : effet `EFFECT_SUMMON` = 14 (API officielle), `me.summon` existe en combat ; sans IA en 3e argument il répond -1 (combat
+ * 55082120). Documenté : `summon(chip, cell, ai, name?)`, `ai` = fonction de l'IA du bulbe. Non vérifié : que la fonction
+ * passée (`playBulbTurn`) joue bien chaque tour du bulbe avec ses propres `Fight.me`, et la portée (minRange..maxRange en Manhattan).
  */
 /**
  * Lancement d'invocation : nom et signature NON confirmés en TypeScript (`summon(chip, cell, ai)` en LeekScript). Hors du type
  * `Me` : `Entity.summon` y est déjà l'indicateur d'invocation (booléen), le nom ne peut pas servir aux deux.
  */
-interface Summoner { summon?: (chip: Chip, cell: Cell) => number }
+interface Summoner { summon?: (chip: Chip, cell: Cell, ai: () => void) => number }
+
+/** IA du bulbe : `summon` exige une fonction (doc `summon`, paramètre `ai`) ; sans elle le jeu répond -1 (`USE_INVALID_TARGET`), vu au combat 55082120. */
+const bulbAi = (): void => playBulbTurn()
 
 export const SUMMON_EFFECT_FALLBACK = 14
 
@@ -100,7 +103,7 @@ export function summonBulbIfSpare(me: Me): boolean {
 		log(`[Team] summon: no free cell in range for ${chip.name}`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
-	const result = summoner.summon(chip, cell)
+	const result = summoner.summon(chip, cell, bulbAi)
 	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
 	return true
 }
