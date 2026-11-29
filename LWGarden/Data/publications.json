@@ -843,8 +843,8 @@
   "commit": "abaa6632817da491bbe1e01e7268d7e1947d9396",
   "committed_at": 1795968518,
   "subject": "chore(merge): fusionne Master dans achever puis entamer",
-  "message": "chore(merge): fusionne Master dans achever puis entamer\n\nConflits : ChangeLog (les deux séries gardées), docs/strategies.md (tableau à 5 colonnes de Master, lignes kill et defense de la suite), TeamPlans.ts (journal du plan envoyé : suite et poids annoncés, file version 9).\nTests: npm run typecheck ; npm test (sortie 0, aucun échec) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cogNrtbZjEq1wNGMo",
-  "has_strategy_section": false,
+  "message": "chore(merge): fusionne Master dans achever puis entamer\n\nVersion: Kassbi sait qu'un ennemi qu'il achève ne frappe plus, et il peut achever un ennemi puis frapper le suivant avec les PT qui restent, dans le même tour.\nStratégie: résumé de 73df60c et 36ed48e (non rejoués en combat) : danger d'une case sans la part (ThreatMap.breakdownAt) des ennemis morts et de la cible tuée ce tour avec la marge KILL_MARGIN 1,1 (avant : seul le dernier ennemi tué annulait le danger) ; candidat « achever puis entamer » : combo le moins cher qui tue A, PT restants sur un 2e ennemi B depuis la même case, prime kill sur les seules cibles tuées, en concurrence avec les plans à une cible (score) ; exécution : suite sur B si A est mort, sur A sinon ; message kassbi-plan-1 avec un 26e champ optionnel. Monde de régression du tour 4 : tout sur B 90 retenu avant, achever A puis magnum sur B 146,5 retenu après.\nConflits : ChangeLog (les deux séries gardées), docs/strategies.md (tableau à 5 colonnes de Master, lignes kill et defense de la suite), TeamPlans.ts (journal du plan envoyé : suite et poids annoncés, file version 9).\nTests: npm run typecheck ; npm test (sortie 0, aucun échec) sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cogNrtbZjEq1wNGMo",
+  "has_strategy_section": true,
   "dirty": false,
   "dirty_files": [],
   "changes": {
