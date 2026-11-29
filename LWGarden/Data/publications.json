@@ -625,5 +625,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5b54a62",
+  "account": "Kassbi",
+  "published_at": 1795957034,
+  "published_at_iso": "2026-11-29T12:57:14Z",
+  "commit": "5b54a622305f8e9af0021ebe96017f6390ab118f",
+  "committed_at": 1795956891,
+  "subject": "fix(equipe): l'invocation passe l'IA du bulbe à summon",
+  "message": "fix(equipe): l'invocation passe l'IA du bulbe à summon\n\nPourquoi : 65 invocations sur 65 renvoient -1 dans 8 combats (55082099 à 55082504) : Kassbi n'a jamais eu de bulbe. L'appel était me.summon(chip, cell) ; la doc officielle (leekwars.d.ts) donne summon(chip, cell, callback, name?), callback = IA du bulbe, et le moteur (leek-wars-generator : TypeMarshaller convertit une fonction absente en null, ChipClass.summon renvoie alors -1) refuse sans elle. Case (portée 1-3, libre, vue) et puce (prête, PT) étaient conformes à State.summonEntity.\nVersion: Kassbi invoque enfin ses bulbes : l'appel fournit l'IA du bulbe, et un refus est journalisé avec son code.\nStratégie: me.summon(chip, cell, playBulbTurn) : le bulbe joue playBulbTurn à chacun de ses tours (Fight.me = le bulbe) ; un retour <= 0 donne [Team] summon failed avec le nom du code (FightConstants du moteur : -1 INVALID_TARGET, -2 PT, -3 recharge, -4 position, -5 TOO_MANY_SUMMONS) et summonBulbIfSpare rend faux. Bulbes reconnus par Entity.summoned (doc officielle ; avant entity.summon, absent du moteur) : la limite de 3 bulbes vivants et le rôle bulbe (TeamRoles) s'appliquent enfin. Main/Kassbi_Bulb.ts supprimé (le jeu n'associe pas un fichier d'IA à un bulbe) ; la copie sur le site reste sans effet. Effet en combat attendu : jusqu'à 3 bulbes en fin de tour avec les PT restants ; non mesuré.\nTests: npm run typecheck ; npm test (830 réussis, 0 échec) ; team-bulbs : contrat du moteur (sans fonction -> -1), IA passée = playBulbTurn, refus -5 journalisé, 3 bulbes vivants -> pas d'invocation (échoue sans le changement) ; fixture du rôle bulbe renommée summon -> summoned.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6bzyzv9SkCyhAjeimi",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
