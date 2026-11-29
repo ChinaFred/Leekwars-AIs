@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -131,8 +131,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			boostedZone = toZone(entries)
 		}
 	}
-	const zones = new Map<string, Zone>()
-	const sight = new Map<string, boolean>()
+	// Caches à clé numérique : identifiants de case < 4096, PM < 128.
+	const zones = new Map<number, Zone>()
+	const sight = new Map<number, boolean>()
 	const futureDanger = futureDangerOf(known)
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
 	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, lineOfSight: 0 }
@@ -140,7 +141,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe : moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
-			const id = `${k}:${state.cell.id}:${mp}`
+			const id = (k * 4096 + state.cell.id) * 128 + mp
 			let zone = zones.get(id)
 			if (zone === undefined) {
 				const computed = computeReachableCells({ id: me.id, cell: state.cell }, mp, Fight.turn + k)
@@ -151,7 +152,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		},
 		dangerAt: (cell) => futureDanger(cell) + chestDanger(cell),
 		lineOfSight(from, to) {
-			const id = `${from.id}:${to.id}`
+			const id = from.id * 4096 + to.id
 			let seen = sight.get(id)
 			if (seen === undefined) { budget.tick(1); meter.lineOfSight++; sight.set(id, seen = Field.lineOfSight(from, to)) }
 			return seen

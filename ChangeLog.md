@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Faisceau : table lue par classe de case, candidats des tours simulés notés sans étape (Node, 2 ennemis, 7 PM : étapes 9 405 → 2 076, lectures 8 801 → 3 102) ; même comportement.
 - 2026-11-29 — Mesure du faisceau : ligne `[Book] ops` détaillée par niveau (candidats, repli, soin/bouclier, lignes de vue réelles) ; aucun changement de comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.

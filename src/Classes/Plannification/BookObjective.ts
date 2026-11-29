@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -19,6 +19,7 @@ export interface TurnOutcome {
 	readonly progress: number
 	readonly kills: boolean
 	readonly won: boolean
+	/** Lus par aucun objectif (`weighted`) : `expandTurn` note une fois par case le candidat sans tir de toutes les variantes de boost. */
 	readonly tpSpent: number
 	readonly boostsCast: number
 }
