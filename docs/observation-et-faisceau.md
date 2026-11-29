@@ -86,7 +86,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 ### Préparation
 
-- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape`, danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
+- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape` : danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV ; hors zone de tir, une case plus exposée que la mienne seulement faute de case conforme plus proche) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
 - Le livre ne joue que s'il y a au moins un ennemi vivant, que les cases et la carte de danger sont complètes et à
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
