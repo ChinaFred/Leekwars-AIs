@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -9,18 +9,19 @@ import { isAllySummon } from "./TeamRoles.js"
 /**
  * Invocation de bulbes, jouée EN FIN DE TOUR avec les PT que le plan n'a pas utilisés : elle ne retire jamais un tir au
  * plan. Sans puce d'invocation dans l'équipement, rien ne se passe (aucun appel d'API, aucun changement de comportement).
- *
- * Appel documenté (encyclopédie JavaScript_and_TypeScript, classe `Me` ; aide `summon`) : `me.summon(chip, cell, ai)`, où `ai` est
- * une FONCTION du code de l'invocateur (page « Bulbs » : le bulbe partage ses variables globales et ses opérations). L'IA du bulbe
- * est donc `playBulbTurn` (`BulbTurn.ts`), exécutée dans le module de l'invocateur : elle lit directement les ordres qu'il a
- * publiés (`TeamOrders.ts`) et joue avec le profil des bulbes. Avant : appel à deux arguments, refusé (`-> -1` à chaque invocation,
- * combats 55082099, 55082120).
- * Retour : codes de `useChip`, plus `USE_TOO_MANY_SUMMONS` (8 invocations vivantes par équipe). Hypothèses non vérifiées : une
- * puce d'invocation porte l'effet `Effect.SUMMON` (14 si la constante TypeScript est absente) ; la puce se lance dans sa portée
- * (minRange..maxRange, distance de Manhattan) sur une case libre.
+ * Appel : `me.summon(chip, cell, () => playBulbTurn(profil des bulbes))` (doc officielle `leekwars.d.ts`) : la fonction est l'IA du
+ * bulbe, rejouée à chaque tour du bulbe dans le module de l'invocateur (variables globales partagées : il lit les ordres et les
+ * plans du chef, `TeamOrders.ts`, `TeamPlans.ts`), sous la gouverne du chef élu (`TeamRoles.ts`). Sans elle le moteur renvoie -1 (`ChipClass.summon` :
+ * fonction absente) : 65 invocations sur 65 à -1 dans 8 combats (55082099 à 55082504), Kassbi n'a jamais eu de bulbe.
+ * Moteur (`State.summonEntity`) : -2 PT, -3 recharge, -4 case hors portée, hors vue ou occupée, -5 limite d'invocations de
+ * l'équipe. Non vérifié en combat : l'effet `Effect.SUMMON` (14 si la constante est absente) et le jeu du bulbe.
  */
-/** Méthode d'invocation de `Me`, hors du type `Me` : `Entity.summon` y est déclaré comme l'indicateur des fichiers de combat. */
-interface Summoner { summon?: (chip: Chip, cell: Cell, ai: () => void) => number }
+
+/** Codes de retour d'une invocation (`Fight.Use`, valeurs de `FightConstants.java` du moteur). */
+const SUMMON_RESULTS: Readonly<Record<number, string>> = {
+	0: "FAILED", [-1]: "INVALID_TARGET (AI function, cell or chip refused)", [-2]: "NOT_ENOUGH_TP", [-3]: "INVALID_COOLDOWN",
+	[-4]: "INVALID_POSITION", [-5]: "TOO_MANY_SUMMONS"
+}
 
 export const SUMMON_EFFECT_FALLBACK = 14
 
@@ -83,17 +84,19 @@ export function summonCell(me: Me, chip: Chip, enemies: readonly Entity[]): Cell
 	return best
 }
 
-/** Nombre de bulbes alliés vivants (`instanceof Bulb`) ; 0 si le jeu ne les distingue pas : la limite du jeu et la recharge restent. */
+/** Nombre de bulbes alliés vivants (`isAllySummon` : `Entity.summoned`, ou `instanceof Bulb`). */
 function activeBulbs(): number {
 	return Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0).length
 }
 
-/** Invoque un bulbe (qui jouera avec `bulbProfile`) avec les PT restants si une puce est prête ; vrai si l'invocation a été lancée. */
+/**
+ * Invoque un bulbe (qui jouera avec `bulbProfile`) avec les PT restants si une puce est prête ; renvoie vrai si le bulbe a été
+ * invoqué (retour > 0).
+ */
 export function summonBulbIfSpare(me: Me, bulbProfile: LeekProfile): boolean {
 	const chip = readySummonChip(me)
 	if (chip === null) return false
-	const summoner = me as unknown as Summoner
-	if (typeof summoner.summon !== "function") {
+	if (typeof me.summon !== "function") {
 		log(`[Team] summon: chip ${chip.name} ready but summon() is not available`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
@@ -103,7 +106,12 @@ export function summonBulbIfSpare(me: Me, bulbProfile: LeekProfile): boolean {
 		log(`[Team] summon: no free cell in range for ${chip.name}`, LOG_CONTEXT.STRATEGY)
 		return false
 	}
-	const result = summoner.summon(chip, cell, () => playBulbTurn(bulbProfile))
-	log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
-	return true
+	const result = me.summon(chip, cell, () => playBulbTurn(bulbProfile))
+	if (result > 0) {
+		log(() => `[Team] summon: ${chip.name} on (${cell.x},${cell.y}) -> ${result}, tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
+		return true
+	}
+	log(() => `[Team] summon failed: ${chip.name} on (${cell.x},${cell.y}) -> ${result} ${SUMMON_RESULTS[result] ?? "unknown code"}, ` +
+		`tp left ${me.tp}`, LOG_CONTEXT.STRATEGY)
+	return false
 }

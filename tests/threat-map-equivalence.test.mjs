@@ -8,7 +8,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4
 globalThis.Fight = { turn: 1 }
 
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
-const { planShots, toCandidate, sortByRatio, strengthBoostOf, tpBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
+const { areaFactor, areaOffsets, planShots, toCandidate, sortByRatio, strengthBoostOf, tpBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
 const {
 	buildTargetZone, buildThreatMap, GeometricShotCells, MAX_SIGHT_CACHE, MAX_THREAT_BOOSTS, MAX_THREAT_WEAPONS
 } = await import("../dist/Classes/Context/ThreatMap.js")
@@ -121,7 +121,19 @@ function exactDamage(tp, items) {
 	return visit(0, Math.max(0, Math.floor(tp)))
 }
 
-function naiveBest(enemy, target, provider, counter, { prune = true, maskCap = Infinity } = {}) {
+// `splash` : un item de zone qui ne touche pas la case en direct la touche depuis S à areaFactor(d(T, case)) s'il peut être lancé sur une
+// case visée T (non obstacle) dont la zone la contient : toutes les cases T de sa zone sont essayées, le meilleur facteur est gardé.
+function naiveBest(enemy, target, provider, counter, { prune = true, maskCap = Infinity, splash = false } = {}) {
+	const factorOf = (from, item) => {
+		counter.n++
+		if (provider.canHit(from, target, item)) return 1
+		let best = 0
+		for (const [dx, dy] of splash ? areaOffsets(item.area) : []) {
+			const center = Field.cellFromXY(target.x + dx, target.y + dy)
+			if (center !== null && !center.obstacle && provider.canHit(from, center, item)) best = Math.max(best, areaFactor(Math.abs(dx) + Math.abs(dy)))
+		}
+		return best
+	}
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const candidates = []
 	for (const chip of enemy.boosts ?? []) {
@@ -188,15 +200,16 @@ function naiveBest(enemy, target, provider, counter, { prune = true, maskCap = I
 			const x = a.candidate.item
 			const y = b.candidate.item
 			return x.minRange <= y.minRange && x.maxRange >= y.maxRange && x.launchType === y.launchType &&
-				(!x.needsLos || y.needsLos) && alone(a) >= alone(b)
+				(!x.needsLos || y.needsLos) && (areaOffsets(y.area).length === 0 || x.area === y.area) && alone(a) >= alone(b)
 		}
 		const weapons = found.filter((f) => !found.some((g) => g !== f && dominates(g, f) &&
 			(!dominates(f, g) || found.indexOf(g) < found.indexOf(f))))
 		const chips = sortByRatio(enemy.chips.map((c) => toCandidate(c, true, strength)).filter((c) => c && c.cost <= tpLeft)).slice(0, maskCap)
 		for (const from of enemy.reachable.cells()) {
 			if (from.x === target.x && from.y === target.y) continue
-			const hitting = weapons.filter((f) => { counter.n++; return provider.canHit(from, target, f.candidate.item) })
-			const usable = chips.filter((c) => { counter.n++; return provider.canHit(from, target, c.item) })
+			const scaledBy = (candidate, factor) => ({ ...candidate, damage: candidate.damage * factor })
+			const hitting = weapons.map((f) => ({ ...f, candidate: scaledBy(f.candidate, factorOf(from, f.candidate.item)) })).filter((f) => f.candidate.damage > 0)
+			const usable = chips.map((c) => scaledBy(c, factorOf(from, c.item))).filter((c) => c.damage > 0)
 			if (hitting.length === 0 && usable.length === 0) continue
 			// Puces seules toujours essayées : un plan sans tir d'arme ne paie pas le changement d'arme.
 			for (const f of hitting) best = Math.max(best, exactDamage(tpLeft - f.swap, [f.candidate, ...usable]))
@@ -318,6 +331,47 @@ test("randomised equivalence (fixed seeds): the map equals a naive max over cell
 	assert.ok(multiEnemy > 50 && stationary > 50, `multi ${multiEnemy} stationary ${stationary}`)
 	// Objectif de l'optimisation : nettement moins d'appels canHit que la référence naïve.
 	assert.ok(actual < reference * 0.5, `canHit calls ${actual} vs naive ${reference}`)
+})
+
+// Combat 55082496 : un item de zone menace aussi une case par éclaboussure (case visée voisine). Mêmes graines que ci-dessus, zones tirées
+// au hasard (cercles, plus, X, carrés ; au plus 4 puces de zone par ennemi : sous MAX_MASK_CHIPS) : carte = maximum naïf sur S x T.
+test("randomised equivalence with area items (fixed seeds): splash through an aimed cell T, early stop and memos stay exact", () => {
+	let splashed = 0
+	let cells = 0
+	for (let seed = 1; seed <= 120; seed++) {
+		const sc = randomScenario(seed)
+		const r = seeded(seed ^ 0x5a5a)
+		const areas = [3, 4, 5, 6, 7, 8, 11]
+		const zoned = (item) => ({ ...item, area: areas[Math.floor(r() * areas.length)] })
+		const inputs = sc.enemies.map((e) => {
+			const weapons = [e.input.weapon, ...e.input.otherWeapons].map((w) => w === null || r() < 0.6 ? w : zoned(w))
+			const weapon = weapons[0]
+			return {
+				...e.input, weapon, otherWeapons: weapons.slice(1).filter((w) => w !== null),
+				chips: e.input.chips.map((c, i) => i < 4 && r() < 0.6 ? zoned(c) : c), reachable: reach(e.ent, e.mp, sc.me.id)
+			}
+		})
+		const myReach = reach(sc.me, sc.myMp)
+		const map = buildThreatMap(sc.me, myReach, inputs, 1)
+		assert.equal(map.truncated, false, `seed ${seed}`)
+		const naive = new GeometricShotCells()
+		for (const mine of myReach.entries()) {
+			cells++
+			let sum = 0
+			let direct = 0
+			for (const input of inputs) {
+				const best = naiveBest(input, mine.cell, naive, { n: 0 }, { splash: true })
+				const threat = map.breakdownAt(mine.cell).find((entry) => entry.enemyId === input.id)
+				assert.ok(Math.abs((threat?.damage ?? 0) - best) < 1e-6, `seed ${seed} cell ${mine.cell.x},${mine.cell.y} enemy ${input.id}: ${threat?.damage} vs ${best}`)
+				sum += best
+				direct += naiveBest(input, mine.cell, naive, { n: 0 })
+			}
+			assert.ok(Math.abs(map.dangerAt(mine.cell) - sum) < 1e-6, `seed ${seed}`)
+			if (sum > direct + 1e-6) splashed++
+		}
+	}
+	// Le jeu d'essai contient réellement des cases menacées par éclaboussure seulement (sinon l'égalité ne prouverait rien).
+	assert.ok(cells > 1000 && splashed > 100, `cells ${cells} splashed ${splashed}`)
 })
 
 test("target zone (fixed seeds): per cell and per enemy, the same damage as the exhaustive danger map over every free cell", () => {

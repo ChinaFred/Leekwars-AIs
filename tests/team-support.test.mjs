@@ -39,7 +39,7 @@ const leek = (id, name, life, maxLife = 300) => ({ id, name, life, maxLife, weap
 
 const bulbWorld = (options = {}) => {
 	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: leek(0, "Kassbi", 300), allyAt: [5, 7], ...options })
-	world.me.summon = true
+	world.me.summoned = true
 	world.me.id = 9
 	world.me.maxLife = 100
 	world.me.life = 100
@@ -121,7 +121,7 @@ test("follower: the plan heals the wounded leader", () => {
 
 test("leek: an allied bulb is not a patient of the plan", () => {
 	orders.resetTeamOrders()
-	const bulb = { ...leek(7, "puny_bulb", 20, 100), summon: true }
+	const bulb = { ...leek(7, "puny_bulb", 20, 100), summoned: true }
 	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: bulb, allyAt: [5, 7] })
 	giveHeal(world, healChip({ cost: 2 }))
 	kassbi.turn()

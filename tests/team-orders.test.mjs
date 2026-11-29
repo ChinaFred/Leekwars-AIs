@@ -98,7 +98,7 @@ test("follower: stale orders (two turns old) are ignored, the local rule designa
 test("bulb: attacks the target published by its summoner on the board, not the enemy nearest to the leader", () => {
 	orders.resetTeamOrders()
 	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: leaderAlly(), allyAt: [9, 5] })
-	world.me.summon = true
+	world.me.summoned = true
 	world.me.id = 9
 	const other = addEnemy(world, 3, 5, 8)
 	orders.publishOrders({ turn: 2, leader: 0, focus: other.id }, "leader plan")

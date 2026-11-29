@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { ShotItem, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
+import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
 
 /**
  * Table de combos précalculée (« CombatBook ») : au lieu de chercher les meilleurs tirs à chaque case et à chaque
@@ -49,7 +49,38 @@ export interface BookItem {
 	readonly cooldown?: number
 	/** Rayon d'auto-touche (`selfHitRadius`, puces de zone) : la table ne propose pas l'item à une distance ≤ rayon ; absent : 0. */
 	readonly selfRadius?: number
+	/**
+	 * Item d'ÉCLABOUSSURE (`withSplashItems`) : la puce `of` lancée sur une case voisine de la cible, la cible à `distance` de la case
+	 * visée, dégâts × `factor` (`areaFactor`). Utilisable dans toute classe de case, mais jamais dans le masque par défaut (`maskOf`) :
+	 * l'appelant l'ajoute pour un couple (case de tir, case ennemie) dont la géométrie le permet (`BookAim.ts`).
+	 */
+	readonly splash?: { readonly of: number; readonly distance: number; readonly factor: number }
 }
+
+/**
+ * `items` suivis de leurs items d'éclaboussure : pour chaque puce de zone (`areaOffsets` de sa `ref`), un item par distance de la zone
+ * au facteur > 0 (Éclair, cercle 1 : un item à 0,8). Mêmes coût, lancers, cooldown et statistique que la puce ; portée [0, portée
+ * max], sans ligne de vue ni motif ni rayon d'auto-touche : la géométrie réelle est vérifiée par couple de cases (`BookAim.ts`).
+ */
+export function withSplashItems(items: readonly BookItem[]): BookItem[] {
+	const all = [...items]
+	items.forEach((item, of) => {
+		if (item.isWeapon || item.ref === undefined || item.splash !== undefined) return
+		let last = 0
+		for (const [dx, dy] of areaOffsets(item.ref.area)) {
+			const distance = Math.abs(dx) + Math.abs(dy)
+			const factor = areaFactor(distance)
+			if (factor <= 0 || distance === last) continue
+			last = distance
+			const { launchType: _launchType, ...rest } = item
+			all.push({ ...rest, hits: item.hits.map((hit) => hit * factor), minRange: 0, needsLos: false, selfRadius: 0, splash: { of, distance, factor } })
+		}
+	})
+	return all
+}
+
+/** Items d'éclaboussure d'une même puce, par distance croissante (indices dans `book.items`). */
+export interface SplashGroup { readonly of: number; readonly levels: readonly number[] }
 
 /**
  * Item du jeu vers `BookItem`, ou null (aucun dégât, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
@@ -194,8 +225,11 @@ export class CombatBook {
 	readonly maxDistance: number
 	/** Unités de travail comptées (itérations élémentaires), pour mesurer le coût de construction : pas des opérations du jeu. */
 	work = 0
+	/** Items d'éclaboussure par puce de zone (vide sans puce de zone ou sans `withSplashItems`). */
+	readonly splashGroups: readonly SplashGroup[]
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
+	private readonly splashBits: number
 	private readonly tables = new Map<string, CombatTable>()
 	/** Tables construites depuis la création du livre (mesure). */
 	tablesBuilt = 0
@@ -206,12 +240,22 @@ export class CombatBook {
 		this.key = CombatBook.keyOf(items, this.maxTp)
 		let maxDistance = 0
 		let weaponBits = 0
+		let splashBits = 0
+		const groups = new Map<number, number[]>()
 		items.forEach((item, i) => {
 			maxDistance = Math.max(maxDistance, item.maxRange)
 			if (item.isWeapon) weaponBits |= 1 << i
+			if (item.splash !== undefined) {
+				splashBits |= 1 << i
+				const levels = groups.get(item.splash.of)
+				if (levels === undefined) groups.set(item.splash.of, [i])
+				else levels.push(i)
+			}
 		})
 		this.maxDistance = maxDistance
 		this.weaponBits = weaponBits
+		this.splashBits = splashBits
+		this.splashGroups = [...groups].map(([of, levels]) => ({ of, levels }))
 		// Classes (distance, ligne de vue, alignement) : seul compte l'ensemble des items utilisables, partagé entre classes.
 		this.classUsable = new Int32Array((maxDistance + 1) * 2 * 3)
 		for (let distance = 0; distance <= maxDistance; distance++) {
@@ -240,14 +284,22 @@ export class CombatBook {
 	static keyOf(items: readonly BookItem[], maxTp: number): string {
 		return `${maxTp}#` + items.map((item) => [
 			item.isWeapon ? "W" : "C", item.hits.join("+"), item.cost, item.minRange, item.maxRange, item.needsLos ? 1 : 0,
-			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0
+			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0,
+			item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`
 		].join(",")).join(";")
 	}
 
-	/** Masque des items disponibles : toutes les armes, et les puces pour lesquelles `ready` répond vrai (pas de cooldown). */
+	/** Masque des items disponibles : toutes les armes, et les puces pour lesquelles `ready` répond vrai (pas de cooldown), sans les items d'éclaboussure. */
 	maskOf(ready: (item: BookItem, index: number) => boolean): number {
 		let mask = this.weaponBits
-		this.items.forEach((item, i) => { if (!item.isWeapon && ready(item, i)) mask |= 1 << i })
+		this.items.forEach((item, i) => { if (!item.isWeapon && item.splash === undefined && ready(item, i)) mask |= 1 << i })
+		return mask
+	}
+
+	/** Items d'éclaboussure pour lesquels `ready` répond vrai (leur puce est prête) : à ajouter au masque couple par couple. */
+	splashMaskOf(ready: (item: BookItem, index: number) => boolean): number {
+		let mask = 0
+		this.items.forEach((item, i) => { if ((this.splashBits & (1 << i)) !== 0 && ready(item, i)) mask |= 1 << i })
 		return mask
 	}
 

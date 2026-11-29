@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 6
-import { observeForBulb, enemyMemory } from "../Brain/TurnObservation.js"
+// file version: 7
+import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
@@ -26,7 +26,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 		const me = Fight.me
 		// Le bulbe ne peut être chef, même si le jeu ne le marque pas comme invocation.
 		const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))
-		const context = observeForBulb(me)
+		const context = { ...observeForBulb(me), hitMe: teamTargetRule }
 		const team = leaderId === null ? null
 			: guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, true))
 		log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, ${team?.plan ? "leader plan" : `focus #${team?.focus ?? "free"}`}`,
@@ -36,7 +36,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 			return
 		}
 		const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
-			focus: team?.focus, allyAid: team?.allyAid, hitMe: (id) => enemyMemory.hasHitMe(id),
+			...enemyModelOptions(), focus: team?.focus, allyAid: team?.allyAid,
 			allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 		}))
 		if (plan !== null) executeTacticalPlan(me, plan)

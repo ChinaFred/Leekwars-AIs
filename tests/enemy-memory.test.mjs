@@ -369,6 +369,39 @@ test("with several living enemies a life loss is never attributed to one item", 
 	assert.equal(memory.hasHitMe(2), true)
 })
 
+test("summon hits (fight 55082494): an armed bulb in reach when I lose life without attribution may have hit me, and is a target again", async () => {
+	const { targetEnemies } = await import("../dist/Classes/Context/Targets.js")
+	globalThis.Bulb = class Bulb {}
+	try {
+		// puny_bulb : 3 PM, pebble 2-34 portée 0-5, bandage (soin) ; poireau ennemi loin de moi.
+		const pebble = { id: 19, name: "pebble", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 5, features: [{ type: 1, minValue: 2, maxValue: 34 }] }
+		const bandage = { id: 3, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 6, features: [{ type: 2, minValue: 23, maxValue: 28 }] }
+		const bulb = (id, x, chips) => Object.setPrototypeOf(makeEnemy({ id, name: `bulb${id}`, life: 91, maxLife: 91, mp: 3, tp: 4, weapons: [], chips,
+			cell: { x, y: 0 } }), Bulb.prototype)
+		const me = (life, effects = []) => ({ ...makeMe(life, effects), cell: { x: 0, y: 0 } })
+		const round = (lifeAfter, effects = []) => {
+			const all = [makeEnemy({ chips: [], cell: { x: 20, y: 0 } }), bulb(3, 8, [pebble, bandage]), bulb(4, 9, [pebble, bandage]), bulb(5, 2, [bandage])]
+			const memory = new EnemyMemory()
+			for (const enemy of all) { memory.identify(enemy, 1); memory.update(enemy, me(100), 1, all.length) }
+			memory.endMyTurn(me(100), 1, all)
+			const suspected = all.filter((enemy) => memory.update(enemy, me(lifeAfter, effects), 2, all.length).suspected).map((enemy) => enemy.id)
+			return { memory, all, suspected }
+		}
+		const { memory, all, suspected } = round(80)
+		// À 8 cases (3 PM + 5) : suspect ; à 9 : hors d'atteinte ; sans item offensif : inoffensif ; le poireau (pistolet 7, à 20) non plus.
+		// L'attribution elle-même ne change pas.
+		assert.deepEqual(suspected, [3])
+		assert.deepEqual([3, 4, 5].map((id) => memory.hasHitMe(id)), [false, false, false])
+		assert.deepEqual([3, 4, 5].map((id) => memory.mayHaveHitMe(id)), [true, false, false])
+		assert.deepEqual(targetEnemies(all, (id) => memory.mayHaveHitMe(id)).map((enemy) => enemy.id), [2, 3])
+		// Perte entièrement expliquée par un poison (lanceur : le poireau) : aucun suspect.
+		const poison = { ...effectOf(dart, 2, 1, 3, 5), value: 20 }
+		assert.deepEqual(round(80, [poison]).suspected, [])
+	} finally {
+		delete globalThis.Bulb
+	}
+})
+
 test("the hit journal is bounded and keeps the most recent entries", () => {
 	const memory = new EnemyMemory()
 	const make = () => makeEnemy({ weapon: pistol, tp: 3, chips: [] })

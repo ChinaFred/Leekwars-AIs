@@ -2,6 +2,33 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 5b54a62 — fix(equipe): l'invocation passe l'IA du bulbe à summon
+Compte Kassbi, publié le 2026-11-29T12:57:14Z.
+Stratégie : me.summon(chip, cell, playBulbTurn) : le bulbe joue playBulbTurn à chacun de ses tours (Fight.me = le bulbe) ; un retour <= 0 donne [Team] summon failed avec le nom du code (FightConstants du moteur : -1 INVALID_TARGET, -2 PT, -3 recharge, -4 position, -5 TOO_MANY_SUMMONS) et summonBulbIfSpare rend faux. Bulbes reconnus par Entity.summoned (doc officielle ; avant entity.summon, absent du moteur) : la limite de 3 bulbes vivants et le rôle bulbe (TeamRoles) s'appliquent enfin. Main/Kassbi_Bulb.ts supprimé (le jeu n'associe pas un fichier d'IA à un bulbe) ; la copie sur le site reste sans effet. Effet en combat attendu : jusqu'à 3 bulbes en fin de tour avec les PT restants ; non mesuré.
+Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Ops : pic maximal 31 % (combat 55084738), médiane des pics 31 %.
+Ressources : 7 tours joués, 0 sans aucune action payante (0 %), 34 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 5 % inutilisés sur 73 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55084738 (0/7, défaite).
+
+Défaites :
+- 55084738 : 8 tours · vs Poireaufesseur · pic ops 31 %
+
+## 1290bf4 — fix(livre): puce de zone jamais lancée depuis sa propre zone
+Compte Kassbi, publié le 2026-11-29T11:18:56Z.
+Stratégie : une puce de zone n'est plus lancée d'une case à distance <= son rayon d'auto-touche de la cible (selfHitRadius, déplacé dans ShotPlan.ts, règle unique) : livre (BookItem.selfRadius, la table ne la propose plus à ces distances ; avant : aucune garde), plan B (avant : aucune garde), plan conjoint inchangé (garde déjà là). Exception targets sans bit 4 conservée (confirmée par le moteur). Éclair : refusé à 1 case, permis dès 2. Risque : plus d'éclair au contact (50 à 93 dégâts par lancer).
+Combats : 7 — 2 victoires, 4 défaites, 1 nuls (29 % de victoires), 0 sans logs.
+Ops : pic maximal 44 % (combat 55082497), médiane des pics 39 %.
+Ressources : 192 tours joués, 36 sans aucune action payante (19 %), 36 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 36 % inutilisés sur 1953 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55082499 (9/19, défaite), 55082497 (13/28, défaite), 55082494 (8/24, défaite), 55082722 (1/7, victoire), 55082504 (5/37, défaite).
+
+Défaites :
+- 55082494 : 25 tours · vs LeekayHampaslupa · pic ops 43 %
+- 55082497 : 29 tours · vs PAX52 · pic ops 44 %
+- 55082499 : 20 tours · vs JeSuisUneBonnePoire · pic ops 39 %
+- 55082504 : 38 tours · vs Guirum · pic ops 39 %
+
 ## 51a215f — perf(book): candidats des tours simulés regroupés par classe
 Compte Kassbi, publié le 2026-11-29T10:14:05Z.
 Stratégie : aucun changement de comportement. Table lue par (variante, cible, classe de case) au premier besoin, à tous les tours. Tours simulés (k >= 1) : candidats notés en scalaires (même calcul que stepOf sans soin ; sans tir, une note par case, l'objectif ne lisant ni tpSpent ni boostsCast) ; seuls sont construits les 5 meilleurs, le meilleur des 5 meilleurs groupes et celui des 12 groupes raffinés, à leur rang d'arrivée ; le repli part de toutes les cases de tir du groupe. Tour 1 construit en entier. Caches de ligne de vue et de zones à clé numérique. Comptage sous Node (2 ennemis, 7 PM, 10 puces, profondeur 3) : étapes construites 9 405 -> 2 076, lectures de table 8 801 -> 3 102, appels à objective.score 11 787 -> 10 121, lignes de vue 527 -> 527, unités de travail 64 686 inchangées ; gain en ops du jeu pas encore mesuré en combat.

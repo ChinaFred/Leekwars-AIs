@@ -23,11 +23,8 @@ interface Entity {
 	readonly wisdom: number
 	readonly effects: Effect[]
 	readonly launchedEffects: Effect[]
-	/**
-	 * Indicateur d'invocation des fichiers de combat archivés (`"summon": true`), absent de la doc TypeScript : dans l'API, `me.summon`
-	 * est la MÉTHODE d'invocation (`Me.summon(chip, cell, ai)`). Tester une invocation par `instanceof Bulb` (`TeamRoles.isAllySummon`).
-	 */
-	readonly summon?: boolean
+	/** Invocation (bulbe) : `summoned` (doc officielle `leekwars.d.ts` : isSummon ; moteur `objects.js` : `get summoned()`). */
+	readonly summoned: boolean
 	distance(target: Entity): number
 }
 
@@ -109,7 +106,20 @@ interface Me extends Entity {
 	useChip(chip: Chip, target: Entity): number
 	canUseWeapon(target: Entity, weapon?: Weapon): boolean
 	canUseChip(chip: Chip, target: Entity): boolean
+	/**
+	 * Lancer et contrôle sur une CASE (doc officielle : `leekwars.d.ts` du client, github.com/leek-wars/leek-wars `public/leekwars.d.ts` :
+	 * `useChipOnCell(chip, cell): Fight.Use` « Une valeur supérieure à 0 si l'attaque a été lancée », `canUseChipOnCell(chip, cell): boolean` ;
+	 * pages useChipOnCell et canUseChipOnCell). Non vérifié en combat.
+	 */
+	useChipOnCell(chip: Chip, cell: Cell): number
+	canUseChipOnCell(chip: Chip, cell: Cell): boolean
 	chipCells(chip: Chip, target: Entity): Cell[]
+	/**
+	 * Invocation (doc officielle `leekwars.d.ts` : `summon(chip, cell, callback, name?): Fight.Use`, page summon) : `callback` est l'IA du
+	 * bulbe, rejouée à chaque tour du bulbe (`Fight.me` désigne alors le bulbe). Sans fonction, le moteur renvoie -1
+	 * (`ChipClass.summon`, leek-wars-generator). Retour : celui de `useChip` (> 0 : invoqué).
+	 */
+	summon(chip: Chip, cell: Cell, callback: () => void, name?: string): number
 	say(message: string): void
 }
 

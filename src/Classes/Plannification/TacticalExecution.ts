@@ -7,6 +7,7 @@ import { chipUsesOf, maxUsesOf } from "../Context/ShotPlan.js"
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 import { ExecutionBudget, EXECUTION_BUDGET_POLICY } from "./ExecutionBudget.js"
 import { track } from "../Context/StagnationTracker.js"
+import { aimRefusal } from "./BookAim.js"
 import { TacticalPlan, same, weaponSegmentsOf } from "./TacticalTypes.js"
 
 function interrupted(reason: string): void {
@@ -33,8 +34,10 @@ export function executeTacticalPlan(me: Me, plan: TacticalPlan): void {
 
 function execute(me: Me, plan: TacticalPlan): void {
 	const executionBudget = new ExecutionBudget()
+	// Un ennemi mort pendant mes actions (PV 0, `Entity.dead` de la doc) n'a pas « bougé » : il ne périme ni le plan ni le recul final
+	// (combat 55082504 tour 3 : bulbe tué, recul final annulé, 290 PV subis).
 	const currentState = (): boolean => !plan.state || (plan.state.turn === Fight.turn &&
-		plan.state.enemies.every(({ enemy, cell }) => same(enemy.cell, cell)))
+		plan.state.enemies.every(({ enemy, cell }) => enemy.life <= 0 || same(enemy.cell, cell)))
 	const available = (): boolean => {
 		if (executionBudget.available()) return true
 		interrupted("global operations reserve; stop")
@@ -56,7 +59,10 @@ function execute(me: Me, plan: TacticalPlan): void {
 			equipTp: me.weapon === plan.weapon ? 0 : 1, shots: plan.weaponShots },
 		weaponSegments: segments.map((segment, i) => ({ name: segment.weapon.name, cost: segment.weapon.cost,
 			equipTp: (i === 0 ? me.weapon : segments[i - 1]!.weapon) === segment.weapon ? 0 : 1, shots: segment.shots })),
-		chips: plan.chips.map((chip) => ({ name: chip.name, cost: chip.cost })),
+		chips: plan.chips.map((chip, i) => {
+			const aim = plan.chipAims?.[i] ?? null
+			return aim === null ? { name: chip.name, cost: chip.cost } : { name: chip.name, cost: chip.cost, aim: { x: aim.x, y: aim.y } }
+		}),
 		mpBoost: plan.mpBoost === undefined ? null : { name: plan.mpBoost.chip.name, cost: plan.mpBoost.chip.cost, gain: plan.mpBoost.gain },
 		boost: (plan.boost?.chips ?? []).map((chip) => ({ name: chip.name, cost: chip.cost })),
 		protection: plan.protection.map((chip) => ({ name: chip.name, cost: chip.cost })),
@@ -123,6 +129,24 @@ function execute(me: Me, plan: TacticalPlan): void {
 			}
 		} else interrupted(`chip unavailable: ${chip.name}`)
 	}
+	// Puce de zone visée sur une case voisine de la cible (livre, `BookAim.ts`) : zone revérifiée (cible dedans, moi dehors, ni coffre
+	// ni allié), puis contrôle natif `canUseChipOnCell` ; la case visée est journalisée.
+	const castOnCell = (chip: Chip, cell: Cell): void => {
+		if (!available()) return
+		const refusal = aimRefusal(me, chip, cell, plan.target)
+		if (refusal !== null) { interrupted(`${refusal}; chip ${chip.name} cancelled`); return }
+		if (me.life > 0 && (casts.get(chip) ?? 0) < chipUsesOf(chip) && me.chips.includes(chip) && chip.currentCooldown === 0 &&
+			me.tp >= chip.cost && me.canUseChipOnCell(chip, cell)) {
+			casts.set(chip, (casts.get(chip) ?? 0) + 1)
+			phase(me, "offensive chip", () => ({ chip: chip.name, target: plan.target.id, cell: { x: cell.x, y: cell.y }, tpCost: chip.cost }))
+			if (!available()) return
+			const result = track(me, chip, plan.target, () => me.useChipOnCell(chip, cell))
+			if (!(result > 0)) {
+				casts.set(chip, Infinity)
+				interrupted(`chip refused: ${chip.name} on (${cell.x},${cell.y}), result ${result}`)
+			}
+		} else interrupted(`chip unavailable: ${chip.name} on (${cell.x},${cell.y})`)
+	}
 	// Boost avant tout le reste : les PT, la force et l'agilité (critiques) qu'il donne servent aux actions suivantes du même plan.
 	for (const chip of plan.boost?.chips ?? []) cast(chip, me, "boost")
 	for (const chip of plan.protection) cast(chip, me, "protection")
@@ -139,9 +163,11 @@ function execute(me: Me, plan: TacticalPlan): void {
 	}
 	// La 1re arme est équipée avant les puces (comme avant), les suivantes entre les segments.
 	if (segments.length > 0 && !equip(segments[0]!.weapon)) return
-	for (const chip of plan.chips) {
+	for (const [index, chip] of plan.chips.entries()) {
 		if (!available()) return
-		cast(chip, plan.target, "offensive chip")
+		const aim = plan.chipAims?.[index] ?? null
+		if (aim === null) cast(chip, plan.target, "offensive chip")
+		else castOnCell(chip, aim)
 	}
 	// Segments d'arme dans l'ordre : équiper (1 PT, sauf arme déjà en main), tirer N fois, puis la suivante. Un segment interrompu
 	// (refus, PT, cible) arrête tout le plan d'armes : les segments suivants dépendent des PT et de la cible du précédent.

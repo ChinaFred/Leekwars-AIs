@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { allyTp } from "../Classes/Plannification/AllySupport.js"
-import { contextForAlly, enemyMemory } from "../Brain/TurnObservation.js"
+import { contextForAlly, enemyModelOptions, teamTargetRule } from "../Brain/TurnObservation.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
@@ -47,6 +47,8 @@ export interface SentPlan {
 	readonly tpUsed: number
 	readonly segments: ReadonlyArray<readonly [number, number]>
 	readonly chips: readonly number[]
+	/** Case visée de chaque lancer de `chips` (même indice) pour une puce de zone visée à côté de la cible ; null : sur la cible. */
+	readonly chipAims: ReadonlyArray<readonly [number, number] | null>
 	readonly protection: readonly number[]
 	readonly boosts: readonly number[]
 	readonly tpGain: number
@@ -81,6 +83,7 @@ export function sentPlanOf(leader: number, ally: Entity, plan: TacticalPlan): Se
 		beforeMp: plan.beforeMp, afterMp: plan.afterMp, tpUsed: plan.tpUsed,
 		segments: weaponSegmentsOf(plan).map((segment) => [segment.weapon.id, segment.shots] as const),
 		chips: plan.chips.map((chip) => chip.id), protection: plan.protection.map((chip) => chip.id),
+		chipAims: plan.chips.map((_, i) => { const aim = plan.chipAims?.[i] ?? null; return aim === null ? null : [aim.x, aim.y] as const }),
 		boosts: (plan.boost?.chips ?? []).map((chip) => chip.id), tpGain: plan.boost?.tpGain ?? 0,
 		mpBoost: plan.mpBoost?.chip.id ?? -1, mpGain: plan.mpBoost?.gain ?? 0,
 		supports: (plan.allySupports ?? []).map((aid) => [aid.chip.id, aid.ally.id, aid.kind] as const),
@@ -93,7 +96,7 @@ export function encodePlan(sent: SentPlan): unknown[] {
 	return [TAG, sent.turn, sent.leader, sent.ally, [...sent.origin], sent.target, [...sent.shot], [...sent.destination], sent.beforeMp,
 		sent.afterMp, sent.tpUsed, sent.segments.map((s) => [...s]), [...sent.chips], [...sent.protection], [...sent.boosts], sent.tpGain,
 		sent.mpBoost, sent.mpGain, sent.supports.map((s) => [s[0], s[1], s[2] === "heal" ? 0 : 1]), sent.enemies.map((e) => [...e]),
-		[...sent.laserAllies], sent.usefulDamage, sent.danger, sent.score]
+		[...sent.laserAllies], sent.usefulDamage, sent.danger, sent.score, sent.chipAims.map((aim) => aim === null ? -1 : [...aim])]
 }
 
 const isInt = (value: unknown): value is number => Number.isInteger(value)
@@ -104,9 +107,11 @@ const tuples = (value: unknown, size: number): number[][] | null =>
 const pair = (value: unknown): [number, number] | null => { const v = ints(value); return v !== null && v.length === 2 ? [v[0]!, v[1]!] : null }
 
 export function decodePlan(params: unknown): SentPlan | null {
-	if (!Array.isArray(params) || params[0] !== TAG || params.length < 24) return null
+	if (!Array.isArray(params) || params[0] !== TAG || params.length < 25) return null
 	const [, turn, leader, ally, origin, target, shot, destination, beforeMp, afterMp, tpUsed, segments, chips, protection, boosts, tpGain,
-		mpBoost, mpGain, supports, enemies, laserAllies, usefulDamage, danger, score] = params
+		mpBoost, mpGain, supports, enemies, laserAllies, usefulDamage, danger, score, aims] = params
+	const chipAims = Array.isArray(aims) ? aims.map((aim) => aim === -1 ? null : pair(aim)) : null
+	if (chipAims === null || chipAims.some((aim, i) => aim === null && aims[i] !== -1)) return null
 	const o = pair(origin), s = pair(shot), d = pair(destination)
 	const seg = tuples(segments, 2), sup = tuples(supports, 3), en = tuples(enemies, 3)
 	const c = ints(chips), p = ints(protection), b = ints(boosts), l = ints(laserAllies)
@@ -115,7 +120,7 @@ export function decodePlan(params: unknown): SentPlan | null {
 		!isNum(mpGain) || sup === null || en === null || l === null || !isNum(usefulDamage) || !isNum(danger) || !isNum(score)) return null
 	return {
 		turn, leader, ally, origin: o, target, shot: s, destination: d, beforeMp, afterMp, tpUsed,
-		segments: seg.map((x) => [x[0]!, x[1]!] as const), chips: c, protection: p, boosts: b, tpGain, mpBoost, mpGain,
+		segments: seg.map((x) => [x[0]!, x[1]!] as const), chips: c, chipAims, protection: p, boosts: b, tpGain, mpBoost, mpGain,
 		supports: sup.map((x) => [x[0]!, x[1]!, x[2] === 0 ? "heal" : "boost"] as const), enemies: en.map((x) => [x[0]!, x[1]!, x[2]!] as const),
 		laserAllies: l, usefulDamage, danger, score
 	}
@@ -128,7 +133,7 @@ function viewOf(ally: Entity): Me {
 		weapon: ally.weapon, weapons: ally.weapons, chips: ally.chips, strength: ally.strength, agility: ally.agility,
 		absoluteShield: ally.absoluteShield, relativeShield: ally.relativeShield, level: ally.level, science: ally.science,
 		magic: ally.magic, resistance: ally.resistance, frequency: ally.frequency, cores: ally.cores, ram: ally.ram,
-		wisdom: ally.wisdom, effects: ally.effects, launchedEffects: ally.launchedEffects, summon: isAllySummon(ally),
+		wisdom: ally.wisdom, effects: ally.effects, launchedEffects: ally.launchedEffects, summoned: isAllySummon(ally),
 		distance: (target: Entity) => Math.abs(ally.cell.x - target.cell.x) + Math.abs(ally.cell.y - target.cell.y)
 	} as unknown as Me
 }
@@ -148,11 +153,11 @@ export function planForAllies(leader: Me, leekProfile: LeekProfile, bulbProfile:
 		guarded(FILE, "planForAlly", () => {
 			const bulb = isAllySummon(ally)
 			const view = viewOf(ally)
-			const context = contextForAlly(view)
+			const context = { ...contextForAlly(view), hitMe: teamTargetRule }
 			const target = focus === null ? undefined : aliveEnemies().find((enemy) => enemy.id === focus)
 			const plan = planWithBook(view, context, bulb ? bulbProfile : leekProfile, {
 				focus: target !== undefined && focusInReach(view, target, context.reachable) ? target.id : undefined,
-				hitMe: (id) => enemyMemory.hasHitMe(id),
+				...enemyModelOptions(),
 				allies: Fight.getAllies().filter((other) => other.id !== ally.id && !isAllySummon(other))
 			})
 			if (plan === null) { board.delete(ally.id); return }
@@ -221,6 +226,12 @@ function bindPlan(me: Me, sent: SentPlan): { plan: TacticalPlan } | { reason: st
 		if (chip === undefined || ally === undefined) return { reason: "ally support not available" }
 		supports.push({ chip, ally, kind })
 	}
+	const chipAims: Array<Cell | null> = []
+	for (const aim of sent.chipAims) {
+		const cell = aim === null ? null : Field.cellFromXY(aim[0], aim[1])
+		if (aim !== null && cell === null) return { reason: "aimed cell unknown" }
+		chipAims.push(cell)
+	}
 	const shotCell = Field.cellFromXY(sent.shot[0], sent.shot[1])
 	const destination = Field.cellFromXY(sent.destination[0], sent.destination[1])
 	if (attack === null || protection === null || boosts === null || (sent.mpBoost >= 0 && mpBoost === undefined) ||
@@ -231,6 +242,7 @@ function bindPlan(me: Me, sent: SentPlan): { plan: TacticalPlan } | { reason: st
 			target, shotCell, destination, beforeMp: sent.beforeMp, afterMp: sent.afterMp,
 			weapon: segments[0]?.weapon ?? null, weaponShots: shots, weaponSegments: segments.length > 1 ? segments : undefined,
 			laserAllies: sent.laserAllies.length > 0 ? sent.laserAllies : undefined, chips: attack, protection,
+			chipAims: chipAims.some((cell) => cell !== null) ? chipAims : undefined,
 			allySupports: supports.length > 0 ? supports : undefined,
 			boost: boosts.length > 0 ? { chips: boosts, tpGain: sent.tpGain } : undefined,
 			mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost, gain: sent.mpGain },

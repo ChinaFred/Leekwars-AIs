@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 13
+// file version: 14
+import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
@@ -137,6 +138,9 @@ function observeEnemies(me: Me, living: EntityList): void {
 						`heal ${stance.healed}, shield ${stance.shielded})`,
 					LOG_CONTEXT.MEMORY
 				)
+			}
+			if (update.suspected) {
+				log(() => `[EnemyMemory] ${enemy.name} may have hit me (life lost without attribution, offensive item in reach)`, LOG_CONTEXT.MEMORY)
 			}
 			if (update.hit !== null && update.hit.item !== null) {
 				const hit = update.hit
@@ -338,6 +342,20 @@ export function observeForBulb(me: Me): TacticalContext {
 		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests())
 	})
 	return context
+}
+
+/**
+ * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour, les plans que je calcule pour mes alliés et le
+ * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), posture, approche, fuite et soin attendu.
+ */
+export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
+export function enemyModelOptions(): {
+	stanceOf: (id: number) => EnemyStance; approaching: (id: number) => boolean; retreating: (id: number) => boolean; healOf: (id: number) => number
+} {
+	return {
+		stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
+		retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id)
+	}
 }
 
 /**

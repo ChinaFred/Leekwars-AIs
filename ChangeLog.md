@@ -15,7 +15,13 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Équipe : Kassbi aussi soigne ses poireaux alliés (urgence avant son plan, sinon PT restants) ; un poireau laisse son propre soin au livre.
 - 2026-11-29 — Équipe : bulbes et subalterne soignent eux-mêmes ou un poireau allié (urgence ≤ 50 % de PV avant d'attaquer, sinon PT restants) ; avant : aucun soin.
 - 2026-11-29 — Équipe : le chef publie la cible de son plan ; le subalterne ne vise qu'elle quand il peut la toucher, les bulbes la suivent (avant : chacun pour soi).
-- 2026-11-29 — Invocation : `me.summon(chip, cell, ai)` reçoit l'IA du bulbe (`playBulbTurn`) ; avant, 2 arguments, refusé (`-1`). Bulbe reconnu par `instanceof Bulb`.
+- 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.
+- 2026-11-29 — Invocations : un bulbe armé à portée quand je perds des PV sans attribution redevient une cible (5 bulbes frappeurs sur 5 repérés, 3 faux suspects sur 51).
+- 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
+- 2026-11-29 — Livre : un ennemi `defensive` n'est simulé en recul que s'il a fui à son dernier tour (soigneur immobile : en place) ; déplacements bien prédits 53 → 69 % (116 combats).
+- 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.
+- 2026-11-29 — Livre : puce de zone visée sur une case voisine de la cible si je serais dans sa zone ou si la cible est cachée (Éclair × 0,8 ; jamais derrière la cible, qui bloque la vue).
+- 2026-11-29 — Carte de danger : éclaboussure des items de zone ennemis comptée (Éclair visé sur la case voisine × 0,8 ; 55082496 : 296 PV perdus sur des cases à danger 0).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
 - 2026-11-29 — Puces de zone : jamais lancées de leur zone (livre, plan B) ; l'Éclair au contact a coûté 481 PV à Kassbi pour 434 infligés (6 combats).
 - 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).

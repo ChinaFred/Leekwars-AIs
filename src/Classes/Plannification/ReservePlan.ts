@@ -4,7 +4,7 @@ import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds, laserRefusal } from "../Context/LaserShot.js"
-import { aliveEnemies } from "../Context/Targets.js"
+import { livingTargets } from "../Context/Targets.js"
 import { maxUsesOf, selfHitRadius, toCandidate } from "../Context/ShotPlan.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
@@ -168,9 +168,10 @@ export function executeReservePlan(
 	let moved = false
 	let spentMp = 0
 	try {
-		const allEnemies = aliveEnemies().filter((enemy) => enemy.life > 0)
+		// Cibles (`livingTargets`, règle du livre) : sans les invocations qui ne m'ont jamais touché ; `allEnemies` : positions, danger.
+		const { living: allEnemies, targets } = livingTargets(context?.hitMe)
 		if (allEnemies.length === 0 || me.life <= 0) return true
-		const enemies = allEnemies.slice(0, RESERVE_LIMITS.enemies)
+		const enemies = targets.slice(0, RESERVE_LIMITS.enemies)
 		const positions = allEnemies.map((enemy) => ({ enemy, cell: enemy.cell }))
 		const unchanged = (): boolean => Fight.turn === turn &&
 			positions.every(({ enemy, cell }) => same(enemy.cell, cell))
@@ -257,9 +258,9 @@ export function executeReservePlan(
 		const weapons = [...new Set(me.weapon ? [me.weapon, ...me.weapons] : me.weapons)]
 			.slice(0, RESERVE_LIMITS.weapons)
 		const chips = me.chips.slice(0, RESERVE_LIMITS.chips)
-		if (allEnemies.length > enemies.length || me.weapons.length > weapons.length || me.chips.length > chips.length) {
+		if (targets.length > enemies.length || me.weapons.length > weapons.length || me.chips.length > chips.length) {
 			const over = [
-				allEnemies.length > enemies.length ? `enemies ${allEnemies.length} > ${RESERVE_LIMITS.enemies}` : "",
+				targets.length > enemies.length ? `enemies ${targets.length} > ${RESERVE_LIMITS.enemies}` : "",
 				me.weapons.length > weapons.length ? `weapons ${me.weapons.length} > ${RESERVE_LIMITS.weapons}` : "",
 				me.chips.length > chips.length ? `chips ${me.chips.length} > ${RESERVE_LIMITS.chips}` : ""
 			].filter((text) => text !== "").join(", ")
@@ -466,9 +467,9 @@ export function executeReservePlan(
 			// Pas de test natif depuis une position hypothétique : contrôle sur soi à l'exécution.
 			supportSteps.push({ chip, selected, tpBefore, tpAfter: projectedTp, thresholdMet })
 		}
-		const nearestFrom = (from: Cell): Entity | null => {
+		const nearestFrom = (from: Cell, among: readonly Entity[] = allEnemies): Entity | null => {
 			let nearest: Entity | null = null, distance = Infinity
-			for (const enemy of allEnemies) {
+			for (const enemy of among) {
 				if (enemy.life <= 0) continue
 				const value = Math.abs(from.x - enemy.cell.x) + Math.abs(from.y - enemy.cell.y)
 				if (value < distance) { nearest = enemy; distance = value }
@@ -478,7 +479,7 @@ export function executeReservePlan(
 		// Sans tir d'arme : boost avec les seuls PT que ni l'attaque ni les supports retenus n'emploient, s'il couvre le
 		// tour suivant (durée ≥ 2) et que l'ennemi le plus proche peut être à portée d'ici là. Ces PT seraient perdus :
 		// crédit de PT optimiste du plan sans tir (`idle` : puces offensives comptées), comme le plan conjoint.
-		const boostEnemy = shot?.weapon ? null : nearestFrom(origin)
+		const boostEnemy = shot?.weapon ? null : nearestFrom(origin, enemies)
 		const boostWeapon = boostEnemy ? me.weapon ?? weapons[0] ?? null : null
 		if (boostEnemy && boostWeapon && Math.abs(origin.x - boostEnemy.cell.x) +
 			Math.abs(origin.y - boostEnemy.cell.y) <= boostReach(me, boostEnemy)) {

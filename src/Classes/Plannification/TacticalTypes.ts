@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
@@ -24,6 +24,8 @@ export interface TacticalContext {
 	 * null = indisponible (zone tronquée, carte de danger tronquée, plafond d'opérations). Absent : le livre ne lance pas de boost de PM.
 	 */
 	readonly mpZone?: (gain: number) => { readonly reachable: ReachableCells; readonly threat: ThreatMap } | null
+	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; absent : jamais. Lu pour les invocations (`livingTargets`). */
+	readonly hitMe?: (enemyId: number) => boolean
 }
 
 /** Zone atteignable et carte de danger à PM + gain d'un boost de PM, pour la seconde recherche du planificateur. */
@@ -75,6 +77,11 @@ export interface TacticalPlan {
 	/** Arme laser : ids des alliés que la ligne touche et que le plan accepte de toucher (jamais de coffre) ; revérifié avant chaque tir. */
 	readonly laserAllies?: readonly number[]
 	readonly chips: readonly Chip[]
+	/**
+	 * Livre : case visée de chaque lancer de `chips` (même indice) quand une puce de zone vise une case voisine de la cible
+	 * (`BookAim.ts`) ; null : lancer sur la cible. Absent : tous les lancers sur la cible.
+	 */
+	readonly chipAims?: readonly (Cell | null)[]
 	readonly protection: readonly Chip[]
 	/** Livre : soins ou boosts sur des poireaux alliés, lancés depuis `shotCell` juste après les protections ; absent : aucun. */
 	readonly allySupports?: ReadonlyArray<{ readonly chip: Chip; readonly ally: Entity; readonly kind: "heal" | "boost" }>

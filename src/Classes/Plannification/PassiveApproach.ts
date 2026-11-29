@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
-import { aliveEnemies } from "../Context/Targets.js"
+import { livingTargets } from "../Context/Targets.js"
 import { toCandidate } from "../Context/ShotPlan.js"
 import { stagnationEscape } from "./TacticalStagnation.js"
 import { Budget, TacticalContext, TacticalPlan, TacticalPreparation, Skipped, key, validCost } from "./TacticalTypes.js"
@@ -23,7 +23,8 @@ export const PASSIVE_APPROACH_TURNS = 3
 export function passiveApproach(me: Me, context: TacticalContext): TacticalPlan | null {
 	const { reachable, threat, stagnation } = context
 	if (!stagnation || stagnation.passiveTurns < PASSIVE_APPROACH_TURNS || !reachable || !threat) return null
-	const enemies = aliveEnemies().filter((enemy) => enemy.life > 0)
+	// La route vise une cible (`livingTargets` : le poireau, pas le bulbe inoffensif le plus proche) ; `living` : positions du plan.
+	const { living, targets: enemies } = livingTargets(context.hitMe)
 	if (enemies.length === 0 || reachable.truncated || threat.truncated || threat.inputsTruncated ||
 		!reachable.isUpToDate(me.id, me.cell, me.mp, Fight.turn) || threat.entityId !== me.id ||
 		threat.turn !== Fight.turn || threat.candidateCells !== reachable.size) return null
@@ -52,7 +53,7 @@ export function passiveApproach(me: Me, context: TacticalContext): TacticalPlan 
 		if (plan === null) return null
 		log(() => `[Tactical] passive approach: ${stagnation.passiveTurns} turns without damage (threshold ${PASSIVE_APPROACH_TURNS}); ` +
 			`book search skipped`, LOG_CONTEXT.PLANNING)
-		return { ...plan, state: { turn: Fight.turn, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell })) } }
+		return { ...plan, state: { turn: Fight.turn, enemies: living.map((enemy) => ({ enemy, cell: enemy.cell })) } }
 	} catch (error) {
 		log(() => `[Tactical] passive approach unavailable (${error instanceof Error ? error.message : String(error)}); the book plays`,
 			LOG_CONTEXT.PLANNING)

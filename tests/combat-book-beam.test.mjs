@@ -12,6 +12,9 @@ const { computeReachableCells } = await import("../dist/Classes/Context/Reachabl
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
+const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
+const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -151,30 +154,126 @@ test("enemy summons: a bulb that never hit me is not a target while a leek lives
 	globalThis.Bulb = class Bulb {}
 	try {
 		// Même monde que ci-dessus : le bulbe (30 PV, tuable sans danger) était la cible du meilleur plan.
-		const target = (options, enemies = [[12, 5, 1000], [9, 5, 30]]) => {
+		const target = (hitMe, enemies = [[12, 5, 1000], [9, 5, 30]]) => {
 			const w = world({ enemies })
 			Object.setPrototypeOf(w.foes.at(-1), Bulb.prototype)
-			return planWithBook(w.me, w.context, w.profile, { depth: 1, ...options }).target.id
+			return planWithBook(w.me, { ...w.context, hitMe }, w.profile, { depth: 1 }).target.id
 		}
-		assert.equal(target({}), 2, "le poireau, pas le bulbe qui ne m'a jamais touché")
-		assert.equal(target({ hitMe: (id) => id === 3 }), 3, "un bulbe qui m'a touché reste une cible")
-		assert.equal(target({}, [[9, 5, 30]]), 2, "sans ennemi non invoqué vivant, le bulbe est une cible")
+		assert.equal(target(undefined), 2, "le poireau, pas le bulbe qui ne m'a jamais touché")
+		assert.equal(target((id) => id === 3), 3, "un bulbe qui m'a touché reste une cible")
+		assert.equal(target(undefined, [[9, 5, 30]]), 2, "sans ennemi non invoqué vivant, le bulbe est une cible")
 	} finally {
 		delete globalThis.Bulb
 	}
 })
 
-test("area chip: flash is not cast when I am inside its zone (adjacent target), still cast at distance 2 (fight 55080670 turn 9)", () => {
-	// Éclair : cercle 1 (area 3), targets 31 avec le bit du lanceur ; arme de 4 PT x 20 aussi en main, 0 PM : pas de recul possible.
-	const flash = () => chip(20, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, launchType: 1, area: 3 })
-	const first = (x) => {
-		const w = world({ mp: 0, chips: [flash()], enemies: [[x, 5, 1000]] })
-		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-		return names(run, run.result.best.steps[0])
+// Éclair : cercle 1 (area 3), lancer en ligne, targets 31 avec le bit du lanceur ; Boule de feu : cercle 1, lancer en cercle, portée 2-6.
+const flash = () => chip(20, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, launchType: 1, area: 3, needsLos: true })
+const fireball = () => chip(21, "fire_ball", 6, 1, [feature(1, 80, 90)], { minRange: 2, maxRange: 6, launchType: 7, area: 3, needsLos: true })
+/** Ligne de vue du moteur (`Map.verifyLoS` : une entité sur la ligne bloque, hors départ et arrivée) à la place de la vue toujours dégagée. */
+const engineSight = (w) => { globalThis.Field.lineOfSight = engineLineOfSight((x, y) => w.cells.get(`${x},${y}`) ?? null, () => w.me.cell) }
+const aimOf = (plan, name) => {
+	const i = plan.chips.findIndex((c) => c.name === name)
+	return i < 0 ? undefined : plan.chipAims?.[i] ?? null
+}
+const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+test("area chip (a), adjacent target (fight 55080670 turn 9): aimed at a cell next to the enemy, never mine nor one putting me in its zone", () => {
+	// 0 PM, moi en (6,5), arme de 4 PT x 20 en main ; l'ennemi en (7,5) est collé à moi : je serais dans la zone d'un tir direct.
+	const plan = (chips, x, sight) => {
+		const w = world({ mp: 0, chips, enemies: [[x, 5, 1000]] })
+		if (sight) engineSight(w)
+		return { w, plan: planWithBook(w.me, w.context, w.profile, { depth: 1 }) }
 	}
-	assert.ok(!first(7).includes("flash"), "à 1 case, je serais dans le cercle de rayon 1")
-	assert.ok(first(7).includes("gun"), "l'arme tire toujours au contact")
-	assert.ok(first(8).includes("flash"), "à 2 cases, hors de la zone")
+	for (const sight of [false, true]) {
+		// Lancer en cercle : la voisine (7,4), en diagonale de moi, est visible et hors de ma zone (pas ma case (6,5), ni (8,5) cachée par l'ennemi).
+		const round = plan([fireball()], 7, sight)
+		const aim = aimOf(round.plan, "fire_ball")
+		assert.ok(aim, `sight ${sight}: lancée sur une case, pas sur l'ennemi`)
+		assert.deepEqual([aim.x, aim.y], [7, 4])
+		assert.ok(manhattan(aim, round.w.me.cell) > 1 && manhattan(aim, round.w.foes[0].cell) <= 1)
+		// Éclair (lancer en ligne) : la seule voisine alignée avec moi est derrière l'ennemi, qui la cache (moteur `Map.verifyLoS`) : pas d'Éclair.
+		const line = plan([flash()], 7, sight)
+		assert.equal(aimOf(line.plan, "flash"), undefined)
+		assert.ok(line.plan.weaponShots > 0, "l'arme tire toujours au contact")
+		// À 2 cases : tir direct sur l'ennemi, sans case visée.
+		assert.equal(aimOf(plan([flash()], 8, sight).plan, "flash"), null)
+	}
+})
+
+test("area chip (b), hidden target: aimed at a visible cell next to the enemy, refused when a chest is in its zone; execution casts on that cell", () => {
+	globalThis.Bulb = class Bulb {}
+	globalThis.Chest = class Chest {}
+	try {
+		// Ennemi en (10,5) caché par son bulbe en (9,5) (une entité bloque la vue) : l'Éclair vise la case du bulbe, visible (arrivée).
+		const hidden = (extra = () => {}) => {
+			const w = world({ mp: 0, tp: 13, chips: [flash()], enemies: [[10, 5, 1000], [9, 5, 30]] })
+			Object.setPrototypeOf(w.foes[1], Bulb.prototype)
+			engineSight(w)
+			extra(w)
+			return { w, plan: planWithBook(w.me, w.context, w.profile, { depth: 1 }) }
+		}
+		// Exécution (chaque `world` remplace les globaux du jeu : exécuter juste après son plan) : lancer sur la case (useChipOnCell),
+		// après revérification de la zone ; un allié arrivé dans la zone l'annule.
+		const execute = (w, plan) => {
+			const calls = []
+			Object.assign(w.me, {
+				canUseChip: () => true, useChip: (c, t) => { calls.push(`chip ${c.name} #${t.id}`); w.me.tp -= c.cost; return 1 },
+				canUseChipOnCell: () => true, useChipOnCell: (c, cell) => { calls.push(`cell ${c.name} ${cell.x},${cell.y}`); w.me.tp -= c.cost; return 1 },
+				canUseWeapon: () => true, useWeapon: (t) => { calls.push(`weapon #${t.id}`); w.me.tp -= 4; return 1 }, setWeapon: () => true
+			})
+			executeTacticalPlan(w.me, plan)
+			return calls
+		}
+		const behind = hidden()
+		assert.equal(behind.plan.target.id, 2)
+		const aim = aimOf(behind.plan, "flash")
+		assert.deepEqual([aim.x, aim.y], [9, 5])
+		assert.ok(execute(behind.w, behind.plan).includes("cell flash 9,5"))
+		const late = hidden()
+		late.w.cells.get("9,6").entity = { id: 8, name: "ally", life: 100, maxLife: 100 }
+		assert.ok(!execute(late.w, late.plan).some((call) => call.includes("flash")))
+		// Un coffre dans la zone de la case visée : refusée (le blesser le réveille), aucune autre voisine ne convient.
+		const chested = hidden((w) => {
+			const box = Object.setPrototypeOf({ id: 9, name: "chest", life: 500, maxLife: 500 }, Chest.prototype)
+			w.cells.get("9,4").entity = box
+		})
+		assert.equal(aimOf(chested.plan, "flash"), undefined)
+		// Derrière un mur, lancer en cercle : la voisine (10,4) est visible depuis (6,5).
+		const walled = world({ mp: 0, chips: [fireball()], enemies: [[10, 5, 1000]], walls: [[9, 5]] })
+		engineSight(walled)
+		const round = planWithBook(walled.me, walled.context, walled.profile, { depth: 1 })
+		assert.deepEqual([aimOf(round, "fire_ball").x, aimOf(round, "fire_ball").y], [10, 4])
+	} finally {
+		delete globalThis.Bulb
+		delete globalThis.Chest
+	}
+})
+
+// Combat 55080673 tour 3 (défaite) : corps à corps à 372,8 de danger retenu pour une mise à mort simulée plus tard, l'ennemi (507 PV)
+// simulé sans soin ; il s'est soigné de 70 puis 54. Ici : moi 513 PV en (9,5), 3 PM ; ennemi immobile en (12,5), 507 PV ; danger 372,8 à
+// 4 cases de lui ou moins. Corps à corps : 2 x 135 (10 PT) ; à distance : 3 x 38 (9 PT), sans danger.
+test("enemy heals in simulated turns (fight 55080673 turn 3): the melee bet on a later kill is no longer taken against a healer", () => {
+	const blade = () => chip(30, "broadsword", 5, 0, [feature(1, 135, 135)], { minRange: 1, maxRange: 1, maxUses: 2 })
+	const spark = () => chip(31, "spark", 3, 0, [feature(1, 38, 38)], { minRange: 0, maxRange: 10 })
+	const cure = { id: 40, name: "cure", cost: 4, cooldown: 1, minRange: 0, maxRange: 5, features: [feature(2, 38, 46)] }
+	const first = (enemyChips) => {
+		const w = world({ me: [9, 5], life: 513, mp: 3, chips: [blade(), spark()], enemies: [[12, 5, 507, { mp: 0, chips: enemyChips, wisdom: 20 }]],
+			danger: (cell) => Math.abs(cell.x - 12) + Math.abs(cell.y - 5) <= 4 ? 372.8 : 0 })
+		w.me.maxLife = 513
+		const memory = new EnemyMemory()
+		memory.identify(w.foes[0], 1)
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (id) => memory.expectedHeal(id) })
+		return { heal: memory.expectedHeal(2), names: names(run, run.result.best.steps[0]), danger: run.result.best.steps[0].danger }
+	}
+	const plain = first([])
+	assert.equal(plain.heal, 0)
+	assert.deepEqual(plain.names, ["broadsword", "broadsword"], "sans puce de soin : corps à corps, mise à mort au tour simulé suivant")
+	assert.equal(plain.danger, 372.8)
+	const healer = first([cure])
+	assert.ok(Math.abs(healer.heal - 42 * 1.2) < 1e-9, "cure : 42 x (1 + 20/100), cooldown 1")
+	assert.ok(healer.names.every((name) => name === "spark"), `soigneur : tir à distance (${healer.names})`)
+	assert.equal(healer.danger, 0)
 })
 
 test("enemy hypotheses are replaceable functions", () => {
@@ -392,21 +491,48 @@ test("flee penalty: only a retreat without damage, heal or shield at turn 1", ()
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
 })
 
-test("a defensive enemy retreats at the simulated turns, the others advance", async () => {
+test("a defensive enemy that fled last turn retreats at the simulated turns, the others advance", async () => {
 	const { retreatFromMe, moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
 	assert.equal(retreatFromMe(enemy, w.me.cell).x, 13)
 	assert.equal(retreatFromMe({ cell: w.cells.get("24,5"), mp: 3 }, w.me.cell).x, 24, "bord : reste")
-	assert.equal(moverByStance(() => "defensive")(enemy, w.me.cell).x, 13)
-	for (const stance of ["aggressive", "mixed", "unknown"]) assert.equal(moverByStance(() => stance)(enemy, w.me.cell).x, 7, stance)
+	assert.equal(moverByStance(() => "defensive", undefined, () => true)(enemy, w.me.cell).x, 13)
+	for (const stance of ["aggressive", "mixed", "unknown"]) assert.equal(moverByStance(() => stance, undefined, () => true)(enemy, w.me.cell).x, 7, stance)
 	const second = (stanceOf) => {
 		const w2 = world({ enemies: [[10, 5, 1000]] })
-		const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf })
+		const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf, retreating: () => true })
 		const step = run.result.best.steps[1]
 		return step.plan.state.enemies[0].cell.x - run.result.best.steps[0].finalCell.x
 	}
 	assert.ok(second(() => "defensive") > second(() => "aggressive"), "l'ennemi défensif est plus loin au tour 2")
+})
+
+test("a defensive enemy that did not flee (healer holding its cell) is simulated in place, not retreating (fight 55082502, turn 14)", async () => {
+	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
+	const w = world({ enemies: [[10, 5, 1000]] })
+	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
+	assert.equal(moverByStance(() => "defensive", () => false, () => false)(enemy, w.me.cell).x, 10, "soigneur immobile : reste en place")
+	assert.equal(moverByStance(() => "defensive", () => false, () => true)(enemy, w.me.cell).x, 13, "a fui au dernier tour : recule")
+	assert.equal(moverByStance(() => "defensive")(enemy, w.me.cell).x, 7, "sans observation : avance, ne recule pas")
+	const record = (delta, healed = false) => ({ turn: 1, distanceDelta: delta, fled: delta >= 1, approached: delta <= -1, damage: 0, attacked: false,
+		healedLife: healed ? 30 : 0, healed, shielded: false })
+	const healer = assessStance([record(0, true), record(0, true), record(0, true)])
+	assert.deepEqual([healer.stance, healer.approaching, healer.retreating], ["defensive", false, false])
+	assert.equal(assessStance([]).retreating, false)
+	assert.equal(assessStance([record(0), record(2)]).retreating, true)
+	assert.equal(assessStance([record(2), record(0)]).retreating, false)
+	// Cible immobile à 6 cases (arme portée 6, spark portée 10), cases plus proches létales. En recul imaginé, la cible sort de la portée
+	// de l'arme au tour simulé : spark x3 (36). En place : arme + 2 sparks (44), comme au tour réel.
+	const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
+	const w2 = world({ me: [6, 5], chips: [spark], enemies: [[12, 5, 1000]], danger: (c) => (c.x >= 7 ? 400 : 0) })
+	const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf: () => "defensive", approaching: () => false,
+		retreating: () => false, healOf: () => 30 })
+	const [first, second] = run.result.best.steps
+	assert.equal(first.outcome.damage, 44)
+	assert.equal(second.plan.state.enemies[0].cell.x, 12, "la cible reste à 6 cases au tour simulé")
+	assert.ok(second.outcome.damage > 3 * 12, `tour simulé : ${second.outcome.damage} > spark x3`)
 })
 
 test("laser: a best plan whose line hits a chest is dropped and the NEXT beam plan is played, not a fallback", () => {
@@ -454,7 +580,7 @@ test("an enemy that did not close in last turn is simulated holding: the beam st
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
 	assert.equal(moverByStance(() => "mixed", () => false)(enemy, w.me.cell).x, 10)
-	assert.equal(moverByStance(() => "defensive", () => false)(enemy, w.me.cell).x, 13, "défensif : recule toujours")
+	assert.equal(moverByStance(() => "defensive", () => false, () => true)(enemy, w.me.cell).x, 13, "défensif qui vient de fuir : recule")
 	const record = (approached) => ({ turn: 1, distanceDelta: approached ? -3 : 0, fled: false, approached, damage: 0, attacked: false, healedLife: 0, healed: false, shielded: false })
 	assert.equal(assessStance([]).approaching, true)
 	assert.equal(assessStance([record(true), record(false)]).approaching, false)

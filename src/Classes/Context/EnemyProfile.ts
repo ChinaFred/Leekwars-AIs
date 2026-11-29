@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 
@@ -59,6 +59,11 @@ export class EnemyProfile extends EntityProfile {
 	 * de PV quand il était le seul ennemi vivant. Avec plusieurs ennemis vivants, une perte sans effet (coup instantané) n'y entre pas.
 	 */
 	damageToMe = 0
+	/**
+	 * Suspect : j'ai perdu des PV sans attribution (plusieurs ennemis vivants, perte non expliquée par un effet) alors qu'il avait un
+	 * item offensif connu et pouvait m'atteindre (`EnemyMemory.mayHaveHitMe`). Jamais remis à faux.
+	 */
+	suspectedHit = false
 	/** Historique de ses tours (déplacement, frappe, soin, armure), `MAX_TURN_LOG` au plus ; voir `EnemyBehavior`. */
 	readonly turnLog: EnemyTurnRecord[] = []
 	/** Photographie à la fin de mon dernier tour, consommée par la mise à jour suivante. */

@@ -1,16 +1,17 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
-import { laserHitsFrom } from "../Context/LaserShot.js"
+import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
 import { toCandidate } from "../Context/ShotPlan.js"
-import { aliveChests, aliveEnemies, targetEnemies } from "../Context/Targets.js"
+import { aliveChests, livingTargets } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
+import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
@@ -32,12 +33,14 @@ export interface BookOptions {
 	readonly depth?: number
 	/** Hypothèse de déplacement de l'ennemi aux tours simulés (`BookEnemyModel.ts`). */
 	readonly mover?: EnemyMover
-	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` recule aux tours simulés. */
+	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` qui vient de fuir (`retreating`) recule aux tours simulés. */
 	readonly stanceOf?: (enemyId: number) => EnemyStance
 	/** Il s'est rapproché à son dernier tour (`EnemyStanceReport.approaching`) ; faux : il reste en place aux tours simulés. Défaut : vrai. */
 	readonly approaching?: (enemyId: number) => boolean
-	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; défaut : jamais. Lu pour les invocations (`targetEnemies`). */
-	readonly hitMe?: (enemyId: number) => boolean
+	/** Il a fui à son dernier tour (`EnemyStanceReport.retreating`) ; vrai et `defensive` : il recule aux tours simulés. Défaut : faux. */
+	readonly retreating?: (enemyId: number) => boolean
+	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
+	readonly healOf?: (enemyId: number) => number
 	/**
 	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle
 	 * (dégâts, mise à mort, progrès) ; les autres ennemis restent des obstacles et comptent dans la carte de danger.
@@ -65,7 +68,8 @@ export interface BookOptions {
 
 function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 	return node.steps.map((step) => {
-		const names = step.combo.items.map((i) => (items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`)
+		// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution).
+		const names = step.combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`)
 		return `[${step.shotCell.id}>${step.finalCell.id} ${names.join("+") || "-"}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
@@ -77,12 +81,11 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 type Catalog = ReturnType<typeof catalogFor>
 
 /**
- * Ennemis vivants que le livre vise : sans les invocations qui ne m'ont jamais touché (`targetEnemies`), puis la seule cible
- * désignée par le chef si elle en fait partie (`focused`). `eligible` : la liste avant la cible désignée.
+ * Ennemis vivants que le livre vise : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher écartées),
+ * puis la seule cible désignée par le chef si elle en fait partie (`focused`). `eligible` : la liste avant la cible désignée.
  */
-function bookTargets(options: BookOptions): { living: Entity[]; eligible: Entity[]; targets: Entity[]; focused: Entity | null } {
-	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
-	const eligible = targetEnemies(living, options.hitMe ?? (() => false))
+function bookTargets(context: TacticalContext, options: BookOptions): { living: Entity[]; eligible: Entity[]; targets: Entity[]; focused: Entity | null } {
+	const { living, targets: eligible } = livingTargets(context.hitMe)
 	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
 	return { living, eligible, targets: focused === null ? eligible : [focused], focused }
 }
@@ -101,12 +104,14 @@ export interface BeamRun {
 	readonly ops: { readonly prepare: number; readonly beam: number }
 	/** Part du total d'opérations accordée au faisceau (0,75 ; 0,70 en duel AGGRESSIVE). */
 	readonly budgetFraction: number
+	/** Case visée d'un item d'éclaboussure lu pour ce couple (case de tir, case ennemie) pendant le faisceau ; null sinon. */
+	readonly aimCell: (shot: Cell, enemy: Cell, index: number) => Cell | null
 }
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, eligible, targets: enemies, focused } = bookTargets(options)
+	const { living, eligible, targets: enemies, focused } = bookTargets(context, options)
 	if (eligible.length < living.length) {
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
@@ -180,8 +185,18 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const futureDanger = futureDangerOf(known)
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
 	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, lineOfSight: 0 }
+	const lineOfSight = (from: Cell, to: Cell): boolean => {
+		const id = from.id * 4096 + to.id
+		let seen = sight.get(id)
+		if (seen === undefined) { budget.tick(1); meter.lineOfSight++; sight.set(id, seen = Field.lineOfSight(from, to)) }
+		return seen
+	}
+	const aimer = bookAimer(catalog.book, {
+		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me), tick: (units) => budget.tick(units)
+	})
 	const env: BeamEnv = {
-		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe : moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
+		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe
+			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp
@@ -194,14 +209,16 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return zone
 		},
 		dangerAt: (cell) => futureDanger(cell) + chestDanger(cell),
-		lineOfSight(from, to) {
-			const id = from.id * 4096 + to.id
-			let seen = sight.get(id)
-			if (seen === undefined) { budget.tick(1); meter.lineOfSight++; sight.set(id, seen = Field.lineOfSight(from, to)) }
-			return seen
-		},
+		lineOfSight,
+		aim: aimer.bits,
+		enemyHeal: options.healOf ?? (() => 0),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
 		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid
+	}
+	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
+	if (healed.length > 0) {
+		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}`).join(", ")}`,
+			LOG_CONTEXT.PLANNING)
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, options.depth ?? BEAM_DEPTH)
@@ -212,7 +229,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}` +
 			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
 	for (const node of result.beam) log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
-	return { result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction }
+	return {
+		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
+		aimCell: aimer.cellOf
+	}
 }
 
 /** Plan du tour, ou null (rien d'utile à faire ou faisceau indisponible : l'appelant a un repli). */
@@ -221,7 +241,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const enemies = bookTargets(options).targets
+	const enemies = bookTargets(context, options).targets
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Un plan qui ne fait rien arrête la liste (repli). Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
@@ -233,7 +253,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 			log(() => "[Book] best sequence does nothing this turn: fallback", LOG_CONTEXT.PLANNING)
 			return null
 		}
-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, laterOf(catalog, node.steps)))
+		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, laterOf(catalog, node.steps), run.aimCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(first, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
@@ -299,7 +319,7 @@ function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<Tact
 }
 
 function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
-	later: NonNullable<TacticalPlan["later"]>): TacticalPlan {
+	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
 	const items = catalog.book.items
 	// Segments d'arme : les indices d'arme consécutifs du combo (l'ordre du combo est l'ordre joué).
 	const segments: WeaponSegment[] = []
@@ -311,13 +331,16 @@ function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], dep
 		previous = i
 	}
 	const nearest = [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
+	const chipItems = step.combo.items.filter((i) => !items[i]!.isWeapon)
+	// Puce de zone visée sur une case voisine de la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie).
+	const aims = chipItems.map((i) => items[i]!.splash !== undefined && step.target !== null ? aimCell(step.shotCell, step.target.cell, i) : null)
 	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
 	return {
 		target: step.target?.enemy ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
-		chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip),
+		chips: chipItems.map((i) => items[i]!.ref as Chip), chipAims: aims.some((cell) => cell !== null) ? aims : undefined,
 		protection: step.supports.map((support) => support.chip),
 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,

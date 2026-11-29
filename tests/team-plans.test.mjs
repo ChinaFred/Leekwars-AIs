@@ -23,7 +23,7 @@ function teamWorld({ bulb = true } = {}) {
 	support.resetAllyTp()
 	const ally = {
 		id: 9, name: bulb ? "puny_bulb" : "Sub", level: 10, life: 100, maxLife: 100, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0,
-		science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summon: bulb
+		science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summoned: bulb
 	}
 	const world = makeTurnWorld({ turnNumber: 3, meName: "Kassbi", ally, allyAt: [5, 7] })
 	ally.weapon = { ...world.me.weapon }
@@ -47,18 +47,25 @@ function playAs(world, ally, play) {
 
 const playBulb = () => bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
 
+/** Plan d'exemple pour l'encodage : 2 tirs, un soin sur Kassbi. */
+const sentPlanInput = (world, ally) => ({
+	target: world.enemy, shotCell: world.cell(5, 6), destination: world.cell(5, 6), beforeMp: 1, afterMp: 0, weapon: ally.weapon,
+	weaponShots: 2, chips: [], protection: [], allySupports: [{ chip: { id: 300 }, ally: world.me, kind: "heal" }], tpUsed: 11,
+	usefulDamage: 45, danger: 3, score: 40, state: { turn: 3, enemies: [{ enemy: world.enemy, cell: world.enemy.cell }] }
+})
+
 test("plan encoding: a sent plan survives the message round trip; foreign or malformed messages are refused", () => {
 	const { world, ally } = teamWorld()
 	captureLines(kassbi.turn)
-	const sent = plans.sentPlanOf(world.me.id, ally, {
-		target: world.enemy, shotCell: world.cell(5, 6), destination: world.cell(5, 6), beforeMp: 1, afterMp: 0, weapon: ally.weapon,
-		weaponShots: 2, chips: [], protection: [], allySupports: [{ chip: { id: 300 }, ally: world.me, kind: "heal" }], tpUsed: 11,
-		usefulDamage: 45, danger: 3, score: 40, state: { turn: 3, enemies: [{ enemy: world.enemy, cell: world.enemy.cell }] }
-	})
+	const sent = plans.sentPlanOf(world.me.id, ally, sentPlanInput(world, ally))
 	assert.deepEqual(plans.decodePlan(plans.encodePlan(sent)), sent)
 	assert.equal(plans.decodePlan(["kassbi-orders-1", 3, 1, 2]), null)
 	assert.equal(plans.decodePlan([...plans.encodePlan(sent).slice(0, 10)]), null)
 	assert.deepEqual(plans.intentOf(sent), { target: world.enemy.id, aid: { allyId: world.me.id, kind: "heal" } })
+	// Puce de zone visée sur une case voisine de la cible (`chipAims`) : la case voyage avec le plan.
+	const aimed = plans.sentPlanOf(world.me.id, ally, { ...sentPlanInput(world, ally), chips: [{ id: 301 }, { id: 302 }], chipAims: [world.cell(9, 5), null] })
+	assert.deepEqual(aimed.chipAims, [[9, 5], null])
+	assert.deepEqual(plans.decodePlan(plans.encodePlan(aimed)).chipAims, [[9, 5], null])
 })
 
 test("leader: it computes a plan for its bulb and sends it; the bulb executes it as is, without a search of its own", () => {

@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 17
+// file version: 19
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
-import { assessStance, describeEnemyTurn, EnemyStanceReport } from "./EnemyBehavior.js"
+import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
@@ -22,11 +22,34 @@ export const NEVER_ATTRIBUTE_DAMAGE = Number.POSITIVE_INFINITY
 
 type Item = Weapon | Chip
 
+/**
+ * Soin attendu d'un ennemi par tour (livre : phase adverse de chaque tour simulé, `BookBeam.nextState`) : Σ sur ses puces de soin
+ * (features `HEAL`) de soin moyen × (1 + sagesse / 100) / cadence, cadence = max(1, cooldown de base) (une puce ne se relance qu'à son
+ * cooldown). Sagesse de BASE (`EnemyProfile.stats`, vue à l'identification) : ses boosts de sagesse ne sont pas modélisés (Leekay :
+ * cure 139 sous Connaissance, la surestimer ferait attendre Kassbi). Ni critique (× 1,3 occasionnel), ni PT (le soin et l'attaque se
+ * disputent les PT), ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne compte pas. Conforme aux combats
+ * de 1290bf4 relevés par le stratège : Ryüku (sagesse 160) cure attendue 99-120, observée 105 en moyenne.
+ */
+export function expectedHealOf(chips: readonly Chip[], wisdom: number): number {
+	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
+	let heal = 0
+	for (const chip of chips) {
+		const cooldown = Number.isFinite(chip.cooldown) ? chip.cooldown : 0
+		if (cooldown < 0) continue
+		let mean = 0
+		for (const feature of chip.features ?? []) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
+		if (mean > 0) heal += mean * scale / Math.max(1, cooldown)
+	}
+	return heal
+}
+
 export interface EnemyUpdate {
 	/** Noms des armes/puces vues pour la première fois pendant cet appel. */
 	newItems: string[]
 	/** Dernier coup journalisé pendant cet appel (null si aucun). */
 	hit: EnemyHit | null
+	/** Devenu suspect pendant cet appel (`EnemyProfile.suspectedHit`). */
+	suspected: boolean
 }
 
 export type EntitySide = "me" | "ally" | "enemy"
@@ -109,7 +132,7 @@ export class EnemyMemory {
 		if (profile === undefined) {
 			return null
 		}
-		const result: EnemyUpdate = { newItems: [], hit: null }
+		const result: EnemyUpdate = { newItems: [], hit: null, suspected: false }
 
 		profile.advanceTo(turn)
 		profile.maxTpSeen = Math.max(profile.maxTpSeen, entity.tp ?? 0)
@@ -127,6 +150,7 @@ export class EnemyMemory {
 		// de dégâts soient jugés sur les cooldowns d'avant cet appel.
 		const uses = this.collectUses(profile, entity, me, turn)
 		result.hit = this.attributeDamage(profile, entity, me, turn, aliveEnemies)
+		result.suspected = this.suspect(profile, entity, me, turn, aliveEnemies)
 
 		this.recordEnemyTurn(profile, entity, uses, result.hit, turn, aliveEnemies)
 
@@ -174,9 +198,24 @@ export class EnemyMemory {
 		return this.lastLife === null ? 0 : Math.max(0, this.lastLife - me.life)
 	}
 
+	/** Soin attendu par tour (`expectedHealOf` sur ses puces connues : identifiées et observées) ; 0 pour un ennemi inconnu. */
+	expectedHeal(enemyId: number): number {
+		const profile = this.profiles.get(enemyId)
+		return profile === undefined ? 0 : expectedHealOf(profile.knownChips, profile.stats.wisdom)
+	}
+
 	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */
 	hasHitMe(enemyId: number): boolean {
 		return (this.profiles.get(enemyId)?.damageToMe ?? 0) > 0
+	}
+
+	/**
+	 * Il a pu me toucher : dégât attribué (`hasHitMe`) ou suspect (`EnemyProfile.suspectedHit`, voir `suspect`). Règle des cibles
+	 * (`Targets.livingTargets`) : une invocation qui a pu me toucher est une cible. Faux pour un ennemi inconnu.
+	 */
+	mayHaveHitMe(enemyId: number): boolean {
+		const profile = this.profiles.get(enemyId)
+		return profile !== undefined && (profile.damageToMe > 0 || profile.suspectedHit)
 	}
 
 	getProfile(enemyId: number): EnemyProfile | null {
@@ -513,6 +552,40 @@ export class EnemyMemory {
 			}
 		}
 		return [...found.values()]
+	}
+
+	/**
+	 * Aucune API ne dit qui a porté un coup instantané (doc officielle : `Effect.caster` pour les effets sur la durée seulement, pas
+	 * d'historique des actions). Avec plusieurs ennemis vivants, si ma perte de PV depuis la fin de mon tour n'est pas expliquée par
+	 * les effets de dégâts ou de poison sur moi (tous lanceurs), l'ennemi devient suspect s'il a un item offensif connu (dégâts ou
+	 * poison) et pouvait m'atteindre : distance (sa case et la mienne à la fin de mon tour, sinon les cases actuelles) <= PM + portée
+	 * max de ces items, sans ligne de vue (règle prudente). Combats archivés : 5 bulbes sur 5 qui ont frappé Kassbi repérés
+	 * (55082494 « Death Is Coming » dès le tour 17, avant ses 92 PV), 3 faux suspects sur 51 bulbes inoffensifs. Renvoie vrai s'il
+	 * le devient à cet appel.
+	 */
+	private suspect(profile: EnemyProfile, entity: Entity, me: Me, turn: number, aliveEnemies: number): boolean {
+		if (profile.suspectedHit || this.lastLife === null || aliveEnemies <= 1 || aliveEnemies === NEVER_ATTRIBUTE_DAMAGE) return false
+		let unexplained = this.lastLife - me.life
+		for (const effect of me.effects ?? []) {
+			if (effect.type === Effect.DAMAGE || effect.type === Effect.POISON) unexplained -= effect.value
+		}
+		if (unexplained <= 0) return false
+		let range = -1
+		for (const item of [...profile.knownWeapons, ...profile.knownChips]) {
+			if ((item.features ?? []).some((feature) => feature.type === Effect.DAMAGE || feature.type === Effect.POISON)) {
+				// Portée illisible : prudence, atteinte sans limite.
+				range = Math.max(range, Number.isFinite(item.maxRange) ? item.maxRange : Infinity)
+			}
+		}
+		if (range < 0) return false
+		const before = profile.afterMyTurn !== null && profile.afterMyTurn.turn < turn ? profile.afterMyTurn : null
+		const from = before?.cell ?? entity.cell
+		const mine = before?.myCell ?? me.cell
+		const reach = Math.max(profile.maxMpSeen, entity.mp ?? 0) + range
+		// Positions illisibles : prudence, suspect.
+		if (from && mine && manhattan(from, mine) > reach) return false
+		profile.suspectedHit = true
+		return true
 	}
 
 	private attributeDamage(

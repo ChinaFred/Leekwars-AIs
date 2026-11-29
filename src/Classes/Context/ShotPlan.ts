@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -204,20 +204,65 @@ export function hasDamage(item: ShotItem): boolean {
 	return false
 }
 
+/** Décalage (dx, dy) d'une case de la zone d'effet par rapport à la case visée. */
+export type AreaOffset = readonly [number, number]
+
+/** Décalages non nuls du carré de rayon `radius` gardés par `keep`, par distance de Manhattan croissante (tri stable). */
+function areaMask(radius: number, keep: (dx: number, dy: number) => boolean): AreaOffset[] {
+	const offsets: AreaOffset[] = []
+	for (let dx = -radius; dx <= radius; dx++) {
+		for (let dy = -radius; dy <= radius; dy++) {
+			if ((dx !== 0 || dy !== 0) && keep(dx, dy)) offsets.push([dx, dy])
+		}
+	}
+	return offsets.sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]))
+}
+
+const circleMask = (radius: number): AreaOffset[] => areaMask(radius, (dx, dy) => Math.abs(dx) + Math.abs(dy) <= radius)
+const plusMask = (radius: number): AreaOffset[] => areaMask(radius, (dx, dy) => dx === 0 || dy === 0)
+const crossMask = (radius: number): AreaOffset[] => areaMask(radius, (dx, dy) => Math.abs(dx) === Math.abs(dy))
+
+/**
+ * Zones d'effet du moteur (leek-wars-generator : `Area.getArea`, masques de `MaskAreaCell`) : cercles 1-3 (`area` 3, 4, 5 ;
+ * `generateCircleMask(0, r)` : |dx| + |dy| ≤ r, cercle 1 = centre et ses 4 voisins), plus 2-3 (6, 7 ; `generatePlusMask` :
+ * (±k, 0), (0, ±k)), X 1-3 (8, 9, 10 ; `generateXMask` : (±k, ±k)), carrés 1-2 (11, 12 ; `generateSquareMask` : |dx|, |dy| ≤ r).
+ * Case seule (1), laser (2), premier en ligne (13), alliés et ennemis (14, 15), `area` absent ou inconnu : aucune case autour.
+ * `MaskArea.getArea` ne garde que les cases de la carte praticables.
+ */
+const AREA_OFFSETS: Readonly<Record<number, readonly AreaOffset[]>> = {
+	3: circleMask(1), 4: circleMask(2), 5: circleMask(3), 6: plusMask(2), 7: plusMask(3),
+	8: crossMask(1), 9: crossMask(2), 10: crossMask(3), 11: areaMask(1, () => true), 12: areaMask(2, () => true)
+}
+
+/** Cases de la zone d'effet autour de la case visée, centre exclu, par distance de Manhattan croissante ; vide sans zone. */
+export function areaOffsets(area: number | undefined): readonly AreaOffset[] {
+	return AREA_OFFSETS[area ?? 1] ?? []
+}
+
+/**
+ * Facteur de dégâts du moteur sur une entité à `distance` (Manhattan, `Pathfinding.getCaseDistance`) de la case visée :
+ * `1 − 0,2 × distance` (`Attack.getPowerForCell`, « 100% at center » ; `EffectDamage` multiplie les dégâts par ce facteur `aoe`
+ * avant les boucliers et borne le résultat à 0). Laser, premier en ligne, alliés, ennemis : 1, sans zone autour (`areaOffsets`).
+ */
+export function areaFactor(distance: number): number {
+	return Math.max(0, 1 - 0.2 * distance)
+}
+
 /**
  * Rayon d'auto-touche d'une puce de zone : distance de Manhattan à la cible jusqu'à laquelle le lanceur peut se trouver dans la
- * zone centrée sur la cible ; une puce n'est jamais lancée d'une case à cette distance ou moins (livre : `CombatBook`, plan conjoint,
- * plan B). Clés : types `area` du moteur (leek-wars-generator, `Area.java`) : cercles 1-3 (3, 4, 5), plus 2-3 (6, 7), X 1-3
- * (8, 9, 10), carrés 1-2 (11, 12). Case seule, laser, premier en ligne, `area` absent ou inconnu : 0. Renvoie 0 si chaque effet
+ * zone centrée sur la cible (la plus grande distance des cases de `areaOffsets`) ; une puce n'est jamais lancée d'une case à cette
+ * distance ou moins (livre : `CombatBook`, plan conjoint, plan B) : cercles 1-3 : 1 à 3, plus 2-3 : 2, 3, X 1-3 : 2, 4, 6, carrés
+ * 1-2 : 2, 4. Case seule, laser, premier en ligne, `area` absent ou inconnu : 0. Renvoie 0 si chaque effet
  * exclut le lanceur : `targets` sans le bit `TARGET_CASTER` = 4 (filtre `Attack.filterTarget` du moteur) ; Foudre : 27. Éclair
  * (flash) : `area` 3, `targets` 31 (API publique `chip/get-all`) : rayon 1, lanceur touché en combat (55080670 tour 9 : 89 PV sur
  * Kassbi pour 50 sur la cible). `targets` illisible : lanceur supposé touché. Non vérifié en combat : valeurs de `area` et `targets`
  * lues par l'API TypeScript.
  */
-const AREA_SELF_RADIUS: Readonly<Record<number, number>> = { 3: 1, 4: 2, 5: 3, 6: 2, 7: 3, 8: 2, 9: 4, 10: 6, 11: 2, 12: 4 }
 const TARGET_CASTER = 4
 export function selfHitRadius(chip: Chip): number {
-	const radius = AREA_SELF_RADIUS[chip.area ?? 1] ?? 0
+	const offsets = areaOffsets(chip.area)
+	const last = offsets[offsets.length - 1]
+	const radius = last === undefined ? 0 : Math.abs(last[0]) + Math.abs(last[1])
 	if (radius === 0 || chip.features.every((feature) =>
 		Number.isInteger(feature.targets) && (feature.targets & TARGET_CASTER) === 0)) return 0
 	return radius
