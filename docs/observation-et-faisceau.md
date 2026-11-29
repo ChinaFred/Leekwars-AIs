@@ -124,7 +124,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
-**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
+**avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
 (`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).

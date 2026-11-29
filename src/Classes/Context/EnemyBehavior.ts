@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /** Nombre maximal de tours adverses conservés par ennemi (mémoire bornée). */
 export const MAX_TURN_LOG = 8
@@ -64,6 +64,8 @@ export interface EnemyStanceReport {
 	score: number
 	/** Il s'est rapproché à son dernier tour observé (vrai sans observation) : sinon le faisceau ne le simule plus en marche vers moi. */
 	approaching: boolean
+	/** Il a fui à son dernier tour observé (faux sans observation) : seul cas où le faisceau simule un ennemi `defensive` en recul. */
+	retreating: boolean
 }
 
 type FeatureHolder = { readonly features: readonly { readonly type: number }[] }
@@ -131,6 +133,8 @@ export function assessStance(records: readonly EnemyTurnRecord[]): EnemyStanceRe
 	} else if (score <= -STANCE_MARGIN) {
 		stance = "defensive"
 	}
-	const approaching = recent.length === 0 || recent[recent.length - 1]!.approached
-	return { stance, turns: recent.length, fled, healed, shielded, attacked, approached, score, approaching }
+	const last = recent.length === 0 ? null : recent[recent.length - 1]!
+	const approaching = last === null || last.approached
+	const retreating = last !== null && last.fled
+	return { stance, turns: recent.length, fled, healed, shielded, attacked, approached, score, approaching, retreating }
 }

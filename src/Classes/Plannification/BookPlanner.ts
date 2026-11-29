@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -33,10 +33,12 @@ export interface BookOptions {
 	readonly depth?: number
 	/** Hypothèse de déplacement de l'ennemi aux tours simulés (`BookEnemyModel.ts`). */
 	readonly mover?: EnemyMover
-	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` recule aux tours simulés. */
+	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` qui vient de fuir (`retreating`) recule aux tours simulés. */
 	readonly stanceOf?: (enemyId: number) => EnemyStance
 	/** Il s'est rapproché à son dernier tour (`EnemyStanceReport.approaching`) ; faux : il reste en place aux tours simulés. Défaut : vrai. */
 	readonly approaching?: (enemyId: number) => boolean
+	/** Il a fui à son dernier tour (`EnemyStanceReport.retreating`) ; vrai et `defensive` : il recule aux tours simulés. Défaut : faux. */
+	readonly retreating?: (enemyId: number) => boolean
 	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; défaut : jamais. Lu pour les invocations (`targetEnemies`). */
 	readonly hitMe?: (enemyId: number) => boolean
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
@@ -165,7 +167,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me), tick: (units) => budget.tick(units)
 	})
 	const env: BeamEnv = {
-		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe : moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
+		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe
+			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp

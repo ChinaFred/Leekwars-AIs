@@ -462,21 +462,48 @@ test("flee penalty: only a retreat without damage, heal or shield at turn 1", ()
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
 })
 
-test("a defensive enemy retreats at the simulated turns, the others advance", async () => {
+test("a defensive enemy that fled last turn retreats at the simulated turns, the others advance", async () => {
 	const { retreatFromMe, moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
 	assert.equal(retreatFromMe(enemy, w.me.cell).x, 13)
 	assert.equal(retreatFromMe({ cell: w.cells.get("24,5"), mp: 3 }, w.me.cell).x, 24, "bord : reste")
-	assert.equal(moverByStance(() => "defensive")(enemy, w.me.cell).x, 13)
-	for (const stance of ["aggressive", "mixed", "unknown"]) assert.equal(moverByStance(() => stance)(enemy, w.me.cell).x, 7, stance)
+	assert.equal(moverByStance(() => "defensive", undefined, () => true)(enemy, w.me.cell).x, 13)
+	for (const stance of ["aggressive", "mixed", "unknown"]) assert.equal(moverByStance(() => stance, undefined, () => true)(enemy, w.me.cell).x, 7, stance)
 	const second = (stanceOf) => {
 		const w2 = world({ enemies: [[10, 5, 1000]] })
-		const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf })
+		const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf, retreating: () => true })
 		const step = run.result.best.steps[1]
 		return step.plan.state.enemies[0].cell.x - run.result.best.steps[0].finalCell.x
 	}
 	assert.ok(second(() => "defensive") > second(() => "aggressive"), "l'ennemi défensif est plus loin au tour 2")
+})
+
+test("a defensive enemy that did not flee (healer holding its cell) is simulated in place, not retreating (fight 55082502, turn 14)", async () => {
+	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
+	const w = world({ enemies: [[10, 5, 1000]] })
+	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
+	assert.equal(moverByStance(() => "defensive", () => false, () => false)(enemy, w.me.cell).x, 10, "soigneur immobile : reste en place")
+	assert.equal(moverByStance(() => "defensive", () => false, () => true)(enemy, w.me.cell).x, 13, "a fui au dernier tour : recule")
+	assert.equal(moverByStance(() => "defensive")(enemy, w.me.cell).x, 7, "sans observation : avance, ne recule pas")
+	const record = (delta, healed = false) => ({ turn: 1, distanceDelta: delta, fled: delta >= 1, approached: delta <= -1, damage: 0, attacked: false,
+		healedLife: healed ? 30 : 0, healed, shielded: false })
+	const healer = assessStance([record(0, true), record(0, true), record(0, true)])
+	assert.deepEqual([healer.stance, healer.approaching, healer.retreating], ["defensive", false, false])
+	assert.equal(assessStance([]).retreating, false)
+	assert.equal(assessStance([record(0), record(2)]).retreating, true)
+	assert.equal(assessStance([record(2), record(0)]).retreating, false)
+	// Cible immobile à 6 cases (arme portée 6, spark portée 10), cases plus proches létales. En recul imaginé, la cible sort de la portée
+	// de l'arme au tour simulé : spark x3 (36). En place : arme + 2 sparks (44), comme au tour réel.
+	const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
+	const w2 = world({ me: [6, 5], chips: [spark], enemies: [[12, 5, 1000]], danger: (c) => (c.x >= 7 ? 400 : 0) })
+	const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf: () => "defensive", approaching: () => false,
+		retreating: () => false, healOf: () => 30 })
+	const [first, second] = run.result.best.steps
+	assert.equal(first.outcome.damage, 44)
+	assert.equal(second.plan.state.enemies[0].cell.x, 12, "la cible reste à 6 cases au tour simulé")
+	assert.ok(second.outcome.damage > 3 * 12, `tour simulé : ${second.outcome.damage} > spark x3`)
 })
 
 test("laser: a best plan whose line hits a chest is dropped and the NEXT beam plan is played, not a fallback", () => {
@@ -524,7 +551,7 @@ test("an enemy that did not close in last turn is simulated holding: the beam st
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
 	assert.equal(moverByStance(() => "mixed", () => false)(enemy, w.me.cell).x, 10)
-	assert.equal(moverByStance(() => "defensive", () => false)(enemy, w.me.cell).x, 13, "défensif : recule toujours")
+	assert.equal(moverByStance(() => "defensive", () => false, () => true)(enemy, w.me.cell).x, 13, "défensif qui vient de fuir : recule")
 	const record = (approached) => ({ turn: 1, distanceDelta: approached ? -3 : 0, fled: false, approached, damage: 0, attacked: false, healedLife: 0, healed: false, shielded: false })
 	assert.equal(assessStance([]).approaching, true)
 	assert.equal(assessStance([record(true), record(false)]).approaching, false)
