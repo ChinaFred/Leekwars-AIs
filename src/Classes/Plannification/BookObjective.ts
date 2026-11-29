@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -79,6 +79,15 @@ export const PROGRESS_WEIGHT = 1.25
 /** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). */
 export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
 	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: PROGRESS_WEIGHT, survival: 1
+}
+
+/**
+ * Poids des bulbes invoqués : soutien qui frappe quand il peut, sans en faire son objectif. Le soin et le boost d'un allié valent
+ * 2 et 1,5 (Kassbi : 0,5), l'attaque 0,4 et la mise à mort 0,2 (Kassbi : 1 et 0,5) : un allié blessé ou un boost utile passe devant un
+ * tir, allié intact le tir l'emporte (un soin crédité vaut 0 sans PV manquants). Ni danger ni soin personnel ni survie. Non calibrés.
+ */
+export const BULB_WEIGHTS: PlanWeights = {
+	attack: 0.4, kill: 0.2, defense: 0, shield: 0, selfHeal: 0, allyHeal: 2, allyBoost: 1.5, progress: PROGRESS_WEIGHT, survival: 0
 }
 
 /** Poids complets : les absents, négatifs ou non finis prennent la valeur par défaut. */

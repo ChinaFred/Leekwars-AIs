@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
+import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
 
 /**
  * Profil de Kassbi : les POIDS avec lesquels le livre choisit ses plans (`PlanWeights`, `BookObjective.ts`). Plus un poids est
@@ -18,13 +19,11 @@ const leekProfile = new LeekProfile({
 })
 
 /**
- * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : kamikazes, ils frappent les ennemis et soignent les
- * poireaux alliés et les boostent, jamais eux-mêmes ; leur propre danger et leur survie ne comptent pas (un tour mortel reste écarté s'il existe
- * un autre plan).
+ * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`), soutien qui frappe
+ * quand il peut. Soin et boost d'un poireau allié comptent double ou plus, l'attaque et la mise à mort moins de la moitié de Kassbi ;
+ * leur propre danger et leur survie ne comptent pas (un tour mortel reste écarté s'il existe un autre plan).
  */
-const bulbProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0
-})
+const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
