@@ -6,26 +6,80 @@ installGlobals()
 const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { SPEECH_GREETINGS, SPEECH_LEEK_LIFE, SPEECH_POIREAUTECTEUR_LIFE } = await import("../dist/Toolbox/Speeches.js")
+const orders = await import("../dist/Team/TeamOrders.js")
 
 // Tour complet : 2 tirs de 4 PT sur 10, il reste 2 PT pour le récit (2 `say` au plus par tour).
-const play = (entry, turnNumber) => {
+const play = (entry, turnNumber, meName) => {
 	const said = []
-	const world = makeTurnWorld({ turnNumber, say: (message) => { said.push(message) } })
+	const world = makeTurnWorld({ turnNumber, meName, say: (message) => { said.push(message) } })
 	captureLines(entry.turn)
 	return { said, actions: world.actions }
 }
 
 test("Poireautecteur tells his own story, in order across turns, and Kassbi keeps his own story and cursor", () => {
 	// Premier tour du processus : salutation (état de module partagé), puis la première ligne de son récit.
-	const first = play(poireautecteur, 1)
+	const first = play(poireautecteur, 1, "Poireautecteur")
 	assert.deepEqual(first.actions, ["shoot", "shoot"])
 	assert.equal(first.said.length, 2)
 	assert.ok(SPEECH_GREETINGS.includes(first.said[0]))
 	assert.equal(first.said[1], SPEECH_POIREAUTECTEUR_LIFE[0])
 
-	assert.deepEqual(play(poireautecteur, 2).said, SPEECH_POIREAUTECTEUR_LIFE.slice(1, 3))
+	assert.deepEqual(play(poireautecteur, 2, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(1, 3))
 	// Kassbi commence son propre récit : les tours de Poireautecteur n'ont pas avancé son curseur.
-	assert.deepEqual(play(kassbi, 3).said, SPEECH_LEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 3, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 2))
 	// Et le tour de Kassbi n'a pas avancé celui de Poireautecteur.
-	assert.deepEqual(play(poireautecteur, 4).said, SPEECH_POIREAUTECTEUR_LIFE.slice(3, 5))
+	assert.deepEqual(play(poireautecteur, 4, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(3, 5))
+})
+
+// Combat test 55085719 : le poireau Kassbi jouait l'IA `Poireautecteur_Book` et disait le récit de Poireautecteur. Le récit suit
+// le NOM du poireau, quel que soit le fichier d'IA qui le joue (échoue si le récit revient au fichier).
+test("the story follows the leek's name, whichever AI file plays it", () => {
+	assert.deepEqual(play(poireautecteur, 5, "Kassbi").said, SPEECH_LEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 6, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(0, 2))
+	// Un nom inconnu (subalterne) dit le récit de Kassbi.
+	assert.deepEqual(play(kassbi, 7, "Subalterne").said, SPEECH_LEEK_LIFE.slice(0, 2))
+})
+
+const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+/** Puce de soin (effet HEAL = 2) : 25 à 35 PV (30 en moyenne), 3 PT, portée 0 à 4 ; `useChip` rend 30 PV (action `heal:#id`). */
+function giveHeal(world) {
+	const me = world.me
+	me.chips = [{
+		id: 300, name: "bandage", cost: 3, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
+		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }]
+	}]
+	me.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= me.tp &&
+		distance(me.cell, target.cell) >= chip.minRange && distance(me.cell, target.cell) <= chip.maxRange
+	me.useChip = (chip, target) => {
+		world.actions.push(`heal:${target.id}`)
+		me.tp -= chip.cost
+		chip.currentCooldown = chip.cooldown
+		target.life = Math.min(target.maxLife, target.life + 30)
+		return 1
+	}
+}
+
+// Poireautecteur soigneur, par ses seuls poids (selfHeal = allyHeal = 2 ; Kassbi : 0,5). 10 PT : deux tirs (2 x 4 PT, 22,5 de
+// dégâts moyens chacun) ou le soin (3 PT, 30 PV ; 200 PV manquants : crédit non plafonné) + un tir. Kassbi : 2 tirs = 45 >
+// 0,5 x 30 + 22,5 = 37,5, il tire deux fois ; Poireautecteur : 2 x 30 + 22,5 = 82,5 > 45, il soigne puis tire (bascule à un poids
+// de soin > 22,5 / 30 = 0,75). Pas de Kassbi parmi les alliés : chacun est chef (plus petit id) et planifie lui-même.
+test("Poireautecteur heals himself or a wounded allied leek where Kassbi, same world, fires both shots", () => {
+	const cases = [
+		{ name: "self heal", options: {}, wound: (world) => { world.me.life = 100 }, patient: 1 },
+		{
+			name: "ally heal", wound: () => {}, patient: 4,
+			options: { ally: { id: 4, name: "Sub", life: 100, maxLife: 300, weapons: [], chips: [], effects: [], launchedEffects: [] }, allyAt: [5, 7] }
+		}
+	]
+	for (const { name, options, wound, patient } of cases) {
+		for (const [entry, expected] of [[kassbi, ["shoot", "shoot"]], [poireautecteur, [`heal:${patient}`, "shoot"]]]) {
+			orders.resetTeamOrders()
+			const world = makeTurnWorld({ turnNumber: 4, ...options })
+			wound(world)
+			giveHeal(world)
+			captureLines(entry.turn)
+			assert.deepEqual(world.actions, expected, `${name}, ${entry === kassbi ? "Kassbi" : "Poireautecteur"}`)
+		}
+	}
 })

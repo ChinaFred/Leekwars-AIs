@@ -1,20 +1,20 @@
 // @version:5.8
-// file version: 1
+// file version: 3
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { guarded } from "../Toolbox/Debug.js"
-import { SPEECH_POIREAUTECTEUR_LIFE } from "../Toolbox/Speeches.js"
 import { logRole } from "../Team/TeamRoles.js"
 
 /**
  * IA de Poireautecteur, 3e poireau d'équipe. Suiveur (le chef est élu par son nom : Kassbi), il joue le livre de Kassbi
- * (`playBookTurn`, comme `Kassbi_Subordinate.ts`) avec ses propres armes et puces, lues à chaque tour. Seule différence : son
- * récit de fin de tour, la mangeaille et la fête (`SPEECH_POIREAUTECTEUR_LIFE`).
+ * (`playBookTurn`, comme `Kassbi_Subordinate.ts`) avec ses propres armes et puces, lues à chaque tour. Différence : ses poids de
+ * soigneur (ci-dessous). Son récit de fin de tour (la mangeaille et la fête) ne dépend pas de ce fichier mais du nom du poireau
+ * qui le joue (`lifeLinesOf`, `Toolbox/Speeches.ts`).
  */
-/** Poids du choix des plans (ceux de Kassbi, voir `Kassbi_Book.ts` pour le sens de chacun) et récit de Poireautecteur. */
+/** Poids de soigneur : soin perso et allié à 2 (Kassbi : 0,5), le reste comme Kassbi (sens de chacun : `Kassbi_Book.ts`). */
 const leekProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1
-}).lifeStory(SPEECH_POIREAUTECTEUR_LIFE)
+	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1
+})
 
 /**
  * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : kamikazes, ils frappent les ennemis et soignent les
