@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Plan B : un tir ou une puce que le bouclier de la cible absorbe entièrement n'est plus joué ; arme et lancers choisis sur les dégâts nets par coup (relatif puis absolu).
 - 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.

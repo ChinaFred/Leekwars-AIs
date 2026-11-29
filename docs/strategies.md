@@ -125,7 +125,7 @@ Heuristique séquentielle, utilisée quand le plan conjoint est indisponible ou 
 
 1. Bornes `RESERVE_LIMITS` : 4 ennemis, 4 armes (équipée d'abord), 8 puces, BFS de 500 cases, liste native de
    613 cases. Recherche limitée à **30 %** des opérations depuis son entrée (`RESERVE_SEARCH`, avant : 3 % ; combat 55051455 : coupé à 447 336 ops, plan B sans mouvement) et aux 80 % globaux.
-2. Attaque : **coût d'approche minimal** ; à coût égal, maximiser `min(PV cible, dégâts × tirs) − w × danger`.
+2. Attaque : **coût d'approche minimal** ; à coût égal, maximiser `min(PV cible, dégâts nets × tirs) − w × danger`, dégâts NETS des boucliers de la cible par coup (`netDamage` : relatif puis absolu, plancher 0 ; moteur `EffectDamage`, le bouclier absolu n'est jamais consommé) : un tir ou une puce entièrement absorbé n'est ni choisi ni joué (combat de test 989e826 tour 25 : Casque 21 sur Rex, 3 tirs de 15-20 « perd 0 PV » ; avant, dégâts bruts). Boosts du plan B (valeur sur les PV de la cible) non nets : limite.
    Un seul item offensif ; une puce offensive seulement si elle est utilisable depuis la case actuelle, hors de sa zone d'effet (`selfHitRadius`) (relancée tant que les PT le permettent si son cooldown de base est nul).
    Boost décidé ensuite, avant l'exécution, annoncé dans le plan et lancé avant l'attaque (voir « Boosts »).
 3. Sans attaque : progression ou couvert si `G − w × danger` bat le score de rester ; danger inconnu → seul un
