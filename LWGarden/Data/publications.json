@@ -644,5 +644,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "bfae93f",
+  "account": "Kassbi",
+  "published_at": 1795958570,
+  "published_at_iso": "2026-11-29T13:22:50Z",
+  "commit": "bfae93fb1d82ebe6018888f684fb724afe600bda",
+  "committed_at": 1795958483,
+  "subject": "Merge origin/Master into claude/bold-euler-7sd3cm",
+  "message": "Merge origin/Master into claude/bold-euler-7sd3cm\n\nFusion avec les changements de la PR ChinaFred/Leekwars-AIs#67 (autre session) : soins ennemis simulés, puces de zone visées à côté de la cible (chipAims), éclaboussure dans la carte de danger, règle des cibles commune (livingTargets, context.hitMe), bulbes suspects, Entity.summoned et me.summon typés d'après le leekwars.d.ts officiel.\nVersion: Kassbi désigne la cible, envoie un plan à chaque allié et le soutient (soin, boost) selon ses poids, avec en plus les soins ennemis simulés et les puces de zone visées à côté de la cible.\nStratégie: résolution des conflits sans changement de comportement de part et d'autre : invocation alliée = Entity.summoned ou instanceof Bulb (isAllySummon) ; summon reçoit l'IA du bulbe avec son profil, échec journalisé avec son code ; hitMe passe par le contexte (livingTargets) pour le livre, les plans du chef et les bulbes, qui reçoivent le même modèle d'ennemis que Kassbi (posture, approche, fuite, soin attendu) ; la relecture du combo du soutien d'allié reprend le masque d'éclaboussure de la case ; les plans envoyés transportent chipAims.\nTests: npm run typecheck, npm test (858 passés, 0 échec) ; team-plans (chipAims transporté), team-bulbs fusionné (contrat du moteur + détection summoned / instanceof Bulb).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6esDVzqSde9K6nKxhr",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 19,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
