@@ -14,7 +14,8 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
    tour, la mémoire (`EnemyMemory`) note les armes et puces qu'il vient de montrer, sa posture (combien de tours il a
    attaqué, avancé, reculé, soigné, protégé), le dernier coup qu'il m'a porté (montant, arme ou puce supposée) et le cumul
    des dégâts qui lui sont attribués sur tout le combat (effet dont il est le lanceur, ou perte de PV quand il est seul ennemi
-   vivant ; avec plusieurs ennemis, un coup instantané n'est attribué à personne).
+   vivant ; avec plusieurs ennemis, un coup instantané n'est attribué à personne, mais l'ennemi devient **suspect** s'il a un item
+   offensif connu et pouvait m'atteindre : PM + portée max ≥ distance ; une invocation suspecte redevient une cible).
 2. **Coffres** : les coffres vivants sont suivis à part. Ils ne sont jamais comptés comme ennemis.
 3. **Cases atteignables** : pour moi, mes alliés et les ennemis, avec les PM de chacun.
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
@@ -54,6 +55,7 @@ Lignes écrites pendant l'observation :
 | `[EnemyMemory] <nom> observed: ...` | memory | arme ou puce vue pour la première fois |
 | `[EnemyMemory] <nom> stance ... (attack, approach / flee, heal, shield)` | memory | comptes par type d'action |
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
+| `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
 | `[Reachable] me:N (PM)` | reachable | nombre de cases atteignables |
 | `[Threat] N/M cells, danger max, min, safest, ...` | threat | résumé de la carte de danger ; `TRUNCATED` si incomplète |
 
@@ -80,7 +82,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - Le livre ne joue que s'il y a au moins un ennemi vivant, que les cases et la carte de danger sont complètes et à
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
-  aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
+  aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
 - L'**objectif** de score dépend de l'agressivité du profil (50 aujourd'hui, donc l'objectif `damage`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis

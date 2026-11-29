@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -53,7 +53,7 @@ export function playBookTurn(leekProfile: LeekProfile): void {
 		// Un seul tir sur le coffre contesté (il se réveille), puis le plan normal joue avec les PT restants.
 		springChestTrap(me)
 		// `hitMe` : règle des cibles (`livingTargets`) commune au livre, au plan conjoint, au plan B et à l'approche passive.
-		const hitMe = (id: number): boolean => enemyMemory.hasHitMe(id)
+		const hitMe = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 		const context = {
 			reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
