@@ -1,0 +1,377 @@
+// @version:5.8
+// file version: 2
+import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import { BoostItem, boostItemsOf } from "./BookCatalog.js"
+import type { BookObjective } from "./BookObjective.js"
+import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
+
+/**
+ * Le bulbe dans le faisceau du livre : son modèle (données officielles), son tour simulé (une évaluation légère de SON livre, joué
+ * par `Team/BulbTurn.ts` avec le profil des bulbes) et le choix de la case d'invocation. Sources :
+ * - caractéristiques : `Chip.bulbStats` (min et max du modèle, API officielle) et la formule du moteur (`BulbTemplate.createInvocation`) :
+ *   c = min(300, niveau de l'invocateur) / 300, valeur = min + ⌊(max − min) × c⌋. Vérifiée sur les combats archivés : 55055182
+ *   (invocateur niveau 50 : bulbe chétif 91 PV, force 16, 4 PT, 3 PM), 55005849 (niveau 105 : 137, 35, 5, 3), 54982229 (niveau 142 :
+ *   168, 47, 5, 3), 55084891 (niveau 49 : 90 PV, force, agilité, sagesse, science 16, 4 PT, 3 PM) ;
+ * - puces : `Chip.bulbChips` (chétif : casque, caillou, bandage, protéine ; API `summon/get-templates`). Son livre lance les puces à
+ *   dégâts sur l'ennemi, ses soins purs et ses boosts (force, PT, agilité) sur un poireau allié (`BeamEnv.allies`) ; ses boucliers ne
+ *   vont que sur lui, à poids nul pour un bulbe : jamais lancés (55084891 : 8 bandages et 7 protéines sur Kassbi, 2 casques, 0 caillou) ;
+ * - moment : le bulbe joue juste après son invocateur, dans le même tour de jeu (moteur `Order.addSummon` : inséré après lui), puis à
+ *   chaque tour juste après lui ; ses cooldowns baissent au début de SON tour (`Entity.startTurn`).
+ * Hypothèses (docs/strategies.md) : invocation critique (× 1,2 aux caractéristiques, chance = agilité de l'invocateur / 1000) non
+ * comptée ; le bulbe survit à l'horizon et n'encaisse rien pour moi ; son déplacement suit les pas de `advanceTowardMe`.
+ */
+
+/** Indices de `Chip.bulbStats` : constantes `STAT_*` du moteur (`Entity.java`). */
+const STAT = { LIFE: 0, TP: 1, MP: 2, STRENGTH: 3, AGILITY: 4, WISDOM: 6, SCIENCE: 12, MAGIC: 13 } as const
+/** Niveau de l'invocateur au-delà duquel le bulbe ne gagne plus rien (moteur `BulbTemplate.createInvocation`). */
+const MAX_LEVEL = 300
+
+/** Soin pur ou boost qu'un bulbe lance sur un poireau allié ; `slot` : indice de sa recharge dans `SimBulb.cooldowns`. */
+export interface BulbAid {
+	readonly chip: Chip
+	readonly slot: number
+	readonly kind: "heal" | "boost"
+	/** Soin moyen × (1 + sagesse du bulbe / 100) ; 0 pour un boost. */
+	readonly heal: number
+	/** Boosts de la puce, gains à la science du bulbe (`boostItemsOf`) ; vide pour un soin. */
+	readonly boosts: readonly BoostItem[]
+}
+
+export interface BulbModel {
+	readonly name: string
+	/** Table de combos des puces à DÉGÂTS du bulbe : l'item `i` est `chips[i]`, recharge `cooldowns[i]`. */
+	readonly book: CombatBook
+	readonly chips: readonly Chip[]
+	/** Soins purs et boosts (recharges après celles de `chips`). */
+	readonly aids: readonly BulbAid[]
+	readonly strength: number
+	readonly magic: number
+	/** Facteur des critiques espérés (agilité du bulbe). */
+	readonly critical: number
+	readonly tp: number
+	readonly mp: number
+	readonly life: number
+	/** Table du bulbe par ennemi visé (ses boucliers ne changent pas pendant la planification). */
+	readonly tables: Map<number, CombatTable>
+}
+
+interface BulbStats { life: number; tp: number; mp: number; strength: number; agility: number; magic: number; wisdom: number; science: number }
+
+function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbModel {
+	const items: BookItem[] = []
+	const refs: Chip[] = []
+	const aids: Array<Omit<BulbAid, "slot">> = []
+	for (const chip of chips) {
+		if (chip.features.some((feature) => feature.type === Effect.DAMAGE)) {
+			const item = bookItemOf(chip, true)
+			if (item !== null) { items.push(item); refs.push(chip) }
+			continue
+		}
+		if (chip.features.length > 0 && chip.features.every((feature) => feature.type === Effect.HEAL)) {
+			const mean = chip.features.reduce((sum, feature) => sum + (feature.minValue + feature.maxValue) / 2, 0)
+			if (mean > 0) aids.push({ chip, kind: "heal", heal: mean * (1 + Math.max(0, stats.wisdom) / 100), boosts: [] })
+			continue
+		}
+		const boosts = boostItemsOf(chip, stats.science)
+		if (boosts.length > 0) aids.push({ chip, kind: "boost", heal: 0, boosts })
+	}
+	return {
+		name, book: new CombatBook(items, Math.max(1, stats.tp)), chips: refs, aids: aids.map((aid, i) => ({ ...aid, slot: refs.length + i })),
+		strength: stats.strength, magic: stats.magic, critical: criticalFactorOf(stats.agility), tp: stats.tp, mp: stats.mp, life: stats.life,
+		tables: new Map()
+	}
+}
+
+/** Bulbe que `chip` invoquerait pour un invocateur de niveau `level` ; null si la puce ne décrit pas son bulbe. */
+export function bulbModelOf(chip: Chip, level: number): BulbModel | null {
+	const stats = chip.bulbStats
+	const chips = chip.bulbChips
+	if (stats === null || stats === undefined || !Array.isArray(chips)) return null
+	const c = Math.min(MAX_LEVEL, Math.max(0, Number.isFinite(level) ? level : 0)) / MAX_LEVEL
+	const at = (stat: number): number | null => {
+		const range = stats[stat]
+		if (range === undefined || range === null) return null
+		const min = Number(range[0])
+		const max = Number(range[1])
+		return Number.isFinite(min) && Number.isFinite(max) ? min + Math.floor((max - min) * c) : null
+	}
+	const life = at(STAT.LIFE)
+	const tp = at(STAT.TP)
+	const mp = at(STAT.MP)
+	const strength = at(STAT.STRENGTH)
+	if (life === null || tp === null || mp === null || strength === null) return null
+	return modelOf(chip.name, chips, {
+		life, tp, mp, strength, agility: at(STAT.AGILITY) ?? 0, magic: at(STAT.MAGIC) ?? 0, wisdom: at(STAT.WISDOM) ?? 0, science: at(STAT.SCIENCE) ?? 0
+	})
+}
+
+/** Bulbe déjà sur le terrain : ses caractéristiques réelles (boosts compris), PT et PM maximaux, puces. */
+export function bulbModelOfEntity(entity: Entity): BulbModel {
+	return modelOf(entity.name, entity.chips ?? [], {
+		life: entity.maxLife, tp: Number.isFinite(entity.maxTP) ? entity.maxTP! : entity.tp, mp: Number.isFinite(entity.maxMP) ? entity.maxMP! : entity.mp,
+		strength: entity.strength || 0, agility: entity.agility || 0, magic: entity.magic || 0, wisdom: entity.wisdom || 0, science: entity.science || 0
+	})
+}
+
+export interface SimBulb {
+	readonly model: BulbModel
+	/** Id de l'entité pour un bulbe déjà invoqué ; -1 pour un bulbe simulé. */
+	readonly id: number
+	readonly cell: Cell
+	/** Tours avant que la puce (`model.chips`, puis `model.aids`) soit relançable au début de son prochain tour : 0 = prête. */
+	readonly cooldowns: readonly number[]
+	/** PV (constants : le bulbe simulé n'encaisse rien) : une case finale où le danger les atteint lui est mortelle. */
+	readonly life: number
+}
+
+/**
+ * Bulbe déjà invoqué : son cooldown d'une puce lu à mon tour (`currentCooldownOf`) baisse de 1 au début de son tour, qui suit le
+ * mien. Sans cette API : prête.
+ */
+export function simBulbOf(entity: Entity, model: BulbModel): SimBulb {
+	const cooldowns = [...model.chips, ...model.aids.map((aid) => aid.chip)].map((chip) => {
+		const left = typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(entity) : 0
+		return Math.max(0, (Number.isFinite(left) ? left : 0) - 1)
+	})
+	return { model, id: entity.id, cell: entity.cell, cooldowns, life: entity.life }
+}
+
+/** Ce que lit un tour de bulbe simulé : ligne de vue (mémoïsée par le faisceau), déplacement mémoïsé, budget, poids de son livre. */
+export interface BulbWorld {
+	lineOfSight(from: Cell, to: Cell): boolean
+	tick(units: number): void
+	/** Case atteinte par `moveToward(cible)` avec `mp` PM (mêmes pas que `advanceTowardMe`). */
+	move(from: Cell, to: Cell, mp: number): Cell
+	/** Objectif du livre du bulbe : poids du profil des bulbes (`BookOptions.bulbProfile`). */
+	readonly objective: BookObjective
+}
+
+/** Un ennemi tel que le bulbe le voit : entité (id, boucliers), case et PV du moment (0 : mort). */
+export interface BulbFoe { readonly enemy: Entity; readonly cell: Cell; readonly life: number }
+
+/** Poireau allié que le bulbe peut soigner ou booster : son id, sa case, ses PV manquants, la valeur d'un boost sur lui. */
+export interface BulbAlly {
+	readonly id: number
+	readonly cell: Cell
+	readonly missing: number
+	/** Gain de dégâts estimé d'un boost de cette puce (`AllySupport.ts`) ; 0 si rien de valorisé ou caractéristique déjà boostée. */
+	boostValue(aid: BulbAid): number
+}
+
+/** Ce que voit le bulbe à son tour : ennemis (PV après mon tour), cible désignée, danger des cases, poireaux alliés (moi d'abord). */
+export interface BulbScene {
+	readonly foes: readonly BulbFoe[]
+	/** Cible désignée par le chef (indice dans `foes`), -1 sans ordre : visée seule si elle est à portée du bulbe ce tour. */
+	readonly focus: number
+	/** Danger de la case (carte du faisceau, hypothèse : celle de mon tour) : une case finale où il atteint ses PV lui est mortelle. */
+	danger(cell: Cell): number
+	/** `allies[0]` : l'invocateur (ma case finale, mes PV après mon tour) ; puis les autres poireaux alliés (tour 1 seulement). */
+	readonly allies: readonly BulbAlly[]
+}
+
+/** Soin ou boost lancé par le bulbe : allié (indice dans `scene.allies`), soin plafonné à ses PV manquants, valeur du boost. */
+export interface BulbCast { readonly ally: number; readonly aid: BulbAid; readonly heal: number; readonly boost: number }
+
+export interface BulbTurn {
+	readonly bulb: SimBulb
+	/** Indice de la cible dans `foes`, -1 sans tir. */
+	readonly target: number
+	/** Dégâts moyens du tour (critiques espérés, nets des boucliers), plafonnés aux PV de la cible dans la scène. */
+	readonly damage: number
+	readonly casts: readonly BulbCast[]
+	/** Sa case finale lui est mortelle (il n'y finit que si toutes ses cases candidates le sont). */
+	readonly lethal: boolean
+	/** Distance de sa case finale à sa cible, sinon à l'ennemi visable le plus proche : sa position pour la suite. */
+	readonly reach: number
+}
+
+function distance(a: Cell, b: Cell): number {
+	return Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+}
+
+/** Puce lançable de `from` sur `to` : portée, motif de lancer, ligne de vue si elle l'exige (comme `canCastFrom` du faisceau). */
+function canCast(world: BulbWorld, chip: Chip, from: Cell, to: Cell): boolean {
+	const dx = to.x - from.x
+	const dy = to.y - from.y
+	const range = Math.abs(dx) + Math.abs(dy)
+	return range >= chip.minRange && range <= chip.maxRange && isCellInLaunchPattern(chip.launchType, dx, dy) &&
+		(!chip.needsLos || world.lineOfSight(from, to))
+}
+
+/** Combo des puces à dégâts prêtes (`mask`) du bulbe sur `foe` depuis `from` avec `tp` PT (portée, motif, ligne de vue : classes de la table). */
+function strike(world: BulbWorld, model: BulbModel, from: Cell, foe: BulbFoe, tp: number, mask: number): Combo {
+	const book = model.book
+	const dx = from.x - foe.cell.x
+	const dy = from.y - foe.cell.y
+	const range = Math.abs(dx) + Math.abs(dy)
+	if (mask === 0 || tp <= 0 || book.items.length === 0 || range > book.maxDistance) return EMPTY_COMBO
+	const shape = shapeOf(dx, dy)
+	const los = book.usableAt(range, true, shape) !== book.usableAt(range, false, shape) && world.lineOfSight(from, foe.cell)
+	world.tick(1)
+	let table = model.tables.get(foe.enemy.id)
+	if (table === undefined) {
+		const shield = { relative: foe.enemy.relativeShield || 0, absolute: foe.enemy.absoluteShield || 0 }
+		model.tables.set(foe.enemy.id, table = book.at({ strength: model.strength, magic: model.magic }, shield))
+	}
+	return table.read({ distance: range, los, shape, tp, mask, held: -1, weapon: NONE })
+}
+
+/** Sous-ensembles de `casts` payables avec `tp` PT, une puce au plus une fois (aucun compris). */
+function castSubsets(casts: readonly BulbCast[], tp: number): BulbCast[][] {
+	const subsets: BulbCast[][] = [[]]
+	for (const cast of casts) {
+		const count = subsets.length
+		for (let i = 0; i < count; i++) {
+			const subset = subsets[i]!
+			if (subset.some((other) => other.aid === cast.aid)) continue
+			if (subset.reduce((sum, other) => sum + other.aid.chip.cost, cast.aid.chip.cost) <= tp) subsets.push([...subset, cast])
+		}
+	}
+	return subsets
+}
+
+/**
+ * Un tour du bulbe : évaluation légère de SON livre (poids du profil des bulbes, `world.objective`), un seul tour, sans faisceau. Cible :
+ * la cible désignée si une puce à dégâts prête l'atteint ce tour (distance ≤ PM + portée), sinon chaque ennemi vivant. Cases candidates :
+ * la sienne, celle atteinte en avançant vers chaque cible, celle atteinte en avançant vers moi (`world.move`). Sur chacune : chaque
+ * sous-ensemble de soins et boosts lançables d'ici sur un poireau allié (soin si blessé, plafonné à ses PV manquants ; boost de valeur
+ * positive), puis le meilleur combo des puces à dégâts avec les PT restants. Classement comme son livre (`betterStep`) : case non
+ * mortelle d'abord, puis score (dégâts plafonnés + prime de mise à mort, soin et boost d'allié, progrès sans dégâts), puis moins de
+ * PT, moins de PM, ordre des cases. Écarts au vrai livre : pas de tir suivi d'un recul, pas d'autre case que ces candidates, un tour
+ * au lieu de 2 ou 3, danger de ma carte.
+ */
+export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): BulbTurn {
+	const { model } = bulb
+	const { foes } = scene
+	let mask = 0
+	for (let i = 0; i < model.chips.length; i++) if (bulb.cooldowns[i] === 0) mask |= 1 << i
+	const alive: number[] = []
+	foes.forEach((foe, i) => { if (foe.life > 0) alive.push(i) })
+	const focus = scene.focus >= 0 && (foes[scene.focus]?.life ?? 0) > 0 && mask !== 0 &&
+		distance(bulb.cell, foes[scene.focus]!.cell) <= model.mp + model.book.maxDistance ? scene.focus : -1
+	const targets = focus >= 0 ? [focus] : alive
+	const nearest = (cell: Cell): number => targets.reduce((best, i) => Math.min(best, distance(cell, foes[i]!.cell)), Number.POSITIVE_INFINITY)
+	const start = nearest(bulb.cell)
+	const cells: Cell[] = [bulb.cell]
+	const add = (cell: Cell): void => { if (!cells.some((known) => known.id === cell.id)) cells.push(cell) }
+	if (model.mp > 0) {
+		for (const i of targets) add(world.move(bulb.cell, foes[i]!.cell, model.mp))
+		if (scene.allies.length > 0) add(world.move(bulb.cell, scene.allies[0]!.cell, model.mp))
+	}
+	// Soutiens possibles (puce prête et payable, allié blessé ou boost de valeur positive) : une fois ; seule la portée dépend de la case.
+	const eligible: BulbCast[] = []
+	for (const aid of model.aids) {
+		if (bulb.cooldowns[aid.slot] !== 0 || aid.chip.cost > model.tp) continue
+		scene.allies.forEach((ally, a) => {
+			if (aid.kind === "heal") { if (ally.missing > 0) eligible.push({ ally: a, aid, heal: Math.min(ally.missing, aid.heal), boost: 0 }) }
+			else { const boost = ally.boostValue(aid); if (boost > 0) eligible.push({ ally: a, aid, heal: 0, boost }) }
+		})
+	}
+	// Moins de PT que la moins chère des puces à dégâts prêtes : aucune lecture de la table.
+	let cheapest = Number.POSITIVE_INFINITY
+	model.chips.forEach((chip, i) => { if ((mask & (1 << i)) !== 0) cheapest = Math.min(cheapest, chip.cost) })
+	let best: { cell: Cell; order: number; lethal: boolean; score: number; tp: number; mp: number; target: number; combo: Combo; damage: number; casts: BulbCast[] } | null = null
+	cells.forEach((cell, order) => {
+		const lethal = scene.danger(cell) >= bulb.life
+		const casts = eligible.filter((cast) => { world.tick(1); return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell) })
+		const mp = distance(bulb.cell, cell)
+		const progress = Number.isFinite(start) ? start - nearest(cell) : 0
+		for (const subset of castSubsets(casts, model.tp)) {
+			const spent = subset.reduce((sum, cast) => sum + cast.aid.chip.cost, 0)
+			// Soins d'un même allié plafonnés ensemble à ses PV manquants.
+			const healed = new Map<number, number>()
+			let allyHeal = 0
+			let allyBoost = 0
+			const capped = subset.map((cast) => {
+				const heal = Math.min(scene.allies[cast.ally]!.missing - (healed.get(cast.ally) ?? 0), cast.heal)
+				healed.set(cast.ally, (healed.get(cast.ally) ?? 0) + heal)
+				allyHeal += heal
+				allyBoost += cast.boost
+				return heal === cast.heal ? cast : { ...cast, heal }
+			})
+			const strikes = targets.length === 0 ? [-1] : targets
+			for (const target of strikes) {
+				const foe = target >= 0 ? foes[target]! : null
+				const read = foe === null || model.tp - spent < cheapest ? EMPTY_COMBO : strike(world, model, cell, foe, model.tp - spent, mask)
+				const damage = foe === null ? 0 : Math.min(foe.life, read.total * model.critical)
+				const combo = damage > 0 ? read : EMPTY_COMBO
+				const tp = spent + combo.tp
+				const score = world.objective.score({
+					damage, heal: 0, shield: 0, exposed: 0, kills: foe !== null && damage > 0 && damage >= foe.life, won: false,
+					progress: damage > 0 ? 0 : progress, tpSpent: tp, boostsCast: 0, allyHeal, allyBoost
+				})
+				if (best === null || (Number(lethal) - Number(best.lethal) || best.score - score || tp - best.tp || mp - best.mp || order - best.order) < 0) {
+					best = { cell, order, lethal, score, tp, mp, target: damage > 0 ? target : -1, combo, damage, casts: capped }
+				}
+			}
+		}
+	})
+	const chosen = best!
+	const used = new Set<number>()
+	for (const index of chosen.combo.items) used.add(index)
+	for (const cast of chosen.casts) used.add(cast.aid.slot)
+	const all = [...model.chips, ...model.aids.map((aid) => aid.chip)]
+	const cooldowns = bulb.cooldowns.map((left, i) => used.has(i) ? Math.max(0, all[i]!.cooldown - 1) : Math.max(0, left - 1))
+	const aimed = chosen.target >= 0 ? distance(chosen.cell, foes[chosen.target]!.cell) : nearest(chosen.cell)
+	return {
+		bulb: { ...bulb, cell: chosen.cell, cooldowns }, target: chosen.target, damage: chosen.damage, casts: chosen.casts,
+		lethal: chosen.lethal, reach: aimed
+	}
+}
+
+/** Une puce d'invocation que le faisceau peut lancer : son bulbe modélisé. */
+export interface SummonOption {
+	readonly chip: Chip
+	/** Indice de la puce dans `catalog.chips` (tableau des cooldowns de l'état simulé). */
+	readonly chipIdx: number
+	readonly model: BulbModel
+}
+
+/**
+ * Cases où `chip` peut invoquer depuis `from`, comme le moteur (`State.summonEntity` : `Map.canUseAttack` = portée, motif de lancer ;
+ * `Cell.available` = marchable et libre), dans un ordre fixe : dx puis dy croissants. La ligne de vue (`chip.needsLos`) n'est pas
+ * vérifiée ici : `chooseSummonCell` ne la demande qu'aux cases retenues (elle ne change pas la valeur simulée d'une case).
+ */
+export function summonCells(chip: Chip, from: Cell, cellAt: (x: number, y: number) => Cell | null, free: (cell: Cell) => boolean): Cell[] {
+	const cells: Cell[] = []
+	const reach = chip.maxRange
+	for (let dx = -reach; dx <= reach; dx++) {
+		for (let dy = -reach; dy <= reach; dy++) {
+			const range = Math.abs(dx) + Math.abs(dy)
+			if (range < chip.minRange || range > reach || !isCellInLaunchPattern(chip.launchType, dx, dy)) continue
+			const cell = cellAt(from.x + dx, from.y + dy)
+			if (cell !== null && free(cell)) cells.push(cell)
+		}
+	}
+	return cells
+}
+
+export interface SummonChoice {
+	readonly cell: Cell
+	/** Le premier tour du bulbe, joué juste après le mien. */
+	readonly turn: BulbTurn
+	/** Sa valeur pour moi (`value`). */
+	readonly value: number
+}
+
+/**
+ * Case d'invocation : celle où le PREMIER tour du bulbe (`playSimBulb`, joué juste après le mien) vaut le plus pour moi (`value` :
+ * mes poids) ; ses tours suivants sont joués par le faisceau aux tours simulés (`BookBeam.ts`, `bulbsRound`). À valeur égale
+ * (fréquent : un boost sur moi vaut par mes tours suivants), une case finale non mortelle pour lui, puis la plus petite distance à
+ * sa cible (sa position pour la suite), puis la première case de `cells`. `visible` (ligne de vue de l'invocation) n'est demandée
+ * que dans cet ordre, jusqu'à la première case visible : même choix que filtrer d'abord. Null sans case.
+ */
+export function chooseSummonCell(
+	world: BulbWorld, option: SummonOption, cells: readonly Cell[], scene: BulbScene, value: (turn: BulbTurn) => number,
+	visible: (cell: Cell) => boolean
+): SummonChoice | null {
+	const fresh = [...option.model.chips, ...option.model.aids].map(() => 0)
+	const ranked = cells.map((cell, order) => {
+		const turn = playSimBulb(world, { model: option.model, id: -1, cell, cooldowns: fresh, life: option.model.life }, scene)
+		return { choice: { cell, turn, value: value(turn) }, order }
+	})
+	ranked.sort((a, b) => b.choice.value - a.choice.value || Number(a.choice.turn.lethal) - Number(b.choice.turn.lethal) ||
+		a.choice.turn.reach - b.choice.turn.reach || a.order - b.order)
+	for (const entry of ranked) if (visible(entry.choice.cell)) return entry.choice
+	return null
+}

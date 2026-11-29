@@ -627,3 +627,57 @@ test("levels: each level reports the ops of its candidate loop, grouping + retre
 	assert.ok(calls > 0)
 	assert.equal(run.result.levels.reduce((sum, level) => sum + level.lineOfSight, 0), calls, "real calls only: cached sight is not counted")
 })
+
+// Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 : casque, caillou 2-34, bandage 23-28, protéine 80-100
+// force brute 2 tours), Kassbi niveau 49 et force 160 (combat 55084891). Le bulbe joue juste après moi avec SES poids (profil des
+// bulbes) ; ses actions valent avec les miens. Arme : 2 tirs de 4 PT sur 10 ; l'invocation (6 PT) coûte un tir au tour 1.
+const bulbKit = () => [
+	chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)], { maxRange: 4 }), chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 }),
+	chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { needsLos: true, maxRange: 6 }), chip(8, "protein", 3, 3, [feature(38, 80, 100, 2)], { maxRange: 4 })
+]
+const punyBulb = (kit) => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
+	minRange: 1, maxRange: 3, needsLos: true, bulbChips: kit, bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 12: [0, 100], 13: [0, 0] }
+})
+const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 })
+const summonBeam = (damage, { kit = bulbKit(), life = 300 } = {}) => {
+	const w = world({ chips: [punyBulb(kit)], strength: 160, life })
+	w.me.level = 49
+	w.me.summon = () => 1
+	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
+	w.me.weapons = [w.me.weapon]
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, bulbProfile })
+	const bestWith = (summons) => run.result.beam.find((node) => (node.steps[0].summon !== null) === summons) ?? null
+	return { run, best: run.result.best, withSummon: bestWith(true), without: bestWith(false) }
+}
+const casts = (step) => step.summon.turn.casts.map((cast) => cast.aid.chip.name).join()
+
+test("summon in the beam: a clearly better combo in range is kept, the summon candidate loses on the score", () => {
+	const { run, best, withSummon } = summonBeam(30)
+	assert.equal(best.steps[0].summon, null)
+	assert.equal(best.steps[0].combo.weaponShots, 2)
+	const candidates = run.trace.candidates.filter((step) => step.summon !== null)
+	assert.ok(candidates.length > 0, "the summon was a candidate of turn 1")
+	assert.equal(Math.max(...candidates.map((step) => step.score)).toFixed(2), "78.00", "1 shot (78) + the bulb's protein on me (worth my next turn) against 2 shots (156)")
+	assert.equal(casts(withSummon.steps[0]), "protein")
+	assert.deepEqual([best.score.toFixed(2), withSummon.score.toFixed(2)], ["312.00", "287.38"])
+})
+
+// Seuil : 1 tir + bulbe (protéine sur moi : +90 de force à mon tour 2, poids 0,6 ; puis 2 cailloux 20,98 aux tours 2 et 3) contre 2 tirs.
+// À 15 : le bulbe choisit la protéine (gain estimé 27 pour lui) qui ne me rapporte que 0,6 × 27 = 16,2 ; un bulbe au seul caillou
+// (modèle d'avant, 20,98 dès ce tour) ferait invoquer. Blessé (200/300 PV), il soigne (29,58, pesé 0,5 chez moi) et frappe : 35,77.
+test("summon in the beam: the simulated value decides between one shot + the bulb and two shots (bulb's choice, my weights)", () => {
+	const at13 = summonBeam(13)
+	assert.notEqual(at13.best.steps[0].summon, null, "13: summon now")
+	assert.equal(at13.best.steps[0].combo.weaponShots, 1)
+	assert.deepEqual([at13.best.score.toFixed(2), at13.without.score.toFixed(2)], ["136.42", "135.20"])
+	const at15 = summonBeam(15)
+	assert.equal(at15.best.steps[0].summon, null, "15: two shots")
+	assert.deepEqual([at15.best.score.toFixed(2), at15.withSummon.score.toFixed(2), casts(at15.withSummon.steps[0])], ["156.00", "154.18", "protein"])
+	const pebbleOnly = summonBeam(15, { kit: [bulbKit()[1]] })
+	assert.notEqual(pebbleOnly.best.steps[0].summon, null, "a pebble-only bulb would be summoned")
+	assert.deepEqual([pebbleOnly.best.score.toFixed(2), pebbleOnly.without.score.toFixed(2)], ["158.96", "156.00"])
+	const wounded = summonBeam(15, { life: 200 })
+	const first = wounded.best.steps[0]
+	assert.deepEqual([casts(first), first.summon.turn.damage.toFixed(2), first.summon.value.toFixed(2)], ["bandage", "20.98", "35.77"])
+	assert.deepEqual([wounded.best.score.toFixed(2), wounded.without.score.toFixed(2)], ["188.54", "168.37"])
+})

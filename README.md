@@ -28,10 +28,10 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | Dossier | Rôle |
 |---|---|
 | `src/Main/` | Points d'entrée déployés : `Kassbi_Book.ts` (déclare le profil, `turn()` délègue à `Brain/BookTurn.ts`) ; `Kassbi_Subordinate.ts` (2e poireau d'équipe : livre de Kassbi, vise la cible désignée par le chef) ; `Poireautecteur_Book.ts` (3e poireau : même jeu, son propre récit) ; `Probe_Team.ts` (sonde jetable : API de messages, `Registers`, ordre de jeu) |
-| `src/Team/` | Équipe : chef élu à chaque tour et succession (`TeamRoles.ts`), cible désignée par le chef (`TeamOrders.ts`, messages : `TeamChannel.ts`), plans calculés par le chef et envoyés à chaque allié (`TeamPlans.ts`), invocation de bulbes (`BulbSummoning.ts`), tour du bulbe (`BulbTurn.ts`, fonction passée à `me.summon` : le bulbe joue le livre avec son profil, dans le module de son invocateur) |
+| `src/Team/` | Équipe : chef élu à chaque tour et succession (`TeamRoles.ts`), cible désignée par le chef (`TeamOrders.ts`, messages : `TeamChannel.ts`), plans calculés par le chef et envoyés à chaque allié (`TeamPlans.ts`), limite et codes de l'invocation (`BulbSummoning.ts`), tour du bulbe (`BulbTurn.ts`, fonction passée à `me.summon` par l'exécution du plan : le bulbe joue le livre avec son profil, dans le module de son invocateur) |
 | `src/Brain/` | Observation du tour (`TurnObservation.ts`), scénario du tour (`planAct`), boosts de force et de PT, arme du tour 1 |
 | `src/Classes/Context/` | Ce que l'IA sait du combat : mémoire de l'adversaire, cases atteignables, carte de danger, stagnation, cibles |
-| `src/Classes/Plannification/` | Livre de combos (`Book*`, `CombatBook`), repli gelé : plan conjoint (`TacticalPlanner` et `Tactical*` : types, score, tour suivant, stagnation, exécution), plan B (`ReservePlan`), budget d'opérations |
+| `src/Classes/Plannification/` | Livre de combos (`Book*`, dont `BookSummon` : tour léger du livre du bulbe et case d'invocation, `CombatBook`), repli gelé : plan conjoint (`TacticalPlanner` et `Tactical*` : types, score, tour suivant, stagnation, exécution), plan B (`ReservePlan`), budget d'opérations |
 | `src/Toolbox/` | Journalisation par contexte, marques sur le terrain, constantes, rapports d'erreur et mesure d'opérations, paroles |
 | `tests/` | Tests Node (`*.test.mjs`) sur des mondes simulés ; ils importent `dist/` |
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |

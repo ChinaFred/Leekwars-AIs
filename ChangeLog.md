@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
 - 2026-11-29 — Bulbes : invocation jusqu'à la limite du jeu `Fight.SUMMON_LIMIT` (8 invocations vivantes par équipe, repli 8) au lieu de notre borne de 3.
 - 2026-11-29 — Équipe : canal limité à `Network` et `Message.Type.CUSTOM` des typings officiels (fin de la recherche par nom et des types devinés).
