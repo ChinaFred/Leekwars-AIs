@@ -1,16 +1,18 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * Canal de messages entre alliés. Chaque poireau exécute sa propre IA : seul un message passe de l'un à l'autre (un bulbe, lui,
  * partage le module de son invocateur et lit ses ordres sans message, `TeamOrders.ts`).
  *
- * Fonctions documentées par l'aide Leek Wars (pages `sendAll`, `getMessages`) : `sendAll(type, params)` envoie à toute l'équipe
- * sauf moi ; `getMessages()` rend mes messages, chacun `[auteur, type, paramètres]` ; un message adressé à une entité est effacé
- * à la fin de son tour (le suiveur lit donc ceux reçus depuis son tour précédent). L'objet qui porte ces fonctions en TypeScript
- * n'est PAS documenté : elles sont cherchées par nom sur `globalThis`, `Fight` puis `Fight.me`, sans erreur si absentes (canal
- * absent : chacun applique la règle locale de `TeamOrders.ts`). Type du message : `MESSAGE_CUSTOM`, sinon `MESSAGE_ATTACK`
- * (constantes LeekScript, présence en TypeScript non vérifiée), sinon 0 ; nos messages se reconnaissent à leur étiquette, pas au type.
+ * Doc officielle TypeScript (`leekwars.d.ts` du client) : objet `Network`, « communication entre les poireaux de votre équipe » :
+ * `Network.sendTo(entity, type, params)`, `sendAll(type, params)`, `getMessages(entity?)` ; un message est un `Message` (`author` :
+ * l'entité alliée qui l'a envoyé, `type`, `params`, `raw` = `[auteur, type, params]`). Aide LeekScript : un message adressé à une
+ * entité est effacé à la fin de son tour (le suiveur lit ceux reçus depuis son tour précédent). Avant : `Network` n'était pas
+ * cherché, canal absent à chaque tour (`no message channel`, combat 55084891). Les fonctions restent cherchées par nom (`Network`,
+ * puis `globalThis`, `Fight`, `Fight.me`), sans erreur si absentes : chacun applique alors la règle locale. Type du message :
+ * `Message.CUSTOM` (ou `Message.Type.CUSTOM`), sinon `MESSAGE_CUSTOM`, `MESSAGE_ATTACK`, sinon 0 ; nos messages se reconnaissent
+ * à leur étiquette, pas au type.
  */
 type Callable = (...args: unknown[]) => unknown
 
@@ -20,7 +22,7 @@ export interface Received {
 }
 
 export interface Channel {
-	/** Objet où les fonctions ont été trouvées (`global`, `Fight`, `me`), pour le journal. */
+	/** Objet où les fonctions ont été trouvées (`Network`, `global`, `Fight`, `me`), pour le journal. */
 	readonly where: string
 	sendAll(params: readonly unknown[]): void
 	received(): Received[]
@@ -28,7 +30,9 @@ export interface Channel {
 
 function holders(): Array<[string, unknown]> {
 	const fight = typeof Fight === "undefined" ? undefined : Fight
-	return [["global", globalThis], ["Fight", fight], ["me", fight?.me]]
+	// Constante globale du moteur (`declare const Network`) : pas forcément une propriété de `globalThis`, lue par son nom.
+	const network = typeof Network === "undefined" ? undefined : Network
+	return [["Network", network], ["global", globalThis], ["Fight", fight], ["me", fight?.me]]
 }
 
 function find(name: string): { call: Callable; where: string } | null {
@@ -42,8 +46,9 @@ function find(name: string): { call: Callable; where: string } | null {
 
 function messageType(): number {
 	const constants = globalThis as Record<string, unknown>
-	for (const name of ["MESSAGE_CUSTOM", "MESSAGE_ATTACK"]) {
-		if (typeof constants[name] === "number") return constants[name] as number
+	const message = typeof Message === "undefined" ? undefined : Message as { CUSTOM?: unknown; Type?: { CUSTOM?: unknown } } | undefined
+	for (const value of [message?.CUSTOM, message?.Type?.CUSTOM, constants.MESSAGE_CUSTOM, constants.MESSAGE_ATTACK]) {
+		if (typeof value === "number") return value
 	}
 	return 0
 }

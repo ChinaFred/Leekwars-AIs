@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-29 — Messages d'équipe par `Network` (doc officielle) ; avant, canal introuvable à chaque tour (« no message channel ») : le subalterne ne recevait ni ordre ni plan.
 - 2026-11-29 — Plans d'alliés : plafond propre à 95 % des ops (avant : carte coupée à 60 % dès le 2e allié) et PT/PM `maxTP`/`maxMP` (avant : plan à 0 PT après invocation).
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).

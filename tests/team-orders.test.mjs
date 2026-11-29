@@ -106,3 +106,25 @@ test("bulb: attacks the target published by its summoner on the board, not the e
 	assert.ok(other.life < 300)
 	assert.equal(world.enemy.life, 300)
 })
+
+// Doc officielle `leekwars.d.ts` : les messages passent par l'objet `Network`, un message est un `Message` (author, type, params).
+// Avant : `Network` n'était pas cherché, « no message channel » à chaque tour (combat 55084891).
+test("channel: Network.sendAll / Network.getMessages are found, Message objects are read, Message.CUSTOM is the type", async () => {
+	const channelModule = await import("../dist/Team/TeamChannel.js")
+	const sent = []
+	globalThis.Network = {
+		sendAll(type, params) { sent.push([type, params]) },
+		getMessages() { return [{ author: { id: 0 }, type: 13, params: [TAG, 4, 0, 3], raw: [0, 13, [TAG, 4, 0, 3]] }] }
+	}
+	globalThis.Message = { CUSTOM: 13 }
+	try {
+		const channel = channelModule.teamChannel()
+		assert.equal(channel?.where, "Network")
+		channel.sendAll([TAG, 4, 1, 2])
+		assert.deepEqual(sent, [[13, [TAG, 4, 1, 2]]])
+		assert.deepEqual(channel.received(), [{ author: 0, params: [TAG, 4, 0, 3] }])
+	} finally {
+		delete globalThis.Network
+		delete globalThis.Message
+	}
+})

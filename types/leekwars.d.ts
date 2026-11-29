@@ -169,6 +169,20 @@ declare const Chest: abstract new (...args: never[]) => Entity
 /** Classe officielle `Bulb`, « a summon » (arbre des classes, doc JavaScript_and_TypeScript) : test par `instanceof`. */
 declare const Bulb: abstract new (...args: never[]) => Entity
 
+/**
+ * Messages d'équipe (doc officielle `leekwars.d.ts` du client : `declare const Network`, « communication entre les poireaux de votre
+ * équipe » ; `sendTo(entity, type, params): boolean` lu tel quel, `sendAll` et `getMessages(entity?): Message[]` lus dans la
+ * description du fichier). Membres optionnels : `TeamChannel.ts` vérifie chaque fonction avant de l'appeler.
+ */
+declare const Network: {
+	sendTo?(entity: Entity | number, type: number, params: unknown): boolean
+	sendAll?(type: number, params: unknown): void
+	getMessages?(entity?: Entity | number): unknown[]
+} | undefined
+
+/** Types de message (doc officielle : `namespace Message`, constantes `CUSTOM`, `ATTACK`… ; forme exacte non vérifiée). */
+declare const Message: { readonly CUSTOM?: number; readonly Type?: { readonly CUSTOM?: number } } | undefined
+
 declare const Field: FieldApi
 
 declare const Debug: DebugApi
