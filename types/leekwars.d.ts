@@ -23,6 +23,8 @@ interface Entity {
 	readonly wisdom: number
 	readonly effects: Effect[]
 	readonly launchedEffects: Effect[]
+	/** Invocation (bulbe) : nom lu dans les combats archivés (`"summon": true`), NON confirmé dans la doc TypeScript : optionnel. */
+	readonly summon?: boolean
 	distance(target: Entity): number
 }
 
@@ -183,6 +185,8 @@ declare const Effect: {
 	readonly ABSOLUTE_SHIELD: number
 	readonly RELATIVE_SHIELD: number
 	readonly DEBUFF: number
+	/** Nom non confirmé dans la doc TypeScript (TYPE_SUMMON = 14 déduit de `Effect.java` du générateur, de mémoire) : optionnel. */
+	readonly SUMMON?: number
 	/** Nom non confirmé dans la doc TypeScript (EFFECT_RAW_BUFF_STRENGTH = 38 en LeekScript) : optionnel. */
 	readonly RAW_BUFF_STRENGTH?: number
 	readonly BUFF_STRENGTH: number
