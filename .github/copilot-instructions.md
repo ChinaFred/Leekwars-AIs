@@ -40,7 +40,9 @@ Choisis le plus petit circuit qui couvre la demande.
 - Nouveau fichier `.ts` sous `src/` : permis quand il clarifie la structure (une responsabilité par fichier). Le
   workflow « Déploiement Leek Wars » se connecte par login et crée sur le site les IA et dossiers absents.
 - `types/leekwars.d.ts` est un sous-ensemble local de l'API du jeu : vérifie une fonction absente dans la
-  documentation officielle avant de l'utiliser.
+  documentation officielle avant de l'utiliser. Sources GitHub `leek-wars/` : `leek-wars` `public/leekwars.d.ts`
+  (API TypeScript) ; `leek-wars-generator` `FightFunctions.java`, `classes/*Class.java` (combat, moteur) ;
+  `leekscript` `runner/LeekFunctions.java` (langage et bibliothèque standard, aucune fonction de combat).
 - Un changement de seuil, de condition ou d'ordre de planification met à jour `docs/strategies.md` et a un test
   de régression qui échoue sans lui.
 
