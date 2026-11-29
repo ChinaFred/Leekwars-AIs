@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
-import { assessStance, describeEnemyTurn, EnemyStanceReport } from "./EnemyBehavior.js"
+import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
@@ -48,6 +48,8 @@ export interface EnemyUpdate {
 	newItems: string[]
 	/** Dernier coup journalisé pendant cet appel (null si aucun). */
 	hit: EnemyHit | null
+	/** Devenu suspect pendant cet appel (`EnemyProfile.suspectedHit`). */
+	suspected: boolean
 }
 
 export type EntitySide = "me" | "ally" | "enemy"
@@ -125,7 +127,7 @@ export class EnemyMemory {
 		if (profile === undefined) {
 			return null
 		}
-		const result: EnemyUpdate = { newItems: [], hit: null }
+		const result: EnemyUpdate = { newItems: [], hit: null, suspected: false }
 
 		profile.advanceTo(turn)
 		profile.maxTpSeen = Math.max(profile.maxTpSeen, entity.tp ?? 0)
@@ -143,6 +145,7 @@ export class EnemyMemory {
 		// de dégâts soient jugés sur les cooldowns d'avant cet appel.
 		const uses = this.collectUses(profile, entity, me, turn)
 		result.hit = this.attributeDamage(profile, entity, me, turn, aliveEnemies)
+		result.suspected = this.suspect(profile, entity, me, turn, aliveEnemies)
 
 		this.recordEnemyTurn(profile, entity, uses, result.hit, turn, aliveEnemies)
 
@@ -199,6 +202,15 @@ export class EnemyMemory {
 	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */
 	hasHitMe(enemyId: number): boolean {
 		return (this.profiles.get(enemyId)?.damageToMe ?? 0) > 0
+	}
+
+	/**
+	 * Il a pu me toucher : dégât attribué (`hasHitMe`) ou suspect (`EnemyProfile.suspectedHit`, voir `suspect`). Règle des cibles
+	 * (`Targets.livingTargets`) : une invocation qui a pu me toucher est une cible. Faux pour un ennemi inconnu.
+	 */
+	mayHaveHitMe(enemyId: number): boolean {
+		const profile = this.profiles.get(enemyId)
+		return profile !== undefined && (profile.damageToMe > 0 || profile.suspectedHit)
 	}
 
 	getProfile(enemyId: number): EnemyProfile | null {
@@ -499,6 +511,40 @@ export class EnemyMemory {
 			}
 		}
 		return [...found.values()]
+	}
+
+	/**
+	 * Aucune API ne dit qui a porté un coup instantané (doc officielle : `Effect.caster` pour les effets sur la durée seulement, pas
+	 * d'historique des actions). Avec plusieurs ennemis vivants, si ma perte de PV depuis la fin de mon tour n'est pas expliquée par
+	 * les effets de dégâts ou de poison sur moi (tous lanceurs), l'ennemi devient suspect s'il a un item offensif connu (dégâts ou
+	 * poison) et pouvait m'atteindre : distance (sa case et la mienne à la fin de mon tour, sinon les cases actuelles) <= PM + portée
+	 * max de ces items, sans ligne de vue (règle prudente). Combats archivés : 5 bulbes sur 5 qui ont frappé Kassbi repérés
+	 * (55082494 « Death Is Coming » dès le tour 17, avant ses 92 PV), 3 faux suspects sur 51 bulbes inoffensifs. Renvoie vrai s'il
+	 * le devient à cet appel.
+	 */
+	private suspect(profile: EnemyProfile, entity: Entity, me: Me, turn: number, aliveEnemies: number): boolean {
+		if (profile.suspectedHit || this.lastLife === null || aliveEnemies <= 1 || aliveEnemies === NEVER_ATTRIBUTE_DAMAGE) return false
+		let unexplained = this.lastLife - me.life
+		for (const effect of me.effects ?? []) {
+			if (effect.type === Effect.DAMAGE || effect.type === Effect.POISON) unexplained -= effect.value
+		}
+		if (unexplained <= 0) return false
+		let range = -1
+		for (const item of [...profile.knownWeapons, ...profile.knownChips]) {
+			if ((item.features ?? []).some((feature) => feature.type === Effect.DAMAGE || feature.type === Effect.POISON)) {
+				// Portée illisible : prudence, atteinte sans limite.
+				range = Math.max(range, Number.isFinite(item.maxRange) ? item.maxRange : Infinity)
+			}
+		}
+		if (range < 0) return false
+		const before = profile.afterMyTurn !== null && profile.afterMyTurn.turn < turn ? profile.afterMyTurn : null
+		const from = before?.cell ?? entity.cell
+		const mine = before?.myCell ?? me.cell
+		const reach = Math.max(profile.maxMpSeen, entity.mp ?? 0) + range
+		// Positions illisibles : prudence, suspect.
+		if (from && mine && manhattan(from, mine) > reach) return false
+		profile.suspectedHit = true
+		return true
 	}
 
 	private attributeDamage(

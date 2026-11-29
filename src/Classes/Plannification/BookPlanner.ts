@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 23
+// file version: 25
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
 import { toCandidate } from "../Context/ShotPlan.js"
-import { aliveChests, aliveEnemies, targetEnemies } from "../Context/Targets.js"
+import { aliveChests, livingTargets } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, TurnStep, Zone, bestReadyBoost, runBeam
@@ -33,12 +33,12 @@ export interface BookOptions {
 	readonly depth?: number
 	/** Hypothèse de déplacement de l'ennemi aux tours simulés (`BookEnemyModel.ts`). */
 	readonly mover?: EnemyMover
-	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` recule aux tours simulés. */
+	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` qui vient de fuir (`retreating`) recule aux tours simulés. */
 	readonly stanceOf?: (enemyId: number) => EnemyStance
 	/** Il s'est rapproché à son dernier tour (`EnemyStanceReport.approaching`) ; faux : il reste en place aux tours simulés. Défaut : vrai. */
 	readonly approaching?: (enemyId: number) => boolean
-	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; défaut : jamais. Lu pour les invocations (`targetEnemies`). */
-	readonly hitMe?: (enemyId: number) => boolean
+	/** Il a fui à son dernier tour (`EnemyStanceReport.retreating`) ; vrai et `defensive` : il recule aux tours simulés. Défaut : faux. */
+	readonly retreating?: (enemyId: number) => boolean
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
@@ -63,12 +63,6 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 }
 type Catalog = ReturnType<typeof catalogFor>
 
-/** Ennemis vivants que le livre vise : sans les invocations qui ne m'ont jamais touché (`targetEnemies`). */
-function bookTargets(options: BookOptions): { living: Entity[]; targets: Entity[] } {
-	const living = aliveEnemies().filter((enemy) => enemy.life > 0)
-	return { living, targets: targetEnemies(living, options.hitMe ?? (() => false)) }
-}
-
 export interface BeamRun {
 	readonly result: BeamResult
 	readonly catalog: Catalog
@@ -84,7 +78,7 @@ export interface BeamRun {
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, targets: enemies } = bookTargets(options)
+	const { living, targets: enemies } = livingTargets(context.hitMe)
 	if (enemies.length < living.length) {
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
@@ -165,7 +159,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me), tick: (units) => budget.tick(units)
 	})
 	const env: BeamEnv = {
-		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe : moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
+		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe
+			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp
@@ -209,7 +204,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const enemies = bookTargets(options).targets
+	const enemies = livingTargets(context.hitMe).targets
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Un plan qui ne fait rien arrête la liste (repli). Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()

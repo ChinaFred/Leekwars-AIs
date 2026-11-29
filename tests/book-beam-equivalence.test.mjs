@@ -101,7 +101,7 @@ const CASES = {
 		walls: [[8, 4], [8, 5], [8, 6]], sight: (from, to) => !(Math.min(from.x, to.x) < 8 && Math.max(from.x, to.x) > 8 && from.y >= 4 && from.y <= 6) }), { deepen: true, depth: 3 }],
 	"duel (accept 2, risk 0.5)": () => [world({ life: 200, chips: [rock(), cure(), shield(2, 20)], danger: ring(10, 5, 12) }), { deepen: true, depth: 2, standoff: duel }],
 	"wide zone (6 MP), far enemy, flat danger (ties)": () => [world({ me: [2, 5], mp: 6, tp: 12, enemies: [[22, 4, 1000]], chips: [protein(2), motivation(), spark(), cure()] }), { deepen: true, depth: 3 }],
-	"defensive enemy": () => [world({ me: [3, 5], enemies: [[14, 5, 500]], chips: [protein(2), spark()], danger: ring(14, 5, 5) }), { deepen: true, depth: 3, stanceOf: () => "defensive" }],
+	"defensive enemy": () => [world({ me: [3, 5], enemies: [[14, 5, 500]], chips: [protein(2), spark()], danger: ring(14, 5, 5) }), { deepen: true, depth: 3, stanceOf: () => "defensive", retreating: () => true }],
 	// Cas durs (relevés avant le regroupement des candidats par classe aux tours simulés) : 2 ennemis, 6-7 PM, puces à ligne de vue,
 	// 3-4 boosts (PM aux tours simulés), murs et `sight`, profondeur 3.
 	"hard: two enemies, 7 MP, sight chips, four boosts, walls": () => {

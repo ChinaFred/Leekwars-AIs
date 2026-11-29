@@ -14,7 +14,8 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
    tour, la mémoire (`EnemyMemory`) note les armes et puces qu'il vient de montrer, sa posture (combien de tours il a
    attaqué, avancé, reculé, soigné, protégé), le dernier coup qu'il m'a porté (montant, arme ou puce supposée) et le cumul
    des dégâts qui lui sont attribués sur tout le combat (effet dont il est le lanceur, ou perte de PV quand il est seul ennemi
-   vivant ; avec plusieurs ennemis, un coup instantané n'est attribué à personne).
+   vivant ; avec plusieurs ennemis, un coup instantané n'est attribué à personne, mais l'ennemi devient **suspect** s'il a un item
+   offensif connu et pouvait m'atteindre : PM + portée max ≥ distance ; une invocation suspecte redevient une cible).
 2. **Coffres** : les coffres vivants sont suivis à part. Ils ne sont jamais comptés comme ennemis.
 3. **Cases atteignables** : pour moi, mes alliés et les ennemis, avec les PM de chacun.
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
@@ -54,6 +55,7 @@ Lignes écrites pendant l'observation :
 | `[EnemyMemory] <nom> observed: ...` | memory | arme ou puce vue pour la première fois |
 | `[EnemyMemory] <nom> stance ... (attack, approach / flee, heal, shield)` | memory | comptes par type d'action |
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
+| `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
 | `[Reachable] me:N (PM)` | reachable | nombre de cases atteignables |
 | `[Threat] N/M cells, danger max, min, safest, ...` | threat | résumé de la carte de danger ; `TRUNCATED` si incomplète |
 
@@ -79,8 +81,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`StagnationTracker.passiveTurns`), `passiveApproach` (`PassiveApproach.ts`) joue une route de marche vers une zone de tir (`stagnationEscape`, danger < `PASSIVE_DANGER_LIFE_FRACTION` x mes PV) et saute la recherche du livre ; sans case sûre plus proche, ou déjà en zone de tir, le livre joue. Arrivé en zone de tir avec des PT, `planAct` tire.
 - Le livre ne joue que s'il y a au moins un ennemi vivant, que les cases et la carte de danger sont complètes et à
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
-- **Cibles** (`targetEnemies`, `Targets.ts`) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
-  aucun dégât sur moi n'a été attribué n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
+- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
+  aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
   ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
 - L'**objectif** de score dépend de l'agressivité du profil (50 aujourd'hui, donc l'objectif `damage`).
 - L'**état de départ** contient ma case, mes PV, PT, PM, les temps de recharge de mes puces, mes bonus actifs, les ennemis
@@ -124,7 +126,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge, les bonus restants, les PV de la cible, et la nouvelle case des ennemis. Par hypothèse, un ennemi
-**avance vers moi de tous ses PM** (il recule s'il a été classé `defensive`, il reste en place s'il ne s'est pas rapproché à son dernier tour observé : `EnemyStanceReport.approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
+**avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
 (`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
@@ -186,12 +188,14 @@ Garde-fous :
 - Avant chaque action le jeu est interrogé (puce prête, PT suffisants, cible à portée, ligne de vue). Un refus annule
   cette action, journalise `execution: ...`, et le reste du plan continue, sauf si le boost de PM ou le déplacement vers la case de tir échoue : le plan s'arrête alors.
 - Aucun second plan n'est cherché après une dépense de PT : un échec ne déclenche jamais de nouvelle séquence.
-- Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé.
+- Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé ; un ennemi mort pendant mes
+  actions (PV 0) n'est pas compté comme ayant bougé.
 - L'exécution s'arrête quand il reste moins de 3 % des opérations plus deux fois le plus gros segment déjà observé.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`), invocation d'un bulbe avec les PT restants si une
-puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, journal `[Team] summon`), enregistrement des PV de fin de tour pour
+puce d'invocation est prête (`summonBulbIfSpare`, `Team/BulbSummoning.ts`, `me.summon(chip, cell, playBulbTurn)`, journal `[Team] summon`, ou
+`[Team] summon failed` avec le code de retour), enregistrement des PV de fin de tour pour
 attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
 `Operations`.
 

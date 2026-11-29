@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
@@ -137,6 +137,9 @@ function observeEnemies(me: Me, living: EntityList): void {
 						`heal ${stance.healed}, shield ${stance.shielded})`,
 					LOG_CONTEXT.MEMORY
 				)
+			}
+			if (update.suspected) {
+				log(() => `[EnemyMemory] ${enemy.name} may have hit me (life lost without attribution, offensive item in reach)`, LOG_CONTEXT.MEMORY)
 			}
 			if (update.hit !== null && update.hit.item !== null) {
 				const hit = update.hit

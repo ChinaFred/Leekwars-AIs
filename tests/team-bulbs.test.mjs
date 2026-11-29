@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const roles = await import("../dist/Team/TeamRoles.js")
@@ -72,12 +72,44 @@ test("turn: the summon comes after the plan and uses only spare PT", () => {
 	assert.equal(world.actions.at(-1), "summon:8,5")
 })
 
+// Contrat du moteur (`ChipClass.summon`, leek-wars-generator ; doc officielle `summon(chip, cell, callback, name?)`) : sans fonction
+// d'IA du bulbe, -1 (combats 55082099 à 55082504 : 65 invocations sur 65 à -1, Kassbi n'a jamais eu de bulbe).
+const engineSummon = (world, code = 1) => (chip, cell, callback) => {
+	if (typeof callback !== "function") return -1
+	if (code > 0) { world.actions.push(`summon:${cell.x},${cell.y}`); world.me.tp -= chip.cost; world.bulbAI = callback }
+	return code
+}
+
+test("summon passes the bulb AI to the engine; a refusal logs its return code; 3 living bulbs: no summon", () => {
+	let world = makeTurnWorld({ turnNumber: 2 })
+	world.me.chips = [bulbChip()]
+	world.me.summon = engineSummon(world)
+	assert.equal(summoning.summonBulbIfSpare(world.me), true)
+	assert.deepEqual(world.actions, ["summon:8,5"])
+	assert.equal(world.bulbAI, bulbTurn.playBulbTurn, "the bulb plays playBulbTurn at each of its turns")
+	world = makeTurnWorld({ turnNumber: 2 })
+	world.me.chips = [bulbChip()]
+	world.me.summon = engineSummon(world, -5)
+	let result
+	const lines = captureLines(() => { result = summoning.summonBulbIfSpare(world.me) })
+	assert.equal(result, false)
+	assert.ok(lines.some((line) => line.includes("[Team] summon failed: puny_bulb on (8,5) -> -5 TOO_MANY_SUMMONS")), lines.join("\n"))
+	world = makeTurnWorld({ turnNumber: 2 })
+	world.me.chips = [bulbChip()]
+	world.me.summon = engineSummon(world)
+	const bulbs = [1, 2, 3].map((i) => ({ id: 20 + i, name: "puny_bulb", life: 91, summoned: true }))
+	const allies = Fight.getAllies
+	Fight.getAllies = () => [...allies(), ...bulbs]
+	assert.equal(summoning.summonBulbIfSpare(world.me), false, `MAX_ACTIVE_BULBS = ${summoning.MAX_ACTIVE_BULBS}`)
+	assert.deepEqual(world.actions, [])
+})
+
 const bulbWorld = (options = {}) => {
 	const world = makeTurnWorld({
 		turnNumber: 2, meName: "Bulb", allyAt: [5, 9],
-		ally: { id: 0, name: "Kassbi", life: 300, summon: false, weapons: [], chips: [], effects: [], launchedEffects: [] }, ...options
+		ally: { id: 0, name: "Kassbi", life: 300, summoned: false, weapons: [], chips: [], effects: [], launchedEffects: [] }, ...options
 	})
-	world.me.summon = true
+	world.me.summoned = true
 	world.me.id = 9
 	return world
 }
