@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 84
+// file version: 85
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -359,6 +359,11 @@ export interface BeamEnv {
 	 * le soin d'allié et que j'ai une puce de soin ou de bouclier (`BookPlanner.ts`, `needyAllies`). Vide ou absent : la zone de tir seule.
 	 */
 	readonly needy?: readonly AllyTarget[]
+	/**
+	 * Zone des coffres vivants (`chestZoneOf`, celle du danger forfaitaire que `dangerAt` compte), lue une fois par recherche : la route du
+	 * progrès ne la traverse pas et la zone de tir ou de soutien n'en garde aucune case (`walkOf`, fiche 127). Absente : aucun coffre.
+	 */
+	readonly chestZone?: (x: number, y: number) => boolean
 	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
@@ -723,12 +728,15 @@ function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]
  * Distance de marche à la zone la plus proche de l'état : zone de tir (`firingCells`) des ennemis visés de l'état (la cible désignée tant
  * qu'elle vit, sinon tous les vivants), à leur case simulée aux tours simulés, et zone de soutien des alliés à soutenir (`supportCells`,
  * fiche 126 ; ni sur la case d'un ennemi visé). Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case réelle
- * d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas). Mémoïsée par état, et par cases des cibles pour le faisceau ; null
- * sans aucune case de tir ni de soutien.
+ * d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas), zone des coffres vivants fermée (`BeamEnv.chestZone`, fiche 127 : ni
+ * route ni source dans le danger forfaitaire). Mémoïsée par état, et par cases des cibles pour le faisceau ; null sans aucune case de tir
+ * ni de soutien.
  */
 function walkOf(env: BeamEnv, state: SimState, facts: StateFacts): WalkField | null {
 	let memo = walkMemos.get(env)
-	if (memo === undefined) walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id), fields: new Map(), states: new WeakMap(), support: null })
+	if (memo === undefined) {
+		walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id, env.chestZone ?? null), fields: new Map(), states: new WeakMap(), support: null })
+	}
 	const known = memo.states.get(state)
 	if (known !== undefined) return known
 	const targets = facts.focus !== null ? [facts.focus.cell] : state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
@@ -751,7 +759,8 @@ function walkOf(env: BeamEnv, state: SimState, facts: StateFacts): WalkField | n
 
 /**
  * Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`) : pas de marche de la case de l'état à la zone la plus proche
- * (`walkOf`) moins ceux de `cell` ; négatif si `cell` s'en éloigne. 0 sans zone ni route.
+ * (`walkOf`) moins ceux de `cell` ; négatif si `cell` s'en éloigne. 0 sans zone ni route (case de l'état ou `cell` dans la zone d'un
+ * coffre, ou zone hors d'atteinte sans la traverser).
  */
 function progressOf(walk: WalkField | null, state: SimState, cell: Cell): number {
 	if (walk === null) return 0

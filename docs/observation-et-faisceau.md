@@ -173,7 +173,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    zone de soutien (fiche 126 ; profil à `allyHeal` > 0, puce de soin ou de bouclier), cases d'où une telle puce se lance sur un allié blessé ou
    exposé (`BeamEnv.needy` : un ennemi vivant peut toucher sa case, `ThreatMap.reachOf`), cibles de ses effets, portée, motif et vue comme le
    soutien du tour 1 (`castsAt`) ; l'allié reste à sa case réelle. Parcours en largeur depuis les deux zones, paresseux, sur le terrain du tour
-   réel (obstacles, entités à leur case réelle) ; aux tours simulés, l'ennemi est à sa case simulée (sa case réelle reste bloquée). Grille,
+   réel (obstacles, entités à leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127, ni route ni case de zone sous son
+   danger forfaitaire ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case simulée (sa case réelle reste bloquée). Grille,
    zone de soutien et parcours mémoïsés pour le faisceau (par cases des cibles) ; comptés dans les opérations du livre, pas dans ses unités de
    travail. La pénalité de fuite lit le recul à vol d'oiseau (`retreat`).
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
