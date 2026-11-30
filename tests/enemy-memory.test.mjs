@@ -168,6 +168,17 @@ test("a multi-effect chip with different durations is counted again only when re
 	assert.equal(count(), 2)
 })
 
+test("expected heal follows a heal chip learned during the fight (memo keyed on the known chips)", () => {
+	const memory = new EnemyMemory()
+	const cure = { id: 25, name: "cure", cost: 4, cooldown: 2, currentCooldown: 0, features: [{ type: 2, minValue: 30, maxValue: 50 }] }
+	memory.identify(makeEnemy(), 1)
+	assert.equal(memory.expectedHeal(2), 0, "shield et dart ne soignent pas")
+	assert.equal(memory.expectedHeal(2), 0)
+	memory.update(makeEnemy({ launchedEffects: [effectOf(cure, 2, 2, 1, 2)] }), makeMe(), 2)
+	assert.deepEqual(memory.observedChips(2), [cure])
+	assert.ok(Math.abs(memory.expectedHeal(2) - 40 * 1.3 / 2) < 1e-9, "cure : 40 x (1 + 30/100) / cooldown 2")
+})
+
 test("a numeric item id that matches both a weapon and a chip is not attributed", () => {
 	const memory = new EnemyMemory()
 	const clashingChip = { ...shield, id: 37 }

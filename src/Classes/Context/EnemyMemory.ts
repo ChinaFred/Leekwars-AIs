@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 24
+// file version: 26
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
-import { hasDamage, purePoisonOf, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
+import { featuresOf, hasDamage, infoOf, purePoisonOf, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
 import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
@@ -34,10 +34,11 @@ export function expectedHealOf(chips: readonly Chip[], wisdom: number): number {
 	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
 	let heal = 0
 	for (const chip of chips) {
-		const cooldown = Number.isFinite(chip.cooldown) ? chip.cooldown : 0
+		const base = infoOf(chip).cooldown
+		const cooldown = base !== undefined && Number.isFinite(base) ? base : 0
 		if (cooldown < 0) continue
 		let mean = 0
-		for (const feature of chip.features ?? []) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
+		for (const feature of featuresOf(chip)) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
 		if (mean > 0) heal += mean * scale / Math.max(1, cooldown)
 	}
 	return heal
@@ -110,6 +111,11 @@ export class EnemyMemory {
 	private sightKey: string | null = null
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
+	/**
+	 * Soin attendu par ennemi (`expectedHeal`), avec le nombre de puces connues du calcul : relu à chaque état simulé du livre, il ne
+	 * change que si `knownChips` grandit (`observeChip`) ; sagesse et caractéristiques des puces sont fixes.
+	 */
+	private readonly heals = new Map<number, { chips: number; heal: number }>()
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -201,10 +207,18 @@ export class EnemyMemory {
 		return this.lastLife === null ? 0 : Math.max(0, this.lastLife - me.life)
 	}
 
-	/** Soin attendu par tour (`expectedHealOf` sur ses puces connues : identifiées et observées) ; 0 pour un ennemi inconnu. */
+	/**
+	 * Soin attendu par tour (`expectedHealOf` sur ses puces connues : identifiées et observées) ; 0 pour un ennemi inconnu. Mémorisé par
+	 * ennemi tant que le nombre de ses puces connues ne change pas.
+	 */
 	expectedHeal(enemyId: number): number {
 		const profile = this.profiles.get(enemyId)
-		return profile === undefined ? 0 : expectedHealOf(profile.knownChips, profile.stats.wisdom)
+		if (profile === undefined) return 0
+		const known = this.heals.get(enemyId)
+		if (known !== undefined && known.chips === profile.knownChips.length) return known.heal
+		const heal = expectedHealOf(profile.knownChips, profile.stats.wisdom)
+		this.heals.set(enemyId, { chips: profile.knownChips.length, heal })
+		return heal
 	}
 
 	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */
@@ -511,7 +525,7 @@ export class EnemyMemory {
 	maxKnownWeaponRange(enemyId: number): number {
 		let range = 0
 		for (const weapon of this.knownWeapons(enemyId)) {
-			range = Math.max(range, weapon.maxRange)
+			range = Math.max(range, infoOf(weapon).maxRange)
 		}
 		return range
 	}
@@ -604,9 +618,10 @@ export class EnemyMemory {
 		if (unexplained <= 0) return false
 		let range = -1
 		for (const item of [...profile.knownWeapons, ...profile.knownChips]) {
-			if ((item.features ?? []).some((feature) => feature.type === Effect.DAMAGE || feature.type === Effect.POISON)) {
+			if (featuresOf(item).some((feature) => feature.type === Effect.DAMAGE || feature.type === Effect.POISON)) {
 				// Portée illisible : prudence, atteinte sans limite.
-				range = Math.max(range, Number.isFinite(item.maxRange) ? item.maxRange : Infinity)
+				const maxRange = infoOf(item).maxRange
+				range = Math.max(range, Number.isFinite(maxRange) ? maxRange : Infinity)
 			}
 		}
 		if (range < 0) return false
@@ -747,7 +762,7 @@ function isNewEffect(profile: EnemyProfile, key: string, turn: number, turns: nu
 function baseDamage(item: Item): { min: number, max: number } {
 	let min = 0
 	let max = 0
-	for (const feature of item.features) {
+	for (const feature of featuresOf(item)) {
 		if (feature.type === Effect.DAMAGE) {
 			min += feature.minValue
 			max += feature.maxValue
@@ -768,8 +783,9 @@ function isCompatible(item: Item, amount: number, strength: number, tpBudget: nu
 		return false
 	}
 	const scale = 1 + strength / 100
-	const limitedByCooldown = isChipItem(item) && (item.cooldown ?? 0) !== 0
-	const usesPerTurn = limitedByCooldown ? 1 : Math.max(1, Math.floor(tpBudget / Math.max(1, item.cost)))
+	const info = infoOf(item)
+	const limitedByCooldown = isChipItem(item) && (info.cooldown ?? 0) !== 0
+	const usesPerTurn = limitedByCooldown ? 1 : Math.max(1, Math.floor(tpBudget / Math.max(1, info.cost)))
 	const min = base.min * scale
 	const max = base.max * scale * CRITICAL_FACTOR * usesPerTurn * elapsedTurns
 	return amount + DAMAGE_TOLERANCE >= min && amount - DAMAGE_TOLERANCE <= max

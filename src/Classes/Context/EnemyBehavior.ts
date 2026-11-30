@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 3
+// file version: 4
+import { featuresOf } from "./ShotPlan.js"
 
 /** Nombre maximal de tours adverses conservés par ennemi (mémoire bornée). */
 export const MAX_TURN_LOG = 8
@@ -75,7 +76,7 @@ export function manhattan(a: CellXY, b: CellXY): number {
 }
 
 function hasFeature(item: FeatureHolder, types: readonly number[]): boolean {
-	return item.features.some((feature) => types.includes(feature.type))
+	return featuresOf(item).some((feature) => types.includes(feature.type))
 }
 
 /**

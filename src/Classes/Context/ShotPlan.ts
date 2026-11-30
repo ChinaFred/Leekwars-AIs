@@ -1,8 +1,52 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
+
+/**
+ * Caractéristiques fixes d'un item, lues une fois par instance (`infoOf`). En combat, chacune est un accesseur natif facturé à chaque
+ * accès (coût, portées, type de lancer, zone, utilisations, recharge de base : 15 opérations ; `needsLos` : 10) ; les items sont des
+ * objets uniques du moteur (mis en pool), fixes sur le combat. Valeurs brutes, absentes comprises (objets factices des tests). Jamais
+ * d'état : `currentCooldown`, `currentCooldownOf` restent lus sur l'item.
+ */
+export interface ItemInfo {
+	readonly cost: number
+	readonly minRange: number
+	readonly maxRange: number
+	readonly launchType: number | undefined
+	readonly area: number | undefined
+	readonly needsLos: boolean
+	readonly maxUses: number | undefined
+	/** Recharge de BASE (`Chip.cooldown`) ; undefined pour une arme. */
+	readonly cooldown: number | undefined
+}
+
+const infoCache = new WeakMap<object, ItemInfo>()
+const featuresCache = new WeakMap<object, readonly unknown[]>()
+
+/** Caractéristiques fixes de l'item (voir `ItemInfo`), mémorisées par instance. */
+export function infoOf(item: ShotItem): ItemInfo {
+	let info = infoCache.get(item)
+	if (info === undefined) {
+		info = {
+			cost: item.cost, minRange: item.minRange, maxRange: item.maxRange, launchType: item.launchType, area: item.area,
+			needsLos: item.needsLos, maxUses: item.maxUses, cooldown: (item as Partial<Chip>).cooldown
+		}
+		infoCache.set(item, info)
+	}
+	return info
+}
+
+/** `item.features` (liste vide si absente), mémorisée par instance : 125 opérations natives par accès en combat. Ne pas la modifier. */
+export function featuresOf<F = Feature>(item: { readonly features?: readonly F[] }): readonly F[] {
+	let features = featuresCache.get(item) as readonly F[] | undefined
+	if (features === undefined) {
+		features = item.features ?? []
+		featuresCache.set(item, features)
+	}
+	return features
+}
 
 /** Somme des dégâts moyens de base (sans force) d'un item : précalculée une fois par instance (singletons du jeu). */
 const baseDamageCache = new WeakMap<object, number>()
@@ -13,7 +57,7 @@ export function baseMeanDamage(item: ShotItem): number {
 		return cached
 	}
 	let total = 0
-	for (const feature of item.features ?? []) {
+	for (const feature of featuresOf(item)) {
 		if (feature.type === Effect.DAMAGE) {
 			total += (feature.minValue + feature.maxValue) / 2
 		}
@@ -47,7 +91,7 @@ export function strengthBoostOf(chip: Chip, science: number): number {
 	const raw = Effect.RAW_BUFF_STRENGTH ?? RAW_BUFF_STRENGTH_ID
 	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
 	let gain = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.BUFF_STRENGTH) {
 			gain += mean * amplifier
@@ -80,7 +124,7 @@ export function tpBoostOf(chip: Chip, science: number): number {
 	const raw = Effect.RAW_BUFF_TP ?? RAW_BUFF_TP_ID
 	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
 	let gain = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.BUFF_TP) {
 			gain += mean * amplifier
@@ -108,7 +152,7 @@ export function mpBoostOf(chip: Chip, science: number): number {
 	const raw = Effect.RAW_BUFF_MP ?? RAW_BUFF_MP_ID
 	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
 	let gain = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.BUFF_MP) {
 			gain += mean * amplifier
@@ -122,7 +166,7 @@ export function mpBoostOf(chip: Chip, science: number): number {
 /** Durée en tours (la plus longue) des features de boost de PM d'une puce ; 0 si elle n'en a pas. */
 export function mpBoostTurns(chip: Chip): number {
 	let turns = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		if (isMpBoostType(feature.type)) {
 			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 		}
@@ -150,7 +194,7 @@ export function agilityBoostOf(chip: Chip, science: number): number {
 	const raw = Effect.RAW_BUFF_AGILITY ?? RAW_BUFF_AGILITY_ID
 	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
 	let gain = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.BUFF_AGILITY) {
 			gain += mean * amplifier
@@ -164,7 +208,7 @@ export function agilityBoostOf(chip: Chip, science: number): number {
 /** Durée en tours (la plus longue) des features de boost d'agilité d'une puce ; 0 si elle n'en a pas. */
 export function agilityBoostTurns(chip: Chip): number {
 	let turns = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		if (isAgilityBoostType(feature.type)) {
 			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 		}
@@ -175,7 +219,7 @@ export function agilityBoostTurns(chip: Chip): number {
 /** Durée en tours (la plus longue) des features de boost de PT d'une puce ; 0 si elle n'en a pas. */
 export function tpBoostTurns(chip: Chip): number {
 	let turns = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		if (isTpBoostType(feature.type)) {
 			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 		}
@@ -186,7 +230,7 @@ export function tpBoostTurns(chip: Chip): number {
 /** Durée en tours (la plus longue) des features de boost de force d'une puce ; 0 si elle n'en a pas. */
 export function strengthBoostTurns(chip: Chip): number {
 	let turns = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		if (isStrengthBoostType(feature.type)) {
 			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 		}
@@ -200,7 +244,7 @@ export function strengthBoostTurns(chip: Chip): number {
  */
 export function purePoisonOf(item: ShotItem): number {
 	let poison = 0
-	for (const feature of item.features ?? []) {
+	for (const feature of featuresOf(item)) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.DAMAGE && mean > 0) return 0
 		if (feature.type === Effect.POISON && mean > 0) poison += mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
@@ -210,7 +254,7 @@ export function purePoisonOf(item: ShotItem): number {
 
 /** L'item a-t-il au moins une feature DAMAGE de valeur maximale > 0 ? */
 export function hasDamage(item: ShotItem): boolean {
-	for (const feature of item.features ?? []) {
+	for (const feature of featuresOf(item)) {
 		if (feature.type === Effect.DAMAGE && feature.maxValue > 0) {
 			return true
 		}
@@ -274,10 +318,10 @@ export function areaFactor(distance: number): number {
  */
 const TARGET_CASTER = 4
 export function selfHitRadius(chip: Chip): number {
-	const offsets = areaOffsets(chip.area)
+	const offsets = areaOffsets(infoOf(chip).area)
 	const last = offsets[offsets.length - 1]
 	const radius = last === undefined ? 0 : Math.abs(last[0]) + Math.abs(last[1])
-	if (radius === 0 || chip.features.every((feature) =>
+	if (radius === 0 || featuresOf(chip).every((feature) =>
 		Number.isInteger(feature.targets) && (feature.targets & TARGET_CASTER) === 0)) return 0
 	return radius
 }
@@ -287,7 +331,7 @@ export function selfHitRadius(chip: Chip): number {
  * « -1 s'il n'y a pas de limite ») → illimité ; sinon la valeur (0 = aucune utilisation, lu littéralement).
  */
 export function maxUsesOf(item: ShotItem): number {
-	const maxUses = item.maxUses
+	const maxUses = infoOf(item).maxUses
 	if (typeof maxUses !== "number" || Number.isNaN(maxUses) || maxUses < 0) {
 		return Number.POSITIVE_INFINITY
 	}
@@ -301,7 +345,7 @@ export function maxUsesOf(item: ShotItem): number {
  */
 export function chipUsesOf(chip: Chip): number {
 	const limit = maxUsesOf(chip)
-	return chip.cooldown === 0 ? limit : Math.min(1, limit)
+	return infoOf(chip).cooldown === 0 ? limit : Math.min(1, limit)
 }
 
 /** Un item offensif prêt à être planifié (valeurs déjà calculées une fois par ennemi). */
@@ -336,7 +380,7 @@ export function poisonCandidate(chip: Chip, magic: number): ShotCandidate | null
 }
 
 function candidateOf(item: ShotItem, isChip: boolean, damage: number): ShotCandidate | null {
-	const cost = item.cost
+	const cost = infoOf(item).cost
 	if (!(damage > 0) || !Number.isFinite(cost) || cost <= 0) {
 		return null
 	}
@@ -474,13 +518,13 @@ export function isWisdomBoostType(type: number): boolean {
 
 function rawBoostOf(chip: Chip, is: (type: number) => boolean): number {
 	let gain = 0
-	for (const feature of chip.features ?? []) if (is(feature.type)) gain += (feature.minValue + feature.maxValue) / 2
+	for (const feature of featuresOf(chip)) if (is(feature.type)) gain += (feature.minValue + feature.maxValue) / 2
 	return gain > 0 ? gain : 0
 }
 
 function rawBoostTurns(chip: Chip, is: (type: number) => boolean): number {
 	let turns = 0
-	for (const feature of chip.features ?? []) if (is(feature.type)) turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
+	for (const feature of featuresOf(chip)) if (is(feature.type)) turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 	return turns
 }
 
@@ -496,7 +540,7 @@ export function wisdomBoostTurns(chip: Chip): number { return rawBoostTurns(chip
 /** Durée en tours (la plus longue) des features de bouclier d'une puce ; 1 (tour du lancer seul) si elle n'en donne pas ou sans durée. */
 export function shieldTurnsOf(chip: Chip): number {
 	let turns = 0
-	for (const feature of chip.features ?? []) {
+	for (const feature of featuresOf(chip)) {
 		if (feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD) {
 			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 		}
