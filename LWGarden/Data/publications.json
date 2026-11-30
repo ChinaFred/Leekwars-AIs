@@ -1005,5 +1005,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "8423fa7",
+  "account": "Kassbi",
+  "published_at": 1796069207,
+  "published_at_iso": "2026-11-30T20:06:47Z",
+  "commit": "8423fa73b3a9da6377cf0111b426447ea37ea2b2",
+  "committed_at": 1796069126,
+  "subject": "docs(budget): réserve des plans d'alliés à 0, version J4 à déployer",
+  "message": "docs(budget): réserve des plans d'alliés à 0, version J4 à déployer\n\nPourquoi : jalon J4 du plan de bataille (refactoring/). Le dernier commit de src/ de la branche est une fusion : ce commit, le\ndernier à toucher src/, décrit tout le delta depuis la publication J3 (f877e74). Changement propre : l'en-tête de searchReserve\ndit qu'elle reste à 0 depuis la fiche 304 (voie A), en attendant le retrait du code mort (fiche 305).\nVersion: Chaque bulbe cherche son propre plan et le chef garde toutes ses opérations ; Kassbi compte le poison du double_gun et prévoit mieux le danger des tours suivants.\nStratégie: depuis J3 : bulbes : chaque bulbe cherche son plan à son tour sur l'état réel, le chef ne calcule plus leurs plans ni de réserve (plafond de recherche 95 % au lieu de 95 % moins 16 à 22 %), la cible désignée est lue sur le tableau du module (304, voie A). Livre : aux tours simulés, un ennemi déplacé menace ma case depuis sa case simulée (114) ; un boost encore actif après le dernier tour simulé est crédité sur ses tours restants (123) ; invocation : protéine relue sur mes dégâts prévus, leurre 5,8 % de ma perte attendue, prochaine invocation créditée, caillou net du soin ennemi (124) ; mes tirs exacts : poison du double_gun (2 ticks de 10,5 par tir), puce une fois par combat, effets sur moi, cibles des effets, vulnérabilité posée (125). Danger : LIFE_DAMAGE, MULTIPLIED_BY_TARGETS, laser de portée min 0 (208) ; coordonnées lues une fois par case (207). Banc de rejeu, fiche par fiche (non cumulables) : 114 : tour 1 changé dans 28 des 412 états de J2 ; 125 : 13 sur 228 de J3 (poison, vers double_gun) ; 207, 208, 304 : 0. Coût modélisé : chef -24,7 % d'opérations dans les tours avec bulbe, recherches du chef coupées 5,7 % -> 0,6 % (Kassbi seul) et 31 % -> 12,5 % (combats d'éleveur) ; 114 +2 %, 125 +1,1 %, 207 -3,8 % en médiane par tour.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 20,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
