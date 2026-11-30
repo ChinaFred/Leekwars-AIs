@@ -10,7 +10,7 @@ depend_de: [115]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 118 · Aux tours simulés, le bouclier de la cible expire et se relance
 

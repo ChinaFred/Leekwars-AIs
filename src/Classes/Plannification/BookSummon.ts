@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
-import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
+import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
 
 /**
  * Le bulbe dans le faisceau du livre : son modèle (données officielles), le tour simulé d'un bulbe DÉJÀ sur le terrain (une évaluation
@@ -56,8 +56,11 @@ export interface BulbModel {
 	readonly tp: number
 	readonly mp: number
 	readonly life: number
-	/** Table du bulbe par ennemi visé (ses boucliers ne changent pas pendant la planification). */
-	readonly tables: Map<number, CombatTable>
+	/**
+	 * Table du bulbe par ennemi visé et le bouclier qu'elle lit : relue (`CombatBook.at`, mémoïsée par bouclier) quand le bouclier du tour
+	 * simulé change (`BulbFoe.shield`, fiche 118).
+	 */
+	readonly tables: Map<number, { readonly shield: Shield; readonly table: CombatTable }>
 }
 
 interface BulbStats { life: number; tp: number; mp: number; strength: number; agility: number; magic: number; wisdom: number; science: number }
@@ -168,8 +171,11 @@ export interface BulbWorld {
 	readonly objective: BookObjective
 }
 
-/** Un ennemi tel que le bulbe le voit : entité (id, boucliers), case et PV du moment (0 : mort). */
-export interface BulbFoe { readonly enemy: Entity; readonly cell: Cell; readonly life: number }
+/**
+ * Un ennemi tel que le bulbe le voit : entité (id), case et PV du moment (0 : mort), boucliers de ce tour simulé (`BeamEnv.shieldAt`, fiche
+ * 118 ; absents : lus sur l'entité une fois par planification).
+ */
+export interface BulbFoe { readonly enemy: Entity; readonly cell: Cell; readonly life: number; readonly shield?: Shield }
 
 /** Poireau allié que le bulbe peut soigner ou booster : son id, sa case, ses PV manquants, la valeur d'un boost sur lui. */
 export interface BulbAlly {
@@ -228,12 +234,13 @@ function strike(world: BulbWorld, model: BulbModel, from: Cell, foe: BulbFoe, tp
 	const shape = shapeOf(dx, dy)
 	const los = book.usableAt(range, true, shape) !== book.usableAt(range, false, shape) && world.lineOfSight(from, foe.cell)
 	world.tick(1)
-	let table = model.tables.get(foe.enemy.id)
-	if (table === undefined) {
-		const shield = { relative: foe.enemy.relativeShield || 0, absolute: foe.enemy.absoluteShield || 0 }
-		model.tables.set(foe.enemy.id, table = book.at({ strength: model.strength, magic: model.magic, critical: model.criticalChance }, shield))
+	let entry = model.tables.get(foe.enemy.id)
+	const seen = foe.shield
+	if (entry === undefined || (seen !== undefined && (seen.relative !== entry.shield.relative || seen.absolute !== entry.shield.absolute))) {
+		const shield = seen ?? { relative: foe.enemy.relativeShield || 0, absolute: foe.enemy.absoluteShield || 0 }
+		model.tables.set(foe.enemy.id, entry = { shield, table: book.at({ strength: model.strength, magic: model.magic, critical: model.criticalChance }, shield) })
 	}
-	return table.read({ distance: range, los, shape, tp, mask, held: -1, weapon: NONE })
+	return entry.table.read({ distance: range, los, shape, tp, mask, held: -1, weapon: NONE })
 }
 
 /** Sous-ensembles de `casts` payables avec `tp` PT, une puce au plus une fois (aucun compris). */

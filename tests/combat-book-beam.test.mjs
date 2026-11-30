@@ -5,7 +5,8 @@ import { existsSync } from "node:fs"
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
-const { advanceTowardMe, stayStill, nearestKnownOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+const { advanceTowardMe, stayStill, nearestKnownOf, shieldAt } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
@@ -2529,4 +2530,155 @@ test("scout (fiche 115): the last parent developed at level 2, so the first one 
 	assert.equal(run.result.depth, 2)
 	assert.ok(run.result.beam.every((node) => node.steps[0].finalCell.x < 5), "the five parents kept before the scout")
 	near(run.result.best.score, 1.25)
+})
+
+// --- boucliers de la cible aux tours simulés (fiche 118) ----------------------------------------------------------------------------
+// Avant : `targetOf` lisait `absoluteShield` sur l'entité à chaque tour simulé, la même valeur aux tours 2 et 3. Maintenant : les effets
+// lus expirent (un effet de `turns` tours restants vaut encore à mon tour k si turns > k) et les puces de bouclier déjà employées (effet sur
+// la cible, ou recharge lue > 0) sont relancées dès qu'elles sont prêtes (`BookEnemyModel.shieldAt`, lecture une fois par recherche :
+// `shieldReadingOf`).
+const shieldFeature = (type, min, max, turns, targets = 31, modifiers = 0) => ({ type, minValue: min, maxValue: max, turns, targets, modifiers })
+const shieldSpark = () => chip(20, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
+/** Cible à 1 000 PV en (10,5) : bouclier absolu 73 porté par un effet de `turns` tours restants, posé par la puce `item`, puces `chips`. */
+const shieldedFoe = ({ turns = 1, chips = [], item = 99 } = {}) =>
+	[10, 5, 1000, { absoluteShield: 73, chips, effects: [{ type: 6, value: 73, turns, caster: null, item: { id: item }, critical: false, target: null, modifiers: 0 }] }]
+/** `world` recopie l'ennemi : son effet désigne ensuite l'entité du monde (lanceur et cible). */
+const shieldWorld = (foe, options = {}) => {
+	const w = world({ chips: [shieldSpark()], enemies: [foe], ...options })
+	w.foes[0].effects = w.foes[0].effects.map((effect) => ({ ...effect, caster: w.foes[0], target: w.foes[0] }))
+	return w
+}
+const armor = (value, cooldownLeft) => chip(40, "armor", 4, 3, [shieldFeature(6, value, value, 2)],
+	cooldownLeft === undefined ? {} : { currentCooldownOf: () => cooldownLeft })
+
+test("enemy shield (fiche 118), expiry: a shield of 73 with 1 turn left is gone at simulated turn 2, my sparks deal damage", () => {
+	const w = shieldWorld(shieldedFoe())
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.ok(run.trace.candidates.every((step) => step.outcome.damage === 0), "turn 1: every hit (20 and 12) is absorbed by 73")
+	// Tour simulé 2 : bouclier 0, 10 PT : arme (4 PT, 20) + 2 étincelles (3 PT, 12) = 44. Avant : 73 lu de nouveau, 0.
+	assert.equal(run.result.best.steps[1].outcome.damage, 44)
+	assert.ok(names(run, run.result.best.steps[1]).includes("spark"))
+})
+
+test("enemy shield (fiche 118), relaunch: a shield chip ready on its next turn keeps a shield at simulated turn 2, its own value", () => {
+	const turn2 = (foe) => {
+		const w = shieldWorld(foe)
+		return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 }).result.best.steps[1].outcome.damage
+	}
+	// Le 73 vient de l'armure (puce #40) : prête à son prochain tour (recharge lue 0 ou 1, ou illisible), elle est relancée et remplace
+	// son effet : bouclier 10 (pas 73 figé, pas 0). 2 tirs d'arme de 10 (20) battent arme + 2 étincelles de 2 (14).
+	for (const left of [0, 1, undefined]) assert.equal(turn2(shieldedFoe({ item: 40, chips: [armor(10, left)] })), 20, `cooldown read ${left}`)
+	// Le 73 vient d'une autre puce : l'armure, lancée récemment (recharge lue 1), est relancée ; jamais employée (recharge 0, aucun effet
+	// d'elle), elle ne l'est pas : le 73 tombe, 44.
+	assert.equal(turn2(shieldedFoe({ chips: [armor(10, 1)] })), 20, "used recently")
+	assert.equal(turn2(shieldedFoe({ chips: [armor(10, 0)] })), 44, "never used: not relaunched")
+	// Recharge lue 2 : prête au tour adverse d'après, le tour simulé 2 n'a plus de bouclier (44) ; le 3e l'aurait (test de `shieldAt`).
+	assert.equal(turn2(shieldedFoe({ chips: [armor(10, 2)] })), 44, "ready one turn later")
+})
+
+test("enemy shield (fiche 118), turn 1 unchanged: the played turn reads 73, the same candidates as a shield without readable effect", () => {
+	const scores = (foe) => {
+		const w = shieldWorld(foe)
+		const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+		return run.trace.candidates.map((step) => [step.key, step.score, step.outcome.damage])
+	}
+	const frozen = scores([10, 5, 1000, { absoluteShield: 73 }])
+	assert.ok(frozen.length > 0 && frozen.every(([, , damage]) => damage === 0))
+	assert.deepEqual(scores(shieldedFoe()), frozen, "expiring shield")
+	assert.deepEqual(scores(shieldedFoe({ chips: [armor(10, 1)] })), frozen, "relaunched shield")
+	// Un bouclier que la lecture des effets n'explique pas reste compté (comme avant) : 73 aux tours simulés.
+	const w = shieldWorld([10, 5, 1000, { absoluteShield: 73 }])
+	assert.equal(planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 }).result.best.steps[1].outcome.damage, 0)
+})
+
+test("enemy shield (fiche 118), my bulb on the field: its simulated turn 2 reads the same shield as mine (0 after expiry)", () => {
+	const dealtByBulb = (foe) => {
+		const w = shieldWorld(foe, { chips: [shieldSpark(), punyBulb(bulbKit())] })
+		w.me.level = 49
+		w.me.summon = () => 1
+		const bulb = bulbOnField(w, 20, [8, 4])
+		bulb.chips = [bulbKit()[1]]
+		Fight.getAllies = () => [w.me, bulb]
+		const best = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, bulbProfile }).result.best
+		// PV perdus par la cible au-delà de mes dégâts : le caillou de mon bulbe (18 x 1,16 x 1,0048 = 20,98 sans bouclier ; 0 sous 73).
+		return 1000 - best.state.enemies[0].life - best.steps.reduce((sum, step) => sum + step.outcome.damage, 0)
+	}
+	near(dealtByBulb(shieldedFoe()), 18 * 1.16 * 1.0048, "pebble at simulated turn 2")
+	assert.equal(dealtByBulb([10, 5, 1000, { absoluteShield: 73 }]), 0, "shield without readable effect: still 73 for the bulb")
+})
+
+test("shieldAt (fiche 118): effects expire at their turns, unexplained shield stays, vulnerabilities expire too", () => {
+	const effect = (type, value, turns, item = 99) => ({ type, relative: type === 5 || type === 54 || type === 26 ? value : 0,
+		absolute: type === 6 || type === 37 || type === 27 ? value : 0, turns, item })
+	const at = (reading, depth = 4) => Array.from({ length: depth }, (_, k) => { const s = shieldAt(reading, k); return [s.absolute, s.relative] })
+	assert.deepEqual(at({ relative: 0, absolute: 73, effects: [effect(6, 73, 1)], casts: [] }), [[73, 0], [0, 0], [0, 0], [0, 0]])
+	assert.deepEqual(at({ relative: 0, absolute: 73, effects: [effect(6, 73, 2)], casts: [] }), [[73, 0], [73, 0], [0, 0], [0, 0]])
+	assert.deepEqual(at({ relative: 0, absolute: 73, effects: [effect(6, 73, -1)], casts: [] }), [[73, 0], [73, 0], [73, 0], [73, 0]], "permanent")
+	assert.deepEqual(at({ relative: 0, absolute: 90, effects: [effect(6, 73, 1)], casts: [] }), [[90, 0], [17, 0], [17, 0], [17, 0]], "17 unexplained")
+	assert.deepEqual(at({ relative: 20, absolute: -25, effects: [effect(27, -25, 1), effect(5, 20, 2)], casts: [] }),
+		[[-25, 20], [0, 20], [0, 0], [0, 0]], "absolute vulnerability expires, relative shield after 2 turns")
+	assert.deepEqual(at({ relative: 0, absolute: 15, effects: [effect(37, 15, 1)], casts: [] }, 2), [[15, 0], [0, 0]], "raw shield")
+})
+
+test("shieldAt (fiche 118): relaunch as soon as ready, every base cooldown; same chip replaces, stackable adds, not replaceable waits", () => {
+	const part = (absolute, turns, stacks = false) => ({ type: 6, relative: 0, absolute, turns, stacks })
+	const at = (reading, depth) => Array.from({ length: depth }, (_, k) => shieldAt(reading, k).absolute)
+	// Prête au 2e tour adverse (recharge lue 2), recharge de base 3, durée 2 : lancée avant mes tours 2 et 5, elle couvre 2-3 et 5-6.
+	assert.deepEqual(at({ relative: 0, absolute: 0, effects: [], casts: [{ item: 40, ready: 2, every: 3, locked: false, parts: [part(20, 2)] }] }, 7),
+		[0, 0, 20, 20, 0, 20, 20])
+	// Une fois par combat : une seule relance.
+	assert.deepEqual(at({ relative: 0, absolute: 0, effects: [], casts: [{ item: 40, ready: 1, every: Infinity, locked: false, parts: [part(20, 1)] }] }, 4),
+		[0, 20, 0, 0])
+	const posed = { type: 6, relative: 0, absolute: 25, turns: 3, item: 40 }
+	assert.deepEqual(at({ relative: 0, absolute: 25, effects: [posed], casts: [{ item: 40, ready: 1, every: 4, locked: false, parts: [part(20, 3)] }] }, 3),
+		[25, 20, 20], "the same chip replaces its effect (Effect.createEffect)")
+	assert.deepEqual(at({ relative: 0, absolute: 25, effects: [posed], casts: [{ item: 40, ready: 1, every: 4, locked: false, parts: [part(20, 3, true)] }] }, 3),
+		[25, 45, 45], "stackable: added")
+	assert.deepEqual(at({ relative: 0, absolute: 25, effects: [{ ...posed, item: 41 }], casts: [{ item: 40, ready: 1, every: 4, locked: false, parts: [part(20, 3)] }] }, 4),
+		[25, 45, 45, 20], "another chip: added, each falls at its own turn")
+	assert.deepEqual(at({ relative: 0, absolute: 25, effects: [{ ...posed, turns: 2 }], casts: [{ item: 40, ready: 1, every: 1, locked: true, parts: [part(20, 2)] }] }, 4),
+		[25, 25, 20, 20], "not replaceable: posed once its effect is gone")
+})
+
+test("shieldReadingOf (fiche 118): shield effects and the shield chips that reach their caster, with resistance and expected critical", () => {
+	const enemy = (chips, extra = {}) => ({ id: 2, life: 100, tp: 10, resistance: 10, agility: 100, summoned: false, absoluteShield: 0, relativeShield: 0, chips, ...extra })
+	const foes = new Set([2, 5])
+	// Armure 10 (lanceur, résistance 10, critique 10 %) : 0,9 x round(11) + 0,1 x round(14,3) = 11,3 ; recharge lue 2 : prête au 2e tour.
+	const own = shieldReadingOf(enemy([armor(10, 2)]), [], foes)
+	assert.deepEqual(own.casts.map((cast) => [cast.item, cast.ready, cast.every, cast.locked]), [[40, 2, 3, false]])
+	near(own.casts[0].parts[0].absolute, 0.9 * 11 + 0.1 * 14)
+	assert.equal(own.casts[0].parts[0].turns, 2)
+	// Mur 4 à 5 % x 1,1, sans critique : jet uniforme de 4,4 à 5,5, arrondi du moteur 4 sur 0,1, 5 sur 1,0.
+	const used = { currentCooldownOf: () => 1 }
+	const wall = shieldReadingOf(enemy([chip(41, "wall", 3, 3, [shieldFeature(5, 4, 5, 2)], used)], { agility: 0 }), [], foes)
+	near(wall.casts[0].parts[0].relative, (4 * 0.1 + 5 * 1.0) / 1.1, "expected engine rounding over the roll")
+	// Puces qui ne protègent pas leur lanceur : portée min 2 sans zone (rempart), cibles sans le lanceur (dôme), PT insuffisants.
+	const none = [
+		chip(42, "rampart", 4, 2, [shieldFeature(5, 9, 10, 3, 30)], { minRange: 2, ...used }),
+		chip(43, "dome", 4, 8, [shieldFeature(5, 11, 13, 3, 26)], { area: 5, ...used }),
+		chip(44, "costly", 11, 3, [shieldFeature(6, 30, 30, 2)], used)
+	]
+	assert.deepEqual(shieldReadingOf(enemy(none), [], foes).casts, [])
+	// Rempart à portée min 1 avec une zone cercle 1 : lancé sur une case voisine, il couvre son lanceur à 0,8.
+	const near1 = shieldReadingOf(enemy([chip(45, "ring", 4, 2, [shieldFeature(6, 10, 10, 3)], { minRange: 1, area: 3, ...used })], { agility: 0, resistance: 0 }), [], foes)
+	assert.deepEqual(near1.casts.map((cast) => cast.parts[0].absolute), [8])
+	// Jamais employée (recharge lue 0 ou illisible, aucun effet d'elle sur lui) : pas de relance ; son effet sur lui : relancée.
+	assert.deepEqual(shieldReadingOf(enemy([armor(10, 0), { ...armor(10), id: 46 }]), [], foes).casts, [])
+	assert.deepEqual(shieldReadingOf(enemy([armor(10, 0)]), [{ type: 6, value: 11, turns: 1, caster: { id: 2 }, item: { id: 40 } }], foes).casts.map((cast) => cast.item), [40])
+	// Effets lus : boucliers et vulnérabilités (signés), pas le reste ; puce une fois par combat : `every` infini.
+	const target = enemy([{ ...armor(10, 1), cooldown: -1 }], { absoluteShield: 48, relativeShield: 5 })
+	const bulb = { id: 5, tp: 4, resistance: 13, agility: 0, summoned: true }
+	const helmet = chip(21, "helmet", 3, 3, [shieldFeature(6, 15, 15, 2, 30)], { currentCooldownOf: (entity) => entity === bulb ? 2 : 0 })
+	const effects = [
+		{ type: 6, value: 17, turns: 1, caster: bulb, item: helmet }, { type: 27, value: 25, turns: 2, caster: { id: 1 }, item: 77 },
+		{ type: 5, value: 5, turns: 2, caster: target, item: { id: 41 } }, { type: 13, value: 30, turns: 2, caster: { id: 1 }, item: 78 }
+	]
+	const read = shieldReadingOf(target, effects, foes)
+	assert.deepEqual([read.absolute, read.relative], [48, 5])
+	assert.deepEqual(read.effects.map((e) => [e.type, e.absolute, e.relative, e.turns, e.item]), [[6, 17, 0, 1, 21], [27, -25, 0, 2, 77], [5, 0, 5, 2, 41]])
+	assert.deepEqual(read.casts.map((cast) => [cast.item, cast.ready, cast.every]), [[40, 1, Infinity], [21, 2, 3]],
+		"its own chip, then the helmet of its bulb (caster of a shield on it, an enemy of mine)")
+	near(read.casts[1].parts[0].absolute, Math.round(15 * 1.13), "the bulb's resistance, its critical chance 0")
+	// Lanceur hors des ennemis (moi, un allié) : pas de relance.
+	assert.equal(shieldReadingOf(target, effects, new Set([2])).casts.length, 1)
 })
