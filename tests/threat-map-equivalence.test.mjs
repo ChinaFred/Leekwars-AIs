@@ -96,9 +96,10 @@ const reach = (ent, mp, ignore) => computeReachableCells(ent, mp, 1, { ignoreEnt
 
 // --- implémentation de référence naïve ---------------------------------------------
 // MAX sur : cases de tir S × armes × combinaisons de boosts, via `exactDamage` (indépendant de `planShots`, aucun cache, aucun pré-rejet de
-// portée, `canHit` pour chaque item et chaque configuration). Elle applique seulement les trois élagages
-// DOCUMENTÉS de la carte (jamais exacts à 100 %, voir docs/strategies.md) : au plus MAX_THREAT_WEAPONS armes,
-// une arme dominée écartée, une configuration de boosts dominée (plus de PT pour moins de force) écartée.
+// portée, `canHit` pour chaque item et chaque configuration). Elle applique seulement les deux élagages
+// de la carte (voir docs/strategies.md) : au plus MAX_THREAT_WEAPONS armes (jamais exact à 100 %), une configuration de boosts
+// dominée (plus de PT pour moins de force) écartée (exact). Aucune arme n'est écartée pour une autre : le plan réel est un sac à dos
+// arme + puces.
 
 // `prune: false` : aucune configuration écartée par dominance (énumération complète des sous-ensembles de boosts,
 // force et PT) — le MAX doit être identique, la dominance n'étant qu'un élagage.
@@ -192,20 +193,7 @@ function naiveBest(enemy, target, provider, counter, { prune = true, maskCap = I
 				found.push({ candidate, swap: 1 })
 			}
 		}
-		const alone = (f) => {
-			const shots = Math.min(Math.floor((tpLeft - f.swap) / f.candidate.cost), f.candidate.uses)
-			return shots > 0 ? shots * f.candidate.damage : 0
-		}
-		const dominates = (a, b) => {
-			const x = a.candidate.item
-			const y = b.candidate.item
-			// Laser (zone 2) : touche à travers les corps mais seulement en ligne ; jamais dominé par une arme ordinaire, ni l'inverse.
-			return x.minRange <= y.minRange && x.maxRange >= y.maxRange && x.launchType === y.launchType &&
-				(!x.needsLos || y.needsLos) && (x.area === 2) === (y.area === 2) &&
-				(areaOffsets(y.area).length === 0 || x.area === y.area) && alone(a) >= alone(b)
-		}
-		const weapons = found.filter((f) => !found.some((g) => g !== f && dominates(g, f) &&
-			(!dominates(f, g) || found.indexOf(g) < found.indexOf(f))))
+		const weapons = found
 		const chips = sortByRatio(enemy.chips.map((c) => toCandidate(c, true, strength)).filter((c) => c && c.cost <= tpLeft)).slice(0, maskCap)
 		for (const from of enemy.reachable.cells()) {
 			if (from.x === target.x && from.y === target.y) continue

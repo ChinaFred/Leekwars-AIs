@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -616,28 +616,6 @@ const MASK_RADIX = 1073741824 // 2^30
 /** Armes d'une configuration dans la clé des plans : `MAX_THREAT_WEAPONS` × (1 + 4 niveaux d'éclaboussure au plus) + « aucune ». */
 const WEAPON_SLOTS = 32
 
-/** Dégâts d'une arme seule dans le budget de PT (changement d'arme déduit), poison non cumulable compris. */
-function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
-	const shots = Math.min(Math.floor((tp - entry.swapTp) / entry.candidate.cost), entry.candidate.uses)
-	return shots > 0 ? shots * entry.candidate.damage + (entry.candidate.poisonOnce ?? 0) : 0
-}
-
-/**
- * `a` rend `b` inutile : portées incluses, même motif, pas plus exigeante en ligne de vue, même zone d'effet si `b` en a une
- * (sinon `b` touche par éclaboussure là où `a` ne touche pas), laser toutes deux ou aucune (un laser touche à travers les corps mais
- * seulement en ligne), et au moins autant de dégâts seule. Évite des appels `canHit`
- * pour une arme qui ne peut jamais faire mieux. Une arme qui pose une vulnérabilité (`steps`) n'est jamais écartée : elle vaut plus
- * que ses dégâts seuls (les coups suivants gagnent sa vulnérabilité).
- */
-function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
-	const x = infoOf(a.candidate.item)
-	const y = infoOf(b.candidate.item)
-	return b.candidate.steps === undefined && x.minRange <= y.minRange && x.maxRange >= y.maxRange &&
-		x.launchType === y.launchType && (!x.needsLos || y.needsLos) && isLaser(x) === isLaser(y) &&
-		(areaOffsets(y.area).length === 0 || x.area === y.area) &&
-		weaponOnlyDamage(a, tp) >= weaponOnlyDamage(b, tp)
-}
-
 /**
  * Candidat aux dégâts × `factor` (niveau d'éclaboussure) ; sa vulnérabilité et son poison aussi (moteur : `aoe` multiplie la valeur de
  * chaque effet).
@@ -757,11 +735,7 @@ function prepareVariant(
 		}
 	}
 	if (dropped > 0) cuts.weapons = Math.max(cuts.weapons, found.length + dropped)
-	const weapons = found.filter((entry) => !found.some((rival) =>
-		rival !== entry && dominates(rival, entry, tpLeft) &&
-		// À égalité mutuelle, seule la première (l'équipée si elle y est) est conservée.
-		(!dominates(entry, rival, tpLeft) || found.indexOf(rival) < found.indexOf(entry))))
-		.map((entry) => ({ ...entry, index: indexOf(entry.candidate.item) }))
+	const weapons = found.map((entry) => ({ ...entry, index: indexOf(entry.candidate.item) }))
 	const chips: ShotCandidate[] = []
 	for (const chip of enemy.chips) {
 		const candidate = threatCandidate(chip, true, strength, summoned, magic, power)
