@@ -112,6 +112,50 @@ const readAt = (item, stats, shield) => {
 	return book.read(stats, { distance: 2, los: true, shape: SHAPE.LINE, tp: 10, held: -1, mask: book.maskOf(() => true) }, shield)
 }
 
+// --- Fiche 125 : le poison de mes items mixtes (dégâts et poison) -----------------------------------------------------
+
+// double_gun (`weapon/get-all`, porté par Kassbi) : 4 PT, 3 tirs, portée 2 à 7 ; dégâts 18 à 25, poison 9 à 12 pendant 2 tours, cumulable.
+const doubleGun = () => weapon(3, "double_gun", 4, [feature(1, 18, 25), feature(13, 9, 12, 2, 1)], { minRange: 2, maxRange: 7 })
+
+test("mixed poison (double_gun): a shot is worth its damage and both poison ticks, which magic scales and shields do not reduce", () => {
+	// Moteur (`EffectDamage` puis `EffectPoison`) : 21,5 de dégâts + 2 ticks de 10,5 (un au début de chacun des 2 tours suivants de la cible).
+	// Avant : 21,5, poison ignoré.
+	const book = new CombatBook([bookItemOf(doubleGun(), false)], 4)
+	const query = { distance: 3, los: true, shape: SHAPE.LINE, tp: 4, held: 0, mask: book.maskOf(() => true) }
+	const plain = book.read({ strength: 0, magic: 0 }, query)
+	assert.equal(plain.total, 21.5 + 2 * 10.5)
+	assert.deepEqual([...plain.poison], [10.5, 10.5])
+	assert.equal(plain.raw.magic, 21)
+	assert.equal(book.read({ strength: 100, magic: 0 }, query).total, 43 + 21, "strength: the damage only")
+	assert.equal(book.read({ strength: 0, magic: 100 }, query).total, 21.5 + 42, "magic: the poison only")
+	assert.equal(book.read({ strength: 0, magic: 0 }, query, { relative: 0, absolute: 10 }).total, 11.5 + 21, "the poison passes the shield")
+	// Boost de force : les deux parts n'ont plus le même facteur, la table de l'état boosté est relue (pas 42,5 x 2).
+	const boosted = book.readBoosted({ strength: 0, magic: 0 }, [{ stat: "strength", value: 100, turns: 1 }], query)
+	assert.equal(boosted.rebuilt, true)
+	assert.equal(boosted.net, 43 + 21)
+})
+
+test("mixed poison (double_gun) in the beam: 3 shots credit their poison, the enemy keeps 2 ticks of 31.5 and loses the first before playing", () => {
+	const w = world({ tp: 12, mp: 0, weapons: [doubleGun()], enemies: [[10, 5, 1000]] })
+	const node = run(w).result.best
+	const first = node.steps[0]
+	assert.equal(first.combo.weaponShots, 3)
+	assert.equal(first.outcome.damage, 3 * 42.5, "before: 64.5")
+	// État après le tour 1 (`nextState`).
+	const enemy = node.state.enemies[0]
+	assert.equal(enemy.life, 1000 - 3 * 21.5 - 31.5, "direct damage, then the first tick at the start of its turn")
+	assert.deepEqual([...enemy.poisoned], [31.5])
+})
+
+test("mixed poison that does not stack (modifiers 0): a second cast of the same item replaces it, counted once", () => {
+	// Poison de capsaicin (`chip/get-all` : 10 à 14 pendant 2 tours, modificateurs 0) sur une puce sans recharge lancée deux fois.
+	const sting = chip(70, "sting", 3, 0, [feature(1, 10, 10), feature(13, 10, 14, 2, 0)], { maxUses: 2 })
+	const combo = readAt(sting, { strength: 0, magic: 0 })
+	assert.equal(combo.items.length, 2)
+	assert.equal(combo.total, 2 * 10 + 2 * 12, "before: damage only (20); stacking would give 68")
+	assert.deepEqual([...combo.poison], [12, 12])
+})
+
 test("floor: a 10-50 roll against an absolute shield of 30 is worth 5 per hit, not 0 (the floor is taken on the roll)", () => {
 	// Moteur (`EffectDamage`) : max(0, jet − 30) pour un jet uniforme sur [10, 50] : (50 − 30)² / (2 × 40) = 5. Avant : max(0, 30 − 30) = 0,
 	// item jamais proposé.

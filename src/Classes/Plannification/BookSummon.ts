@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { BoostItem, boostItemsOf } from "./BookCatalog.js"
+import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
@@ -332,7 +332,7 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 	for (const index of chosen.combo.items) used.add(index)
 	for (const cast of chosen.casts) used.add(cast.aid.slot)
 	const all = [...model.chips, ...model.aids.map((aid) => aid.chip)]
-	const cooldowns = bulb.cooldowns.map((left, i) => used.has(i) ? Math.max(0, all[i]!.cooldown - 1) : Math.max(0, left - 1))
+	const cooldowns = bulb.cooldowns.map((left, i) => used.has(i) ? cooldownAfterCast(all[i]!.cooldown) : Math.max(0, left - 1))
 	return { bulb: { ...bulb, cell: chosen.cell, cooldowns }, target: chosen.target, damage: chosen.damage, casts: chosen.casts, lethal: chosen.lethal }
 }
 

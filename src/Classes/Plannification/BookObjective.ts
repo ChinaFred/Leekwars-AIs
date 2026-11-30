@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -32,6 +32,12 @@ export interface TurnOutcome {
 	 */
 	readonly exposed: number
 	/**
+	 * Dégâts que mes propres tirs m'infligent ce tour (effets sur le lanceur : dark_katana, `CombatBook.selfHurtOf`) : une perte sûre, au prix
+	 * plein d'un PV perdu (`BookObjective.sureLoss`, retranchée du score de l'étape hors de `score` : les autres candidats ne la lisent pas),
+	 * retirée en entier de mes PV simulés et de la limite létale. Absent : 0.
+	 */
+	readonly self?: number
+	/**
 	 * Pas de MARCHE gagnés vers la zone de tir : distance de marche de ma case de départ aux cases d'où un item du livre touche un ennemi
 	 * visé (la cible désignée tant qu'elle vit), moins celle de la case finale (négative si je m'en éloigne) ; aux tours simulés, l'ennemi
 	 * à sa case simulée (`BookBeam.ts`, `walkOf`). 0 sans zone de tir ni route.
@@ -62,6 +68,8 @@ export interface BookObjective {
 	 * (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
 	 */
 	expectedLoss(exposed: number): number
+	/** Prix d'une perte sûre de `self` PV (`TurnOutcome.self`) : `defense` × `self`, sans la fraction de la perte attendue. */
+	sureLoss(self: number): number
 }
 
 /**
@@ -80,7 +88,10 @@ export interface PlanWeights {
 	readonly attack: number
 	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
 	readonly kill: number
-	/** Défense : prix d'un PV que je m'attends à perdre (`BookObjective.expectedLoss` de l'exposition de la case finale), retranché. */
+	/**
+	 * Défense : prix d'un PV que je m'attends à perdre (`BookObjective.expectedLoss` de l'exposition de la case finale), retranché ; un PV que
+	 * mes tirs m'enlèvent (`TurnOutcome.self`, perte sûre) le coûte en entier.
+	 */
 	readonly defense: number
 	/** Danger évité par mes boucliers. */
 	readonly shield: number
@@ -142,7 +153,8 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 		survival: w.survival,
 		expectedLoss: (exposed) => fraction * exposed,
 		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			price * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
+			price * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress),
+		sureLoss: (self) => w.defense * self
 	}
 }
 

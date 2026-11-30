@@ -5,6 +5,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-11
 
 - 2026-11-30 — Bulbes : chaque bulbe cherche son plan à son tour, sur l'état réel ; le chef ne calcule plus leurs plans ni de réserve, sa recherche garde 95 % (fiche 304, voie A).
+- 2026-11-30 — Livre : la vulnérabilité que posent mes tirs (shotgun, shuriken, neutrino) relève mes coups suivants et ceux des tours qu'elle couvre (fiche 125).
+- 2026-11-30 — Livre : mes tirs ne comptent que sur les cibles de leurs effets (burning : invocations), selon mes PV (Punition), × cibles de la zone (Plasma) (fiche 125).
+- 2026-11-30 — Livre : les effets de mes tirs sur moi (dark_katana : 44 dégâts, 15 % de vulnérabilité) ne touchent plus la cible et me coûtent mes PV (fiche 125).
+- 2026-11-30 — Livre : le poison de mes armes mixtes (double_gun : 2 ticks de 10,5 par tir) compte avec leurs dégâts, à la magie, sans bouclier (fiche 125).
+- 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
 - 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
 - 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
 - 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
@@ -29,8 +34,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : mon bouclier arrête chaque coup des plans ennemis (mitrailleuse, pistolet : un casque protège bien plus) ; la létalité garde la borne sûre.
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.
 - 2026-11-30 — Livre : un poison ne tue plus tout de suite ; la cible empoisonnée joue tant que ses ticks ne l'ont pas tuée ; un poison déjà posé est lu.
-- 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins sur Kassbi.
-- 2026-11-30 — Plan d'un allié : un ennemi que le chef vient de tuer ne pèse plus dans la carte de danger de l'allié.
+- 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins ; plan d'un allié : un ennemi tué par le chef ne pèse plus dans sa carte.
 - 2026-11-30 — Carte de danger : plus d'arme écartée au profit d'une autre ; le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : plafond porté à 613 cases (la carte entière) ; un ennemi à très gros PM ne force plus le repli.
 - 2026-11-30 — Carte de danger : le nombre d'ennemis de la carte est celui des vivants, armés ou non ; le repli gelé garde son plan conjoint.
@@ -177,24 +181,20 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Danger multi-armes et survie : jusqu'à 4 armes ennemies avec 1 PT de changement ; pénalité létale de 1000 (combat 54932503).
 - 2026-11-25 — Arme du tour 1 et coffres : meilleure arme équipée au tour 1 avec 1 PT restant ; les coffres ne sont plus des ennemis.
 - 2026-11-25 — Archives Garden et messages de commit : combats et versions publiées archivés ; modèle et contrôle des messages de commit.
-- 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts.
-- 2026-11-25 — Raccourci Windows pour Garden : ajout de `garden.cmd`.
+- 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
 - 2026-11-25 — Erreurs en rouge et zones sur le terrain : contexte `ERROR` en rouge ; zone accessible et zone de danger marquées avec pause (`Marker.ts`).
 - 2026-11-25 — Journalisation par contexte : fonction unique `log(texte, contexte)`, 16 contextes actifs par défaut, textes paresseux.
-- 2026-11-25 — Carte de danger (collecte seule) : dégâts potentiels des ennemis par case atteignable, plafond de 8 000 paires.
-- 2026-11-25 — Log des opérations (`Operations: n/max (x %)` en fin de tour) ; cases atteignables (collecte seule) : parcours en largeur borné par les PM, 500 cases.
-- 2026-11-25 — Mémoire de l'adversaire (collecte seule) : items observés, cooldowns suivis, journal borné des coups.
+- 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
+- 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
 - 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 % ; soin et repli préventifs quand l'ennemi est proche.
 - 2026-11-24 — Comportements de déplacement : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour.
 - 2026-11-24 — Préparation au contact : prédiction de qui peut tirer au prochain tour ; bouclier avant soin si la défense est prioritaire.
-- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV.
+- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
 - 2026-11-24 — Repli positionnel et soin opportuniste : repli selon la distance ; soin après les tirs, sauté si tirer rapporte plus de 2× le soin.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
 - 2026-11-24 — Journalisation des erreurs : rapport structuré (fichier, fonction, message, pile), erreur relancée après journalisation.
-- 2026-11-24 — Planificateur et entrée TypeScript : `planAct` et `Kassbi_Class.ts` (`turn()`), modèle de danger, première séquence de combat.
-- 2026-11-24 — Première étape TypeScript : profils, stratégies et actions en TypeScript 5.8, tests des seuils de stratégie.
+- 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils ; `planAct`, `Kassbi_Class.ts` (`turn()`), modèle de danger.
 - 2026-11-24 — Garden, synchronisation : déploiement sans suppression distante, clé API, PULL destructif confirmé ; suppression distante (corbeille) sur confirmation explicite.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts` (extension préservée) ; débit sous 5 requêtes par seconde, fins de ligne LF, repli Windows-1252, noms d'IA sans suffixe.
-- 2026-11-24 — Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.

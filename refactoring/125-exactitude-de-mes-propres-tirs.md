@@ -10,7 +10,7 @@ depend_de: [121]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 125 · Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose
 

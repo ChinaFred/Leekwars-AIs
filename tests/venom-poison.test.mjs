@@ -7,8 +7,9 @@ const { CombatBook, SHAPE, bookItemOf } = await import("../dist/Classes/Plannifi
 const chip = (features, extra = {}) => ({
 	id: 1, name: "venom", cost: 4, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 10, needsLos: true, features, ...extra
 })
-const poison = (min, max, turns) => ({ type: 13, minValue: min, maxValue: max, turns, targets: 0, modifiers: 0 })
-const damage = (min, max) => ({ type: 1, minValue: min, maxValue: max, turns: 0, targets: 0, modifiers: 0 })
+// Fiche 125 : cibles 31 (tout le monde, comme Venin dans `chip/get-all`) ; avec 0, plus aucune feature n'atteint d'ennemi (`reachesTarget`).
+const poison = (min, max, turns) => ({ type: 13, minValue: min, maxValue: max, turns, targets: 31, modifiers: 0 })
+const damage = (min, max) => ({ type: 1, minValue: min, maxValue: max, turns: 0, targets: 31, modifiers: 0 })
 
 test("pure poison chip (Venom) becomes a magic-scaled book item worth mean x turns", () => {
 	const item = bookItemOf(chip([poison(10, 20, 3)]), true)
@@ -29,10 +30,12 @@ test("poison scales with magic, not strength, and ignores shields", () => {
 	assert.equal(book.read({ strength: 0, magic: 0 }, query, shield).hitCount, 0)
 })
 
-test("mixed damage + poison items keep counting damage only; items without effects stay excluded", () => {
+// Fiche 125 (réécrit) : un item mixte garde ses dégâts dans `hits` et porte aussi son poison (`ticks`) ; avant : ses dégâts seuls.
+test("mixed damage + poison items keep their damage in hits and their poison in ticks; items without effects stay excluded", () => {
 	const mixed = bookItemOf(chip([damage(10, 20), poison(10, 20, 3)]), true)
 	assert.deepEqual([...mixed.hits], [15])
 	assert.equal(mixed.stat, "strength")
 	assert.equal(mixed.poison, undefined)
+	assert.deepEqual([...mixed.ticks], [15, 15, 15])
 	assert.equal(bookItemOf(chip([{ type: 2, minValue: 5, maxValue: 5, turns: 0, targets: 0, modifiers: 0 }]), true), null)
 })

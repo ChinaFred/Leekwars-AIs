@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 10
+// file version: 12
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
 	strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { CombatBook, bookItemOf, withSplashItems } from "./CombatBook.js"
+import { BookItem, CombatBook, bookItemOf, inertOf, withSplashItems } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
 /**
@@ -118,6 +118,8 @@ function bookTp(me: Me, tpGain: number): number {
  * si l'ensemble de ses armes et puces change, si son plafond de PT ne suffit plus, ou si sa science change quand une arme pose un bonus
  * de force amplifié sur son lanceur (`SelfBoost.science`). L'arme en main n'en fait pas partie (elle se lit
  * avec `held`) : un livre gardé garde l'ordre de sa construction (arme alors en main d'abord), qui départage les combos de même total.
+ * Chaque item est lu contre un poireau et contre une invocation (cibles de ses features, `bookItemOf`) ; sans effet sur l'une des deux
+ * sortes, il y est inerte (`inertOf`) ; la liste contre les invocations n'est gardée que si elle diffère (`CombatBook.summonItems`).
  */
 export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science) ? me.science : 0): CombatBook {
 	const refs = [...new Set([...(me.weapon ? [me.weapon] : []), ...me.weapons, ...me.chips])]
@@ -126,11 +128,38 @@ export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science
 	if (kept !== undefined && kept.book.maxTp >= need && (kept.science === null || kept.science === science) && kept.items.size === refs.length &&
 		refs.every((ref) => kept.items.has(ref))) return kept.book
 	const weapons = new Set<Weapon | Chip>([...(me.weapon ? [me.weapon] : []), ...me.weapons])
-	const items = refs.map((ref) => ({ ref, item: validCost(ref.cost) ? bookItemOf(ref, !weapons.has(ref), science) : null }))
-		.filter((entry) => entry.item !== null)
-	const book = new CombatBook(withSplashItems(items.map((entry) => entry.item!)), bookTp(me, tpGain))
+	const leeks: BookItem[] = []
+	const summons: BookItem[] = []
+	let differs = false
+	for (const ref of refs) {
+		if (!validCost(ref.cost)) continue
+		const leek = bookItemOf(ref, !weapons.has(ref), science)
+		const summon = bookItemOf(ref, !weapons.has(ref), science, true)
+		if (leek === null && summon === null) continue
+		leeks.push(leek ?? inertOf(summon!))
+		summons.push(summon ?? inertOf(leek!))
+		differs ||= leek === null || summon === null || CombatBook.keyOf([leek], 0) !== CombatBook.keyOf([summon], 0)
+	}
+	const book = new CombatBook(withSplashItems(leeks), bookTp(me, tpGain), differs ? withSplashItems(summons) : undefined)
 	books.set(me.id, { items: new Set(refs), book, science: book.items.some((item) => item.self?.science === true) ? science : null })
 	return book
+}
+
+/**
+ * Recharge d'une puce au début du tour simulé qui suit son lancer (tours avant qu'elle soit relançable, 0 = prête). Moteur
+ * (`Entity.addCooldown`) : une recharge de base négative (une fois par combat) devient `MAX_TURNS + 2`, plus que le combat : la puce ne
+ * revient pas (Infinity). Sinon la recharge de base moins le tour qui commence, au moins 0.
+ */
+export function cooldownAfterCast(base: number): number {
+	return base < 0 ? Number.POSITIVE_INFINITY : Math.max(0, base - 1)
+}
+
+/**
+ * Recharge d'une puce au tour réel (`Chip.currentCooldown`) : une puce une fois par combat déjà lancée (recharge de base négative, recharge
+ * courante > 0) ne revient pas avant la fin du combat (Infinity, comme `cooldownAfterCast`).
+ */
+export function currentCooldownOf(chip: Chip): number {
+	return chip.cooldown < 0 && chip.currentCooldown > 0 ? Number.POSITIVE_INFINITY : chip.currentCooldown
 }
 
 /** Oublie les livres (tests ; un nouveau combat repart d'un module neuf). */
