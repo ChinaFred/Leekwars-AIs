@@ -1777,3 +1777,40 @@ test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to th
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
 	}
 })
+
+// --- boosts sous 50 % de PV (fiche 111) : le score les juge, plus un seuil de PV ----------------------------------------------------
+const lowSpark = () => chip(22, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
+
+test("under 50 % of max life a strength boost with a shot is a candidate: protein + gun beats two gun shots on a shield of 15", () => {
+	// Arme 4 PT x 20, bouclier absolu 15 : deux tirs sans boost = 2 x 5 = 10 ; protéine (3 PT, force +60) puis un tir = 32 - 15 = 17.
+	for (const life of [120, 150]) {
+		const w = world({ life, chips: [protein(2)], enemies: [[10, 5, 1000, { absoluteShield: 15 }]] })
+		const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+		assert.deepEqual(step.boosts.map((b) => b.chip.name), ["protein"], `life ${life}/300`)
+		assert.ok(step.outcome.damage > 10, `life ${life}/300: ${step.outcome.damage} > 10 without the boost`)
+	}
+})
+
+test("under 50 % of max life the protein gives the kill: protein + flash + spark kill a 65 HP enemy out of gun range", () => {
+	// 0 PM, ennemi à 9 cases (arme hors de portée) : sans boost, flash + 2 étincelles = 32 + 24 = 56 au plus bas ; avec la protéine,
+	// flash + étincelle = (32 + 12) x 1,6 = 70,4.
+	for (const life of [120, 150]) {
+		const w = world({ life, mp: 0, me: [6, 5], chips: [protein(2), flash(), lowSpark()], enemies: [[15, 5, 65]] })
+		const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+		assert.deepEqual(step.boosts.map((b) => b.chip.name), ["protein"], `life ${life}/300`)
+		assert.ok(step.outcome.kills, `life ${life}/300: the enemy dies this turn`)
+	}
+})
+
+test("under 50 % of max life a boost without a shot is a candidate when the next simulated turn shoots", () => {
+	// Distance 17, PM 5 : aucun tir ce tour ; la protéine (2 tours) couvre le tir du tour suivant (même monde que « idle boost »).
+	const best = (life, chips) => {
+		const w = world({ life, me: [2, 5], mp: 5, enemies: [[19, 5, 1000]], chips })
+		return planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best
+	}
+	for (const life of [120, 150]) {
+		const boosted = best(life, [protein(2), lowSpark()])
+		assert.deepEqual(boosted.steps[0].boosts.map((b) => b.chip.name), ["protein"], `life ${life}/300`)
+		assert.ok(boosted.score > best(life, [lowSpark()]).score, `life ${life}/300: better than the same world without the protein`)
+	}
+})

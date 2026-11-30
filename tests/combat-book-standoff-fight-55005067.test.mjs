@@ -264,7 +264,9 @@ test("step 3: level 2 always opened unless deepen is false", () => {
 test("step 3: in a duel the beam reaches depth 2 within a fixed work limit on at least 80 % of the replayed turns", (t) => {
 	// Limite d'unités de travail ~ 650 000 opérations / ~240 opérations par unité (rapport relevé sur le combat 55005067 :
 	// 489 603 opérations pour 2 044 unités au tour 1, profondeur 2 achevée). ESTIMATION : le rapport n'est pas mesuré ici.
-	const LIMIT = 2700
+	// Fiche 111 : 2 700 → 3 200 (~770 000 opérations). Les états simulés sous 50 % de PV ont de nouveau des variantes de boost : le pic
+	// passe de 2 508 à 3 508 unités ; avec 2 700, 9 états sur 12 seulement (les deux états T5 « hiding » à 3 508 et celui à 3 153 dépassent).
+	const LIMIT = 3200
 	const states = []
 	for (const turn of [5, 36]) for (const life of [244, 200, 300]) for (const hiding of [true, false]) states.push([turn, { life, hiding }])
 	let ok = 0
@@ -297,8 +299,9 @@ test("step 3: the beam gets 95 % of the operations, in a duel too", async () => 
 })
 
 // Fiche 107 : les parents d'un niveau sont développés un à un tant que le reste couvre le plus cher déjà développé (garde par parent) ;
-// avant, la marge `NODE_COST_MARGIN` (0,55) fixait leur nombre d'avance. Ici, les parents du niveau 2 coûtent 503, 293, 593, 256 et
-// 436 unités pour 427 au niveau 1 (relevé) : avec 2,5 fois le niveau 1 restant (1 067 unités), la garde arrête le niveau avant le 3e.
+// avant, la marge `NODE_COST_MARGIN` (0,55) fixait leur nombre d'avance. Ici, les parents du niveau 2 coûtent 1 253, 543, 593, 256 et
+// 436 unités pour 427 au niveau 1 (relevé ; 503 et 293 pour les deux premiers avant la fiche 111, qui rend les boosts aux états simulés
+// sous 50 % de PV) : avec 6,5 fois le niveau 1 restant (2 776 unités), la garde arrête le niveau avant le 3e (avant : 2,5 fois).
 test("step 3: the next level opens only the nodes the measured cost of a node allows, and none if it cannot pay one", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	// 250 opérations simulées par unité de travail ; `cap` : opérations permises au total.
@@ -313,7 +316,7 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	const one = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) })
 	const level1 = one.work * 250
 	w = fresh()
-	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 3.5) })
+	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 7.5) })
 	assert.equal(roomy.result.depth, 2)
 	const opened = new Set(roomy.result.beam.map((node) => node.steps[0].key))
 	const firstLevel = one.result.beam.map((node) => node.steps[0].key)
@@ -326,10 +329,11 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	assert.equal(poor.result.best.steps[0].key, one.result.best.steps[0].key)
 })
 
-// Avant la fiche 107, 2 fois le niveau 1 restant ouvraient 3 nœuds sur 5 (marge 0,55) : 1 389 unités pour 854 restantes, dépassement
-// que ce test ne voyait pas (plafond désactivé). Avec la garde par parent, 4 fois le niveau 1 restant (1 708 unités) ouvrent 3 parents
-// (1 389 unités) : le 4e n'est pas tenté, car il ne reste que 319 unités pour un parent qui en a coûté jusqu'à 593.
-test("heavy turn: 4.0 x the level-1 cost remaining opens 3 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
+// Avant la fiche 107, 2 fois le niveau 1 restant ouvraient 3 nœuds sur 5 (marge 0,55), au-delà du reste, dépassement que ce test ne
+// voyait pas (plafond désactivé). Avec la garde par parent, 8 fois le niveau 1 restant (3 416 unités) ouvrent 3 parents (2 389 unités) :
+// le 4e n'est pas tenté, car il ne reste que 1 027 unités pour un parent qui en a coûté 1 253. Avant la fiche 111 (parents moins chers,
+// voir « step 3 ») : 4 fois le niveau 1 restant.
+test("heavy turn: 8.0 x the level-1 cost remaining opens 3 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const budgetOf = (cap) => new class extends BookBudget {
@@ -345,11 +349,11 @@ test("heavy turn: 4.0 x the level-1 cost remaining opens 3 of 5 nodes, one by on
 		let w = replay(5)
 		const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) }).work * 250
 		w = replay(5); initLeekLogging(errors); lines.length = 0
-		const budget = budgetOf(level1 * 5)
+		const budget = budgetOf(level1 * 9)
 		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget })
 		assert.match(lines.join("\n"), /beam nodes bound \(5 > 3\)/)
 		assert.equal(run.result.depth, 2, "3 complete parents: the partial level is kept")
-		assert.ok(budget.ops() <= level1 * 5, "the rest is never overrun")
+		assert.ok(budget.ops() <= level1 * 9, "the rest is never overrun")
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor
@@ -375,8 +379,8 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 		const roomy = run({ depth: 2, budget: budgetOf(level1 * 100) })
 		assert.equal(roomy.result.result.depth, 2)
 		assert.deepEqual(roomy.lines, [])
-		// 2,5 fois le niveau 1 restant : la garde par parent arrête le niveau 2 après 2 parents (voir « step 3 »).
-		const narrow = run({ depth: 2, budget: budgetOf(level1 * 3.5) })
+		// 6,5 fois le niveau 1 restant (avant la fiche 111 : 2,5) : la garde par parent arrête le niveau 2 après 2 parents (voir « step 3 »).
+		const narrow = run({ depth: 2, budget: budgetOf(level1 * 7.5) })
 		assert.equal(narrow.lines.length, 1, narrow.lines.join("\n"))
 		assert.match(narrow.lines[0], /^SEARCH CUT \[livre\] cause=beam nodes bound \(\d+ > 2\) ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
 		const poor = run({ depth: 2, budget: budgetOf(level1 * 1.5) })
@@ -395,8 +399,10 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 
 // Combat 55027536 (e7ef19c) : les nœuds du niveau 2 coûtaient environ la moitié du nœud du niveau 1. Simulé ici par un travail du
 // niveau 2 deux fois moins cher. Un nombre de nœuds fixé d'avance (reste / (coût du niveau 1 × marge)) en ouvrait 3 avec la marge 1,2 ;
-// la garde par parent lit le coût réel de chaque parent et ouvre les 5. La marge ne décide plus que du premier parent : 1,0.
-test("fight 55027536: level-2 nodes at half the level-1 cost, 3.6 x the level-1 cost remaining open all 5 nodes (a count fixed with margin 1.2 gave 3)", async () => {
+// la garde par parent lit le coût réel de chaque parent et ouvre les 5. La marge ne décide plus que du premier parent : 1,0. Depuis la
+// fiche 111 (boosts rendus aux états simulés sous 50 % de PV), le premier parent coûte 1 253 unités au lieu de 503 : 4,6 fois le niveau 1
+// restant au lieu de 3,6 (le compte fixé d'avance donne toujours 3 : 4,6 / 1,2 = 3,8).
+test("fight 55027536: level-2 nodes at half the level-1 cost, 4.6 x the level-1 cost remaining open all 5 nodes (a count fixed with margin 1.2 gave 3)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BookBeam.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
@@ -412,7 +418,7 @@ test("fight 55027536: level-2 nodes at half the level-1 cost, 3.6 x the level-1 
 		const level1 = units1 * 250
 		assert.equal(level1Run.result.beam.length, 5, "5 nodes at the beam")
 		const ops = (work) => work <= units1 ? work * 250 : level1 + (work - units1) * 125
-		const cap = level1 * 4.6
+		const cap = level1 * 5.6
 		const budget = new class extends BookBudget {
 			ops() { return ops(this.work) }
 			remainingOps() { return cap - this.ops() }

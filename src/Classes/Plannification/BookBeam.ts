@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 58
+// file version: 59
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -433,11 +433,10 @@ export interface Variant {
 }
 
 /**
- * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined ;
- * toujours undefined sous le seuil de PV `MIN_LIFE_RATIO_FOR_BOOST`.
+ * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined.
+ * Aucun seuil de PV : à PV bas, le danger exposé et le classement des tours mortels jugent la variante.
  */
 export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
-	if (state.life / env.me.maxLife < MIN_LIFE_RATIO_FOR_BOOST) return undefined
 	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
 	let best: BoostItem | undefined
 	for (const boost of env.catalog.boosts) {
@@ -450,8 +449,8 @@ export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimS
 /**
  * Le meilleur boost de résistance (Solidification) ou de sagesse (Connaissance) PRÊT, ou undefined. Il ne sert qu'à amplifier un
  * bouclier (résistance) ou un soin (sagesse) lancé APRÈS lui : proposé seulement si une puce de ce type est prête, permise par le
- * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal : c'est
- * justement sous ce seuil que bouclier et soin servent. Aucun effet du même type déjà actif.
+ * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal.
+ * Aucun effet du même type déjà actif.
  */
 function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
 	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
@@ -472,7 +471,7 @@ function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "w
 
 /**
  * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM),
- * sans empiler un effet déjà actif. Sous le seuil de PV `MIN_LIFE_RATIO_FOR_BOOST` : aucune. Le boost de PT est lancé
+ * sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
  * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
  * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain.
  */

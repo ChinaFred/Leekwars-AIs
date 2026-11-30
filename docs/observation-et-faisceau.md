@@ -128,7 +128,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 Pour chaque tour simulé, à partir de chaque état du faisceau :
 
-1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM), on lit le combo
+1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV), on lit le combo
    dans la table, une fois par classe de case (distance, ligne de vue, alignement). Sans tir possible, un candidat par case et par variante
    (contre l'ennemi le plus proche). Cible désignée vivante : elle seule est cible d'un tir principal, du candidat sans tir et du progrès.
    Au tour 1, chaque candidat est construit en étape. Aux tours simulés, ils sont notés sans être construits (même calcul) et seuls sont
