@@ -206,6 +206,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    non mortelle d'abord, puis étape qui **gagne le combat** (`outcome.won` : le dernier ennemi meurt avec la marge de 10 %). Le combat
    s'arrête dès qu'une seule équipe vit : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après.
    Une mise à mort sans la marge n'est pas promue, et les tours simulés gardent l'ordre du score (`betterStep`).
+   Entre deux étapes gagnantes (`betterWin`) : d'abord celle dont le **jet minimal** tue (`TurnStep.certain` : par lancer, chaque feature à
+   sa valeur minimale `BookItem.lows` × (1 + force / 100), sans critique, boucliers de la cible retirés à chaque coup, arrondi ; poison pur : 0 ;
+   avec une suite, chaque cible), puis le moindre danger de la case finale, la plus grande marge moyenne (dégâts moyens × critiques / PV), le
+   moins de PM, puis le score. Ni le score d'abord (un soin n'y vaut plus rien), ni le moins de PT (ils ne servent plus).
 
 ### Passage au tour simulé suivant
 
@@ -246,7 +250,7 @@ les tours imaginés.
 ### Choix du meilleur plan
 
 - Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 non mortel d'abord, puis tour 1 gagnant (`outcome.won`), puis le
-  score total, puis le danger du tour 1. Ni les PT ni les PM n'y entrent.
+  score total, puis le danger du tour 1. Ni les PT ni les PM n'y entrent. Deux tours 1 gagnants : `betterWin`, comme au tri des étapes.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : la cible désignée, sinon l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`), puces, protections,

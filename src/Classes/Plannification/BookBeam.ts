@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -302,6 +302,8 @@ export interface TurnStep {
 	/** Danger de la case finale AVANT la mise à mort de ce tour (morts de l'état retirés) : relu par soin, bouclier et invocation ajoutés. */
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
+	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
+	readonly certain: boolean
 	readonly lethal: boolean
 	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
 	readonly limit: number
@@ -656,6 +658,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) })
 	}
+	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
+	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0) + (summon?.value.total ?? 0)
@@ -667,11 +671,41 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, lethal, limit, score, fleePenalty: 0,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, certain, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
 		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second }
 	}
+}
+
+/**
+ * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
+ * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
+ * coup (relatif puis absolu, plancher 0), arrondi. Un poison pur n'inflige rien ce tour : 0.
+ */
+function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
+	const items = env.catalog.book.items
+	const factor = 1 + Math.max(0, force) / 100
+	const relative = Math.max(0, Math.min(100, target.enemy.relativeShield || 0))
+	const absolute = Math.max(0, target.enemy.absoluteShield || 0)
+	let total = 0
+	for (const index of combo.items) {
+		for (const low of items[index]!.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
+	}
+	return total
+}
+
+/**
+ * Le jet minimal tue-t-il chaque cible du plan (la cible, et celle de la suite s'il y en a une) ? Force du tour : base, boosts actifs
+ * et boosts lancés par la variante (`BoostItem.gain`, comme la table).
+ */
+function minRollKills(env: BeamEnv, p: Plan): boolean {
+	if (p.target === null) return false
+	let force = env.catalog.base.strength
+	for (const buff of p.state.buffs) if (buff.stat === "strength") force += buff.value
+	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
+	return minRollOf(env, p.combo, p.target, force) >= p.target.life &&
+		(p.follow === undefined || minRollOf(env, p.follow.combo, p.follow.target, force) >= p.follow.target.life)
 }
 
 /**
@@ -781,7 +815,26 @@ function betterStep(a: Rank, b: Rank): number {
  * passe devant rien.
  */
 function betterPlayedStep(a: TurnStep, b: TurnStep): number {
-	return Number(a.lethal) - Number(b.lethal) || Number(b.outcome.won) - Number(a.outcome.won) || betterStep(a, b)
+	return Number(a.lethal) - Number(b.lethal) || Number(b.outcome.won) - Number(a.outcome.won) ||
+		(a.outcome.won ? betterWin(a, b) : betterStep(a, b))
+}
+
+/** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
+function marginOf(step: TurnStep): number {
+	const critical = step.plan.critical
+	const first = step.target === null ? 0 : step.net * critical / step.target.life
+	return step.follow === null ? first : Math.min(first, step.follow.net * critical / step.follow.target.life)
+}
+
+/**
+ * Entre deux étapes gagnantes du tour joué (`won` est jugé sur la MOYENNE des dégâts) : d'abord celle dont le jet minimal tue
+ * (`TurnStep.certain`), puis le moindre danger de la case finale (si le jet échoue), la plus grande marge moyenne, le moins de PM, puis
+ * le score. Pas le score d'abord : il ne diffère que par des crédits sans valeur une fois le combat gagné (soin, soutien) ; ni le
+ * moins de PT : ceux qui restent ne servent à rien dans un tour qui gagne.
+ */
+function betterWin(a: TurnStep, b: TurnStep): number {
+	return Number(b.certain) - Number(a.certain) || a.danger - b.danger || marginOf(b) - marginOf(a) ||
+		a.beforeMp + a.afterMp - b.beforeMp - b.afterMp || b.score - a.score
 }
 
 /**
@@ -1925,10 +1978,15 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 
 /**
  * Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis ceux dont le
- * tour 1 gagne le combat (`betterPlayedStep` : même rang que les étapes du tour joué), puis le score, puis le danger du tour 1.
+ * tour 1 gagne le combat (`betterPlayedStep` : même rang que les étapes du tour joué), puis le score, puis le danger du tour 1. Deux
+ * tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score d'un soin inutile rendrait la tête au jet le plus faible).
  */
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
-	return selectTop(nodes, width, (a, b) => Number(a.steps[0]?.lethal ?? false) - Number(b.steps[0]?.lethal ?? false) ||
-		Number(b.steps[0]?.outcome.won ?? false) - Number(a.steps[0]?.outcome.won ?? false) ||
-		b.score - a.score || (a.steps[0]?.danger ?? 0) - (b.steps[0]?.danger ?? 0))
+	return selectTop(nodes, width, (a, b) => {
+		const first = a.steps[0]
+		const second = b.steps[0]
+		return Number(first?.lethal ?? false) - Number(second?.lethal ?? false) ||
+			Number(second?.outcome.won ?? false) - Number(first?.outcome.won ?? false) ||
+			(first?.outcome.won === true ? betterWin(first, second!) : b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0))
+	})
 }

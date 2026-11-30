@@ -1126,3 +1126,51 @@ test("victory rank, journal: a winning step is marked `won` in the beam and chos
 		initLeekLogging(previous)
 	}
 })
+
+// Départage des étapes gagnantes (fiche 103). `won` est jugé sur les dégâts moyens (>= 1,1 x PV) : entre deux étapes gagnantes, celle
+// dont le jet MINIMAL tue passe devant (puis le moindre danger, la plus grande marge moyenne, le moins de PM). Avant : le moins de PT.
+// Rejeu du combat 55082496, tour 12 : Kassbi à 327 PV, force 160, 10 PT ; magnum (5 PT, 25 à 40, 2 tirs, portée 1 à 8) ; protéine prête
+// (3 PT, +80 à 100 de force) ; flash en recharge ; dernier ennemi à 100 PV à 6 cases ; danger 273,79 partout. « magnum + protéine »
+// (8 PT, jet minimal 25 x 3,5 = 87,5, soit 88) était retenu devant « magnum + magnum » (10 PT, jet minimal 2 x 25 x 2,6 = 130), à la même
+// note 150 ; l'ennemi a survécu à 10 PV.
+const magnum = () => ({ id: 47, name: "magnum", cost: 5, minRange: 1, maxRange: 8, needsLos: false, launchType: 7, maxUses: 2, area: 1, features: [feature(1, 25, 40)] })
+const replayWorld = (chips = []) => {
+	const w = world({ life: 327, strength: 160, tp: 10, enemies: [[12, 5, 100, { maxLife: 300 }]], danger: () => 273.79,
+		chips: [chip(11, "protein", 3, 4, [feature(3, 80, 100, 2)]), chip(20, "flash", 3, 1, [feature(1, 32, 35)], { currentCooldown: 1 }), ...chips] })
+	const weapon = magnum()
+	w.me.weapon = weapon
+	w.me.weapons = [weapon]
+	w.me.maxLife = 327
+	return w
+}
+const firstOf = (run) => {
+	const step = run.result.best.steps[0]
+	return { names: names(run, step), boosts: step.boosts.map((b) => b.chip.name), supports: step.supports.map((s) => s.chip.name), won: step.outcome.won }
+}
+
+test("winning steps tie-break, replay of 55082496 T12: the combo whose minimal roll kills (magnum + magnum) is kept", () => {
+	let w = replayWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const boosted = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.combo.items.length === 1)
+	assert.ok(boosted !== undefined && boosted.score === 150 && boosted.tpUsed === 8, "magnum + protein wins on average, note 150, 8 PT")
+	assert.equal(boosted.certain, false, "minimal roll 88 < 100 PV")
+	assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true })
+	assert.deepEqual([run.result.best.steps[0].certain, run.result.best.steps[0].score], [true, 150], "minimal roll 130 >= 100 PV, same note")
+	w = replayWorld()
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	assert.deepEqual([plan.weaponShots, plan.boost?.chips?.length ?? 0], [2, 0], "two shots, no boost")
+})
+
+// Même monde, puce de soin à 2 PT et 27 PV manquants : « magnum + protéine + soin » (10 PT) gagne aussi en moyenne, à une note plus haute
+// (160 contre 150, crédit du soin) ; magnum + magnum reste retenu, au tri des étapes comme au classement des nœuds (`selectNodes`).
+test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnum + protein + heal at a higher note", () => {
+	const heal = () => chip(13, "cure", 2, 2, [feature(2, 20, 20)])
+	for (const depth of [1, 3]) {
+		const w = replayWorld([heal()])
+		w.me.life = 300
+		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: depth > 1 })
+		const healed = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.supports.length === 1)
+		assert.ok(healed !== undefined && healed.score === 160, `depth ${depth}: magnum + protein + heal wins on average at 160`)
+		assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true }, `depth ${depth}`)
+	}
+})

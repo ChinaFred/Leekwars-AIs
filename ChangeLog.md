@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : entre deux étapes gagnantes, celle dont le jet minimal tue passe devant (puis moindre danger, marge), non la moins chère en PT ; magnum + magnum devant magnum + protéine.
 - 2026-11-30 — Livre : au tour joué, l'étape qui tue le dernier ennemi avec la marge passe devant toute autre (soin, invocation, attente) ; recherche arrêtée au niveau 1 ; marqueur `won` au journal.
 - 2026-11-30 — Livre : la pénalité de fuite juge l'action lancée (soin, bouclier, soutien d'allié, invocation), plus un reste de bouclier ; change avec un bouclier actif.
 - 2026-11-30 — Livre : le repli d'un groupe tir + soutien d'allié garde le nom du groupe (une seule place dans le faisceau au lieu de deux) ; jamais produit en combat.

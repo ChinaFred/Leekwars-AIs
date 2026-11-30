@@ -61,7 +61,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 | `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) | 1 | 1 | 0 |
 
 - Part d'un ennemi mort (`defense`) : `ThreatMap.breakdownAt`, `BeamEnv.partAt` ; cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés.
-- Rangs du tour joué, avant le score (`betterPlayedStep`, `selectNodes`) : non mortel d'abord, puis gagnant (`won` : dernier ennemi tué avec la marge `KILL_MARGIN`, fin du combat). Tour 1 mortel : seulement si tous le sont ; `survival` ne départage qu'eux (0 : le plus de dégâts ; 1 : le moins exposé). Limite létale : danger exposé ≥ PV + soin du tour ; duel : « Profondeur et budget du faisceau ».
+- Rangs du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : non mortel, puis gagnant (`won` : dernier ennemi tué avec `KILL_MARGIN`) ; entre gagnants, `betterWin` : jet minimal qui tue, moindre danger, marge moyenne, moins de PM. Tour 1 mortel : si tous le sont, `survival` départage (0 : dégâts ; 1 : moins exposé). Létal : exposé ≥ PV + soin ; duel : « Profondeur et budget ».
 
 ### Profondeur et budget du faisceau
 - Niveau 1 toujours complet ; niveau 2 **toujours ouvert** (`worthDeepening`, seul `deepen: false` l'interdit), sauf si le meilleur tour 1 gagne (arrêt, `skipped level 2: turn 1 wins the fight`) ; niveau 3 tenté tant que le livre a consommé moins de `BOOK_DEEPEN_FRACTION` = 0,30 du total, ou sans cette condition si `investsInBoost` (un boost sans tir ne se juge qu'aux tours suivants).
