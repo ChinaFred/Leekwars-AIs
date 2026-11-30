@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { featuresOf } from "./ShotPlan.js"
 
 /** Nombre maximal de tours adverses conservés par ennemi (mémoire bornée). */
 export const MAX_TURN_LOG = 8
 
-/** Tours les plus récents pris en compte pour juger la posture. */
+/** Tours les plus récents pris en compte pour juger la posture (journal seul depuis la fiche 214 : aucune décision ne la lit). */
 export const STANCE_WINDOW = 5
 
 /**
