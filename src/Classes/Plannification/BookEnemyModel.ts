@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
+import type { ShotHit } from "../Context/ShotPlan.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
@@ -90,9 +91,9 @@ export interface KnownDanger {
 	readonly danger: number
 	/**
 	 * Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement), avec les ticks de poison de son plan qui tombent après mon
-	 * prochain tour (`EnemyThreat.later`) ; absentes : aucune part connue.
+	 * prochain tour (`EnemyThreat.later`) et les coups de son plan (`EnemyThreat.hits`) ; absentes : aucune part connue.
 	 */
-	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly later?: readonly number[] }>
+	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly later?: readonly number[]; readonly hits?: readonly ShotHit[] }>
 }
 
 /**
@@ -128,6 +129,13 @@ export function partOf(entry: KnownDanger | null, enemyId: number): number {
 	if (entry === null || entry.parts === undefined) return 0
 	for (const part of entry.parts) if (part.enemyId === enemyId) return part.damage
 	return 0
+}
+
+const NO_PARTS: NonNullable<KnownDanger["parts"]> = []
+
+/** Parts par ennemi de cette case connue (coups des plans compris) ; vide sans case ou sans part. */
+export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["parts"]> {
+	return entry === null || entry.parts === undefined ? NO_PARTS : entry.parts
 }
 
 const NO_POISON: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> = []

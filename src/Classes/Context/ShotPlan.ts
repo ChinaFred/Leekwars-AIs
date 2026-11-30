@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -409,6 +409,20 @@ export interface ShotStep {
 	readonly stacks: boolean
 }
 
+/**
+ * Coups identiques d'un plan ennemi sur ma case (moteur `EffectDamage`) : `count` coups de valeur moyenne `amount` avant mes boucliers ;
+ * `shielded` faux pour un tick de poison (aucun bouclier ne le réduit, `EffectPoison`) ; `relative` (%) et `absolute` : vulnérabilité
+ * que le plan a posée sur moi AVANT ces coups (bouclier négatif : dégâts en plus), absente : 0. Le livre y retire mes boucliers coup
+ * par coup : max(0, amount × (1 − (mon relatif − relative) / 100) − (mon absolu − absolute)).
+ */
+export interface ShotHit {
+	readonly amount: number
+	readonly count: number
+	readonly shielded: boolean
+	readonly relative?: number
+	readonly absolute?: number
+}
+
 /** Un item offensif prêt à être planifié (valeurs déjà calculées une fois par ennemi). */
 export interface ShotCandidate {
 	readonly item: ShotItem
@@ -423,6 +437,8 @@ export interface ShotCandidate {
 	readonly ratio: number
 	/** Coups de dégâts d'un lancer (features DAMAGE : chacun gagne la vulnérabilité absolue) ; absent : 1. Carte de danger. */
 	readonly hits?: number
+	/** Valeur moyenne de chaque coup de dégâts d'un lancer, dans l'ordre des features (`threatCandidate`) ; absent : coups inconnus. */
+	readonly amounts?: readonly number[]
 	/** Étapes d'un lancer qui pose une vulnérabilité sur la cible (`threatCandidate`) ; absent : il n'en pose aucune. */
 	readonly steps?: readonly ShotStep[]
 	/** Part de `damage` qui est du poison cumulable (par lancer, son 1er tick) : ni boucliers ni vulnérabilité ne la changent. Absent : 0. */
@@ -469,6 +485,7 @@ export function threatCandidate(
 	const factor = statFactor(strength) * amplified
 	const poisonFactor = statFactor(magic) * amplified
 	const steps: ShotStep[] = []
+	const amounts: number[] = []
 	const later: number[] = []
 	const laterOnce: number[] = []
 	let hits = 0
@@ -482,6 +499,7 @@ export function threatCandidate(
 		if (feature.type === Effect.DAMAGE) {
 			hits++
 			direct += mean * factor
+			amounts.push(mean * factor)
 			steps.push({ kind: STEP_HIT, value: mean * factor, stacks: false })
 			continue
 		}
@@ -503,7 +521,7 @@ export function threatCandidate(
 	const candidate = candidateOf(item, isChip, direct + poison, vulnerable || poisonOnce > 0)
 	if (candidate === null) return null
 	return {
-		...candidate, hits, ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {}),
+		...candidate, hits, amounts, ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {}),
 		...(later.length > 0 ? { later } : {}), ...(laterOnce.length > 0 ? { laterOnce } : {})
 	}
 }
@@ -541,6 +559,8 @@ export interface ShotPlan {
 	readonly tpUsed: number
 	/** Ticks suivants du poison du plan (`ShotCandidate.later`), hors `damage` : [au début de mon 2e tour suivant, 3e…] ; absent : aucun. */
 	readonly later?: readonly number[]
+	/** Coups du plan (`ShotHit`), dans l'ordre joué ; absent si un de ses candidats n'a pas ses coups (`ShotCandidate.amounts`). */
+	readonly hits?: readonly ShotHit[]
 }
 
 export const EMPTY_PLAN: ShotPlan = { damage: 0, weapon: null, weaponShots: 0, chips: [], tpUsed: 0 }
@@ -552,6 +572,20 @@ interface ShotState {
 	readonly source: ShotCandidate | null
 	readonly casts: number
 	readonly previous: ShotState | null
+}
+
+/**
+ * Coups de `times` lancers d'un candidat (`ShotHit`) ajoutés à `into`, sous la vulnérabilité `relative` / `absolute` déjà posée : chaque
+ * coup de dégâts, le tick de poison cumulable de chaque lancer et, une fois, celui du poison non cumulable. Faux si ses coups sont inconnus.
+ */
+function addHits(into: ShotHit[], candidate: ShotCandidate, times: number, relative = 0, absolute = 0): boolean {
+	if (candidate.amounts === undefined) return false
+	if (times <= 0) return true
+	const vulnerable = relative !== 0 || absolute !== 0 ? { relative, absolute } : {}
+	for (const amount of candidate.amounts) into.push({ amount, count: times, shielded: true, ...vulnerable })
+	if ((candidate.poison ?? 0) > 0) into.push({ amount: candidate.poison!, count: times, shielded: false })
+	if ((candidate.poisonOnce ?? 0) > 0) into.push({ amount: candidate.poisonOnce!, count: 1, shielded: false })
+	return true
 }
 
 /** Ticks suivants du poison de `times` lancers d'un candidat (cumulable × lancers, non cumulable une fois), ajoutés à `into`. */
@@ -585,7 +619,7 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
  * Sac à dos de `planShots` sans vulnérabilité : dégâts additifs, un lancer vaut `damage` quel que soit l'ordre, plus `poisonOnce` une
  * fois pour un item lancé au moins une fois (sac à dos par groupe : chaque item est traité une fois, tous ses nombres de lancers).
  */
-function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[]): ShotPlan {
+function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[], relative = 0, absolute = 0): ShotPlan {
 	let states: Array<ShotState | undefined> = new Array(budget + 1)
 	states[0] = { damage: 0, shots: 0, source: null, casts: 0, previous: null }
 	if (weapon !== null && Number.isInteger(weapon.cost)) {
@@ -637,7 +671,9 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 	}
 	const picked: Chip[] = []
 	const later: number[] = []
-	if (weapon !== null) addLater(later, weapon, best.shots)
+	const hits: ShotHit[] = []
+	let known = true
+	if (weapon !== null) { addLater(later, weapon, best.shots); known = addHits(hits, weapon, best.shots, relative, absolute) }
 	for (let i = groups.length - 1; i >= 0; i--) {
 		const group = groups[i]!
 		if (group.source === null) continue
@@ -645,6 +681,7 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 			picked.push(group.source.item as Chip)
 		}
 		addLater(later, group.source, group.casts)
+		known = addHits(hits, group.source, group.casts, relative, absolute) && known
 	}
 	return {
 		damage: best.damage,
@@ -652,7 +689,8 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 		weaponShots: best.shots,
 		chips: picked,
 		tpUsed,
-		...(later.length > 0 ? { later } : {})
+		...(later.length > 0 ? { later } : {}),
+		...(known ? { hits } : {})
 	}
 }
 
@@ -788,7 +826,7 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 		const relative = exposure(false)
 		const rest = plainWeapon === null && plainChips.length === 0 ? EMPTY_PLAN : plainPlan(budget - spent[v]!,
 			plainWeapon === null ? null : exposedCandidate(plainWeapon, absolute, relative),
-			plainChips.map((chip) => exposedCandidate(chip, absolute, relative)))
+			plainChips.map((chip) => exposedCandidate(chip, absolute, relative)), relative, absolute)
 		const total = value[v]! + rest.damage
 		const tp = spent[v]! + rest.tpUsed
 		if (total > bestTotal || (total === bestTotal && bestVector >= 0 && tp < bestTp)) {
@@ -808,13 +846,39 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 	const shots = order.length - posed.length + bestRest.weaponShots
 	const later: number[] = [...bestRest.later ?? []]
 	for (const entry of posing) addLater(later, entry.candidate, order.filter((cast) => cast === entry).length)
+	// Coups dans l'ordre joué : chaque lancer qui pose une vulnérabilité lit celle des lancers d'avant (mêmes calculs que la programmation
+	// dynamique), les autres la vulnérabilité finale (`plainPlan`).
+	const hits: ShotHit[] = []
+	let known = bestRest === EMPTY_PLAN || bestRest.hits !== undefined
+	counts.fill(0)
+	for (const entry of order) {
+		const j = posing.indexOf(entry)
+		if (entry.candidate.amounts === undefined) { known = false; break }
+		let absolute = exposure(true)
+		let relative = exposure(false)
+		let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
+		let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
+		for (const step of entry.candidate.steps!) {
+			if (step.kind === STEP_HIT) hits.push({ amount: step.value, count: 1, shielded: true, ...(relative !== 0 || absolute !== 0 ? { relative, absolute } : {}) })
+			else if (step.kind === STEP_ABSOLUTE) {
+				if (step.stacks) absolute += step.value
+				else { absolute += step.value - onceAbsolute; onceAbsolute = step.value }
+			} else if (step.stacks) relative += step.value
+			else { relative += step.value - onceRelative; onceRelative = step.value }
+		}
+		if ((entry.candidate.poison ?? 0) > 0) hits.push({ amount: entry.candidate.poison!, count: 1, shielded: false })
+		if (counts[j] === 0 && (entry.candidate.poisonOnce ?? 0) > 0) hits.push({ amount: entry.candidate.poisonOnce!, count: 1, shielded: false })
+		counts[j]!++
+	}
+	if (known && bestRest.hits !== undefined) hits.push(...bestRest.hits)
 	return {
 		damage: bestTotal,
 		weapon: shots > 0 && weapon !== null ? (weapon.item as Weapon) : null,
 		weaponShots: shots,
 		chips: [...posed, ...bestRest.chips],
 		tpUsed: bestTp,
-		...(later.length > 0 ? { later } : {})
+		...(later.length > 0 ? { later } : {}),
+		...(known ? { hits } : {})
 	}
 }
 

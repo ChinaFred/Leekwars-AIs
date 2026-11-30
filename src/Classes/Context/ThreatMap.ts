@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -14,6 +14,7 @@ import {
 	infoOf,
 	ItemInfo,
 	planShots,
+	ShotHit,
 	ShotCandidate,
 	ShotItem,
 	ShotPlan,
@@ -349,6 +350,11 @@ export interface EnemyThreat {
 	 * suivant, 3e…] (`ShotPlan.later`) ; absent : aucun. Le faisceau les retire de mes PV simulés (`BookBeam.nextState`).
 	 */
 	readonly later?: readonly number[]
+	/**
+	 * Coups du plan retenu (`ShotPlan.hits`, même objet que le plan mémoïsé : aucun coût par case) : le faisceau y retire mes boucliers coup
+	 * par coup (`BookBeam.ts`) ; absent : coups inconnus (borne d'une déduction).
+	 */
+	readonly hits?: readonly ShotHit[]
 }
 
 /** Une case que je peux atteindre, avec son danger. */
@@ -622,9 +628,10 @@ const WEAPON_SLOTS = 32
  */
 function scaled(candidate: ShotCandidate, factor: number): ShotCandidate {
 	const steps = candidate.steps?.map((step) => ({ ...step, value: step.value * factor }))
-	const { poison, poisonOnce, later, laterOnce } = candidate
+	const { poison, poisonOnce, later, laterOnce, amounts } = candidate
 	return {
 		...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor, ...(steps === undefined ? {} : { steps }),
+		...(amounts === undefined ? {} : { amounts: amounts.map((amount) => amount * factor) }),
 		...(poison === undefined ? {} : { poison: poison * factor }), ...(poisonOnce === undefined ? {} : { poisonOnce: poisonOnce * factor }),
 		...(later === undefined ? {} : { later: later.map((tick) => tick * factor) }),
 		...(laterOnce === undefined ? {} : { laterOnce: laterOnce.map((tick) => tick * factor) })
@@ -1199,7 +1206,8 @@ function bestThreat(
 		boostTp: variants[bestVariant]!.boostTp,
 		strengthGain: variants[bestVariant]!.strengthGain,
 		tpGain: variants[bestVariant]!.tpGain,
-		...(best.later === undefined ? {} : { later: best.later })
+		...(best.later === undefined ? {} : { later: best.later }),
+		...(best.hits === undefined ? {} : { hits: best.hits })
 	}
 }
 
@@ -1555,7 +1563,8 @@ function zoneThreat(
 		boostTp: variant.boostTp,
 		strengthGain: variant.strengthGain,
 		tpGain: variant.tpGain,
-		...(outcome.plan.later === undefined ? {} : { later: outcome.plan.later })
+		...(outcome.plan.later === undefined ? {} : { later: outcome.plan.later }),
+		...(outcome.plan.hits === undefined ? {} : { hits: outcome.plan.hits })
 	}
 }
 

@@ -153,10 +153,11 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
      `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus. C'est le danger affiché
      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
-   - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
-     n'est consommé, seule la durée les fait tomber), retirés une fois du total (borne sûre) ; 0 si le tir tue le
-     dernier ennemi ;
-   - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
+   - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
+     n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
+     `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
+   - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
+     changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
      tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers

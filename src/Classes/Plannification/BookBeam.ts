@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 64
+// file version: 65
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -13,6 +13,7 @@ import {
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -264,6 +265,11 @@ export interface BeamEnv {
 	 * que le danger, qui n'en compte que le 1er) : retirés de mes PV au tour simulé où ils tombent (`nextPoison`). Absent : aucun.
 	 */
 	poisonAt?(cell: Cell, k: number): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>
+	/**
+	 * Parts de `dangerAt(cell, k)` par ennemi avec les coups de son plan retenu (`EnemyThreat.hits`, même case connue) : mes boucliers y sont
+	 * retirés coup par coup (`shieldedExposure`). Absente, ou part sans coups : borne d'une déduction.
+	 */
+	partsAt?(cell: Cell, k: number): ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[] }>
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
 	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
@@ -724,6 +730,43 @@ function withoutPart(env: BeamEnv, danger: number, cell: Cell, enemyId: number, 
 	return part > 0 ? Math.max(0, danger - part) : danger
 }
 
+/** Borne sûre d'une déduction : mes boucliers retirés une fois du danger total de la case (la létalité la garde ; `shieldCredit` du repli gelé). */
+function boundExposure(danger: number, absolute: number, relative: number): number {
+	return danger - Math.min(danger, absolute + danger * relative / 100)
+}
+
+/**
+ * Danger exposé sous mes boucliers (`absolute`, `relative` % plafonné à 100). Moteur (`EffectDamage`) : chaque coup perd le relatif puis
+ * l'absolu, plancher 0 ; le poison passe. Pour chaque ennemi de la case dont le plan retenu donne ses coups (`BeamEnv.partsAt`) et qui
+ * n'est pas retiré (`removed` : morts de l'état, cibles tuées sans gagner, leurs invocations) : Σ coups × max(0, valeur × (1 − (relatif −
+ * vulnérabilité) / 100) − (absolu − vulnérabilité absolue)) ; le reste du danger (coffres, coups inconnus) garde la borne d'une déduction.
+ * Minorant : sous bouclier, l'ennemi peut préférer un autre plan à gros coups ; la létalité lit donc `boundExposure`. Null si aucun coup
+ * n'est connu sur la case : la borne seule vaut alors.
+ */
+function shieldedExposure(
+	env: BeamEnv, cell: Cell, k: number, danger: number, removed: readonly number[], absolute: number, relative: number
+): number | null {
+	const parts = env.partsAt?.(cell, k)
+	if (parts === undefined || parts.length === 0) return null
+	let known = 0
+	let exposed = 0
+	for (const part of parts) {
+		if (part.hits === undefined || removed.includes(part.enemyId)) continue
+		known += part.damage
+		for (const hit of part.hits) {
+			exposed += hit.count * (!hit.shielded ? hit.amount
+				: Math.max(0, hit.amount * (1 - (relative - (hit.relative ?? 0)) / 100) - (absolute - (hit.absolute ?? 0))))
+		}
+	}
+	return known === 0 ? null : Math.min(danger, exposed + boundExposure(Math.max(0, danger - known), absolute, relative))
+}
+
+/** `enemy` et ses invocations (`StateFacts.summons`) : ce qu'une mise à mort retire du danger. */
+function fallenWith(facts: StateFacts, enemy: SimEnemy): readonly number[] {
+	const summons = facts.summons.get(enemy.enemy.id)
+	return summons === undefined ? [enemy.enemy.id] : [enemy.enemy.id, ...summons]
+}
+
 /** Danger de la case dans l'état simulé : `dangerAt` sans la part des ennemis morts (`facts.dead`) ; rien de plus si personne n'est mort. */
 function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): number {
 	let danger = env.dangerAt(cell, k)
@@ -840,9 +883,14 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const followKills = followBlow !== null && followBlow.before >= follow!.target.life
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
-	// Borne sûre : boucliers retirés une fois du danger total de la case (le moteur les retire de chaque coup, la carte ne garde pas les coups).
-	const credit = Math.min(danger, absolute + danger * relative / 100)
-	const exposed = won ? 0 : danger - credit
+	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la
+	// létalité garde la borne d'une déduction (`bound`), sûre tant que la carte n'optimise pas le plan ennemi sous mon bouclier.
+	const bounded = Math.min(danger, absolute + danger * relative / 100)
+	const bound = won ? 0 : danger - bounded
+	const felt = won || (absolute === 0 && relative === 0) ? null
+		: shieldedExposure(env, p.finalCell, p.k, danger, [...facts.dead, ...finishedOf(p, facts)], absolute, relative)
+	const exposed = felt ?? bound
+	const credit = felt === null ? bounded : danger - felt
 	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières.
 	const shields: readonly ShieldBuff[] = cast === null ? state.shields : [...state.shields, ...cast]
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
@@ -854,7 +902,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus.
 	const duel = facts.duel
 	const limit = (state.life + heal) * (duel === null ? 1 : duel.accept)
-	const lethal = !won && (exposed >= limit || (duel !== null && duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * state.life))
+	const lethal = !won && (bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life))
 	const outcome: TurnOutcome = {
 		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
 		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length,
@@ -870,7 +918,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0) + (summon?.value.total ?? 0)
+	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + bound - limit) : 0) + (summon?.value.total ?? 0)
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
 		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +
@@ -1753,6 +1801,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0, lethal: false }
 	const top: Pending[] = []
 	const relative = Math.min(100, facts.relative)
+	// Boucliers actifs : exposition coup par coup (`shieldedExposure`) ; sinon le danger tel quel, sans lecture des coups.
+	const shielded = facts.absolute !== 0 || relative !== 0
 	const accept = facts.duel === null ? 1 : facts.duel.accept
 	const limit = state.life * accept
 	// Limite létale relevée par le vol de vie d'une lecture (`ClassRead.heal`), comme `stepOf` : (PV + soin) × acceptation du duel.
@@ -1791,9 +1841,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			let progress = 0
 			if (prune) {
 				progress = startNearest.distance - nearest
-				credit = Math.min(danger, facts.absolute + danger * relative / 100)
-				exposed = danger - credit
-				judged = facts.duel !== null && facts.duel.riskScale !== 1 ? exposed * facts.duel.riskScale : exposed
+				// Borne pour la létalité (`exposed`), coups des plans retenus pour le score (`felt`), comme `stepOf`.
+				const bounded = Math.min(danger, facts.absolute + danger * relative / 100)
+				exposed = danger - bounded
+				const hits = shielded ? shieldedExposure(env, cell, k, danger, facts.dead, facts.absolute, relative) : null
+				const felt = hits ?? exposed
+				credit = hits === null ? bounded : danger - hits
+				judged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 				lethal = exposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * state.life)
 			}
 			let idleScore: number | null = null
@@ -1871,9 +1925,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const finishes = read.finishes
 						if (finishes && killDanger < 0) {
 							killDanger = withoutFallen(env, facts, danger, cell, k, enemy)
-							killCredit = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
-							killExposed = killDanger - killCredit
-							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? killExposed * facts.duel.riskScale : killExposed
+							const bounded = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
+							killExposed = killDanger - bounded
+							const hits = shielded ? shieldedExposure(env, cell, k, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative) : null
+							const felt = hits ?? killExposed
+							killCredit = hits === null ? bounded : killDanger - hits
+							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 							killLethal = killExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && killExposed >= STANDOFF_NEVER_EXPOSED * state.life)
 						}
 						const heal = read.heal
@@ -1930,14 +1987,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
 						const won = followRead.won
 						const rankDanger = won ? danger : followRead.followSure ? withoutFallen(env, facts, killDanger, cell, k, follow.target, enemy) : killDanger
-						const shield = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
-						const bare = won ? 0 : rankDanger - shield
+						const bounded = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
+						const bare = won ? 0 : rankDanger - bounded
+						const hits = won || !shielded ? null : shieldedExposure(env, cell, k, rankDanger,
+							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])], facts.absolute, relative)
+						const felt = hits ?? bare
+						const shield = hits === null ? bounded : rankDanger - hits
 						const heal = followRead.heal
 						const atLethal = !won && lethalOf(bare, heal)
 						followScratch.damage = followRead.damage
 						followScratch.heal = heal
 						followScratch.shield = won ? 0 : shield
-						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? bare * facts.duel.riskScale : bare
+						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 						followScratch.won = won
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!

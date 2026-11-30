@@ -145,3 +145,47 @@ test("life steal: wisdom 70, 50 HP missing, a 100 shot credits a heal of 7, at t
 	const capped = world({ wisdom: 70, life: 297, weapons: [rifle()], enemies: [[10, 5, 5000]] })
 	for (const step of run(capped).trace.candidates.filter((s) => s.combo.items.length === 1)) assert.equal(step.outcome.heal, 3, "capped at the missing HP")
 })
+
+// --- Constat 3 : mes boucliers retirés coup par coup ----------------------------------------------------------------
+
+const hit = (amount, count, shielded = true) => ({ amount, count, shielded })
+
+test("my shields hit by hit: a 132 danger made of 6 hits of 22 under an active absolute shield of 21 exposes 6, not 111", () => {
+	// Moteur (`EffectDamage`) : le bouclier absolu est retiré de CHAQUE coup : 6 × max(0, 22 − 21) = 6. Avant : 132 − 21 = 111.
+	const w = world({ effects: [{ type: 6, value: 21, turns: 2 }], enemies: [[22, 5, 5000]], danger: () => 132, parts: shares(132, [hit(22, 6)]) })
+	const steps = run(w).trace.candidates
+	assert.ok(steps.length > 0)
+	for (const step of steps) {
+		assert.equal(step.outcome.exposed, 6)
+		assert.equal(step.outcome.shield, 126)
+	}
+})
+
+test("my shields hit by hit: poison ticks pass the shield, the vulnerability the enemy posed before a hit is taken back", () => {
+	// Tick de poison 10 (jamais réduit) ; 2 coups de 30 sous une vulnérabilité absolue de 5 posée avant eux : 2 × (30 − (21 − 5)) = 28.
+	const w = world({ effects: [{ type: 6, value: 21, turns: 2 }], enemies: [[22, 5, 5000]], danger: () => 80,
+		parts: shares(80, [hit(10, 1, false), { amount: 30, count: 2, shielded: true, absolute: 5 }]) })
+	for (const step of run(w).trace.candidates) assert.equal(step.outcome.exposed, 38)
+})
+
+test("my shields hit by hit: spark and helmet ready against 6 x 22, turn 1 casts the helmet (it used to fire 3 sparks)", () => {
+	// 3 étincelles : 36 dégâts, exposé 132 ; 2 étincelles + casque 21 : 24 dégâts, exposé 6. Avant : crédit 21 une fois, exposé 111,
+	// le casque valait 10,5 de score contre 12 pour la 3e étincelle.
+	const spark = chip(50, "spark", 3, 0, [feature(1, 12, 12)], { maxUses: -1 })
+	const helmet = chip(51, "helmet", 3, 3, [feature(6, 21, 21, 3)], { maxUses: 1 })
+	const w = world({ tp: 9, mp: 0, chips: [spark, helmet], enemies: [[10, 5, 5000]], danger: () => 132, parts: shares(132, [hit(22, 6)]) })
+	const first = run(w).result.best.steps[0]
+	assert.deepEqual(first.supports.map((support) => support.chip.name), ["helmet"])
+	assert.equal(first.combo.items.length, 2)
+	assert.equal(first.outcome.exposed, 6)
+})
+
+test("my shields hit by hit: lethality keeps the bound of one deduction (the enemy may switch to a plan of big hits)", () => {
+	// Mitrailleuse 10 × 19 retenue par la carte (190), bouclier 35 : 0 coup par coup, mais le magnum (2 × 65) passerait 60. La létalité
+	// lit la borne : 190 − 35 = 155 >= 59 PV, l'étape reste mortelle ; le score lit 0.
+	const w = world({ life: 59, effects: [{ type: 6, value: 35, turns: 2 }], enemies: [[22, 5, 5000]], danger: () => 190, parts: shares(190, [hit(19, 10)]) })
+	for (const step of run(w).trace.candidates) {
+		assert.equal(step.outcome.exposed, 0)
+		assert.equal(step.lethal, true, "the lethal bound does not go under 60")
+	}
+})
