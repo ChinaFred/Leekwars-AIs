@@ -10,7 +10,7 @@ depend_de: [201]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 203 · PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent
 

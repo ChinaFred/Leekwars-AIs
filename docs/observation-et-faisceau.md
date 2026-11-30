@@ -15,20 +15,20 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
    attaqué, avancé, reculé, soigné, protégé), le dernier coup qu'il m'a porté (montant, arme ou puce supposée) et le cumul
    des dégâts qui lui sont attribués sur tout le combat (effet dont il est le lanceur, ou perte de PV quand il est seul ennemi
    vivant ; avec plusieurs ennemis, un coup instantané n'est attribué à personne, mais l'ennemi devient **suspect** s'il a un item
-   offensif connu et pouvait m'atteindre : PM + portée max ≥ distance ; une invocation suspecte redevient une cible).
+   offensif connu et pouvait m'atteindre : PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible).
 2. **Coffres** : les coffres vivants sont suivis à part. Ils ne sont jamais comptés comme ennemis.
-3. **Cases atteignables** : pour moi, mes alliés et les ennemis, avec les PM de chacun.
-4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient
-   m'y infliger au tour suivant. Elle est calculée à partir des cases atteignables des ennemis, de leurs armes et puces
-   connues prêtes à son prochain tour (recharge du moteur `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1) et de la
-   ligne de vue. Une puce de poison pur (Venin) y vaut son poison total : moyenne × tours × (1 + magie
-   / 100). Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case, moteur
-   `1 − 0,2 × distance`). Le danger des coffres y est ajouté. Dans le moteur, une entité vivante bloque la vue (sauf
-   l'appelant) : la ligne de vue d'une paire (case de tir, case visée) n'est gardée en cache que tant que les entités vivantes
-   autres que l'appelant restent sur leurs cases. Le cache sert ainsi aux cartes d'un même tour (carte du tour, zone à PM + gain,
-   zone visée) et il est vidé au tour suivant, au tour d'un bulbe, ou quand une entité est déplacée, invoquée ou tuée. La carte
-   qu'un chef calcule pour un allié en fin de tour est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent le corps
-   de l'allié (il quittera sa case), pas celui du chef (`Field.lineOfSight` avec l'allié en entité ignorée).
+3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son total
+   (`maxMP`, ou `mp` qui le vaut hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
+4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient m'y infliger au tour
+   suivant, avec les PT et la force de leur prochain tour (même règle que les PM). Elle est calculée à partir des cases atteignables des
+   ennemis, de leurs armes et puces connues prêtes à son prochain tour (recharge du moteur `currentCooldownOf` ≤ 1, sinon recharge suivie ≤
+   1) et de la ligne de vue. Une puce de poison pur (Venin) y vaut son poison total : moyenne × tours × (1 + magie / 100). Un item de zone
+   menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case, moteur `1 − 0,2 × distance`). Le danger des coffres y est
+   ajouté. Dans le moteur, une entité vivante bloque la vue (sauf l'appelant) : la ligne de vue d'une paire (case de tir, case visée) n'est
+   gardée en cache que tant que les entités vivantes autres que l'appelant restent sur leurs cases. Le cache sert ainsi aux cartes d'un
+   même tour (carte du tour, zone à PM + gain, zone visée) et il est vidé au tour suivant, au tour d'un bulbe, ou quand une entité est
+   déplacée, invoquée ou tuée. La carte qu'un chef calcule pour un allié en fin de tour est vue depuis l'allié : les zones ennemies et la
+   ligne de vue ignorent le corps de l'allié (il quittera sa case), pas celui du chef (`Field.lineOfSight` avec l'allié en entité ignorée).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut, car ils coûtent beaucoup
    d'opérations (290 000 à 690 000 pour la zone visée).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des cibles (`targetEnemies`), les positions ceux de tous les vivants.

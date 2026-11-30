@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -69,8 +69,6 @@ export class EnemyProfile extends EntityProfile {
 	readonly turnLog: EnemyTurnRecord[] = []
 	/** Photographie à la fin de mon dernier tour, consommée par la mise à jour suivante. */
 	afterMyTurn: EnemyAfterMyTurn | null = null
-	/** Plus grand `entity.tp` vu pendant mon tour (le TP de l'ennemi à son propre tour n'est pas lisible). */
-	maxTpSeen = 0
 	/** Dernier tour pour lequel les cooldowns ont été avancés. */
 	lastTurn: number
 	/** Dernière observation par « item:cible » d'un effet (détection de nouveaux usages). */

@@ -1007,18 +1007,61 @@ test("EnemyMemory.updateThreatMap: summary, storage, and a map replaced at each 
 	const second = scenario.memory.getThreatMap()
 	assert.notEqual(second, first)
 	assert.equal(second.turn, 2)
-	assert.equal(second.dangerAt(scenario.me.cell), 45) // PT max observés (10), pas les 4 actuels
+	assert.equal(second.dangerAt(scenario.me.cell), 15) // PT lus à ce tour (4) : un tir ; aucun maximum gardé du tour 1
 })
 
-test("EnemyMemory.updateThreatMap: enemy TP = max of entity.tp seen; strength is the current one", () => {
-	const scenario = memoryScenario({ enemyWeapon: weapon({ id: 51, cost: 3, min: 10, max: 10 }), tp: 3 })
-	scenario.enemy.tp = 9
-	scenario.memory.update(scenario.enemy, scenario.me, 2, 1)
-	scenario.enemy.tp = 0 // PT restants nuls à la lecture suivante
+test("EnemyMemory.updateThreatMap: enemy TP and strength are those read this turn (a boost seen at an earlier turn is not kept)", () => {
+	// Hors de son tour, `tp` est son total (moteur `Entity.endTurn`) : 12 PT pendant un boost, 10 PT une fois le boost tombé.
+	const scenario = memoryScenario({ enemyWeapon: weapon({ id: 51, cost: 3, min: 10, max: 10 }), tp: 12 })
+	run(scenario)
+	assert.equal(scenario.memory.getThreatMap().dangerAt(scenario.me.cell), 4 * 10)
+	scenario.enemy.tp = 10
 	scenario.enemy.strength = 100
+	scenario.memory.update(scenario.enemy, scenario.me, 2, 1)
 	run(scenario, 2)
-	assert.equal(scenario.memory.getProfile(2).maxTpSeen, 9)
 	assert.equal(scenario.memory.getThreatMap().dangerAt(scenario.me.cell), 3 * 20) // 3 tirs × 10 × 2
+})
+
+test("EnemyMemory.updateThreatMap: its own TP and strength boosts that end at the start of its turn (turns = 1) are removed", () => {
+	const gun = weapon({ id: 53, cost: 3, min: 10, max: 10 })
+	const dangerWith = (effects) => {
+		const scenario = memoryScenario({ enemyWeapon: gun, tp: 12 })
+		scenario.enemy.strength = 150
+		scenario.enemy.effects = effects(scenario.enemy)
+		run(scenario)
+		return scenario.memory.getThreatMap().dangerAt(scenario.me.cell)
+	}
+	const boost = (type, value, caster, turns = 1) => ({ type, value, caster, turns, critical: false, item: null, target: 2, modifiers: 0 })
+	assert.equal(dangerWith(() => []), 4 * 25) // 12 PT, force 150
+	// Moteur `Entity.startTurn` : un effet non périodique perd un tour au début du tour de son lanceur et disparaît à 0.
+	assert.equal(dangerWith((self) => [boost(32, 3, self)]), 3 * 25) // PT bruts (32), lanceur donné par l'objet : 9 PT
+	assert.equal(dangerWith(() => [boost(6, 50, 2)]), 4 * 20) // force (BUFF_STRENGTH), lanceur donné par l'id : force 100
+	assert.equal(dangerWith((self) => [boost(32, 3, self), boost(6, 50, self)]), 3 * 20)
+})
+
+test("EnemyMemory.updateThreatMap: a boost cast by another entity, or its own boost with turns > 1, stays counted", () => {
+	const gun = weapon({ id: 54, cost: 3, min: 10, max: 10 })
+	const dangerWith = (effects) => {
+		const scenario = memoryScenario({ enemyWeapon: gun, tp: 12 })
+		scenario.enemy.strength = 150
+		scenario.enemy.effects = effects
+		run(scenario)
+		return scenario.memory.getThreatMap().dangerAt(scenario.me.cell)
+	}
+	const boost = (type, value, caster, turns) => ({ type, value, caster, turns, critical: false, item: null, target: 2, modifiers: 0 })
+	// Un allié lanceur perd ses tours au début de SON tour ; un effet à 2 tours couvre encore le prochain tour de l'ennemi.
+	assert.equal(dangerWith([boost(32, 3, 7, 1), boost(6, 50, 7, 1)]), 4 * 25)
+	assert.equal(dangerWith([boost(32, 3, 2, 2), boost(6, 50, 2, 2)]), 4 * 25)
+	assert.equal(dangerWith([boost(32, 3, 2, -1)]), 4 * 25) // permanent
+})
+
+test("EnemyMemory: maxTP and maxMP (engine totals) are read first, tp and mp only without them", () => {
+	const scenario = memoryScenario({ enemyWeapon: weapon({ id: 55, cost: 3, min: 10, max: 20 }), tp: 0, mp: 0 })
+	scenario.enemy.maxTP = 10
+	scenario.enemy.maxMP = 3
+	run(scenario)
+	assert.equal(scenario.memory.getThreatMap().dangerAt(scenario.me.cell), 45) // 10 PT : 3 tirs de 15
+	assert.equal(scenario.memory.getReachable(2).mp, 3)
 })
 
 test("EnemyMemory.updateThreatMap: ready offensive chips are used, chips in cooldown are not", () => {

@@ -1,11 +1,13 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
-import { featuresOf, hasDamage, infoOf, purePoisonOf, strengthBoostOf, tpBoostOf } from "./ShotPlan.js"
+import {
+	featuresOf, hasDamage, infoOf, isMpBoostType, isStrengthBoostType, isTpBoostType, purePoisonOf, strengthBoostOf, tpBoostOf
+} from "./ShotPlan.js"
 import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
@@ -144,7 +146,6 @@ export class EnemyMemory {
 		const result: EnemyUpdate = { newItems: [], hit: null, suspected: false }
 
 		profile.advanceTo(turn)
-		profile.maxTpSeen = Math.max(profile.maxTpSeen, entity.tp ?? 0)
 
 		const weapon = entity.weapon ?? null
 		if (weapon !== null) {
@@ -252,8 +253,7 @@ export class EnemyMemory {
 	/**
 	 * À appeler au début de MON tour, après `identify`/`update` des ennemis : calcule les cases atteignables
 	 * de moi, de mes alliés vivants et des ennemis vivants, et les range dans leurs profils (remplacées à chaque tour).
-	 * PM utilisés : `me.mp` pour moi ; pour les autres, le plus grand `entity.mp` vu pendant mon tour
-	 * (hypothèse : leurs PM du prochain tour, `entity.mp` pouvant valoir les PM restants de leur dernier tour).
+	 * PM utilisés : `me.mp` pour moi ; pour les autres, ceux de leur prochain tour (`nextTurnStats`).
 	 * Entités mortes : profil allié retiré, `reachable` d'un ennemi effacé (son profil est conservé).
 	 * Les cases ne sont pas recalculées si le tour, la case de départ et les PM sont identiques.
 	 */
@@ -268,7 +268,6 @@ export class EnemyMemory {
 		const liveEnemies = new Set<number>()
 
 		const myProfile = this.friendlyProfileOf(me, turn)
-		myProfile.observeMp(me.mp)
 		updates.push(this.refreshReachable(myProfile, me, "me", me.mp, turn))
 
 		for (const ally of allies) {
@@ -277,8 +276,7 @@ export class EnemyMemory {
 			}
 			liveFriendly.add(ally.id)
 			const profile = this.friendlyProfileOf(ally, turn)
-			profile.observeMp(ally.mp)
-			updates.push(this.refreshReachable(profile, ally, "ally", profile.maxMpSeen, turn))
+			updates.push(this.refreshReachable(profile, ally, "ally", nextTurnStats(ally).mp, turn))
 		}
 
 		for (const enemy of enemies) {
@@ -287,8 +285,7 @@ export class EnemyMemory {
 			}
 			liveEnemies.add(enemy.id)
 			const profile = this.identify(enemy, turn)
-			profile.observeMp(enemy.mp)
-			updates.push(this.refreshReachable(profile, enemy, "enemy", profile.maxMpSeen, turn))
+			updates.push(this.refreshReachable(profile, enemy, "enemy", nextTurnStats(enemy).mp, turn))
 		}
 
 		for (const id of [...this.friendlyProfiles.keys()]) {
@@ -315,12 +312,10 @@ export class EnemyMemory {
 	 * `ThreatMap.ts`) et remplace la précédente. Le planificateur conjoint lit cette carte. Retourne null (et
 	 * efface la carte) si mes cases atteignables du tour sont absentes ou périmées.
 	 *
-	 * Par ennemi vivant : force = `entity.strength` actuelle (hypothèse non vérifiée : elle inclut déjà les
-	 * buffs en cours) ; PT = max(`maxTpSeen`, `entity.tp`) (hypothèse : `entity.tp` pendant mon tour peut être
-	 * ses PT restants, le maximum observé estime ses PT au prochain tour) ; armes = l'ÉQUIPÉE (sans coût) et
-	 * les autres armes connues à dégâts (1 PT de changement, une seule arme par plan) ;
+	 * Par ennemi vivant : force et PT = ceux de son prochain tour (`nextTurnStats` : totaux courants moins ses boosts qui expirent) ;
+	 * armes = l'ÉQUIPÉE (sans coût) et les autres armes connues à dégâts (1 PT de changement, une seule arme par plan) ;
 	 * puces = connues, prêtes à son prochain tour (`readyNextTurn`), à dégâts ou de poison pur (`purePoisonOf`, × (1 + magie / 100)) ; cases de tir = cases atteignables avec ses PM
-	 * (`maxMpSeen`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
+	 * du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
 	 * offensif, ≤ ~4 × 500 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
 	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
@@ -377,18 +372,19 @@ export class EnemyMemory {
 			if ((weapon === null || !hasDamage(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
+			const stats = nextTurnStats(enemy)
 			inputs.push({
 				id: enemy.id,
 				name: enemy.name,
-				strength: enemy.strength ?? 0,
-				tp: Math.max(profile.maxTpSeen, enemy.tp ?? 0),
+				strength: stats.strength,
+				tp: stats.tp,
 				weapon,
 				otherWeapons,
 				chips,
 				boosts,
 				science,
 				magic: enemy.magic ?? 0,
-				reachable: computeReachableCells(enemy, profile.maxMpSeen, turn, { ignoreEntityId: me.id })
+				reachable: computeReachableCells(enemy, stats.mp, turn, { ignoreEntityId: me.id })
 			})
 		}
 		return inputs
@@ -408,11 +404,8 @@ export class EnemyMemory {
 		limits: Pick<ThreatMapOptions, "ceilingFraction" | "label"> = {}, field: readonly Entity[] = []
 	): { reachable: ReachableCells; threat: ThreatMap | null } {
 		const profile = this.friendlyProfileOf(ally, turn)
-		profile.observeMp(ally.mp)
 		const reachable = computeReachableCells(ally, ally.mp, turn)
 		profile.setReachable(reachable)
-		// Positions actuelles : PM des ennemis relevés comme au début de mon tour (`updateReachable`), puis entrées recalculées.
-		if (enemies !== null) for (const enemy of enemies) if (enemy.life > 0) this.identify(enemy, turn).observeMp(enemy.mp)
 		const inputs = enemies !== null ? this.enemyInputs(ally, enemies, turn) : this.threatInputs?.map((input) => ({
 			...input,
 			reachable: computeReachableCells({ id: input.id, cell: input.reachable.startCell }, input.reachable.mp, turn, { ignoreEntityId: ally.id })
@@ -605,7 +598,8 @@ export class EnemyMemory {
 	 * d'historique des actions). Avec plusieurs ennemis vivants, si ma perte de PV depuis la fin de mon tour n'est pas expliquée par
 	 * les effets de dégâts ou de poison sur moi (tous lanceurs), l'ennemi devient suspect s'il a un item offensif connu (dégâts ou
 	 * poison) et pouvait m'atteindre : distance (sa case et la mienne à la fin de mon tour, sinon les cases actuelles) <= PM + portée
-	 * max de ces items, sans ligne de vue (règle prudente). Combats archivés : 5 bulbes sur 5 qui ont frappé Kassbi repérés
+	 * max de ces items, sans ligne de vue (règle prudente). PM : ceux du tour qu'il vient de jouer (`totalMp`, sans retrancher un boost
+	 * qui expire : il était actif pendant ce tour). Combats archivés : 5 bulbes sur 5 qui ont frappé Kassbi repérés
 	 * (55082494 « Death Is Coming » dès le tour 17, avant ses 92 PV), 3 faux suspects sur 51 bulbes inoffensifs. Renvoie vrai s'il
 	 * le devient à cet appel.
 	 */
@@ -628,7 +622,7 @@ export class EnemyMemory {
 		const before = profile.afterMyTurn !== null && profile.afterMyTurn.turn < turn ? profile.afterMyTurn : null
 		const from = before?.cell ?? entity.cell
 		const mine = before?.myCell ?? me.cell
-		const reach = Math.max(profile.maxMpSeen, entity.mp ?? 0) + range
+		const reach = totalMp(entity) + range
 		// Positions illisibles : prudence, suspect.
 		if (from && mine && manhattan(from, mine) > reach) return false
 		profile.suspectedHit = true
@@ -665,14 +659,16 @@ export class EnemyMemory {
 
 		let item: Item | null = null
 		if (aliveEnemies <= 1) {
+			// Force et PT du tour qu'il vient de jouer : rien n'est retranché (un boost qui expire était actif pendant ce tour).
 			const strength = entity.strength ?? 0
+			const tp = totalTp(entity)
 			const compatible: Item[] = []
 			if (entity.weapon !== null && entity.weapon !== undefined &&
-				isCompatible(entity.weapon, loss, strength, profile.maxTpSeen, elapsed)) {
+				isCompatible(entity.weapon, loss, strength, tp, elapsed)) {
 				compatible.push(entity.weapon)
 			}
 			for (const chip of profile.knownChips) {
-				if (profile.isChipReady(chip) && isCompatible(chip, loss, strength, profile.maxTpSeen, elapsed)) {
+				if (profile.isChipReady(chip) && isCompatible(chip, loss, strength, tp, elapsed)) {
 					compatible.push(chip)
 				}
 			}
@@ -702,6 +698,48 @@ function sightKeyOf(ignoredId: number, lists: readonly (readonly Occupant[] | nu
 		}
 	}
 	return [...cells].sort((a, b) => a - b).join(";")
+}
+
+/** PT, PM et force d'une entité au début de son prochain tour (`nextTurnStats`). */
+export interface NextTurnStats {
+	readonly tp: number
+	readonly mp: number
+	readonly strength: number
+}
+
+/**
+ * PT et PM totaux d'une entité lue hors de son tour : `maxTP`/`maxMP` (moteur `getTotalTP`/`getTotalMP`, boosts et entraves en cours
+ * compris) s'ils sont lisibles, sinon `tp`/`mp`, qui valent ce total hors de son tour (`Entity.endTurn` remet à zéro les PT et PM
+ * dépensés). Seul accesseur lu quand le total est lisible (15 opérations chacun).
+ */
+function totalTp(entity: Entity): number {
+	const total = entity.maxTP
+	return typeof total === "number" && Number.isFinite(total) ? total : entity.tp ?? 0
+}
+
+function totalMp(entity: Entity): number {
+	const total = entity.maxMP
+	return typeof total === "number" && Number.isFinite(total) ? total : entity.mp ?? 0
+}
+
+/**
+ * État d'une entité au début de son prochain tour, lue hors de son tour : PT et PM totaux (`totalTp`, `totalMp`) et force courante,
+ * chacun diminué des boosts de la même caractéristique qu'elle s'est lancés et dont `turns` vaut 1 (moteur `Entity.startTurn` : un effet
+ * non périodique perd un tour au début du tour de son lanceur et disparaît à 0). Un boost lancé par une autre entité, ou à `turns` > 1,
+ * reste compté ; une entrave aussi. Une seule lecture de `effects` (25 opérations). Pour le tour qu'elle vient de jouer (`suspect`,
+ * `isCompatible`), lire les totaux sans rien retrancher.
+ */
+export function nextTurnStats(entity: Entity): NextTurnStats {
+	let tp = totalTp(entity)
+	let mp = totalMp(entity)
+	let strength = entity.strength ?? 0
+	for (const effect of entity.effects ?? []) {
+		if (effect.turns !== 1 || idOf(effect.caster) !== entity.id) continue
+		if (isTpBoostType(effect.type)) tp -= effect.value
+		else if (isMpBoostType(effect.type)) mp -= effect.value
+		else if (isStrengthBoostType(effect.type)) strength -= effect.value
+	}
+	return { tp: Math.max(0, tp), mp: Math.max(0, mp), strength }
 }
 
 /**
@@ -774,7 +812,7 @@ function baseDamage(item: Item): { min: number, max: number } {
 /**
  * Plage de dégâts plausible : min = valeur min × (1 + force/100) pour 1 utilisation sans critique ;
  * max = valeur max × (1 + force/100) × CRITICAL_FACTOR × utilisations × tours écoulés.
- * Utilisations par tour : floor(PT max vus / coût) pour une arme ; 1 pour une puce à cooldown.
+ * Utilisations par tour : floor(PT du tour joué / coût) pour une arme ; 1 pour une puce à cooldown.
  * Les boucliers réduisent les dégâts reçus et peuvent faire sortir la perte observée de la plage.
  */
 function isCompatible(item: Item, amount: number, strength: number, tpBudget: number, elapsedTurns: number): boolean {
