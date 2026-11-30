@@ -136,8 +136,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1 aussi, le candidat « soin » ou
    « boost » d'un poireau allié, dans son propre groupe d'actions (valeur : `AllySupport.ts`). **Achever puis entamer** (`FollowUp`, à
    tous les tours simulés) : un tir qui tue A avec la marge de 10 % sans gagner donne, pour chaque autre ennemi B touché de la même case,
-   un candidat de plus (combo le moins cher qui achève A, puis le meilleur sur B avec les PT restants ; « Candidats et combos »), lectures
-   mémoïsées par (lecture de A, classe de case de B). Le candidat ordinaire reste en concurrence.
+   un candidat de plus (combo le moins cher qui achève A, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
+   tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
+   case de B). Le candidat ordinaire reste en concurrence.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : la part des cibles tuées, base de la prime de mise à mort) ; tour gagné (`wins`) si la cible (et B) meurt

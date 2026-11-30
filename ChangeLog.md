@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
 - 2026-11-30 — Livre : sous 50 % de PV, les boosts de force, PT, agilité et PM redeviennent candidats ; le score les juge, plus un seuil.
 - 2026-11-30 — Carte de danger : un poison ne compte que son tick d'avant mon prochain tour ; le livre retire les ticks suivants de mes PV simulés, sauf si leur lanceur est tué.
 - 2026-11-30 — Carte de danger : poison des armes mixtes et des armes de poison, puissance de l'ennemi ; force et magie négatives à 0 ; seuls les effets qui m'atteignent comptent.

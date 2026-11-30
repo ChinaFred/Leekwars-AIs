@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 59
+// file version: 60
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -284,10 +284,26 @@ export interface SummonEnv {
 }
 
 /**
+ * Lecture de la suite sur B sans les PT. `mask` (prudent) : privé de toute famille tirée sur A (puce et ses items d'éclaboussure, arme
+ * comprise) ; `wide` : privé des seules familles épuisées (lancers sur A = `uses`), égal à `mask` si aucune famille tirée n'a de lancer
+ * de reste. `casts` : lancers sur A par famille (indice de la puce ou de l'arme, `Finisher.casts`), pour valider la lecture large.
+ */
+export interface FollowQuery {
+	readonly distance: number
+	readonly los: boolean
+	readonly shape: number
+	readonly mask: number
+	readonly wide: number
+	readonly held: number
+	readonly casts: readonly number[]
+}
+
+/**
  * Suite d'un plan qui achève sa cible A (« achever puis entamer », `expandTurn`) : un autre ennemi vivant B frappé depuis la MÊME case
  * de tir avec les PT laissés par le combo le moins cher qui tue A avec la marge. Table de B, classe de case de B (distance, ligne de
- * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état ; masque privé des items
- * tirés sur A (puce et ses items d'éclaboussure, arme comprise). Hypothèse prudente : un 2e lancer encore permis par `maxUses` est perdu.
+ * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état. Combo : la lecture large (un
+ * item tiré sur A reste permis tant qu'il lui reste des lancers, `FollowQuery.wide`) si, lancers sur A compris, chaque famille reste
+ * dans son `uses` et qu'elle bat la lecture prudente (`FollowQuery.mask`) ; sinon la lecture prudente.
  */
 export interface FollowUp {
 	readonly target: SimEnemy
@@ -297,7 +313,7 @@ export interface FollowUp {
 	/** Dégâts nets lus dans la table de B (avant critiques et plafond par PV). */
 	readonly net: number
 	/** Lecture de B sans les PT : relue à PT réduits quand un soin, un bouclier ou une invocation prend des PT (`bestSupport`, `bestSummon`). */
-	readonly query: { readonly distance: number; readonly los: boolean; readonly shape: number; readonly mask: number; readonly held: number }
+	readonly query: FollowQuery
 }
 
 export interface Plan {
@@ -1277,8 +1293,12 @@ interface ClassRead {
 interface Finisher {
 	readonly combo: Combo
 	readonly net: number
-	/** Bits (`book.items`) privés à la suite : armes tirées, puces lancées et leurs items d'éclaboussure. */
+	/** Bits (`book.items`) privés à la lecture prudente de la suite : familles tirées (arme, ou puce et ses items d'éclaboussure). */
 	readonly used: number
+	/** Bits des familles épuisées par le combo (lancers = `uses`) : les seules privées à la lecture large de la suite. */
+	readonly spent: number
+	/** Lancers du combo par famille, à l'indice de l'arme ou de la puce (un item d'éclaboussure compte pour sa puce). */
+	readonly casts: readonly number[]
 	readonly held: number
 	readonly follows: Map<number, ClassRead | null>
 }
@@ -1397,13 +1417,35 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		return idleBoostCredit(env, state.mp, startNearest.distance, startNearest.enemy, boost.turns, prepared[0]!, pv, nearestIdx, mask, state.held)
 	}
 	prepared.forEach((entry, index) => { entry.idle = idleOf(index) })
+	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
+	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
+	// Combo de suite à `tp` PT (`FollowQuery`) : lecture prudente ; lecture large gardée si elle la bat et si chaque famille, lancers sur
+	// la cible achevée compris, reste dans son `uses`. `count` : une unité de travail pour la lecture large (`followOf`).
+	const followCombo = (table: CombatTable, query: FollowQuery, tp: number, count: boolean): Combo => {
+		if (tp <= 0) return EMPTY_COMBO
+		const usable = book.usableAt(query.distance, query.los, query.shape)
+		const { distance, los, shape, held } = query
+		// Aucun item utilisable sur `b` hors de ceux tirés sur `a` : pas de lecture (ni ligne de table à construire).
+		const safe = (usable & query.mask) === 0 ? EMPTY_COMBO : table.read({ distance, los, shape, tp, mask: query.mask, held })
+		if (query.wide === query.mask || (usable & query.wide) === 0) return safe
+		if (count) budget.tick(1)
+		const wide = table.read({ distance, los, shape, tp, mask: query.wide, held })
+		if (!(wide.total > safe.total)) return safe
+		const casts = query.casts.slice()
+		for (const index of wide.items) {
+			const root = rootOf(index)
+			if (++casts[root]! > book.items[root]!.uses) return safe
+		}
+		return wide
+	}
 	// Relecture à `tp` PT (soin, bouclier, invocation ajoutés) : avec une suite, la suite est réduite d'abord (cible de la suite relue avec
-	// les PT laissés par le combo qui achève la cible ; rien sur elle : plus de suite) ; si ce combo n'est plus payable, la cible seule.
+	// les PT laissés par le combo qui achève la cible, lecture large validée comme à la première lecture, `followCombo` ; rien sur elle :
+	// plus de suite) ; si ce combo n'est plus payable, la cible seule.
 	const reread = (plan: Plan, tp: number): Reread => {
 		const follow = plan.follow
 		if (follow !== undefined && plan.combo.tp <= tp) {
 			const resolved = prepared[plan.variantIdx]!.resolved[follow.enemyIdx]!
-			const combo = resolved.table.read({ ...follow.query, tp: tp - plan.combo.tp })
+			const combo = followCombo(resolved.table, follow.query, tp - plan.combo.tp, false)
 			return combo.items.length === 0 ? { combo: plan.combo, net: plan.net }
 				: { combo: plan.combo, net: plan.net, follow: { ...follow, combo, net: combo.total * resolved.netFactor } }
 		}
@@ -1486,7 +1528,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
 		splashes[e] = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
 	}
-	// Suites (« achever puis entamer ») : une puce et ses items d'éclaboussure forment une famille, privée à la suite si l'un est lancé.
+	// Suites (« achever puis entamer ») : une puce et ses items d'éclaboussure forment une famille, qui partage ses lancers.
 	let families: number[] | null = null
 	const familyOf = (index: number): number => {
 		if (families === null) {
@@ -1523,15 +1565,21 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const combo = row[high]!
 		let used = 0
 		let held = state.held
+		const casts: number[] = new Array(book.items.length).fill(0)
 		for (const index of combo.items) {
-			if (book.items[index]!.isWeapon) { used |= 1 << index; held = index } else used |= familyOf(index)
+			used |= familyOf(index)
+			casts[rootOf(index)]!++
+			if (book.items[index]!.isWeapon) held = index
 		}
-		return read.finisher = { combo, net: combo.total * resolved.netFactor, used, held, follows: new Map() }
+		let spent = 0
+		for (const index of combo.items) if (casts[rootOf(index)]! >= book.items[rootOf(index)]!.uses) spent |= familyOf(index)
+		return read.finisher = { combo, net: combo.total * resolved.netFactor, used, spent, casts, held, follows: new Map() }
 	}
 	/**
 	 * Suite de `read` (variante `pv`, cible `a` achevée) sur l'ennemi `b` depuis la case courante : lecture de la table de `b` à sa classe
-	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a`, son arme en main et sans ses items.
-	 * Mémoïsée par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
+	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a` et son arme en main : lecture prudente
+	 * sans ses items, puis lecture large sans ses seuls items épuisés, gardée si elle est légale et meilleure (`followCombo`). Mémoïsée
+	 * par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
 	 */
 	const followOf = (read: ClassRead, pv: PreparedVariant, a: number, b: number, cell: Cell, cellIdx: number,
 		aDistance: number, aLos: boolean, aShape: number, aSplash: number): ClassRead | null => {
@@ -1550,10 +1598,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		if (known !== undefined) return known
 		budget.tick(1)
 		const resolved = pv.resolved[b]!
-		const followQuery = { distance, los, shape, mask: (mask | splash) & ~finisher.used, held: finisher.held }
-		const tp = pv.variant.tp - finisher.combo.tp
-		// Aucun PT ni aucun item utilisable sur `b` hors de ceux tirés sur `a` : pas de suite, sans lecture (ni ligne de table à construire).
-		const combo = tp <= 0 || (book.usableAt(distance, los, shape) & followQuery.mask) === 0 ? EMPTY_COMBO : resolved.table.read({ ...followQuery, tp })
+		const followQuery: FollowQuery = {
+			distance, los, shape, mask: (mask | splash) & ~finisher.used, wide: (mask | splash) & ~finisher.spent, held: finisher.held, casts: finisher.casts
+		}
+		const combo = followCombo(resolved.table, followQuery, pv.variant.tp - finisher.combo.tp, true)
 		let found: ClassRead | null = null
 		if (combo.items.length > 0) {
 			const target = alive[a]!
