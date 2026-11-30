@@ -276,6 +276,13 @@ Lignes de journal (contexte `planning`, sauf mention) :
   part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`),
   danger retenu (morts retirés, coffres compris) et exposition. Relevé de la perte attendue : le subi par ennemi se lit dans `fight.json`
   (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
+- `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
+  then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2
+  simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
+  comptent les coffres ; la prévision n'a pas la part des ennemis que l'enchaînement tue d'ici la fin de ce tour 2 (liste) : seule une
+  ligne à `none` compare des grandeurs de même nature. `actual unknown (cell not on this turn's map | no threat map of this turn)` : pas de
+  valeur réelle. Mémoire par entité (poireau, bulbe), gardée seulement pour l'entité qui joue (`Fight.me`), jamais pour un plan d'allié du
+  chef ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).

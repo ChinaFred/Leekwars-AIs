@@ -1740,6 +1740,50 @@ test("journal: the danger of each enemy on the chosen final cell, leek or summon
 	}
 })
 
+// Fiche 114, commit 1 : au tour suivant du même poireau, le danger que le faisceau prévoyait pour la case finale du tour 2 simulé de
+// l'enchaînement retenu est relu sur la carte du tour (même case) : une ligne, aucune au premier tour, aucune pour un plan qu'un chef
+// calcule pour un allié (l'entité qui joue n'est pas celle du plan), « inconnu » si la case n'est pas sur la carte.
+test("journal: the turn-2 danger forecast of the chosen chain is read again at the next turn of the same leek, never for an ally plan", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	const options = { depth: 2, deepen: true }
+	const forecastLines = (lines) => lines.filter((line) => line.startsWith("[Book] turn-2 forecast"))
+	try {
+		initLeekLogging(planning)
+		// Plan qu'un chef calcule pour un allié : un autre poireau joue (`Fight.me`), rien n'est relu ni gardé.
+		let w = world({ turn: 10, chips: [rock()], danger: (cell) => cell.x })
+		globalThis.Fight.me = { id: 99 }
+		assert.deepEqual(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options))), [])
+		// Tour 11 de ce poireau : aucune prévision du tour 10 (le plan était celui d'un allié).
+		w = world({ turn: 11, chips: [rock()], danger: (cell) => cell.x })
+		const run = planBeam(w.me, w.context, w.profile, options)
+		const [first, second] = run.result.best.steps
+		assert.ok(second !== undefined, "a chain of two turns")
+		w = world({ turn: 11, chips: [rock()], danger: (cell) => cell.x })
+		assert.deepEqual(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options))), [])
+		// Tour 12 : j'ai joué le tour 1 du plan ; la case finale de son tour 2 est relue sur la carte du tour 12.
+		w = world({ turn: 12, me: [first.finalCell.x, first.finalCell.y], chips: [rock()], danger: (cell) => 7 + cell.x })
+		const actual = w.context.threat.dangerAt(second.finalCell)
+		assert.ok(actual !== null, "the turn-2 cell is on the map of turn 12")
+		const error = actual - second.danger
+		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, options))
+		assert.deepEqual(forecastLines(lines), [`[Book] turn-2 forecast of turn 11 at cell ${second.finalCell.id}: predicted ${second.danger.toFixed(1)}, ` +
+			`actual ${actual.toFixed(1)}, error ${error >= 0 ? "+" : ""}${error.toFixed(1)} (chests in both; enemies the chain kills by then: none)`], lines.join("\n"))
+		// Tour 13, loin de la case prévue au tour 12 : elle n'est pas sur la carte, aucune valeur inventée.
+		w = world({ turn: 13, me: [20, 5], chips: [rock()], enemies: [[10, 5, 1000]] })
+		assert.match(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options)))[0] ?? "",
+			/^\[Book\] turn-2 forecast of turn 12 at cell \d+: predicted [\d.]+, actual unknown \(cell not on this turn's map\) /)
+		// Tour 15 : la prévision du tour 13 n'est pas celle du tour précédent, elle n'est pas relue.
+		w = world({ turn: 15, chips: [rock()] })
+		assert.deepEqual(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options))), [])
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
 // Départage des étapes gagnantes (fiche 103). `won` est jugé sur les dégâts moyens (>= 1,1 x PV) : entre deux étapes gagnantes, celle
 // dont le jet MINIMAL tue passe devant (puis le moindre danger, la plus grande marge moyenne, le moins de PM). Avant : le moins de PT.
 // Rejeu du combat 55082496, tour 12 : Kassbi à 327 PV, force 160, 10 PT ; magnum (5 PT, 25 à 40, 2 tirs, portée 1 à 8) ; protéine prête

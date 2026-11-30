@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 53
+// file version: 54
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -511,12 +511,55 @@ function summonLine(
 }
 
 /**
+ * Prévision du danger du tour 2 simulé de l'enchaînement retenu (fiche 114), par entité : le module est partagé par le poireau et ses
+ * bulbes. Case finale de cette étape, danger que le faisceau lui donne (`TurnStep.danger` : carte, coffres compris, sans la part des
+ * ennemis que l'enchaînement tue), ennemis morts dans l'état d'après ce tour 2. Relue au tour suivant de la même entité, puis oubliée ;
+ * aucune décision ne la lit.
+ */
+interface Forecast { readonly turn: number; readonly cell: Cell; readonly danger: number; readonly kills: readonly number[] }
+const forecasts = new Map<number, Forecast>()
+
+/** Garde la prévision du tour 2 simulé de `node` pour l'entité `id` ; rien si l'enchaînement n'a qu'un tour. */
+function noteForecast(id: number, node: BeamNode): void {
+	const second = node.steps[1]
+	if (second === undefined) return
+	const after = node.steps[2]?.plan.state ?? node.state
+	const kills = after.enemies.filter((enemy) => !(enemy.life > 0)).map((enemy) => enemy.enemy.id)
+	forecasts.set(id, { turn: Fight.turn, cell: second.finalCell, danger: second.danger, kills })
+}
+
+/**
+ * Prévision du tour précédent de l'entité `id` relue sur la carte de son tour (`ThreatMap.dangerAt`, coffres compris comme le danger du
+ * faisceau) : ligne `[Book] turn-2 forecast`, puis oubliée. Une prévision plus ancienne est oubliée sans ligne ; une carte absente, d'une
+ * autre entité ou d'un autre tour, ou une case hors de la carte, n'a pas de valeur réelle.
+ */
+function checkForecast(id: number, threat: TacticalContext["threat"]): void {
+	const forecast = forecasts.get(id)
+	if (forecast === undefined) return
+	forecasts.delete(id)
+	if (forecast.turn !== Fight.turn - 1) return
+	log(() => {
+		const map = threat !== null && threat !== undefined && threat.entityId === id && threat.turn === Fight.turn ? threat : null
+		const actual = map === null ? null : map.dangerAt(forecast.cell)
+		const kills = forecast.kills.length === 0 ? "none" : forecast.kills.map((enemy) => `#${enemy}`).join(" ")
+		const error = actual === null ? 0 : actual - forecast.danger
+		return `[Book] turn-2 forecast of turn ${forecast.turn} at cell ${forecast.cell.id}: predicted ${forecast.danger.toFixed(1)}, ` +
+			(map === null ? "actual unknown (no threat map of this turn)" : actual === null ? "actual unknown (cell not on this turn's map)"
+				: `actual ${actual.toFixed(1)}, error ${error >= 0 ? "+" : ""}${error.toFixed(1)}`) +
+			` (chests in both; enemies the chain kills by then: ${kills})`
+	}, LOG_CONTEXT.PLANNING)
+}
+
+/**
  * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si tous ses plans sont écartés par le
  * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
  * Le plan rendu laisse les dégâts prévus de ses tours simulés suivants (`notePlannedDamage`) : la valeur d'un boost lancé sur moi ce tour
- * par mes bulbes les lit (`AllySupport.ts`).
+ * par mes bulbes les lit (`AllySupport.ts`). Pour l'entité qui joue (`Fight.me`), la prévision du danger de son tour 2 simulé est relue au
+ * tour suivant (`checkForecast`) ; un plan qu'un chef calcule pour un allié (`TeamPlans.ts`) n'en lit ni n'en garde.
  */
 export function planWithBook(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): TacticalPlan | null {
+	const own = me.id === Fight.me?.id
+	if (own) checkForecast(me.id, context.threat)
 	const run = planBeam(me, context, profile, options)
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
@@ -534,6 +577,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
 		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living), LOG_CONTEXT.PLANNING)
+		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
 		return plan
 	}
