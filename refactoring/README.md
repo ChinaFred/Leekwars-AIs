@@ -94,7 +94,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | fait |
 | [111](111-seuil-de-pv-des-boosts-retire-du-livre.md) | Sous 50 % de PV, le livre examine de nouveau les boosts | P1 | Opus | `medium` | non | 107 | S | fait |
 | [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | fait |
-| [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | lecture (a) faite ; baisse nette en attente |
+| [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | lecture (a) faite ; baisse nette abandonnée (décision de l'éleveur, 30/11) |
 | [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | fait |
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P1 | Fable | `high` | non | 105, 107, 114 | M | fait |
 | [116](116-perte-attendue-et-garde-letale.md) | Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats | P1 | Fable | `xhigh` | non | 04, 01 | M | première passe faite ; calage par type à faire |

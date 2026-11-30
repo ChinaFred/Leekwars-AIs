@@ -17,7 +17,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
-| J4 (en cours) | `b345e32` | 114, 123, 124, 208, 207 ; puis 304 voie A (et 125 si elle est prête) | Intégré, validé ; 304 lancée |
+| J4 (en cours) | `b345e32` | 114, 123, 124, 208, 207 ; puis 304 voie A (et 125 si elle est prête) | Intégré, validé ; 304 lancée ; **déploiement validé par l'éleveur** dès 304 intégrée |
 
 - **Vague en cours (lancée après `b345e32`) :** EQP 304 passe 2, voie A (décision de l'éleveur, 30 novembre) ; FSC 125, puis 118.
   Ensuite : ENN 212 dès qu'un agent se libère, FSC 126 après 118.
@@ -124,8 +124,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
    chemins libérés (l'API ne retire pas un corps de la vue sans retirer le chef).
 9. ~~Fiche 304, voie A ou B ?~~ **Réponse : voie A** (30 novembre), avec la cible désignée par le chef (`followerFocus`) gardée.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
-11. **Fiche 124** : leurre à 5,8 % (majorant, l'ennemi bouge) ou 2,1 % (depuis sa case de tir) ? Baisse nette (113) : abandonner,
-    puisqu'elle reste plus attentiste avec un bulbe net du soin (+12 tours sans tir sur J2) ?
+11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
+    **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
 12. **Fiche 208** : un combat « battle royale » existe-t-il pour nos poireaux (les autres ennemis y sont traités comme alliés du
     tireur) ?
 

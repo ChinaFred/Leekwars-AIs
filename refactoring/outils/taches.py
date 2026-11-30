@@ -828,3 +828,4 @@ _apres("125", id="126", slug="marche-vers-la-portee-de-soin", couloir="FSC", pri
 _apres("211", id="212", slug="corps-qui-joue-avant-le-tireur", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue",
 	par="Non : même couloir, une fiche à la fois.", dep=["210"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("113")["etat"] = "lecture (a) faite ; baisse nette abandonnée (décision de l'éleveur, 30/11)"
