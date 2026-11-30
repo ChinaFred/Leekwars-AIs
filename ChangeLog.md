@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : un livre de combat gardé par entité, sans dépendre de l'arme en main ; modèle de bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'opérations (gain déduit).
 - 2026-11-30 — Livre : le repli relit le danger déjà calculé par la boucle des candidats et garde les voisines des cases sur la zone ; mêmes plans, moins d'opérations (gain déduit).
 - 2026-11-30 — Livre : le danger d'une case se lit par son identifiant (plus de lecture de coordonnées pour une case connue) ; mêmes plans, moins d'opérations (gain déduit, non mesuré).
 - 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).

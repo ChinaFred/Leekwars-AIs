@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import {
 	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -85,29 +85,37 @@ export function boostItemsOf(chip: Chip, science: number): BoostItem[] {
 	return boosts
 }
 
-let cached: { refs: readonly (Weapon | Chip)[]; book: CombatBook } | null = null
+/**
+ * Livre de chaque entité planifiée dans ce module, par identifiant : moi, un bulbe (il exécute le module de son invocateur), un allié
+ * dont le chef calcule le plan (`Team/TeamPlans.ts`). Un bulbe mort laisse son livre ici (quelques tables).
+ */
+const books = new Map<number, { items: ReadonlySet<Weapon | Chip>; book: CombatBook }>()
 
 /** Plafond de PT de la table : PT du tour + meilleur boost de PT, arrondi à 5, au plus 30 (`TACTICAL_LIMITS.tp`). */
 function bookTp(me: Me, tpGain: number): number {
 	return Math.min(30, Math.ceil(Math.max(1, me.tp + tpGain) / 5) * 5)
 }
 
-/** Livre du combat (items d'éclaboussure des puces de zone compris, `withSplashItems`) : reconstruit seulement si les armes, les puces ou le plafond de PT changent. */
+/**
+ * Livre du combat de `me` (items d'éclaboussure des puces de zone compris, `withSplashItems`) : gardé par entité, reconstruit seulement
+ * si l'ensemble de ses armes et puces change ou si son plafond de PT ne suffit plus. L'arme en main n'en fait pas partie (elle se lit
+ * avec `held`) : un livre gardé garde l'ordre de sa construction (arme alors en main d'abord), qui départage les combos de même total.
+ */
 export function bookFor(me: Me, tpGain = 0): CombatBook {
 	const refs = [...new Set([...(me.weapon ? [me.weapon] : []), ...me.weapons, ...me.chips])]
 	const need = Math.min(30, Math.max(1, me.tp + tpGain))
-	if (cached !== null && cached.book.maxTp >= need && cached.refs.length === refs.length &&
-		cached.refs.every((ref, i) => ref === refs[i])) return cached.book
+	const kept = books.get(me.id)
+	if (kept !== undefined && kept.book.maxTp >= need && kept.items.size === refs.length && refs.every((ref) => kept.items.has(ref))) return kept.book
 	const weapons = new Set<Weapon | Chip>([...(me.weapon ? [me.weapon] : []), ...me.weapons])
 	const items = refs.map((ref) => ({ ref, item: validCost(ref.cost) ? bookItemOf(ref, !weapons.has(ref)) : null }))
 		.filter((entry) => entry.item !== null)
 	const book = new CombatBook(withSplashItems(items.map((entry) => entry.item!)), bookTp(me, tpGain))
-	cached = { refs, book }
+	books.set(me.id, { items: new Set(refs), book })
 	return book
 }
 
-/** Oublie le livre (tests ; un nouveau combat repart d'un module neuf). */
-export function resetBookCache(): void { cached = null }
+/** Oublie les livres (tests ; un nouveau combat repart d'un module neuf). */
+export function resetBookCache(): void { books.clear() }
 
 /** Inventaire du tour : le livre d'attaque, les boosts, les puces de soin et de bouclier, et les boosts déjà actifs. */
 export function catalogFor(me: Me): Catalog {

@@ -83,6 +83,17 @@ test("bulb model: official template scaled by the summoner level (archived fight
 	assert.equal(bookSummon.bulbModelOf(bulbChip({ bulbStats: undefined }), 49), null, "no official data: no model, no summon")
 })
 
+// Modèle mémoïsé par (puce, niveau) : `planBeam` ne rebâtit plus un livre de bulbe à chaque tour. La clé est l'objet puce, pas son id.
+test("bulb model: the same object for the same chip and level, another for another level or another chip of the same id", () => {
+	const chip = bulbChip()
+	const model = bookSummon.bulbModelOf(chip, 49)
+	assert.equal(bookSummon.bulbModelOf(chip, 49), model, "same chip, same level")
+	assert.notEqual(bookSummon.bulbModelOf(chip, 50), model, "another level")
+	const other = bulbChip({ bulbChips: [pebble, bandage] })
+	assert.notEqual(bookSummon.bulbModelOf(other, 49), model, "another chip with the same id")
+	assert.deepEqual(bookSummon.bulbModelOf(other, 49).aids.map((aid) => aid.chip.name), ["bandage"], "its own content")
+})
+
 // Tour simulé du bulbe (`playSimBulb`) : SES poids (profil des bulbes) choisissent. Bulbe en (7,5), moi en (5,5), ennemi en (10,5) :
 // caillou à portée (20,98) ; protéine sur moi : 27 de gain estimé (ma valeur `boostValue`), bandage : 29,58 si je suis blessé.
 test("simulated bulb turn: its own weights pick protein on me, pebble, bandage + pebble, and never a lethal cell over a safe one", async () => {
