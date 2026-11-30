@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 61
+// file version: 62
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -10,7 +10,7 @@ import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, TARGET_ALLIES, TARGET_CASTER, TARGET_NON_SUMMONS, TARGET_SUMMONS, areaFactor,
 	areaOffsets, featuresOf, infoOf, toCandidate
 } from "../Context/ShotPlan.js"
-import { aliveChests, isSummon, livingTargets } from "../Context/Targets.js"
+import { aliveChests, isSummon, livingTargets, sideOf } from "../Context/Targets.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
@@ -286,8 +286,9 @@ function shieldCastOf(chip: Chip, caster: Entity, target: Entity, self: boolean,
  * Boucliers de l'ennemi `enemy` lus au tour réel pour les tours simulés (fiche 118, `BookEnemyModel.shieldAt`) : valeurs en direct
  * (`absoluteShield`, `relativeShield`, 15 opérations chacune), ses effets de bouclier et de vulnérabilité (`effects`, lus une fois par
  * l'appelant ; tours restants, item), ses puces de bouclier déjà employées qui le protègent (`shieldCastOf`) et, pour un bouclier posé par
- * un autre lanceur encore vivant de `foes` (son bulbe : casque), la puce de ce lanceur (`Effect.caster`, `Effect.item` en objets). Hypothèse
- * « relance dès que possible » : chacun la relance sur lui dès qu'elle est prête.
+ * un autre lanceur encore vivant de `foes` (son bulbe : casque) et de son camp (`sideOf`, fiche 213 : une feature « alliés » ne touche que le
+ * camp du lanceur ; en battle royale, seules ses invocations ; camp illisible : tous), la puce de ce lanceur (`Effect.caster`, `Effect.item`
+ * en objets). Hypothèse « relance dès que possible » : chacun la relance sur lui dès qu'elle est prête.
  */
 export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes: ReadonlySet<number>): ShieldReading {
 	const read: ShieldEffect[] = []
@@ -303,6 +304,9 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
 		const caster = effect.caster
 		if (kind.sign < 0 || typeof caster !== "object" || caster === null || caster.id === enemy.id || !foes.has(caster.id)) continue
 		if (typeof item !== "object" || item === null || !("cooldown" in item)) continue
+		const side = sideOf(caster)
+		const own = side === null ? null : sideOf(enemy)
+		if (own !== null && own !== side) continue
 		if (!others.some((other) => other.caster.id === caster.id && other.chip.id === item.id)) others.push({ caster, chip: item })
 	}
 	const casts: ShieldCast[] = []

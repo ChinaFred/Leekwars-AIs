@@ -10,7 +10,7 @@ depend_de: [210]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 212 · Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue
 

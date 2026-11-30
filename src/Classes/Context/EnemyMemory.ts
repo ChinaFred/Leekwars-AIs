@@ -1,16 +1,17 @@
 // @version:5.8
-// file version: 39
+// file version: 41
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
+import { sideOf } from "./Targets.js"
 import {
 	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, multipliesTargets, strengthBoostOf, threatens,
 	tpBoostOf
 } from "./ShotPlan.js"
 import {
-	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
+	BodyRef, buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
@@ -394,7 +395,8 @@ export class EnemyMemory {
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
 	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
 	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`) ; leurs corps (moi excepté) sont ceux qu'un ennemi peut
-	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210).
+	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210). Alliés et ennemis qui jouent entre moi et un tireur sont ses corps partis
+	 * (`departureOf`, fiche 212) : sa zone et sa vue les ignorent.
 	 */
 	updateThreatMap(
 		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = []
@@ -406,7 +408,7 @@ export class EnemyMemory {
 		if (mine === null || mine.turn !== turn) {
 			return null
 		}
-		const inputs = this.enemyInputs(me, enemies, turn)
+		const inputs = this.enemyInputs(me, enemies, turn, departureOf(me, [...allies, ...enemies]))
 		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
 		const bodies = bodiesOf(me.id, allies)
 		const enemyIds = new Set(enemies.map((enemy) => enemy.id))
@@ -434,8 +436,11 @@ export class EnemyMemory {
 		}
 	}
 
-	/** Entrées ennemies d'une carte de danger vue depuis `me` (zones ennemies calculées en ignorant `me`) : voir `updateThreatMap`. */
-	private enemyInputs(me: Entity, enemies: readonly Entity[], turn: number): ThreatEnemy[] {
+	/**
+	 * Entrées ennemies d'une carte de danger vue depuis `me` (zones ennemies calculées en ignorant `me` et les corps partis de chaque ennemi,
+	 * `departed`, rangés dans son entrée) : voir `updateThreatMap`.
+	 */
+	private enemyInputs(me: Entity, enemies: readonly Entity[], turn: number, departed: Departure = () => NO_DEPARTED): ThreatEnemy[] {
 		const inputs: ThreatEnemy[] = []
 		const seen = new Set<number>()
 		for (const enemy of enemies) {
@@ -458,6 +463,10 @@ export class EnemyMemory {
 			if ((weapon === null || !threatens(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
+			const gone = departed(enemy)
+			// Lus seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, lesquelles sont ses alliées : `targetCount`).
+			const multiplied = [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item))
+			const side = multiplied ? sideOf(enemy) : null
 			inputs.push({
 				id: enemy.id,
 				name: enemy.name,
@@ -471,9 +480,11 @@ export class EnemyMemory {
 				magic: enemy.magic ?? 0,
 				power: stats.power,
 				life,
-				// Lue seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, `targetCount`).
-				summoned: [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item)) && enemy.summoned === true,
-				reachable: computeReachableCells(enemy, stats.mp, turn, { ignoreEntityId: me.id })
+				summoned: multiplied && enemy.summoned === true,
+				...(side === null ? {} : { side }),
+				...(gone.length === 0 ? {} : { departed: gone }),
+				reachable: computeReachableCells(enemy, stats.mp, turn,
+					gone.length === 0 ? { ignoreEntityId: me.id } : { ignoreEntityId: me.id, ignoreEntityIds: gone.map((body) => body.id) })
 			})
 		}
 		return inputs
@@ -487,7 +498,8 @@ export class EnemyMemory {
 	 * du tour), zones ennemies recalculées en ignorant l'allié (un parcours en largeur par ennemi armé) et ligne de vue à entité ignorée
 	 * (`GeometricShotCells.ignoredEntity` : le chef appelant bloque, l'allié non). `field` : autres entités du combat aux positions
 	 * actuelles (alliés, et ennemis si `enemies` est null : un ennemi de ma carte absent de `field` est mort, il sort de la carte ; `field` vide : aucun
-	 * filtre), avec `enemies` et `chests` pour la clé du cache de ligne de vue.
+	 * filtre), avec `enemies` et `chests` pour la clé du cache de ligne de vue. Tour d'un bulbe : corps partis vus depuis lui (`departureOf`,
+	 * fiche 212) ; carte du chef pour un allié : aucun (ceux de ma carte, vus depuis moi, sont retirés de ses entrées).
 	 */
 	updateAllyContext(
 		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = [],
@@ -498,9 +510,9 @@ export class EnemyMemory {
 		profile.setReachable(reachable)
 		// Carte du chef : un ennemi tué depuis le début de mon tour n'est plus dans `field` et sort de la carte ; `field` vide (non fourni) : tous restent.
 		const alive = new Set(field.filter((entity) => entity.life > 0).map((entity) => entity.id))
-		const inputs = enemies !== null ? this.enemyInputs(ally, enemies, turn) : this.threatInputs
+		const inputs = enemies !== null ? this.enemyInputs(ally, enemies, turn, departureOf(ally, [...field, ...enemies])) : this.threatInputs
 			?.filter((input) => field.length === 0 || alive.has(input.id))
-			.map((input) => ({
+			.map(({ departed: _, ...input }) => ({
 				...input,
 				reachable: computeReachableCells({ id: input.id, cell: input.reachable.startCell }, input.reachable.mp, turn, { ignoreEntityId: ally.id })
 			})) ?? null
@@ -797,6 +809,64 @@ function livingCount(enemies: readonly Entity[]): number {
 
 type Occupant = { readonly id?: number; readonly life: number; readonly cell: Cell | null }
 
+/** Corps partis d'un tireur (`departureOf`) : ceux qui ne bouchent plus sa vue ni ses chemins. */
+type Departure = (shooter: Entity) => readonly BodyRef[]
+
+const NO_DEPARTED: readonly BodyRef[] = []
+
+/** Rang lisible dans l'ordre de jeu (`Entity.turnOrder`) ; null : absent (mock), entité morte, valeur non entière ou ≤ 0. */
+function rankOf(entity: Entity): number | null {
+	const rank = entity.turnOrder
+	return typeof rank === "number" && Number.isInteger(rank) && rank > 0 ? rank : null
+}
+
+/**
+ * Corps partis de la carte de `owner` (fiche 212) : pour un tireur, les entités vivantes de `entities` autres que `owner` et que lui qui
+ * jouent après `owner` et avant lui (ordre cyclique : manche en cours ou suivante ; moteur : une invocation joue juste après son
+ * invocateur, dès sa manche), sauf une entité statique (`isStatic` : ni déplacée ni déplaçable). Quand il tirera, elles auront joué : sa
+ * zone et sa vue ignorent leur case. Majorant : la case où elles s'arrêtent n'est pas simulée (elle pourrait le gêner). Rang lu une fois
+ * par entité (`turnOrder`, 30 opérations), `isStatic` (15) et la case seulement pour une entité qui joue avant un tireur. Rang illisible
+ * (mock sans ordre, entité morte) : l'entité n'est ni corps parti ni tireur à corps partis ; celui de `owner` : aucun corps parti.
+ */
+function departureOf(owner: Entity, entities: readonly Entity[]): Departure {
+	const mine = rankOf(owner)
+	if (mine === null) return () => NO_DEPARTED
+	const ranks = new Map<number, number | null>([[owner.id, null]])
+	const others: Entity[] = []
+	let last = mine
+	for (const entity of entities) {
+		if (ranks.has(entity.id) || !(entity.life > 0)) continue
+		const rank = rankOf(entity)
+		ranks.set(entity.id, rank === mine ? null : rank)
+		if (rank === null || rank === mine) continue
+		others.push(entity)
+		last = Math.max(last, rank)
+	}
+	// Places après `owner` : 1 pour l'entité qui le suit ; la manche suivante reprend après la dernière place.
+	const after = (rank: number): number => rank > mine ? rank - mine : rank - mine + last
+	const bodies = new Map<number, BodyRef | null>()
+	const bodyOf = (entity: Entity): BodyRef | null => {
+		let body = bodies.get(entity.id)
+		if (body === undefined) {
+			const cell = entity.isStatic === true ? null : entity.cell
+			bodies.set(entity.id, body = cell ? { id: entity.id, x: cell.x, y: cell.y } : null)
+		}
+		return body
+	}
+	return (shooter) => {
+		const rank = ranks.has(shooter.id) ? ranks.get(shooter.id)! : rankOf(shooter)
+		if (rank === null || rank === mine) return NO_DEPARTED
+		const limit = after(rank)
+		let gone: BodyRef[] | null = null
+		for (const entity of others) {
+			if (entity.id === shooter.id || after(ranks.get(entity.id)!) >= limit) continue
+			const body = bodyOf(entity)
+			if (body !== null) (gone ??= []).push(body)
+		}
+		return gone ?? NO_DEPARTED
+	}
+}
+
 /**
  * Corps de la carte de `ownerId` (`ThreatMapOptions.bodies`, fiche 210) : entités vivantes de `entities` autres que lui et que les ennemis
  * `enemyIds`, une fois chacune ; PV, invocation et boucliers lus maintenant (accesseurs, quelques entités).
@@ -819,8 +889,9 @@ function bodiesOf(ownerId: number, entities: readonly Entity[], enemyIds: Readon
 
 /**
  * Entités comptées par un item multiplié par le nombre de cibles (`ThreatMapOptions.others`) : vivantes de `entities` (une fois chacune ;
- * camp ennemi : `enemyIds`) et coffres (ennemis de tous, ids négatifs), à leur case actuelle. Undefined, sans lire une seule entité, si
- * aucune arme ni puce des `inputs` n'est multipliée (`multipliesTargets`).
+ * camp lu, `sideOf`, fiche 213 : en battle royale, un autre ennemi n'est pas l'allié du tireur ; illisible : deux camps, celui des ennemis
+ * étant `enemyIds`) et coffres (ennemis de tous, ids négatifs), à leur case actuelle. Undefined, sans lire une seule entité, si aucune arme
+ * ni puce des `inputs` n'est multipliée (`multipliesTargets`).
  */
 function countedOf(
 	inputs: readonly ThreatEnemy[], entities: readonly Entity[], enemyIds: ReadonlySet<number>, chests: readonly ChestView[]
@@ -833,7 +904,9 @@ function countedOf(
 	for (const entity of entities) {
 		if (seen.has(entity.id) || !(entity.life > 0) || !entity.cell) continue
 		seen.add(entity.id)
-		counted.push({ id: entity.id, x: entity.cell.x, y: entity.cell.y, summoned: entity.summoned === true, enemy: enemyIds.has(entity.id) })
+		const side = sideOf(entity)
+		counted.push({ id: entity.id, x: entity.cell.x, y: entity.cell.y, summoned: entity.summoned === true, enemy: enemyIds.has(entity.id),
+			...(side === null ? {} : { side }) })
 	}
 	chests.forEach((chest, i) => {
 		if (chest.life > 0) counted.push({ id: -1 - i, x: chest.cell.x, y: chest.cell.y, summoned: false, enemy: false })

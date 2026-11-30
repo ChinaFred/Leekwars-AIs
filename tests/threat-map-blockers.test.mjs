@@ -197,3 +197,86 @@ test("enemy MP chip, exact: the danger equals the best of the map without the ch
 	}
 	assert.ok(raised > 0, "des cases où les bottes comptent")
 })
+
+// Fiche 212 : un corps qui joue entre l'entité de la carte et le tireur (rang `turnOrder`, ordre cyclique) a bougé quand le tireur
+// joue : ni sa vue ni ses chemins ne passent par sa case. Un corps qui joue après le tireur reste un écran (option de la fiche 210).
+
+/** Ennemi immobile en (2,5) (arme et flamme), moi en (10,5), un corps (allié par défaut) sur la seule ligne de vue en (6,5) ; rangs `order`. */
+function bodyOnTheLine(order, body = {}) {
+	const world = makeWorld()
+	const me = world.place(makeEntity(1, 0, { turnOrder: order.me }), 10, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun], chips: [flame], turnOrder: order.enemy }), 2, 5)
+	const { enemy: hostile, ...extra } = body
+	const blocker = world.place(makeEntity(3, 0, { life: 95, summoned: true, turnOrder: order.body, ...extra }), 6, 5)
+	const map = myTurn(new EnemyMemory(), me, hostile ? [] : [blocker], hostile ? [enemy, blocker] : [enemy])
+	return { danger: map.dangerAt(me.cell), parts: map.breakdownAt(me.cell) }
+}
+
+// Deux flammes (8 PT) : 60, le meilleur plan sur ma case sans aucun corps.
+const OPEN = 60
+
+test("a body that plays between me and the shooter no longer hides me, whatever its life (this round or the next one)", () => {
+	// Mon bulbe joue juste après moi (moteur : une invocation suit son invocateur) : il aura bougé quand l'ennemi tirera.
+	const between = bodyOnTheLine({ me: 1, body: 2, enemy: 3 })
+	assert.equal(between.danger, OPEN, "avant : 0, le bulbe de 95 PV (intuable) cachait ma case")
+	assert.equal(between.parts[0].killed, undefined, "aucun PT payé pour le tuer")
+	// Ordre cyclique : l'ennemi a joué avant moi cette manche ; le corps joue après moi, l'ennemi à la manche suivante.
+	assert.equal(bodyOnTheLine({ enemy: 1, me: 2, body: 3 }).danger, OPEN)
+	assert.equal(bodyOnTheLine({ body: 1, enemy: 2, me: 3 }).danger, OPEN)
+	// Un autre ennemi (sans arme) qui joue avant le tireur ne le gêne pas plus.
+	assert.equal(bodyOnTheLine({ me: 1, body: 2, enemy: 3 }, { enemy: true, summoned: false }).danger, OPEN)
+})
+
+test("guard: a body that plays after the shooter keeps hiding me; a static one too; no order read: unchanged", () => {
+	assert.equal(bodyOnTheLine({ me: 1, enemy: 2, body: 3 }).danger, 0)
+	assert.equal(bodyOnTheLine({ enemy: 1, body: 2, me: 3 }).danger, 0)
+	assert.equal(bodyOnTheLine({ me: 1, enemy: 2, body: 3 }, { enemy: true, summoned: false }).danger, 0)
+	// Entité statique (tourelle) : elle ne quitte jamais sa case.
+	assert.equal(bodyOnTheLine({ me: 1, body: 2, enemy: 3 }, { isStatic: true }).danger, 0)
+	// Rangs illisibles (mock, entité morte : null) : aucun corps parti.
+	assert.equal(bodyOnTheLine({ me: null, body: 2, enemy: 3 }).danger, 0)
+	assert.equal(bodyOnTheLine({ me: 1, body: null, enemy: 3 }).danger, 0)
+})
+
+test("guard: a body the shooter can kill and that plays after it: the kill-first option of fiche 210 is unchanged", () => {
+	// Même cas que « a body the enemy can kill… » (sans ordre de jeu) : la flamme tue le bulbe de 25 PV (4 PT), il reste une flamme.
+	const after = bodyOnTheLine({ me: 1, enemy: 2, body: 3 }, { life: 25 })
+	assert.equal(after.danger, 30)
+	assert.deepEqual([after.parts[0].killed, after.parts[0].killTp], [3, 4])
+	// Le même corps tuable qui joue avant le tireur : parti, aucun PT payé pour lui.
+	const before = bodyOnTheLine({ me: 1, body: 2, enemy: 3 }, { life: 25 })
+	assert.deepEqual([before.danger, before.parts[0].killed], [OPEN, undefined])
+})
+
+test("a body that plays before the shooter no longer blocks its path: a corridor, the runner comes to contact", () => {
+	// Couloir : moi en (2,0) sans PM, un allié intuable (1000 PV) en (5,0), B (5 PM, contact 100, 5 PT) parti de (8,0).
+	const corridor = (order) => {
+		const world = makeWorld(21, 1)
+		const melee = { id: 51, name: "sword", cost: 5, minRange: 1, maxRange: 1, needsLos: false, launchType: 7, maxUses: -1,
+			features: [{ type: 1, minValue: 100, maxValue: 100 }] }
+		const me = world.place(makeEntity(1, 0, { turnOrder: order.me }), 2, 0)
+		const ally = world.place(makeEntity(3, 0, { life: 1000, maxLife: 1000, turnOrder: order.ally }), 5, 0)
+		const runner = world.place(makeEntity(2, 5, { life: 1000, maxLife: 1000, weapon: melee, weapons: [melee], turnOrder: order.runner }), 8, 0)
+		return myTurn(new EnemyMemory(), me, [ally], [runner]).dangerAt(me.cell)
+	}
+	assert.equal(corridor({ me: 1, ally: 2, runner: 3 }), 200, "avant : 0, l'allié bouchait le couloir")
+	assert.equal(corridor({ me: 1, runner: 2, ally: 3 }), 0)
+})
+
+test("a bulb's own map: the bodies that play between the bulb and the shooter are departed for it", () => {
+	// Ordre : chef 1, bulbe 2, allié 3, ennemi 4. Au tour du bulbe en (10,5), l'allié en (6,5) sur la ligne de l'ennemi joue avant lui.
+	const world = makeWorld()
+	const leader = world.place(makeEntity(1, 0, { turnOrder: 1 }), 0, 0)
+	const bulb = world.place(makeEntity(4, 0, { summoned: true, turnOrder: 2 }), 10, 5)
+	const ally = world.place(makeEntity(3, 0, { life: 95, turnOrder: 3 }), 6, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun], chips: [flame], turnOrder: 4 }), 2, 5)
+	globalThis.Fight = { turn: 1, me: bulb }
+	const view = (memory) => {
+		memory.identify(enemy, 1)
+		return memory.updateAllyContext(bulb, 1, [enemy], [], {}, [leader, bulb, ally]).threat.dangerAt(bulb.cell)
+	}
+	assert.equal(view(new EnemyMemory()), OPEN, "avant : 0, l'allié cachait le bulbe")
+	// L'allié joue après l'ennemi : il cache toujours le bulbe.
+	ally.turnOrder = 5
+	assert.equal(view(new EnemyMemory()), 0)
+})

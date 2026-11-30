@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Camps lus par le jeu (`side`) : en battle royale, un autre ennemi n'est plus l'allié du tireur (items multipliés) ni du porteur d'un bouclier relancé (fiche 213).
+- 2026-11-30 — Carte de danger : un corps qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin ; 55121536 : 391,5 au lieu de 153,6 (fiche 212).
 - 2026-11-30 — Livre : aux tours simulés, le bouclier de la cible tombe à sa durée et ses puces de bouclier déjà employées sont relancées dès que prêtes (hypothèse ; bulbes aussi, fiche 118).
 - 2026-11-30 — Bulbes : chaque bulbe cherche son plan à son tour, sur l'état réel ; le chef ne calcule plus leurs plans ni de réserve, sa recherche garde 95 % (fiche 304, voie A).
 - 2026-11-30 — Livre : la vulnérabilité que posent mes tirs (shotgun, shuriken, neutrino) relève mes coups suivants et ceux des tours qu'elle couvre (fiche 125).
@@ -133,10 +135,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
 - 2026-11-28 — Version déployée loguée au tour 1 : `DEPLOYED.ts` porte la constante `DEPLOYED_VERSION` (stub local `src/DEPLOYED.ts`).
 - 2026-11-28 — Livre : boost de PM (bottes) et de PT lancés sans tir quand le meilleur scénario sur 3 tours les retient ; profondeur 3 ouverte si le meilleur plan n'inflige rien.
-- 2026-11-27 — Ennemi sous 30 % de PV : poids du risque à 0 pour le poursuivre (garde létal à 75 % des PV).
+- 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
 - 2026-11-27 — Boost de PM dans le plan : seconde recherche sur la zone boostée (danger des cases débloquées compté, fuite possible), lancé en première action ; plus rien lancé avant le plan.
 - 2026-11-27 — Boost d'agilité dans le plan : variante comparée par le score (critiques du tour et des suivants), plus de remplissage après la recherche.
-- 2026-11-27 — Stagnation : plafond de route progressif (4 % × tours bloqués, max 30 %) + repli ; fractions d'ops dans `Budgets.ts`.
 - 2026-11-27 — Zone visée complète : recherche bornée (une à quelques paires par case au lieu de toutes les cases de tir), mêmes dégâts ; arrêt à 50 % des opérations (20 % avant), coût dans le log.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-28 — Piège du coffre : un seul tir (le moins cher) sur un coffre intact, puis plan normal avec les PT restants ; plus de fuite forcée.
@@ -172,9 +173,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Diagnostic des logs refusés : l'archive garde âge, erreur et mode d'authentification ; un combat de moins de 10 min est marqué « logs pas encore disponibles ».
 - 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
 - 2026-11-25 — Plafond global de recherche à 80 % : recherche tactique et plan B partagent 800 000 opérations sur 1 000 000 (70 % avant).
-- 2026-11-25 — Client API Garden résilient au 401 : ré-authentification unique, disjoncteurs, archivage interrompu après 3 refus.
+- 2026-11-25 — Client API Garden résilient au 401 (ré-authentification, disjoncteurs, arrêt après 3 refus) ; agents Copilot simplifiés, tests en tableaux de cas.
 - 2026-11-25 — Plafond de recherche tactique à 30 % : le repli sûr du tour 5 du combat 54939649 n'est plus perdu (15 % avant).
-- 2026-11-25 — Agents allégés et tests consolidés : agents Copilot simplifiés, tests de stratégie et de menace en tableaux de cas.
 - 2026-11-25 — Anticipation tactique : futurs tirs et replis préparés, boucliers et boosts adverses estimés ; puce de PT avant celle de force, la carte compte celles de l'ennemi.
 - 2026-11-25 — Boost de force : puce lancée en contact si PV ≥ 50 % et gain net positif, ou avec les PT restants (combats 54932471/491/503).
 - 2026-11-25 — Carte de danger plus rapide : précalculs et caches de lignes de vue, boosts de force adverses pris en compte.

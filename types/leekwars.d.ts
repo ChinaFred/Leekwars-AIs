@@ -40,6 +40,26 @@ interface Entity {
 	 * en combat anonyme pour l'entité d'un autre éleveur). Optionnel : jamais lu en combat par cette IA, absent des mocks.
 	 */
 	readonly farmerID?: number | null
+	/**
+	 * Rang dans l'ordre de jeu, de 1 à n (doc officielle `leekwars.d.ts` : `turnOrder`, getEntityTurnOrder, 30 opérations ; n = entités en
+	 * jeu). Moteur `Order.getEntityTurnOrder` : place dans la liste des vivants (`indexOf + 1`), invocations comprises, insérées juste
+	 * après leur invocateur et jouant dans la manche en cours (`Order.addSummon`, `State.createSummon`) ; une entité morte en sort et
+	 * rend null (`FightClass.getEntityTurnOrder`). Optionnel : absent des mocks.
+	 */
+	readonly turnOrder?: number | null
+	/**
+	 * Entité statique (doc officielle : `isStatic`, 15 opérations ; « ne peut pas se déplacer ou être déplacée », tourelle, coffre) :
+	 * moteur `EntityClass.isStatic`, état `STATIC` (permanent pour une tourelle, `Turret.applyPermanentStates`). Optionnel : absent des mocks.
+	 */
+	readonly isStatic?: boolean
+	/**
+	 * Camp de l'entité dans le combat (doc officielle `leekwars.d.ts` : `side`, getSide, 5 opérations). Moteur leek-wars-generator :
+	 * `EntityClass.getSide` rend `Entity.getTeam()`, l'équipe du combat ; `State.addEntity` en donne une à chaque entité en battle royale
+	 * (`TYPE_BATTLE_ROYALE`), `State.createSummon` donne à une invocation celle de son invocateur ; `isAlly`, `getAllies`, `getEnemies` et
+	 * `Network.sendAll` comparent ces équipes. Ce n'est pas `teamID` (getTeamID : id de l'équipe Leek Wars de l'éleveur, la même pour deux
+	 * ennemis d'une même équipe en battle royale). Optionnel : absent des mocks.
+	 */
+	readonly side?: number | null
 	distance(target: Entity): number
 }
 

@@ -58,6 +58,14 @@ export function buildGrid(map) {
 	return { width, height, cells, at: (x, y) => byXY.get(x * 4096 + y) ?? null, unknownObstacles }
 }
 
+/** Met `id` dans l'ordre de jeu juste après `owner` s'il y est (et `id` absent) ; vrai si fait. */
+function insertAfter(state, owner, id) {
+	const at = owner === null || owner === undefined ? -1 : state.order.indexOf(owner)
+	if (at < 0 || state.order.includes(id)) return false
+	state.order.splice(at + 1, 0, id)
+	return true
+}
+
 /** Note une action ou une donnée que le banc ne sait pas reproduire : l'état n'est plus sûr jusqu'à la fin du combat. */
 function doubt(state, cause) {
 	if (!state.causes.includes(cause)) state.causes.push(cause)
@@ -81,11 +89,27 @@ function entityOf(leek) {
 	}
 }
 
-/** État du début du combat : entités de `data.leeks` (les invocations attendent leur action 9), recharges initiales. */
+/**
+ * Ordre de jeu du départ (moteur `State.computeStartOrder`, tirage non rejouable) : les entités de la première manche, dans l'ordre de
+ * leurs actions 7 ; une invocation y entre par son action 9 (`initialState` ne la met pas). Une entité morte avant son premier tour en
+ * manque : les rangs des suivantes diffèrent du moteur, pas leur ordre.
+ */
+function startOrderOf(data) {
+	const summons = new Set(data.leeks.filter((leek) => leek.summon === true).map((leek) => leek.id))
+	const order = []
+	for (const action of data.actions) {
+		if (action[0] === 6) break
+		if (action[0] === 7 && !summons.has(action[1]) && !order.includes(action[1])) order.push(action[1])
+	}
+	return order
+}
+
+/** État du début du combat : entités de `data.leeks` (les invocations attendent leur action 9), recharges initiales, ordre de jeu. */
 function initialState(data, grid, tables) {
+	const order = startOrderOf(data)
 	const state = {
 		round: 1, current: null, entities: new Map(), occupants: new Map(), effects: new Map(), teamCooldowns: new Map(),
-		lastChip: null, causes: []
+		lastChip: null, causes: [], order, startOrder: [...order]
 	}
 	if (grid.unknownObstacles.length > 0) doubt(state, `obstacle de taille inconnue (${[...new Set(grid.unknownObstacles)].join(", ")})`)
 	for (const leek of data.leeks) {
@@ -199,6 +223,8 @@ export function applyAction(state, action, tables) {
 			bulb.alive = true
 			bulb.birthTurn = state.round
 			place(state, bulb, action[3])
+			// Ordre de jeu (`Order.addSummon`) : juste après son invocateur, dans la manche en cours.
+			insertAfter(state, action[1], bulb.id)
 			const template = tables.summons.get(state.lastChip?.features.find((feature) => feature.type === SUMMON)?.minValue)
 			if (template === undefined) { doubt(state, `modèle de l'invocation ${bulb.name} inconnu`); break }
 			bulb.chips = [...template.chips]
@@ -257,6 +283,8 @@ export function applyAction(state, action, tables) {
 			entity.alive = false
 			entity.life = 0
 			place(state, entity, null)
+			// `Order.removeEntity` : un mort quitte l'ordre de jeu.
+			if (state.order.includes(entity.id)) state.order.splice(state.order.indexOf(entity.id), 1)
 			for (const [id, effect] of state.effects) if (effect.target === entity.id) state.effects.delete(id)
 			break
 		}
@@ -279,7 +307,15 @@ export function applyAction(state, action, tables) {
 		case 105: {
 			// Résurrection [105, lanceur, cible, case, PV, PV max] : l'état complet de la cible (recharges, effets) n'est pas dans l'action.
 			const entity = state.entities.get(action[2])
-			if (entity !== undefined) { entity.alive = true; entity.life = action[4]; entity.maxLife = action[5]; place(state, entity, action[3]) }
+			if (entity !== undefined) {
+				entity.alive = true; entity.life = action[4]; entity.maxLife = action[5]; place(state, entity, action[3])
+				// `State.resurrect` : après son invocateur vivant, sinon devant le premier vivant qui la suivait au départ, sinon en fin.
+				if (!insertAfter(state, entity.owner, entity.id) && !state.order.includes(entity.id)) {
+					const next = state.startOrder.slice(state.startOrder.indexOf(entity.id) + 1).find((id) => state.order.includes(id))
+					if (state.startOrder.includes(entity.id) && next !== undefined) state.order.splice(state.order.indexOf(next), 0, entity.id)
+					else state.order.push(entity.id)
+				}
+			}
 			doubt(state, "résurrection (action 105)")
 			break
 		}

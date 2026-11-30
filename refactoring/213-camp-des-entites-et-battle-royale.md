@@ -10,7 +10,7 @@ depend_de: [208, 212]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 213 · Le camp de chaque entité lu par le jeu, battle royale comprise
 
