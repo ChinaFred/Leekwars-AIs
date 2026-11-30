@@ -145,6 +145,34 @@ test("leader: it computes a plan for its bulb and sends it; the bulb executes it
 	assert.ok(!lines.some((text) => text.startsWith("[Book] chosen")), "no search of its own")
 })
 
+// Fiche 303, test A. Le compteur d'un bulbe garde les opérations hôte du chef et des bulbes précédents : avant, le bulbe calculait sa zone
+// et sa carte de danger (une seconde fois : le chef l'a faite pour son plan) puis exécutait le plan du chef sans les lire (26 tours sur 49).
+test("bulb: a leader plan executed as is skips the bulb's observation: its danger map stays the one the leader computed", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const leaderMade = enemyMemory.getAllyThreatMap(ally.id)
+	assert.equal(leaderMade?.entityId, ally.id, "the leader computed the bulb's map for its plan")
+	const { lines, actions } = playAs(world, ally, playBulb)
+	assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
+	assert.ok(actions.includes("shoot"), actions.join(","))
+	assert.equal(enemyMemory.getAllyThreatMap(ally.id), leaderMade, "not rebuilt at the bulb's turn")
+	assert.ok(lines.includes("[Team] bulb #9: leader #1, leader plan"), teamLines(lines))
+})
+
+// Fiche 303, test B : sans plan exécutable, le bulbe observe (sa carte est refaite depuis les positions actuelles) et cherche le sien.
+test("bulb: a stale leader plan makes the bulb observe (its map is rebuilt) and play its own book", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const leaderMade = enemyMemory.getAllyThreatMap(ally.id)
+	const from = world.enemy.cell, to = world.cell(10, 6)
+	from.entity = null; from.empty = true; to.entity = world.enemy; to.empty = false; world.enemy.cell = to
+	const { lines, actions } = playAs(world, ally, playBulb)
+	const rebuilt = enemyMemory.getAllyThreatMap(ally.id)
+	assert.ok(rebuilt !== null && rebuilt !== leaderMade && rebuilt.entityId === ally.id, "rebuilt from the current positions")
+	assert.ok(lines.some((text) => text.startsWith("[Book] chosen")), teamLines(lines))
+	assert.ok(actions.includes("shoot"), actions.join(","))
+})
+
 // Fiche 301, test F. Les plans d'alliés vont jusqu'à 95 % des opérations : si la limite du moteur tombe pendant l'un d'eux, tout ce qui
 // le suit est perdu. Le tour du chef est donc clos AVANT (PV de fin de tour, historique, paroles) ; restent après : les lignes d'opérations.
 test("leader: its turn is closed (history line, speech) before the ally plans are computed", () => {

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
@@ -398,20 +398,35 @@ export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): {
 }
 
 /**
- * Ce que le suiveur ou le bulbe donne à son tour : le plan du chef à exécuter (`plan`), sinon de quoi construire le sien, la cible
- * (intention du plan si elle est touchable, sinon l'ordre de cible, `followerFocus`). Aucun soutien d'allié n'est imposé : le livre
- * le choisit par le score, sur les PV réels. D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans
- * effet sur le jeu. `leaderPlan` faux (poireau suiveur) : aucun plan du chef n'est lu, seul l'ordre de cible ; `plan` est null.
+ * Premier temps du tour d'un suiveur ou d'un bulbe, AVANT son observation : journal des messages reçus (`logTeamMessages`, contexte
+ * `TEAM_MESSAGE`, sans effet sur le jeu), puis le plan du chef (`followLeaderPlan`). Ni zone ni carte lues : un bulbe dont le plan se
+ * lie l'exécute sans observer (`BulbTurn.ts`). `leaderPlan` faux (poireau suiveur) : aucun plan lu, `plan` et `intent` null.
  */
+export function receiveLeaderPlan(me: Me, leaderId: number, useBoard: boolean, leaderPlan = true): {
+	readonly plan: TacticalPlan | null; readonly intent: PlanIntent | null
+} {
+	guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
+	if (!leaderPlan) return { plan: null, intent: null }
+	const leader = followLeaderPlan(me, leaderId, useBoard)
+	return { plan: leader.plan, intent: leader.intent }
+}
+
+/**
+ * Second temps, APRÈS l'observation (il lit la zone atteignable) : la cible de son propre livre, celle de l'intention du plan reçu si
+ * elle est touchable, sinon l'ordre de cible (`followerFocus`) quand aucun plan n'a été reçu. Aucun soutien d'allié n'est imposé : le
+ * livre le choisit par le score, sur les PV réels.
+ */
+export function followerTarget(me: Me, leaderId: number, intent: PlanIntent | null, reachable: ReachableCells | null, useBoard: boolean): number | undefined {
+	if (intent === null) return followerFocus(me, leaderId, reachable, useBoard)
+	const target = aliveEnemies().find((enemy) => enemy.id === intent.target && enemy.life > 0)
+	return target !== undefined && focusInReach(me, target, reachable) ? target.id : undefined
+}
+
+/** Les deux temps d'un trait (poireau suiveur, observation déjà faite) : le plan du chef à exécuter (`plan`), sinon la cible (`focus`). */
 export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean, leaderPlan = true): {
 	readonly plan: TacticalPlan | null; readonly focus?: number
 } {
-	guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
-	if (!leaderPlan) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }
-	const leader = followLeaderPlan(me, leaderId, useBoard)
+	const leader = receiveLeaderPlan(me, leaderId, useBoard, leaderPlan)
 	if (leader.plan !== null) return { plan: leader.plan }
-	if (leader.intent === null) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }
-	const target = aliveEnemies().find((enemy) => enemy.id === leader.intent!.target && enemy.life > 0)
-	const focus = target !== undefined && focusInReach(me, target, reachable) ? target.id : undefined
-	return { plan: null, focus }
+	return { plan: null, focus: followerTarget(me, leaderId, leader.intent, reachable, useBoard) }
 }
