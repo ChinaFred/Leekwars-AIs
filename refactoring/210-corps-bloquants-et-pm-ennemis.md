@@ -10,7 +10,7 @@ depend_de: [205]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 210 · Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent
 
