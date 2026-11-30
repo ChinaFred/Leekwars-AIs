@@ -1971,3 +1971,63 @@ test("withFewerTp: the plan with fewer TP equals the map built with those TP, bo
 	const hand = new ThreatMap(me.id, 1, new Map(), { truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0, candidateCells: 0 })
 	assert.equal(hand.withFewerTp(full.breakdownAt(me.cell)[0], 4), null)
 })
+
+// --- dégâts selon les PV du lanceur et dégâts multipliés par le nombre de cibles (fiche 208) ----------------------------------------
+// Moteur : `EffectLifeDamage` d = moyenne / 100 × PV du lanceur × (1 + puissance / 100), sans force, puis boucliers ; `Attack.applyOnCell` :
+// `MULTIPLIED_BY_TARGETS` (modificateur 2) → `targetCount` = entités de la zone que les cibles de la feature retiennent, lu par `EffectDamage`
+// seul. Items de `chip/get-all` (30 novembre 2026) ; POISON = 5 dans ce fichier.
+const punishment = () => chip({ id: 114, name: "punishment", cost: 5, cooldown: 3, minRange: 1, maxRange: 1, needsLos: true, area: 1, features: [
+	{ type: 28, minValue: 25, maxValue: 25, turns: 0, targets: 31, modifiers: 0 }, { type: 28, minValue: 75, maxValue: 75, turns: 0, targets: 31, modifiers: 4 }] })
+const plasma = (modifiers = 2) => chip({ id: 143, name: "plasma", cost: 9, cooldown: 3, minRange: 0, maxRange: 6, needsLos: true, area: 6,
+	features: [{ type: 1, minValue: 37, maxValue: 39, turns: 0, targets: 31, modifiers }] })
+const capsaicin = () => chip({ id: 445, name: "capsaicin", cost: 6, cooldown: 3, minRange: 0, maxRange: 0, needsLos: false, area: 5, features: [
+	{ type: 1, minValue: 22, maxValue: 28, turns: 0, targets: 25, modifiers: 2 }, { type: 5, minValue: 10, maxValue: 14, turns: 2, targets: 25, modifiers: 0 }] })
+const counted = (id, x, y, { enemy = false, summoned = false } = {}) => ({ id, x, y, summoned, enemy })
+
+test("LIFE_DAMAGE (punishment): 25 % of the enemy's life x (1 + power / 100) hits me, a shielded hit; the 75 % on the caster does not", () => {
+	const scenario = memoryScenario({ enemyChips: [punishment()], enemyAt: [9, 10] })
+	scenario.enemy.life = 2000
+	const update = run(scenario)
+	assert.equal(update.enemies, 1, "avant : 0, un ennemi aux seuls dégâts selon ses PV n'entrait pas dans la carte")
+	const part = scenario.memory.getThreatMap().breakdownAt(scenario.me.cell)[0]
+	assert.equal(part.damage, 500, "avant : 0")
+	assert.deepEqual(part.hits, [{ amount: 500, count: 1, shielded: true }], "boucliers retirés comme un coup de DAMAGE")
+	assert.equal(memoryDanger({ enemyChips: [punishment()], enemyAt: [9, 10] }, (enemy) => { enemy.life = 2000; enemy.power = 50; enemy.strength = 300 }), 750,
+		"puissance lue, force ignorée")
+	assert.equal(memoryDanger({ enemyChips: [punishment()], enemyAt: [8, 10] }, (enemy) => { enemy.life = 2000 }), 0, "portée 1 : hors de portée")
+})
+
+test("MULTIPLIED_BY_TARGETS (plasma, targets 31): damage x the entities of the area, mine and the enemy's allies; 1 alone", () => {
+	const danger = (others, modifiers = 2) => {
+		const grid = makeGrid(21, 21)
+		const { me, myReach } = setupMe(grid, [10, 10])
+		const { input } = addEnemy(grid, me, 2, [4, 10], { chips: [plasma(modifiers)] })
+		const map = buildThreatMap(me, myReach, [input], 1, { others: [counted(1, 10, 10), counted(2, 4, 10, { enemy: true }), ...others] })
+		const part = map.breakdownAt(me.cell)[0]
+		assert.equal(map.withFewerTp(part, 0).damage, part.damage, "relecture à PT réduits : même option de nombres de cibles")
+		return part.damage
+	}
+	assert.equal(danger([]), 38, "seul dans la zone (le tireur est à 6 cases)")
+	assert.equal(danger([counted(3, 10, 11)]), 76, "mon allié collé : × 2 ; avant : 38")
+	assert.equal(danger([counted(3, 10, 11), counted(4, 10, 8, { enemy: true })]), 114, "et un allié du tireur dans la zone : × 3")
+	assert.equal(danger([counted(3, 10, 11), counted(4, 13, 13)]), 76, "une entité hors de toute zone qui me contient ne compte pas")
+	assert.equal(danger([counted(3, 10, 11)], 0), 38, "sans le modificateur : × 1")
+})
+
+test("MULTIPLIED_BY_TARGETS (capsaicin, targets 25, range 0): my bulb in the circle counts, the enemy's ally does not, poison is not multiplied", () => {
+	const grid = makeGrid(21, 21)
+	const { me, myReach } = setupMe(grid, [10, 10])
+	const { input } = addEnemy(grid, me, 2, [8, 10], { chips: [capsaicin()] })
+	const others = [counted(1, 10, 10), counted(2, 8, 10, { enemy: true }), counted(3, 9, 11, { summoned: true }), counted(4, 9, 9, { enemy: true })]
+	const damage = buildThreatMap(me, myReach, [input], 1, { others }).dangerAt(me.cell)
+	assert.ok(Math.abs(damage - (0.6 * 25 * 2 + 0.6 * 12)) < 1e-9, `${damage} : case visée = sa case, à 2 de moi (× 0,6) ; avant : 22,2`)
+})
+
+test("EnemyMemory.updateThreatMap: the entities counted by a multiplied item are my allies, the enemies and me, at their cells", () => {
+	const scenario = memoryScenario({ enemyChips: [plasma()], enemyAt: [4, 10] })
+	const ally = scenario.grid.place(makeEntity(3, 0), 10, 11)
+	scenario.memory.updateReachable(scenario.me, [], [scenario.enemy], 1)
+	scenario.memory.updateThreatMap(scenario.me, [scenario.enemy], 1, [], [scenario.me, ally])
+	assert.equal(scenario.memory.getThreatMap().dangerAt(scenario.me.cell), 76, "avant : 38")
+	assert.equal(scenario.memory.getThreatMap().breakdownAt(scenario.me.cell)[0].countKey, "2")
+})

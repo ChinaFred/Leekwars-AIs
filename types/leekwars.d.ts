@@ -304,4 +304,6 @@ declare const Effect: {
 	readonly ABSOLUTE_VULNERABILITY?: number
 	/** `Effect.RAW_BUFF_POWER` (52 : `leekwars.d.ts` du client, moteur `Effect.java`). Optionnel : absent des objets factices des tests. */
 	readonly RAW_BUFF_POWER?: number
+	/** `Effect.LIFE_DAMAGE` (28 : `leekwars.d.ts` du client, moteur `Effect.java`, `EffectLifeDamage`). Optionnel : absent des objets factices. */
+	readonly LIFE_DAMAGE?: number
 }

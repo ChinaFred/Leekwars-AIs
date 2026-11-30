@@ -1,14 +1,17 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import {
-	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, strengthBoostOf, threatens, tpBoostOf
+	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, multipliesTargets, strengthBoostOf, threatens,
+	tpBoostOf
 } from "./ShotPlan.js"
-import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
+import {
+	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
+} from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
 export const CRITICAL_FACTOR = 1.3
@@ -154,6 +157,10 @@ export class EnemyMemory {
 	private threatInputs: readonly ThreatEnemy[] | null = null
 	/** Corps de mes alliés de `threatMap` (`ThreatMapOptions.bodies`), repris par `threatMapFor` (mêmes positions). */
 	private threatBodies: readonly ThreatBody[] = []
+	/** Entités comptées par un item multiplié de `threatMap` (`ThreatMapOptions.others`), reprises par `threatMapFor` ; absentes : aucun. */
+	private threatOthers: readonly CountedEntity[] | undefined = undefined
+	/** Ennemis de `threatMap` (ids) : leur camp, pour les entités comptées d'une carte d'allié (`updateAllyContext`). */
+	private threatEnemyIds: ReadonlySet<number> = new Set()
 	/**
 	 * Cartes de danger de mes ALLIÉS, par id (`updateAllyContext` : plan que le chef calcule pour eux, tour d'un bulbe) : rangées dans
 	 * leur entrée, jamais à la place de la mienne ; retirées à leur mort.
@@ -402,14 +409,18 @@ export class EnemyMemory {
 		const inputs = this.enemyInputs(me, enemies, turn)
 		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
 		const bodies = bodiesOf(me.id, allies)
+		const enemyIds = new Set(enemies.map((enemy) => enemy.id))
+		const others = countedOf(inputs, [me, ...allies, ...enemies], enemyIds, chests)
 		const map = buildThreatMap(me, mine, inputs, turn, {
 			provider: this.sightProvider(this.threatSightKey),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined,
-			enemyCount: livingCount(enemies), bodies
+			enemyCount: livingCount(enemies), bodies, others
 		})
 		this.threatMap = map
 		this.threatInputs = inputs
 		this.threatBodies = bodies
+		this.threatOthers = others
+		this.threatEnemyIds = enemyIds
 		return {
 			size: map.size,
 			candidateCells: map.candidateCells,
@@ -428,7 +439,8 @@ export class EnemyMemory {
 		const inputs: ThreatEnemy[] = []
 		const seen = new Set<number>()
 		for (const enemy of enemies) {
-			if (seen.has(enemy.id) || !(enemy.life > 0)) {
+			const life = enemy.life
+			if (seen.has(enemy.id) || !(life > 0)) {
 				continue
 			}
 			seen.add(enemy.id)
@@ -458,6 +470,9 @@ export class EnemyMemory {
 				science,
 				magic: enemy.magic ?? 0,
 				power: stats.power,
+				life,
+				// Lue seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, `targetCount`).
+				summoned: [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item)) && enemy.summoned === true,
 				reachable: computeReachableCells(enemy, stats.mp, turn, { ignoreEntityId: me.id })
 			})
 		}
@@ -492,10 +507,13 @@ export class EnemyMemory {
 		// Corps des autres entités de son camp (tour d'un bulbe : `field` = alliés du jeu) ; aucun pour la carte qu'un chef calcule pour un
 		// allié : la ligne de vue sans un corps ignorerait aussi le chef, qui bloque pour l'allié (`GeometricShotCells.ignoredEntity`).
 		const bodies = enemies === null ? [] : bodiesOf(ally.id, field, new Set(enemies.map((enemy) => enemy.id)))
+		// Entités comptées par un item multiplié : `field`, `enemies`, l'allié ; camp ennemi = `enemies`, ou ceux de ma carte du tour.
+		const others = inputs === null ? undefined : countedOf(inputs, [ally, ...field, ...enemies ?? []],
+			enemies === null ? this.threatEnemyIds : new Set(enemies.map((enemy) => enemy.id)), chests)
 		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
 			provider: this.sightProvider(sightKeyOf(ally.id, [field, enemies, chests]), enemies === null ? ally.id : null),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined,
-			enemyCount: enemies !== null ? livingCount(enemies) : undefined, bodies, ...limits
+			enemyCount: enemies !== null ? livingCount(enemies) : undefined, bodies, others, ...limits
 		})
 		if (threat === null) this.allyThreatMaps.delete(ally.id)
 		else this.allyThreatMaps.set(ally.id, threat)
@@ -518,7 +536,8 @@ export class EnemyMemory {
 			return null
 		}
 		return buildThreatMap(me, reachable, this.threatInputs, turn, {
-			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap, bodies: this.threatBodies
+			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap, bodies: this.threatBodies,
+			others: this.threatOthers
 		})
 	}
 
@@ -796,6 +815,30 @@ function bodiesOf(ownerId: number, entities: readonly Entity[], enemyIds: Readon
 		})
 	}
 	return bodies
+}
+
+/**
+ * Entités comptées par un item multiplié par le nombre de cibles (`ThreatMapOptions.others`) : vivantes de `entities` (une fois chacune ;
+ * camp ennemi : `enemyIds`) et coffres (ennemis de tous, ids négatifs), à leur case actuelle. Undefined, sans lire une seule entité, si
+ * aucune arme ni puce des `inputs` n'est multipliée (`multipliesTargets`).
+ */
+function countedOf(
+	inputs: readonly ThreatEnemy[], entities: readonly Entity[], enemyIds: ReadonlySet<number>, chests: readonly ChestView[]
+): CountedEntity[] | undefined {
+	if (!inputs.some((input) => [input.weapon, ...input.otherWeapons ?? [], ...input.chips].some((item) => item !== null && multipliesTargets(item)))) {
+		return undefined
+	}
+	const counted: CountedEntity[] = []
+	const seen = new Set<number>()
+	for (const entity of entities) {
+		if (seen.has(entity.id) || !(entity.life > 0) || !entity.cell) continue
+		seen.add(entity.id)
+		counted.push({ id: entity.id, x: entity.cell.x, y: entity.cell.y, summoned: entity.summoned === true, enemy: enemyIds.has(entity.id) })
+	}
+	chests.forEach((chest, i) => {
+		if (chest.life > 0) counted.push({ id: -1 - i, x: chest.cell.x, y: chest.cell.y, summoned: false, enemy: false })
+	})
+	return counted
 }
 
 /**

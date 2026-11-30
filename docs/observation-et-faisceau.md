@@ -21,7 +21,8 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 4. **Carte de danger** : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
    puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur
    `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours
-   en largeur de plus) ; le danger des coffres s'y ajoute (« Carte de danger »). Un laser
+   en largeur de plus) ; le danger des coffres s'y ajoute (« Carte de danger »). Un item multiplié par le nombre de cibles lit les
+   entités vivantes et les coffres à leur case (`ThreatMapOptions.others`, lus seulement si un ennemi en porte un). Un laser
    ennemi touche toute sa ligne : seul un obstacle l'arrête, jamais un corps, et il ne demande aucune ligne de vue au jeu. La ligne
    de vue d'une paire (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la
    vue) restent sur leurs cases : le cache sert aux cartes d'un même tour et est vidé au tour suivant, au tour d'un bulbe, ou quand une
