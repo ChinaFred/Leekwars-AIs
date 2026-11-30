@@ -77,7 +77,9 @@ test("pure poison: Venom 30 x 3 turns on an 80 HP enemy, danger 200: neither a k
 test("pure poison: the ticks fall one per enemy turn in the simulated states; the enemy dies before playing its 3rd turn", () => {
 	// Tour 1 : venin. Phase adverse 1 : tick 30 (80 -> 50), il joue. Tour 2 : 50 PV, ticks [30, 30] à venir. Phase adverse 2 : tick
 	// (50 -> 20), il joue. Tour 3 : 20 PV, tick 30 au début de son tour : il meurt avant de jouer, sa part du danger sort de ma case.
-	const w = world({ chips: [venom()], enemies: [[10, 5, 80]], danger: () => 200, parts: shares(200), mp: 1 })
+	// Moi à 8 cases (portée du venin), pas à 4 (fiche 307) : le progrès se mesure en marche vers la zone de tir ; à 4 cases, toute case
+	// atteignable y est (progrès nul partout au tour 2), les 5 nœuds du niveau 2 ont le même tour 1 et le niveau 3 n'est pas ouvert.
+	const w = world({ me: [2, 5], chips: [venom()], enemies: [[10, 5, 80]], danger: () => 200, parts: shares(200), mp: 1 })
 	const node = run(w, 3).result.best
 	assert.equal(node.steps.length, 3)
 	assert.ok(node.steps[0].combo.items.length > 0, "turn 1 casts the venom")

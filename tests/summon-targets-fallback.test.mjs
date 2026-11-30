@@ -1,15 +1,13 @@
-// Combats 55082497 (T6, T15, T24), 55082504 (T3, T10), 55082494 (T14, T22) : le repli du livre (plan conjoint, plan B, approche
-// passive) lisait tous les ennemis vivants et tirait sur des bulbes qui n'avaient jamais touché Kassbi (623 dégâts, 51 PT), puis
+// Combats 55082497 (T6, T15, T24), 55082504 (T3, T10), 55082494 (T14, T22) : le repli du livre (plan conjoint, plan B ; l'approche
+// passive aussi, retirée par la fiche 307) lisait tous les ennemis vivants et tirait sur des bulbes qui n'avaient jamais touché Kassbi (623 dégâts, 51 PT), puis
 // 711 PV subis au round suivant. 55082504 T3 : un bulbe tué pendant les tirs annulait le recul final (« danger stale »).
 import assert from "node:assert/strict"
 import test from "node:test"
 import { evaluateTacticalPlans } from "../dist/Classes/Plannification/TacticalPlanner.js"
 import { executeReservePlan } from "../dist/Classes/Plannification/ReservePlan.js"
 import { executeTacticalPlan } from "../dist/Classes/Plannification/TacticalExecution.js"
-import { passiveApproach } from "../dist/Classes/Plannification/PassiveApproach.js"
 import { computeReachableCells } from "../dist/Classes/Context/ReachableCells.js"
 import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
-import { StagnationTracker } from "../dist/Classes/Context/StagnationTracker.js"
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
 import { initLeekLogging, LogConfig } from "../dist/Toolbox/Logger.js"
 
@@ -18,7 +16,7 @@ const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 
 /** Moi en (0,0), arme portée 1-5 ; poireau ennemi (#2) en (9,0), hors de portée ; bulbe (#3, 30 PV) en (3,0), à portée. */
-function world({ mp = 2, stagnation } = {}) {
+function world({ mp = 2 } = {}) {
 	delete globalThis.System
 	globalThis.Bulb = class Bulb {}
 	const grid = new Map()
@@ -66,15 +64,7 @@ function world({ mp = 2, stagnation } = {}) {
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map((entry) =>
 		[entry.cell.x * 4096 + entry.cell.y, { cell: entry.cell, mpCost: entry.cost, danger: 0, breakdown: [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, pairsEvaluated: 0, lineOfSightCalls: 0, enemyCount: enemies.length })
-	return { me, leek, bulb, gun, cell, events, profile: new LeekProfile(50), context: { reachable, threat, stagnation } }
-}
-
-/** Compteur après 4 tours sans dégâts, ennemis immobiles (seuil de l'approche passive : 3). */
-function passive() {
-	const tracker = new StagnationTracker()
-	tracker.observe(1, 530, 3)
-	for (let turn = 2; turn <= 5; turn++) { tracker.noteEnemyPositions("3,0;9,0"); tracker.observe(turn, 530, 3, 0, 2) }
-	return tracker
+	return { me, leek, bulb, gun, cell, events, profile: new LeekProfile(50), context: { reachable, threat } }
 }
 
 test("fallback paths: a bulb that never hit me, in range, is not targeted while the leek lives; one that hit me is", () => {
@@ -90,9 +80,6 @@ test("fallback paths: a bulb that never hit me, in range, is not targeted while 
 		executeReservePlan(w.me, w.profile, w.context)
 		assert.ok(!w.events.includes("shoot:3"), `plan B : ${w.events}`)
 		assert.ok(w.events.some((event) => event.startsWith("move:")), `plan B avance vers le poireau : ${w.events}`)
-		w = world({ stagnation: passive() })
-		const route = passiveApproach(w.me, w.context)
-		assert.ok(route !== null && route.target.id === 2, `approche passive : route vers le poireau, pas vers le bulbe (${route?.target.id})`)
 	} finally {
 		delete globalThis.Bulb
 	}

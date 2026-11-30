@@ -652,20 +652,24 @@ test("flee without a shot loses against a non-lethal shot, wins when every shot 
 
 // L'exemption vaut pour une ACTION lancée ce tour (soin, bouclier, soutien d'allié, invocation), pas pour un reste de bouclier déjà actif
 // (`outcome.shield` crédite tous les boucliers actifs) : la pénalité lit `supports`, `allyAid` et `summon` de l'étape.
+// Fiche 307 : le recul est `TurnStep.retreat` (plus loin à vol d'oiseau de l'ennemi visé), plus le signe du progrès, qui se mesure en
+// marche vers la zone de tir : quitter une case de tir pour une case plus proche de l'ennemi (progrès -3, sans recul) n'est pas une fuite.
 test("flee penalty: only a retreat without damage or protective action at turn 1", () => {
-	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, lethal: false, score: 10, fleePenalty: 0,
-		supports: [], allyAid: null, summon: null, ...extra })
+	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, retreat: false, lethal: false, score: 10,
+		fleePenalty: 0, supports: [], allyAid: null, summon: null, ...extra })
+	const back = (extra = {}) => ({ retreat: true, ...extra })
 	const shooter = step({ damage: 40 }, { score: 5 })
-	const sink = [step({ progress: -3 }), step({ progress: 2 }), step({ progress: 0 }),
-		step({ progress: -3, heal: 20 }, { supports: [{}] }), step({ progress: -3, shield: 8 }, { supports: [{}] }),
-		step({ progress: -3 }, { allyAid: {} }), step({ progress: -3 }, { summon: {} }),
-		step({ progress: -3, shield: 8 }),
-		step({ progress: -3, damage: 5 }), shooter, step({ progress: -3 }, { lethal: true })]
+	const sink = [step({ progress: -3 }, back()), step({ progress: 2 }), step({ progress: 0 }),
+		step({ progress: -3, heal: 20 }, back({ supports: [{}] })), step({ progress: -3, shield: 8 }, back({ supports: [{}] })),
+		step({ progress: -3 }, back({ allyAid: {} })), step({ progress: -3 }, back({ summon: {} })),
+		step({ progress: -3, shield: 8 }, back()),
+		step({ progress: -3, damage: 5 }, back()), shooter, step({ progress: -3 }, back({ lethal: true })), step({ progress: -3 })]
 	penalizeFleeNoShot(sink)
-	assert.deepEqual(sink.map((s) => s.fleePenalty), [40, 0, 0, 0, 0, 0, 0, 40, 0, 0, 40],
-		"un reste de bouclier sans action lancée n'exempte plus ; un soin, un bouclier, un soutien d'allié ou une invocation lancés exemptent")
+	assert.deepEqual(sink.map((s) => s.fleePenalty), [40, 0, 0, 0, 0, 0, 0, 40, 0, 0, 40, 0],
+		"un reste de bouclier sans action lancée n'exempte plus ; un soin, un bouclier, un soutien d'allié ou une invocation lancés exemptent ; " +
+		"s'éloigner de la zone de tir sans reculer n'est pas une fuite")
 	assert.equal(sink[0].score, 10 - 40 * FLEE_NO_SHOT_WEIGHT)
-	const lethalOnly = [step({ progress: -3 }), step({ damage: 40 }, { lethal: true })]
+	const lethalOnly = [step({ progress: -3 }, back()), step({ damage: 40 }, { lethal: true })]
 	penalizeFleeNoShot(lethalOnly)
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
 })
@@ -1421,7 +1425,9 @@ test("summon with a follow-up (finish A, then hit B): the follow-up gives up its
 
 // Cases d'invocation et pas d'un bulbe (`cellAt` du livre, par coordonnées) près du coin (0,0) : dans cette grille la case (x,0) a
 // l'identifiant x, donc une table des cases connues par identifiant lue par `x * 4096 + y` rendrait (y,0) pour (0,y). Valeurs relevées
-// avant la table par identifiant (fiche 104) : elles ne doivent pas changer.
+// avant la table par identifiant (fiche 104) : elles ne doivent pas changer. Fiche 307 (progrès en marche vers la zone de tir) : les deux
+// derniers nœuds perdent 3 (tour 2 sans tir sur (0,6), la case simulée de l'ennemi, qui n'est pas une case de tir : progrès +3 → -1, × 1,25
+// × 0,6) ; cases et ordre inchangés.
 test("summon near the corner (1,1): the summon cells and the steps of my bulb are the cells read by coordinates", () => {
 	const w = world({ me: [1, 1], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[0, 9, 1000]] })
 	w.me.level = 49
@@ -1438,8 +1444,8 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 		"/75:75:2:0x2:0:0/75:75:2:0x2:0:0 200.588 bulbs 0,3",
 		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 163.727 bulbs 0,5 0,3",
 		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 157.152 bulbs 0,6 0,3",
-		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 123.977 bulbs 0,5 0,3",
-		"/75:75:2:0x2:0:0/150:150:-::0:0 118.838 bulbs 0,3"
+		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 120.977 bulbs 0,5 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0 115.838 bulbs 0,3"
 	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 
@@ -1795,7 +1801,9 @@ test("enemy heal (fiche 113): the kill without margin is tried now, not traded f
 
 // (b) Soigneur à PV pleins (447, soin 79). Pique sans ligne de vue depuis une case sûre (portée 10 seulement, 94), salve de 257 (portée 1
 // à 6) au tour suivant après un pas ; cases à 7 de lui ou moins : danger 160, sans repli. Avant : trois piques (188) contre 179,5 pour
-// « placement sûr, puis deux salves exposées » (la 2e salve créditée sur les 79 PV regagnés). Après : 109 contre 147,9.
+// « placement sûr, puis deux salves exposées » (la 2e salve créditée sur les 79 PV regagnés). Après : 109 contre 147,9. Fiche 307 (progrès
+// en marche vers la zone de tir, pique ou salve) : le placement quitte l'anneau de la pique, un pas (x = 5, progrès -1) plutôt que deux
+// (x = 6, progrès -2 ; avant, +2 à vol d'oiseau), sans pénalité de fuite (il ne recule pas) : 109 contre 144,15.
 const pokeWorld = () => {
 	const pique = chip(40, "pique", 10, 0, [feature(1, 94, 94)], { minRange: 10, maxRange: 10 })
 	const salvo = chip(41, "salvo", 10, 0, [feature(1, 257, 257)], { minRange: 1, maxRange: 6 })
@@ -1807,7 +1815,7 @@ test("enemy heal (fiche 113): against a full-life healer the repeated poke is wo
 	const w = pokeWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
 	const [first, second, third] = run.result.best.steps
-	assert.deepEqual([names(run, first), first.finalCell.x, first.danger], [[], 6, 0], "turn 1: one step toward it, out of the danger, no shot")
+	assert.deepEqual([names(run, first), first.finalCell.x, first.danger, first.fleePenalty], [[], 5, 0, 0], "turn 1: one step toward it, out of the danger, no shot")
 	assert.deepEqual([names(run, second), second.outcome.regained ?? 0], [["salvo"], 0], "turn 2: the salvo, on HP of the played turn")
 	assert.deepEqual([names(run, third), third.outcome.regained], [["salvo"], 79], "turn 3: its first 79 HP remove the HP regained")
 	const pokes = run.result.beam.find((node) => node.steps.every((step) => names(run, step).join() === "pique"))
@@ -1821,9 +1829,10 @@ test("enemy heal (fiche 113): the unchosen line compares chain totals, or says t
 	const w = pokeWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
 	const line = (beam) => unchosen(run.result.best, beam, run.trace, run.catalog.book.items, w.me.mp)
-	assert.match(line(run.result.beam), /\[129>129 pique dmg 94\.0 .* s 94\.0\] reason: chain total 128\.7 < 147\.9$/)
+	// Fiche 307 : totaux 128,7 et 147,9, score d'étape du placement 2,5 avant le progrès en marche (voir le test précédent).
+	assert.match(line(run.result.beam), /\[129>129 pique dmg 94\.0 .* s 94\.0\] reason: chain total 126\.5 < 144\.2$/)
 	// Même tour, faisceau réduit au nœud choisi : la pique n'y ouvre aucun nœud.
-	assert.match(line([run.result.best]), /reason: not kept in the beam \(step score 94\.0; chosen: step score 2\.5, chain total 147\.9\)$/)
+	assert.match(line([run.result.best]), /reason: not kept in the beam \(step score 94\.0; chosen: step score -1\.3, chain total 144\.2\)$/)
 })
 
 // (c) La prime de mise à mort ne porte que sur les PV du tour réel : ennemi à 30 PV (300 max) hors de portée, soin 50 ; tour 1 : avancer

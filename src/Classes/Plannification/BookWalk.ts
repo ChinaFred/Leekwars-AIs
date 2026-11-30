@@ -1,0 +1,105 @@
+// @version:5.8
+// file version: 1
+import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
+
+/**
+ * Grille de marche du faisceau (progrès, `TurnOutcome.progress`) : la case de chaque coordonnée (`Field.cellFromXY`), praticable ou non,
+ * et les identifiants de ses voisines praticables (4-connexité, `MOVE_NEIGHBOR_OFFSETS`), lus au premier besoin et gardés pour
+ * toute la recherche. Praticable comme pour `computeReachableCells` : ni obstacle, ni occupée par une autre entité que `selfId` (terrain du
+ * tour réel, qui ne bouge pas pendant la planification). Une case n'est lue qu'une fois ; ses coordonnées sont gardées (ni `x` ni `y`
+ * relus).
+ */
+export class WalkGrid {
+	/** Voisines praticables par identifiant de case (`neighbors`) ; absent : pas encore lues. */
+	readonly around: Array<readonly number[] | undefined> = []
+	private readonly byKey = new Map<number, Cell | null>()
+	private readonly xs: number[] = []
+	private readonly ys: number[] = []
+	private readonly open: boolean[] = []
+
+	constructor(private readonly selfId: number) {}
+
+	/** Case de la carte aux coordonnées, ou null hors carte. */
+	cellAt(x: number, y: number): Cell | null {
+		const key = x * 4096 + y
+		let cell = this.byKey.get(key)
+		if (cell === undefined) {
+			cell = Field.cellFromXY(x, y)
+			this.byKey.set(key, cell)
+			if (cell !== null) {
+				const id = cell.id
+				const entity = cell.entity
+				this.xs[id] = x
+				this.ys[id] = y
+				this.open[id] = !cell.obstacle && (entity === null || entity.id === this.selfId)
+			}
+		}
+		return cell
+	}
+
+	/** Case praticable ; `cell` doit venir de `cellAt`. */
+	walkable(cell: Cell): boolean {
+		return this.open[cell.id] === true
+	}
+
+	/** Identifiants des voisines praticables de la case `id` (venue de `cellAt`), gardés dans `around`. */
+	neighbors(id: number): readonly number[] {
+		const known = this.around[id]
+		if (known !== undefined) return known
+		const x = this.xs[id]!
+		const y = this.ys[id]!
+		const byKey = this.byKey
+		const open = this.open
+		const list: number[] = []
+		for (const [dx, dy] of MOVE_NEIGHBOR_OFFSETS) {
+			let cell = byKey.get((x + dx) * 4096 + y + dy)
+			if (cell === undefined) cell = this.cellAt(x + dx, y + dy)
+			if (cell !== null && open[cell.id] === true) list.push(cell.id)
+		}
+		this.around[id] = list
+		return list
+	}
+}
+
+/**
+ * Distance de marche de chaque case à l'ensemble `sources` (zone de tir, cases de `WalkGrid.cellAt`) : parcours en largeur à sources
+ * multiples sur la grille, PARESSEUX : il n'avance que jusqu'à étiqueter la case demandée, et reprend là où il s'était arrêté à la demande
+ * suivante. Une case étiquetée l'est à sa distance définitive (ordre du parcours en largeur).
+ */
+export class WalkField {
+	private readonly distances: number[] = []
+	private readonly queue: number[] = []
+	private head = 0
+
+	constructor(private readonly grid: WalkGrid, sources: readonly Cell[]) {
+		for (const cell of sources) {
+			if (this.distances[cell.id] !== undefined) continue
+			this.distances[cell.id] = 0
+			this.queue.push(cell.id)
+		}
+	}
+
+	/** Pas de marche de `cell` à la source la plus proche ; null si aucune route (case fermée, ou aucune source). */
+	distanceOf(cell: Cell): number | null {
+		const id = cell.id
+		const distances = this.distances
+		let found = distances[id]
+		if (found !== undefined || this.head >= this.queue.length) return found ?? null
+		const queue = this.queue
+		const grid = this.grid
+		const around = grid.around
+		let head = this.head
+		while (found === undefined && head < queue.length) {
+			const current = queue[head++]!
+			const next = distances[current]! + 1
+			for (const neighbor of around[current] ?? grid.neighbors(current)) {
+				if (distances[neighbor] !== undefined) continue
+				distances[neighbor] = next
+				queue.push(neighbor)
+			}
+			found = distances[id]
+		}
+		this.head = head
+		return found ?? null
+	}
+}

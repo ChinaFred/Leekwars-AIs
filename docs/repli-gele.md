@@ -145,7 +145,7 @@ Fichiers : `StagnationTracker.ts`, `TacticalStagnation.ts`. Évite de rester blo
   de danger et de cases visitées). Le maintien « safety first » n'est annoncé que si un danger écarte une case plus proche.
 - **Fin d'épisode** : dégât, record de proximité, tir réel prévu ou ennemi qui bouge. Les cases visitées pendant l'épisode ne sont
   pas revisitées pour progresser ; une retraite vers un danger strictement inférieur reste permise.
-- La même route de marche sert à l'**approche passive** jouée avant le livre (voir « Chaîne de décision » dans `docs/strategies.md`).
+- Elle ne joue plus avant le livre : l'approche passive qui la jouait est retirée (fiche 307).
 - **Limites acceptées** : contre un ennemi qui alterne immobilité et fuite, le premier tir peut être retardé ; le plan B n'a pas la
   mémoire des cases visitées (`tests/stagnation-escape-fight-54940819.test.mjs`).
 
@@ -180,9 +180,9 @@ Heuristique séquentielle, utilisée quand le plan conjoint est indisponible ou 
 4. Supports (soin, bouclier) avec les PT restants, aux seuils de « Seuils du comportement ».
 5. Repli final vers une case de danger connu strictement inférieur ; sans carte valide, `moveAwayFrom` l'ennemi le plus proche.
 
-- **Après une marche d'approche passive** (`BookTurn.ts`) : le plan B reçoit la carte de danger du début du tour avec l'état (tour,
-  ennemis et leurs cases) où l'approche l'a vue (`TacticalContext.startThreat`), recalcule MES cases atteignables et lit la carte
-  case par case. Conditions : même tour, mêmes ennemis aux mêmes cases, carte complète, chaque case atteignable présente et finie ;
+- **Après une marche** (`TacticalContext.startThreat`, sans appelant depuis le retrait de l'approche passive, fiche 307) : le plan B
+  reçoit la carte de danger du début du tour avec l'état (tour, ennemis et leurs cases) où la marche l'a vue, recalcule MES cases
+  atteignables et lit la carte case par case. Conditions : même tour, mêmes ennemis aux mêmes cases, carte complète, chaque case atteignable présente et finie ;
   sinon danger inconnu, jamais fictif.
 - Cette carte reste juste après la marche : elle ne dépend pas de ma case (zones ennemies calculées en ignorant mon corps, ligne de
   vue où mon corps ne bloque pas ; test `reserve-after-walk`). Approximations : alliés et invocations non revérifiés depuis le
