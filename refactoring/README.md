@@ -68,11 +68,11 @@ P3 : à décider sur mesures, gain non démontré.
 |---|---|---|---|---|---|---|---|---|
 | [01](01-archive-et-combats-de-reference.md) | Rattraper l'archive et jouer les combats de référence | P1 | Sonnet | `low` | — | — | S | partie A faite |
 | [02](02-instrumentation-des-operations.md) | Journaliser le coût de l'observation, du tour de bulbe et des phases non comptées du faisceau | P1 | Opus | `medium` | oui | — | S | fait |
-| [03](03-fightsummary-bulbes-et-bilan-par-poireau.md) | FightSummary : tours de bulbe lus correctement et bilan séparé par poireau | P1 | Sonnet | `high` | oui | — | S | à faire |
-| [04](04-banc-de-rejeu-des-decisions.md) | Banc d'essai hors ligne : rejouer les décisions des combats archivés | P1 | Fable | `high` | oui | — | L | à faire |
+| [03](03-fightsummary-bulbes-et-bilan-par-poireau.md) | FightSummary : tours de bulbe lus correctement et bilan séparé par poireau | P1 | Sonnet | `high` | oui | — | S | fait |
+| [04](04-banc-de-rejeu-des-decisions.md) | Banc d'essai hors ligne : rejouer les décisions des combats archivés | P1 | Fable | `high` | oui | — | L | fait |
 | [05](05-banc-de-cout-en-operations.md) | Mesurer le coût en opérations hors ligne et retirer les aides de mesure mortes | P2 | Opus | `high` | non | 04, 02 | M | à faire |
 | [06](06-strategies-md-lisible-et-a-jour.md) | Rendre `docs/strategies.md` lisible, à jour, et modifiable par plusieurs fiches à la fois | P1 | Opus | `high` | oui | — | L | fait |
-| [07](07-tests-des-constantes-non-figees.md) | Figer par des tests les seize constantes que rien ne protège | P2 | Sonnet | `medium` | oui | — | S | à faire |
+| [07](07-tests-des-constantes-non-figees.md) | Figer par des tests les seize constantes que rien ne protège | P2 | Sonnet | `medium` | oui | — | S | fait |
 
 ### Couloir FSC — livre et faisceau
 
