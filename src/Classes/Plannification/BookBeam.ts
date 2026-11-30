@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 56
+// file version: 57
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -64,10 +64,30 @@ export interface SimEnemy {
 	readonly cell: Cell
 	readonly life: number
 	/**
-	 * Part de `life` regagnée par le soin simulé et pas encore retirée (`nextState`) : les dégâts la retirent d'abord, sans crédit ni prime
-	 * de mise à mort (`TurnOutcome.regained`). Absente : 0.
+	 * Soin attendu de sa phase adverse qui suit mon tour (`BeamEnv.enemyHeal`, lu à la construction de l'état : `BookPlanner` au tour réel,
+	 * `nextState` ensuite) et ses PV max, plafond de ce soin (`regainOf`). Absents : il ne se soigne pas.
 	 */
+	readonly heal?: number
+	readonly maxLife?: number
+	/** Part de `life` regagnée par le soin simulé et pas encore retirée (les dégâts la retirent d'abord) : hors de la prime de mise à mort. Absente : 0. */
 	readonly regained?: number
+}
+
+/** Ennemi de l'état simulé : il se soigne (`regainOf`) si son soin attendu `heal` est > 0 et ses PV max finis ; `regained` : `SimEnemy.regained`. */
+export function simEnemyOf(enemy: Entity, cell: Cell, life: number, heal: number, maxLife: number, regained = 0): SimEnemy {
+	const heals = heal > 0 && Number.isFinite(maxLife)
+	if (!heals && !(regained > 0)) return { enemy, cell, life }
+	return { enemy, cell, life, ...(heals ? { heal, maxLife } : {}), ...(regained > 0 ? { regained } : {}) }
+}
+
+/**
+ * PV que `enemy` regagne à sa phase adverse s'il lui en reste `left` après mon tour et celui de mes bulbes (`nextState`) : son soin
+ * attendu, plafonné à ses PV manquants ; mort, ou sans soin : 0.
+ */
+function regainOf(enemy: SimEnemy, left: number): number {
+	const heal = enemy.heal
+	const max = enemy.maxLife
+	return heal === undefined || max === undefined || !(left > 0) ? 0 : Math.min(heal, Math.max(0, max - left))
 }
 
 /** Part de `left` (PV qu'il garde après des dégâts) venue du soin simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`). */
@@ -188,7 +208,10 @@ export interface BeamEnv {
 	 * vue (`BookAim.ts`, mémoïsé par couple de cases).
 	 */
 	aim(shot: Cell, enemy: Cell, distance: number, los: boolean, shape: number): number
-	/** Soin attendu de l'ennemi à chaque phase adverse simulée, avant plafond (`EnemyMemory.expectedHeal`) ; 0 sans donnée. */
+	/**
+	 * Soin attendu de l'ennemi à chaque phase adverse simulée, avant plafond (`EnemyMemory.expectedHeal`) ; 0 sans donnée. Lu à la
+	 * construction de chaque état simulé (`nextState`), porté par l'état (`SimEnemy.heal`).
+	 */
 	enemyHeal(enemyId: number): number
 	/** Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
@@ -510,12 +533,13 @@ interface StateFacts {
 	readonly focus: SimEnemy | null
 	/** Duel appliqué à cet état (`env.duel`, sauf sous le seuil de PV des boosts). */
 	readonly duel: DuelState | null
-	/** Un ennemi vivant de l'état a des PV regagnés (`SimEnemy.regained`) ; faux : rien de plus n'est calculé pour eux. */
-	readonly regaining: boolean
+	/** Ennemis vivants qui se soignent (`SimEnemy.heal`) : leur soin est retranché du terme attack (`regainedAfter`) ; vide sans soigneur. */
+	readonly healers: readonly SimEnemy[]
 }
 
 const NO_DEAD: readonly number[] = []
 const NO_SUMMONS: ReadonlyMap<number, readonly number[]> = new Map()
+const NO_HEALERS: readonly SimEnemy[] = []
 
 function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let absolute = 0
@@ -525,13 +549,13 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let dead: number[] | null = null
 	let focus: SimEnemy | null = null
 	let summons: Map<number, number[]> | null = null
-	let regaining = false
+	let healers: SimEnemy[] | null = null
 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
 	for (const enemy of state.enemies) {
 		if (enemy.life > 0) {
 			alive++
 			if (enemy.enemy.id === env.focus) focus = enemy
-			if (enemy.regained !== undefined) regaining = true
+			if (enemy.heal !== undefined) (healers ??= []).push(enemy)
 			// Chaque invocateur connu, et le sien (borné par le nombre d'ennemis contre une boucle) : l'invocation meurt avec chacun.
 			if (summoners !== null) {
 				let id = enemy.enemy.id
@@ -546,14 +570,26 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	}
 	return {
 		absolute, relative, alive, dead: dead ?? NO_DEAD, focus, summons: summons ?? NO_SUMMONS,
-		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining
+		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, healers: healers ?? NO_HEALERS
 	}
 }
 
-/** PV regagnés par le soin simulé (`SimEnemy.regained`) que `damage` dégâts utiles retirent à `enemy` : retirés d'abord, sans crédit. */
-function eatenOf(enemy: SimEnemy, damage: number): number {
-	const regained = enemy.regained
-	return regained === undefined ? 0 : Math.min(damage, regained)
+/**
+ * PV que regagnent les ennemis à la phase adverse qui suit mon tour (même calcul que `nextState`, avant le tour de mes bulbes) quand la
+ * cible `a` garde `aLeft` PV (et `b`, cible de la suite, `bLeft`) : `regainOf` de chaque ennemi vivant qui se soigne, ciblé ou non ; une
+ * invocation d'une cible tuée meurt avec elle. Le terme attack du tour retranche ce nombre de ses dégâts (`TurnOutcome.regained`) : il
+ * vaut la baisse nette des PV ennemis. 0 sans soigneur.
+ */
+function regainedAfter(facts: StateFacts, a: SimEnemy | null, aLeft: number, b?: SimEnemy, bLeft = 0): number {
+	if (facts.healers.length === 0) return 0
+	const fallenA = a !== null && !(aLeft > 0) ? facts.summons.get(a.enemy.id) : undefined
+	const fallenB = b !== undefined && !(bLeft > 0) ? facts.summons.get(b.enemy.id) : undefined
+	let total = 0
+	for (const enemy of facts.healers) {
+		if (fallenA?.includes(enemy.enemy.id) || fallenB?.includes(enemy.enemy.id)) continue
+		total += regainOf(enemy, enemy === a ? aLeft : enemy === b ? bLeft : enemy.life)
+	}
+	return total
 }
 
 /**
@@ -718,15 +754,15 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 		relative = Math.min(100, relative)
 	}
-	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
-	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
+	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`), sur
+	// leurs PV du tour réel (sans les PV regagnés, `SimEnemy.regained`). Le soin de la phase adverse qui suit est retranché (`regainedAfter`).
 	const first = p.target === null ? 0 : Math.min(p.target.life, dealt)
 	const second = follow === undefined ? 0 : Math.min(follow.target.life, followDealt)
 	const damage = follow === undefined ? first : first + second
 	const kills = p.target !== null && first >= p.target.life
 	const followKills = follow !== undefined && second >= follow.target.life
-	const regained = !facts.regaining ? 0
-		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
+	const regained = regainedAfter(facts, p.target, p.target === null ? 0 : p.target.life - first, follow?.target, follow === undefined ? 0 : follow.target.life - second)
+	const killedA = kills ? first - (p.target!.regained ?? 0) : 0
 	const credit = Math.min(danger, absolute + danger * relative / 100)
 	const exposed = won ? 0 : danger - credit
 	// Le bouclier absolu consommé par la phase adverse : le relatif réduit d'abord le danger, l'absolu absorbe le reste ; les plus
@@ -763,13 +799,9 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const outcome: TurnOutcome = {
 		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
 		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length,
-		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
-		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
-		...(regained > 0 ? {
-			regained, ...(kills || followKills ? {
-				killed: (kills ? first - (p.target!.regained ?? 0) : 0) + (followKills ? second - (follow!.target.regained ?? 0) : 0)
-			} : {})
-		} : {})
+		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(regained > 0 ? { regained } : {}),
+		...(follow !== undefined ? { killed: killedA + (followKills ? second - (follow.target.regained ?? 0) : 0) }
+			: kills && killedA < first ? { killed: killedA } : {})
 	}
 	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
 	const certain = won && p.k === 0 && minRollKills(env, p)
@@ -825,9 +857,10 @@ function minRollKills(env: BeamEnv, p: Plan): boolean {
  * Valeur pour moi (MES poids, `env.objective`) d'un tour d'un bulbe du terrain, comme si c'étaient mes actions : dégâts plafonnés et
  * prime de mise à mort, soin sur moi (poids du soin personnel), soin et boost d'un autre poireau allié (poids des alliés). Un boost sur
  * moi vaut par mes tours suivants (bonus ajouté à l'état simulé, `bulbsRound`), pas ici. Soin ennemi simulé, même règle que mes tours :
- * ses dégâts retirent d'abord les `left` PV regagnés qui restent à sa cible, sans crédit ni prime (`TurnOutcome.regained`).
+ * `regained`, variation du soin de la phase adverse due à ses dégâts (négative s'il tue un ennemi qui se serait soigné), est retranchée ;
+ * la prime de mise à mort porte sur `real`, les PV de sa cible hors des PV regagnés.
  */
-function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number): number {
+function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, regained: number, real: number): number {
 	let heal = 0
 	let allyHeal = 0
 	let allyBoost = 0
@@ -838,11 +871,10 @@ function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number)
 	if (turn.damage === 0 && heal === 0 && allyHeal === 0 && allyBoost === 0) return 0
 	const life = turn.target < 0 ? 0 : scene.foes[turn.target]!.life
 	const kills = turn.target >= 0 && turn.damage > 0 && turn.damage >= life
-	const regained = Math.min(turn.damage, left)
 	return env.objective.score({
 		damage: turn.damage, heal, shield: 0, exposed: 0, progress: 0, kills, won: false,
 		tpSpent: 0, boostsCast: 0, ...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
-		...(regained > 0 ? { regained } : {}), ...(kills && regained > 0 ? { killed: turn.damage - regained } : {})
+		...(regained !== 0 ? { regained } : {}), ...(kills && real < life ? { killed: real } : {})
 	})
 }
 
@@ -1228,7 +1260,7 @@ interface ClassRead {
 	readonly won: boolean
 	readonly kills: boolean
 	readonly finishes: boolean
-	/** PV regagnés par le soin simulé que le tir retire d'abord, sans crédit (`TurnOutcome.regained`, comme `stepOf`) ; 0 sans tir. */
+	/** PV regagnés à la phase adverse qui suit le tir (`regainedAfter`, comme `stepOf`) ; sans tir, non lu (`idleRegained` d'`expandTurn`). */
 	readonly regained: number
 	/**
 	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
@@ -1338,6 +1370,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const stats = { strength: catalog.base.strength, magic: catalog.base.magic }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
+	// Soigneurs de l'état et soin de la phase adverse sans tir (`regainedAfter`) : 0 sans soigneur, rien de plus n'est calculé.
+	const healing = facts.healers.length
+	const idleRegained = regainedAfter(facts, null, 0)
 	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
 	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
 	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
@@ -1426,10 +1461,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const sure = dealt >= target.life * KILL_MARGIN
 		const won = sure && wins(facts, target)
 		const kills = damage >= target.life
-		if (target.regained === undefined) return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0 }
-		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
-		const regained = eatenOf(target, damage)
-		return { combo, net, group, damage, won, kills, finishes: sure && !won, regained, ...(kills && regained > 0 ? { killed: damage - regained } : {}) }
+		if (healing === 0) return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0 }
+		// Soin ennemi simulé, mêmes calculs que `stepOf` : soin de la phase adverse, prime sur les PV du tour réel (présente si la cible tuée
+		// a des PV regagnés).
+		const regained = regainedAfter(facts, target, target.life - damage)
+		const killed = kills ? damage - (target.regained ?? 0) : 0
+		return { combo, net, group, damage, won, kills, finishes: sure && !won, regained, ...(kills && killed < damage ? { killed } : {}) }
 	}
 	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp): Plan => ({
 		state, k, target: combo.items.length > 0 ? alive[enemyIdx]! : null, enemyIdx, variantIdx: pv.variantIdx, shotCell: entry.cell,
@@ -1528,7 +1565,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const target = alive[a]!
 			const other = alive[b]!
 			const net = combo.total * resolved.netFactor
-			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, PV regagnés retirés d'abord sans crédit,
+			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées (hors PV regagnés), soin de la phase adverse,
 			// victoire si rien d'autre ne reste (`wins`).
 			const first = Math.min(target.life, finisher.net * pv.critical)
 			const dealt = net * pv.critical
@@ -1540,7 +1577,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			found = {
 				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
 				killed: first - (target.regained ?? 0) + (second >= other.life ? second - (other.regained ?? 0) : 0), followSure,
-				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
+				regained: healing === 0 ? 0 : regainedAfter(facts, target, target.life - first, other, other.life - second),
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
 			}
 		}
@@ -1716,7 +1753,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.kills = read.kills
 							scratch.won = read.won
 							scratch.progress = progress
-							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
+							scratch.regained = shot ? read.regained : idleRegained
+							scratch.killed = read.killed
 							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + (finishes ? killExposed : exposed) - limit) : 0)
 							if (!shot) idleScore = score
 						} else score = idleScore
@@ -1767,7 +1805,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.won = won
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!
-						if (facts.regaining) followScratch.regained = followRead.regained
+						followScratch.regained = followRead.regained
 						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - limit) : 0)
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
 						probe.lethal = atLethal
@@ -1924,20 +1962,29 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 	if (step.summon !== null) bulbs.push(step.summon.bulb)
 	const targetIdx = step.target === null ? -1 : state.enemies.indexOf(step.target)
 	const aided = { aid: step.allyAid, heal: step.outcome.allyHeal ?? 0 }
+	// Soin ennemi simulé : ce que les dégâts d'un bulbe changent au soin de la phase adverse (`regainOf`, comme `nextState`).
+	const healing = state.enemies.some((enemy) => enemy.heal !== undefined)
+	const regainAt = (): number => {
+		let total = 0
+		for (let i = 0; i < lives.length; i++) total += regainOf(state.enemies[i]!, lives[i]!)
+		return total
+	}
 	for (const bulb of state.bulbs) {
 		if (bulb.id < 0) { bulbs.push(bulb); continue }
 		const leaderLife = Math.min(env.me.maxLife, state.life + step.outcome.heal + heal)
 		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
 		const turn = playSimBulb(env.summon!.world, bulb, scene)
-		// Soin ennemi simulé : ses dégâts retirent d'abord ce qu'il reste des PV regagnés de sa cible (`regainedPart`), sans crédit.
-		let left = 0
+		let regained = 0
+		let real = 0
 		if (turn.target >= 0) {
 			const before = lives[turn.target]!
-			left = regainedPart(state.enemies[turn.target]!, before)
+			real = before - regainedPart(state.enemies[turn.target]!, before)
+			const regainBefore = healing ? regainAt() : 0
 			lives[turn.target] = Math.max(0, before - turn.damage)
 			if (lives[turn.target] === 0) killSummonsOfDead(env, state.enemies, lives)
+			if (healing) regained = regainAt() - regainBefore
 		}
-		allies += bulbValue(env, turn, scene, left)
+		allies += bulbValue(env, turn, scene, regained, real)
 		for (const cast of turn.casts) {
 			if (cast.ally > 0) { const id = scene.allies[cast.ally]!.id; healed.set(id, (healed.get(id) ?? 0) + cast.heal); continue }
 			heal += cast.heal
@@ -1977,16 +2024,15 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	const { bulbs, allies } = round
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
-		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
-		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
-		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort.
-		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
-		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
-		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
-		const cell = moveEnemy(env, enemy, step.finalCell)
-		if (life === hurt && enemy.regained === undefined) return { enemy: enemy.enemy, life, cell }
-		const regained = regainedPart(enemy, hurt) + life - hurt
-		return regained > 0 ? { enemy: enemy.enemy, life, cell, regained } : { enemy: enemy.enemy, life, cell }
+		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif, `regainOf`) ; un mort ne se
+		// soigne pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; ces PV regagnés,
+		// déjà retranchés du terme attack de ce tour (`regainedAfter`, `bulbValue`), sont gardés à part (`SimEnemy.regained`) : la prime de
+		// mise à mort ne les compte pas. Soin de sa phase suivante : relu (`BeamEnv.enemyHeal`).
+		if (!(hurt > 0)) return { enemy: enemy.enemy, life: 0, cell: enemy.cell }
+		const regain = regainOf(enemy, hurt)
+		const heal = env.enemyHeal(enemy.enemy.id)
+		return simEnemyOf(enemy.enemy, moveEnemy(env, enemy, step.finalCell), hurt + regain, heal,
+			heal > 0 ? enemy.maxLife ?? enemy.enemy.maxLife : NaN, regainedPart(enemy, hurt) + regain)
 	})
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index

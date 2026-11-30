@@ -1612,14 +1612,15 @@ test("without maxTP / maxMP the simulated turns fall back on the TP and MP left"
 	assert.deepEqual([catalog.base.tp, catalog.base.mp], [9, 3])
 })
 
-// Fiche 113 : soin ennemi simulé. Les PV que l'ennemi regagne aux phases adverses simulées sont gardés à part (`SimEnemy.regained`) :
-// les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort (`TurnOutcome.regained`, `killed`). Avant : ils étaient
-// crédités comme les autres ; plus l'ennemi se soignait, plus attendre valait.
+// Fiche 113 : soin ennemi simulé. Le terme attack d'un tour vaut la baisse nette des PV ennemis après leur phase de soin (dégâts utiles
+// moins PV regagnés, plafonnés aux PV manquants : `TurnOutcome.regained`) ; la prime de mise à mort ne porte que sur les PV du tour réel
+// (`SimEnemy.regained` retiré). Avant : les PV regagnés étaient crédités de nouveau aux tours suivants ; plus l'ennemi se soignait, plus
+// attendre valait (combats 55102661 et 55102869 : nuls contre un soigneur, 92 % puis 95 % des dégâts repris).
 const holding = { stanceOf: () => "defensive", approaching: () => false, retreating: () => false }
 
 // (a) Mise à mort sans la marge face à un soigneur : ennemi à 60 PV (300 max), soin simulé 111, deux étincelles de 31 (62 : tuent, pas
 // avec 10 % de marge), protéine prête, 8 PT. Avant : « protéine + étincelle (49,6), puis deux étincelles boostées (99,2) », crédité sur
-// 171 puis 182,8 PV soignés, valait 133,9 (148,8 avec une protéine de 3 tours) contre 90 pour la tentative. Après : 49,6.
+// 171 puis 182,8 PV soignés, valait 133,9 (148,8 avec une protéine de 3 tours) contre 90 pour la tentative.
 test("enemy heal (fiche 113): the kill without margin is tried now, not traded for boosted shots on healed HP", () => {
 	const spark = chip(31, "spark", 3, 0, [feature(1, 31, 31)], { maxRange: 10 })
 	for (const turns of [2, 3]) {
@@ -1627,17 +1628,15 @@ test("enemy heal (fiche 113): the kill without margin is tried now, not traded f
 		const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 111, ...holding })
 		const first = run.result.best.steps[0]
 		assert.deepEqual([names(run, first), first.boosts.length, first.outcome.kills, first.outcome.won], [["spark", "spark"], 0, true, false], `protein ${turns} turns`)
-		const boosted = run.result.beam.find((node) => node.steps[0].boosts.length > 0)
-		assert.ok(boosted !== undefined && boosted.score < 90, "the protein sequence is kept below the kill")
-		for (const step of boosted.steps.slice(1)) {
-			assert.deepEqual([step.outcome.regained, step.score], [step.outcome.damage, 0], "its later shots only remove HP the enemy regained")
-		}
+		const boosted = run.trace.candidates.find((step) => step.boosts.length > 0 && step.combo.items.length === 1 && step.finalCell.id === first.finalCell.id)
+		assert.ok(boosted !== undefined && boosted.outcome.regained === 111, "protein + spark leaves 10.4 HP: the enemy regains its 111")
+		near(boosted.score, boosted.outcome.damage - 111, "attack term = damage - HP regained")
 	}
 })
 
-// (b) Soigneur à PV pleins (447, soin 79). Pique sans ligne de vue depuis une case sûre (portée 10 seulement, 94), salve de 257 (portée 1
-// à 6) au tour suivant après un pas ; cases à 7 de lui ou moins : danger 160, sans repli. Avant : trois piques (188) contre 179,5 pour
-// « placement sûr, puis deux salves exposées » (la 2e salve créditée sur les 79 PV regagnés). Après : 109 contre 147,9.
+// (b) Soigneur à PV pleins (447, soin 79) : une pique de 94 n'avance que de 15 PV par tour. Pique sans ligne de vue depuis une case sûre
+// (portée 10 seulement), salve de 257 (portée 1 à 6) au tour suivant après un pas ; cases à 7 de lui ou moins : danger 160, sans repli.
+// Avant : trois piques (188) contre 179,5 pour « placement sûr, puis deux salves exposées ». Après : 30 contre 100,5.
 const pokeWorld = () => {
 	const pique = chip(40, "pique", 10, 0, [feature(1, 94, 94)], { minRange: 10, maxRange: 10 })
 	const salvo = chip(41, "salvo", 10, 0, [feature(1, 257, 257)], { minRange: 1, maxRange: 6 })
@@ -1645,71 +1644,75 @@ const pokeWorld = () => {
 	w.profile.allowHiding = false
 	return w
 }
-test("enemy heal (fiche 113): against a full-life healer the repeated poke is worth 15 HP a turn; placement then salvo is played", () => {
+test("enemy heal (fiche 113): against a full-life healer the safe poke is worth its net 15 HP; placement then salvo is played", () => {
 	const w = pokeWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
-	const [first, second, third] = run.result.best.steps
+	const [first, second] = run.result.best.steps
 	assert.deepEqual([names(run, first), first.finalCell.x, first.danger], [[], 6, 0], "turn 1: one step toward it, out of the danger, no shot")
-	assert.deepEqual([names(run, second), second.outcome.regained ?? 0], [["salvo"], 0], "turn 2: the salvo, on HP of the played turn")
-	assert.deepEqual([names(run, third), third.outcome.regained], [["salvo"], 79], "turn 3: its first 79 HP remove the HP regained")
-	const pokes = run.result.beam.find((node) => node.steps.every((step) => names(run, step).join() === "pique"))
-	assert.deepEqual(pokes.steps.map((step) => [step.outcome.damage, step.outcome.regained ?? 0, step.score]), [[94, 0, 94], [94, 79, 15], [94, 79, 15]])
+	assert.deepEqual(names(run, second), ["salvo"], "turn 2: the salvo")
+	const poke = run.trace.candidates.find((step) => names(run, step).join() === "pique")
+	assert.deepEqual([poke.outcome.damage, poke.outcome.regained, poke.score], [94, 79, 15], "the poke: 94 dealt, 79 regained")
+	assert.equal(second.outcome.regained, 79, "after the salvo, the healer regains 79 of its 257 missing HP")
 })
 
 // Journal `[Book] unchosen with more damage` : le choix se fait sur le total de l'enchaînement, pas sur le score d'étape (avant : « lower
-// score (94.0 < 2.5) », inégalité fausse). Plan écarté qui ouvre un nœud du faisceau : son total ; sinon, son score d'étape.
+// score (15.0 < 2.5) », inégalité fausse). Plan écarté qui ouvre un nœud du faisceau : son total ; sinon, son score d'étape.
 test("enemy heal (fiche 113): the unchosen line compares chain totals, or says the plan was not kept in the beam", async () => {
 	const { unchosen } = await import("../dist/Classes/Plannification/BookPlanner.js")
 	const w = pokeWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
 	const line = (beam) => unchosen(run.result.best, beam, run.trace, run.catalog.book.items, w.me.mp)
-	assert.match(line(run.result.beam), /\[129>129 pique dmg 94\.0 .* s 94\.0\] reason: chain total 128\.7 < 147\.9$/)
+	assert.match(line(run.result.beam), /\[129>129 pique dmg 94\.0 .* s 15\.0\] reason: chain total 46\.7 < 100\.5$/)
 	// Même tour, faisceau réduit au nœud choisi : la pique n'y ouvre aucun nœud.
-	assert.match(line([run.result.best]), /reason: not kept in the beam \(step score 94\.0; chosen: step score 2\.5, chain total 147\.9\)$/)
+	assert.match(line([run.result.best]), /reason: not kept in the beam \(step score 15\.0; chosen: step score 2\.5, chain total 100\.5\)$/)
 })
 
 // (c) La prime de mise à mort ne porte que sur les PV du tour réel : ennemi à 30 PV (300 max) hors de portée, soin 50 ; tour 1 : avancer
-// (il regagne 50), tour 2 : le tuer à 80 PV. Crédit 80 − 50, prime sur 30 (avant : 80 et 40).
-test("enemy heal (fiche 113): a kill at a simulated turn credits and rewards only the HP of the played turn", () => {
+// (il regagne 50), tour 2 : le tuer à 80 PV. Prime sur 30, pas sur 80.
+test("enemy heal (fiche 113): a kill at a simulated turn has its kill bonus on the HP of the played turn only", () => {
 	const blast = chip(42, "blast", 10, 0, [feature(1, 100, 100)], { minRange: 1, maxRange: 6 })
 	const w = world({ me: [2, 5], chips: [blast], enemies: [[14, 5, 30, { maxLife: 300 }]] })
 	const [first, second] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: () => 50, ...holding }).result.best.steps
-	assert.equal(first.combo.items.length, 0, "turn 1: no shot")
+	assert.deepEqual([first.combo.items.length, first.outcome.regained], [0, 50], "turn 1: no shot, the enemy regains 50")
+	assert.deepEqual([second.outcome.damage, second.outcome.kills, second.outcome.killed], [80, true, 30], "turn 2: 80 dealt, bonus on the 30 HP of the played turn")
 	assert.equal(second.plan.state.enemies[0].regained, 50, "the simulated state says which HP come from the simulated heal")
-	assert.deepEqual([second.outcome.damage, second.outcome.regained, second.outcome.kills, second.outcome.killed, second.score], [80, 50, true, 30, 45])
 })
 
-test("enemy heal (fiche 113): objective terms, the progress test reads the useful damage, not the credited part", () => {
+// Le progrès lit les dégâts utiles : un tir entièrement repris par le soin reste un tir (pas de prime de progrès) ; sans tir, le soin
+// regagné est retranché aussi. Prime de mise à mort : `killed` quand il est donné.
+test("enemy heal (fiche 113): objective terms, the progress test reads the useful damage, not the net drop", () => {
 	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 4, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
-	assert.equal(OBJECTIVES.damage.score({ ...none, damage: 50, regained: 50 }), 0, "a shot that only removes regained HP: no attack, no progress")
-	assert.equal(OBJECTIVES.damage.score({ ...none, damage: 80, regained: 50, kills: true, killed: 30 }), 30 + 15)
+	assert.equal(OBJECTIVES.damage.score({ ...none, damage: 50, regained: 50 }), 0, "absorbed shot: no attack, no progress")
+	assert.equal(OBJECTIVES.damage.score({ ...none, regained: 10 }), -10 + 4 * 1.25, "no shot: progress, minus the HP the enemies regain")
+	assert.equal(OBJECTIVES.damage.score({ ...none, damage: 80, kills: true, killed: 30 }), 80 + 15)
 })
 
-// Mes bulbes suivent la même règle (`bulbValue`) : au tour simulé 2, le caillou (20,98) d'un bulbe du terrain ne retire que des PV regagnés
-// par un ennemi blessé (300 / 500, soin 1000) que je ne touche pas. Part des bulbes du faisceau : 20,98 + 0,6 × 20,98 avant, 20,98 après.
-test("enemy heal (fiche 113): at a simulated turn the pebble of my bulb on the field removes regained HP first, without credit", () => {
-	const alliesOf = (heal) => {
-		const w = world({ me: [2, 5], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[16, 5, 300, { maxLife: 500 }]] })
+// Mes bulbes suivent la même règle (`bulbValue`) : leurs dégâts valent la baisse nette qu'ils causent (variation du soin de la phase
+// adverse). Bulbe à 3 cases d'un ennemi intact (500 PV) ou blessé (300 / 500) que je ne touche pas ; caillou 20,98.
+test("enemy heal (fiche 113): the pebble of my bulb on the field is worth nothing against a heal that takes it all back", () => {
+	const alliesOf = (heal, life) => {
+		const w = world({ me: [2, 5], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[16, 5, life, { maxLife: 500 }]] })
 		w.me.level = 49
 		w.me.summon = () => 1
 		const field = [bulbOnField(w, 7, [13, 5])]
 		Fight.getAllies = () => [w.me, ...field]
-		const node = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, bulbProfile, healOf: () => heal, ...holding }).result.best
-		assert.ok(node.steps.every((step) => step.outcome.damage === 0), "out of my range")
-		return node.score - TURN_WEIGHTS[0] * node.steps[0].score - TURN_WEIGHTS[1] * node.steps[1].score
+		const node = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile, healOf: () => heal, ...holding }).result.best
+		assert.equal(node.steps[0].outcome.damage, 0, "out of my range")
+		return node.score - node.steps[0].score
 	}
-	assert.ok(Math.abs(alliesOf(0) - 1.6 * 20.98) < 0.01, "no heal: two pebbles")
-	assert.ok(Math.abs(alliesOf(1000) - 20.98) < 0.01, "heal 1000: the second pebble removes regained HP only")
+	for (const life of [500, 300]) {
+		assert.ok(Math.abs(alliesOf(0, life) - 20.98) < 0.01, `no heal, ${life} HP: the pebble`)
+		near(alliesOf(1000, life), 0, `heal 1000, ${life} HP: regained`)
+	}
 })
 
-// Les deux notations d'un tour simulé (étapes construites, notation élaguée) donnent le même classement avec des PV regagnés
-// (`SimEnemy.regained`) : cible achevable, son invocation, suite, cible non achevable. Équivalence : elle passe aussi sans le changement.
-test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to the built steps, with regained HP", () => {
+// Les deux notations d'un tour simulé (étapes construites, notation élaguée) donnent le même classement avec un soin ennemi : soigneur
+// blessé, invocation d'un soigneur, PV déjà regagnés (`SimEnemy.regained`), suite.
+test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to the built steps", () => {
 	const byRank = (a, b) => Number(a.lethal) - Number(b.lethal) || b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed ||
 		a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
-	for (const [aLife, regained] of [[50, [0, 0, 0]], [50, [40, 30, 200]], [400, [120, 0, 500]]]) for (const allowRetreat of [true, false]) {
-		const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
-		const w = world({ tp: 14, chips: [rock(), cure(), spark], enemies: [[10, 5, 50], [10, 7, 60], [12, 5, 500]] })
+	for (const [aLife, aRegained] of [[50, 0], [50, 40], [400, 120]]) for (const allowRetreat of [true, false]) {
+		const w = world({ tp: 14, chips: [rock(), cure(), chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })], enemies: [[10, 5, 50], [10, 7, 60], [12, 5, 500]] })
 		w.foes[1].summoner = w.foes[0]
 		const catalog = catalogFor(w.me)
 		const toZone = (cells) => ({ cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) })
@@ -1724,18 +1727,21 @@ test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to th
 				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
 			}
 		}
+		const heals = [70, 25, 1000]
 		const state = {
 			cell: w.me.cell, life: 150, tp: 14, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
-			enemies: w.foes.map((enemy, i) => ({ enemy, cell: enemy.cell, life: i === 0 ? aLife : enemy.life, ...(regained[i] > 0 ? { regained: regained[i] } : {}) })),
+			enemies: w.foes.map((enemy, i) => ({ enemy, cell: enemy.cell, life: i === 0 ? aLife : enemy.life, ...(heals[i] > 0 ? { heal: heals[i], maxLife: i === 2 ? enemy.life : 600 } : {}),
+				...(i === 0 && aRegained > 0 ? { regained: aRegained } : {}) })),
 			held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
 		}
 		const full = []
 		const pruned = []
 		expandTurn(env(), state, 1, full)
 		expandTurn(env(), state, 1, pruned, 5)
-		const label = `A ${aLife}, regained ${regained}, retreat ${allowRetreat}`
+		const label = `A ${aLife} (${aRegained} regained), retreat ${allowRetreat}`
+		assert.ok(full.some((step) => (step.outcome.regained ?? 0) > 0), `${label}: heals are simulated`)
 		if (aLife === 50) assert.ok(full.some((step) => step.follow !== null), `${label}: follow-up after the kill of A`)
-		if (regained[0] === 40) {
+		if (aRegained > 0 && aLife === 50) {
 			assert.ok(full.some((step) => step.target?.enemy.id === 2 && step.follow === null && step.outcome.kills && step.outcome.killed === 10),
 				`${label}: the kill bonus of A counts its 10 HP of the played turn`)
 		}

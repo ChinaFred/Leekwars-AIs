@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -10,7 +10,7 @@ import { aliveChests, livingTargets } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep,
-	Zone, bestReadyBoost, runBeam
+	Zone, bestReadyBoost, runBeam, simEnemyOf
 } from "./BookBeam.js"
 import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { SummonValue, bulbWorthOf, valueWeights } from "./BookSummonValue.js"
@@ -228,9 +228,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		const cell = entry.cell
 		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell) })
 	}
+	// Soin attendu de chaque ennemi à la phase adverse qui suit le tour réel (une lecture par ennemi) : porté par l'état (`SimEnemy.heal`).
+	const heals = enemies.map((enemy) => options.healOf === undefined ? 0 : options.healOf(enemy.id))
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
-		buffs: catalog.buffs, shields: catalog.shields, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })),
+		buffs: catalog.buffs, shields: catalog.shields,
+		enemies: enemies.map((enemy, i) => simEnemyOf(enemy, enemy.cell, enemy.life, heals[i]!, heals[i]! > 0 ? enemy.maxLife : NaN)),
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs
 	}
 	const toZone = (cells: ReadonlyArray<{ cell: Cell; cost: number }>): Zone =>
@@ -348,10 +351,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}
-	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
-	if (healed.length > 0) {
-		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}`).join(", ")}`,
-			LOG_CONTEXT.PLANNING)
+	if (heals.some((heal) => heal > 0)) {
+		log(() => `[Book] enemy heal per simulated turn: ${enemies.flatMap((enemy, i) => heals[i]! > 0 ? [`${enemy.name} #${enemy.id} ${heals[i]!.toFixed(1)}`] : [])
+			.join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, options.depth ?? BEAM_DEPTH)

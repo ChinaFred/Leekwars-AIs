@@ -50,7 +50,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 
 | Poids | Terme du tour | Kassbi | Poireautecteur | Bulbe |
 |---|---|---|---|---|
-| `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | 1 | 1 | 0,4 |
+| `attack` | baisse nette des PV ennemis : dégâts utiles moins les PV regagnés à la phase adverse qui suit (soin simulé, `TurnOutcome.regained`) | 1 | 1 | 0,4 |
 | `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés | 0,5 | 0,5 | 0,2 |
 | `defense` | danger exposé de la case finale (retranché), sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi | 0,5 | 0,5 | 0 |
 | `shield` | danger évité par mes boucliers | 0 | 0 | 0 |
@@ -74,7 +74,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Aux tours simulés 2 et 3, l'ennemi avance vers moi de ses PM, sauf : posture `defensive` ET fuite à son DERNIER tour observé (`EnemyStanceReport.retreating`, `retreatFromMe` : il recule) ; ou pas rapproché à son dernier tour observé (`approaching` faux, `stayStill` : il reste en place ; sans observation : il avance).
 - Sans tir promis, le meilleur enchaînement peut rester sur place : il est exécuté, et l'approche passive avance après 3 tours passifs (un bulbe, qui n'en a pas, reste immobile). Hypothèse non vérifiée : un ennemi qui alterne fuite et immobilité est simulé immobile après un tour immobile ; armure adverse non simulée.
 - **Soin simulé** : à chaque phase adverse simulée (y compris celle qui suit le tour réel), un ennemi vivant regagne `EnemyMemory.expectedHeal` = Σ de ses puces de soin connues de soin moyen × (1 + sagesse de base / 100) / max(1, cooldown), plafonné à ses PV manquants ; ni critique, ni boost de sagesse, ni PT, ni bulbes.
-- Une mise à mort au tour réel reste une mise à mort ; aux tours simulés, la victoire lit les PV soignés. Les PV regagnés sont gardés à part (`SimEnemy.regained`) : mes dégâts et ceux de mes bulbes les retirent d'abord, sans crédit ni prime (fiche 113 ; avant, crédités de nouveau : attendre valait plus contre un soigneur). Ligne `[Book] enemy heal per simulated turn`. Limite létale inchangée.
+- Une mise à mort au tour réel reste une mise à mort ; aux tours simulés, la victoire lit les PV soignés. Attack (fiche 113) : dégâts utiles moins le soin de la phase adverse qui suit, tout ennemi vivant (`regainedAfter`) ; bulbe : la variation qu'il cause. Prime sans PV regagnés (`SimEnemy.regained`). Plus de tours sans tir au banc. Ligne `[Book] enemy heal per simulated turn`.
 - PT et PM de départ d'un tour simulé (`catalogFor`, `base`) : le total du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas ce qu'il reste au plan ; le tour joué garde le reste. Livre dimensionné sur ce total.
 - Dégâts pris au tour simulé suivant : `DAMAGE_TAKEN_FRACTION` = 0,5 × danger exposé de la case finale (boucliers déduits, morts retirés). Heuristique. Mes dégâts tiennent compte des critiques espérés : `criticalFactorOf(agilité)` = 1 + 0,3 × min(1, agilité / 1000) (`CRITICAL_FACTOR` = 1,3, `CombatBook.ts`), pour mes tirs et ceux d'un bulbe simulé.
 

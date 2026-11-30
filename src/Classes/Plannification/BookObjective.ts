@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -13,8 +13,9 @@ export interface TurnOutcome {
 	 */
 	readonly damage: number
 	/**
-	 * Part de `damage` qui retire des PV regagnés par le soin simulé (`SimEnemy.regained`, retirés d'abord) : à retirer pour tuer, mais sans
-	 * crédit ; le terme attack vaut `damage − regained`. Absent : 0 (tour réel, ennemi sans soin simulé).
+	 * PV que regagnent les ennemis à la phase adverse qui suit ce tour (soin simulé, plafonné à leurs PV manquants, `BookBeam.ts`
+	 * `regainedAfter`) : le terme attack vaut `damage − regained`, la baisse nette de leurs PV. Tour d'un bulbe (`bulbValue`) : la variation
+	 * due à ses dégâts, négative s'il tue un ennemi qui se serait soigné. Absent : 0.
 	 */
 	readonly regained?: number
 	/** Soin crédité : au plus mes PV manquants. */
@@ -57,7 +58,7 @@ export interface BookObjective {
  * `TurnOutcome` reçoit son poids ; un poids négatif ou non fini est ramené à la valeur par défaut. Non calibrés en combat.
  */
 export interface PlanWeights {
-	/** Attaque : dégâts utiles infligés, hors des PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`). */
+	/** Attaque : dégâts utiles infligés, moins les PV que les ennemis regagnent à la phase adverse simulée (`TurnOutcome.regained`). */
 	readonly attack: number
 	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
 	readonly kill: number

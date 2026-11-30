@@ -184,7 +184,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal (rien d'exposé).
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers
-   l'ennemi` seulement si le tour n'inflige aucun dégât ; dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils.
+   l'ennemi` seulement si le tour n'inflige aucun dégât ; dégâts moins les PV que les ennemis regagnent à la phase adverse qui suit (`TurnOutcome.regained`), prime sans les PV regagnés (`killed`). La pénalité létale s'ajoute dans tous les profils.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
    les 12 meilleurs groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche :
    - la **meilleure case de recul** : la case de moindre danger atteignable avec les PM qui restent après le tir (sans la part de la
@@ -229,7 +229,7 @@ poids. Un bulbe simulé ne meurt pas. Le bulbe invoqué dans l'enchaînement ent
 est déjà dans le score de l'étape, il n'est jamais joué. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
 (`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown ; mémorisé par ennemi tant que ses puces connues ne changent pas), plafonné à ses PV manquants,
-gardés à part (`SimEnemy.regained`) : mes dégâts et ceux de mes bulbes les retirent d'abord, sans crédit ni prime. Hypothèse non vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
+déjà retranchés du terme attack (`regainedAfter`, `bulbValue`) et gardés à part (`SimEnemy.regained`) : hors de la prime. Soin et PV max portés par l'état (`SimEnemy.heal`). Hypothèse non vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche, et la part de chaque ennemi aussi (`nearestKnownOf`, entrée mémoïsée par case) ; un ennemi mort (0 PV) n'y compte plus. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** : le tour réel compte plus que
