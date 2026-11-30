@@ -91,7 +91,8 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Bouclier : jamais consommé (moteur : retiré de chaque coup) ; seule sa durée le fait tomber. Exposition (score, PV simulés) : coup par coup sur les plans retenus par la carte (`shieldedExposure` : Σ coups × max(0, valeur × (1 − relatif) − absolu), poison non réduit) ; reste du danger et létalité : une déduction (absolu + danger × relatif / 100), comme `shieldCredit`.
 - Le bouclier absolu lancé vaut valeur × (1 + résistance / 100), le soin valeur × (1 + sagesse / 100) ; résistance et sagesse = base + boosts actifs + boost lancé CE tour.
 - **Solidification** (effet 42, résistance) et **Connaissance** (effet 44, sagesse), `bestSupportBoost` : variantes lancées avant les protections, jamais sans une puce de bouclier absolu (resp. de soin, PV manquants) prête et payable avec les PT restants, jamais deux effets du même type ; sans seuil de PV ; le score tranche.
-- Hypothèses non vérifiées en combat : `me.resistance` / `me.wisdom` incluent les boosts actifs ; un bouclier relancé ne s'empile pas (le cooldown l'interdit ; faux pour rampart et carapace, recharge < durée : le livre additionne alors l'actif et le relancé).
+- Bouclier relancé pendant son effet (rampart, carapace : recharge < durée ; moteur `Effect.createEffect`) : non cumulable, il remplace celui de la même puce (`ShieldBuff.item`) ; cumulable, il s'ajoute ; non remplaçable, il n'est pas posé (`SupportItem.stacks`, `locked`).
+- Hypothèses non vérifiées en combat : `me.resistance` / `me.wisdom` incluent les boosts actifs ; `Effect.item` d'un bouclier actif lisible (objet ou identifiant).
 
 ### Invocation
 - Action du plan du livre, jugée par le score du faisceau (`BookSummon.ts`, `BookSummonValue.ts`, `BookBeam.ts` `bestSummon`), jamais hors plan ni au repli (plan conjoint, plan B, approche passive).

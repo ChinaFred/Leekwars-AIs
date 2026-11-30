@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 66
+// file version: 67
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -837,6 +837,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	let supportCost = 0
 	let supportMask = 0
 	let cast: ShieldBuff[] | null = null
+	// Boucliers actifs encore là après mes relances (`state.shields` sans ceux qu'une relance non cumulable remplace).
+	let active: readonly ShieldBuff[] = state.shields
 	if (p.allyAid !== undefined) {
 		const aid = p.allyAid
 		if (aid.kind === "heal") {
@@ -859,17 +861,27 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
 		for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
 		const wisdom = wisdomOf(env, state, variant)
+		// Relance d'une puce dont le bouclier est encore sur moi (moteur `Effect.createEffect`) : non cumulable, il remplace l'effet de la
+		// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
+		active = state.shields
 		for (const support of p.supports) {
 			heal += support.heal * (1 + wisdom / 100)
-			const scaled = support.absolute * (1 + resistance / 100)
-			absolute += scaled
-			relative += support.relative
-			if (support.shields) cast.push({ absolute: scaled, relative: support.relative, turns: support.turns })
+			if (support.shields) {
+				const id = support.chip.id
+				const posed = active.some((shield) => shield.item === id)
+				if (!(support.locked && posed)) {
+					if (posed && !support.stacks) active = active.filter((shield) => shield.item !== id)
+					const scaled = support.absolute * (1 + resistance / 100)
+					absolute += scaled
+					relative += support.relative
+					cast.push({ absolute: scaled, relative: support.relative, turns: support.turns, item: id })
+				}
+			}
 			supportCost += support.cost
 			supportMask |= 1 << env.catalog.chipIndex.get(support.chip)!
 		}
 		heal = Math.min(Math.max(0, env.me.maxLife - state.life), heal)
-		for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
+		for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
 		relative = Math.min(100, relative)
 	}
 	// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
@@ -896,7 +908,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const exposed = felt ?? bound
 	const credit = felt === null ? bounded : danger - felt
 	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières.
-	const shields: readonly ShieldBuff[] = cast === null ? state.shields : [...state.shields, ...cast]
+	const shields: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).

@@ -20,6 +20,8 @@
 // enemies » 19 191 → 20 396 (boost d’agilité : une table par chance de critique).
 // Fiche 121 (signature de combo en chaîne, `signatureOf`) : clés et hachages des 13 cas relevés de nouveau ; profondeurs, travail, scores
 // et nombres de candidats inchangés (les noms de groupe changent de forme : « 17 » devient « 0+1 », le combo vide « 0 » devient « »).
+// Fiche 121 (bouclier relancé pendant son effet) : 3 cas à puce de bouclier relevés de nouveau, hachages seuls (`step.shields` porte la
+// puce lancée, `ShieldBuff.item`) ; clés, scores, profondeurs et travail inchangés.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -328,12 +330,12 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x2:0:2",
     "score": 132.4896,
-    "steps": "050b3eae16b1f9ae"
+    "steps": "ffab1dc2eeb334f8"
    },
    {
     "key": "/128:128:-::2:3/128:128:2:0x2+1:0:0",
     "score": 124.1172,
-    "steps": "cfa342a16a4bb725"
+    "steps": "3926f120bffe026d"
    },
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x2:1:0",
@@ -348,7 +350,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 110,
-   "hash": "8e118d054efdbdd7"
+   "hash": "f26d3d49b9b6af74"
   },
   "groups": "71ad36b405a457e3"
  },
@@ -464,17 +466,17 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/128:129:2:1:0:2/128:128:2:0:0:4",
     "score": 66.96000000000001,
-    "steps": "136bb9afb80f2312"
+    "steps": "b9b496975ec8a296"
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:6",
     "score": 64.95,
-    "steps": "3e0ce40417150fcc"
+    "steps": "4ada767efd883b69"
    }
   ],
   "candidates": {
    "count": 28,
-   "hash": "cb4c3a5e9c93c3c6"
+   "hash": "02d9a865bc1e058f"
   },
   "groups": "092b484f4840dce8"
  },
@@ -642,7 +644,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 356,
-   "hash": "50f7995deafa06a9"
+   "hash": "b8c71b1f8c936f2f"
   },
   "groups": "a00211009320a796"
  },

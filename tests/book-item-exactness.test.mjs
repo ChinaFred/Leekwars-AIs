@@ -214,3 +214,20 @@ test("book items bound: beyond 31 items (32-bit masks), the book is not read and
 	const chips = Array.from({ length: 32 }, (_, i) => chip(100 + i, `chip${i}`, 3, 1, [feature(1, 10, 10)], { maxUses: 1 }))
 	assert.equal(run(world({ chips, enemies: [[10, 5, 1000]] })), null)
 })
+
+// --- Bouclier relancé pendant son effet (moteur `Effect.createEffect`, `Attack.applyOnCell`) ------------------------
+
+test("shield recast while active: it replaces the effect of the same chip, adds up if stackable, is not posed if not replaceable", () => {
+	// Rempart (recharge 1 < durée 3) déjà actif (30, 2 tours) et relancé : non cumulable, le moteur retire l'effet de la même puce
+	// avant de poser le nouveau (30 pour 3 tours, crédit 30) ; avant, le livre additionnait (60). Cumulable : 60. Non remplaçable : rien posé.
+	const credited = (modifiers) => {
+		const rampart = chip(60, "rampart", 3, 1, [feature(6, 30, 30, 3, modifiers)], { maxUses: 1 })
+		const effects = [{ type: 6, value: 30, turns: 2, caster: 1, item: rampart, target: 1, critical: false, modifiers }]
+		const w = world({ chips: [rampart], effects, enemies: [[22, 5, 5000]], danger: () => 100, mp: 0 })
+		const step = run(w).trace.candidates.find((s) => s.supports.some((support) => support.chip.name === "rampart"))
+		return step === undefined ? null : { shield: step.outcome.shield, shields: step.shields.map((shield) => [shield.absolute, shield.turns]) }
+	}
+	assert.deepEqual(credited(0), { shield: 30, shields: [[30, 3]] }, "replaced")
+	assert.deepEqual(credited(1), { shield: 60, shields: [[30, 2], [30, 3]] }, "stackable: added")
+	assert.deepEqual(credited(8), { shield: 30, shields: [[30, 2]] }, "not replaceable: not posed")
+})

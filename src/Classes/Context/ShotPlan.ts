@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -259,7 +259,7 @@ const ABSOLUTE_VULNERABILITY_ID = 27
  */
 export const MODIFIER_STACKABLE = 1
 export const MODIFIER_ON_CASTER = 4
-const MODIFIER_NOT_REPLACEABLE = 8
+export const MODIFIER_NOT_REPLACEABLE = 8
 /** Cibles d'une feature (`Effect.java`, filtre `Attack.filterTarget`) : ennemis du lanceur, non-invocations, invocations. */
 const TARGET_ENEMIES = 1
 const TARGET_NON_SUMMONS = 8
