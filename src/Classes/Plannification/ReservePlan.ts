@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -102,16 +102,25 @@ function cachedRetreat(
 	return result
 }
 
-/** Distance de trajet vers une case de tir future ; parcours inverse multi-source borné. */
-function progressDistances(me: Me, goals: readonly Cell[], budget: () => boolean): Map<number, number> {
+/**
+ * Distance de trajet vers une case de tir future ; parcours inverse multi-source borné. `wanted` : les cases dont l'appelant lira la
+ * distance ; le parcours s'arrête dès qu'elles en ont toutes une (une distance de parcours en largeur est définitive). Sans `wanted`,
+ * ou si l'une d'elles est injoignable, le parcours va jusqu'au plafond de cases ou au budget.
+ */
+export function progressDistances(
+	me: Me, goals: readonly Cell[], budget: () => boolean, wanted?: readonly Cell[]
+): Map<number, number> {
 	const distances = new Map<number, number>()
 	const queue: Cell[] = []
+	const pending = wanted ? new Set<number>(wanted.map(key)) : null
+	const reached = (id: number): boolean => { pending?.delete(id); return pending?.size === 0 }
 	for (const cell of goals) {
 		if (queue.length >= RESERVE_LIMITS.cells) break
 		if (cell.obstacle || distances.has(key(cell))) continue
 		// Une cible occupée est autorisée comme graine uniquement (progrès sans arme abordable).
 		distances.set(key(cell), 0)
 		queue.push(cell)
+		if (reached(key(cell))) return distances
 	}
 	for (let head = 0; head < queue.length; head++) {
 		if (head % 64 === 0 && !budget()) break
@@ -123,6 +132,7 @@ function progressDistances(me: Me, goals: readonly Cell[], budget: () => boolean
 			if (queue.length >= RESERVE_LIMITS.cells) return distances
 			distances.set(key(next), distances.get(key(cell))! + 1)
 			queue.push(next)
+			if (reached(key(next))) return distances
 		}
 	}
 	return distances
@@ -386,7 +396,8 @@ export function executeReservePlan(
 			if (emergency && !attackMayBeReachable) {
 				progressDecision = { ...emergency, phase: "cached progress" }
 			} else if (reachable && searchBudget()) {
-				const distances = progressDistances(me, goals?.length ? goals : [objective.cell], searchBudget)
+				const distances = progressDistances(me, goals?.length ? goals : [objective.cell], searchBudget,
+					[origin, ...reachable.cells()])
 				const originDistance = distances.get(key(origin))
 				const originDanger = danger(origin)
 				let score = originDanger === null ? 0 : -weight * originDanger

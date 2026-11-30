@@ -1,7 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { planAct } from "../dist/Brain/PlanActScenario.js"
-import { executeReservePlan } from "../dist/Classes/Plannification/ReservePlan.js"
+import { executeReservePlan, progressDistances, RESERVE_LIMITS } from "../dist/Classes/Plannification/ReservePlan.js"
+import { rng } from "./helpers/random-world.mjs"
 import { computeReachableCells } from "../dist/Classes/Context/ReachableCells.js"
 import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
@@ -411,3 +412,63 @@ for (const [name, costs] of [
 		} finally { delete globalThis.System }
 	})
 }
+
+// Parcours de progression du plan B : l'appelant ne lit que ma case et ma zone atteignable. Le parcours s'arrête dès qu'elles ont
+// toutes une distance ; une distance de parcours en largeur est définitive, donc les valeurs lues ne changent pas.
+function progressionGrid(seed, { size = 14, mp = 4, goalDistance = null } = {}) {
+	const r = rng(seed)
+	const grid = new Map()
+	for (let x = -size; x <= size; x++) for (let y = -size; y <= size; y++) {
+		grid.set(`${x},${y}`, { x, y, obstacle: (x || y) && r() < 0.12, entity: null })
+	}
+	const cell = (x, y) => grid.get(`${x},${y}`) ?? null
+	const me = { id: 1, cell: cell(0, 0) }
+	me.cell.entity = me
+	for (const c of grid.values()) if (!c.entity && !c.obstacle && r() < 0.03) c.entity = { id: 9 }
+	let calls = 0
+	globalThis.Field = { cellFromXY(x, y) { calls++; return cell(x, y) } }
+	const reachable = computeReachableCells(me, mp, 1)
+	const goal = goalDistance === null ? cell(Math.floor(r() * 9) + 5, Math.floor(r() * 9) - 4)
+		: cell(goalDistance, 0)
+	goal.obstacle = false; goal.entity = null // la cible occupée n'est graine que si sa case est libre ici : cas simple
+	const run = (wanted) => {
+		calls = 0
+		const distances = progressDistances(me, [goal], () => true, wanted)
+		return { distances, calls }
+	}
+	return { me, reachable, goal, run, wanted: [me.cell, ...reachable.cells()] }
+}
+
+test("progression: distances read for my cell and my zone are the same with and without the early exit", () => {
+	let compared = 0
+	for (let seed = 1; seed <= 60; seed++) {
+		const w = progressionGrid(seed, { mp: 1 + seed % 5 })
+		const full = w.run(undefined), early = w.run(w.wanted)
+		for (const c of w.wanted) {
+			const key = c.x * 4096 + c.y
+			assert.equal(early.distances.get(key), full.distances.get(key), `seed ${seed} cell ${c.x},${c.y}`)
+			compared++
+		}
+		assert.ok(early.calls <= full.calls, `seed ${seed}: the early exit never costs more`)
+	}
+	assert.ok(compared > 300)
+})
+
+test("progression: a target close to my zone ends the walk early (fewer cells developed, fewer Field.cellFromXY calls)", () => {
+	for (const goalDistance of [6, 8, 10]) {
+		const w = progressionGrid(7, { goalDistance })
+		const full = w.run(undefined), early = w.run(w.wanted)
+		assert.ok(full.distances.size > 400, "sans liste : parcours complet jusqu'au plafond de cases")
+		assert.ok(early.distances.size < full.distances.size, `goal ${goalDistance}: ${early.distances.size} < ${full.distances.size}`)
+		assert.ok(early.calls < full.calls)
+	}
+})
+
+test("progression: a zone cell the walk cannot reach keeps the full walk, as before", () => {
+	const w = progressionGrid(3, { goalDistance: 7 })
+	const island = { x: 100, y: 100, obstacle: false, entity: null }
+	const full = w.run(undefined), early = w.run([...w.wanted, island])
+	assert.equal(early.distances.size, full.distances.size)
+	assert.equal(early.calls, full.calls)
+	assert.ok(full.distances.size <= RESERVE_LIMITS.cells)
+})
