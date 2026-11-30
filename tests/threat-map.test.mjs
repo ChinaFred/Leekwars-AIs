@@ -2031,3 +2031,21 @@ test("EnemyMemory.updateThreatMap: the entities counted by a multiplied item are
 	assert.equal(scenario.memory.getThreatMap().dangerAt(scenario.me.cell), 76, "avant : 38")
 	assert.equal(scenario.memory.getThreatMap().breakdownAt(scenario.me.cell)[0].countKey, "2")
 })
+
+// Fiche 208 (règle d'exactitude, relevé de la fiche 205). Moteur : `Map.verifyRange` permet la case du lanceur quel que soit le motif ;
+// `AreaLaserLine.getArea` tire alors vers +y (même case : dy = 1), de la portée min à la portée max. Aucun laser du jeu n'est ainsi fait.
+test("enemy laser of min range 0 aimed at its own cell fires toward +y whatever its launch pattern", () => {
+	const laser = weapon({ id: 120, name: "own-cell laser", cost: 5, minRange: 0, maxRange: 5, area: 2, launchType: 2, needsLos: true, min: 40, max: 40 })
+	const grid = makeGrid(21, 21, [[3, 8]])
+	const shots = new GeometricShotCells()
+	assert.equal(shots.canHit(grid.cell(10, 5), grid.cell(10, 8), laser), true, "avant : false (motif diagonal)")
+	assert.equal(shots.canHit(grid.cell(10, 5), grid.cell(10, 2), laser), false, "vers −y : le motif décide")
+	assert.equal(shots.canHit(grid.cell(10, 5), grid.cell(13, 5), laser), false, "vers +x : le motif décide")
+	assert.equal(shots.canHit(grid.cell(10, 5), grid.cell(10, 11), laser), false, "au-delà de la portée max")
+	assert.equal(shots.canHit(grid.cell(3, 5), grid.cell(3, 9), laser), false, "un obstacle sur la colonne l'arrête")
+	assert.equal(shots.canHit(grid.cell(10, 5), grid.cell(10, 8), { ...laser, minRange: 1 }), false, "portée min 1 : la case du tireur n'est pas visable")
+	const { me, myReach } = setupMe(grid, [10, 10])
+	const { input } = addEnemy(grid, me, 2, [10, 7], { weaponItem: laser })
+	assert.equal(buildThreatMap(me, myReach, [input], 1).dangerAt(me.cell), 80, "2 tirs à 40 ; avant : 0")
+	assert.equal(buildTargetZone(me, [input], 1).dangerAt(me.cell), 80, "zone visée : même danger")
+})

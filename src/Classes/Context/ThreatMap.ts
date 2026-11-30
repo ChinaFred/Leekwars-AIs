@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -256,13 +256,16 @@ export class GeometricShotCells implements ShotCellsProvider {
 		return signature
 	}
 
-	/** Laser (`isLaser(info)`) tiré de `from` sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`. */
+	/**
+	 * Laser (`isLaser(info)`) tiré de `from` sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`. Portée min
+	 * ≤ 0 (`laserOwnCell`) : la colonne vers +y est touchée quel que soit le motif.
+	 */
 	laser(from: Cell, dx: number, dy: number, info: ItemInfo): boolean {
 		const distance = Math.abs(dx) + Math.abs(dy)
 		if ((dx !== 0 && dy !== 0) || distance < info.minRange || distance > info.maxRange) {
 			return false
 		}
-		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy)) {
+		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy) && !laserOwnCell(info, dx, dy)) {
 			return false
 		}
 		return laserReaches(from.x, from.y, dx, dy, info.needsLos, this.lineState)
@@ -316,6 +319,15 @@ export class GeometricShotCells implements ShotCellsProvider {
 		}
 		return clear
 	}
+}
+
+/**
+ * Un laser de portée min ≤ 0 visé sur la case du tireur touche-t-il le décalage (dx, dy) hors de son motif ? Moteur : `Map.verifyRange`
+ * permet la case du lanceur quel que soit le motif (ligne de vue : la case elle-même) ; `AreaLaserLine.getArea` tire alors vers +y (même
+ * case : dy = 1), de la portée min à la portée max. Oui pour dx = 0 et dy > 0 ; portée max et obstacles : `GeometricShotCells.laser`.
+ */
+function laserOwnCell(info: ItemInfo, dx: number, dy: number): boolean {
+	return info.minRange <= 0 && dx === 0 && dy > 0
 }
 
 /** Ce qu'un ennemi sait faire, fourni à `buildThreatMap` (préparé par `EnemyMemory.updateThreatMap`). */
@@ -1997,8 +2009,9 @@ function prepareZone(prepared: PreparedEnemy, patterns: boolean): ZoneEnemy {
 			if (exists) {
 				for (let i = 0; i < infos.length; i++) {
 					const info = infos[i]!
-					const hit = distance >= info.minRange && distance <= info.maxRange &&
-						(!patterns || isCellInLaunchPattern(info.launchType, dx, dy))
+					// Laser de portée min 0 : sa colonne vers +y est dans la classe des lignes quel que soit son motif (`laserOwnCell`).
+					const hit = distance >= info.minRange && distance <= info.maxRange && (!patterns ||
+						isCellInLaunchPattern(info.launchType, dx, dy) || (offset === OFFSET_LINE && isLaser(info) && laserOwnCell(info, 0, distance)))
 					hits[i] = hit
 					if (hit) {
 						signature += weights[i]!

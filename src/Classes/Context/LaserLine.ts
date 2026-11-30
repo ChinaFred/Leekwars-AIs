@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
  * Laser (zone « ligne » du moteur, `AreaLaserLine`) : module pur, sans appel au jeu (`cellAt` et `kindOf` sont fournis).
@@ -65,7 +65,7 @@ export const LINE_OUTSIDE = 2
  * portée minimale à la cible, c'est la ligne de `laserLine` ; en deçà, c'est la ligne de vue vers la case visée la plus proche (moteur
  * `Map.canUseAttack` → `verifyLoS`, que `laserLine` ne lit pas). Les entités ne comptent pas : le tireur vise le premier corps de la
  * ligne ou une case vide avant lui ; seul un corps collé, plus près que la portée minimale, interdit le tir (ignoré : majorant).
- * Non traité : un laser de portée minimale 0 visant sa propre case tire vers le bas quel que soit son motif (aucun laser du jeu).
+ * Un laser de portée minimale 0 visant sa propre case tire vers +y quel que soit son motif : l'appelant l'admet (`ThreatMap`, `laserOwnCell`).
  */
 export function laserReaches(
 	x: number, y: number, dx: number, dy: number, needsLos: boolean, stateAt: (x: number, y: number) => number
