@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: en-cours
 ---
 # 02 · Journaliser le coût de l'observation, du tour de bulbe et des phases non comptées du faisceau
 

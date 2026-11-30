@@ -65,6 +65,7 @@ Lignes écrites pendant l'observation :
 | `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
 | `[Reachable] me:N (PM)` | reachable | nombre de cases atteignables |
 | `[Threat] N/M cells, danger max, min, safest, ...` | threat | résumé de la carte de danger ; `TRUNCATED` si incomplète |
+| `[Observe] ops: memory <a>, reachable <b>, threat <c>` | operations | coût de l'observation (`observeTurn`) : ennemis et coffres, cases atteignables, carte de danger (l'affichage des zones, inactif par défaut, compte dans `threat`) ; une ligne par tour de poireau, aucune au tour d'un bulbe ; 0 hors jeu |
 
 Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tour :
 
@@ -75,6 +76,12 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour.
 - `RAM: utilisée/max (pourcentage)` (contexte `operations`, `logTurnRam`) : toute dernière ligne du tour, juste après `Operations:` ;
   valeurs brutes de `System.usedRAM` / `System.maxRAM`, pourcentage à une décimale ; `RAM: 0/0 (0.0%)` si `System` est absent ou incomplet.
+- `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %), leader ended at <X>` (contexte `operations`, `logBulbOperations`) : seule ligne
+  d'opérations du tour d'un bulbe, écrite dans le `finally` de `playBulbTurn`, même si le tour lève. Le bulbe joue dans le module de son
+  invocateur : son compteur part du report hôte du poireau et des bulbes précédents de la manche. `E` : compteur lu à l'entrée (juste
+  après la levée de la réserve des plans d'alliés) ; `F` : à la fin ; `p` : `F` sur `max`, une décimale ; `X` : compteur lu à la fin du
+  tour du poireau de ce module au même tour de combat (`noteLeekTurnEnd`, juste avant `Operations:`), `?` sinon. Début figé jusqu'à
+  `(<p> %)` (lu par `FightSummary`) ; jamais `Operations:` ni `TURN END`, que `FightSummary` attribuerait au tour du poireau.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure.
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un suiveur ou
   d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
@@ -248,11 +255,13 @@ Lignes de journal (contexte `planning`) :
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis de l'état dont le soin attendu est simulé (absente sans soigneur).
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
-- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure).
+- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure).
   Sert à recalibrer `NODE_COST_MARGIN`.
   Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés),
-  soin et bouclier (`support`), et les appels réels à `Field.lineOfSight` (`LoS`, hors cache) ;
-  le reste du niveau (variantes, zone, tables, sélection, état suivant) est la différence ; niveau coupé : le raffinement du nœud coupé n'est pas ventilé. Valeurs d'exemple.
+  soin et bouclier (`support`), puis `rest` (`BeamLevel.rest`), le reste du niveau par différence : mise en place de chaque nœud dans `expandTurn` (variantes de boost, zone, masques, faits)
+  et passage au niveau suivant dans `runBeam` (pénalité de fuite, `selectTop`, `nextState` et tours simulés des bulbes) ; les séparer coûterait une lecture du compteur par nœud.
+  Niveau coupé : `rest` porte aussi le raffinement inachevé du nœud coupé. `selectNodes`, en fin de niveau, vient après la mesure : il n'est compté dans aucun niveau.
+  Enfin les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.

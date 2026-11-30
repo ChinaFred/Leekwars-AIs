@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
@@ -8,7 +8,7 @@ import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/Tact
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
-import { guarded as guardedStep, reportError } from "../Toolbox/Debug.js"
+import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
 
@@ -260,15 +260,22 @@ function displayTargetZone(me: Me): void {
  * Observation complète du début de tour, dans l'ordre : ennemis, coffres, cases atteignables (et leur affichage),
  * carte de danger (et son affichage), stagnation, puis ouverture de l'historique des actions. Chaque étape est
  * protégée séparément ; la liste des ennemis vivants et celle des alliés ne sont demandées au jeu qu'une fois.
+ * Coût journalisé (`OPERATIONS`) : `[Observe] ops: memory <ennemis et coffres>, reachable <cases>, threat <carte de danger>`
+ * (l'affichage des zones atteignables, inactif par défaut, compte dans `threat`).
  */
 export function observeTurn(me: Me): void {
 	const living = enemyList()
 	const allies = allyList()
+	const start = readOperations()
 	observeEnemies(me, living)
 	observeChests(me)
+	const memory = readOperations()
 	observeReachableCells(me, allies, living)
+	const reachable = readOperations()
 	displayAccessibleZones(me, allies, living)
 	observeThreatMap(me, allies, living)
+	const threat = readOperations()
+	log(() => `[Observe] ops: memory ${memory - start}, reachable ${reachable - memory}, threat ${threat - reachable}`, LOG_CONTEXT.OPERATIONS)
 	displayDangerZone()
 	displayTargetZone(me)
 	observeStagnation(me, living)

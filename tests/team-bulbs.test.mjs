@@ -261,3 +261,41 @@ test("bulb focus: the enemy closest to the leader, lowest id on a tie", () => {
 	assert.equal(orders.nearestTo({ x: 3, y: 4 }, [near, tie]).id, 1)
 	assert.equal(orders.nearestTo({ x: 3, y: 4 }, []), null)
 })
+
+// Fiche 02 : le tour d'un bulbe s'exécute dans le module de l'invocateur et son compteur garde le report hôte du chef. Une ligne à part
+// (jamais `Operations:`, que `FightSummary` attribue au tour du chef) donne l'entrée, la fin et la fin de tour du poireau.
+const BULB_OPS_LINE = /^\[Bulb\] #9 ops: entry (\d+), end (\d+)\/3000000 \((\d+\.\d) %\), leader ended at (\S+)$/
+const withSystem = (system, run) => {
+	globalThis.System = system
+	try { return run() } finally { delete globalThis.System }
+}
+
+test("bulb ops: one [Bulb] line with the entry counter (the host carry-over) and the end counter, never an Operations: line", () => {
+	bulbWorld()
+	let ops = 1_200_000
+	const lines = withSystem({ maxOperations: 3_000_000, get operations() { return ops++ } }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
+	const found = lines.filter((line) => line.startsWith("[Bulb] "))
+	assert.equal(found.length, 1, lines.join("\n"))
+	const [, entry, end, percent] = BULB_OPS_LINE.exec(found[0]) ?? assert.fail(found[0])
+	assert.equal(Number(entry), 1_200_000, "first read of the turn")
+	assert.ok(Number(end) > Number(entry))
+	assert.equal(percent, (Number(end) / 3_000_000 * 100).toFixed(1))
+	assert.equal(lines.some((line) => /\bOperations: \d+\/\d+ \(/.test(line)), false, "no Operations: line in a bulb turn")
+})
+
+test("bulb ops: the [Bulb] line is written even when a step of the turn throws", () => {
+	bulbWorld()
+	globalThis.Fight.getAllies = () => { throw new Error("allies unavailable") }
+	const lines = withSystem({ operations: 500_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
+	assert.ok(lines.some((line) => line.includes("allies unavailable")), "the error is reported")
+	assert.equal(lines.filter((line) => BULB_OPS_LINE.test(line)).length, 1, lines.join("\n"))
+})
+
+test("bulb ops: leader ended at = the counter read at the end of the leek turn of the same fight turn", () => {
+	summonWorld({ enemyAt: [17, 5] })
+	withSystem({ operations: 777_777, maxOperations: 3_000_000 }, () => captureLines(() => kassbi.turn()))
+	bulbWorld()
+	const lines = withSystem({ operations: 900_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
+	const line = lines.find((text) => BULB_OPS_LINE.test(text)) ?? assert.fail(lines.join("\n"))
+	assert.equal(line, "[Bulb] #9 ops: entry 900000, end 900000/3000000 (30.0 %), leader ended at 777777")
+})
