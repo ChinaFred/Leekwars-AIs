@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Paroles : la salutation se dit en fin de tour avec un PT non utilisé (reportée sinon) ; le plan du tour 1 dispose de 10 PT (avant 9).
 - 2026-11-30 — Journal : coût de l'observation (`[Observe] ops`), du tour de bulbe (`[Bulb] … ops`) et reste non ventilé du faisceau (`rest`) ; aucun changement de décision.
 - 2026-11-29 — Bulbes : soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4) au lieu de kamikazes ; profil unique `BULB_WEIGHTS`.
 - 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.

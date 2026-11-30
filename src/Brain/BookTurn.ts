@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -35,7 +35,7 @@ function operations(): number {
 /**
  * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec son profil et celui de ses bulbes) : le plan du tour est décidé par LECTURE de la table de combos (`CombatBook.ts`,
  * `BookPlanner.ts`) : cases de tir par index, boost de force par facteur, puis exécution par `executeTacticalPlan`.
- * Paroles : salutation au tour 1, récit du poireau (choisi par son nom) avec les PT restants. Le plan est un faisceau de 5 enchaînements sur
+ * Paroles en fin de tour, avec les PT restants : salutation (une fois, 1 PT, reportée sans PT), puis récit du poireau (choisi par son nom). Le plan est un faisceau de 5 enchaînements sur
  * 2 à 3 tours (`BookBeam.ts`), seul le tour 1 du meilleur est exécuté. Sans plan par table (données absentes, budget
  * coupé, aucune action utile), le plan conjoint gelé (`planAct`) joue : un tour n'est jamais perdu. Les opérations de
  * chaque phase sont journalisées (`[Book]`) ; en fin de tour, les lignes `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
@@ -54,7 +54,6 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
 		startTurnSpeech()
-		guarded(FILE, "greeting", () => greetOnce(me))
 		// Chef élu ce tour (règle déterministe sur l'état visible) : avant toute recherche, car s'il a un allié vivant sa recherche
 		// (carte de danger, boost de PM, livre, plan B) s'arrête à `SEARCH_GLOBAL` moins la réserve de ses plans d'alliés.
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
@@ -117,7 +116,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		}
 		recordMyTurnEnd(me)
 		actionHistory.end()
-		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.
+		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés. La salutation passe la première (`say` coûte 1 PT).
+		guarded(FILE, "greeting", () => greetOnce(me))
 		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).
