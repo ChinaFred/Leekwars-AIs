@@ -115,6 +115,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
   à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et
   invocations ennemies »). Ligne `[Book] summons not targeted`.
+- **Amis sous mes coups de zone** (fiche 128, `BeamEnv.friends`) : si un item de zone du livre peut toucher mon camp, les alliés vivants (poireaux et
+  bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV. Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
   soignables s'ils sont blessés, boostables sinon aussi ; au tour 1 seulement (« Équipe et bulbes »).
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un suiveur lit l'ordre du chef ; si une case de tir native sur cette cible est dans sa
@@ -149,7 +151,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    tous les tours simulés) : un tir qui tue A avec la marge de 10 % sans gagner donne, pour chaque autre ennemi B touché de la même case,
    un candidat de plus (combo le moins cher qui achève A, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
    tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
-   case de B). Le candidat ordinaire reste en concurrence. Un tir qui me blesse (`BookItem.onMe`, fiche 125) ajoute ses combos de rechange (`alternativesOf` : ceux qui me blessent à moins de PT, même ligne ; le meilleur sans eux, à défaut sans tir), notés par leur étape.
+   case de B). Le candidat ordinaire reste en concurrence. Un tir qui me blesse (`BookItem.onMe`, fiche 125) ou dont la zone touche un ami (fiche 128) ajoute ses combos de rechange (`alternativesOf` : ceux qui blessent à moins de PT ; le meilleur sans ces items, à défaut sans tir), notés par leur étape.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo (critiques compris), plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : la part des cibles tuées, base de la prime de mise à mort) ; tour gagné (`wins`) si la cible (et B) meurt
@@ -167,7 +169,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est létal que si mes tirs me tuent ;
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
 3. **Score d'un tour** (poids de Kassbi) :
-   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
+   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
    seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), 0,5 × danger exposé
    (`DAMAGE_TAKEN_FRACTION`) ; ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il
    tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
@@ -291,9 +293,9 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
   tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
-- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
+- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
   suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
-  combat. ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
+  combat. ` allies` : PV que mes coups de zone retirent à mes entités amies et leur prix retranché (fiche 128). ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
   l'étape (fiche 124). ` beyond` : crédit des bonus encore actifs après le dernier tour (fiche 123) ; ` next summon` : crédit de la
   prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou

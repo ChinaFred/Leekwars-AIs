@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 87
+// file version: 88
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -16,6 +16,7 @@ import {
 	shapeOf
 } from "./CombatBook.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
+import { FriendBody, FriendlyFire, ZoneShot } from "./BookFriendlyFire.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { MODIFIER_ON_CASTER, STEP_RELATIVE, areaOffsets, countsEntity, featuresOf, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
@@ -369,6 +370,12 @@ export interface BeamEnv {
 	 * progrès ne la traverse pas et la zone de tir ou de soutien n'en garde aucune case (`walkOf`, fiche 127). Absente : aucun coffre.
 	 */
 	readonly chestZone?: (x: number, y: number) => boolean
+	/**
+	 * Mes coups de zone sur mes entités amies (fiche 128, `BookFriendlyFire.ts`) : modèle des items de zone du livre et entités amies vivantes
+	 * du tour réel (poireaux alliés et bulbes de mon camp, jamais moi ; un de mes bulbes de l'état est lu à sa case simulée, `bodiesOf`).
+	 * Absent : aucun item du livre ne touche un ami dans sa zone, ou aucun ami ni invocation possible.
+	 */
+	readonly friends?: { readonly fire: FriendlyFire; readonly bodies: readonly FriendBody[] }
 	/** Seul soutien d'allié permis (`BookOptions.allyAid`) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
@@ -1101,6 +1108,74 @@ function hurtsMe(env: BeamEnv, combo: Combo): boolean {
 	return book.hurtsMe && combo.items.some((index) => book.items[index]!.onMe !== undefined)
 }
 
+const NO_BODIES: readonly FriendBody[] = []
+/** Entités amies de l'état (`BeamEnv.friends`), mémoïsées par état. */
+const bodiesMemo = new WeakMap<SimState, readonly FriendBody[]>()
+
+/**
+ * Entités amies que mes coups de zone peuvent toucher à l'état `state` : celles du tour réel (`BeamEnv.friends`), un de mes bulbes à sa case
+ * simulée (`state.bulbs`), plus mes bulbes invoqués dans l'enchaînement (`id` -1 : sans bouclier, au prix de leur valeur à l'invocation,
+ * `SimBulb.price`). Les poireaux alliés restent à leur case du tour réel (le faisceau ne les déplace pas).
+ */
+function bodiesOf(env: BeamEnv, state: SimState): readonly FriendBody[] {
+	const friends = env.friends
+	if (friends === undefined) return NO_BODIES
+	if (state.bulbs.length === 0) return friends.bodies
+	const known = bodiesMemo.get(state)
+	if (known !== undefined) return known
+	const moved = new Map<number, Cell>()
+	for (const bulb of state.bulbs) if (bulb.id >= 0) moved.set(bulb.id, bulb.cell)
+	const list = friends.bodies.map((body) => { const cell = moved.get(body.id); return cell === undefined || cell === body.cell ? body : { ...body, cell } })
+	for (const bulb of state.bulbs) {
+		if (bulb.id < 0) list.push({ id: -1, cell: bulb.cell, summoned: true, life: bulb.life, shield: { relative: 0, absolute: 0 }, price: bulb.price ?? 0 })
+	}
+	bodiesMemo.set(state, list)
+	return list
+}
+
+/** Lancers d'un combo dans l'ordre joué (`TacticalExecution.ts`) : puces, puis tirs d'arme. */
+function playedOf(items: readonly BookItem[], combo: Combo): number[] {
+	const casts: number[] = []
+	for (const index of combo.items) if (!items[index]!.isWeapon) casts.push(index)
+	for (const index of combo.items) if (items[index]!.isWeapon) casts.push(index)
+	return casts
+}
+
+/**
+ * PV que les coups de zone du plan (combo sur la cible, puis la suite sur la sienne) retirent à mes entités amies et leur prix en points
+ * (`FriendlyFire.lossOf`) : zone centrée sur la case simulée de chaque cible, force, magie et chance de critique du tour (variante comprise),
+ * mes PV du tour (dégâts selon mes PV), nombre de cibles de la zone (coup multiplié, `countsOf`). Null sans PV retiré.
+ */
+function friendlyOf(env: BeamEnv, p: Plan): { readonly hurt: number; readonly loss: number } | null {
+	const bodies = bodiesOf(env, p.state)
+	if (bodies.length === 0) return null
+	const { fire } = env.friends!
+	const items = env.catalog.book.items
+	const fires = (combo: Combo): boolean => castsAny(combo, fire.bits)
+	const follow = p.follow
+	if (!fires(p.combo) && (follow === undefined || !fires(follow.combo))) return null
+	const shots: ZoneShot[] = []
+	const shotOf = (target: SimEnemy, combo: Combo): ZoneShot => {
+		const counts = env.catalog.book.multiplies ? countsOf(env, p.state, target) : null
+		return { center: target.cell, casts: playedOf(items, combo), ...(counts === null ? {} : { counts }) }
+	}
+	if (fires(p.combo)) shots.push(shotOf(p.target!, p.combo))
+	if (follow !== undefined && fires(follow.combo)) shots.push(shotOf(follow.target, follow.combo))
+	let force = env.catalog.base.strength
+	let agility = env.catalog.base.agility
+	for (const buff of [...p.state.buffs, ...p.variant.buffs]) {
+		if (buff.stat === "strength") force += buff.value
+		else if (buff.stat === "agility") agility += buff.value
+	}
+	const lost = fire.lossOf(shots, bodies, { strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life })
+	return lost.hurt > 0 ? lost : null
+}
+
+/** Le combo lance-t-il un item de `bits` ? */
+function castsAny(combo: Combo, bits: number): boolean {
+	return bits !== 0 && combo.items.some((index) => (bits & (1 << index)) !== 0)
+}
+
 /** `enemy` et ses invocations (`StateFacts.summons`) : ce qu'une mise à mort retire du danger. */
 function fallenWith(facts: StateFacts, enemy: SimEnemy): readonly number[] {
 	const summons = facts.summons.get(enemy.enemy.id)
@@ -1309,6 +1384,9 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	// vulnérabilité posée sur moi, qui me couvre pendant la phase adverse (moteur : bouclier négatif).
 	const hurt = env.catalog.book.hurtsMe ? hurtOf(env, p, Math.min(env.me.maxLife, state.life + heal), absolute, relative) : null
 	const self = hurt === null ? 0 : hurt.damage
+	// Mes coups de zone sur mes entités amies (fiche 128) : une perte sûre, à leur prix (`FriendBody.price`).
+	const friends = env.friends
+	const friendly = friends === undefined || p.target === null || (state.bulbs.length === 0 && friends.bodies.length === 0) ? null : friendlyOf(env, p)
 	// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
 	if (blow !== null) {
 		const wisdom = wisdomOf(env, state, variant)
@@ -1371,12 +1449,14 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		} : {})
 	}
 	if (self > 0) outcome = { ...outcome, self }
+	if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
 	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
 	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 	let score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + bound - limit) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
+	if (friendly !== null) score -= friendly.loss
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
 		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +
@@ -1710,11 +1790,12 @@ export function selectTop<T extends { key: string; group: string }>(
 
 /**
  * Score d'une étape si son danger final était nul : le plafond de ce que ses actions peuvent valoir (hors repli, soin, bouclier), moins ce que
- * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse).
+ * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse) et ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`).
  */
 function ceilingOf(env: BeamEnv, step: TurnStep): number {
 	const self = step.outcome.self
-	return env.objective.score({ ...step.outcome, exposed: 0, shield: 0 }) - (self === undefined ? 0 : env.objective.sureLoss(self))
+	return env.objective.score({ ...step.outcome, exposed: 0, shield: 0 }) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
+		(step.outcome.allyLoss ?? 0)
 }
 
 const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]]
@@ -1962,7 +2043,9 @@ function summonOf(
 		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {})
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
-	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value, facts }
+	// Prix d'un de ses PV pour mes coups de zone des tours suivants (fiche 128) : sa valeur à l'invocation répartie sur ses PV.
+	const price = option.model.life > 0 ? Math.max(0, value.total) / option.model.life : 0
+	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life, price }, value, facts }
 }
 
 /** Indice de l'ennemi vivant (`lives` > 0) le plus proche de `from` à vol d'oiseau ; -1 sans ennemi vivant. */
@@ -2308,10 +2391,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	}
 	// Items qui agissent sur moi (`BookItem.onMe`), bits dans `book.items` ; 0 sans tel item.
 	const hurting = book.hurtsMe ? book.items.reduce((bits, item, i) => item.onMe === undefined ? bits : bits | (1 << i), 0) : 0
+	// Items de zone qui, visés sur chaque ennemi vivant, touchent une entité amie (fiche 128, `FriendlyFire.maskAt`), bits ; 0 : aucun.
+	const bodies = bodiesOf(env, state)
+	const harmful: readonly number[] = bodies.length === 0 ? alive.map(() => 0)
+		: alive.map((enemy) => env.friends!.fire.maskAt(env.friends!.fire.bits, enemy.cell, bodies))
+	// Une lecture peut avoir des combos de rechange (tir qui me blesse ou qui touche un ami) : le candidat sans tir n'est noté qu'une fois par case.
+	const sparing = hurting !== 0 || harmful.some((bits) => bits !== 0)
+	/** Lecture sur l'ennemi `enemyIdx` qui me blesse (`hurtsMe`) ou dont un item de zone touche une entité amie (`harmful`). */
+	const harms = (combo: Combo, enemyIdx: number): boolean => (hurting !== 0 && hurtsMe(env, combo)) || castsAny(combo, harmful[enemyIdx]!)
 	/**
-	 * Combos de rechange d'une lecture qui me blesse : la table donne le plus de dégâts, le score retire ce que je m'inflige (et un tour où
-	 * mes tirs me tuent est mortel). Sont aussi examinés : les combos qui me blessent à moins de PT (combos distincts de la même ligne,
-	 * `CombatTable.row`) et le meilleur combo sans les items qui me blessent, à défaut sans tir. Mémoïsés sur la lecture.
+	 * Combos de rechange d'une lecture qui me blesse ou touche une entité amie : la table donne le plus de dégâts, le score retire ce que je
+	 * m'inflige et ce que je leur inflige (et un tour où mes tirs me tuent est mortel). Sont aussi examinés : les combos qui blessent à moins de
+	 * PT (combos distincts de la même ligne, `CombatTable.row`) et le meilleur combo sans ces items, à défaut sans tir. Mémoïsés sur la lecture.
 	 */
 	const alternativesOf = (read: ClassRead, pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number, splash: number): readonly ClassRead[] => {
 		if (read.alternatives !== undefined) return read.alternatives
@@ -2322,11 +2413,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const row = resolved.table.row({ distance, los, shape, mask: mask | splash, held: state.held })
 		for (let t = Math.min(Math.floor(pv.variant.tp), book.maxTp) - 1; row !== null && t >= 1; t--) {
 			const combo = row[t]!
-			if (!hurtsMe(env, combo) || seen.has(signatureOf(combo))) continue
+			if (!harms(combo, enemyIdx) || seen.has(signatureOf(combo))) continue
 			seen.add(signatureOf(combo))
 			combos.push(combo)
 		}
-		const spare = resolved.table.read({ distance, los, shape, tp: pv.variant.tp, mask: (mask | splash) & ~hurting, held: state.held })
+		const spare = resolved.table.read({ distance, los, shape, tp: pv.variant.tp, mask: (mask | splash) & ~(hurting | harmful[enemyIdx]!), held: state.held })
 		combos.push(spare)
 		budget.tick(combos.length)
 		return read.alternatives = combos.map((combo) => readOf(pv, enemyIdx, combo, combo.total * resolved.netFactor))
@@ -2604,13 +2695,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					}
 					const shot = read.group !== null
 					// Sans tir : un seul candidat par case et variante, contre l'ennemi le plus proche (la cible désignée tant qu'elle vit).
-					if (!shot && (enemyIdx !== closest || (hurting !== 0 && idleAt[pv.variantIdx] === cellIdx))) continue
+					if (!shot && (enemyIdx !== closest || (sparing && idleAt[pv.variantIdx] === cellIdx))) continue
 					candidates++
 					const group = read.group ?? (idleGroups[pv.variantIdx] ??= newGroup(idleGroup[pv.variantIdx]!, pv, -1))
-					if (!shot) { if (hurting !== 0) idleAt[pv.variantIdx] = cellIdx }
+					if (!shot) { if (sparing) idleAt[pv.variantIdx] = cellIdx }
 					else if (env.allowRetreat) { group.cells.push(cellIdx); group.costs.push(entry.cost); group.combos.push(read.combo) }
-					// Tir qui me blesse (`hurtsMe`) : noté par son étape, et ses combos de rechange examinés (plus bas).
-					const wounds = hurting !== 0 && shot && hurtsMe(env, read.combo)
+					// Tir qui me blesse (`hurtsMe`) ou touche une entité amie (`harmful`) : noté par son étape, et ses combos de rechange examinés (plus bas).
+					const wounds = sparing && shot && harms(read.combo, enemyIdx)
 					if (!prune) {
 						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view!, group.name)
 						sink.push(step)
@@ -2716,7 +2807,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (ranks) insertTop(top, pending, keep!)
 						}
 					}
-					// Tir qui me blesse : ses combos de rechange (`alternativesOf`), chacun noté par son étape, comme un candidat de la case.
+					// Tir qui me blesse ou touche un ami : ses combos de rechange (`alternativesOf`), chacun noté par son étape, comme un candidat de la case.
 					if (wounds) {
 						for (const alt of alternativesOf(read, pv, enemyIdx, distance, los, shape, splash)) {
 							const fires = alt.group !== null
@@ -2752,7 +2843,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (followGroup.stay === null || betterStep(step, followGroup.stay) < 0) followGroup.stay = step
 							continue
 						}
-						if (hurting !== 0 && (hurtsMe(env, followRead.combo) || hurtsMe(env, follow.combo))) {
+						if (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) {
 							noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), viewOf(cell, danger, nearest, progress),
 								followGroup.name), followRead, followGroup, entry, enemyIdx, nearest, progress, danger)
 							continue

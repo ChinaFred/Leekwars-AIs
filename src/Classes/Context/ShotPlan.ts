@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -329,6 +329,17 @@ export function reachesTarget(feature: Feature, summoned: boolean): boolean {
 	const targets = feature.targets
 	if (!Number.isInteger(targets)) return true
 	return (targets & TARGET_ENEMIES) !== 0 && (targets & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0
+}
+
+/**
+ * La feature d'un de mes items atteint-elle une entité de MON camp (allié poireau, bulbe ; `summoned`) dans sa zone (moteur `filterTarget`) ?
+ * Non si elle ne s'applique qu'au lanceur, ou si ses cibles excluent les alliés du lanceur ou cette sorte d'entité. `targets` ou `modifiers`
+ * illisibles : elle l'atteint. Mes coups de zone sur mes alliés (fiche 128, `CombatBook.bookItemOf`).
+ */
+export function reachesAlly(feature: Feature, summoned: boolean): boolean {
+	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+	if ((modifiers & MODIFIER_ON_CASTER) !== 0) return false
+	return countsEntity(Number.isInteger(feature.targets) ? feature.targets : -1, true, summoned)
 }
 
 /**

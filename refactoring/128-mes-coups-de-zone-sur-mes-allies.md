@@ -10,7 +10,7 @@ depend_de: [125, 213]
 parallele_avec_precedente: non
 autres_couloirs: [ENN, EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 128 · Mes coups de zone comptent les dégâts qu'ils font à mes alliés
 

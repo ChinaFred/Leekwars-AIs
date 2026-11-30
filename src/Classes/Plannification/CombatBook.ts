@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, ShotItem,
-	areaFactor, areaOffsets, chipUsesOf, featureStacks, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesTarget, selfHitRadius, vulnerabilityKind
+	areaFactor, areaOffsets, chipUsesOf, featureStacks, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius,
+	vulnerabilityKind
 } from "../Context/ShotPlan.js"
 
 /**
@@ -225,8 +226,9 @@ export const MAX_BOOK_ITEMS = 31
  * (pur ou d'un item mixte) à la magie (`ticks`).
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
  * lanceur ; plusieurs (aucune arme du jeu) : gains additionnés, durée la plus longue, cumulable si toutes le sont.
+ * `allied` (fiche 128) : l'item lu contre une entité de MON camp (`reachesAlly`), pour mes coups de zone sur mes alliés.
  */
-export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summoned = false): BookItem | null {
+export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summoned = false, allied = false): BookItem | null {
 	const hits: number[] = []
 	const lows: number[] = []
 	const highs: number[] = []
@@ -250,7 +252,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 			})
 		} else if (onCaster && !(!isChip && isStrengthBoostType(feature.type))) {
 			continue
-		} else if (!onCaster && !reachesTarget(feature, summoned)) {
+		} else if (!onCaster && !(allied ? reachesAlly(feature, summoned) : reachesTarget(feature, summoned))) {
 			// Cibles de la feature (moteur `Attack.filterTarget`) : ni les ennemis, ni cette sorte de cible (invocation ou non) : rien sur elle.
 			continue
 		} else if (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type)) {
@@ -549,6 +551,37 @@ function castOf(item: BookItem, stats: Stats, shield: Shield, count = 1, posed: 
 	const poison = mixedPoison(item, stats)
 	return item.poisonOnce === true ? { net: direct, direct: itemRaw(item, stats, count), poison: 0, once: poison, after }
 		: { net: direct + poison, direct: itemRaw(item, stats, count), poison, once: 0, after }
+}
+
+/**
+ * Dégâts nets espérés des lancers `casts` (indices, dans l'ordre joué) sur UNE entité de boucliers `shield` : `items[index]` est l'item tel
+ * que cette entité le reçoit (null : il ne la touche pas). Mêmes règles que la table (`castOf`) : vulnérabilité posée par les lancers
+ * d'avant, poison non cumulable compté une fois, force posée par les tirs d'arme d'avant (`selfOf`, bonus de l'item du livre) ; `counts` :
+ * nombre de cibles de la zone par indice (coup multiplié). Mes coups de zone sur mes alliés (fiche 128, `BookFriendlyFire.ts`).
+ */
+export function castsNet(
+	items: ReadonlyArray<BookItem | null>, casts: readonly number[], stats: Stats, shield: Shield, selfOf: (index: number) => SelfBoost | undefined,
+	counts?: readonly number[]
+): number {
+	let total = 0
+	let gained = 0
+	let posed = NOT_POSED
+	const seen = new Set<number>()
+	casts.forEach((index, at) => {
+		const item = items[index] ?? null
+		const first = !seen.has(index)
+		seen.add(index)
+		if (item !== null) {
+			const own = item.isWeapon && gained !== 0 ? { ...stats, strength: stats.strength + gained } : stats
+			const cast = castOf(item, own, shield, counts?.[index] ?? 1, posed, first)
+			total += cast.net + (first ? cast.once : 0)
+			posed = cast.after
+		}
+		// Non cumulable : seul le 1er tir de l'arme pose son bonus, comme `selfGainOf`.
+		const self = selfOf(index)
+		if (self !== undefined && (self.stacks || casts.indexOf(index) === at)) gained += self.gain
+	})
+	return total
 }
 
 /** Espérance de max(0, X − `shield`) pour X uniforme sur [`low`, `high`] (jet du moteur : `value1 + jet × value2`). */

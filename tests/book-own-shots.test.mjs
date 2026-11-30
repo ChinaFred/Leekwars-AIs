@@ -15,6 +15,10 @@ const { computeReachableCells } = await import("../dist/Classes/Context/Reachabl
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+const { bulbModelOfEntity } = await import("../dist/Classes/Plannification/BookSummon.js")
+const { bulbWorthOf, summonValue, valueWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+const { objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
+const { allyTurnDamage } = await import("../dist/Classes/Plannification/AllySupport.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -28,7 +32,7 @@ const near = (actual, expected, message = "") => assert.ok(Math.abs(actual - exp
 /** Grille ouverte 25 x 11 (comme `book-item-exactness`) ; ennemis `[x, y, life, extra]` ; `parts(cell, foes)` : détail du danger par ennemi. */
 function world({
 	me: at = [6, 5], tp = 10, mp = 0, life = 300, maxLife = 300, strength = 0, weapons = [], chips = [], enemies = [[7, 5, 1000]],
-	danger = () => 0, parts = null, effects = []
+	danger = () => 0, parts = null, effects = [], allies = []
 } = {}) {
 	delete globalThis.System
 	resetBookCache()
@@ -45,12 +49,20 @@ function world({
 		enemy.cell.entity = enemy
 		return enemy
 	})
-	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes, getAllies: () => [me] }
+	// Alliés `[x, y, life, extra]` (fiche 128) : entités de mon camp, au jeu (`Fight.getAllies`).
+	const friends = allies.map(([x, y, hp, extra = {}], i) => {
+		const ally = { id: 50 + i, name: `ally${i}`, life: hp, maxLife: hp, mp: 3, tp: 10, weapons: [], chips: [], absoluteShield: 0, relativeShield: 0,
+			effects: [], launchedEffects: [], cell: cells.get(`${x},${y}`), ...extra }
+		ally.cell.entity = ally
+		return ally
+	})
+	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes,
+		getAllies: () => [me, ...friends] }
 	const reachable = computeReachableCells(me, me.mp, 1)
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) =>
 		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: parts === null ? [] : parts(cell, foes) }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
-	return { me, foes, profile: new LeekProfile(), context: { reachable, threat }, cells }
+	return { me, foes, friends, profile: new LeekProfile(), context: { reachable, threat }, cells }
 }
 const run = (w, depth = 1) => planBeam(w.me, w.context, w.profile, { deepen: depth > 1, depth })
 const shares = (damage, hits) => (cell, foes) => foes.map((foe) => ({ enemyId: foe.id, name: foe.name, damage, shotCell: cell, weapon: null,
@@ -207,4 +219,80 @@ test("vulnerability I pose (neutrino): three shots stack 8 % each, and the 24 % 
 	near(node.steps[0].outcome.damage, 27.5 * (1 + 1.08 + 1.16))
 	assert.equal(node.steps[1].combo.weaponShots, 3)
 	near(node.steps[1].outcome.damage, 27.5 * (1.24 + 1.32 + 1.4))
+})
+
+// --- Fiche 128 : mes coups de zone sur mes entités amies (moteur `Attack.applyOnCell` : toute entité vivante de la zone que les cibles de
+// l'effet retiennent, à 1 − 0,2 × distance de la case visée) ------------------------------------------------------------------------------
+
+// flash (`chip/get-all`, Éclair) : 3 PT, recharge 1, portée 1 à 10 en ligne, vue ; 32 à 35 (moyenne 33,5), zone cercle 1 (`area` 3), cibles 31
+// (alliés compris). spark : 3 PT, portée 0 à 10 sans vue, case seule ; ici 25 (valeur choisie sous celle de l'éclair).
+const flash = () => chip(6, "flash", 3, 1, [feature(1, 32, 35)], { minRange: 1, maxRange: 10, launchType: 1, area: 3, needsLos: true })
+const spark = () => chip(18, "spark", 3, 0, [feature(1, 25, 25)], { minRange: 0, maxRange: 10 })
+const flashOn = (run, id = 2) => run.trace.candidates.find((s) => s.combo.items.length === 1 && s.target?.enemy.id === id &&
+	run.catalog.book.items[s.combo.items[0]].ref.name === "flash" && !run.catalog.book.items[s.combo.items[0]].splash)
+
+test("zone (flash) on an enemy next to an allied leek: the shot loses the ally's HP at the ally-heal weight of the profile", () => {
+	// Allié en (9, 6), voisin de la cible (9, 5) : 33,5 × 0,8 = 26,8 PV, au prix de 0,5 (`allyHeal` de Kassbi) : 13,4. Avant : 33,5.
+	const step = flashOn(run(world({ tp: 3, chips: [flash()], enemies: [[9, 5, 1000]], allies: [[9, 6, 500]] })))
+	assert.ok(step !== undefined, "flash on the enemy is a candidate")
+	near(step.outcome.damage, 33.5)
+	near(step.outcome.allyHurt, 33.5 * 0.8, "HP lost by the ally")
+	near(step.outcome.allyLoss, 0.5 * 33.5 * 0.8)
+	near(step.score, 33.5 - 0.5 * 33.5 * 0.8, "a sure loss")
+})
+
+test("zone (flash), guard: no friendly entity in the zone, the value of the shot is unchanged", () => {
+	// Allié à deux cases de la cible (9, 7) : hors du cercle 1.
+	for (const allies of [[], [[9, 7, 500]]]) {
+		const step = flashOn(run(world({ tp: 3, chips: [flash()], enemies: [[9, 5, 1000]], allies })))
+		near(step.score, 33.5, JSON.stringify(allies))
+		assert.equal(step.outcome.allyHurt, undefined)
+	}
+})
+
+test("zone (flash): when its cost on the ally outweighs the gain, the book shoots the spark on the same enemy instead", () => {
+	// Tir de rechange sans l'item qui touche l'ami (`alternativesOf`) : étincelle 25 > éclair 33,5 − 13,4 = 20,1. Avant : éclair (la table
+	// ne rend que le meilleur combo, l'étincelle n'était jamais lue). Sans allié voisin, l'éclair reste.
+	const names = (w) => { const r = run(w); return r.result.best.steps[0].combo.items.map((i) => r.catalog.book.items[i].ref.name) }
+	assert.deepEqual(names(world({ tp: 3, chips: [flash(), spark()], enemies: [[9, 5, 1000]], allies: [[9, 6, 500]] })), ["spark"])
+	assert.deepEqual(names(world({ tp: 3, chips: [flash(), spark()], enemies: [[9, 5, 1000]] })), ["flash"])
+})
+
+// Bulbe chétif officiel (puny_bulb : casque, caillou, bandage, protéine ; `chip/get-all`, `summon/get-all`), comme `combat-book-beam`.
+const bulbKit = () => [
+	chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2, 0, 30)], { maxRange: 4 }), chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 }),
+	chip(3, "bandage", 2, 1, [feature(2, 23, 28, 0, 0, 30)], { needsLos: true, maxRange: 6 }), chip(8, "protein", 3, 3, [feature(38, 80, 100, 2, 0, 30)], { maxRange: 4 })
+]
+const punyBulb = () => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
+	minRange: 1, maxRange: 3, needsLos: true, bulbChips: bulbKit(), bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 12: [0, 100], 13: [0, 0] }
+})
+
+test("zone (flash) on an enemy next to my bulb: the shot loses the bulb's HP at the bulb's value per HP", () => {
+	// Mon bulbe (90 PV) en (9, 6) : 26,8 PV, au prix de sa valeur moyenne avec mes poids (`summonValue`, faits du tour réel) / 90 PV.
+	const bulb = { summoned: true, maxLife: 90, tp: 4, maxTP: 4, mp: 3, maxMP: 3, strength: 16, agility: 16, wisdom: 16, science: 16, magic: 0,
+		resistance: 0, name: "puny_bulb", chips: bulbKit() }
+	const w = world({ tp: 3, chips: [flash(), punyBulb()], enemies: [[9, 5, 1000]], allies: [[9, 6, 90, bulb]] })
+	w.me.level = 49
+	w.me.summon = () => 1
+	w.friends[0].summoner = w.me
+	const step = flashOn(run(w))
+	const value = summonValue(bulbWorthOf(bulbModelOfEntity(w.friends[0])), valueWeights(objectiveOf(w.profile.weights)), {
+		missing: 0, taken: 0, force: 0, boosted: false, damage: allyTurnDamage(w.me, 0, 3, 0), hasBulb: false, enemyLife: 1000
+	}).total
+	assert.ok(value > 0, "the bulb is worth something")
+	near(step.outcome.allyHurt, 33.5 * 0.8)
+	near(step.outcome.allyLoss, 33.5 * 0.8 * value / 90, "the bulb's value per HP")
+	near(step.score, 33.5 - 33.5 * 0.8 * value / 90)
+})
+
+// laser (`weapon/get-all`) : 6 PT, portée 2 à 9 en ligne, vue ; 43 à 59 ; zone « ligne » (`area` 2) : aucune case autour de la cible.
+const laser = () => weapon(6, "laser", 6, [feature(1, 43, 59)], { minRange: 2, maxRange: 9, maxUses: 2, launchType: 1, needsLos: true, area: 2 })
+
+test("laser: its line is not a zone of the book (no HP counted on the ally); `laserChecked` keeps judging it, unchanged", () => {
+	// L'allié (10, 5) est sur la ligne derrière la cible (9, 5) : le faisceau ne simule pas la ligne (`BookPlanner.laserChecked`, `laserAllies`).
+	const step = run(world({ tp: 6, weapons: [laser()], enemies: [[9, 5, 1000]], allies: [[10, 5, 500]] })).trace.candidates
+		.find((s) => s.combo.weaponShots === 1)
+	assert.ok(step !== undefined)
+	assert.equal(step.outcome.allyHurt, undefined)
+	near(step.score, 51)
 })

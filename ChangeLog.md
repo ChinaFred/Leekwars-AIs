@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : mes coups de zone (éclair) comptent les PV qu'ils retirent à mes alliés et bulbes voisins de la cible, et le tir sans cet item est lu ; J5.1 : 1 éclair sur 31 (fiche 128).
 - 2026-11-30 — Danger : la carte rend à la demande les PV qu'un coup ennemi sur ma case ôte à mes entités amies voisines (collatéral), hors du danger ; aucune décision ne le lit encore (fiche 215).
 - 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
 - 2026-11-30 — Journal : le tour d'un bulbe n'écrit plus que sa cible, son choix, ses opérations et ses erreurs ; J4 : 3 476 caractères par tour de bulbe, 251 après (fiche 309).
@@ -183,8 +184,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Anticipation tactique : futurs tirs et replis préparés, boucliers et boosts adverses estimés ; puce de PT avant celle de force, la carte compte celles de l'ennemi.
 - 2026-11-25 — Boost de force : puce lancée en contact si PV ≥ 50 % et gain net positif, ou avec les PT restants (combats 54932471/491/503).
 - 2026-11-25 — Carte de danger plus rapide (précalculs, caches de lignes de vue, boosts de force adverses) ; arme du tour 1 équipée avec 1 PT restant ; coffres hors des ennemis.
-- 2026-11-25 — Danger multi-armes et survie : jusqu'à 4 armes ennemies avec 1 PT de changement ; pénalité létale de 1000 (combat 54932503).
-- 2026-11-25 — Archives Garden et messages de commit : combats et versions publiées archivés ; modèle et contrôle des messages de commit.
+- 2026-11-25 — Danger multi-armes et survie : 4 armes ennemies au plus, 1 PT de changement ; pénalité létale de 1000 (54932503) ; archives Garden, contrôle des messages de commit.
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
 - 2026-11-25 — Journalisation par contexte : `log(texte, contexte)`, 16 contextes actifs, textes paresseux ; `ERROR` en rouge ; zones accessible et de danger marquées (`Marker.ts`).

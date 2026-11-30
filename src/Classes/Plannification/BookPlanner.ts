@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 66
+// file version: 67
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -18,7 +18,8 @@ import {
 	TurnStep, Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
-import { SummonValue, bulbWorthOf, valueWeights } from "./BookSummonValue.js"
+import { SummonValue, ValueWeights, bulbWorthOf, summonValue, valueWeights } from "./BookSummonValue.js"
+import { FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
@@ -93,7 +94,8 @@ export interface BookOptions {
 }
 
 function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
-	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). ` won` après le
+	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). `allies h (-p)` : PV que
+	// mes coups de zone retirent à mes entités amies et leur prix retranché du score (fiche 128). ` won` après le
 	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
 	const namesOf = (combo: TurnStep["combo"]): string =>
 		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
@@ -106,7 +108,8 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
 				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
-			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
+			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
+			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
 type Catalog = ReturnType<typeof catalogFor>
@@ -313,6 +316,46 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
 	}
 	for (const { caster, chip } of others) { const cast = shieldCastOf(chip, caster, enemy, false, true); if (cast !== null) casts.push(cast) }
 	return { relative: enemy.relativeShield || 0, absolute: enemy.absoluteShield || 0, effects: read, casts }
+}
+
+/**
+ * Entités amies que mes coups de zone peuvent toucher (fiche 128, `BeamEnv.friends`) : alliés vivants du combat (`Fight.getAllies`, mon camp,
+ * jamais moi) à leur case, leurs PV et leurs boucliers du tour réel. Prix d'un PV perdu, en points de mon score : poireau, le poids du soin
+ * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), sa valeur moyenne avec mes poids (`summonValue`,
+ * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`), ma force
+ * et ses boosts actifs, mes dégâts par tour à cette force (`damageAt`), un autre bulbe vivant du même invocateur (rendements décroissants),
+ * les PV des ennemis visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
+ */
+function friendsOf(
+	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, enemyLife: number, damageAt: (force: number) => number
+): FriendBody[] {
+	const friends = Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0)
+	if (friends.length === 0) return []
+	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+	const allyPrice = Math.max(0, objective.score({ ...none, allyHeal: 1 }))
+	let weights: ValueWeights | null = null
+	let force = catalog.base.strength
+	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
+	const boosted = catalog.buffs.some((buff) => buff.stat === "strength")
+	const summoned = friends.filter(isAllySummon)
+	return friends.map((entity) => {
+		const bulb = isAllySummon(entity)
+		let price = allyPrice
+		if (bulb) {
+			weights ??= valueWeights(objective)
+			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
+			const owner = entity.summoner?.id
+			const value = summonValue(bulbWorthOf(model), weights, {
+				missing: Math.max(0, me.maxLife - me.life), taken: objective.expectedLoss(danger), force, boosted, damage: damageAt(force),
+				hasBulb: summoned.some((other) => other.id !== entity.id && owner !== undefined && other.summoner?.id === owner), enemyLife
+			})
+			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
+		}
+		return {
+			id: entity.id, cell: entity.cell, summoned: bulb, life: entity.life,
+			shield: { relative: entity.relativeShield || 0, absolute: entity.absoluteShield || 0 }, price
+		}
+	})
 }
 
 /** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
@@ -661,6 +704,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return value
 		}
 	}
+	// Mes coups de zone sur mes entités amies (fiche 128) : seulement si un item de zone du livre peut en toucher une.
+	const fire = friendlyFireOf(catalog.book.items)
+	const bodies = fire.bits === 0 ? [] : friendsOf(me, objective, catalog, rootBulbs, (known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell),
+		enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0), (force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
+	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
+	if (bodies.length > 0) {
+		log(() => `[Book] friends in my zone shots: ${bodies.map((body) => `#${body.id} ${body.price.toFixed(2)}/HP`).join(", ")}`, LOG_CONTEXT.PLANNING)
+	}
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
 	// Zone de soutien de ma marche (fiche 126) : seulement si mon profil note le soin d'allié et que j'ai une puce de soin ou de bouclier.
 	const needy = profile.weights.allyHeal > 0 && catalog.supports.length > 0 ? needyAllies(allies, living, threat) : []
@@ -694,7 +745,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), allyAidOnly: options.allyAid,
+		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
+		allyAidOnly: options.allyAid,
 		focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -37,6 +37,16 @@ export interface TurnOutcome {
 	 * retirée en entier de mes PV simulés et de la limite létale. Absent : 0.
 	 */
 	readonly self?: number
+	/**
+	 * PV que mes coups de zone retirent ce tour à mes entités amies (poireaux alliés, bulbes ; fiche 128, `BookFriendlyFire.ts`), chacune
+	 * plafonnée à ses PV. Absent : 0.
+	 */
+	readonly allyHurt?: number
+	/**
+	 * Prix de `allyHurt` en points de mon score (`FriendBody.price` : poids du soin d'un allié pour un poireau, valeur du bulbe par PV pour un
+	 * bulbe) : une perte sûre, retranchée du score de l'étape hors de `score`, comme `self`. Absent : 0.
+	 */
+	readonly allyLoss?: number
 	/**
 	 * Pas de MARCHE gagnés vers la zone la plus proche : distance de marche de ma case de départ aux cases d'où un item du livre touche un
 	 * ennemi visé (la cible désignée tant qu'elle vit) ou, fiche 126, d'où une puce de soin ou de bouclier atteint un allié blessé ou exposé
