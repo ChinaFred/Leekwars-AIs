@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : le danger d'une case se lit par son identifiant (plus de lecture de coordonnées pour une case connue) ; mêmes plans, moins d'opérations (gain déduit, non mesuré).
 - 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).
 - 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).

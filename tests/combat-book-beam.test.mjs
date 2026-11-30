@@ -290,10 +290,47 @@ test("enemy hypotheses are replaceable functions", () => {
 	const enemy = { cell: w.foes[0].cell, mp: 3 }
 	assert.equal(advanceTowardMe(enemy, w.me.cell).x, 7)
 	assert.equal(stayStill(enemy, w.me.cell).x, 10)
-	const nearest = nearestKnownOf(new Map([[1 * 4096 + 1, { cell: { x: 1, y: 1 }, danger: 7 }], [9 * 4096 + 9, { cell: { x: 9, y: 9 }, danger: 3 }]]))
-	assert.equal(nearest({ x: 8, y: 8 }).danger, 3, "case la plus proche")
+	const nearest = nearestKnownOf(new Map([[26, { cell: { id: 26, x: 1, y: 1 }, x: 1, y: 1, danger: 7 }], [234, { cell: { id: 234, x: 9, y: 9 }, x: 9, y: 9, danger: 3 }]]))
+	assert.equal(nearest({ id: 208, x: 8, y: 8 }).danger, 3, "case la plus proche")
 	const run = (mover) => planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, mover }).result.best.steps.length
 	assert.equal(run(stayStill), 2)
+})
+
+// Case connue d'une case (`nearestKnownOf`) : table par identifiant de case, coordonnées des cases connues rangées dans l'entrée. Les
+// coordonnées d'une case sont des accesseurs facturés à chaque lecture dans le jeu : le test les compte.
+test("nearest known cell: keyed by cell id, same entry as a reference search, coordinates read only once for an unknown cell", () => {
+	let seed = 11
+	const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+	const reads = { count: 0 }
+	const grid = []
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) {
+		grid.push({ x, y, cell: { id: y * 25 + x, get x() { reads.count++; return x }, get y() { reads.count++; return y } } })
+	}
+	for (const size of [1, 3, 17, 60]) {
+		const chosen = [...grid].sort(() => random() - 0.5).slice(0, size)
+		const known = new Map(chosen.map(({ x, y, cell }) => [cell.id, { cell, x, y, danger: Math.round(random() * 100) }]))
+		// Référence : la plus petite distance de Manhattan, la première insérée à égalité.
+		const reference = (x, y) => {
+			let best = null
+			let bestDistance = Infinity
+			for (const entry of known.values()) {
+				const distance = Math.abs(entry.x - x) + Math.abs(entry.y - y)
+				if (distance < bestDistance) { bestDistance = distance; best = entry }
+			}
+			return best
+		}
+		const nearest = nearestKnownOf(known)
+		for (const { x, y, cell } of grid) {
+			reads.count = 0
+			const found = nearest(cell)
+			const first = reads.count
+			reads.count = 0
+			assert.equal(nearest(cell), found, `${size} known, (${x},${y}): same entry at the second call`)
+			assert.equal(reads.count, 0, `${size} known, (${x},${y}): no coordinate read at the second call`)
+			assert.equal(found, reference(x, y), `${size} known, (${x},${y})`)
+			assert.equal(first, known.has(cell.id) ? 0 : 2, `${size} known, (${x},${y}): coordinate reads at the first call`)
+		}
+	}
 })
 
 test("fallback: no beam on stale or truncated data, so planAct plays", () => {
@@ -1016,6 +1053,29 @@ test("summon with a follow-up (finish A, then hit B): the follow-up gives up its
 	// 11 PT : rock (5) + invocation (6), plus rien pour B : la suite disparaît, A reste achevé.
 	const poor = summonsOn(11)
 	assert.ok(poor.steps.length > 0 && poor.steps.every((step) => step.follow === null && step.tpUsed === 11))
+})
+
+// Cases d'invocation et pas d'un bulbe (`cellAt` du livre, par coordonnées) près du coin (0,0) : dans cette grille la case (x,0) a
+// l'identifiant x, donc une table des cases connues par identifiant lue par `x * 4096 + y` rendrait (y,0) pour (0,y). Valeurs relevées
+// avant la table par identifiant (fiche 104) : elles ne doivent pas changer.
+test("summon near the corner (1,1): the summon cells and the steps of my bulb are the cells read by coordinates", () => {
+	const w = world({ me: [1, 1], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[0, 9, 1000]] })
+	w.me.level = 49
+	w.me.summon = () => 1
+	const field = [bulbOnField(w, 20, [0, 0])]
+	Fight.getAllies = () => [w.me, ...field]
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, bulbProfile })
+	const at = (cell) => `${cell.x},${cell.y}`
+	const summons = [...new Set(run.trace.candidates.filter((step) => step.summon !== null).map((step) => `${at(step.finalCell)}>${at(step.summon.cell)}`))]
+	const beam = run.result.beam.map((node) => `${node.key} ${node.score.toFixed(3)} bulbs ${node.state.bulbs.map((bulb) => at(bulb.cell)).join(" ")}`)
+	assert.deepEqual(summons, ["0,3>0,6", "0,2>0,5"], "final cell > summon cell")
+	assert.deepEqual(beam, [
+		"/75:75:2:2:0:0/75:75:2:2:0:0 200.588 bulbs 0,3",
+		"/75:75:2:2:0:0/75:75:2:1:0:0:S0@125 163.727 bulbs 0,5 0,3",
+		"/75:75:2:1:0:0:S0@150/75:75:2:2:0:0 157.152 bulbs 0,6 0,3",
+		"/75:75:2:2:0:0/150:150:-:0:0:0:S0@125 123.977 bulbs 0,5 0,3",
+		"/75:75:2:2:0:0/150:150:-:0:0:0 118.838 bulbs 0,3"
+	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 
 // Rang de victoire (fiche 102). Le combat s'arrête dès qu'une seule équipe vit : une étape du tour joué qui tue le dernier ennemi avec la

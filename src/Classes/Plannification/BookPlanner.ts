@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -211,9 +211,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
 		if (danger === null || !Number.isFinite(danger) || danger < 0) return refuse(`danger of a cell unknown, not finite or negative (${danger})`)
-		known.set(entry.cell.x * 4096 + entry.cell.y, {
-			cell: entry.cell, danger: Math.max(0, danger - chestDanger(entry.cell)), parts: threat.breakdownAt(entry.cell)
-		})
+		const cell = entry.cell
+		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell) })
 	}
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
@@ -230,15 +229,16 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const boosted = mpGain > 0 ? context.mpZone!(mpGain) : null
 	let boostedZone: Zone | null = null
 	if (boosted !== null && !boosted.reachable.truncated && !boosted.threat.truncated && !boosted.threat.inputsTruncated) {
-		const extra: Array<KnownDanger & { key: number }> = []
+		const extra: KnownDanger[] = []
 		const entries = [...boosted.reachable.entries()]
 		for (const entry of entries) {
 			const danger = boosted.threat.dangerAt(entry.cell)
 			if (danger === null || !Number.isFinite(danger) || danger < 0) { extra.length = 0; break }
-			extra.push({ key: entry.cell.x * 4096 + entry.cell.y, cell: entry.cell, danger, parts: boosted.threat.breakdownAt(entry.cell) })
+			const cell = entry.cell
+			extra.push({ cell, x: cell.x, y: cell.y, danger, parts: boosted.threat.breakdownAt(cell) })
 		}
 		if (extra.length === entries.length) {
-			for (const entry of extra) if (!known.has(entry.key)) known.set(entry.key, { cell: entry.cell, danger: entry.danger, parts: entry.parts })
+			for (const entry of extra) if (!known.has(entry.cell.id)) known.set(entry.cell.id, entry)
 			boostedZone = toZone(entries)
 		}
 	}
@@ -259,11 +259,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me), tick: (units) => budget.tick(units)
 	})
 	// Cases d'invocation et pas du bulbe : une case de la zone du tour (déjà lue) évite l'appel natif ; sinon `Field.cellFromXY`, une
-	// fois par case pour tout le faisceau. Déplacements du bulbe (`moveToward` : pas de `advanceTowardMe`) mémoïsés.
+	// fois par case pour tout le faisceau. Déplacements du bulbe (`moveToward` : pas de `advanceTowardMe`) mémoïsés. `known` est indexé
+	// par identifiant de case : sa table par coordonnées est bâtie au premier appel, sur les coordonnées rangées dans ses entrées.
 	const summonCellsAt = new Map<number, Cell | null>()
+	let knownAt: Map<number, Cell> | null = null
 	const cellAt = (x: number, y: number): Cell | null => {
-		const zoned = known.get(x * 4096 + y)
-		if (zoned !== undefined) return zoned.cell
+		if (knownAt === null) {
+			knownAt = new Map()
+			for (const entry of known.values()) knownAt.set(entry.x * 4096 + entry.y, entry.cell)
+		}
+		const zoned = knownAt.get(x * 4096 + y)
+		if (zoned !== undefined) return zoned
 		const id = (x + 2048) * 4096 + y + 2048
 		let cell = summonCellsAt.get(id)
 		if (cell === undefined) { budget.tick(1); summonCellsAt.set(id, cell = Field.cellFromXY(x, y)) }
