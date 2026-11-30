@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Journal : après `[Book] chosen`, la part du danger de chaque ennemi (poireau ou invocation) sur la case finale retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).
 - 2026-11-30 — Tour : après 3 tours passifs, le livre joue toujours ; l'approche passive, qui marchait sans un PT à sa place, est retirée.
 - 2026-11-30 — Livre : le progrès d'un tour sans tir se compte en pas de marche vers la zone de tir, plus à vol d'oiseau vers l'ennemi (contourner un mur avance).

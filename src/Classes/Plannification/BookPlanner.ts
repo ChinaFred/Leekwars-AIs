@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 50
+// file version: 51
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
 import { toCandidate } from "../Context/ShotPlan.js"
-import { aliveChests, livingTargets } from "../Context/Targets.js"
+import { aliveChests, isSummon, livingTargets } from "../Context/Targets.js"
+import type { EnemyThreat } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimEnemy, SimState, SummonEnv, TurnStep,
@@ -169,6 +170,8 @@ export interface BeamRun {
 	readonly budgetFraction: number
 	/** Case visée d'un item d'éclaboussure lu pour ce couple (case de tir, case ennemie) pendant le faisceau ; null sinon. */
 	readonly aimCell: (shot: Cell, enemy: Cell, index: number) => Cell | null
+	/** Parts du danger par ennemi de la case connue de `cell` (`ThreatMap.breakdownAt`, zone du boost de PM comprise) : journal. */
+	readonly partsAt: (cell: Cell) => readonly EnemyThreat[]
 }
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
@@ -427,8 +430,24 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
-		aimCell: aimer.cellOf
+		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell))
 	}
+}
+
+/**
+ * Danger de la case finale du plan retenu, ennemi par ennemi (relevé de la perte attendue par type d'ennemi, fiche 116) : part de chaque
+ * ennemi (`partsAt`), poireau ou invocation (`Entity.summoned`, classe `Bulb`), puis le danger retenu (`TurnStep.danger` : parts des morts
+ * retirées, coffres compris) et l'exposition (`TurnOutcome.exposed`, sous mes boucliers). Le jeu ne nomme pas l'auteur d'un coup
+ * instantané (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se relèvent hors ligne, dans `fight.json`.
+ */
+function dangerByEnemy(step: TurnStep, parts: readonly EnemyThreat[], living: readonly Entity[]): string {
+	const shares = parts.map((part) => {
+		const enemy = living.find((entity) => entity.id === part.enemyId)
+		const kind = enemy !== undefined && (enemy.summoned === true || isSummon(enemy)) ? "summon" : "leek"
+		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}`
+	})
+	return `[Book] danger by enemy at ${step.finalCell.id}: ${shares.length === 0 ? "none" : shares.join(", ")}; ` +
+		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}`
 }
 
 /**
@@ -469,7 +488,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const { eligible: enemies, focused } = bookTargets(context, options)
+	const { living, eligible: enemies, focused } = bookTargets(context, options)
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
@@ -481,6 +500,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
+		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living), LOG_CONTEXT.PLANNING)
 		notePlannedDamage(me.id, later.planned)
 		return plan
 	}

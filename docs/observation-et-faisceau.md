@@ -267,6 +267,10 @@ Lignes de journal (contexte `planning`, sauf mention) :
   cible ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa
   valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle.
+- `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>` (juste après `[Book] chosen`) :
+  part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`),
+  danger retenu (morts retirés, coffres compris) et exposition. Relevé de la perte attendue : le subi par ennemi se lit dans `fight.json`
+  (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).
@@ -355,6 +359,7 @@ Exemple : combat 55029810, tour 2 (lignes abrégées).
 [Book] profile weights attack 1, ...: depth 1, 5 plans    faisceau, une seule profondeur
 [Book] beam 79.5: [340>340 flame+flash+spark dmg 204.1 heal 0.0 danger 249.3 s 79.5]
 [Book] chosen: [340>340 flame+flash+spark ...]           plan retenu
+[Book] danger by enemy at 340: ... #1 leek 249.3; ...    part de chaque ennemi sur la case finale
 [Tactical] phase before action {"phase":"approach",...}  déplacement
 [Tactical] phase before action {"phase":"offensive chip","chip":"flame",...}
 [History] T2 TP 10/10 MP 4/5 dealt 186 taken 0 ...       ce qui s'est vraiment passé

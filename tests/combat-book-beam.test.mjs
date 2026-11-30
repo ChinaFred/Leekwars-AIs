@@ -1682,6 +1682,27 @@ test("victory rank, journal: a winning step is marked `won` in the beam and chos
 	}
 })
 
+// Fiche 116 : après « [Book] chosen », la part du danger de chaque ennemi sur la case finale du plan retenu (poireau ou invocation,
+// `Entity.summoned`), puis le danger retenu et l'exposition : relevé de la perte attendue par type d'ennemi. « [Book] chosen » ne change pas.
+test("journal: the danger of each enemy on the chosen final cell, leek or summon, sums to its danger; the chosen line is unchanged", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		const w = world({ mp: 0, chips: [rock()], enemies: [[10, 5, 1000], [12, 5, 900, { summoned: true }]], threats: () => [[2, 60.25], [3, 15]] })
+		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, { depth: 1 }))
+		const chosen = lines.findIndex((line) => line.startsWith("[Book] chosen"))
+		assert.match(lines[chosen], /^\[Book\] chosen: \[131>131 [a-z+]+ dmg [\d.]+ heal 0\.0 danger 75\.25 s [-\d.]+\]$/, lines.join("\n"))
+		assert.equal(lines[chosen + 1], "[Book] danger by enemy at 131: enemy0 #2 leek 60.3, enemy1 #3 summon 15.0; danger 75.3, exposed 75.3")
+		assert.equal(lines.filter((line) => line.startsWith("[Book] chosen")).length, 1, "a single chosen line")
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
 // Départage des étapes gagnantes (fiche 103). `won` est jugé sur les dégâts moyens (>= 1,1 x PV) : entre deux étapes gagnantes, celle
 // dont le jet MINIMAL tue passe devant (puis le moindre danger, la plus grande marge moyenne, le moins de PM). Avant : le moins de PT.
 // Rejeu du combat 55082496, tour 12 : Kassbi à 327 PV, force 160, 10 PT ; magnum (5 PT, 25 à 40, 2 tirs, portée 1 à 8) ; protéine prête
