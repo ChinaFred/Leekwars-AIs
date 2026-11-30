@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -305,7 +305,7 @@ export class EnemyMemory {
 	 * buffs en cours) ; PT = max(`maxTpSeen`, `entity.tp`) (hypothèse : `entity.tp` pendant mon tour peut être
 	 * ses PT restants, le maximum observé estime ses PT au prochain tour) ; armes = l'ÉQUIPÉE (sans coût) et
 	 * les autres armes connues à dégâts (1 PT de changement, une seule arme par plan) ;
-	 * puces = connues, prêtes (`isChipReady`), à dégâts ou de poison pur (`purePoisonOf`, × (1 + magie / 100)) ; cases de tir = cases atteignables avec ses PM
+	 * puces = connues, prêtes à son prochain tour (`readyNextTurn`), à dégâts ou de poison pur (`purePoisonOf`, × (1 + magie / 100)) ; cases de tir = cases atteignables avec ses PM
 	 * (`maxMpSeen`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
 	 * offensif, ≤ ~4 × 500 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
@@ -356,10 +356,10 @@ export class EnemyMemory {
 			const weapon = enemy.weapon ?? null
 			const otherWeapons = profile.knownWeapons.filter((known) =>
 				hasDamage(known) && known.id !== weapon?.id)
-			const chips = profile.knownChips.filter((chip) => (hasDamage(chip) || purePoisonOf(chip) > 0) && profile.isChipReady(chip))
+			const chips = profile.knownChips.filter((chip) => (hasDamage(chip) || purePoisonOf(chip) > 0) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
 			const boosts = profile.knownChips.filter((chip) =>
-				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && profile.isChipReady(chip))
+				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
 			if ((weapon === null || !hasDamage(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
@@ -687,6 +687,15 @@ function sightKeyOf(ignoredId: number, lists: readonly (readonly Occupant[] | nu
 		}
 	}
 	return [...cells].sort((a, b) => a - b).join(";")
+}
+
+/**
+ * Puce de `enemy` utilisable à son prochain tour : le moteur retire au début du tour du lanceur toute recharge ≤ 1. Valeur du moteur
+ * (`currentCooldownOf`, 30 opérations) si elle est lisible, sinon recharge suivie par la mémoire (objets factices des tests).
+ */
+function readyNextTurn(chip: Chip, enemy: Entity, profile: EnemyProfile): boolean {
+	const left = typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(enemy) : undefined
+	return typeof left === "number" ? left <= 1 : profile.isChipReadyNextTurn(chip)
 }
 
 function isChipItem(item: Item): item is Chip {

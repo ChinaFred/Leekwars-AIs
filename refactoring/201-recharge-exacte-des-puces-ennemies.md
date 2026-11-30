@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 201 · Lire la recharge exacte des puces ennemies
 

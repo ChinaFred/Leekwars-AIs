@@ -1051,13 +1051,60 @@ test("EnemyMemory.updateThreatMap: a ready pure poison chip (Venom) counts mean 
 	assert.equal(armed.memory.getThreatMap().dangerAt(armed.me.cell), 17.5 * 3 + 2 * 15, "magie absente : × 1 ; 4 PT de Venin + 2 tirs")
 	armed.memory.getProfile(2).startCooldown(venom)
 	run(armed)
-	assert.equal(armed.memory.getThreatMap().dangerAt(armed.me.cell), 45, "Venin en cooldown : arme seule")
+	// Le moteur retire au début du tour du lanceur toute recharge ≤ 1 : Venin (recharge 1) est relançable à son prochain tour.
+	assert.equal(armed.memory.getThreatMap().dangerAt(armed.me.cell), 17.5 * 3 + 2 * 15, "Venin lancé au tour passé : prêt à son prochain tour")
+	venom.currentCooldownOf = () => 2
+	run(armed)
+	assert.equal(armed.memory.getThreatMap().dangerAt(armed.me.cell), 45, "recharge lue 2 : Venin absent, arme seule")
+	delete venom.currentCooldownOf
 
 	const mixed = chip({ id: 98, cost: 4, cooldown: 1, features: [{ type: 1, minValue: 10, maxValue: 20 }, { type: 5, minValue: 15, maxValue: 20, turns: 3 }] })
 	const both = memoryScenario({ enemyChips: [mixed] })
 	both.enemy.magic = 375
 	run(both)
 	assert.equal(both.memory.getThreatMap().dangerAt(both.me.cell), 15, "item mixte : dégâts seuls, comme le livre")
+})
+
+/** Venin relancé à chaque tour (combat 55084887 tour 8 : danger annoncé 0, 249 PV subis) : magie 375, seule puce de l'ennemi. */
+function venomEveryTurn(engineCooldown) {
+	const venom = chip({ id: 97, name: "venom", cost: 4, cooldown: 1, maxRange: 10, features: [{ type: 5, minValue: 15, maxValue: 20, turns: 3 }] })
+	if (engineCooldown !== undefined) {
+		venom.currentCooldownOf = () => engineCooldown
+	}
+	const scenario = memoryScenario({ enemyChips: [venom] })
+	scenario.enemy.magic = 375
+	const dangers = []
+	for (let turn = 2; turn <= 5; turn++) {
+		scenario.memory.update(scenario.enemy, scenario.me, turn, 1)
+		scenario.memory.getProfile(2).startCooldown(venom) // usage du tour passé noté par la mémoire
+		run(scenario, turn)
+		dangers.push(scenario.memory.getThreatMap().dangerAt(scenario.me.cell))
+	}
+	return dangers
+}
+
+test("EnemyMemory.updateThreatMap: Venom relaunched every turn stays in the map (engine cooldown 1 = ready next turn)", () => {
+	assert.deepEqual(venomEveryTurn(1), Array(4).fill(17.5 * 3 * 4.75), "avant : 0 aux tours 2 à 5")
+})
+
+test("EnemyMemory.updateThreatMap: without currentCooldownOf, a tracked cooldown of 1 still means ready next turn", () => {
+	assert.deepEqual(venomEveryTurn(), Array(4).fill(17.5 * 3 * 4.75), "avant : 0 aux tours 2 à 5")
+})
+
+test("EnemyMemory.updateThreatMap: the engine cooldown wins over the tracked one, both ways", () => {
+	const gun = weapon({ id: 52, cost: 3, min: 10, max: 20 })
+	const strike = chip({ id: 60, name: "strike", cost: 4, min: 25, max: 35, cooldown: 3, currentCooldownOf: () => 1 })
+	const noted = memoryScenario({ enemyWeapon: gun, enemyChips: [strike] })
+	noted.memory.getProfile(2).startCooldown(strike)
+	run(noted)
+	assert.equal(noted.memory.getThreatMap().dangerAt(noted.me.cell), 60, "suivie 3, moteur 1 : prête à son prochain tour")
+	assert.deepEqual(noted.memory.getThreatMap().breakdownAt(noted.me.cell)[0].chips, [strike])
+
+	const cooling = chip({ id: 61, name: "strike", cost: 4, min: 25, max: 35, cooldown: 3, currentCooldownOf: () => 2 })
+	const unseen = memoryScenario({ enemyWeapon: gun, enemyChips: [cooling] })
+	run(unseen)
+	assert.equal(unseen.memory.getThreatMap().dangerAt(unseen.me.cell), 45, "aucun usage noté, moteur 2 : puce absente")
+	assert.deepEqual(unseen.memory.getThreatMap().breakdownAt(unseen.me.cell)[0].chips, [])
 })
 
 test("EnemyMemory.updateThreatMap: the other known weapons count, at 1 TP for the swap", () => {

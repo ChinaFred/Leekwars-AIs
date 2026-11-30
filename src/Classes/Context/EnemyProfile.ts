@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 
@@ -169,7 +169,13 @@ export class EnemyProfile extends EntityProfile {
 		return this.cooldowns.get(chip.id) ?? 0
 	}
 
+	/** Prête maintenant : sert à attribuer le coup du tour passé. */
 	isChipReady(chip: Chip): boolean {
 		return this.getCooldown(chip) === 0
+	}
+
+	/** Prête à son prochain tour : le moteur retire toute recharge ≤ 1 au début du tour du lanceur. */
+	isChipReadyNextTurn(chip: Chip): boolean {
+		return this.getCooldown(chip) <= 1
 	}
 }
