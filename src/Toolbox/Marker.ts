@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 //
 // Sorties VISUELLES du terrain : seul module de `src/` autorisé à appeler `Debug.mark`, `Debug.markText`,
 // `Debug.clearMarks`, `Debug.pause` et `Debug.show` (voir tests/logging-policy.test.mjs). Le texte, lui,
@@ -8,8 +8,7 @@
 // Règles communes :
 // - Chaque fonction prend le CONTEXTE de journalisation en paramètre et ne fait rien (aucun appel `Debug.*`,
 //   aucun calcul de cellules ni de couleurs) si ce contexte est inactif.
-// - Marquages historiques (`DEBUGS.*`) : le paramètre `gate` reçoit le drapeau (faux par défaut) ; la sortie
-//   exige contexte actif ET drapeau vrai. Sans drapeau, `gate` vaut vrai.
+// - Paramètre `gate` (vrai par défaut) : la sortie exige contexte actif ET `gate` vrai.
 // - Aucune fonction ne lève : `Debug` absent, incomplet ou qui lève => la fonction renvoie `false`/rien, en silence.
 // - Hypothèses NON vérifiées en combat réel : durée par défaut des marques (la durée n'est pas passée : les
 //   marques sont effacées explicitement par `clearMarks`), effet réel de `pause()` hors combat de test,

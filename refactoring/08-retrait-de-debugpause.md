@@ -10,7 +10,7 @@ depend_de: [05]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 08 · Retirer `debugPause`, qui n'a plus d'appelant
 

@@ -1,11 +1,6 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
-import { pauseFight } from "./Marker.js"
-
-export const DEBUGS = {
-	CONST_DEBUG_PAUSE: false
-}
 
 /**
  * Rapport d'erreur structuré (JSON) via le contexte ERROR, sur le canal `Debug.log` comme avant ; le contexte
@@ -168,9 +163,4 @@ export function logTurnRam(): void {
 	} catch (_error) {
 		// Un log de diagnostic ne doit jamais interrompre le tour.
 	}
-}
-
-export function debugPause(): void {
-	// Pause historique : drapeau DEBUGS.CONST_DEBUG_PAUSE (faux par défaut) ET contexte SYSTEM actif.
-	pauseFight(LOG_CONTEXT.SYSTEM, DEBUGS.CONST_DEBUG_PAUSE)
 }
