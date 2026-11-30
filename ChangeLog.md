@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : mes PV au tour simulé suivant perdent 0,8 du danger exposé (perte quand l'ennemi tire, J2 : 0,82), au lieu de 0,5.
 - 2026-11-30 — Journal : après `[Book] chosen`, la part du danger de chaque ennemi (poireau ou invocation) sur la case finale retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).
 - 2026-11-30 — Tour : après 3 tours passifs, le livre joue toujours ; l'approche passive, qui marchait sans un PT à sa place, est retirée.

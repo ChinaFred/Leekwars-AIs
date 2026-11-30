@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -57,16 +57,17 @@ export interface BookObjective {
 	readonly survival?: number
 	/**
 	 * Perte attendue : PV que je m'attends à perdre d'ici mon prochain tour pour une exposition (`TurnOutcome.exposed`), fraction ×
-	 * exposition (`objectiveOf`). Seule fonction de la perte attendue ; ses trois lecteurs : le terme de défense du score, mes PV au tour
-	 * simulé suivant (`BookBeam.ts`, `nextState`) et les dégâts encaissés par tour de la valeur du bulbe invoqué (`SummonFacts.taken`).
-	 * La garde létale ne la lit pas : elle compare l'exposition entière à mes PV.
+	 * exposition (`objectiveOf`). Seule fonction de la perte attendue ; ses lecteurs : le terme de défense du score et les dégâts encaissés
+	 * par tour de la valeur du bulbe invoqué (`SummonFacts.taken`). Mes PV au tour simulé suivant lisent la perte quand l'ennemi tire
+	 * (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
 	 */
 	expectedLoss(exposed: number): number
 }
 
 /**
  * Part de l'exposition de ma case finale que je m'attends à perdre d'ici mon prochain tour (`expectedLoss`), tours où l'ennemi ne tire
- * pas compris. Non calée par type d'ennemi (fiche 116) ; un test la change par `objectiveOf`.
+ * pas compris. J2 (37e41a9, 108 tours à danger > 0 de 21 combats de Kassbi seul) : 0,55 en agrégé (IC 95 % 0,46 à 0,65), moyenne par tour
+ * 0,50 : gardée. Non calée par type d'ennemi (fiche 116) ; un test la change par `objectiveOf`.
  */
 export const DAMAGE_TAKEN_FRACTION = 0.5
 

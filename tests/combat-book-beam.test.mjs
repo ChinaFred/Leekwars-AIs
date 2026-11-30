@@ -6,7 +6,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, REL
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -152,8 +152,9 @@ test("survival is a hard rule: a lethal cell is avoided whatever the profile", (
 	}
 })
 
-// Fiche 116 : une seule fonction de perte attendue (`BookObjective.expectedLoss`, fraction × exposition), lue par le terme de défense et
-// par mes PV du tour simulé suivant ; la garde létale garde l'exposition entière. Pierre courte (portée 3, 40) + pistolet (20) : 60 à
+// Fiche 116 : une seule fonction de perte attendue (`BookObjective.expectedLoss`, fraction × exposition), lue par le terme de défense ;
+// depuis le calage sur J2, mes PV du tour simulé suivant retranchent la perte « s'il tire » (`HIT_LOSS_FRACTION`), quelle que soit cette
+// fraction (avant : la même fraction) ; la garde létale garde l'exposition entière. Pierre courte (portée 3, 40) + pistolet (20) : 60 à
 // distance 3 sous un danger de 100 ; deux tirs (40) à distance 4 à 6 sous 40. 60 − 100 f contre 40 − 40 f : la pierre à f = 0,2, pas à 0,8
 // (ennemi immobile : au tour 2, la pierre, en recharge après le tour 1, n'a pas d'autre case que sous 100).
 const lossWorld = ({ life = 300, near = 100 } = {}) => {
@@ -165,7 +166,7 @@ const lossWorld = ({ life = 300, near = 100 } = {}) => {
 const lossRun = (w, fraction) =>
 	planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill, objective: objectiveOf(w.profile.weights, undefined, fraction) })
 
-test("expected loss: the fraction moves the plan, and the next simulated HP and the defense term read the same fraction", () => {
+test("expected loss: the fraction moves the plan and the defense term; the next simulated HP reads the loss if the enemy shoots", () => {
 	const firstOf = (fraction) => { const run = lossRun(lossWorld(), fraction); return names(run, run.result.best.steps[0]).sort() }
 	assert.deepEqual([firstOf(0.2), firstOf(0.8)], [["gun", "rock"], ["gun", "gun"]], "f = 0,2 : la pierre sous 100 ; f = 0,8 : deux tirs sous 40")
 	for (const fraction of [0.2, 0.8]) {
@@ -175,7 +176,7 @@ test("expected loss: the fraction moves the plan, and the next simulated HP and 
 		assert.equal(objective.expectedLoss(50), fraction * 50)
 		for (const node of run.result.beam) {
 			const [one, two] = node.steps
-			assert.ok(Math.abs(two.plan.state.life - (300 + one.outcome.heal - fraction * one.outcome.exposed)) < 1e-9, `${fraction} ${node.key}: PV du tour 2`)
+			assert.ok(Math.abs(two.plan.state.life - (300 + one.outcome.heal - HIT_LOSS_FRACTION * one.outcome.exposed)) < 1e-9, `${fraction} ${node.key}: PV du tour 2`)
 			const defense = objective.score(one.outcome) - objective.score({ ...one.outcome, exposed: 0 })
 			assert.ok(Math.abs(defense + w.profile.weights.defense * fraction * one.outcome.exposed) < 1e-9, `${fraction} ${node.key}: terme de défense`)
 		}
@@ -189,6 +190,25 @@ test("expected loss: a plan whose exposure reaches my HP stays after every plan 
 		const lethal = run.result.beam.map((node) => node.steps[0].lethal)
 		assert.equal(lethal[0], false, `${fraction}: le meilleur n'est pas mortel`)
 		assert.deepEqual(lethal, [...lethal].sort((a, b) => Number(a) - Number(b)), `${fraction}: les mortels en dernier`)
+	}
+})
+
+// Fiche 116, calage sur J2 (37e41a9, 21 combats de Kassbi seul) : quand l'ennemi tire, il fait perdre 0,82 du danger prévu (65 tours).
+// Mes PV du tour simulé suivant retranchent la perte « s'il tire » (`HIT_LOSS_FRACTION`), pas la moyenne du score : la garde létale de ce
+// tour juge le cas où il tire. Combat 55109796, tour 3 : 682 PV, case finale à 500,24 ; le tour 2 partait de 682 − 0,5 × 500,24 ≈ 432 PV,
+// Kassbi en a gardé 181 ; il part maintenant de 682 − 0,8 × 500,24 ≈ 282, quelle que soit la fraction de la perte attendue.
+test("next simulated HP: the loss if the enemy shoots (fight 55109796, turn 3: 682 HP under 500.24, turn 2 from about 282, not 432)", () => {
+	assert.equal(HIT_LOSS_FRACTION, 0.8)
+	for (const fraction of [0.2, 0.5]) {
+		const w = world({ life: 682, chips: [rock()], enemies: [[10, 5, 1000]], danger: () => 500.24 })
+		w.me.maxLife = 682
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, objective: objectiveOf(w.profile.weights, undefined, fraction) })
+		assert.equal(run.result.depth, 2, `${run.result.skipped} ${run.result.cut} ${run.result.beam.map((n) => n.key).join(" | ")}`)
+		for (const node of run.result.beam) {
+			const [one, two] = node.steps
+			assert.equal(one.outcome.exposed, 500.24)
+			assert.ok(Math.abs(two.plan.state.life - 281.808) < 1e-9, `${fraction} ${node.key}: ${two.plan.state.life}`)
+		}
 	}
 })
 
@@ -1274,13 +1294,13 @@ test("kill without winning: the finished enemy's share of the danger leaves my f
 
 test("simulated turns: an enemy at 0 PV no longer threatens, and the kill turn costs me only the survivor's share", () => {
 	// B hors de portée au tour 1 (distance 16) : A est achevé au tour 1 dans tous les cas. Tour 2 : A mort ne compte plus (danger 50, pas 150) ;
-	// mes PV du tour 2 = 300 - 0,5 x 50 (avant : 300 - 0,5 x 150).
+	// mes PV du tour 2 = 300 - 0,8 x 50, perte s'il tire (fiche 116 ; avant le calage : 300 - 0,5 x 50 ; avant : 300 - 0,5 x 150).
 	const w = finishable({ enemies: [[10, 5, 30], [22, 5, 1000]] })
 	const [one, two] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best.steps
 	assert.equal(one.target.enemy.id, 2)
 	assert.equal(one.danger, 50)
 	assert.equal(two.danger, 50, "A, mort au tour 1, ne menace plus au tour 2")
-	assert.equal(two.limit, 275)
+	assert.equal(two.limit, 300 - HIT_LOSS_FRACTION * 50)
 })
 
 /** Ordre de `betterStep` (`BookBeam.ts`) : non létal d'abord, score, danger, PT, PM. */
@@ -1738,16 +1758,18 @@ test("winning steps tie-break, replay of 55082496 T12: the combo whose minimal r
 })
 
 // Fiche 204 (ajout du 30 novembre) : la carte ne compte d'un poison que le tick qui tombe avant mon prochain tour ; ses ticks suivants
-// (`EnemyThreat.later`) sont retirés de mes PV simulés au tour où ils tombent, × `DAMAGE_TAKEN_FRACTION` comme le danger exposé.
+// (`EnemyThreat.later`) sont retirés de mes PV simulés au tour où ils tombent, comme le danger exposé : × `HIT_LOSS_FRACTION` depuis le
+// calage de la fiche 116 (avant : × 0,5, `DAMAGE_TAKEN_FRACTION`).
 test("poison ticks after the first one are taken from my simulated life at the turn they fall", () => {
 	const lifeAfter = (later) => {
 		const w = world({ enemies: [[10, 5, 1000]], threats: () => [[2, 40]] })
 		if (later !== null) for (const entry of w.context.threat.entries()) for (const part of entry.breakdown) part.later = later
 		return planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best.state.life
 	}
-	assert.equal(lifeAfter(null), 300 - 20 - 20, "deux phases adverses à 0,5 × 40")
-	assert.equal(lifeAfter([30]), 300 - 20 - 20 - 15, "2e tick du poison de la 1re phase, au début de mon 3e tour : 0,5 × 30")
-	assert.equal(lifeAfter([30, 30]), 300 - 20 - 20 - 15, "3e tick : au-delà des tours simulés")
+	const hit = (value) => HIT_LOSS_FRACTION * value
+	assert.equal(lifeAfter(null), 300 - hit(40) - hit(40), "deux phases adverses à 0,8 × 40")
+	assert.equal(lifeAfter([30]), 300 - hit(40) - hit(40) - hit(30), "2e tick du poison de la 1re phase, au début de mon 3e tour : 0,8 × 30")
+	assert.equal(lifeAfter([30, 30]), 300 - hit(40) - hit(40) - hit(30), "3e tick : au-delà des tours simulés")
 })
 
 test("nextPoison: one tick per turn; the poison of a dead caster, or of one killed by my turn, stops (engine Entity.die)", () => {

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 71
+// file version: 72
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -36,6 +36,13 @@ export const BEAM_DEPTH = 3
 export const TURN_WEIGHTS: readonly number[] = [1, 0.6, 0.4]
 /** Groupes d'actions d'un tour qui reçoivent repli et soin/bouclier. */
 export const REFINE_KEEP = 12
+/**
+ * Part de l'exposition de ma case finale que je perds QUAND l'ennemi tire : mes PV au tour simulé suivant la retranchent (`nextState`),
+ * pour que la garde létale de ce tour juge le cas où il tire. La perte attendue du score (`BookObjective.expectedLoss`, 0,5) compte en
+ * plus les tours où il ne tire pas. Mesuré sur J2 (37e41a9, 21 combats de Kassbi seul, 65 tours où un ennemi a tiré, case finale réelle =
+ * celle du plan) : PV perdus / danger prévu = 0,82 en agrégé (IC 95 % 0,72 à 0,91), médiane 0,85 ; il ne tire pas dans 40 % des tours.
+ */
+export const HIT_LOSS_FRACTION = 0.8
 /**
  * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que
  * si le reste le couvre (`remaining ops < node cost`). Chaque parent suivant est gardé par le coût mesuré du plus cher déjà développé
@@ -2570,8 +2577,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
-	// (perte attendue, `BookObjective.expectedLoss`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan
-	// de chaque ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
+	// (perte s'il tire, `HIT_LOSS_FRACTION`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
+	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
 	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k)
@@ -2590,7 +2597,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - env.objective.expectedLoss(step.outcome.exposed + due))),
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
 			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })

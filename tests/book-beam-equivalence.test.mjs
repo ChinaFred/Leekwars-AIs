@@ -28,6 +28,10 @@
 // s'écarte de l'ennemi ne compte plus que ses pas hors de la zone de tir (0 s'il y reste, -1 au lieu de -3 pour 3 cases de recul dont une
 // hors de portée). Travail : « active shield… » 2 418 → 2 612, « hard: … four
 // boosts » 51 944 → 52 001, « hard: … duel » 35 069 → 34 713 (autres nœuds développés ; la marche ne compte pas d'unité de travail).
+// Fiche 116 (mes PV au tour simulé suivant perdent 0,8 de l'exposition, perte s'il tire, au lieu de 0,5) : 8 cas relevés de nouveau.
+// Meilleur enchaînement, tour 1, clés du faisceau, profondeurs, travail, candidats et groupes du tour 1 inchangés partout ; hachages des
+// étapes changés (PV et limite létale des tours simulés). Scores : + 1,44 aux rangs 2 et 3 de « shot in range », + 0,9 au rang 1 de
+// « several boost variants », + 0,84 aux rangs 4 et 5 de « two enemies, three levels » (soin d'un tour simulé : plus de PV manquants).
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -157,33 +161,33 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
    "score": 73.72,
-   "steps": "43bae40a5f89788e"
+   "steps": "9eb0bc6de5b1ff1a"
   },
   "beam": [
    {
     "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
     "score": 73.72,
-    "steps": "43bae40a5f89788e"
+    "steps": "9eb0bc6de5b1ff1a"
    },
    {
     "key": "/128:129:2:0+1:0:0/128:128:2:0:0:2",
-    "score": 63.760000000000005,
-    "steps": "8c03a10c4594e0a2"
+    "score": 65.2,
+    "steps": "8b081729f51e382d"
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:2",
-    "score": 50.650000000000006,
-    "steps": "94d917a99b82bbb3"
+    "score": 52.09000000000001,
+    "steps": "78019223f4e4db5b"
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:0",
     "score": 48.25000000000001,
-    "steps": "285119fc0e385113"
+    "steps": "33b4b2e988241f49"
    },
    {
     "key": "/128:128:-::0:0/128:128:2:0+1:0:0",
     "score": -38.77000000000001,
-    "steps": "6e8f925c38feca0c"
+    "steps": "6a4cce5614a1c654"
    }
   ],
   "candidates": {
@@ -282,34 +286,34 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "work": 2104,
   "best": {
    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
-   "score": 151.70800000000003,
-   "steps": "997b52afc1a427dd"
+   "score": 152.608,
+   "steps": "bb0bf8ebf94dc1ab"
   },
   "beam": [
    {
     "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
-    "score": 151.70800000000003,
-    "steps": "997b52afc1a427dd"
+    "score": 152.608,
+    "steps": "bb0bf8ebf94dc1ab"
    },
    {
     "key": "/128:129:2:0+1:2:0/128:128:2:0x3:0:0",
     "score": 150.20800000000003,
-    "steps": "a519fb28cf88f9f0"
+    "steps": "ca95b5114d1f674b"
    },
    {
     "key": "/128:129:2:0+1:2:0/128:128:2:0x3:1:0",
     "score": 150.20800000000003,
-    "steps": "cd622a31c3dd90cc"
+    "steps": "d49f70383f2b6c39"
    },
    {
     "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:0",
     "score": 150.20800000000003,
-    "steps": "9b1d7bbb3f0fb321"
+    "steps": "d5927bffb50eab15"
    },
    {
     "key": "/128:129:2:0x2+1:1:0/128:128:2:0x3:1:0",
     "score": 133.728,
-    "steps": "452e7f252bea4f9b"
+    "steps": "87ef1bcef5b4390b"
    }
   ],
   "candidates": {
@@ -325,18 +329,18 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
    "score": 138.0564,
-   "steps": "e015aa1628b040d2"
+   "steps": "ac29d9e202367e4b"
   },
   "beam": [
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
     "score": 138.0564,
-    "steps": "e015aa1628b040d2"
+    "steps": "ac29d9e202367e4b"
    },
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x2:0:2",
     "score": 132.4896,
-    "steps": "99086bbd28595960"
+    "steps": "c29111b161da7215"
    },
    {
     "key": "/128:128:-::2:3/128:128:2:0x2+1:0:0",
@@ -346,12 +350,12 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x2:1:0",
     "score": 124.0896,
-    "steps": "012bce8ee24491a9"
+    "steps": "7d3f494ae4ba7669"
    },
    {
     "key": "/128:129:2:0+1:2:0/128:128:2:0x2:0:1",
     "score": 118.5676,
-    "steps": "0376c2eca2e93d0d"
+    "steps": "dbe76c66e5b099aa"
    }
   ],
   "candidates": {
@@ -409,33 +413,33 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
    "score": 114.952,
-   "steps": "f76acc3542b63344"
+   "steps": "7a1fac45895c2d66"
   },
   "beam": [
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
     "score": 114.952,
-    "steps": "f76acc3542b63344"
+    "steps": "7a1fac45895c2d66"
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0x2:0:0",
     "score": 112.92,
-    "steps": "15745f1de43ce1cc"
+    "steps": "8daaedf4bb1fe019"
    },
    {
     "key": "/82:82:3:1:1:0/80:80:3:0:0:0>2:0/80:80:2:0x2:0:0",
     "score": 109.848,
-    "steps": "aa70676ce7f187da"
+    "steps": "9497cb2e6157eb6f"
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0:0:4",
-    "score": 108.112,
-    "steps": "50c92320da06b6e4"
+    "score": 108.95200000000001,
+    "steps": "36b14961bc1a994c"
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0:0:4",
-    "score": 108.112,
-    "steps": "624b775ada23792d"
+    "score": 108.95200000000001,
+    "steps": "a4f790da8a6c25c0"
    }
   ],
   "candidates": {
@@ -451,33 +455,33 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
    "score": 76.92,
-   "steps": "91eedd4a17c0a71d"
+   "steps": "95a44867656ae2eb"
   },
   "beam": [
    {
     "key": "/128:129:2:0+1:0:0/128:128:2:0x2:0:0",
     "score": 76.92,
-    "steps": "91eedd4a17c0a71d"
+    "steps": "95a44867656ae2eb"
    },
    {
     "key": "/128:129:2:0+1:0:0/128:128:2:0:0:2",
     "score": 76.56,
-    "steps": "5925465f0103afcb"
+    "steps": "21c058363cfbbcb2"
    },
    {
     "key": "/128:129:2:1:0:2/128:128:2:0x2:0:0",
     "score": 76.32000000000001,
-    "steps": "9bdce1f8a83fcf5c"
+    "steps": "90540eb1371cf7fb"
    },
    {
     "key": "/128:129:2:1:0:2/128:128:2:0:0:4",
     "score": 66.96000000000001,
-    "steps": "6996914ffa254491"
+    "steps": "68423fa4b777b7e4"
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:6",
     "score": 66.45,
-    "steps": "a567678a28d30eaa"
+    "steps": "f99dad57a0021fbf"
    }
   ],
   "candidates": {
@@ -535,33 +539,33 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
    "score": 87.48080000000002,
-   "steps": "bb40640d6dab1a2c"
+   "steps": "a1372574bb1357c6"
   },
   "beam": [
    {
     "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
     "score": 87.48080000000002,
-    "steps": "bb40640d6dab1a2c"
+    "steps": "a1372574bb1357c6"
    },
    {
     "key": "/129:129:2:1x3:0:0/132:132:2:1x2:1:0/135:135:2:1x3:0:0",
     "score": 82.04240000000001,
-    "steps": "1169e7563df37578"
+    "steps": "dc0932101851367c"
    },
    {
     "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/134:134:-::0:0",
     "score": 73.64880000000001,
-    "steps": "956be0a89de4d953"
+    "steps": "d9571eb5a218f8b4"
    },
    {
     "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x2:1:0",
     "score": 72.64880000000001,
-    "steps": "cadbceea42cb412a"
+    "steps": "643576bf7cf7ee8d"
    },
    {
     "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
     "score": 71.66000000000001,
-    "steps": "404d4afcae8b0df2"
+    "steps": "f50f0e4b5a2118b5"
    }
   ],
   "candidates": {
@@ -577,33 +581,33 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
    "score": 477.84000000000003,
-   "steps": "ec4d9f512511067e"
+   "steps": "caba34a4180e4a58"
   },
   "beam": [
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
     "score": 477.84000000000003,
-    "steps": "ec4d9f512511067e"
+    "steps": "caba34a4180e4a58"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/181:185:2:2x10:0:0",
     "score": 474.24000000000007,
-    "steps": "e71b161e63671780"
+    "steps": "58a09b38668b57b0"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:1:0",
     "score": 470.54400000000004,
-    "steps": "df64c4b2ab125a15"
+    "steps": "09f7e65d95837536"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:2:0",
     "score": 467.95200000000006,
-    "steps": "44e60dc4761cf9dc"
+    "steps": "a98ed9f8573a2890"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/154:156:3:1+2x5:0:0>2:3/181:183:2:1+2x8:0:0",
     "score": 466.608,
-    "steps": "3127642933b2f931"
+    "steps": "3f6a3b1d4b6fcacc"
    }
   ],
   "candidates": {
@@ -619,33 +623,33 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "best": {
    "key": "/130:132:3:1+2x5:3:0/182:183:3:1+2x2:0:0>2:2x5/176:180:2:1+2x7:0:0",
    "score": 368.96400000000006,
-   "steps": "a0a882e5db935d42"
+   "steps": "52b5f462c204e2cc"
   },
   "beam": [
    {
     "key": "/130:132:3:1+2x5:3:0/182:183:3:1+2x2:0:0>2:2x5/176:180:2:1+2x7:0:0",
     "score": 368.96400000000006,
-    "steps": "a0a882e5db935d42"
+    "steps": "52b5f462c204e2cc"
    },
    {
     "key": "/130:132:3:1+2x5:3:0/182:183:2:1+2x7:0:0/176:182:3:2x6:0:0>2:1+2",
     "score": 368.124,
-    "steps": "7a70d7563b5f75fe"
+    "steps": "e15f661d3758c860"
    },
    {
     "key": "/130:132:3:1+2x5:3:0/182:183:2:1+2x7:0:0/176:180:3:1+2x4:0:0>2:2x3",
     "score": 368.124,
-    "steps": "cc89ad082aa2c831"
+    "steps": "bbd324034a7cdd2b"
    },
    {
     "key": "/130:132:3:1+2x5:3:0/182:183:3:1+2x2:0:0>2:2x5/156:159:2:2x9:0:0",
     "score": 366.244,
-    "steps": "0007f7cb2892f767"
+    "steps": "d73e78a8df4f80ee"
    },
    {
     "key": "/130:132:3:1+2x5:3:0/182:183:3:1+2x2:0:0>2:2x5/176:180:2:1+2x5:0:4",
     "score": 364.60400000000004,
-    "steps": "3f65ae2afde7de68"
+    "steps": "ba8ecefaa6b99feb"
    }
   ],
   "candidates": {
