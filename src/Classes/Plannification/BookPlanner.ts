@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -126,7 +126,7 @@ export interface BeamRun {
 	readonly work: number
 	readonly trace: BeamTrace
 	readonly ops: { readonly prepare: number; readonly beam: number }
-	/** Part du total d'opérations accordée au faisceau (0,75 ; 0,70 en duel AGGRESSIVE). */
+	/** Part du total d'opérations accordée au faisceau (`BOOK_SEARCH_FRACTION`, `BOOK_DUEL_SEARCH_FRACTION` en duel). */
 	readonly budgetFraction: number
 	/** Case visée d'un item d'éclaboussure lu pour ce couple (case de tir, case ennemie) pendant le faisceau ; null sinon. */
 	readonly aimCell: (shot: Cell, enemy: Cell, index: number) => Cell | null
