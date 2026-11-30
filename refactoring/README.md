@@ -107,7 +107,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | fait |
 | [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | fait |
 | [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | fait |
-| [126](126-marche-vers-la-portee-de-soin.md) | La marche d'un poireau qui soigne vise aussi la portée de ses soins | P1 | Fable | `high` | non | 307 | M | à faire |
+| [126](126-marche-vers-la-portee-de-soin.md) | La marche d'un poireau qui soigne vise aussi la portée de ses soins | P1 | Fable | `high` | non | 307 | M | fait |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -124,8 +124,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [209](209-cout-du-soin-ennemi.md) | Le soin simulé d'un ennemi lui coûte des PT, donc des tirs | P1 | Opus | `xhigh` | non | 204, 113 | M | fait |
 | [210](210-corps-bloquants-et-pm-ennemis.md) | Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent | P1 | Opus | `xhigh` | non | 205 | M | fait |
 | [211](211-soin-ennemi-borne-par-ses-pt.md) | Le soin attendu d'un ennemi est borné par ses PT | P2 | Opus | `high` | non | 209 | S | fait |
-| [212](212-corps-qui-joue-avant-le-tireur.md) | Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue | P1 | Opus | `xhigh` | non | 210 | M | à faire |
-| [213](213-camp-des-entites-et-battle-royale.md) | Le camp de chaque entité lu par le jeu, battle royale comprise | P2 | Opus | `high` | non | 208, 212 | M | à faire |
+| [212](212-corps-qui-joue-avant-le-tireur.md) | Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue | P1 | Opus | `xhigh` | non | 210 | M | fait |
+| [213](213-camp-des-entites-et-battle-royale.md) | Le camp de chaque entité lu par le jeu, battle royale comprise | P2 | Opus | `high` | non | 208, 212 | M | fait |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 

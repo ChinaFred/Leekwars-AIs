@@ -1,12 +1,12 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 30 novembre 2026, après le déploiement de J4.
+Dernière mise à jour : 30 novembre 2026, au déploiement de J5.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J4 est déployé** : `Master` = `8423fa7` puis la publication `b7b48d2`, tag
-`leek-20261130-2006` (30 novembre, 20 IA mises à jour, `DEPLOYED.ts` à jour, publication enregistrée par Garden).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J5 est déployé** : `Master` = `ccd531f` puis la publication `0110f41`, tag
+`leek-20261130-2051` (30 novembre, 10 IA mises à jour, `DEPLOYED.ts` à jour, publication enregistrée par Garden).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -18,15 +18,17 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J4 est déployé** : `Master` 
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
 | J4 | `8423fa7` | Tout depuis J3 : 114, 123, 124, 208, 207, 304 voie A, 125 | **Déployé le 30 novembre** (`leek-20261130-2006`) ; combats à jouer |
-| J5 (en cours) | `b33b04c` | 118 ; puis 212, 213, 126 (et 305 si l'analyse de J4 confirme la voie A) | 118 intégrée, validée ; 212 puis 213, et 126, lancées ; **déploiement validé par l'éleveur** dès 212, 213 et 126 intégrées |
+| J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; combats à jouer |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
-- **Vague en cours (lancée depuis `b33b04c`) :** ENN 212, puis 213 ; FSC 126.
+- **Vague en cours :** aucune ; prochaine : J6 (308, 302 commit 2, 116 passe 2 après la question 6), 305 si l'analyse de J4 le permet.
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
   boucliers ennemis relancés bornés par ses PT (118 Q2) ; item multiplié visé sur une case voisine, table par paire (125 Q2) ;
-  vulnérabilité que je pose lue par mes bulbes (125 Q3).
+  vulnérabilité que je pose lue par mes bulbes (125 Q3) ; marche d'un soigneur : progrès pondéré par zone, tir et soutien (126 Q1) ;
+  bouclier d'allié (helmet) au soutien du tour 1 (126 Q4) ; entité enracinée ou plante gardée comme écran, état ROOTED (212 Q2) ;
+  boucle « entrer dans le danger puis se soigner » : un PV perdu vaut moins qu'un PV soigné (126 Q5, 55109808 tour 4, à faire juger).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -151,6 +153,13 @@ générique) et Q2 (5 à 6 bulbes vers 80 % : à juger sur les combats de J4, au
 m'inflige au prix plein d'un PV : perte sûre) ; 118 Q1 (puce de bouclier jamais employée non relancée : 133 fausses alertes contre
 1 357 pour la même justesse), Q3 (bouclier de chaque tour au-delà de l'horizon : effet faible) et Q4 (lignes du banc : petit
 changement d'outil, à faire).
+
+Décidé sans question, J5 : 213 Q1 (camp lu par `side`, getSide 5 opérations : c'est ce que le moteur compare ; `getTeamID` est
+l'équipe Leek Wars de l'éleveur, la fiche se trompait), Q2 (ennemis qui se tirent dessus en battle royale : stratégie propre à ce mode,
+fiche à part si l'éleveur le veut) et Q3 (`isOurs` n'est lu que sur `getAllies`, par camp : rien à renforcer) ; 212 Q1 (case où va le
+corps parti : hors périmètre, à juger sur les combats) ; 126 Q2 (bulbes soigneurs : même règle) et Q3 (« exposé » par le majorant
+`reachOf` : à juger en combat). La 126 ne change pas le cas cité (55121533 : la zone de tir reste la plus proche) : seuls 3 tours 1 de
+J3 et 14 de J2 changent, tous de Poireautecteur ; sa suite (progrès pondéré par zone) est à écrire.
 
 Décidé sans question, par la règle « équipement générique » : questions des agents 112 et 205 (carapace et rampart qui
 remplacent le bouclier actif, ordre « arme à bonus d'abord », laser de portée minimale 0 : à ajouter aux fiches 121, 125 et 208) ;
