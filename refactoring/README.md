@@ -99,14 +99,14 @@ P3 : à décider sur mesures, gain non démontré.
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P1 | Fable | `high` | non | 105, 107, 114 | M | fait |
 | [116](116-perte-attendue-et-garde-letale.md) | Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats | P1 | Fable | `xhigh` | non | 04, 01 | M | première passe faite ; calage par type à faire |
 | [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P3 | Fable | `high` | non | 107, 04 | M | à faire |
-| [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | à faire |
+| [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | fait |
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
 | [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | fait |
 | [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | fait |
-| [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | à faire |
+| [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | fait |
 | [126](126-marche-vers-la-portee-de-soin.md) | La marche d'un poireau qui soigne vise aussi la portée de ses soins | P1 | Fable | `high` | non | 307 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
@@ -134,7 +134,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | 1er commit fait (cible gardée jusqu'à 308) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
-| [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | passe 1 faite ; voie A décidée par l'éleveur, passe 2 en cours |
+| [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | fait |
 | [305](305-nettoyage-du-code-d-equipe.md) | Supprimer le code d'équipe que plus rien n'appelle | P2 | Opus | `high` | non | 304, 302 | M | à faire |
 | [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | fait |
 | [307](307-approche-passive-jugee-par-le-score.md) | L'approche passive n'écarte plus le livre : le score décide d'avancer | P1 | Fable | `xhigh` | non | 306, 115, 106, 401, 04 | L | fait |

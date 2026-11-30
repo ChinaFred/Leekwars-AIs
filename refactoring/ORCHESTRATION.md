@@ -1,12 +1,12 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 30 novembre 2026, après l'intégration des fiches 104, 105 et 202.
+Dernière mise à jour : 30 novembre 2026, après le déploiement de J4.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` = `f0b5f68`, tag `leek-20261130-0926` (30 novembre,
-15 IA mises à jour sur le site, publication enregistrée par Garden avec ses lignes `Version:` et `Stratégie:`).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J4 est déployé** : `Master` = `8423fa7` puis la publication `b7b48d2`, tag
+`leek-20261130-2006` (30 novembre, 20 IA mises à jour, `DEPLOYED.ts` à jour, publication enregistrée par Garden).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -17,13 +17,15 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
-| J4 (en cours) | `b345e32` | 114, 123, 124, 208, 207 ; puis 304 voie A (et 125 si elle est prête) | Intégré, validé ; 304 lancée ; **déploiement validé par l'éleveur** dès 304 intégrée |
+| J4 | `8423fa7` | Tout depuis J3 : 114, 123, 124, 208, 207, 304 voie A, 125 | **Déployé le 30 novembre** (`leek-20261130-2006`) ; combats à jouer |
+| J5 (en cours) | `b33b04c` | 118 ; puis 212, 213, 126 | 118 intégrée, validée (hors J4) ; 212 puis 213, et 126, lancées |
 
-- **Vague en cours (lancée après `b345e32`) :** EQP 304 passe 2, voie A (décision de l'éleveur, 30 novembre) ; FSC 125, puis 118.
-  Ensuite : ENN 212 dès qu'un agent se libère, puis 213 ; FSC 126 après 118.
+- **Vague en cours (lancée depuis `b33b04c`) :** ENN 212, puis 213 ; FSC 126.
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
-  modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE.
+  modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
+  boucliers ennemis relancés bornés par ses PT (118 Q2) ; item multiplié visé sur une case voisine, table par paire (125 Q2) ;
+  vulnérabilité que je pose lue par mes bulbes (125 Q3).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -72,8 +74,10 @@ coupent. Tours au-delà de 85 % du maximum : Kassbi 77 → 155, Poireautecteur 5
 L'éleveur lance les combats lui-même et a demandé qu'on lui dise quand (30 novembre). Le lui dire à chaque déploiement : combien de
 combats, de quel type (Kassbi seul, combat d'éleveur Kassbi + Poireautecteur), et ce qu'on regardera. Puis lancer l'archive.
 
-J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 novembre (`2311522`). Prochain moment : J4, à proposer
-quand la vague en cours et la voie de la fiche 304 seront intégrées.
+J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 novembre (`2311522`). J4 : demandé le 30 novembre,
+20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
+`[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
+coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
 ## Analyse des combats de J3 (30 novembre, agent `stratege`)
 
@@ -140,6 +144,12 @@ Q2 (poids du faisceau pour les tours crédités) et Q3 (gain lu tel que joué) ;
 sans le taux 0,33) et Q5 (recharge « une fois par combat » remise à 0 par `nextState` : bug, confié à la fiche 125) ; 208 Q1 (PV
 courants, majorant) et Q2 (un majorant par case) ; 207 Q1 (recaler `bench:ops` sur les combats de J3, `--played f877e74`) et Q2
 (options « corps tué » : fiche de perf à écrire si le coût l'exige).
+
+Décidé sans question, J4 et 118 : 304 Q1 (puce d'invocation de Poireautecteur : sans objet tant qu'il n'en porte pas, le code est
+générique) et Q2 (5 à 6 bulbes vers 80 % : à juger sur les combats de J4, aucune limite du nombre de bulbes) ; 125 Q1 (dégâts que je
+m'inflige au prix plein d'un PV : perte sûre) ; 118 Q1 (puce de bouclier jamais employée non relancée : 133 fausses alertes contre
+1 357 pour la même justesse), Q3 (bouclier de chaque tour au-delà de l'horizon : effet faible) et Q4 (lignes du banc : petit
+changement d'outil, à faire).
 
 Décidé sans question, par la règle « équipement générique » : questions des agents 112 et 205 (carapace et rampart qui
 remplacent le bouclier actif, ordre « arme à bonus d'abord », laser de portée minimale 0 : à ajouter aux fiches 121, 125 et 208) ;

@@ -832,3 +832,6 @@ _fiche("113")["etat"] = "lecture (a) faite ; baisse nette abandonnée (décision
 _apres("212", id="213", slug="camp-des-entites-et-battle-royale", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="M",
 	titre="Le camp de chaque entité lu par le jeu, battle royale comprise",
 	par="Non : même couloir, une fiche à la fois.", dep=["208", "212"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- J4 déployé (304 voie A, 125), puis 118
+for _i in ("304", "125", "118"):
+	_fiche(_i)["etat"] = "fait"
