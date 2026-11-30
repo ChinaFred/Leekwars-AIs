@@ -124,7 +124,7 @@ Les options `7` et `8` constituent une base locale pour analyser les combats
 avec une IA. Tout est écrit sous `LWGarden/Data/`, suivi par Git sauf `exports/` (qui duplique
 `fights/`) : committez-le après un archivage (`chore(data): ...`) pour que les
 agents d'analyse y aient accès. Les options `7` et `8` réécrivent aussi
-`Data/resume.md`, le résumé par version (victoires, défaites, pics d'ops) à lire
+`Data/resume.md`, le résumé par version et par poireau (victoires, défaites, pics d'ops, bulbes compris) à lire
 en premier ; `python LWGarden/src/FightSummary.py --fight <id> --turns` déroule un combat
 tour par tour (distance, PM utilisés, actions payantes, décisions journalisées) (dossier
 modifiable par `data_folder` dans `config.json`, relatif à `LWGarden/src`).

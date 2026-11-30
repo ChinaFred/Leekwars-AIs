@@ -24,6 +24,9 @@ SUMMARY_FILE = "resume.md"
 MAX_LISTED_LOSSES = 15
 # Line written at the end of each turn by logTurnOperations (src/Toolbox/Debug.ts).
 TURN_OPERATIONS = re.compile(r"\bOperations: (\d+)/(\d+) \(")
+# Line written at the end of a bulb turn by playBulbTurn (src/Team/BulbTurn.ts), never "Operations:" (that
+# line would replace the leader's). Not anchored at the end: it goes on with ", leader ended at <X>".
+BULB_OPERATIONS = re.compile(r"\[Bulb\] #\d+ ops: entry (\d+), end (\d+)/(\d+) \(")
 STRATEGY_LINE = re.compile(r"^Strat[eé]gie[ \t]*:[ \t]*(.+)$", re.IGNORECASE | re.MULTILINE)
 
 
@@ -49,6 +52,16 @@ def turn_operations(logs):
     return percentages
 
 
+def bulb_operations(logs):
+    """Percentage of the operation budget at the end of each logged bulb turn (the counter the engine limits)."""
+    percentages = []
+    for text in iter_strings(logs):
+        for _entry, end, maximum in BULB_OPERATIONS.findall(text):
+            if int(maximum) > 0:
+                percentages.append(100.0 * int(end) / int(maximum))
+    return percentages
+
+
 def _names(leeks):
     if isinstance(leeks, dict):
         leeks = list(leeks.values())
@@ -56,16 +69,26 @@ def _names(leeks):
             if isinstance(leek, dict) and leek.get("name")]
 
 
-def opponents(fight, farmer_id):
-    """Names of the leeks of the other side ([] when the sides cannot be told apart)."""
+def _side_names(fight, farmer_id, own):
+    """Names of the leeks of the farmer's side (own) or of the other side ([] when the sides are unknown)."""
     farmer_id = FightArchive._as_int(farmer_id)
     for mine, other in ((1, 2), (2, 1)):
         farmers = fight.get("farmers{0}".format(mine))
         ids = {FightArchive._as_int(key) for key in farmers} if isinstance(farmers, dict) else set()
         ids.add(FightArchive._as_int(fight.get("farmer{0}".format(mine))))
         if farmer_id is not None and farmer_id in ids:
-            return _names(fight.get("leeks{0}".format(other)))
+            return _names(fight.get("leeks{0}".format(mine if own else other)))
     return []
+
+
+def opponents(fight, farmer_id):
+    """Names of the leeks of the other side ([] when the sides cannot be told apart)."""
+    return _side_names(fight, farmer_id, own=False)
+
+
+def own_leeks(fight, farmer_id):
+    """Names of our leeks of the fight (summons are not listed in leeks1 / leeks2)."""
+    return _side_names(fight, farmer_id, own=True)
 
 
 MAP_WIDTH = 18
@@ -160,6 +183,7 @@ def timeline(fight, logs, farmer_id):
             actor = action[1]
             if actor in mine:
                 current = {"turn": turn_number, "leek": leeks[actor].get("name"), "start": index,
+                           "summon": bool(leeks[actor].get("summon")),
                            "distance_start": nearest_enemy(actor), "mp_total": None, "tp_total": None,
                            "mp_used": 0, "shots": 0, "chips": 0, "weapon_changes": 0,
                            "dealt": 0, "taken": 0, "error": False, "complete": False,
@@ -203,10 +227,13 @@ def timeline(fight, logs, farmer_id):
                         last_enemy_shift[leek] = after - distance
     for turn in turns:
         end = turn.get("end", turn["start"] + 1)
+        # The lines of the next leek's turn start at index end + 1: they are not this turn's.
         lines = [text for index in sorted(i for i in logs_by_index if i is not None)
-                 if turn["start"] <= index <= end + 1 for text in logs_by_index[index]]
-        turn["complete"] = any("TURN END" in text for text in lines) or not lines
-        operations = turn_operations(lines)
+                 if turn["start"] <= index <= end for text in logs_by_index[index]]
+        # A bulb turn writes no "TURN END" and no "Operations:" line, only "[Bulb] ... ops": only an AI error
+        # action interrupts it. Archived before that line existed, its operations stay unknown.
+        turn["complete"] = turn["summon"] or any("TURN END" in text for text in lines) or not lines
+        operations = bulb_operations(lines) if turn["summon"] else turn_operations(lines)
         turn["operations"] = operations[-1] if operations else None
         turn["logs"] = [_compact_log(text) for text in lines
                         if not text.strip().startswith(LOG_NOISE)]
@@ -254,6 +281,9 @@ def describe_fight(data_dir, meta):
     logs = FightArchive._read_json(os.path.join(folder, "logs.json"), None)
     report = fight.get("report")
     operations = turn_operations(logs)
+    bulbs = bulb_operations(logs)
+    # The peak is the highest counter at the end of a turn, bulbs included: the engine limits that counter.
+    peaks = operations + bulbs
     return {
         "fight_id": meta["fight_id"],
         "account": meta["account"],
@@ -261,9 +291,11 @@ def describe_fight(data_dir, meta):
         "outcome": FightArchive.fight_outcome(fight, meta.get("farmer_id")),
         "turns": FightArchive._as_int(report.get("duration")) if isinstance(report, dict) else None,
         "opponents": opponents(fight, meta.get("farmer_id")),
+        "leeks": own_leeks(fight, meta.get("farmer_id")),
         "has_logs": meta.get("logs_status") == "ok",
         "operations": operations,
-        "peak": max(operations) if operations else None,
+        "bulb_operations": bulbs,
+        "peak": max(peaks) if peaks else None,
         "turn_records": timeline(fight, logs, meta.get("farmer_id")),
     }
 
@@ -298,6 +330,24 @@ def _loss_line(fight):
     return "- {0} : {1}".format(fight["fight_id"], " · ".join(details) or "aucun détail")
 
 
+def _record(fights):
+    """Outcome counts of a list of fights, written the same way for a version and for a leek."""
+    counts = {name: sum(1 for f in fights if f["outcome"] == name) for name in ("win", "loss", "draw")}
+    decided = sum(counts.values())
+    rate = "{0:.0f} %".format(100.0 * counts["win"] / decided) if decided else "n/a"
+    return "{0} combats — {1} victoires, {2} défaites, {3} nuls ({4} de victoires)".format(
+        len(fights), counts["win"], counts["loss"], counts["draw"], rate)
+
+
+def per_leek(fights):
+    """{names of our leeks of the fight: [fight]}. A fight where several of our leeks play together is filed
+    under all their names ("Kassbi + Poireautecteur"), not under each one: the fight is a team's."""
+    groups = {}
+    for fight in fights:
+        groups.setdefault(" + ".join(sorted(fight["leeks"])) or "poireau inconnu", []).append(fight)
+    return dict(sorted(groups.items()))
+
+
 def render(groups):
     lines = [
         "# Résumé des combats archivés",
@@ -324,6 +374,9 @@ def render(groups):
                      "{5} sans logs.".format(
                          len(fights), counts["win"], counts["loss"], counts["draw"], rate,
                          sum(1 for f in fights if not f["has_logs"])))
+        lines.append("Par poireau :")
+        lines += ["- {0} : {1}.".format(name, _record(leek_fights))
+                  for name, leek_fights in per_leek(fights).items()]
         peaks = [f["peak"] for f in fights if f["peak"] is not None]
         if peaks:
             worst = max((f for f in fights if f["peak"] is not None), key=lambda f: f["peak"])
@@ -374,6 +427,9 @@ def print_fight(data_dir, fight_id, pattern=None, turns=False):
             ", ".join(fight["opponents"]) or "?", **fight))
         print("Ops par tour (%) : " + (" ".join("{0:.0f}".format(p) for p in fight["operations"])
                                        or "aucune ligne d'opérations dans les logs"))
+        if fight["bulb_operations"]:
+            print("Ops en fin de tour des bulbes (%) : "
+                  + " ".join("{0:.0f}".format(p) for p in fight["bulb_operations"]))
         for turn in fight["turn_records"] if turns else []:
             def shift(value):
                 if value is None:

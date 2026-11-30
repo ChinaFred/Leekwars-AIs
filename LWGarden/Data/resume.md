@@ -6,9 +6,13 @@ Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ;
 Compte Kassbi, publié le 2026-11-29T17:46:00Z.
 Stratégie : poids des bulbes attack 1→0,4, kill 0,5→0,2, allyHeal 1→2, allyBoost 1→1,5 ; profil unique BULB_WEIGHTS.
 Combats : 74 — 61 victoires, 12 défaites, 1 nuls (82 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 20 combats — 14 victoires, 6 défaites, 0 nuls (70 % de victoires).
+- Kassbi + Poireautecteur : 21 combats — 15 victoires, 5 défaites, 1 nuls (71 % de victoires).
+- Poireautecteur : 33 combats — 32 victoires, 1 défaites, 0 nuls (97 % de victoires).
 Ops : pic maximal 99 % (combat 55095575), médiane des pics 68 %.
-Ressources : 1905 tours joués, 837 sans aucune action payante (44 %), 31 % des PM inutilisés, 657 tours interrompus ou en erreur.
-PT (ligne [History]) : 50 % inutilisés sur 10715 disponibles.
+Ressources : 1905 tours joués, 837 sans aucune action payante (44 %), 31 % des PM inutilisés, 2 tours interrompus ou en erreur.
+PT (ligne [History]) : 50 % inutilisés sur 10659 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55095576 (54/80, victoire), 55095579 (38/58, victoire), 55098053 (35/54, défaite), 55098048 (172/266, victoire), 55095572 (20/32, victoire).
 
 Défaites :
@@ -29,6 +33,9 @@ Défaites :
 Compte Kassbi, publié le 2026-11-29T16:48:36Z.
 Stratégie : l'état simulé contient tous les ennemis éligibles (victoire, danger, déplacement et soin simulés) ; tirs principaux, candidat sans tir et progrès ne visent que la cible désignée tant qu'elle vit dans l'état (BeamEnv.focus), puis ciblage libre (suite « achever puis entamer » comprise) ; borne enemies bound sur les ennemis visés (1 avec cible désignée). Monde de régression (A désignée 81 PV, B 400 PV, mes 300 PV, 1 PM) : avant, A tuée sur X (B y fait 320) comptée victoire, 121,5, pas de tour 2 ; après, X létale (-1058,5), retenu Y sans danger : flame+spark sur A puis magnum sur B, 196,5, tour 2 sur B (profondeur 2 : 286,5). Sans cible désignée : inchangé. Coût (unités) inchangé tant que la cible survit sur l'horizon ; plus de tours et de suites quand elle meurt (109 -> 685, 571 -> 3036) ; déplacements simulés +41 à +72 % ; ops réelles non mesurées. Le plan du chef pour un allié est rejeté (« enemies moved ») dès qu'un ennemi éligible a bougé, comme sans cible désignée.
 Combats : 3 — 3 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Poireautecteur : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 97 % (combat 55087642), médiane des pics 61 %.
 Ressources : 22 tours joués, 6 sans aucune action payante (27 %), 26 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 43 % inutilisés sur 221 disponibles.
@@ -38,6 +45,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55087091 (4/9, victoi
 Compte Kassbi, publié le 2026-11-29T15:15:39Z.
 Stratégie : profil de Poireautecteur selfHeal et allyHeal 0.5 -> 2, autres poids inchangés (sans puce de soin, jeu inchangé) ; chaque poireau envoie ses 9 poids à chaque tour (Network.sendAll, étiquette kassbi-profile-1, 40 ops) et garde le dernier profil reçu par allié (Team/TeamProfiles.ts) ; planForAllies utilise le profil annoncé par un poireau allié (avant : celui du chef), bulbProfile pour un bulbe ; sans annonce reçue (tour 1 si le chef joue avant l'allié) : aucun plan, l'allié cherche avec ses poids ; Kassbi seul : jeu inchangé. Résume 490be4e et 308461f.
 Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Poireautecteur : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 62 % (combat 55085902), médiane des pics 62 %.
 Ressources : 21 tours joués, 11 sans aucune action payante (52 %), 15 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 81 % inutilisés sur 209 disponibles.
@@ -49,6 +58,9 @@ Défaites :
 ## c7da0ca — chore(merge): fusionne Master (limite Fight.SUMMON_LIMIT, 3e poireau)
 Compte Kassbi, publié le 2026-11-29T14:45:20Z.
 Combats : 21 — 20 victoires, 1 défaites, 0 nuls (95 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
+- Poireautecteur : 20 combats — 20 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 97 % (combat 55085491), médiane des pics 35 %.
 Ressources : 149 tours joués, 65 sans aucune action payante (44 %), 20 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 62 % inutilisés sur 1473 disponibles.
@@ -61,6 +73,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-29T14:17:22Z.
 Stratégie : bulbes invoqués jusqu'à Fight.SUMMON_LIMIT invocations vivantes par équipe (8 selon la doc, repli 8 ; avant : 3) ; ordres et plans du chef envoyés au subalterne par Network.sendAll avec Message.Type.CUSTOM seul (avant : Message.CUSTOM deviné, recherche par nom en repli) ; journal vert foncé des messages reçus, sans effet sur le jeu.
 Combats : 16 — 16 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Poireautecteur : 16 combats — 16 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 48 % (combat 55085117), médiane des pics 34 %.
 Ressources : 120 tours joués, 66 sans aucune action payante (55 %), 24 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 71 % inutilisés sur 1184 disponibles.
@@ -70,8 +84,10 @@ Combats les plus gaspilleurs (tours sans action payante) : 55085109 (10/13, vict
 Compte Kassbi, publié le 2026-11-29T14:06:38Z.
 Stratégie : OPS_BUDGET.SEARCH_GLOBAL 0,80 -> 0,95 (livre, plan conjoint, plan B, boost de PM, route de stagnation), BOOK_SEARCH_FRACTION 0,75 -> 0,95, BOOK_DUEL_SEARCH_FRACTION 0,70 -> 0,95 ; réserve fixe du garde d'exécution EXECUTION_TAIL 0,03 -> 0,01, la règle « 2 x le plus gros segment observé » reste la protection mesurée. Inchangés : carte de danger du tour (60 %), parts relatives du plan conjoint (60 %) et du plan B (30 %), plans d'alliés (95 %). Risque : un dépassement des 100 % arrête l'IA ; un tour qui pousse la recherche à 95 % joue son plan avec ~4 % moins deux segments.
 Combats : 1 — 1 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 63 % (combat 55084979), médiane des pics 63 %.
-Ressources : 25 tours joués, 5 sans aucune action payante (20 %), 33 % des PM inutilisés, 13 tours interrompus ou en erreur.
+Ressources : 25 tours joués, 5 sans aucune action payante (20 %), 33 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 27 % inutilisés sur 123 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55084979 (5/25, victoire).
 
@@ -79,8 +95,10 @@ Combats les plus gaspilleurs (tours sans action payante) : 55084979 (5/25, victo
 Compte Kassbi, publié le 2026-11-29T13:22:50Z.
 Stratégie : résolution des conflits sans changement de comportement de part et d'autre : invocation alliée = Entity.summoned ou instanceof Bulb (isAllySummon) ; summon reçoit l'IA du bulbe avec son profil, échec journalisé avec son code ; hitMe passe par le contexte (livingTargets) pour le livre, les plans du chef et les bulbes, qui reçoivent le même modèle d'ennemis que Kassbi (posture, approche, fuite, soin attendu) ; la relecture du combo du soutien d'allié reprend le masque d'éclaboussure de la case ; les plans envoyés transportent chipAims.
 Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 73 % (combat 55084891), médiane des pics 73 %.
-Ressources : 66 tours joués, 28 sans aucune action payante (42 %), 40 % des PM inutilisés, 36 tours interrompus ou en erreur.
+Ressources : 66 tours joués, 28 sans aucune action payante (42 %), 40 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 68 % inutilisés sur 311 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55084891 (28/66, défaite).
 
@@ -91,8 +109,10 @@ Défaites :
 Compte Kassbi, publié le 2026-11-29T12:57:14Z.
 Stratégie : me.summon(chip, cell, playBulbTurn) : le bulbe joue playBulbTurn à chacun de ses tours (Fight.me = le bulbe) ; un retour <= 0 donne [Team] summon failed avec le nom du code (FightConstants du moteur : -1 INVALID_TARGET, -2 PT, -3 recharge, -4 position, -5 TOO_MANY_SUMMONS) et summonBulbIfSpare rend faux. Bulbes reconnus par Entity.summoned (doc officielle ; avant entity.summon, absent du moteur) : la limite de 3 bulbes vivants et le rôle bulbe (TeamRoles) s'appliquent enfin. Main/Kassbi_Bulb.ts supprimé (le jeu n'associe pas un fichier d'IA à un bulbe) ; la copie sur le site reste sans effet. Effet en combat attendu : jusqu'à 3 bulbes en fin de tour avec les PT restants ; non mesuré.
 Combats : 5 — 3 victoires, 2 défaites, 0 nuls (60 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 5 combats — 3 victoires, 2 défaites, 0 nuls (60 % de victoires).
 Ops : pic maximal 42 % (combat 55084855), médiane des pics 36 %.
-Ressources : 137 tours joués, 34 sans aucune action payante (25 %), 57 % des PM inutilisés, 83 tours interrompus ou en erreur.
+Ressources : 137 tours joués, 34 sans aucune action payante (25 %), 57 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 49 % inutilisés sur 563 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55084838 (2/7, victoire), 55084846 (2/7, défaite), 55084887 (26/96, victoire), 55084855 (4/20, victoire), 55084738 (0/7, défaite).
 
@@ -104,6 +124,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-29T11:18:56Z.
 Stratégie : une puce de zone n'est plus lancée d'une case à distance <= son rayon d'auto-touche de la cible (selfHitRadius, déplacé dans ShotPlan.ts, règle unique) : livre (BookItem.selfRadius, la table ne la propose plus à ces distances ; avant : aucune garde), plan B (avant : aucune garde), plan conjoint inchangé (garde déjà là). Exception targets sans bit 4 conservée (confirmée par le moteur). Éclair : refusé à 1 case, permis dès 2. Risque : plus d'éclair au contact (50 à 93 dégâts par lancer).
 Combats : 7 — 2 victoires, 4 défaites, 1 nuls (29 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 7 combats — 2 victoires, 4 défaites, 1 nuls (29 % de victoires).
 Ops : pic maximal 44 % (combat 55082497), médiane des pics 39 %.
 Ressources : 192 tours joués, 36 sans aucune action payante (19 %), 36 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 36 % inutilisés sur 1953 disponibles.
@@ -119,6 +141,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-29T10:14:05Z.
 Stratégie : aucun changement de comportement. Table lue par (variante, cible, classe de case) au premier besoin, à tous les tours. Tours simulés (k >= 1) : candidats notés en scalaires (même calcul que stepOf sans soin ; sans tir, une note par case, l'objectif ne lisant ni tpSpent ni boostsCast) ; seuls sont construits les 5 meilleurs, le meilleur des 5 meilleurs groupes et celui des 12 groupes raffinés, à leur rang d'arrivée ; le repli part de toutes les cases de tir du groupe. Tour 1 construit en entier. Caches de ligne de vue et de zones à clé numérique. Comptage sous Node (2 ennemis, 7 PM, 10 puces, profondeur 3) : étapes construites 9 405 -> 2 076, lectures de table 8 801 -> 3 102, appels à objective.score 11 787 -> 10 121, lignes de vue 527 -> 527, unités de travail 64 686 inchangées ; gain en ops du jeu pas encore mesuré en combat.
 Combats : 19 — 9 victoires, 10 défaites, 0 nuls (47 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 19 combats — 9 victoires, 10 défaites, 0 nuls (47 % de victoires).
 Ops : pic maximal 77 % (combat 55080670), médiane des pics 52 %.
 Ressources : 168 tours joués, 25 sans aucune action payante (15 %), 21 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 27 % inutilisés sur 1735 disponibles.
@@ -140,6 +164,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T21:25:41Z.
 Stratégie : une puce sans effet DAMAGE mais avec POISON entre dans le livre, valeur = moyenne × tours × (1 + magie/100), boucliers ignorés ; avant : puce ignorée.
 Combats : 4 — 2 victoires, 1 défaites, 1 nuls (50 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 4 combats — 2 victoires, 1 défaites, 1 nuls (50 % de victoires).
 Ops : pic maximal 78 % (combat 55060937), médiane des pics 58 %.
 Ressources : 92 tours joués, 23 sans aucune action payante (25 %), 60 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 41 % inutilisés sur 968 disponibles.
@@ -152,6 +178,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T20:53:42Z.
 Stratégie : RESERVE_SEARCH 0,03 -> 0,30, STAGNATION_ROUTE 0,04 -> 0,10, STAGNATION_ROUTE_MAX 0,30 -> 0,45 (plafond global 0,80 inchangé). Combat 55051455 : plan B coupé à 447 k ops sur 2 M, PM 0/5 pendant 3 tours.
 Combats : 50 — 33 victoires, 17 défaites, 0 nuls (66 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 50 combats — 33 victoires, 17 défaites, 0 nuls (66 % de victoires).
 Ops : pic maximal 82 % (combat 55054690), médiane des pics 67 %.
 Ressources : 435 tours joués, 78 sans aucune action payante (18 %), 29 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 30 % inutilisés sur 4493 disponibles.
@@ -179,6 +207,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T19:16:27Z.
 Stratégie : plafond THREAT_MAP 0,40 -> 0,60 des ops (global inchangé à 0,80) ; la carte est moins souvent tronquée.
 Combats : 11 — 11 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 11 combats — 11 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 82 % (combat 55051393), médiane des pics 71 %.
 Ressources : 65 tours joués, 13 sans aucune action payante (20 %), 30 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 33 % inutilisés sur 669 disponibles.
@@ -188,6 +218,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55051455 (7/12, victo
 Compte Kassbi, publié le 2026-11-28T18:59:46Z.
 Stratégie : aucun changement de comportement pour Kassbi (Kassbi_Book.ts inchangé) ; le subalterne joue playBookTurn au profil 50, sans ordre du chef.
 Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 83 % (combat 55050289), médiane des pics 83 %.
 Ressources : 11 tours joués, 2 sans aucune action payante (18 %), 40 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 29 % inutilisés sur 117 disponibles.
@@ -200,6 +232,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T17:28:44Z.
 Stratégie : si un coffre intact est à 7 cases au plus de moi, pas plus loin de moi que d'un ennemi, et que cet ennemi peut le frapper ce tour (PM + portée), je m'en éloigne avant le plan au lieu d'être pris pour cible ; avant : aucune réaction.
 Combats : 6 — 6 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 6 combats — 6 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 81 % (combat 55044567), médiane des pics 66 %.
 Ressources : 32 tours joués, 2 sans aucune action payante (6 %), 19 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 19 % inutilisés sur 338 disponibles.
@@ -209,6 +243,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55044610 (1/6, victoi
 Compte Kassbi, publié le 2026-11-28T17:12:17Z.
 Stratégie : la carte de danger s'arrête à 40 % des ops du tour (avant 80 %, le plafond global). Combat 55041971 tour 6 : 886 lignes de vue sur 1 830 paires ont consommé 1,6 M ops, plus aucune recherche ne pouvait démarrer, l'IA est restée sur place (protein seul) et est morte. Une carte tronquée laisse désormais ~40 % des ops à la recherche tactique et au plan B.
 Combats : 3 — 3 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 3 combats — 3 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 76 % (combat 55043241), médiane des pics 65 %.
 Ressources : 10 tours joués, 0 sans aucune action payante (0 %), 13 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 13 % inutilisés sur 107 disponibles.
@@ -218,6 +254,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55043241 (0/3, victoi
 Compte Kassbi, publié le 2026-11-28T15:36:08Z.
 Stratégie : aucun changement de comportement
 Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 82 % (combat 55041992), médiane des pics 82 %.
 Ressources : 3 tours joués, 1 sans aucune action payante (33 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 45 % inutilisés sur 31 disponibles.
@@ -229,6 +267,8 @@ Défaites :
 ## 6b6ad39 — Merge origin/Master into claude/intelligent-turing-dta4h7
 Compte Kassbi, publié le 2026-11-28T15:30:17Z.
 Combats : 3 — 0 victoires, 3 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 3 combats — 0 victoires, 3 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 82 % (combat 55041971), médiane des pics 80 %.
 Ressources : 21 tours joués, 6 sans aucune action payante (29 %), 25 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 44 % inutilisés sur 217 disponibles.
@@ -242,6 +282,8 @@ Défaites :
 ## b53e04e — Merge remote-tracking branch 'origin/Master' into claude/tender-newton-wn9w5p
 Compte Kassbi, publié le 2026-11-28T15:04:15Z.
 Combats : 2 — 2 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 76 % (combat 55041768), médiane des pics 65 %.
 Ressources : 12 tours joués, 1 sans aucune action payante (8 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 34 % inutilisés sur 126 disponibles.
@@ -251,6 +293,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55041768 (1/5, victoi
 Compte Kassbi, publié le 2026-11-28T14:42:06Z.
 Stratégie : le bouclier lancé protège aussi les tours simulés suivants (restes consommés par les coups, Shield 3 tours) ; bouclier x (1 + résistance/100), soin x (1 + sagesse/100) ; Solidification (effet 42) et Connaissance (effet 44) lancées avant bouclier / soin quand une puce amplifiable est prête. Avant : crédit d'un seul tour, valeur de base.
 Combats : 2 — 2 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 74 % (combat 55041200), médiane des pics 74 %.
 Ressources : 8 tours joués, 0 sans aucune action payante (0 %), 12 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 26 % inutilisés sur 82 disponibles.
@@ -259,6 +303,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55041126 (0/4, victoi
 ## 6a7166a — Merge remote-tracking branch 'origin/Master' into claude/loving-edison-5wek6r
 Compte Kassbi, publié le 2026-11-28T14:07:24Z.
 Combats : 3 — 2 victoires, 0 défaites, 1 nuls (67 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 3 combats — 2 victoires, 0 défaites, 1 nuls (67 % de victoires).
 Ops : pic maximal 82 % (combat 55039476), médiane des pics 72 %.
 Ressources : 73 tours joués, 29 sans aucune action payante (40 %), 67 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 74 % inutilisés sur 779 disponibles.
@@ -268,6 +314,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55039476 (29/64, nul)
 Compte Kassbi, publié le 2026-11-28T13:56:57Z.
 Stratégie : aucun changement de comportement ; une ligne `Version : <commit> — <sujet>` est journalisée (contexte system) après le début du tour, lue dans DEPLOYED_VERSION.
 Combats : 2 — 2 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
 Ops : pic maximal 65 % (combat 55033471), médiane des pics 64 %.
 Ressources : 12 tours joués, 1 sans aucune action payante (8 %), 34 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 17 % inutilisés sur 126 disponibles.
@@ -277,6 +325,8 @@ Combats les plus gaspilleurs (tours sans action payante) : 55033471 (1/7, victoi
 Compte Kassbi, publié le 2026-11-28T12:31:36Z.
 Stratégie : le livre simule toujours le tour suivant (avant : duel, boost sans tir ou plan non létal infligeant plus). Combat 55029810 tour 2 : danger 249 sur 450 PV accepté à profondeur 1, tour 3 létal partout. Coût en ops du niveau 2 non mesuré, plafonds de budget inchangés.
 Combats : 2 — 1 victoires, 1 défaites, 0 nuls (50 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 2 combats — 1 victoires, 1 défaites, 0 nuls (50 % de victoires).
 Ops : pic maximal 83 % (combat 55031486), médiane des pics 82 %.
 Ressources : 22 tours joués, 7 sans aucune action payante (32 %), 36 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 41 % inutilisés sur 230 disponibles.
@@ -289,6 +339,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T11:53:37Z.
 Stratégie : l'arme équipée au tour 1 est celle que le meilleur enchaînement du livre utilise en premier aux tours simulés suivants (TacticalPlan.later). Sans arme prévue (pas de plan, profondeur 1, repli planAct) : dégâts moyens/PT × part des distances de tir plausibles du prochain contact, donc une arme à distance passe devant le corps à corps tant que le contact n'est pas plausible (Magnum au lieu de l'Épée large à 20-32 cases ; l'Épée large redevient éligible à 1-2 cases). Aucune constante nouvelle.
 Combats : 5 — 3 victoires, 2 défaites, 0 nuls (60 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 5 combats — 3 victoires, 2 défaites, 0 nuls (60 % de victoires).
 Ops : pic maximal 73 % (combat 55029329), médiane des pics 73 %.
 Ressources : 26 tours joués, 3 sans aucune action payante (12 %), 26 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 22 % inutilisés sur 263 disponibles.
@@ -301,6 +353,8 @@ Défaites :
 ## cb11183 — chore(merge): fusion de Master (ennemi défensif) dans la fuite sans tir
 Compte Kassbi, publié le 2026-11-28T11:36:24Z.
 Combats : 3 — 2 victoires, 1 défaites, 0 nuls (67 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 3 combats — 2 victoires, 1 défaites, 0 nuls (67 % de victoires).
 Ops : pic maximal 69 % (combat 55029213), médiane des pics 30 %.
 Ressources : 29 tours joués, 2 sans aucune action payante (7 %), 31 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 34 % inutilisés sur 295 disponibles.
@@ -313,6 +367,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T10:57:18Z.
 Stratégie : au niveau 2 du faisceau, le livre ouvre plus de nœuds quand le budget le permet : 5 sur 5 au lieu de 3 sur 5 aux tours 5 et 6 du combat 55027536 (tours finis à 44 % et 41 % des ops) ; marge NODE_COST_MARGIN 2 → 1,2, plafonds globaux inchangés (0,80 et 0,70).
 Combats : 6 — 4 victoires, 2 défaites, 0 nuls (67 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 6 combats — 4 victoires, 2 défaites, 0 nuls (67 % de victoires).
 Ops : pic maximal 65 % (combat 55028293), médiane des pics 44 %.
 Ressources : 50 tours joués, 5 sans aucune action payante (10 %), 40 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 37 % inutilisés sur 506 disponibles.
@@ -326,6 +382,8 @@ Défaites :
 Compte Kassbi, publié le 2026-11-28T10:37:22Z.
 Stratégie : aucun changement de comportement du plan ; la zone visée (290k à 690k ops par tour, jamais transmise au planificateur) n'est plus calculée en combat, ce qui libère du budget pour la recherche du livre.
 Combats : 1 — 0 victoires, 1 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 58 % (combat 55027536), médiane des pics 58 %.
 Ressources : 9 tours joués, 1 sans aucune action payante (11 %), 29 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 51 % inutilisés sur 93 disponibles.
@@ -337,6 +395,8 @@ Défaites :
 ## 8a79845 — chore(merge): intègre Master dans la branche de l'agressivité
 Compte Kassbi, publié le 2026-11-28T10:04:17Z.
 Combats : 3 — 0 victoires, 3 défaites, 0 nuls (0 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 3 combats — 0 victoires, 3 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 82 % (combat 55025819), médiane des pics 73 %.
 Ressources : 24 tours joués, 5 sans aucune action payante (21 %), 28 % des PM inutilisés, 0 tours interrompus ou en erreur.
 PT (ligne [History]) : 47 % inutilisés sur 241 disponibles.
@@ -349,6 +409,11 @@ Défaites :
 
 ## unknown-version — version inconnue
 Combats : 264 — 207 victoires, 37 défaites, 20 nuls (78 % de victoires), 0 sans logs.
+Par poireau :
+- Altan + EmeraldLeek3 + Grub + Jeez + Kassbi + Mironor + RootOfUnity + Seigen + SweetDude + Zombizou : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Jeez + Kassbi + Matux + Peuwareau + PoirBio + RootOfUnity + SupDeSup + SweetDude + Zombizou : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
+- Kassbi : 261 combats — 206 victoires, 35 défaites, 20 nuls (79 % de victoires).
+- Kassbi + Katarn + Zombizou + hypernavette + thepouaro : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 Ops : pic maximal 98 % (combat 54942202), médiane des pics 42 %.
 Ressources : 3408 tours joués, 1123 sans aucune action payante (33 %), 54 % des PM inutilisés, 11 tours interrompus ou en erreur.
 PT (ligne [History]) : 46 % inutilisés sur 15799 disponibles.
