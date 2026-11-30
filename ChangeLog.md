@@ -4,6 +4,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
+- 2026-11-30 — Livre : au-delà du dernier tour simulé, la prochaine invocation compte au tour où la puce est prête : invoquer tôt la libère plus tôt (fiche 124).
+- 2026-11-30 — Livre : un bulbe invoqué vaut aussi les dégâts qu'il prend à ma place, 5,8 % de ma perte attendue par tour (leurre mesuré, fiche 124).
+- 2026-11-30 — Livre : la protéine du bulbe invoqué vaut les dégâts que je prévois quand le bulbe la lance : 4,5 au lieu de 17,8 à 25 cases (fiche 124).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance, fiche 114).
 - 2026-11-30 — Journal : au tour suivant, le danger prévu pour la case du tour 2 simulé est relu sur la carte réelle (fiche 114).
@@ -191,8 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-24 — Journalisation des erreurs : rapport structuré (fichier, fonction, message, pile), erreur relancée après journalisation.
 - 2026-11-24 — Planificateur et entrée TypeScript : `planAct` et `Kassbi_Class.ts` (`turn()`), modèle de danger, première séquence de combat.
 - 2026-11-24 — Première étape TypeScript : profils, stratégies et actions en TypeScript 5.8, tests des seuils de stratégie.
-- 2026-11-24 — Sources TypeScript dans Garden : PUSH et PULL des `.ts` en préservant leur extension.
-- 2026-11-24 — Garden, synchronisation : déploiement sans suppression distante, clé API, PULL destructif confirmé, lancement depuis la racine.
-- 2026-11-24 — Garden, suppressions distantes : IA et dossiers absents de la source mis à la corbeille après confirmation explicite.
-- 2026-11-24 — Garden, robustesse : débit sous 5 requêtes par seconde, fins de ligne LF à l'envoi, repli Windows-1252, noms d'IA sans suffixe.
+- 2026-11-24 — Garden, synchronisation : déploiement sans suppression distante, clé API, PULL destructif confirmé ; suppression distante (corbeille) sur confirmation explicite.
+- 2026-11-24 — Garden : PUSH et PULL des `.ts` (extension préservée) ; débit sous 5 requêtes par seconde, fins de ligne LF, repli Windows-1252, noms d'IA sans suffixe.
 - 2026-11-24 — Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.

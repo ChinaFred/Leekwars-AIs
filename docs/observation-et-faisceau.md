@@ -174,8 +174,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger
    atteignable avec les PM restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT
    manquants sont pris à la suite d'abord ; combo de A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`),
-   dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE
-   `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape, même valeur à toute profondeur (« Invocation »).
+   dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄`
+   (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est provisoire (modèle de contact) : à chacun de mes
+   tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés comme le tir, et la valeur
+   relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou retire d'abord les PV regagnés de sa cible.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
    pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
@@ -216,7 +218,10 @@ les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et 
 fiche 123, hypothèse de modèle) : à chacun de leurs tours restants, le gain lu sur ce dernier tour (l'étape relue à sa case et sur sa cible,
 avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafonné tour par tour aux PV qu'elle garde, au poids que ce tour
 aurait (0,4 au-delà du 3e), noté par mon objectif. Un enfant le remplace par son tour simulé et son propre crédit. Ni PM, ni résistance, ni
-sagesse, ni recharge ; aucun crédit sur un tour 1 coupé (pas d'état suivant).
+sagesse, ni recharge ; aucun crédit sur un tour 1 coupé (pas d'état suivant). Avec une puce d'invocation et une place d'équipe, s'y ajoute
+la prochaine invocation (`BeamNode.nextSummon`, fiche 124, hypothèse de modèle) : la valeur moyenne d'un bulbe sur l'état du tour réel, la
+même pour tout enchaînement, au tour r où la puce est prête (tours simulés + recharge restante), au poids de ce tour × la probabilité
+mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par chaque enfant comme le crédit des bonus.
 
 ### Profondeur et budget
 
@@ -274,16 +279,19 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none|leader plan>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
   planification du tour et origine du plan.
-- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ beyond <b>]` : les 5 suites gardées. Un score très négatif
-  (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le combat. ` beyond`
-  en fin de ligne : crédit des bonus encore actifs après le dernier tour, compris dans le total (fiche 123).
+- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
+  suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
+  combat. ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
+  l'étape (fiche 124). ` beyond` : crédit des bonus encore actifs après le dernier tour (fiche 123) ; ` next summon` : crédit de la
+  prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la
   cible ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
-  `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa
-  valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle.
+  `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
+  l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
+  (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>` (juste après `[Book] chosen`) :
   part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`),
   danger retenu (morts retirés, coffres compris) et exposition. Relevé de la perte attendue : le subi par ennemi se lit dans `fight.json`

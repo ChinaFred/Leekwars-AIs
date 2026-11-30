@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 56
+// file version: 59
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -111,10 +111,10 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 }
 type Catalog = ReturnType<typeof catalogFor>
 
-/** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou par tour de bulbe, avec mes poids)`. */
+/** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou, leurre par tour de bulbe, avec mes poids)`. */
 function bulbValueText(value: SummonValue): string {
 	return `bulb ${value.total.toFixed(1)} (${value.turns.toFixed(2)} x ${value.perTurn.toFixed(1)}: heal ${value.heal.toFixed(1)}, ` +
-		`boost ${value.boost.toFixed(1)}, pebble ${value.pebble.toFixed(1)})`
+		`boost ${value.boost.toFixed(1)}, pebble ${value.pebble.toFixed(1)}, decoy ${value.decoy.toFixed(1)})`
 }
 
 /**
@@ -505,8 +505,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}` +
 			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}${summon === null ? "" : `, summon ${level.summon}`}, rest ${level.rest}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
 	// ` beyond <b>` : crédit des bonus encore actifs après le dernier tour simulé, compris dans le total (`BeamNode.beyond`, fiche 123).
+	// ` bulb now <v> (boost <b>)` : valeur du bulbe invoqué corrigée par les gains relus de sa protéine (`BeamNode.summoned`, fiche 124) ;
+	// ` next summon <n>` : crédit de la prochaine invocation au-delà du dernier tour simulé (`BeamNode.nextSummon`, fiche 124).
 	for (const node of result.beam) {
-		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
+		const bulb = node.summoned !== undefined && node.summoned.planned.length > 0
+			? ` bulb now ${node.summoned.value.total.toFixed(1)} (boost ${node.summoned.value.boost.toFixed(1)})` : ""
+		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${bulb}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}` +
+			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
 	}
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
