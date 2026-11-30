@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -81,7 +81,8 @@ export interface BookOptions {
 }
 
 function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
-	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution).
+	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). ` won` après le
+	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
 	const namesOf = (combo: TurnStep["combo"]): string =>
 		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
 	return node.steps.map((step) => {
@@ -93,7 +94,7 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
 				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
-			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
+			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
 	}).join(" ")
 }
 type Catalog = ReturnType<typeof catalogFor>

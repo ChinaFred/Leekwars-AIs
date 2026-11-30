@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -771,6 +771,17 @@ interface Rank {
 function betterStep(a: Rank, b: Rank): number {
 	return Number(a.lethal) - Number(b.lethal) ||
 		b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+}
+
+/**
+ * Étapes du TOUR JOUÉ seulement : non mortelle d'abord, puis l'étape qui gagne le combat (`outcome.won` : le dernier ennemi meurt avec
+ * la marge `KILL_MARGIN`), puis `betterStep`. Le combat s'arrête dès qu'une seule équipe vit (moteur : `State.isFinished`) : rien de ce
+ * qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après. C'est un rang, comme « mortel en dernier », parce
+ * qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire seulement imaginée ne
+ * passe devant rien.
+ */
+function betterPlayedStep(a: TurnStep, b: TurnStep): number {
+	return Number(a.lethal) - Number(b.lethal) || Number(b.outcome.won) - Number(a.outcome.won) || betterStep(a, b)
 }
 
 /**
@@ -1844,6 +1855,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	for (let k = 0; k < depth; k++) {
 		let nodes = beam
 		if (k >= 1) {
+			// Tour 1 gagnant en tête : le rang de victoire le garde premier quoi qu'ajoutent les niveaux suivants, ils ne sont pas ouverts.
+			if (beam[0]?.steps[0]?.outcome.won === true) { skipped = `level ${k + 1}: turn 1 wins the fight`; break }
 			if (!worthDeepening(env, beam)) { skipped = `level ${k + 1}: deepen disabled`; break }
 			// Le 3e tour reste facultatif (`deepenOk`) sauf pour un tel boost, dont l'effet dure 2 à 3 tours : les plafonds du faisceau
 			// (`BOOK_SEARCH_FRACTION`, 0,95 global) et le coût mesuré d'un nœud (`affordable`) s'appliquent toujours.
@@ -1873,7 +1886,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				sink = []
 				expandTurn(env, node.state, k, sink, width)
 				if (k === 0) penalizeFleeNoShot(sink)
-				for (const step of selectTop(sink, width, betterStep)) {
+				for (const step of selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)) {
 					// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 					const after = nextState(env, node.state, step)
 					next.push({
@@ -1891,7 +1904,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// il jouerait le tour de mes bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état
 			// suivant ne sert pas, et la part des bulbes est omise pour toutes les étapes.
 			if (k === 0) penalizeFleeNoShot(sink)
-			if (k === 0) for (const step of selectTop(sink, width, betterStep)) {
+			if (k === 0) for (const step of selectTop(sink, width, betterPlayedStep)) {
 				next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
@@ -1910,8 +1923,12 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	return { best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels }
 }
 
-/** Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis le score. */
+/**
+ * Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis ceux dont le
+ * tour 1 gagne le combat (`betterPlayedStep` : même rang que les étapes du tour joué), puis le score, puis le danger du tour 1.
+ */
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
 	return selectTop(nodes, width, (a, b) => Number(a.steps[0]?.lethal ?? false) - Number(b.steps[0]?.lethal ?? false) ||
+		Number(b.steps[0]?.outcome.won ?? false) - Number(a.steps[0]?.outcome.won ?? false) ||
 		b.score - a.score || (a.steps[0]?.danger ?? 0) - (b.steps[0]?.danger ?? 0))
 }
