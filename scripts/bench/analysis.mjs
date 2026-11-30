@@ -52,6 +52,8 @@ export function journalTurns(fight, journal, farmerId) {
 /**
  * Ce que le banc lit d'un tour, dans le journal du combat comme dans celui du rejeu. La recherche du poireau finit à sa ligne
  * `[Book] planning ops` : les lignes `[Book]` qui suivent sont celles des plans qu'un chef calcule pour ses alliés.
+ * Le profil est comparé sans ses poids (`weights attack 1, ...`) : leur unité a changé (fiche 116 : `defense` doublé, même score) et
+ * un écart de poids qui compte se voit au plan choisi ou au travail.
  */
 export function factsOf(lines) {
 	const end = lines.findIndex((line) => line.startsWith("[Book] planning ops"))
@@ -61,7 +63,8 @@ export function factsOf(lines) {
 	const total = /^\[Book\] beam (-?[\d.]+):/.exec(first("[Book] beam") ?? "")
 	const plan = /^\[Book\] planning ops: \d+, plan (.+)$/.exec(first("[Book] planning ops") ?? "")
 	return {
-		reachable: first("[Reachable]"), threat: first("[Threat]"), profile: profile?.[1] ?? first("[Book] profile"),
+		reachable: first("[Reachable]"), threat: first("[Threat]"),
+		profile: profile === null ? first("[Book] profile") : profile[1].replace(/^\[Book\] profile weights [^:]*:/, "[Book] profile weights:"),
 		depth: profile === null ? null : Number(profile[2]), work: profile === null ? null : Number(profile[3]),
 		chosen: first("[Book] chosen"), plan: plan?.[1] ?? null, history: first("[History]", lines),
 		total: total === null ? null : Number(total[1]), cuts: lines.filter((line) => line.startsWith("SEARCH CUT")),

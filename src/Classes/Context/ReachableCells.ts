@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 
 /**
  * Hypothèse (non vérifiée en combat réel) : un déplacement de 1 PM va vers un voisin orthogonal,
@@ -25,10 +25,15 @@ function cellKey(x: number, y: number): number {
 	return x * KEY_STRIDE + y
 }
 
-/** Case atteignable et son coût (nombre de PM pour y arriver, 0 pour la case de départ). */
+/**
+ * Case atteignable et son coût (nombre de PM pour y arriver, 0 pour la case de départ). `x` et `y` : coordonnées de `cell`, posées par le
+ * parcours qui les connaît déjà (en combat, `cell.x` est un accesseur natif facturé à chaque lecture, 5 opérations).
+ */
 export interface ReachableCell {
 	readonly cell: Cell
 	readonly cost: number
+	readonly x: number
+	readonly y: number
 }
 
 /** PM exploitable : entier >= 0 (NaN, valeur absente ou négative → 0). */
@@ -126,7 +131,8 @@ export interface ReachableOptions {
  *
  * Coût : chaque case atteinte est développée une fois ; chaque coordonnée n'est demandée qu'une fois à
  * `Field.cellFromXY` (accepter ou rejeter est mémorisé), soit au plus ~4 appels par case atteinte
- * (au plus 4 × MAX_REACHABLE_CELLS). Aucun appel à `Field.pathLength`.
+ * (au plus 4 × MAX_REACHABLE_CELLS). Aucun appel à `Field.pathLength`. Coordonnées : celles de la case de départ seules sont lues
+ * (`cell.x`, `cell.y`) ; celles d'une voisine sont calculées, et rangées dans son entrée (`ReachableCell.x`, `y`).
  *
  * `options.ignoreEntityId` : la case occupée par cette entité est traversable (comme si elle partait).
  * Sert à la carte de danger : je quitte potentiellement ma case, qui se libère pour l'ennemi. `options.ignoreEntityIds` : de même
@@ -146,8 +152,8 @@ export function computeReachableCells(
 	const queue: ReachableCell[] = []
 	const seen = new Set<number>()
 
-	const origin: ReachableCell = { cell: start, cost: 0 }
-	const startKey = cellKey(start.x, start.y)
+	const origin: ReachableCell = { cell: start, cost: 0, x: start.x, y: start.y }
+	const startKey = cellKey(origin.x, origin.y)
 	reached.set(startKey, origin)
 	seen.add(startKey)
 	queue.push(origin)
@@ -161,8 +167,8 @@ export function computeReachableCells(
 			break
 		}
 		for (const [dx, dy] of MOVE_NEIGHBOR_OFFSETS) {
-			const x = current.cell.x + dx
-			const y = current.cell.y + dy
+			const x = current.x + dx
+			const y = current.y + dy
 			const key = cellKey(x, y)
 			if (seen.has(key)) {
 				continue
@@ -180,7 +186,7 @@ export function computeReachableCells(
 				truncated = true
 				break search
 			}
-			const next: ReachableCell = { cell, cost: current.cost + 1 }
+			const next: ReachableCell = { cell, cost: current.cost + 1, x, y }
 			reached.set(key, next)
 			queue.push(next)
 		}

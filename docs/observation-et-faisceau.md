@@ -36,10 +36,10 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    cibles (`targetEnemies`), les positions ceux de tous les vivants.
 7. **Historique** : ouvre la ligne du tour dans l'historique des actions.
 
-Chaque étape est protégée séparément : si l'une échoue, l'erreur est journalisée et le tour continue. La liste des ennemis vivants
-n'est demandée au jeu qu'une fois par tour. Les caractéristiques fixes d'une arme ou d'une puce (accesseurs natifs facturés à chaque
-accès) sont lues une fois par item et par combat (`ShotPlan.featuresOf`, `infoOf`).
-Si les cases atteignables ou la carte de danger sont tronquées, le livre ne joue pas ce tour-là et le repli (`planAct`) prend le relais.
+Chaque étape est protégée : une erreur est journalisée, le tour continue. Les ennemis vivants sont lus une fois par tour ; les
+caractéristiques fixes d'un item (accesseurs natifs), une fois par combat (`ShotPlan.featuresOf`, `infoOf`) ; les coordonnées d'une case
+(`cell.x`, 5 opérations), une fois par case : par le parcours en largeur (`ReachableCell.x`, `y`), et par la carte pour les cases de tir
+des options ennemies (`PreparedEnemy.sx`, `sy`). Cases atteignables ou carte tronquées : le repli (`planAct`) joue ce tour-là.
 
 ### Ce qui est journalisé et comment
 

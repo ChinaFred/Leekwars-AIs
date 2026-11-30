@@ -113,6 +113,9 @@ test("self-validation: a turn is valid only when the replay gives the lines of t
 		lines: lines.map((line) => changed[line.split(/[ :]/)[1]] ?? line.replace("planning ops: 524366", "planning ops: 0").replace(", 4 tables", ", 1 tables")) })
 	assert.equal(judge(real, replayed()), null, "operations and table count are not compared, work units are")
 	assert.equal(judge(real, replayed({ "profile": "[Book] profile weights attack 1: depth 3, 5 plans, 1700 work units" })), "écart : profil, profondeur ou unités de travail")
+	// Les poids du profil ne sont pas comparés : leur unité change d'un build à l'autre (fiche 116 : `defense` 0,5 -> 1, même score).
+	assert.equal(judge(real, replayed({ "profile": "[Book] profile weights attack 1, defense 1: depth 3, 5 plans, 1621 work units" })), null)
+	assert.equal(judge(real, replayed({ "profile": "[Book] profile damage: depth 3, 5 plans, 1621 work units" })), "écart : profil, profondeur ou unités de travail")
 	assert.equal(judge(real, replayed({ "chosen": "[Book] chosen: [444>444 rock dmg 38.0 s 38.0]" })), "écart : plan choisi")
 	assert.equal(judge(real, replayed({ "chosen": "[Book] chosen: [444>444 rock dmg 38.0 s 38.0]" }), true), "mémoire du rejeu faussée par un tour précédent non reproduit")
 	const cut = { ...real, lines: ["SEARCH CUT [livre] cause=operations reserve (global cap) ops=1900000/2000000 profondeur=3 niveau_atteint=2", ...lines] }

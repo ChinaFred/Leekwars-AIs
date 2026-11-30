@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
 - 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
 - 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
 - 2026-11-30 — Livre : au-delà du dernier tour simulé, la prochaine invocation compte au tour où la puce est prête : invoquer tôt la libère plus tôt (fiche 124).
@@ -13,8 +14,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).
 - 2026-11-30 — Livre : le soin attendu d'un ennemi tient dans ses PT (meilleur soin par PT d'abord) ; un soigneur garde de quoi tirer (fiche 211).
 - 2026-11-30 — Livre : un ennemi que mon plan tue ne bouche plus le chemin ni la vue des autres, ma case finale est relue sans son corps (fiche 210).
-- 2026-11-30 — Carte de danger : un allié ou un bulbe qu'un item de l'ennemi tue d'abord (PT payés) ne bouche plus sa vue ni son chemin (fiche 210).
-- 2026-11-30 — Carte de danger : une puce de PM prête de l'ennemi (bottes) élargit ses cases de tir, son coût en PT payé (fiche 210).
+- 2026-11-30 — Carte de danger : les bottes prêtes de l'ennemi élargissent ses cases de tir ; un corps allié qu'il tue d'abord ne bouche plus sa vue ni son chemin (fiche 210).
 - 2026-11-30 — Livre : mes PV au tour simulé suivant perdent 0,8 du danger exposé (perte quand l'ennemi tire, J2 : 0,82), au lieu de 0,5.
 - 2026-11-30 — Journal : après `[Book] chosen`, la part du danger de chaque ennemi (poireau ou invocation) sur la case finale retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).
