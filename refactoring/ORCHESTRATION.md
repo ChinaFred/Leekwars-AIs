@@ -15,6 +15,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J2/J3 | voir `git log` | 05, 08, 104, 105, 106, 107, 202, puis 301 | Intégré, validé (1051 tests) |
 | — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
+| — | `a8307b1` | 09, 110, 111, 112, 205, 206 | Intégré, validé. **J2 prêt** : banc, tour 1 changé dans 131 des 346 états de J1 (17 sur 109 à mémoire fidèle) |
 
 - **Prochaines fiches :** FSC 122 (victoire avec bulbes ennemis), puis 110, 111, 112 ; ENN 204 ; EQP 306 est fait, 307 attend 115.
   **Analyse des 19 combats de J1 faite (30 novembre, agent `stratege`)** : rien ne montre que J1 ait fait régresser Kassbi
@@ -64,13 +65,19 @@ Demander : 20 combats de Kassbi seul, et 2 combats d'éleveur Kassbi + Poireaute
 
 ## Questions en attente (à poser une à une)
 
+0. **Fiche 111** (avant de déployer J2) : l'éleveur voulait voir les chiffres. Coût modélisé : médiane ×1,05 sur les 140 tours
+   concernés, maximum ×2,02 sur un tour ; limite du test de duel relevée de 2 700 à 3 200 unités (environ 770 000 opérations).
+0bis. **Déployer J2** et lancer 20 combats de Kassbi seul plus 2 combats d'éleveur.
+
 1. ~~Fiche 113, baisse nette ?~~ **Réponse : modéliser d'abord le coût du soin ennemi** (fiche 209, couloir ENN, P1, après 206),
    qui reprend ensuite la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`, aussi gardée en patch : `refactoring/outils/patches/113-baisse-nette.patch`) et la mesure de nouveau.
 2. **Fiche 204.** (a) Ticks de poison suivants retirés de mes PV simulés à 0,5 (comme le danger) ou en plein ? (b) Plan ennemi de la
    carte choisi sur le 1er tick ou sur le total à l'horizon ?
 3. **Fiche 113.** La valeur moyenne d'un bulbe à invoquer doit-elle retirer le soin ennemi ? (à joindre à la fiche 124)
 
-Décidé sans question, par la règle « équipement générique » : une fiche pour mes propres tirs (dégâts sur le lanceur, cibles des
+Décidé sans question, par la règle « équipement générique » : questions des agents 112 et 205 (carapace et rampart qui
+remplacent le bouclier actif, ordre « arme à bonus d'abord », laser de portée minimale 0 : à ajouter aux fiches 121, 125 et 208) ;
+la protéine bloquée par un bonus d'arme actif au tour réel (fiche à ouvrir) ; une fiche pour mes propres tirs (dégâts sur le lanceur, cibles des
 effets, vulnérabilité posée par mes items) et pour LIFE_DAMAGE et MULTIPLIED_BY_TARGETS dans la carte (fiche 125).
 
 ## Lancer des fiches

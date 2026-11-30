@@ -794,3 +794,5 @@ _apres("208", id="209", slug="cout-du-soin-ennemi", couloir="ENN", prio="P1", mo
 	par="Non : même couloir, une fiche à la fois. Passe avant 207 et 208.", dep=["204", "113"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 for _i in ("106", "107", "08", "301"):
 	_fiche(_i)["etat"] = "fait"
+for _i in ("110", "111", "112", "205", "206"):
+	_fiche(_i)["etat"] = "fait"
