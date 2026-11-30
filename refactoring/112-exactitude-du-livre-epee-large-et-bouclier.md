@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 112 · Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé »
 

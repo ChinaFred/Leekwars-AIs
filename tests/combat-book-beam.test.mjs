@@ -6,7 +6,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, REL
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextPoison, selectTop } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -1138,7 +1138,9 @@ const bestOn = (steps, id) => steps.filter((step) => step.target?.enemy.id === i
 
 test("kill without winning: the finished enemy's share of the danger leaves my final cell, so the beam finishes A instead of hitting B", () => {
 	// A (#2, 30 PV, 3 tirs = 60 >= 1,1 x 30) menace chaque case de 100, B (#3, 1000 PV) de 50. Tuer A : 30 + 15 (prime) - 0,5 x 50 = 20 ;
-	// frapper B : 60 - 0,5 x 150 = -15. Avant : A gardait sa part (45 - 75 = -30) et B l'emportait.
+	// frapper B : 60 - 0,5 x 150 = -15. Avant : A gardait sa part (45 - 75 = -30) et B l'emportait. Depuis la fiche 110, deux tirs
+	// achèvent A (40 >= 33) et le 3e va sur B (suite au même pistolet) : 30 + 15 + 20 - 25 = 40 ; avant, la suite interdisait le
+	// pistolet et le plan tirait 3 fois sur A (20).
 	const w = finishable()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
 	const chosen = run.result.best.steps[0]
@@ -1146,7 +1148,8 @@ test("kill without winning: the finished enemy's share of the danger leaves my f
 	assert.equal(chosen.target.enemy.id, 2, "A achevé")
 	assert.ok(chosen.outcome.kills && !chosen.outcome.won)
 	assert.deepEqual([chosen.danger, chosen.outcome.exposed], [50, 50], "seule la part de B reste sur la case finale")
-	assert.deepEqual([chosen.score, rival.score], [20, -15])
+	assert.deepEqual([names(run, chosen), chosen.follow?.target.enemy.id, chosen.follow?.combo.items.length], [["gun", "gun"], 3, 1])
+	assert.deepEqual([chosen.score, rival.score], [40, -15])
 	const plan = planWithBook(w.me, w.context, w.profile, { depth: 1 })
 	assert.deepEqual([plan.target.id, plan.danger], [2, 50], "danger du plan : celui retenu après la mise à mort")
 })
@@ -1776,4 +1779,141 @@ test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to th
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal, step.outcome.regained ?? 0, step.outcome.killed])
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
 	}
+})
+
+// --- boosts sous 50 % de PV (fiche 111) : le score les juge, plus un seuil de PV ----------------------------------------------------
+const lowSpark = () => chip(22, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
+
+test("under 50 % of max life a strength boost with a shot is a candidate: protein + gun beats two gun shots on a shield of 15", () => {
+	// Arme 4 PT x 20, bouclier absolu 15 : deux tirs sans boost = 2 x 5 = 10 ; protéine (3 PT, force +60) puis un tir = 32 - 15 = 17.
+	for (const life of [120, 150]) {
+		const w = world({ life, chips: [protein(2)], enemies: [[10, 5, 1000, { absoluteShield: 15 }]] })
+		const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+		assert.deepEqual(step.boosts.map((b) => b.chip.name), ["protein"], `life ${life}/300`)
+		assert.ok(step.outcome.damage > 10, `life ${life}/300: ${step.outcome.damage} > 10 without the boost`)
+	}
+})
+
+test("under 50 % of max life the protein gives the kill: protein + flash + spark kill a 65 HP enemy out of gun range", () => {
+	// 0 PM, ennemi à 9 cases (arme hors de portée) : sans boost, flash + 2 étincelles = 32 + 24 = 56 au plus bas ; avec la protéine,
+	// flash + étincelle = (32 + 12) x 1,6 = 70,4.
+	for (const life of [120, 150]) {
+		const w = world({ life, mp: 0, me: [6, 5], chips: [protein(2), flash(), lowSpark()], enemies: [[15, 5, 65]] })
+		const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+		assert.deepEqual(step.boosts.map((b) => b.chip.name), ["protein"], `life ${life}/300`)
+		assert.ok(step.outcome.kills, `life ${life}/300: the enemy dies this turn`)
+	}
+})
+
+test("under 50 % of max life a boost without a shot is a candidate when the next simulated turn shoots", () => {
+	// Distance 17, PM 5 : aucun tir ce tour ; la protéine (2 tours) couvre le tir du tour suivant (même monde que « idle boost »).
+	const best = (life, chips) => {
+		const w = world({ life, me: [2, 5], mp: 5, enemies: [[19, 5, 1000]], chips })
+		return planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best
+	}
+	for (const life of [120, 150]) {
+		const boosted = best(life, [protein(2), lowSpark()])
+		assert.deepEqual(boosted.steps[0].boosts.map((b) => b.chip.name), ["protein"], `life ${life}/300`)
+		assert.ok(boosted.score > best(life, [lowSpark()]).score, `life ${life}/300: better than the same world without the protein`)
+	}
+})
+
+// --- suite d'une mise à mort (fiche 110) : un item tiré sur A reste permis sur B tant qu'il lui reste des lancers ------------------
+/** Lancers par famille (puce et ses items d'éclaboussure) du combo de l'étape et de sa suite : chacun au plus `uses` de l'item. */
+function assertWithinUses(run, steps, label) {
+	const items = run.catalog.book.items
+	for (const step of steps) {
+		const casts = new Map()
+		for (const index of [...step.combo.items, ...(step.follow?.combo.items ?? [])]) {
+			const root = items[index].splash?.of ?? index
+			casts.set(root, (casts.get(root) ?? 0) + 1)
+		}
+		for (const [root, count] of casts) assert.ok(count <= items[root].uses, `${label} ${step.key}: ${items[root].ref.name} x${count} > ${items[root].uses}`)
+	}
+}
+const followNames = (run, step) => step.follow === null ? [] : names(run, { combo: step.follow.combo })
+
+test("follow-up with the same weapon: one gun shot finishes A, the two shots left go to B", () => {
+	// Pistolet 4 PT x 20, 3 tirs ; A (#2, 15 PV) et B (#3, 500 PV) ; 12 PT. Avant : la suite interdit le pistolet, trois tirs sur B.
+	const w = world({ tp: 12, enemies: [[9, 5, 15], [9, 7, 500]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const best = run.result.best.steps[0]
+	assert.deepEqual([best.target?.enemy.id, names(run, best), best.follow?.target.enemy.id, followNames(run, best)], [2, ["gun"], 3, ["gun", "gun"]])
+	assertWithinUses(run, run.trace.candidates, "gun")
+})
+
+test("follow-up with the same chip: a spark finishes the weak enemy, two sparks go to the leek", () => {
+	// Étincelle 3 PT x 12, sans recharge, portée 10 ; 0 PM, deux ennemis à 9 cases (arme hors de portée). Faible (#2, 10 PV, part 30),
+	// poireau (#3, 500 PV, part 60). Avant : la suite interdit l'étincelle, trois étincelles sur le poireau.
+	const w = world({ me: [2, 5], tp: 10, mp: 0, chips: [sparkChip()], enemies: [[11, 5, 10], [10, 6, 500]], threats: () => [[2, 30], [3, 60]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const best = run.result.best.steps[0]
+	assert.deepEqual([best.target?.enemy.id, names(run, best), best.follow?.target.enemy.id, followNames(run, best)], [2, ["spark"], 3, ["spark", "spark"]])
+	assertWithinUses(run, run.trace.candidates, "spark")
+})
+
+test("follow-up, illegal wide read: one shot on A then three on B would be 4 gun shots for 3, no candidate goes over", () => {
+	const w = world({ tp: 16, enemies: [[9, 5, 15], [9, 7, 500]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	assert.ok(run.trace.candidates.length > 0)
+	assertWithinUses(run, run.trace.candidates, "16 TP")
+})
+
+test("follow-up reread at reduced TP: the wide read is kept only while each item stays within its uses", () => {
+	// Pistolet 4 PT x 30, 2 tirs ; rock (6 PT, 50, recharge 3) ; soin à 2 PT ; 14 PT. Un tir achève A (15 PV) ; suite à 10 PT : rock + un
+	// tir (80, pistolet 2/2). Soin lancé : suite relue à 8 PT, où la lecture large donnerait deux tirs (60, pistolet 3/2) : relue sans
+	// le pistolet, rock seul.
+	const w = world({ tp: 14, life: 200, chips: [chip(10, "rock", 6, 3, [feature(1, 50, 50)]), chip(13, "cure", 2, 2, [feature(2, 40, 40)])],
+		enemies: [[9, 5, 15], [9, 7, 500]] })
+	Object.assign(w.me.weapon, { maxUses: 2, features: [feature(1, 30, 30)] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const followed = run.trace.candidates.filter((step) => step.follow !== null && step.target?.enemy.id === 2)
+	assert.ok(followed.some((step) => step.supports.length === 0 && [...followNames(run, step)].sort().join("+") === "gun+rock"), "wide follow-up: rock and a gun shot")
+	const healed = followed.filter((step) => step.supports.some((support) => support.chip.name === "cure"))
+	assert.ok(healed.length > 0, "a heal with a follow-up is a candidate")
+	for (const step of healed) assert.deepEqual(followNames(run, step), ["rock"], step.key)
+	assertWithinUses(run, run.trace.candidates, "reread")
+})
+
+// --- bonus de force sur le lanceur (épée large : effet 38, +40, 2 tours, cumulable, posé sur le lanceur à chaque tir) ----------------
+// Moteur : l'effet est posé après les dégâts du tir (`Attack.applyOnCell`) et perd un tour au début de mon tour suivant : deux tirs au
+// tour T donnent +80 pendant le reste du tour T et tout le tour T + 1 (combat 55005601, tour 4).
+const swordBonus = { type: 38, minValue: 40, maxValue: 40, turns: 2, targets: 31, modifiers: 5 }
+const swordOf = (w) => Object.assign(w.me.weapon, { name: "broadsword", maxUses: 2, features: [feature(1, 20, 20), swordBonus] })
+const swordShots = (run, step) => names(run, step).filter((name) => name === "broadsword").length
+const weaponBonus = (state) => state.buffs.filter((buff) => buff.item !== undefined).map((buff) => [buff.stat, buff.value, buff.turns])
+
+test("broadsword: two shots give +80 strength for the next simulated turn only; protein stays a candidate", () => {
+	// Protéine en recharge au tour réel (1) : prête au tour 2, quand le bonus de l'épée est actif.
+	const w = world({ chips: [{ ...protein(2), currentCooldown: 1 }] })
+	swordOf(w)
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(run.result.depth, 3)
+	const [one, two, three] = run.result.best.steps
+	assert.equal(swordShots(run, one), 2)
+	assert.deepEqual(weaponBonus(two.plan.state), [["strength", 80, 1]], "+80 pour le tour 2 ; avant : rien")
+	assert.equal(two.plan.state.buffs.reduce((sum, buff) => sum + (buff.stat === "strength" ? buff.value : 0), 0), 80)
+	assert.deepEqual(weaponBonus(three.plan.state), swordShots(run, two) > 0 ? [["strength", 40 * swordShots(run, two), 1]] : [],
+		"le bonus du tour 1 est tombé ; seuls les tirs du tour 2 en posent un")
+	// Un bonus d'arme n'est pas une puce de boost déjà lancée : la protéine reste candidate (le moteur cumule les deux effets).
+	assert.equal(bestReadyBoost({ me: w.me, catalog: run.catalog }, two.plan.state, "strength")?.chip.name, "protein")
+})
+
+test("broadsword follow-up: after killing A, the shot on B reads the +40 of the shot on A", () => {
+	// Épée 20, 2 tirs, 10 PT : un tir achève A (15 PV) ; la suite tire sur B (500 PV) après lui : 20 × 1,4 = 28 ; avant : 20.
+	const w = world({ enemies: [[9, 5, 15], [9, 7, 500]] })
+	swordOf(w)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const followed = run.trace.candidates.filter((step) => step.follow !== null && step.target?.enemy.id === 2 && swordShots(run, step) === 1)
+	assert.ok(followed.length > 0)
+	for (const step of followed) assert.deepEqual([followNames(run, step), step.follow.net, step.follow.damage], [["broadsword"], 28, 28], step.key)
+})
+
+test("broadsword minimal roll: the 2nd shot's minimum reads the minimal bonus of the 1st (a certain kill)", () => {
+	// Jet minimal 20 + 20 × 1,4 = 48 ≥ 43 PV : mise à mort certaine ; sans le bonus du 1er tir, 40 < 43.
+	const w = world({ enemies: [[9, 5, 43]] })
+	swordOf(w)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const best = run.result.best.steps[0]
+	assert.deepEqual([swordShots(run, best), best.outcome.won, best.certain], [2, true, true])
 })

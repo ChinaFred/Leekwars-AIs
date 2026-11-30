@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 58
+// file version: 62
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -11,7 +11,7 @@ import {
 	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
-import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, shapeOf } from "./CombatBook.js"
+import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
@@ -86,7 +86,7 @@ export interface SimState {
 	/** Tours avant que la puce `catalog.chips[i]` soit relançable : 0 = prête. */
 	readonly cooldowns: readonly number[]
 	readonly buffs: readonly Buff[]
-	/** Boucliers actifs au début du tour simulé (restes non consommés, tours restants compris). */
+	/** Boucliers actifs au début du tour simulé, valeurs entières (jamais consommés), tours restants compris. */
 	readonly shields: readonly ShieldBuff[]
 	readonly enemies: readonly SimEnemy[]
 	/** Indice (dans `book.items`) de l'arme en main, -1 si aucune. */
@@ -284,10 +284,26 @@ export interface SummonEnv {
 }
 
 /**
+ * Lecture de la suite sur B sans les PT. `mask` (prudent) : privé de toute famille tirée sur A (puce et ses items d'éclaboussure, arme
+ * comprise) ; `wide` : privé des seules familles épuisées (lancers sur A = `uses`), égal à `mask` si aucune famille tirée n'a de lancer
+ * de reste. `casts` : lancers sur A par famille (indice de la puce ou de l'arme, `Finisher.casts`), pour valider la lecture large.
+ */
+export interface FollowQuery {
+	readonly distance: number
+	readonly los: boolean
+	readonly shape: number
+	readonly mask: number
+	readonly wide: number
+	readonly held: number
+	readonly casts: readonly number[]
+}
+
+/**
  * Suite d'un plan qui achève sa cible A (« achever puis entamer », `expandTurn`) : un autre ennemi vivant B frappé depuis la MÊME case
  * de tir avec les PT laissés par le combo le moins cher qui tue A avec la marge. Table de B, classe de case de B (distance, ligne de
- * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état ; masque privé des items
- * tirés sur A (puce et ses items d'éclaboussure, arme comprise). Hypothèse prudente : un 2e lancer encore permis par `maxUses` est perdu.
+ * vue, forme, éclaboussure via `env.aim`) ; arme en main : la dernière tirée sur A, sinon celle de l'état. Combo : la lecture large (un
+ * item tiré sur A reste permis tant qu'il lui reste des lancers, `FollowQuery.wide`) si, lancers sur A compris, chaque famille reste
+ * dans son `uses` et qu'elle bat la lecture prudente (`FollowQuery.mask`) ; sinon la lecture prudente.
  */
 export interface FollowUp {
 	readonly target: SimEnemy
@@ -297,7 +313,7 @@ export interface FollowUp {
 	/** Dégâts nets lus dans la table de B (avant critiques et plafond par PV). */
 	readonly net: number
 	/** Lecture de B sans les PT : relue à PT réduits quand un soin, un bouclier ou une invocation prend des PT (`bestSupport`, `bestSummon`). */
-	readonly query: { readonly distance: number; readonly los: boolean; readonly shape: number; readonly mask: number; readonly held: number }
+	readonly query: FollowQuery
 }
 
 export interface Plan {
@@ -350,7 +366,7 @@ export interface TurnStep {
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
 	readonly allyAid: AllyAid | null
-	/** Boucliers encore actifs après la phase adverse de ce tour (avant décompte des tours) : actifs + lancés − consommés. */
+	/** Boucliers actifs pendant la phase adverse de ce tour (avant décompte des tours) : actifs + lancés, valeurs entières. */
 	readonly shields: readonly ShieldBuff[]
 	readonly tpGain: number
 	readonly tpUsed: number
@@ -433,12 +449,12 @@ export interface Variant {
 }
 
 /**
- * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined ;
- * toujours undefined sous le seuil de PV `MIN_LIFE_RATIO_FOR_BOOST`.
+ * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined.
+ * Aucun seuil de PV : à PV bas, le danger exposé et le classement des tours mortels jugent la variante. Le bonus d'une arme simulé
+ * (`Buff.item`) ne compte pas comme effet actif : le moteur le cumule avec celui d'une puce.
  */
 export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
-	if (state.life / env.me.maxLife < MIN_LIFE_RATIO_FOR_BOOST) return undefined
-	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
+	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0 && buff.item === undefined)) return undefined
 	let best: BoostItem | undefined
 	for (const boost of env.catalog.boosts) {
 		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost > state.tp) continue
@@ -450,8 +466,8 @@ export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimS
 /**
  * Le meilleur boost de résistance (Solidification) ou de sagesse (Connaissance) PRÊT, ou undefined. Il ne sert qu'à amplifier un
  * bouclier (résistance) ou un soin (sagesse) lancé APRÈS lui : proposé seulement si une puce de ce type est prête, permise par le
- * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal : c'est
- * justement sous ce seuil que bouclier et soin servent. Aucun effet du même type déjà actif.
+ * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal.
+ * Aucun effet du même type déjà actif.
  */
 function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
 	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
@@ -472,7 +488,7 @@ function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "w
 
 /**
  * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM),
- * sans empiler un effet déjà actif. Sous le seuil de PV `MIN_LIFE_RATIO_FOR_BOOST` : aucune. Le boost de PT est lancé
+ * sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
  * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
  * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain.
  */
@@ -758,29 +774,11 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const followKills = follow !== undefined && second >= follow.target.life
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
+	// Borne sûre : boucliers retirés une fois du danger total de la case (le moteur les retire de chaque coup, la carte ne garde pas les coups).
 	const credit = Math.min(danger, absolute + danger * relative / 100)
 	const exposed = won ? 0 : danger - credit
-	// Le bouclier absolu consommé par la phase adverse : le relatif réduit d'abord le danger, l'absolu absorbe le reste ; les plus
-	// anciens boucliers s'épuisent en premier. Tour gagné : aucun dégât subi, rien n'est consommé.
-	let toAbsorb = won ? 0 : Math.min(absolute, danger * (1 - relative / 100))
-	let shields: readonly ShieldBuff[]
-	if (cast === null && (toAbsorb === 0 || state.shields.length === 0)) shields = state.shields // rien consommé, rien lancé : mêmes valeurs
-	else {
-		const left: ShieldBuff[] = []
-		for (const shield of state.shields) {
-			const taken = Math.min(shield.absolute, toAbsorb)
-			toAbsorb -= taken
-			left.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
-		}
-		if (cast !== null) {
-			for (const shield of cast) {
-				const taken = Math.min(shield.absolute, toAbsorb)
-				toAbsorb -= taken
-				left.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
-			}
-		}
-		shields = left
-	}
+	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières.
+	const shields: readonly ShieldBuff[] = cast === null ? state.shields : [...state.shields, ...cast]
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
@@ -826,31 +824,36 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
  * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
  * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
  * coup (relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison pur n'inflige
- * rien ce tour : 0.
+ * rien ce tour : 0. Un tir d'arme lit aussi le bonus de force au jet minimal de ses tirs d'avant (`BookItem.self`, ordre du combo) ; les
+ * puces, lancées avant les tirs, ne le lisent pas.
  */
 function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
 	const items = env.catalog.book.items
-	const factor = 1 + Math.max(0, force) / 100
 	const relative = Math.min(100, target.enemy.relativeShield || 0)
 	const absolute = target.enemy.absoluteShield || 0
 	let total = 0
-	for (const index of combo.items) {
-		for (const low of items[index]!.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
-	}
+	let gained = 0
+	combo.items.forEach((index, at) => {
+		const item = items[index]!
+		const factor = 1 + Math.max(0, item.isWeapon ? force + gained : force) / 100
+		for (const low of item.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
+		// Non cumulable : seul le 1er tir de l'arme pose son bonus (les suivants le remplacent).
+		if (item.self !== undefined && (item.self.stacks || combo.items.indexOf(index) === at)) gained += item.self.low
+	})
 	return total
 }
 
 /**
  * Le jet minimal tue-t-il chaque cible du plan (la cible, et celle de la suite s'il y en a une) ? Force du tour : base, boosts actifs
- * et boosts lancés par la variante (`BoostItem.gain`, comme la table).
+ * et boosts lancés par la variante (`BoostItem.gain`, comme la table) ; la suite lit en plus le bonus des tirs sur la cible (jet minimal).
  */
 function minRollKills(env: BeamEnv, p: Plan): boolean {
 	if (p.target === null) return false
 	let force = env.catalog.base.strength
 	for (const buff of p.state.buffs) if (buff.stat === "strength") force += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
-	return minRollOf(env, p.combo, p.target, force) >= p.target.life &&
-		(p.follow === undefined || minRollOf(env, p.follow.combo, p.follow.target, force) >= p.follow.target.life)
+	return minRollOf(env, p.combo, p.target, force) >= p.target.life && (p.follow === undefined ||
+		minRollOf(env, p.follow.combo, p.follow.target, force + selfGainOf(env.catalog.book.items, p.combo.items, true)) >= p.follow.target.life)
 }
 
 /**
@@ -881,10 +884,13 @@ function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number)
 /** Caractéristiques dont un boost d'allié a une valeur (`AllySupport.ts`) : un bulbe n'en boost pas une déjà boostée chez moi. */
 const VALUED_BOOSTS: ReadonlySet<Buff["stat"]> = new Set(["strength", "tp", "agility"])
 
-/** Mes caractéristiques boostées au moment du tour de mes bulbes : bonus actifs de ce tour et boosts que je viens de lancer. */
+/**
+ * Mes caractéristiques boostées au moment du tour de mes bulbes : bonus actifs de ce tour et boosts que je viens de lancer ; pas le bonus
+ * d'une arme simulé (`Buff.item`), que le moteur cumule avec la protéine d'un bulbe.
+ */
 function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: Buff["stat"] }[]): Set<Buff["stat"]> {
 	const stats = new Set<Buff["stat"]>()
-	for (const buff of active) if (buff.turns > 0) stats.add(buff.stat)
+	for (const buff of active) if (buff.turns > 0 && buff.item === undefined) stats.add(buff.stat)
 	for (const boost of cast) stats.add(boost.stat)
 	return stats
 }
@@ -1244,6 +1250,8 @@ function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft:
 interface PreparedVariant {
 	readonly variant: Variant
 	readonly variantIdx: number
+	/** Boosts de force du tour (actifs et lancés) : ceux de `resolved`. */
+	readonly boosts: readonly Boost[]
 	readonly critical: number
 	readonly resolved: ReadonlyArray<{ readonly table: CombatTable; readonly netFactor: number }>
 	idle: number
@@ -1278,8 +1286,12 @@ interface ClassRead {
 interface Finisher {
 	readonly combo: Combo
 	readonly net: number
-	/** Bits (`book.items`) privés à la suite : armes tirées, puces lancées et leurs items d'éclaboussure. */
+	/** Bits (`book.items`) privés à la lecture prudente de la suite : familles tirées (arme, ou puce et ses items d'éclaboussure). */
 	readonly used: number
+	/** Bits des familles épuisées par le combo (lancers = `uses`) : les seules privées à la lecture large de la suite. */
+	readonly spent: number
+	/** Lancers du combo par famille, à l'indice de l'arme ou de la puce (un item d'éclaboussure compte pour sa puce). */
+	readonly casts: readonly number[]
 	readonly held: number
 	readonly follows: Map<number, ClassRead | null>
 }
@@ -1398,13 +1410,48 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		return idleBoostCredit(env, state.mp, startNearest.distance, startNearest.enemy, boost.turns, prepared[0]!, pv, nearestIdx, mask, state.held)
 	}
 	prepared.forEach((entry, index) => { entry.idle = idleOf(index) })
+	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
+	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
+	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible, dont les tirs d'arme à bonus posent de la
+	// force sur moi (`selfGainOf`) ; sans bonus, la table de la variante. Mémoïsée par (variante, ennemi, force posée).
+	const boostedFollow = new Map<string, { readonly table: CombatTable; readonly netFactor: number }>()
+	const followResolved = (pv: PreparedVariant, b: number, combo: Combo): { readonly table: CombatTable; readonly netFactor: number } => {
+		const gain = book.selfBoosted ? selfGainOf(book.items, combo.items) : 0
+		if (gain === 0) return pv.resolved[b]!
+		const key = `${pv.variantIdx}:${b}:${gain}`
+		let found = boostedFollow.get(key)
+		if (found === undefined) {
+			boostedFollow.set(key, found = book.resolveBoost(stats, [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0, shieldOf(alive[b]!)))
+		}
+		return found
+	}
+	// Combo de suite à `tp` PT (`FollowQuery`) : lecture prudente ; lecture large gardée si elle la bat et si chaque famille, lancers sur
+	// la cible achevée compris, reste dans son `uses`. `count` : une unité de travail pour la lecture large (`followOf`).
+	const followCombo = (table: CombatTable, query: FollowQuery, tp: number, count: boolean): Combo => {
+		if (tp <= 0) return EMPTY_COMBO
+		const usable = book.usableAt(query.distance, query.los, query.shape)
+		const { distance, los, shape, held } = query
+		// Aucun item utilisable sur `b` hors de ceux tirés sur `a` : pas de lecture (ni ligne de table à construire).
+		const safe = (usable & query.mask) === 0 ? EMPTY_COMBO : table.read({ distance, los, shape, tp, mask: query.mask, held })
+		if (query.wide === query.mask || (usable & query.wide) === 0) return safe
+		if (count) budget.tick(1)
+		const wide = table.read({ distance, los, shape, tp, mask: query.wide, held })
+		if (!(wide.total > safe.total)) return safe
+		const casts = query.casts.slice()
+		for (const index of wide.items) {
+			const root = rootOf(index)
+			if (++casts[root]! > book.items[root]!.uses) return safe
+		}
+		return wide
+	}
 	// Relecture à `tp` PT (soin, bouclier, invocation ajoutés) : avec une suite, la suite est réduite d'abord (cible de la suite relue avec
-	// les PT laissés par le combo qui achève la cible ; rien sur elle : plus de suite) ; si ce combo n'est plus payable, la cible seule.
+	// les PT laissés par le combo qui achève la cible, lecture large validée comme à la première lecture, `followCombo` ; rien sur elle :
+	// plus de suite) ; si ce combo n'est plus payable, la cible seule.
 	const reread = (plan: Plan, tp: number): Reread => {
 		const follow = plan.follow
 		if (follow !== undefined && plan.combo.tp <= tp) {
-			const resolved = prepared[plan.variantIdx]!.resolved[follow.enemyIdx]!
-			const combo = resolved.table.read({ ...follow.query, tp: tp - plan.combo.tp })
+			const resolved = followResolved(prepared[plan.variantIdx]!, follow.enemyIdx, plan.combo)
+			const combo = followCombo(resolved.table, follow.query, tp - plan.combo.tp, false)
 			return combo.items.length === 0 ? { combo: plan.combo, net: plan.net }
 				: { combo: plan.combo, net: plan.net, follow: { ...follow, combo, net: combo.total * resolved.netFactor } }
 		}
@@ -1487,7 +1534,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
 		splashes[e] = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
 	}
-	// Suites (« achever puis entamer ») : une puce et ses items d'éclaboussure forment une famille, privée à la suite si l'un est lancé.
+	// Suites (« achever puis entamer ») : une puce et ses items d'éclaboussure forment une famille, qui partage ses lancers.
 	let families: number[] | null = null
 	const familyOf = (index: number): number => {
 		if (families === null) {
@@ -1524,15 +1571,21 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const combo = row[high]!
 		let used = 0
 		let held = state.held
+		const casts: number[] = new Array(book.items.length).fill(0)
 		for (const index of combo.items) {
-			if (book.items[index]!.isWeapon) { used |= 1 << index; held = index } else used |= familyOf(index)
+			used |= familyOf(index)
+			casts[rootOf(index)]!++
+			if (book.items[index]!.isWeapon) held = index
 		}
-		return read.finisher = { combo, net: combo.total * resolved.netFactor, used, held, follows: new Map() }
+		let spent = 0
+		for (const index of combo.items) if (casts[rootOf(index)]! >= book.items[rootOf(index)]!.uses) spent |= familyOf(index)
+		return read.finisher = { combo, net: combo.total * resolved.netFactor, used, spent, casts, held, follows: new Map() }
 	}
 	/**
 	 * Suite de `read` (variante `pv`, cible `a` achevée) sur l'ennemi `b` depuis la case courante : lecture de la table de `b` à sa classe
-	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a`, son arme en main et sans ses items.
-	 * Mémoïsée par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
+	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a` et son arme en main : lecture prudente
+	 * sans ses items, puis lecture large sans ses seuls items épuisés, gardée si elle est légale et meilleure (`followCombo`). Mémoïsée
+	 * par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
 	 */
 	const followOf = (read: ClassRead, pv: PreparedVariant, a: number, b: number, cell: Cell, cellIdx: number,
 		aDistance: number, aLos: boolean, aShape: number, aSplash: number): ClassRead | null => {
@@ -1550,11 +1603,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const known = finisher.follows.get(slot)
 		if (known !== undefined) return known
 		budget.tick(1)
-		const resolved = pv.resolved[b]!
-		const followQuery = { distance, los, shape, mask: (mask | splash) & ~finisher.used, held: finisher.held }
-		const tp = pv.variant.tp - finisher.combo.tp
-		// Aucun PT ni aucun item utilisable sur `b` hors de ceux tirés sur `a` : pas de suite, sans lecture (ni ligne de table à construire).
-		const combo = tp <= 0 || (book.usableAt(distance, los, shape) & followQuery.mask) === 0 ? EMPTY_COMBO : resolved.table.read({ ...followQuery, tp })
+		const resolved = followResolved(pv, b, finisher.combo)
+		const followQuery: FollowQuery = {
+			distance, los, shape, mask: (mask | splash) & ~finisher.used, wide: (mask | splash) & ~finisher.spent, held: finisher.held, casts: finisher.casts
+		}
+		const combo = followCombo(resolved.table, followQuery, pv.variant.tp - finisher.combo.tp, true)
 		let found: ClassRead | null = null
 		if (combo.items.length > 0) {
 			const target = alive[a]!
@@ -1983,6 +2036,23 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 	return { bulbs, allies, heal, buffs }
 }
 
+const NO_BUFFS: readonly Buff[] = []
+
+/**
+ * Bonus de force que mes tirs d'arme du tour posent sur moi (`BookItem.self`, combo puis suite) : un par arme à bonus, `selfGain` de ses
+ * tirs, durée de l'effet (le tour du tir compris), marqué de l'arme (`Buff.item`). Épée large, deux tirs : +80 pour le reste du tour et
+ * le tour suivant. Limite : un bonus non cumulable encore actif est compté en plus dans la table du tour (aucune arme du jeu).
+ */
+function firedBuffs(items: readonly BookItem[], step: TurnStep): Buff[] {
+	const shots = new Map<number, number>()
+	const count = (combo: Combo): void => {
+		for (const index of combo.items) if (items[index]!.self !== undefined) shots.set(index, (shots.get(index) ?? 0) + 1)
+	}
+	count(step.combo)
+	if (step.follow !== null) count(step.follow.combo)
+	return [...shots].map(([item, n]) => ({ stat: "strength", value: selfGain(items[item]!, n), turns: items[item]!.self!.turns, item }))
+}
+
 function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number } {
 	const { catalog } = env
 	const used = new Set<Chip>()
@@ -2001,11 +2071,16 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
+	// Bonus de force posés sur moi par mes tirs d'arme du tour (`firedBuffs`) : décomptés comme les boosts. Un bonus non cumulable remplace
+	// celui de la même arme encore actif.
+	const fired = catalog.book.selfBoosted ? firedBuffs(catalog.book.items, step) : NO_BUFFS
+	const carried = fired.length === 0 ? state.buffs
+		: state.buffs.filter((buff) => buff.item === undefined || catalog.book.items[buff.item]!.self!.stacks || !fired.some((f) => f.item === buff.item))
 	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
-	const buffs = [...state.buffs, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))]
+	const buffs = [...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns })), ...fired]
 		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0).concat(round.buffs)
-	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
-		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
+	// Seule la durée fait tomber un bouclier (rien n'est consommé).
+	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
 	const { bulbs, allies } = round
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!

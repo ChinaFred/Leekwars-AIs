@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-globalThis.Effect = { DAMAGE: 1, HEAL: 2 }
+globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3 }
 const { CombatBook, ANY, NONE, SHAPE, bookItemOf, boostFactor, boostedStats, shapeOf } =
 	await import("../dist/Classes/Plannification/CombatBook.js")
 const { attacks, attackChoices } = await import("../dist/Classes/Plannification/TacticalScore.js")
@@ -282,6 +282,119 @@ test("cost: work units of construction, table build and read (counted iterations
 	// Bornes larges : détecter une dérive d'ordre de grandeur, pas une valeur exacte.
 	assert.ok(wholeBookWork(KASSBI, 10).total < 20000)
 	assert.ok(wholeBookWork(WIDE, 30).total < 500000)
+})
+
+// --- bonus de force sur le lanceur (épée large : effet 38, +40, 2 tours, modificateurs 5 = cumulable + sur le lanceur) ------------
+// Moteur (`Attack.applyOnCell`) : un effet « sur le lanceur » est posé à chaque tir, après les dégâts du même tir ; cumulable, il
+// s'ajoute ; sinon il remplace celui du tir précédent de la même arme (`Effect.createEffect`). L'exécution lance les puces offensives
+// AVANT les tirs (`TacticalExecution.ts`) : elles ne lisent aucun bonus du tour.
+
+const damageOf = (value) => ({ type: 1, minValue: value, maxValue: value, turns: 0, targets: 31, modifiers: 0 })
+const onCaster = (type, min, max, turns, modifiers = 5) => ({ type, minValue: min, maxValue: max, turns, targets: 31, modifiers })
+const broadsword = (extra = {}) => ({ id: 108, name: "broadsword", cost: 5, minRange: 1, maxRange: 1, needsLos: true, maxUses: 2,
+	features: [damageOf(40), onCaster(38, 40, 40, 2)], ...extra })
+const meleeQuery = (book, tp, extra = {}) => ({ distance: 1, los: true, shape: SHAPE.LINE, tp, mask: book.maskOf(() => true), held: 0, ...extra })
+
+test("on-caster strength (broadsword): the 2nd shot reads the +40 of the 1st", () => {
+	const sword = bookItemOf(broadsword(), false)
+	const book = new CombatBook([sword], 10)
+	const combo = book.read({ strength: 160, magic: 0 }, meleeQuery(book, 10))
+	assert.deepEqual([...combo.items], [0, 0])
+	assert.equal(combo.total, 224, "40 × 2,6 = 104 puis 40 × 3,0 = 120 ; avant : 208")
+	assert.equal(combo.raw.strength, 224)
+	assert.deepEqual(sword.self, { gain: 40, low: 40, turns: 2, stacks: true, science: false })
+})
+
+test("on-caster strength bonus: read from the features of any weapon (value, duration, stacking), not from its name", () => {
+	// Non cumulable (modificateurs 4) : chaque tir remplace l'effet du précédent, la force ne gagne qu'une fois.
+	const once = bookItemOf(broadsword({ name: "other", maxUses: 3, features: [damageOf(40), onCaster(38, 40, 40, 2, 4)] }), false)
+	assert.equal(once.self.stacks, false)
+	const book = new CombatBook([once], 15)
+	assert.equal(book.read(STATS, meleeQuery(book, 15)).total, 40 + 56 + 56, "+40 une fois, pas +80 au 3e tir")
+	// Boost de force amplifiable (effet 3) sur le lanceur : × (1 + science / 100), jet minimal à part ; durée lue sur l'effet.
+	const amplified = bookItemOf(broadsword({ features: [damageOf(40), onCaster(3, 20, 30, 3)] }), false, 100)
+	assert.deepEqual(amplified.self, { gain: 50, low: 40, turns: 3, stacks: true, science: true })
+	// Pas un bonus : force posée sur la cible (sans « sur le lanceur »), autre effet sur le lanceur (bouclier relatif de l'épée), puce.
+	assert.equal(bookItemOf(broadsword({ features: [damageOf(40), onCaster(38, 40, 40, 2, 1)] }), false).self, undefined)
+	assert.equal(bookItemOf(broadsword({ features: [damageOf(50), onCaster(54, 8, 8, 2)] }), false).self, undefined)
+	assert.equal(bookItemOf({ ...broadsword(), cooldown: 0 }, true).self, undefined)
+	// Clé d'invalidation du livre : le bonus y entre.
+	assert.notEqual(CombatBook.keyOf([bookItemOf(broadsword(), false)], 10), CombatBook.keyOf([bookItemOf(broadsword({ features: [damageOf(40)] }), false)], 10))
+})
+
+test("on-caster bonus in a combo: the 2nd weapon reads every shot of the 1st, chips (cast before the weapons) read none", () => {
+	const sword = bookItemOf(broadsword({ maxRange: 4 }), false)
+	const book = new CombatBook([sword, item(true, [20], 3, 1, 4, { uses: 2 }), item(false, [30], 3, 1, 4, { uses: 1 })], 20)
+	const combo = book.read(STATS, { ...meleeQuery(book, 20), distance: 3 })
+	assert.deepEqual([...combo.items], [0, 0, 1, 1, 2], "épée x2 (en main), arme x2 (1 PT de changement), puce")
+	assert.equal(combo.total, 40 + 56 + 2 * 20 * 1.8 + 30, "198 : l'arme à +80, la puce à force 0 ; avant : 150")
+})
+
+test("bonus weapon: a strength boost reads the table of the boosted stats (damage not proportional to 1 + strength / 100)", () => {
+	const book = new CombatBook([bookItemOf(broadsword(), false)], 10)
+	const boosted = book.readBoosted(STATS, [{ stat: "strength", value: 100, turns: 1 }], meleeQuery(book, 10))
+	assert.equal(boosted.rebuilt, true)
+	assert.equal(boosted.net, book.read({ strength: 100, magic: 0 }, meleeQuery(book, 10)).total)
+	assert.equal(boosted.net, 80 + 96, "40 × 2 puis 40 × 2,4 ; le facteur seul donnait (40 + 56) × 2 = 192")
+})
+
+/** Oracle des bonus sur le lanceur, dans l'ordre joué : puces (force du tour), 1re arme (en main, sinon la plus petite), 2e arme. */
+function bruteBonus(items, usable, held, tp, stats) {
+	const net = (it, strength) => it.hits.reduce((a, b) => a + b, 0) * (1 + strength / 100)
+	const gainAfter = (it, shots) => it.self === undefined || shots === 0 ? 0 : it.self.stacks ? it.self.gain * shots : it.self.gain
+	const weapons = items.map((it, i) => i).filter((i) => items[i].isWeapon && (usable >> i & 1))
+	const chips = items.map((it, i) => i).filter((i) => !items[i].isWeapon && (usable >> i & 1))
+	const options = [[], ...weapons.map((w) => [w]), ...weapons.flatMap((a, i) => weapons.slice(i + 1).map((b) => b === held ? [b, a] : [a, b]))]
+	let best = 0
+	for (const option of options) {
+		const walk = (k, left, total, gained) => {
+			if (k === option.length) {
+				const chipsWalk = (c, rest, sum) => {
+					if (c === chips.length) { if (option.length === 0 || total > 0) best = Math.max(best, sum); return }
+					const it = items[chips[c]]
+					for (let n = 0; n <= Math.min(it.uses, Math.floor(rest / it.cost)); n++) chipsWalk(c + 1, rest - n * it.cost, sum + n * net(it, stats.strength))
+				}
+				chipsWalk(0, left, total)
+				return
+			}
+			const w = items[option[k]]
+			const equip = option[k] === held ? 0 : 1
+			let sum = 0
+			for (let shots = 1; shots <= Math.min(w.uses, Math.floor((left - equip) / w.cost)); shots++) {
+				sum += net(w, stats.strength + gained + gainAfter(w, shots - 1))
+				walk(k + 1, left - equip - shots * w.cost, total + sum, gained + gainAfter(w, shots))
+			}
+		}
+		walk(0, tp, 0, 0)
+	}
+	return best
+}
+
+test("table with on-caster bonuses is the exact optimum of an enumeration in the played order, on random item sets", () => {
+	const random = rng(4242)
+	let checked = 0
+	for (let round = 0; round < 40; round++) {
+		const items = []
+		const weaponCount = 1 + Math.floor(random() * 3), chipCount = 1 + Math.floor(random() * 3)
+		for (let i = 0; i < weaponCount + chipCount; i++) {
+			const weapon = i < weaponCount
+			items.push(item(weapon, [5 + Math.floor(random() * 40)], 2 + Math.floor(random() * 4), 0, 6, {
+				uses: weapon ? 1 + Math.floor(random() * 3) : (random() < 0.5 ? 1 : 3), needsLos: false,
+				...(weapon && random() < 0.6 ? { self: { gain: 10 + Math.floor(random() * 40), low: 0, turns: 2, stacks: random() < 0.7, science: false } } : {}) }))
+		}
+		const book = new CombatBook(items, 14)
+		const stats = { strength: Math.floor(random() * 200), magic: 0 }
+		for (let n = 0; n < 15; n++) {
+			const tp = Math.floor(random() * 15), held = Math.floor(random() * (weaponCount + 1)) - 1
+			const mask = book.maskOf(() => random() < 0.8)
+			const combo = book.read(stats, { distance: 2, los: true, shape: SHAPE.LINE, tp, mask, held })
+			const usable = book.usableAt(2, true, SHAPE.LINE) & mask
+			assert.ok(Math.abs(combo.total - bruteBonus(items, usable, held, tp, stats)) < 1e-6, `round ${round} tp${tp} held${held}`)
+			assert.ok(combo.tp <= tp)
+			checked++
+		}
+	}
+	assert.equal(checked, 600)
 })
 
 test("weapon combo is kept when a chip-only state costs the same (known gap of the current attacks() with weaponRequired)", () => {

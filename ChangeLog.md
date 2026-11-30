@@ -4,6 +4,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : mon bouclier n'est plus consommé par le danger simulé ; il protège chaque tour simulé tant qu'il dure.
+- 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
+- 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
+- 2026-11-30 — Livre : sous 50 % de PV, les boosts de force, PT, agilité et PM redeviennent candidats ; le score les juge, plus un seuil.
 - 2026-11-30 — Carte de danger : un poison ne compte que son tick d'avant mon prochain tour ; le livre retire les ticks suivants de mes PV simulés, sauf si leur lanceur est tué.
 - 2026-11-30 — Carte de danger : poison des armes mixtes et des armes de poison, puissance de l'ennemi ; force et magie négatives à 0 ; seuls les effets qui m'atteignent comptent.
 - 2026-11-30 — Carte de danger : la vulnérabilité que pose l'ennemi (fusil à pompe, neutrino, shuriken) relève ses coups suivants, au meilleur ordre ; le livre lit un bouclier négatif de la cible.

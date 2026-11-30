@@ -10,7 +10,7 @@ depend_de: [107]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 111 · Sous 50 % de PV, le livre examine de nouveau les boosts
 
