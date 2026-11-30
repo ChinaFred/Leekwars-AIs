@@ -1043,5 +1043,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "ad5441b",
+  "account": "Kassbi",
+  "published_at": 1796076329,
+  "published_at_iso": "2026-11-30T22:05:29Z",
+  "commit": "ad5441b3b7d311d499b8680492c169af44405694",
+  "committed_at": 1796076276,
+  "subject": "docs(ennemi): posture lue par le journal seul, version J5.1 à déployer",
+  "message": "docs(ennemi): posture lue par le journal seul, version J5.1 à déployer\n\nPourquoi : jalon J5.1 du plan de bataille (refactoring/), corrections des failles des combats de J4. Le dernier commit de src/ de la\nbranche est une fusion : ce commit, le dernier à toucher src/, décrit tout le delta depuis la publication J5 (ccd531f). Changement\npropre : le commentaire de STANCE_WINDOW dit que la posture ne sert plus qu'au journal depuis la fiche 214.\nVersion: Kassbi n'attend plus un ennemi qui avance puis recule, contourne la zone d'un coffre, n'invoque plus de bulbe loin de tout ennemi, et chaque bulbe écrit un journal bien plus court.\nStratégie: depuis J5 : livre : aux tours simulés, l'ennemi avance de son avance nette moyenne sur ses deux derniers tours observés (0 à ses PM ; tous ses PM sans tour observé), au lieu de tous ses PM s'il s'est rapproché à son dernier tour (214 ; erreur sur sa distance 1,58 -> 1,36 case sur l'archive, attentes d'un contact qui ne vient pas 97 -> 83 sur les états de J4) ; la route du progrès en marche contourne la zone d'un coffre vivant (127) ; le caillou d'un bulbe ne compte qu'à partir du tour où un ennemi est à sa portée (309). Journal : un tour de bulbe n'écrit que son choix, ses opérations et sa cible (3 476 -> 251 caractères en médiane). Nettoyage : plans d'alliés et réserve du chef retirés, Probe_Team supprimé (305, aucun changement de décision). Banc de rejeu sur les états de J4, fiche par fiche (non cumulables) : 214 : tour 1 changé dans 36 des 242 ; 127 : 30, tous dans des combats avec coffre (0 sans coffre) ; 309 : 15, presque tous une invocation retirée ; 305 : 0 ; cumulé depuis J5 : 74 sur 242. Coût modélisé : 214 x0,971, 127 +4 % dans les combats avec coffre, 309 +0,3 %, 305 -84 opérations par tour en médiane.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 26,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
