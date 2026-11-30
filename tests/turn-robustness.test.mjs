@@ -66,6 +66,20 @@ test("an error in the stagnation update is reported and the action history of th
 	assert.match(history ?? "", /TP 8\/10 MP 0\/3 dealt 44 .*\| machine_gun:1:22; machine_gun:1:22/)
 })
 
+test("a best sequence that does nothing this turn is played as it is: no frozen fallback, no action (0 MP, enemy out of reach)", () => {
+	const w = makeTurnWorld({ turnNumber: 12, enemyAt: [20, 5] })
+	w.me.mp = 0
+	const lines = captureLines(turn)
+	const count = (text) => lines.filter((line) => line.includes(text)).length
+	assert.deepEqual(errors(lines), [])
+	assert.deepEqual(w.actions, [])
+	assert.equal(count("[Reserve]"), 0, "le repli gelé ne joue pas")
+	assert.equal(count("SkipShootOrChip"), 0, "le repli gelé ne joue pas")
+	assert.equal(count("best sequence does nothing"), 0)
+	assert.equal(count("[Book] chosen"), 1, lines.join("\n"))
+	assert.equal(count("plan found"), 1)
+})
+
 test("observeTurn asks the game for the living enemies once", () => {
 	const w = makeTurnWorld({ turnNumber: 4 })
 	captureLines(() => observeTurn(w.me))

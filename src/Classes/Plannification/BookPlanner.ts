@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -379,7 +379,10 @@ function summonLine(
 	return `[Book] summon: ${parts.join("; ")}; my bulbs ${summon.rootBulbs}, team slots ${summon.slots}`
 }
 
-/** Plan du tour, ou null (rien d'utile à faire ou faisceau indisponible : l'appelant a un repli). */
+/**
+ * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si tous ses plans sont écartés par le
+ * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
+ */
 export function planWithBook(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): TacticalPlan | null {
 	const run = planBeam(me, context, profile, options)
 	if (run === null || run.result.best === null) return null
@@ -387,16 +390,11 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	const result = run.result
 	const { eligible: enemies, focused } = bookTargets(context, options)
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
-	// autre planificateur. Un plan qui ne fait rien arrête la liste (repli). Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
+	// autre planificateur. Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
 	for (const [rank, node] of result.beam.entries()) {
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
-		if (first.combo.items.length === 0 && first.boosts.length === 0 && first.supports.length === 0 && first.summon === null &&
-			first.allyAid === null && first.finalCell === me.cell) {
-			log(() => "[Book] best sequence does nothing this turn: fallback", LOG_CONTEXT.PLANNING)
-			return null
-		}
 		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, focused, result.depth, result.cut, node.score, laterOf(catalog, node.steps), run.aimCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(first, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)

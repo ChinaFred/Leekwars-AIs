@@ -692,6 +692,25 @@ test("laser: a best plan whose line hits a chest is dropped and the NEXT beam pl
 	}
 })
 
+test("wait then shoot: a best sequence that does nothing this turn is returned as an empty plan, not left to planAct (fight 55085117, turn 4)", () => {
+	// Ennemi qui approche à 12 cases, cases proches dangereuses, aucun boost : le meilleur enchaînement attend sur place et tire au tour 2.
+	const w = world({ me: [4, 5], mp: 3, enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
+	const options = { deepen: true, depth: 2, approaching: () => true }
+	const [first, second] = planBeam(w.me, w.context, w.profile, options).result.best.steps
+	assert.equal(first.combo.items.length, 0, "tour 1 : aucun tir ni puce")
+	assert.equal(first.finalCell, w.me.cell, "tour 1 : sur place")
+	assert.ok(second.outcome.damage > 0, "tour 2 : le tir promis")
+	const plan = planWithBook(w.me, w.context, w.profile, options)
+	assert.ok(plan !== null, "le plan vide est rendu, le repli gelé ne joue pas")
+	assert.equal(plan.tpUsed, 0)
+	assert.equal(plan.weaponShots, 0)
+	assert.deepEqual(plan.chips, [])
+	assert.equal(plan.boost, undefined)
+	assert.equal(plan.destination, w.me.cell)
+	assert.equal(plan.target, w.foes[0], "cible d'un plan sans tir : l'ennemi le plus proche")
+	assert.ok(plan.later.weapon !== null, "les tours simulés tirent")
+})
+
 test("level 2 always opened: a lone best plan (no boost, no duel, nothing better) is still simulated two turns (fight 55029810, turn 2)", () => {
 	const w = world({ chips: [rock()] })
 	const open = planBeam(w.me, w.context, w.profile, { depth: 2 })
@@ -707,13 +726,16 @@ test("an enemy that did not close in last turn is simulated holding: the beam st
 	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
 	// Ennemi à 12 cases, cases proches dangereuses : s'il avance, boost sur place puis tir promis au tour 2 ; s'il tient sa distance, rien
-	// n'est promis, le livre rend la main au repli (où la sortie de stagnation avance) au lieu de reporter encore.
+	// n'est promis : pas de boost dépensé pour un tir qui ne vient pas. Le plan vide est le verdict du score, il est rendu tel quel.
 	const plan = (approaching) => {
 		const w = world({ me: [4, 5], mp: 3, chips: [protein(2)], enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
 		return planWithBook(w.me, w.context, w.profile, { deepen: true, depth: 2, approaching })
 	}
 	assert.ok(plan(() => true)?.boost !== undefined, "il avance : boost maintenant, tir au tour suivant")
-	assert.equal(plan(() => false), null, "il tient sa distance : pas de report")
+	const holding = plan(() => false)
+	assert.ok(holding !== null, "il tient sa distance : le plan du livre est rendu, pas de repli")
+	assert.equal(holding.boost, undefined, "il tient sa distance : pas de boost reporté")
+	assert.equal(holding.tpUsed, 0)
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
 	assert.equal(moverByStance(() => "mixed", () => false)(enemy, w.me.cell).x, 10)

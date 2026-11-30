@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : un meilleur enchaînement qui attend sur place est exécuté tel quel ; le repli gelé ne joue plus que sans faisceau (2,3 % des tours rejoués changent).
 - 2026-11-30 — Observation : caractéristiques fixes des armes et puces lues une fois par combat (carte de danger, mémoire de l'ennemi) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Observation : le soin attendu d'un ennemi est mémorisé (relu à chaque tour simulé du livre) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Livre : les tours simulés partent des PT et PM du tour (total, boosts actifs retranchés), pas du reste après un PT dépensé avant le plan (coffre) ; livre dimensionné sur ce total.

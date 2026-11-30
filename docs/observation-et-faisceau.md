@@ -262,8 +262,8 @@ les tours imaginés.
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou
   si les alliés touchés coûtent plus que l'ennemi ne rapporte (dégâts de la cible du laser seulement). Un plan à deux armes dont l'une
   est un laser est écarté, comme une suite qui tire au laser (`[Book] follow-up with a laser: fallback`).
-- Si la meilleure suite ne fait rien ce tour-ci (ni tir, boost, soutien, soutien d'allié, invocation ni déplacement), ou si aucun plan
-  n'existe, le plan de repli `planAct` joue : un tour n'est jamais perdu. Un tour 1 fait du seul soin ou boost d'un allié, lancé sans bouger, est exécuté.
+- Un tour 1 qui ne fait rien (ni tir, boost, soutien, soutien d'allié, invocation ni déplacement) est le verdict du score : il est rendu et
+  exécuté comme un autre (cible : celle d'un plan sans tir). Le repli `planAct` ne joue que sans faisceau ou si tous ses plans sont écartés.
 
 Lignes de journal (contexte `planning`) :
 
@@ -366,7 +366,7 @@ cible si elle est touchable et le même soutien d'allié comme seul permis ; san
 légère (`observeForBulb` : sa zone atteignable et sa carte de danger, rangées dans son entrée de la mémoire de l'invocateur, jamais
 à la place des siennes (`updateAllyContext`) ; ni attribution
 des dégâts, ni stagnation, ni historique, ni duel), plan du chef lu sur le tableau de l'invocateur ou par message, puis comme ci-dessus ;
-livre avec le profil des bulbes, exécution comme ci-dessus ; plan B sans plan du livre.
+livre avec le profil des bulbes, exécution comme ci-dessus (plan vide : il reste immobile) ; plan B sans plan du livre.
 
 ## 4. Lire un tour dans un journal
 
