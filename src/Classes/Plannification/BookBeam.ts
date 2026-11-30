@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -88,7 +88,12 @@ export interface SimState {
 }
 
 export interface ZoneCell { readonly cell: Cell; readonly cost: number }
-export interface Zone { readonly cells: readonly ZoneCell[]; readonly byKey: ReadonlyMap<number, number> }
+export interface Zone {
+	readonly cells: readonly ZoneCell[]
+	readonly byKey: ReadonlyMap<number, number>
+	/** Indices de zone des voisines de chaque case (`bestRetreat`) : créé par lui, rempli à la première visite d'une case. */
+	neighbors?: Array<readonly number[] | undefined>
+}
 
 /** Duel constaté (`BookStandoff.ts`), AGGRESSIVE seulement : limite létale élargie et poids du danger réduit. */
 export interface DuelState {
@@ -876,17 +881,20 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
  * Meilleure case finale d'un groupe d'actions, sur TOUTES les cases de tir du groupe (`cells` : indices dans la zone, `costs` : PM
  * d'approche, dans l'ordre d'arrivée des candidats) : parcours à sources multiples dans la zone (départ = case de tir au coût
  * d'approche, un PM par pas, au plus `mp` en tout, boost de PM du groupe compris). La case de moindre danger (puis de moindre coût)
- * est retenue : à actions égales le score ne croît qu'avec la baisse du danger exposé. Danger de l'état (`stateDanger`) et, pour un
- * groupe qui tue sans gagner (`spared`, `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles.
+ * est retenue : à actions égales le score ne croît qu'avec la baisse du danger exposé. Danger de l'état (`dangers`, même indice que la
+ * zone : le `stateDanger` que la boucle des candidats d'`expandTurn` vient de calculer) et, pour un groupe qui tue sans gagner (`spared`,
+ * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles. Les voisines d'une case sont cherchées à
+ * sa première visite et gardées sur la zone (`Zone.neighbors`) pour les groupes et les nœuds suivants.
  * `spared` est uniforme dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de suite
  * (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après le
  * tir, ou null si aucune case de moindre danger que le tir lui-même.
  */
 function bestRetreat(
-	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, facts: StateFacts, spared: readonly number[],
-	trace?: { reachedMp: number }
+	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, dangers: readonly number[],
+	spared: readonly number[], trace?: { reachedMp: number }
 ): { origin: number; finalCell: Cell; afterMp: number } | null {
 	const count = zone.cells.length
+	const neighbors = zone.neighbors ??= new Array(count)
 	const distance: number[] = new Array(count).fill(Infinity)
 	const origin: number[] = new Array(count)
 	const buckets: number[][] = []
@@ -904,10 +912,20 @@ function bestRetreat(
 		for (const index of buckets[cost]!) {
 			if (distance[index] !== cost || cost >= mp) continue
 			visited++
-			const cell = zone.cells[index]!.cell
-			for (const [dx, dy] of NEIGHBORS) {
-				const next = zone.byKey.get((cell.x + dx) * 4096 + cell.y + dy)
-				if (next === undefined || distance[next]! <= cost + 1) continue
+			let around = neighbors[index]
+			if (around === undefined) {
+				const cell = zone.cells[index]!.cell
+				const x = cell.x
+				const y = cell.y
+				const found: number[] = []
+				for (const [dx, dy] of NEIGHBORS) {
+					const next = zone.byKey.get((x + dx) * 4096 + y + dy)
+					if (next !== undefined) found.push(next)
+				}
+				neighbors[index] = around = found
+			}
+			for (const next of around) {
+				if (distance[next]! <= cost + 1) continue
 				distance[next] = cost + 1
 				origin[next] = origin[index]
 				buckets[cost + 1]!.push(next)
@@ -919,9 +937,11 @@ function bestRetreat(
 	let bestDanger = Infinity
 	for (let index = 0; index < count; index++) {
 		if (distance[index] === Infinity) continue
-		const cell = zone.cells[index]!.cell
-		let danger = stateDanger(env, facts, cell, k)
-		for (const id of spared) danger = withoutPart(env, danger, cell, id, k)
+		let danger = dangers[index]!
+		if (spared.length > 0) {
+			const cell = zone.cells[index]!.cell
+			for (const id of spared) danger = withoutPart(env, danger, cell, id, k)
+		}
 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
 	}
@@ -1439,6 +1459,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const relative = Math.min(100, facts.relative)
 	const limit = state.life * (facts.duel === null ? 1 : facts.duel.accept)
 	const distances: number[] = new Array(alive.length)
+	// Danger de l'état de chaque case de la zone (même indice que `zone.cells`) : la boucle le calcule pour toutes, le repli le relit.
+	const dangers: number[] = new Array(zone.cells.length)
 	let candidates = 0
 	// Sous-phases mesurées (`env.meter`) : quelques lectures d'opérations par appel, jamais par candidat. Coupure : la boucle des candidats
 	// est comptée jusqu'à la coupure, le raffinement du nœud coupé ne l'est pas (le total du niveau reste exact).
@@ -1459,6 +1481,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			if (focusIdx >= 0) closest = focusIdx
 			const nearest = distances[closest]!
 			const danger = stateDanger(env, facts, cell, k)
+			dangers[cellIdx] = danger
 			const view = prune ? null : viewOf(cell, danger, nearest)
 			// Tours simulés : progrès et, tour non gagné, crédit des boucliers actifs, exposition et létalité de la case ; note sans tir au premier besoin.
 			let credit = 0
@@ -1678,7 +1701,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, facts, finishedOf(stay.plan, facts.alive), reached)
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts.alive), reached)
 			if (found !== null) {
 				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
 				const combo = group.combos[found.origin]!

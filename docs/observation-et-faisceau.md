@@ -155,7 +155,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
    note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
    meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
-   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
+   tir du groupe et relit le danger que la boucle a calculé pour chaque case (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
    un poireau allié (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » (puce de soin pur, allié blessé) ou
    « boost de cet allié » (puce de boost de force, PT ou agilité non lancée sur moi par la variante, valeur > 0) est construit aussi
    (combo relu avec les PT restants), dans son propre groupe d'actions. Valeur d'un boost (`AllySupport.ts`) : gain de dégâts moyens

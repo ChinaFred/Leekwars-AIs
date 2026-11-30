@@ -1014,6 +1014,47 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
 	}
 })
 
+// Repli (`bestRetreat`) : le danger de chaque case de la zone est celui que la boucle des candidats vient de calculer. Un appel à
+// `dangerAt` par case de la zone, plus un par étape de repli construite (`stepOf` relit sa case finale) ; avant, chaque groupe raffiné
+// le relisait pour chaque case atteinte.
+test("retreat: the danger of a zone cell is read once per expandTurn, not once per refined group", () => {
+	// A (#2) menace de 100 et B (#3) de 20 ou 30 les cases de x >= 7 : un groupe tire de x >= 8 et recule vers x <= 6 (danger y).
+	const parts = (cell) => ({ 2: cell.x >= 7 ? 100 : 0, 3: cell.x >= 7 ? (cell.y >= 6 ? 30 : 20) : cell.y })
+	for (const keep of [undefined, 5]) for (const k of [0, 1]) {
+		const w = world({ life: 150, mp: 8, chips: [cure(), { ...rock(0), maxRange: 3 }], enemies: [[11, 5, 30], [11, 7, 1000]] })
+		w.me.weapon = { ...gun(), maxRange: 3 }
+		w.me.weapons = [w.me.weapon]
+		const catalog = catalogFor(w.me)
+		const budget = new BookBudget()
+		budget.link(catalog.book)
+		let calls = 0
+		let zoneSize = 0
+		const env = {
+			me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat: true, summon: null, duel: null,
+			meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+			zone: (state, k, mp) => {
+				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]
+				zoneSize = cells.length
+				return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
+			},
+			dangerAt: (cell) => { calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
+			partAt: (cell, id) => parts(cell)[id] ?? 0,
+			lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+		}
+		const state = {
+			cell: w.me.cell, life: 150, tp: 10, mp: 8, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })), held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const sink = []
+		expandTurn(env, state, k, sink, keep)
+		// Étapes de repli : une par groupe raffiné au plus, la seule source d'étapes qui quittent la case de tir sans soutien.
+		const retreats = new Set(sink.filter((step) => step.finalCell !== step.shotCell && step.supports.length === 0).map((step) => step.group)).size
+		const label = `k ${k}, keep ${keep}`
+		assert.ok(retreats > 1, `${label}: several refined groups retreat (${retreats})`)
+		assert.ok(calls <= zoneSize + retreats, `${label}: ${calls} calls for ${zoneSize} zone cells and ${retreats} retreat steps`)
+	}
+})
+
 test("summoned bulb after a kill: the enemy I just killed no longer makes its cells lethal", () => {
 	// 14 PT : invocation (6) + 2 tirs (40 >= 1,1 x 30) achèvent A, qui menacerait chaque case de x >= 7 de 500 (plus que les PV du bulbe) ;
 	// B : 10. A mort, ces cases ne sont plus mortelles : le bulbe se pose sur la case valide la plus proche de B.
