@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -110,6 +110,11 @@ export class EnemyMemory {
 	private sightKey: string | null = null
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
+	/**
+	 * Soin attendu par ennemi (`expectedHeal`), avec le nombre de puces connues du calcul : relu à chaque état simulé du livre, il ne
+	 * change que si `knownChips` grandit (`observeChip`) ; sagesse et caractéristiques des puces sont fixes.
+	 */
+	private readonly heals = new Map<number, { chips: number; heal: number }>()
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -201,10 +206,18 @@ export class EnemyMemory {
 		return this.lastLife === null ? 0 : Math.max(0, this.lastLife - me.life)
 	}
 
-	/** Soin attendu par tour (`expectedHealOf` sur ses puces connues : identifiées et observées) ; 0 pour un ennemi inconnu. */
+	/**
+	 * Soin attendu par tour (`expectedHealOf` sur ses puces connues : identifiées et observées) ; 0 pour un ennemi inconnu. Mémorisé par
+	 * ennemi tant que le nombre de ses puces connues ne change pas.
+	 */
 	expectedHeal(enemyId: number): number {
 		const profile = this.profiles.get(enemyId)
-		return profile === undefined ? 0 : expectedHealOf(profile.knownChips, profile.stats.wisdom)
+		if (profile === undefined) return 0
+		const known = this.heals.get(enemyId)
+		if (known !== undefined && known.chips === profile.knownChips.length) return known.heal
+		const heal = expectedHealOf(profile.knownChips, profile.stats.wisdom)
+		this.heals.set(enemyId, { chips: profile.knownChips.length, heal })
+		return heal
 	}
 
 	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */

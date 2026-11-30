@@ -285,6 +285,30 @@ test("enemy heals in simulated turns (fight 55080673 turn 3): the melee bet on a
 	assert.equal(healer.danger, 0)
 })
 
+// Fiche 202 : le soin attendu est relu à chaque état simulé, pour chaque ennemi blessé ; ses puces ne changent pas tant que la liste des
+// puces connues ne grandit pas. Accesseur `features` compté (natif facturé à chaque accès en combat).
+test("expected heal is memoized per enemy: a depth-3 beam reads each heal chip's features at most once, same value", async () => {
+	const { expectedHealOf } = await import("../dist/Classes/Context/EnemyMemory.js")
+	const reads = new Map()
+	const counted = (id, heal, cooldown) => {
+		const features = [feature(2, heal, heal)]
+		return { id, name: `cure${id}`, cost: 4, cooldown, minRange: 0, maxRange: 5,
+			get features() { reads.set(id, (reads.get(id) ?? 0) + 1); return features } }
+	}
+	const chips = [counted(40, 40, 2), counted(41, 30, 3)]
+	const w = world({ chips: [rock()], enemies: [[10, 5, 1000, { mp: 0, chips, wisdom: 20 }]] })
+	const memory = new EnemyMemory()
+	memory.identify(w.foes[0], 1)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: (id) => memory.expectedHeal(id) })
+	assert.equal(run.result.depth, 3)
+	for (const chip of chips) assert.ok((reads.get(chip.id) ?? 0) <= 1, `${chip.name} : ${reads.get(chip.id)} lectures de features`)
+	reads.clear()
+	const expected = expectedHealOf(chips, 20)
+	assert.ok(expected > 0)
+	assert.equal(memory.expectedHeal(2), expected, "même valeur qu'un calcul direct")
+	assert.equal(memory.expectedHeal(2), expected, "et aux appels suivants")
+})
+
 test("enemy hypotheses are replaceable functions", () => {
 	const w = world({ enemies: [[10, 5, 100]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3 }

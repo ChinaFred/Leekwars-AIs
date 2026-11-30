@@ -226,7 +226,7 @@ un bonus de mes tours suivants pendant toute la durée de l'effet (protéine : 2
 poids. Un bulbe simulé ne meurt pas. Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : sa valeur
 est déjà dans le score de l'étape, il n'est jamais joué. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
-(`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown), plafonné à ses PV manquants. Cette
+(`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown ; mémorisé par ennemi tant que ses puces connues ne changent pas), plafonné à ses PV manquants. Cette
 hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche, et la part de chaque ennemi aussi (`nearestKnownOf`, entrée mémoïsée par case) ; un ennemi mort (0 PV) n'y compte plus. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
