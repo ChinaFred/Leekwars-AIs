@@ -567,7 +567,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
   "depth": 3,
   "cut": null,
-  "work": 42646,
+  "work": 51944,
   "best": {
    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
    "score": 477.84000000000003,
@@ -609,7 +609,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
   "depth": 3,
   "cut": null,
-  "work": 29642,
+  "work": 35069,
   "best": {
    "key": "/130:132:3:1+2x5:3:0/182:183:3:1+2x2:0:0>2:2x5/176:180:2:1+2x7:0:0",
    "score": 368.96400000000006,
