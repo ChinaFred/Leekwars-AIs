@@ -10,7 +10,7 @@ depend_de: [102]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 122 · La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent
 

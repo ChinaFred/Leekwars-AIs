@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : les PV qu'un ennemi regagne par soin simulé sont retirés d'abord, sans crédit ni prime de mise à mort ; journal `unchosen` sur les totaux.
+- 2026-11-30 — Livre : tuer le dernier poireau ennemi gagne même si un de ses bulbes est ciblé ; ses bulbes meurent avec lui (danger, tours simulés).
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).
 - 2026-11-30 — Livre : cycle de la protéine d'un bulbe au moins sa durée ; recharge négative ou inconnue : une par horizon (jamais NaN).
 - 2026-11-30 — Livre : le boost d'un allié vaut les dégâts qu'il prévoit (sinon contact × 0,33), sur toute sa durée, × survie d'un bulbe lanceur.

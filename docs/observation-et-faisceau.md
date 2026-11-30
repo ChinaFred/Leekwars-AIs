@@ -171,12 +171,12 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ; avec une suite, dégâts sur A + dégâts
      sur B, chacun plafonné par ses PV (`TurnOutcome.killed` : la part des cibles tuées, seule base de la prime de mise à mort) ; tour
-     gagné si A et B étaient les deux derniers vivants et meurent avec la marge ;
+     gagné (`wins`) si la cible (et B) meurt avec la marge et qu'aucun autre ennemi ne reste hors des invocations des morts (tuées avec leur invocateur, `BeamEnv.summoners` ; invocateur inconnu : elle reste) ; pas de suite sur une invocation de A ;
    - danger de la case finale = carte de danger (somme des ennemis vivants au tour réel, coffres compris) moins la part de chaque
      ennemi mort de l'état simulé (`ThreatMap.breakdownAt`, `BeamEnv.partAt`) ; si le tir tue sa cible sans gagner (avec la même marge
-     de 10 % que la victoire), sa part est retirée aussi, comme celle de la cible de la suite tuée avec la marge : un mort ne frappe plus. C'est le danger affiché (`TurnStep.danger`, plan,
-     messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort (leur combo, relu à PT réduits,
-     peut ne plus tuer) ;
+     de 10 % que la victoire), sa part et celle de ses invocations (mortes au tour simulé suivant) sont retirées aussi, comme pour la
+     cible de la suite : un mort ne frappe plus. C'est le danger affiché (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et
+     invocation ajoutés relisent celui d'avant la mise à mort (leur combo, relu à PT réduits, peut ne plus tuer) ;
    - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de
@@ -184,7 +184,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal (rien d'exposé).
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers
-   l'ennemi` seulement si le tour n'inflige aucun dégât. La pénalité létale s'ajoute dans tous les profils.
+   l'ennemi` seulement si le tour n'inflige aucun dégât ; dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost). On garde
    les 12 meilleurs groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche :
    - la **meilleure case de recul** : la case de moindre danger atteignable avec les PM qui restent après le tir (sans la part de la
@@ -206,7 +206,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque
    groupe d'actions. Cela évite qu'un plan qui investit (un boost par exemple) soit éliminé avant d'avoir payé.
    Au **tour joué** seulement (`betterPlayedStep`, niveau 1 complet ou coupé par le budget), deux rangs passent avant le score : étape
-   non mortelle d'abord, puis étape qui **gagne le combat** (`outcome.won` : le dernier ennemi meurt avec la marge de 10 %). Le combat
+   non mortelle d'abord, puis étape qui **gagne le combat** (`outcome.won`, `wins` ci-dessus, marge de 10 %). Le combat
    s'arrête dès qu'une seule équipe vit : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après.
    Une mise à mort sans la marge n'est pas promue, et les tours simulés gardent l'ordre du score (`betterStep`).
    Entre deux étapes gagnantes (`betterWin`) : d'abord celle dont le **jet minimal** tue (`TurnStep.certain` : par lancer, chaque feature à
@@ -228,8 +228,8 @@ un bonus de mes tours suivants pendant toute la durée de l'effet (protéine : 2
 poids. Un bulbe simulé ne meurt pas. Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : sa valeur
 est déjà dans le score de l'étape, il n'est jamais joué. Par hypothèse, un ennemi
 **avance vers moi de tous ses PM** (il recule s'il est classé `defensive` ET a fui à son dernier tour observé, `EnemyStanceReport.retreating` : un soigneur immobile n'est pas imaginé en fuite ; sinon il reste en place s'il ne s'est pas rapproché à ce tour, `approaching`) et ne se protège pas ; vivant, il regagne à chaque phase adverse son soin attendu
-(`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown ; mémorisé par ennemi tant que ses puces connues ne changent pas), plafonné à ses PV manquants. Cette
-hypothèse n'est pas vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
+(`EnemyMemory.expectedHeal` : puces de soin connues, sagesse de base, cadence du cooldown ; mémorisé par ennemi tant que ses puces connues ne changent pas), plafonné à ses PV manquants,
+gardés à part (`SimEnemy.regained`) : mes dégâts et ceux de mes bulbes les retirent d'abord, sans crédit ni prime. Hypothèse non vérifiée en combat. Le danger d'une case hors de la carte réelle est celui de la case connue la plus
 proche, et la part de chaque ennemi aussi (`nearestKnownOf`, entrée mémoïsée par case) ; un ennemi mort (0 PV) n'y compte plus. La case d'un ennemi après son tour est mémoïsée par (sa case, ses PM, son id, ma case finale).
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** : le tour réel compte plus que
@@ -288,7 +288,7 @@ Lignes de journal (contexte `planning`) :
   Enfin les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le combat.
-- `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
+- `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun nœud du faisceau.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible ;
   `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa

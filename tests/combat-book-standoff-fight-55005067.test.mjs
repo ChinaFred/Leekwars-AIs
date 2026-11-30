@@ -188,13 +188,13 @@ test("step 1: generation bug fixed - a lethal shot cell whose group can retreat 
 test("step 1: diagnostic names the best unchosen plan with more damage and why", () => {
 	const w = replay(5, { hiding: false })
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-	const text = unchosen(first(run), run.trace, run.catalog.book.items, w.me.mp)
+	const text = unchosen(run.result.best, run.result.beam, run.trace, run.catalog.book.items, w.me.mp)
 	assert.match(text, /unchosen with more damage: \[.*rock\+spark/)
 	assert.match(text, /reason: lethal \(danger 4\d\d(\.\d)? >= limit 244\.0\); retreat disabled/)
 	// Avec repli (T5) : toujours létal, mais la raison devient « aucune case de moindre danger à portée de PM ».
 	const w2 = replay(5)
 	const run2 = planBeam(w2.me, w2.context, w2.profile, { depth: 1 })
-	assert.match(unchosen(first(run2), run2.trace, run2.catalog.book.items, w2.me.mp), /no cell with a lower danger within 5 MP \(farthest reached: 5 MP\)/)
+	assert.match(unchosen(run2.result.best, run2.result.beam, run2.trace, run2.catalog.book.items, w2.me.mp), /no cell with a lower danger within 5 MP \(farthest reached: 5 MP\)/)
 })
 
 test("step 2: AGGRESSIVE in a duel accepts rock + spark from the dangerous shot cell; without the duel or DEFENSIVE, no change", () => {

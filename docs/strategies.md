@@ -38,7 +38,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Exécution à deux armes : équiper la 1re arme, puces, tirs du segment, équiper la suivante (1 PT), tirs ; un tir refusé ou impossible arrête les segments suivants. Un plan à deux armes contenant un laser est écarté comme tout plan laser refusé (la ligne n'est revérifiée que pour une arme).
 - **Achever puis entamer** (`FollowUp`, `expandTurn`, tous niveaux) : un tir qui tue sa cible A avec la marge `KILL_MARGIN` (1,1) sans gagner ajoute, pour chaque autre ennemi vivant B touché de la même case, le candidat « combo le moins cher qui achève A, puis B avec les PT restants ». Le tir ordinaire reste candidat : le score tranche.
 - Suite : table et classe de case de B, éclaboussure comprise ; arme en main = la dernière tirée sur A ; items tirés sur A interdits à B (hypothèse prudente : un 2e lancer permis par `maxUses` est perdu) ; pas de suite avec un soutien d'allié.
-- Suite : dégâts = A + B, chacun plafonné par ses PV ; prime `kill` sur les seules cibles tuées (`TurnOutcome.killed`) ; victoire si A et B étaient les derniers ; part de B retirée du danger s'il meurt avec la marge ; soin, bouclier ou invocation réduisent la suite d'abord, puis relisent A seul si son combo n'est plus payable.
+- Suite : dégâts = A + B, chacun plafonné par ses PV ; prime `kill` sur les seules cibles tuées (`TurnOutcome.killed`) ; victoire par `wins` ; pas de suite sur une invocation de A ; part de B retirée du danger s'il meurt avec la marge ; soin, bouclier ou invocation réduisent la suite d'abord, puis relisent A seul si son combo n'est plus payable.
 - Exécution de la suite (`TacticalPlan.followUp`) : actions sur A, puis la suite, puis déplacement final et invocation ; A mort : la suite vise B ; A vivant : elle vise A, item par item si le contrôle natif l'accepte, sinon l'item est sauté (`[Tactical] follow-up: …`). Suite au laser : plan écarté (`[Book] follow-up with a laser: fallback`).
 - **Laser d'arme** : le faisceau ne simule pas la ligne. Le plan est écarté si la ligne touche un coffre ou si les alliés touchés coûtent plus que les ennemis ne rapportent : le plan SUIVANT du faisceau le remplace (`planAct` seulement si tous sont écartés) ; sinon il note `laserAllies` (visée non optimisée, tours simulés non vérifiés).
 - **Fuite sans tir** (`penalizeFleeNoShot`) : au tour 1, une étape à 0 dégât, en recul, qui ne lance ni soin, bouclier, soutien d'allié ni invocation (un reste de bouclier n'exempte pas) perd `FLEE_NO_SHOT_WEIGHT` = 1,0 × les dégâts du meilleur tir non létal (rien si tout tir est létal). Non calibré. **Case visée** des puces de zone (`BookAim.ts`) : voir « Limites connues », « Puces de zone ».
@@ -50,8 +50,8 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 
 | Poids | Terme du tour | Kassbi | Poireautecteur | Bulbe |
 |---|---|---|---|---|
-| `attack` | dégâts utiles | 1 | 1 | 0,4 |
-| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) | 0,5 | 0,5 | 0,2 |
+| `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | 1 | 1 | 0,4 |
+| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés | 0,5 | 0,5 | 0,2 |
 | `defense` | danger exposé de la case finale (retranché), sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi | 0,5 | 0,5 | 0 |
 | `shield` | danger évité par mes boucliers | 0 | 0 | 0 |
 | `selfHeal` | mon soin | 0,5 | 2 | 0 |
@@ -60,8 +60,8 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 | `progress` | progrès vers l'ennemi, sans dégâts seulement (`PROGRESS_WEIGHT`) | 1,25 | 1,25 | 1,25 |
 | `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) | 1 | 1 | 0 |
 
-- Part d'un ennemi mort (`defense`) : `ThreatMap.breakdownAt`, `BeamEnv.partAt` ; cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés.
-- Rangs du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : non mortel, puis gagnant (`won` : dernier ennemi tué avec `KILL_MARGIN`) ; entre gagnants, `betterWin` : jet minimal qui tue, moindre danger, marge moyenne, moins de PM. Tour 1 mortel : si tous le sont, `survival` départage (0 : dégâts ; 1 : moins exposé). Létal : exposé ≥ PV + soin ; duel : « Profondeur et budget ».
+- Part d'un ennemi mort (`defense`) : `ThreatMap.breakdownAt`, `BeamEnv.partAt` ; cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent, et ses invocations : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés.
+- Rangs du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : non mortel, puis gagnant (`wins` : `KILL_MARGIN`, plus d'ennemi hors invocations des morts) ; entre gagnants, `betterWin` : jet minimal tueur, moindre danger, marge moyenne, moins de PM. Tours 1 tous mortels : `survival` départage (0 : dégâts ; 1 : moins exposé). Létal : exposé ≥ PV + soin ; duel : « Profondeur et budget ».
 
 ### Profondeur et budget du faisceau
 - Niveau 1 toujours complet ; niveaux 2 et 3 **toujours tentés** (`worthDeepening`, seul `deepen: false` l'interdit), bornés par le seul budget (règle des 30 % retirée). Pas de niveau de plus si le meilleur tour 1 gagne (`skipped level 2: turn 1 wins the fight`) ou si tous les nœuds ont le même tour 1, un seul nœud compris (`unanimous turn 1`) : il ne changerait pas le tour joué.
@@ -74,7 +74,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Aux tours simulés 2 et 3, l'ennemi avance vers moi de ses PM, sauf : posture `defensive` ET fuite à son DERNIER tour observé (`EnemyStanceReport.retreating`, `retreatFromMe` : il recule) ; ou pas rapproché à son dernier tour observé (`approaching` faux, `stayStill` : il reste en place ; sans observation : il avance).
 - Sans tir promis, le meilleur enchaînement peut rester sur place : il est exécuté, et l'approche passive avance après 3 tours passifs (un bulbe, qui n'en a pas, reste immobile). Hypothèse non vérifiée : un ennemi qui alterne fuite et immobilité est simulé immobile après un tour immobile ; armure adverse non simulée.
 - **Soin simulé** : à chaque phase adverse simulée (y compris celle qui suit le tour réel), un ennemi vivant regagne `EnemyMemory.expectedHeal` = Σ de ses puces de soin connues de soin moyen × (1 + sagesse de base / 100) / max(1, cooldown), plafonné à ses PV manquants ; ni critique, ni boost de sagesse, ni PT, ni bulbes.
-- Une mise à mort au tour réel reste une mise à mort ; aux tours simulés, victoire et prime lisent les PV soignés. Ligne `[Book] enemy heal per simulated turn`. Risque : un soin surestimé rend tout tir « inutile » et Kassbi attend ; limite létale inchangée.
+- Une mise à mort au tour réel reste une mise à mort ; aux tours simulés, la victoire lit les PV soignés. Les PV regagnés sont gardés à part (`SimEnemy.regained`) : mes dégâts et ceux de mes bulbes les retirent d'abord, sans crédit ni prime (fiche 113 ; avant, crédités de nouveau : attendre valait plus contre un soigneur). Ligne `[Book] enemy heal per simulated turn`. Limite létale inchangée.
 - PT et PM de départ d'un tour simulé (`catalogFor`, `base`) : le total du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas ce qu'il reste au plan ; le tour joué garde le reste. Livre dimensionné sur ce total.
 - Dégâts pris au tour simulé suivant : `DAMAGE_TAKEN_FRACTION` = 0,5 × danger exposé de la case finale (boucliers déduits, morts retirés). Heuristique. Mes dégâts tiennent compte des critiques espérés : `criticalFactorOf(agilité)` = 1 + 0,3 × min(1, agilité / 1000) (`CRITICAL_FACTOR` = 1,3, `CombatBook.ts`), pour mes tirs et ceux d'un bulbe simulé.
 
@@ -140,7 +140,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 
 ### Cibles et invocations ennemies
 - `Targets.ts` : `isSummon` = `instanceof Bulb` ; `livingTargets`, une seule règle pour le livre, le plan conjoint, le plan B et l'approche passive (`hitMe` passé par le contexte du tour).
-- Tant qu'un ennemi non invoqué est vivant, une invocation qui n'a pas pu me toucher de tout le combat (`EnemyMemory.mayHaveHitMe` : ni dégât attribué, ni suspicion) n'est pas une cible : ni dégâts, ni prime de mise à mort, ni progrès vers elle. Tuer le dernier poireau compte comme victoire.
+- Tant qu'un ennemi non invoqué est vivant, une invocation qui n'a pas pu me toucher de tout le combat (`EnemyMemory.mayHaveHitMe` : ni dégât attribué, ni suspicion) n'est pas une cible : ni dégâts, ni prime de mise à mort, ni progrès vers elle. Tuer le dernier poireau gagne, même si une de ses invocations est ciblée (`BeamEnv.summoners` ; invocateur inconnu : elle reste).
 - Dégât attribué à une invocation (`EnemyProfile.damageToMe`) : effet sur moi dont elle est le lanceur, ou perte de PV quand elle était le seul ennemi vivant.
 - Elle reste un obstacle (`Cell.entity`) et compte dans la carte de danger, les positions du plan et `ThreatMap.enemyCount`. Passivité (distance, PV, nombre d'ennemis) et duel (PV) ne comptent que les cibles. Ligne `[Book] summons not targeted` (`PLANNING`) ; plan B : `targets <cibles>/<vivants>`.
 - Risques : bulbe qui soigne son invocateur ignoré ; bulbe qui bloque une ligne de tir non modélisé ; un bulbe armé à portée quand le poireau me frappe devient suspect, donc cible (suspicion prudente, faux suspects possibles).
