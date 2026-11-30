@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 3
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -13,11 +13,15 @@ import type { BulbModel } from "./BookSummon.js"
  *
  * - Horizon : `N_eff = Σ_{k=1..R} S(k−1)`, S = survie du bulbe après k tours de bulbe (`BULB_SURVIVAL`), R = `SUMMON_HORIZON`.
  * - Par tour de bulbe : un bandage (soin sur moi, au plus ce qui me manque), un caillou ; la protéine (+force, `cover` de mes tours) prend
- *   les PT d'un tour sur `cycle` (sa recharge) : V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
+ *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
+ *   V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour (somme des soins ≤ manquants + dégâts × N_eff) ;
  *   caillou P̂ = u_p × dégâts du caillou ; protéine B̂ = u_b × cover × D̂ × γ / (100 + force) (D̂ : mes dégâts par tour à PT pleins).
  * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants) et la protéine (ne s'empile pas) ne
  *   comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
+ * - PV ennemis : les dégâts du caillou et de la protéine sur l'horizon, en PV, ne dépassent pas ce que les ennemis vivants peuvent encore
+ *   perdre après mon tour (`SummonFacts.enemyLife`) : s'ils les dépassent, les deux termes sont réduits d'un même facteur, sinon la
+ *   valeur est inchangée ; à 0 PV, il reste le soin. Majorant : mes propres tirs des tours suivants prennent aussi ces PV.
  * - Pas comptés : le leurre (bulbe pris pour cible : dégâts évités, hypothèse non mesurable), l'invocation critique (× 1,2).
  *
  * Constantes MESURÉES sur l'archive (17 bulbes chétifs, 7 combats, tous posés par l'ancienne règle d'invocation de fin de tour : petits
@@ -60,10 +64,19 @@ export interface BulbWorth {
 	/** Mes tours couverts par ce boost : sa durée d'effet. Le moteur le fait tomber au début du tour du bulbe T + durée, donc il couvre
 	 * mes tours T + 1 à T + durée (protéine, durée 2 : 2 tours ; avant : durée − 1 = 1, sous-estimé de moitié ; combats 55084891, 55084979). */
 	readonly cover: number
-	/** Recharge de cette puce : tours d'un cycle (un tour de protéine, les autres au soin et au caillou). */
+	/** Tours d'un cycle (un tour de protéine, les autres au soin et au caillou) : sa recharge, au moins sa durée (`cycleOf`). */
 	readonly cycle: number
 	/** Dégâts moyens d'un lancer de sa meilleure puce à dégâts (force du bulbe, critiques espérés), avant boucliers ennemis. */
 	readonly pebble: number
+}
+
+/**
+ * Tours d'un cycle de la protéine : sa recharge, jamais moins que sa durée (relancée avant la fin de son effet, elle ne s'empile pas) ni
+ * que 1. Recharge négative (une fois par combat), absente ou non finie (lecture prudente, comme `chipUsesOf`) : une protéine sur
+ * l'horizon, `SUMMON_HORIZON` tours (avant : 1 tour, une protéine à chaque tour, ou `NaN`).
+ */
+function cycleOf(cooldown: number, cover: number): number {
+	return Math.max(1, cover, Number.isFinite(cooldown) && cooldown >= 0 ? cooldown : SUMMON_HORIZON)
 }
 
 export function bulbWorthOf(model: BulbModel): BulbWorth {
@@ -78,7 +91,7 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 		if (gain <= boost) continue
 		boost = gain
 		cover = Math.min(...strength.map((item) => item.turns))
-		cycle = Math.max(1, aid.chip.cooldown)
+		cycle = cycleOf(aid.chip.cooldown, cover)
 	}
 	let pebble = 0
 	for (const chip of model.chips) pebble = Math.max(pebble, meanDamage(chip, model.strength) * model.critical)
@@ -110,9 +123,12 @@ export interface SummonFacts {
 	readonly damage: number
 	/** J'ai déjà un bulbe vivant (sur le terrain ou invoqué dans l'enchaînement). */
 	readonly hasBulb: boolean
+	/** PV que les ennemis vivants peuvent encore perdre après mon tour (somme de leurs PV restants) ; absent : pas de plafond. */
+	readonly enemyLife?: number
 }
 
-/** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids) et total `turns × perTurn`. */
+/** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids, caillou et protéine déjà plafonnés par les PV
+ * ennemis) et total `turns × perTurn`. */
 export interface SummonValue {
 	/** N_eff. */
 	readonly turns: number
@@ -132,9 +148,18 @@ export function summonValue(
 	const first = !facts.hasBulb
 	const missing = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
 	const heal = first ? weights.selfHeal * BULB_BEHAVIOR.heal * Math.min(worth.heal, missing) : 0
-	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble
 	const force = first && !facts.boosted ? facts.damage * worth.boost / (100 + Math.max(0, facts.force)) : 0
-	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * force
+	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
+	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
+	// protéine, ses dégâts (le caillou seul) sont plus petits : le plafond tient.
+	const stone = BULB_BEHAVIOR.pebble * worth.pebble
+	const lift = BULB_BEHAVIOR.boost * worth.cover * force
+	const withBoost = weights.attack * lift >= heal + weights.attack * stone
+	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
+	const left = facts.enemyLife === undefined ? Infinity : Math.max(0, facts.enemyLife)
+	const cap = dealt <= left ? 1 : left / dealt
+	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * cap
+	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * force * cap
 	const steady = heal + pebble
 	const perTurn = Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
 	return { turns, perTurn, heal, boost, pebble, total: turns * perTurn }

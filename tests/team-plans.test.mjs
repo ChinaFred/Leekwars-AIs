@@ -32,6 +32,7 @@ function teamWorld({ bulb = true } = {}) {
 	plans.resetTeamPlans()
 	profiles.resetTeamProfiles()
 	support.resetAllyTp()
+	support.resetPlannedDamage()
 	reserve.resetAllyPlansReserve()
 	const ally = {
 		id: 9, name: bulb ? "puny_bulb" : "Sub", level: 10, life: 100, maxLife: 100, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0,
@@ -133,6 +134,29 @@ test("bulb: a leader plan with a follow-up is executed as is, follow-up included
 		assert.deepEqual(actions, ["shoot", "equip", "shoot"], "A, swap to the pistol, then B")
 	})
 	assert.deepEqual([world.enemy.life <= 0, other.life], [true, 278])
+})
+
+// Fiche 109 (journal 55084891, tour 28 : le plan du chef pour son bulbe retenait la protéine, s 82,5, contre le bandage, s 30,8, avec
+// `dmg 0.0` sur les trois tours de son enchaînement). Kassbi blessé (100/300, tirs de 50), ennemi à 25 cases : son livre ne prévoit aucun
+// tir aux tours suivants ; le bulbe (4 PT) n'a les PT que d'une puce. Avant : protéine (gain d'un tour, 90, x 1,5) contre 2 x 30.
+test("leader: the plan it computes for its bulb bandages it rather than boosting the damage it does not plan", () => {
+	const { world, ally } = teamWorld()
+	world.me.life = 100
+	world.me.agility = 0
+	world.me.weapon = { ...world.me.weapon, features: [{ type: 1, minValue: 50, maxValue: 50 }] }
+	world.me.weapons = [world.me.weapon]
+	world.enemy.cell.entity = null
+	world.enemy.cell = world.cell(30, 5)
+	world.enemy.cell.entity = world.enemy
+	Object.assign(ally, { tp: 4, maxTP: 4 })
+	ally.chips = [
+		{ id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: false, features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] },
+		{ id: 310, name: "protein", cost: 3, cooldown: 3, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false, features: [{ type: 6, minValue: 80, maxValue: 100, turns: 2 }] }
+	]
+	const lines = captureLines(kassbi.turn)
+	const sent = lines.find((text) => text.startsWith("[Team] plan sent to #9")) ?? ""
+	assert.ok(sent.includes("ally heal #1") && !sent.includes("ally boost"), teamLines(lines))
+	assert.ok(support.plannedDamageOf(world.me.id)?.every((turn) => turn.damage === 0), JSON.stringify(support.plannedDamageOf(world.me.id)))
 })
 
 test("leader: it computes a plan for its bulb and sends it; the bulb executes it as is, without a search of its own", () => {

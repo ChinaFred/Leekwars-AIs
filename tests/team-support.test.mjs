@@ -10,6 +10,7 @@ const orders = await import("../dist/Team/TeamOrders.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
+const { BULB_BEHAVIOR, BULB_SURVIVAL } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
@@ -155,17 +156,72 @@ const strengthChip = (overrides = {}) => ({
 	features: [{ type: 6, minValue: 80, maxValue: 80, turns: 3 }], ...overrides
 })
 const bigGun = { id: 91, name: "big gun", cost: 5, minRange: 1, maxRange: 7, needsLos: false, maxUses: 2, features: [{ type: 1, minValue: 50, maxValue: 50 }] }
-const armedLeek = (id, name) => ({ ...leek(id, name, 300), tp: 10, strength: 100, agility: 0, weapons: [bigGun], weapon: bigGun })
+const armedLeek = (id, name) => ({ ...leek(id, name, 300), tp: 10, mp: 3, strength: 100, agility: 0, weapons: [bigGun], weapon: bigGun })
+const near = (actual, expected, message = "") => assert.ok(Math.abs(actual - expected) < 1e-9, `${message} ${actual} != ${expected}`)
+const LEEK_CASTER = { bulb: false }
+const BULB_CASTER = { bulb: true }
+const strengthBoost = (turns, gain = 80) => [{ chip: strengthChip(), stat: "strength", gain, turns, cost: 3 }]
 
-test("ally boost value: the ally's extra damage per turn (best item, its PT) times the turns covered after this one", () => {
+/**
+ * L'allié Sub (#4) en (5,7) et un ennemi de 3 PM en `enemyAt`, sans monde de tour : `Fight` donne le tour et les ennemis vivants.
+ * Par défaut l'ennemi est en (10,5), à 7 cases : le gros canon de Sub (portée 7) le touche dès son prochain tour (contact).
+ */
+function boostScene(enemyAt = [10, 5], turn = 5) {
 	support.resetAllyTp()
-	const ally = armedLeek(4, "Sub")
-	// 2 tirs de 50 x (1 + force/100) : 200 à 100 de force, 280 à 180 ; protein 3 tours -> 2 tours de l'allié couverts.
+	support.resetPlannedDamage()
+	const ally = { ...armedLeek(4, "Sub"), cell: { id: 1, x: 5, y: 7 } }
+	const enemy = { id: 2, name: "enemy", life: 300, mp: 3, cell: { id: 2, x: enemyAt[0], y: enemyAt[1] } }
+	globalThis.Fight = { turn, getAliveEnemies: () => [enemy] }
+	// 2 tirs de 50 x (1 + force/100) : 200 à 100 de force, 280 à 180 : un tour de tir de Sub gagne 80 avec +80 de force.
+	const turnGain = support.allyTurnDamage(ally, 180, 10, 0) - support.allyTurnDamage(ally, 100, 10, 0)
+	return { ally, turnGain }
+}
+
+// Fiche 109 (réécrit) : avant, la valeur était le gain d'un tour de l'allié à tous ses PT x (durée - 1) : 160 pour une durée de 3, 0 pour
+// une durée de 1. Sans dégâts prévus connus de l'allié (un autre poireau : son plan est dans son module), c'est le modèle de contact.
+test("ally boost value: without planned damage, the ally's extra damage per turn (best item, its PT) on each covered turn, at the usage rate", () => {
+	const { ally, turnGain } = boostScene()
 	assert.equal(support.allyTurnDamage(ally, 100, 10, 0), 200)
-	const items = [{ chip: strengthChip(), stat: "strength", gain: 80, turns: 3, cost: 3 }]
-	assert.equal(support.allyBoostValue(ally, items), 160)
-	assert.equal(support.allyBoostValue({ ...ally, effects: [{ type: 6, turns: 1, value: 50 }] }, items), 0, "already boosted")
-	assert.equal(support.allyBoostValue(ally, [{ ...items[0], turns: 1 }]), 0, "no turn of the ally covered")
+	assert.equal(turnGain, 80)
+	// Protéine de 3 tours, allié au contact : ses 3 tours suivants couverts, chacun au taux d'usage mesuré (0,33).
+	near(support.allyBoostValue(ally, strengthBoost(3), LEEK_CASTER), 3 * BULB_BEHAVIOR.boost * 80)
+	assert.equal(support.allyBoostValue({ ...ally, effects: [{ type: 6, turns: 1, value: 50 }] }, strengthBoost(3), LEEK_CASTER), 0, "already boosted")
+	assert.ok(support.allyBoostValue(ally, strengthBoost(1), LEEK_CASTER) > 0, "a duration of 1 covers the ally's next turn")
+})
+
+// Fiche 109, test D. Le moteur retire un effet au début du tour de son LANCEUR : lancé sur un autre, il couvre `durée` tours de la cible
+// (avant : durée - 1). Sans dégâts prévus : premier tir possible au tour s = max(1, ceil((distance - portée max) / (ses PM + PM ennemis)))
+// (modèle de contact du livre, l'allié n'a pas encore bougé), puis le taux d'usage du boost (0,33) ; un bulbe lanceur : chaque tour couvert
+// pondéré par sa survie (le moteur retire les effets d'un lanceur mort).
+test("ally boost gain, contact model: every covered turn where the ally can shoot, at the usage rate; a bulb's boost weighted by its survival", () => {
+	const { ally, turnGain } = boostScene()
+	const one = support.allyBoostGain(ally, strengthBoost(1), LEEK_CASTER)
+	near(one, BULB_BEHAVIOR.boost * turnGain, "duration 1: one turn of the ally covered (0 before)")
+	near(support.allyBoostGain(ally, strengthBoost(2), LEEK_CASTER), 2 * one, "duration 2: two turns (one before)")
+	near(support.allyBoostGain(ally, strengthBoost(2), BULB_CASTER), one * (BULB_SURVIVAL[1] + BULB_SURVIVAL[2]), "a bulb caster: survival after 1 and 2 turns")
+	// Ennemi à 15 cases (portée 7, 3 + 3 PM) : premier tir au 2e tour de l'allié ; à 27 cases, au 4e.
+	const middle = boostScene([18, 5]).ally
+	near(support.allyBoostGain(middle, strengthBoost(2), LEEK_CASTER), one, "contact at its 2nd turn: only that turn")
+	const far = boostScene([30, 5]).ally
+	assert.equal(support.allyBoostGain(far, strengthBoost(2), LEEK_CASTER), 0, "no shot possible while the boost lasts")
+	near(support.allyBoostGain(far, strengthBoost(4), LEEK_CASTER), one, "contact at its 4th turn, the last covered")
+})
+
+// Fiche 109. Le plan de l'allié calculé dans ce module ce tour (le chef, pour ses bulbes) donne les dégâts de ses tours simulés suivants
+// et la force qui les a donnés : un tour couvert vaut dégâts prévus x gain / (100 + force). Si cette force comprend déjà le boost (la
+// protéine du bulbe simulée dans l'enchaînement du chef), la même formule donne le même gain. Au-delà de ses tours simulés : le contact.
+test("ally boost value, planned damage: each covered turn is worth its planned damage x gain / (100 + strength); beyond, the contact model", () => {
+	const { ally, turnGain } = boostScene()
+	const contact = BULB_BEHAVIOR.boost * turnGain
+	support.notePlannedDamage(4, [{ damage: 0, strength: 100 }, { damage: 0, strength: 100 }])
+	assert.equal(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 0, "it plans no damage: nothing, even at contact")
+	support.notePlannedDamage(4, [{ damage: 200, strength: 100 }])
+	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 200 * 80 / 200 + contact, "planned next turn, contact model after")
+	near(support.allyBoostValue(ally, strengthBoost(2), BULB_CASTER), BULB_SURVIVAL[1] * 80 + BULB_SURVIVAL[2] * contact)
+	support.notePlannedDamage(4, [{ damage: 280, strength: 180 }, { damage: 0, strength: 100 }])
+	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 80, "boost already in the planned strength: same gain")
+	globalThis.Fight.turn++
+	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 2 * contact, "a plan of another turn is not read")
 })
 
 /** Puce de boost utilisable : `canUseChip` (PT, recharge, portée), `useChip` (action `boost:#id`). */
@@ -182,6 +238,8 @@ function giveBoost(world, chip = strengthChip()) {
 	}
 }
 
+// Fiche 109 (réécrit) : 160 avant (gain d'un tour à tous ses PT x (durée 3 - 1)) ; Sub est au contact et son plan n'est pas connu de ce
+// module : modèle de contact, 3 tours couverts x 0,33 x 80 = 79,2.
 test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra damage worth a shot; never with allyBoost 0", () => {
 	for (const [allyBoost, boosted] of [[0, false], [2, true]]) {
 		orders.resetTeamOrders()
@@ -193,7 +251,7 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 		assert.ok(world.actions.includes("shoot"))
 		if (boosted) {
 			assert.equal(world.actions[0], "boost:4", "cast before the shots")
-			assert.match(chosenLine(lines), /ally boost:protein>#4 160\.0/)
+			assert.match(chosenLine(lines), /ally boost:protein>#4 79\.2/)
 		}
 	}
 })
@@ -205,4 +263,60 @@ test("bulb: the kamikaze profile boosts an allied leek rather than firing its se
 	giveBoost(world)
 	bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
 	assert.deepEqual(world.actions, ["boost:0", "shoot"])
+})
+
+/**
+ * Fiche 109, tests A et B (journal 55084891, tour 28). Bulbe chétif (4 PT, poids `BULB_WEIGHTS`), protéine (+90 de force, 2 tours) et
+ * bandage prêts, une seule des deux payable ; Kassbi à 2 cases (à portée des deux), à 210 PV sur 564, ennemi à 27 cases de lui. `planned` :
+ * les dégâts des tours simulés suivants de l'enchaînement de Kassbi, laissés par son livre ce tour (`notePlannedDamage`). Rend les actions.
+ */
+function bulbAidTurn(planned) {
+	orders.resetTeamOrders()
+	support.resetAllyTp()
+	support.resetPlannedDamage()
+	const kassbi = { ...armedLeek(0, "Kassbi"), life: 210, maxLife: 564 }
+	const world = bulbWorld({ ally: kassbi, allyAt: [5, 7], enemyAt: [30, 5] })
+	const me = world.me
+	me.tp = 4
+	me.chips = [healChip(), strengthChip({ features: [{ type: 6, minValue: 80, maxValue: 100, turns: 2 }] })]
+	me.canUseChip = (candidate, target) => candidate.currentCooldown === 0 && candidate.cost <= me.tp &&
+		distance(me.cell, target.cell) >= candidate.minRange && distance(me.cell, target.cell) <= candidate.maxRange
+	me.useChip = (candidate, target) => {
+		world.actions.push(`${candidate.name}:${target.id}`)
+		me.tp -= candidate.cost
+		candidate.currentCooldown = candidate.cooldown
+		return 1
+	}
+	support.notePlannedDamage(0, planned)
+	bulbTurn.playBulbTurn(new LeekProfile(BULB_WEIGHTS))
+	return world.actions
+}
+
+// Test A. Avant : la protéine valait le gain d'un tour de Kassbi à tous ses PT (90), x 1,5, contre 2 x 30 pour le bandage : protéine.
+test("bulb: its protein on the leader is worth the damage the leader plans: none planned, the bulb bandages the wounded leader", () => {
+	const actions = bulbAidTurn([{ damage: 0, strength: 100 }, { damage: 0, strength: 100 }])
+	assert.ok(actions.includes("bandage:0") && !actions.includes("protein:0"), actions.join(","))
+})
+
+// Test B (garde-fou, passe aussi avant) : 200 dégâts prévus au tour suivant, 0,88 x 200 x 90 / 200 = 79,2, x 1,5 contre 60 : la protéine.
+test("bulb: with 200 damage planned by the leader at its next turn, the protein stays chosen", () => {
+	const actions = bulbAidTurn([{ damage: 200, strength: 100 }])
+	assert.ok(actions.includes("protein:0") && !actions.includes("bandage:0"), actions.join(","))
+})
+
+// Fiche 109 : le livre du chef laisse, pour ce tour, les dégâts et la force de chaque tour simulé après le tour 1 de son meilleur
+// enchaînement (suite comprise) ; un autre tour ne les lit pas.
+test("leader: its book plan leaves the damage of its later simulated turns for the boosts of its bulbs, for this turn only", () => {
+	orders.resetTeamOrders()
+	support.resetPlannedDamage()
+	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi" })
+	const lines = captureLines(kassbi.turn)
+	const best = lines.find((text) => text.startsWith("[Book] beam ")) ?? ""
+	const damages = [...best.matchAll(/ dmg (\d+\.\d)/g)].map((match) => match[1])
+	assert.ok(damages.length >= 2, best)
+	const planned = support.plannedDamageOf(world.me.id)
+	assert.deepEqual(planned.map((turn) => turn.damage.toFixed(1)), damages.slice(1), best)
+	assert.ok(planned.some((turn) => turn.damage > 0) && planned.every((turn) => turn.strength === 0), JSON.stringify(planned))
+	globalThis.Fight.turn++
+	assert.equal(support.plannedDamageOf(world.me.id), null)
 })

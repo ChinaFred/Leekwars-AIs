@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 52
+// file version: 54
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -15,6 +15,7 @@ import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
 
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
@@ -221,9 +222,12 @@ export interface SummonEnv {
 	readonly weights: ValueWeights
 	/** Mes dégâts moyens par tour à PT pleins avec cette force (`allyTurnDamage`, D̂ de la valeur moyenne), mémoïsés par force. */
 	damageAt(force: number): number
-	/** Gain estimé d'un boost de bulbe sur moi (`allyBoostGain`, « déjà boosté » jugé sur l'état simulé), mémoïsé par puce : choix d'un bulbe du terrain. */
+	/**
+	 * Gain estimé d'un boost de bulbe sur moi (`allyBoostGain`, « déjà boosté » jugé sur l'état simulé ; mes dégâts prévus, que cette
+	 * recherche donne, pas encore connus : modèle de contact), mémoïsé par puce : choix d'un bulbe du terrain.
+	 */
 	leaderBoost(aid: BulbAid): number
-	/** Valeur d'un boost de bulbe sur un poireau allié du tour 1 (`allyBoostValue` : ses effets actifs comptent), mémoïsée. */
+	/** Valeur d'un boost de bulbe sur un poireau allié du tour 1 (`allyBoostValue` : ses effets actifs et ses dégâts prévus comptent), mémoïsée. */
 	allyBoost(ally: AllyTarget, aid: BulbAid): number
 }
 
@@ -1051,7 +1055,8 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * (`chooseSummonCell` : non mortelle, proche d'un ennemi vivant ; danger de ma carte sans les morts de mon tour), mémoïsée par état sur
  * les ennemis VIVANTS. Valeur : moyenne `N_eff × V̄` (`summonValue`, `BookSummonValue.ts`) sur ce que je laisse : mes PV après mon soin
  * (`heal`), les dégâts que j'encaisse par tour (`taken`), ma force boostée ou non, mes dégâts par tour à PT pleins (`SummonEnv.damageAt`)
- * et la présence d'un bulbe vivant. `left` et `followLeft` : PV de ma cible et de celle de la suite après mon tir.
+ * et la présence d'un bulbe vivant, plafonnée par les PV que les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
+ * et `followLeft` : PV de ma cible et de celle de la suite après mon tir.
  */
 function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number): SummonStep | null {
 	const summon = env.summon!
@@ -1086,9 +1091,11 @@ function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft:
 	let force = env.catalog.base.strength
 	for (const buff of state.buffs) if (buff.stat === "strength") force += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
+	let enemyLife = 0
+	for (const life of lives) if (life > 0) enemyLife += life
 	const value = summonValue(option.worth, summon.weights, {
 		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
-		hasBulb: state.bulbs.length > 0
+		hasBulb: state.bulbs.length > 0, enemyLife
 	})
 	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value }
 }
@@ -1441,10 +1448,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const items = byChip.get(boost.chip)
 			if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
 		}
+		// Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`).
+		const caster = { bulb: isAllySummon(env.me) }
 		for (const [chip, items] of byChip) {
 			for (const ally of env.allies) {
 				if (!permitted(ally, "boost")) continue
-				const value = allyBoostValue(ally.entity, items)
+				const value = allyBoostValue(ally.entity, items, caster)
 				if (value > 0) allyOptions.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
 			}
 		}

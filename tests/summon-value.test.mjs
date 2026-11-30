@@ -45,6 +45,27 @@ test("bulb worth: heal, protein (gain, turns covered, cycle) and pebble read fro
 	assert.deepEqual([noBoost.boost, noBoost.cover], [0, 0], "no protein in the kit: no boost value")
 })
 
+// Fiche 109, commit 2. Avant : `cycle = max(1, recharge)` : 1 pour une recharge de -1 (une fois par combat) ou de 1 (total 55,95 au lieu
+// de 24,36 : une protéine comptée à chaque tour alors qu'elle ne s'empile pas), NaN sans recharge. Le bulbe chétif (recharge 3, durée 2) ne
+// change pas.
+test("bulb worth: the protein cycle is at least its duration; a negative or unknown cooldown gives one protein over the horizon, never NaN", () => {
+	const withProtein = (cooldown) => {
+		const kitted = kit().map((item) => item.name === "protein" ? { ...item, cooldown } : item)
+		return bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: kitted }, 49))
+	}
+	const total = (bulb) => summonValue(bulb, weights, facts).total
+	assert.deepEqual([worth.cycle, worth.cover, total(worth).toFixed(2)], [3, 2, "24.36"], "the puny bulb: unchanged")
+	assert.deepEqual([withProtein(1).cycle, withProtein(1).cover], [2, 2], "cooldown 1, duration 2: no stacking, one protein every 2 turns")
+	const once = withProtein(-1)
+	assert.equal(once.cycle, SUMMON_HORIZON, "once per fight: one protein over the horizon")
+	assert.ok(Number.isFinite(total(once)) && total(once) <= total(worth) + 1e-9, `${total(once)} <= ${total(worth)}`)
+	for (const unknown of [undefined, Number.NaN, Number.POSITIVE_INFINITY]) {
+		const read = withProtein(unknown)
+		assert.ok(Number.isFinite(total(read)), `cooldown ${unknown}: ${total(read)}`)
+		assert.equal(read.cycle, once.cycle, `cooldown ${unknown}: read as once per fight (prudent, like chipUsesOf)`)
+	}
+})
+
 test("my weights are read once from the objective by unit evaluations", () => {
 	assert.deepEqual(weights, { attack: 1, selfHeal: 0.5 })
 	assert.deepEqual(valueWeights(OBJECTIVES.heal), { attack: 0.2, selfHeal: 1 })
@@ -101,6 +122,36 @@ test("diminishing returns: with a bulb already alive, only the pebble remains (o
 	assert.deepEqual([second.heal, second.boost], [0, 0])
 	near(second.total, turns * weights.attack * BULB_BEHAVIOR.pebble * worth.pebble)
 	assert.ok(second.total < first.total, "the second candidate is worth less than the first")
+})
+
+// Fiche 108 : le caillou et la protéine ne peuvent pas faire perdre aux ennemis plus de PV qu'il ne leur en reste après mon tour. Avant :
+// 24,36 que le dernier ennemi ait 600, 30, 5 ou 0 PV. Le soin, lui, ne lit que mes PV manquants.
+test("enemy HP left: the damage terms never exceed what the living enemies can still lose; above it, today's value; the heal is untouched", () => {
+	const today = summonValue(worth, weights, facts)
+	assert.equal(today.total.toFixed(2), "24.36")
+	const at = (enemyLife, extra = {}) => summonValue(worth, weights, { ...facts, ...extra, enemyLife })
+	near(at(600).total, today.total, "600 HP: more than the damage of the horizon, the value of today")
+	near(at(30).total, today.total, "30 HP: still more than 24.36 HP of damage")
+	assert.ok(at(5).total < at(30).total && at(0).total < at(5).total, `${at(30).total} > ${at(5).total} > ${at(0).total}`)
+	assert.ok(at(5).total <= 5 + 1e-9, "intact (no heal): at most the 5 HP left, in points of attack 1")
+	assert.deepEqual([at(0).pebble, at(0).boost, at(0).total], [0, 0, 0], "0 HP: no damage term")
+	// Blessé : le soin est le même aux quatre valeurs ; à 0 PV il ne reste que lui.
+	const wounded = { missing: 120, taken: 20 }
+	const heals = [600, 30, 5, 0].map((life) => at(life, wounded).heal)
+	assert.ok(heals[0] > 0 && heals.every((heal) => heal === heals[0]), heals.join(" "))
+	near(at(0, wounded).total, turns * heals[0], "0 HP: the heal alone")
+	near(at(600, wounded).total, summonValue(worth, weights, { ...facts, ...wounded }).total)
+	// Jamais au-dessus de la valeur d'aujourd'hui, jamais croissante quand les PV ennemis baissent.
+	for (const extra of [{}, wounded, { boosted: true }, { hasBulb: true }]) {
+		const free = summonValue(worth, weights, { ...facts, ...extra }).total
+		let previous = Infinity
+		for (const life of [1000, 100, 30, 24, 20, 12, 8, 5, 2, 1, 0]) {
+			const value = at(life, extra)
+			assert.ok(value.total <= free + 1e-9 && value.total <= previous + 1e-9, `${JSON.stringify(extra)} ${life} HP: ${value.total}`)
+			if (value.heal === 0) assert.ok(value.total <= weights.attack * life + 1e-9, `${life} HP: no heal, the whole value is damage, within the HP left`)
+			previous = value.total
+		}
+	}
 })
 
 test("value does not depend on anything but its facts: the same facts give the same value (no turn, no depth)", () => {

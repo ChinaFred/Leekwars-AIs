@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
@@ -140,10 +140,15 @@ export interface TacticalPlan {
 	readonly futureRouteDistance?: number
 	readonly searchStatus?: string
 	/**
-	 * Livre seulement : tours SIMULÉS après celui-ci par le meilleur enchaînement (`turns`, 0 = profondeur 1) et première arme
-	 * qu'il y utilise (`weapon`, null si aucune). Lu par `equipOpeningWeapon` ; absent = plan sans livre (repli).
+	 * Livre seulement : tours SIMULÉS après celui-ci par le meilleur enchaînement (`turns`, 0 = profondeur 1), première arme
+	 * qu'il y utilise (`weapon`, null si aucune) et, pour chacun dans l'ordre, ses dégâts prévus (`outcome.damage`, suite comprise) et
+	 * la force qui les a donnés (`planned`). Lu par `equipOpeningWeapon` et la valeur d'un boost d'allié (`AllySupport.ts`) ; absent =
+	 * plan sans livre (repli).
 	 */
-	readonly later?: { readonly turns: number; readonly weapon: Weapon | null }
+	readonly later?: {
+		readonly turns: number; readonly weapon: Weapon | null
+		readonly planned: ReadonlyArray<{ readonly damage: number; readonly strength: number }>
+	}
 	readonly state?: { readonly turn: number; readonly enemies: ReadonlyArray<{ enemy: Entity; cell: Cell }> }
 }
 

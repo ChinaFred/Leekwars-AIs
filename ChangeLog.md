@@ -4,6 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : cycle de la protéine d'un bulbe au moins sa durée ; recharge négative ou inconnue : une par horizon (jamais NaN).
+- 2026-11-30 — Livre : le boost d'un allié vaut les dégâts qu'il prévoit (sinon contact × 0,33), sur toute sa durée, × survie d'un bulbe lanceur.
+- 2026-11-30 — Livre : la valeur d'un bulbe invoqué est plafonnée par les PV ennemis restants après mon tour (caillou et protéine ; le soin inchangé).
 - 2026-11-30 — Bulbes : plafond de la carte de danger d'un bulbe relatif à son compteur d'entrée (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %) ; un bulbe entré tard garde sa carte et son livre.
 - 2026-11-30 — Bulbes : un bulbe qui exécute le plan du chef ne calcule plus sa zone ni sa carte de danger ; décisions inchangées, compteur plus bas pour les bulbes suivants de la manche.
 - 2026-11-30 — Équipe : le soutien d'allié prévu par le chef n'est plus le seul permis au livre d'un bulbe ; il soigne ou booste qui le score désigne, sur les PV réels.

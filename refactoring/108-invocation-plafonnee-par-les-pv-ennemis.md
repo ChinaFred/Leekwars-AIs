@@ -10,7 +10,7 @@ depend_de: [102]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 108 · La valeur d'une invocation dépend des PV qu'il reste aux ennemis
 

@@ -1,14 +1,24 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
+import { aliveEnemies } from "../Context/Targets.js"
 import type { BoostItem } from "./BookCatalog.js"
+import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
 
 /**
- * Valeur d'un BOOST lancé sur un poireau allié (option du tour 1 du livre, `BookBeam.ts`) : dégâts moyens que le boost lui fait
- * gagner, par tour de l'allié, multipliés par ses tours couverts. Modèle (hypothèses non vérifiées en combat) :
- * - un tour de l'allié = son meilleur item à dégâts (arme ou puce) répété dans ses PT (`maxUses` ; puce à recharge : une fois),
- *   dégâts moyens × (1 + force / 100), × (1 + 0,3 × agilité / 1000) pour les critiques ; il est supposé attaquer de tous ses PT ;
- * - tours couverts = durée − 1 (le tour du lancer compte pour 1 ; l'allié joue au moins une fois dans la durée restante) ;
+ * Valeur d'un BOOST lancé sur un poireau allié (option du tour 1 du livre, `BookBeam.ts` ; choix d'un bulbe simulé, `BookSummon.ts`) :
+ * dégâts que le boost lui fait gagner, sommés sur ses tours couverts. Modèle (hypothèses non vérifiées en combat) :
+ * - tours couverts = durée : le moteur retire un effet au début du tour de son LANCEUR, lancé sur un autre il couvre `durée` tours de
+ *   la cible (la cible n'est jamais le lanceur : mes propres boosts sont dans l'état du faisceau). Lanceur bulbe : chaque tour couvert t
+ *   est pondéré par sa survie S(t) (`BULB_SURVIVAL`), le moteur retirant les effets d'un lanceur mort (`Entity.die`) ;
+ * - dégâts prévus connus (`notePlannedDamage` : le livre de la cible a rendu son plan dans ce module ce tour, le chef pour ses bulbes) :
+ *   le tour couvert t vaut les dégâts prévus de son t-ième tour simulé suivant × gain relatif du boost à la force qui les a donnés
+ *   (force : gain / (100 + force) ; PT et agilité : rapport des tours modélisés ci-dessous). Un chef qui ne prévoit pas de tir : 0 ;
+ * - sinon (autre poireau, plan hors livre ou à la profondeur 1, tour au-delà des tours simulés, recherche du chef lui-même) : modèle de
+ *   contact du livre (`idleBoostCredit`, sans déplacement de la cible au tour du lancer) : premier tir au tour s = max(1, ⌈(distance −
+ *   portée max) / (ses PM + PM de l'ennemi)⌉), ennemi vivant le plus favorable ; un tour couvert t ≥ s vaut le gain d'un tour de l'allié
+ *   (son meilleur item à dégâts répété dans ses PT, `maxUses` ; puce à recharge : une fois ; × (1 + force / 100), × (1 + 0,3 × agilité /
+ *   1000) pour les critiques) × le taux d'usage mesuré du boost (`BULB_BEHAVIOR.boost`, 0,33) ;
  * - PT de l'allié : `maxTP` (doc officielle), sinon le plus grand `tp` vu ;
  * - aucun boost d'une caractéristique déjà boostée chez lui (pas d'empilement supposé), comme pour mes propres boosts.
  * Boosts valorisés : force, PT, agilité. PM, résistance, sagesse : non valorisés (0).
@@ -37,6 +47,28 @@ export function resetAllyTp(): void {
 	tpSeen.clear()
 }
 
+/** Un tour simulé après le tour 1 du meilleur enchaînement : ses dégâts prévus (suite comprise) et la force qui les a donnés. */
+export interface PlannedTurn { readonly damage: number; readonly strength: number }
+
+/** Dégâts prévus de chaque entité planifiée par le livre dans ce module (moi, mes bulbes), pour le tour où son plan a été rendu. */
+const planned = new Map<number, { readonly turn: number; readonly turns: readonly PlannedTurn[] }>()
+
+/** Le livre a rendu le plan de `entityId` ce tour (`planWithBook`) : dégâts prévus de ses tours simulés suivants (`TacticalPlan.later`). */
+export function notePlannedDamage(entityId: number, turns: readonly PlannedTurn[]): void {
+	planned.set(entityId, { turn: Fight.turn, turns })
+}
+
+/** Dégâts prévus de `entityId` laissés par son plan de CE tour ; null sans plan du livre ce tour. */
+export function plannedDamageOf(entityId: number): readonly PlannedTurn[] | null {
+	const entry = planned.get(entityId)
+	return entry === undefined || entry.turn !== Fight.turn ? null : entry.turns
+}
+
+/** Tests : chaque combat repart de zéro. */
+export function resetPlannedDamage(): void {
+	planned.clear()
+}
+
 function meanDamage(item: Weapon | Chip): number {
 	let total = 0
 	for (const feature of item.features) {
@@ -45,8 +77,8 @@ function meanDamage(item: Weapon | Chip): number {
 	return total
 }
 
-/** Dégâts moyens d'un tour de l'allié avec cette force, ces PT et cette agilité (meilleur item répété). */
-export function allyTurnDamage(ally: Entity, strength: number, tp: number, agility: number): number {
+/** Dégâts moyens du meilleur item de l'allié répété dans `tp` PT, sans force ni critiques. */
+function bestItemDamage(ally: Entity, tp: number): number {
 	const items: Array<{ mean: number; cost: number; uses: number }> = []
 	for (const weapon of ally.weapons ?? []) {
 		const maxUses = weapon.maxUses ?? -1
@@ -61,40 +93,86 @@ export function allyTurnDamage(ally: Entity, strength: number, tp: number, agili
 		const uses = Math.min(item.uses, Math.floor(tp / item.cost))
 		best = Math.max(best, uses * item.mean)
 	}
-	const crit = 1 + (CRITICAL_FACTOR - 1) * Math.min(1, Math.max(0, agility) / 1000)
-	return best * (1 + Math.max(0, strength) / 100) * crit
+	return best
+}
+
+const strengthFactor = (strength: number): number => 1 + Math.max(0, strength) / 100
+const criticalFactor = (agility: number): number => 1 + (CRITICAL_FACTOR - 1) * Math.min(1, Math.max(0, agility) / 1000)
+
+/** Dégâts moyens d'un tour de l'allié avec cette force, ces PT et cette agilité (meilleur item répété). */
+export function allyTurnDamage(ally: Entity, strength: number, tp: number, agility: number): number {
+	return bestItemDamage(ally, tp) * strengthFactor(strength) * criticalFactor(agility)
 }
 
 function boosted(ally: Entity, test: (type: number) => boolean): boolean {
 	return (ally.effects ?? []).some((effect) => effect.turns > 0 && test(effect.type))
 }
 
-/** Valeur d'une puce de boost (ses entrées du catalogue) sur `ally` ; 0 si rien de valorisé ou caractéristique déjà boostée. */
-export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[]): number {
+/** Lanceur d'un boost d'allié : un bulbe (ses effets tombent à sa mort) ou un poireau. */
+export interface BoostCaster { readonly bulb: boolean }
+
+/**
+ * Valeur d'une puce de boost (ses entrées du catalogue) lancée par `caster` sur `ally`, avec les dégâts prévus de `ally` ce tour s'ils
+ * sont connus ; 0 si rien de valorisé ou caractéristique déjà boostée.
+ */
+export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster): number {
 	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
 	if ((valued("strength") && boosted(ally, isStrengthBoostType)) || (valued("tp") && boosted(ally, isTpBoostType)) ||
 		(valued("agility") && boosted(ally, isAgilityBoostType))) return 0
-	return allyBoostGain(ally, boosts)
+	return allyBoostGain(ally, boosts, caster, plannedDamageOf(ally.id))
+}
+
+/**
+ * Premier tour de l'allié (1 : son prochain) où un tir est possible : chaque camp avance de ses PM, l'allié n'a pas bougé au tour du
+ * lancer (`contactWindow`, `OpeningWeapon.ts`) ; le plus tôt sur les ennemis vivants. Infini sans ennemi ni item à dégâts.
+ */
+function contactTurn(ally: Entity): number {
+	let reach = -1
+	for (const item of [...(ally.weapons ?? []), ...(ally.chips ?? [])]) if (meanDamage(item) > 0) reach = Math.max(reach, item.maxRange)
+	if (reach < 0) return Number.POSITIVE_INFINITY
+	const mp = allyMp(ally)
+	let first = Number.POSITIVE_INFINITY
+	for (const enemy of aliveEnemies()) {
+		const gap = Math.abs(enemy.cell.x - ally.cell.x) + Math.abs(enemy.cell.y - ally.cell.y) - reach
+		const speed = (Number.isFinite(mp) ? Math.max(0, mp) : 0) + (Number.isFinite(enemy.mp) ? Math.max(0, enemy.mp) : 0)
+		first = Math.min(first, gap <= 0 ? 1 : speed > 0 ? Math.max(1, Math.ceil(gap / speed)) : Number.POSITIVE_INFINITY)
+	}
+	return first
 }
 
 /**
  * Même valeur sans regarder les effets actifs de `ally` : le faisceau juge « déjà boosté » sur son état simulé (boost de Kassbi
- * par un bulbe simulé, `BookSummon.ts`).
+ * par un bulbe simulé, `BookSummon.ts`). `turns` : dégâts prévus de `ally` (null : modèle de contact pour tous les tours couverts).
  */
-export function allyBoostGain(ally: Entity, boosts: readonly BoostItem[]): number {
-	let strength = 0, tp = 0, agility = 0, turns = Number.POSITIVE_INFINITY
+export function allyBoostGain(ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null): number {
+	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY
 	for (const boost of boosts) {
 		if (boost.stat === "strength") strength += boost.gain
 		else if (boost.stat === "tp") tp += boost.gain
 		else if (boost.stat === "agility") agility += boost.gain
 		else continue
-		turns = Math.min(turns, boost.turns)
+		covered = Math.min(covered, boost.turns)
 	}
 	if (strength === 0 && tp === 0 && agility === 0) return 0
-	const covered = Math.max(0, turns - 1)
-	if (covered === 0) return 0
 	const baseTp = allyTp(ally)
-	const base = allyTurnDamage(ally, ally.strength, baseTp, ally.agility)
-	const gain = allyTurnDamage(ally, ally.strength + strength, baseTp + tp, ally.agility + agility) - base
-	return Math.max(0, gain) * covered
+	const plain = bestItemDamage(ally, baseTp)
+	const lifted = tp === 0 ? plain : bestItemDamage(ally, baseTp + tp)
+	const critical = criticalFactor(ally.agility + agility) / criticalFactor(ally.agility)
+	// Repli : gain d'un tour de tir modélisé, au taux d'usage ; premier tour de tir lu seulement s'il sert.
+	const shotGain = Math.max(0, lifted * strengthFactor(ally.strength + strength) * criticalFactor(ally.agility + agility) -
+		plain * strengthFactor(ally.strength) * criticalFactor(ally.agility))
+	let contact = -1
+	let value = 0
+	for (let t = 1; t <= covered; t++) {
+		const survival = caster.bulb ? BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! : 1
+		const turn = turns?.[t - 1]
+		if (turn !== undefined) {
+			const ratio = plain > 0 ? lifted / plain * strengthFactor(turn.strength + strength) / strengthFactor(turn.strength) * critical - 1 : 0
+			value += survival * Math.max(0, turn.damage) * Math.max(0, ratio)
+			continue
+		}
+		if (contact < 0) contact = contactTurn(ally)
+		if (t >= contact) value += survival * BULB_BEHAVIOR.boost * shotGain
+	}
+	return value
 }

@@ -953,8 +953,8 @@ const bulbOnField = (w, id, [x, y], life = 90) => {
 	entity.cell.entity = entity
 	return entity
 }
-const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)] } = {}) => {
-	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }) })
+const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies } = {}) => {
+	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }), ...(enemies === undefined ? {} : { enemies }) })
 	w.me.level = 49
 	w.me.summon = () => 1
 	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
@@ -1072,6 +1072,29 @@ test("summon value: intact, no heal value; wounded, the heal follows what I miss
 	near(heal({ danger: () => 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "intact, 50 damage taken per turn: a bandage is useful")
 })
 
+// Fiche 108 : le caillou et la protéine du bulbe ne font pas perdre aux ennemis plus de PV qu'il ne leur en reste après mon tour. Dernier
+// ennemi hors de portée (x = 20) : la meilleure invocation vaut moins contre 5 PV que contre 600. Avant : la même valeur.
+test("summon value: capped by the HP the living enemies have left after my turn (last enemy out of range, 600 then 5 HP)", () => {
+	const valueAt = (hp) => topSummon(summonBeam(15, { enemies: [[20, 5, hp, { maxLife: 600 }]] }).run).summon.value
+	const [full, low] = [valueAt(600), valueAt(5)]
+	assert.ok(full.total > 5, `600 HP: ${full.total}`)
+	assert.ok(low.total < full.total, `5 HP: ${low.total} < ${full.total}`)
+	assert.ok(low.total <= 5 + 1e-9, "intact: the whole value is damage, at most the 5 HP left (attack weight 1)")
+	near(valueAt(1000).total, full.total, "600 HP or more: no cap")
+})
+
+// Fiche 108 : mon tir achève le dernier ennemi SANS la marge (52 de dégâts moyens pour 50 PV, < 1,1 x 50 : pas de victoire), puis j'invoque :
+// il ne reste aucun PV ennemi, les termes de dégâts du bulbe valent 0. Avant : caillou et protéine pleins.
+test("summon value: after a kill without margin of the last enemy, the damage terms of the bulb are 0", () => {
+	const { run } = summonBeam(20, { depth: 1, enemies: [[10, 5, 50, { maxLife: 300 }]] })
+	const steps = run.trace.candidates.filter((step) => step.summon !== null && step.outcome.kills)
+	assert.ok(steps.length > 0, "a kill without margin followed by a summon is a candidate")
+	for (const step of steps) {
+		assert.equal(step.outcome.won, false, step.key)
+		assert.deepEqual([step.summon.value.pebble, step.summon.value.boost, step.summon.value.total], [0, 0, 0], `${step.key}: intact, no HP left`)
+	}
+})
+
 // (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.
 test("summon value: with a bulb already alive, the second candidate is worth less and counts no protein and no heal", () => {
 	const first = topSummon(summonBeam(15, { life: 200 }).run).summon.value
@@ -1094,8 +1117,11 @@ test("summon value: with a bulb already alive, the second candidate is worth les
 
 // (b) Protéine d'un bulbe sur moi : elle couvre 2 de mes tours (le moteur la fait tomber au début du tour du bulbe T + 2 : mes tours T + 1
 // et T + 2 ; combats 55084891, 55084979). Avant : durée − 1 = 1 tour. Un bulbe mort ou absent ne donne rien.
+// Fiche 109 : mes tirs de 40 (au lieu de 15) pour que le bulbe simulé choisisse encore la protéine : sur moi, pendant ma propre recherche,
+// elle vaut le modèle de contact (0,33 × (0,88 + 0,63) × mon gain d'un tour) : 13,5 à 15 de dégâts par tir, 35,9 à 40, contre 21 pour
+// son caillou (avant : le gain d'un tour, 27 à 15).
 test("a bulb on the field: its protein on me lasts 2 of my turns (not 1); a dead bulb, or none, gives nothing", () => {
-	const boostsAfterTurn = (bulbs) => summonBeam(15, { depth: 1, bulbs }).run.result.beam.map((node) => node.state.buffs.filter((buff) => buff.stat === "strength"))
+	const boostsAfterTurn = (bulbs) => summonBeam(40, { depth: 1, bulbs }).run.result.beam.map((node) => node.state.buffs.filter((buff) => buff.stat === "strength"))
 	const alive = boostsAfterTurn([[20, [5, 4]]])
 	assert.ok(alive.every((buffs) => buffs.length === 1 && buffs[0].value === 90 && buffs[0].turns === 2), JSON.stringify(alive))
 	assert.deepEqual(boostsAfterTurn([[20, [5, 4], 0]]).flat(), [], "dead bulb")
@@ -1316,17 +1342,21 @@ test("victory rank (a), enemy healer: the sure kill of the last enemy is played 
 })
 
 // (b) Invocation : dernier ennemi à 5 PV à 4 cases, 8 PT, bulbe prêt. Avant : « invoquer sans tirer » valait 30,6 contre 7,5, dès la profondeur 1.
+// Depuis la fiche 108, intact, l'invocation ne vaut plus que les 5 PV restants (sous 7,5) ; blessé (100 / 300), son soin la remet devant la
+// mise à mort par le score : le rang seul fait gagner le tir.
 test("victory rank (b), summon ready: the winning shot is played, without the summon", () => {
-	const summonWorld = () => {
-		const w = world({ tp: 8, chips: [punyBulb(bulbKit())], strength: 160, enemies: [[10, 5, 5, { maxLife: 300 }]] })
+	const summonWorld = (life = 100) => {
+		const w = world({ tp: 8, life, chips: [punyBulb(bulbKit())], strength: 160, enemies: [[10, 5, 5, { maxLife: 300 }]] })
 		w.me.level = 49
 		w.me.summon = () => 1
 		return w
 	}
-	let w = summonWorld()
+	let w = summonWorld(300)
+	assert.ok(topSummon(planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })).score <= 5 + 1e-9, "intact: the summon is worth the 5 HP left at most")
+	w = summonWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
 	const top = topSummon(run)
-	assert.ok(top !== undefined && top.score > 7.5, "the summon without a shot is a candidate worth more than the kill (5 x 1.5)")
+	assert.ok(top !== undefined && top.score > 7.5, "wounded, the summon without a shot is a candidate worth more than the kill (5 x 1.5)")
 	const first = run.result.best.steps[0]
 	assert.equal(first.outcome.won, true)
 	assert.equal(first.summon, null)
