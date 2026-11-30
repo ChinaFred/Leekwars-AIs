@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * Laser (zone « ligne » du moteur, `AreaLaserLine`) : module pur, sans appel au jeu (`cellAt` et `kindOf` sont fournis).
@@ -52,6 +52,32 @@ export function laserLine(
 		line.push(cell)
 	}
 	return line
+}
+
+/** État d'une case pour `laserReaches` : praticable, obstacle (`Cell.obstacle`), hors carte (`Field.cellFromXY` nul). */
+export const LINE_FREE = 0
+export const LINE_OBSTACLE = 1
+export const LINE_OUTSIDE = 2
+
+/**
+ * Le laser tiré de (x, y) touche-t-il la case au décalage (dx, dy) ? L'appelant a vérifié l'alignement (dx = 0 ou dy = 0), la portée
+ * et le motif de lancer. Oui si aucune case du tireur exclu à la cible incluse n'est hors carte, ni obstacle quand `needsLos`. De la
+ * portée minimale à la cible, c'est la ligne de `laserLine` ; en deçà, c'est la ligne de vue vers la case visée la plus proche (moteur
+ * `Map.canUseAttack` → `verifyLoS`, que `laserLine` ne lit pas). Les entités ne comptent pas : le tireur vise le premier corps de la
+ * ligne ou une case vide avant lui ; seul un corps collé, plus près que la portée minimale, interdit le tir (ignoré : majorant).
+ * Non traité : un laser de portée minimale 0 visant sa propre case tire vers le bas quel que soit son motif (aucun laser du jeu).
+ */
+export function laserReaches(
+	x: number, y: number, dx: number, dy: number, needsLos: boolean, stateAt: (x: number, y: number) => number
+): boolean {
+	const steps = Math.abs(dx) + Math.abs(dy)
+	const sx = Math.sign(dx)
+	const sy = Math.sign(dy)
+	for (let i = 1; i <= steps; i++) {
+		const state = stateAt(x + sx * i, y + sy * i)
+		if (state === LINE_OUTSIDE || (needsLos && state === LINE_OBSTACLE)) return false
+	}
+	return true
 }
 
 /** Entités vivantes des cases de la ligne, classées ; le tireur (`self`) n'est jamais compté. */

@@ -199,8 +199,10 @@ function naiveBest(enemy, target, provider, counter, { prune = true, maskCap = I
 		const dominates = (a, b) => {
 			const x = a.candidate.item
 			const y = b.candidate.item
+			// Laser (zone 2) : touche à travers les corps mais seulement en ligne ; jamais dominé par une arme ordinaire, ni l'inverse.
 			return x.minRange <= y.minRange && x.maxRange >= y.maxRange && x.launchType === y.launchType &&
-				(!x.needsLos || y.needsLos) && (areaOffsets(y.area).length === 0 || x.area === y.area) && alone(a) >= alone(b)
+				(!x.needsLos || y.needsLos) && (x.area === 2) === (y.area === 2) &&
+				(areaOffsets(y.area).length === 0 || x.area === y.area) && alone(a) >= alone(b)
 		}
 		const weapons = found.filter((f) => !found.some((g) => g !== f && dominates(g, f) &&
 			(!dominates(f, g) || found.indexOf(g) < found.indexOf(f))))
@@ -372,6 +374,55 @@ test("randomised equivalence with area items (fixed seeds): splash through an ai
 	}
 	// Le jeu d'essai contient réellement des cases menacées par éclaboussure seulement (sinon l'égalité ne prouverait rien).
 	assert.ok(cells > 1000 && splashed > 100, `cells ${cells} splashed ${splashed}`)
+})
+
+// Laser ennemi (zone 2, fiche 205) : armes et puces des mêmes graines passées en zone 2 par un générateur à part, motifs de lancer tirés
+// (CIRCLE compris : un laser ne touche que les cases alignées). Les trois chemins qui testent la portée doivent rester d'accord avec
+// l'oracle : fournisseur générique (`canHit`), chemin rapide (fournisseur par défaut) et `hitSignature` (zone visée).
+test("randomised equivalence with enemy lasers (fixed seeds): canHit, the fast path and hitSignature agree with the naive max", () => {
+	let cells = 0
+	let changed = 0
+	let touched = 0
+	for (let seed = 1; seed <= 150; seed++) {
+		const sc = randomScenario(seed)
+		const r = seeded(seed ^ 0x1a5e)
+		const lasered = (item) => item === null || r() < 0.5 ? item : { ...item, area: 2 }
+		const inputs = sc.enemies.map((e) => {
+			const weapons = [e.input.weapon, ...e.input.otherWeapons].map(lasered)
+			return {
+				...e.input, weapon: weapons[0], otherWeapons: weapons.slice(1).filter((w) => w !== null),
+				chips: e.input.chips.map((c) => r() < 0.3 ? lasered(c) : c), reachable: reach(e.ent, e.mp, sc.me.id)
+			}
+		})
+		const myReach = reach(sc.me, sc.myMp)
+		const base = new GeometricShotCells()
+		const generic = buildThreatMap(sc.me, myReach, inputs, 1, { provider: { canHit: (a, b, c) => base.canHit(a, b, c) } })
+		const fast = buildThreatMap(sc.me, myReach, inputs, 1)
+		// Mêmes items sans zone : la carte change si la règle du laser est appliquée (sinon l'égalité ne prouverait rien).
+		const plain = buildThreatMap(sc.me, myReach, sc.enemies.map((e, i) => ({ ...inputs[i], weapon: e.input.weapon,
+			otherWeapons: e.input.otherWeapons, chips: e.input.chips })), 1)
+		const naive = new GeometricShotCells()
+		for (const mine of myReach.entries()) {
+			cells++
+			let sum = 0
+			for (const input of inputs) sum += naiveBest(input, mine.cell, naive, { n: 0 })
+			const where = `seed ${seed} cell ${mine.cell.x},${mine.cell.y}`
+			assert.ok(Math.abs(generic.dangerAt(mine.cell) - sum) < 1e-6, `${where} canHit: ${generic.dangerAt(mine.cell)} vs ${sum}`)
+			assert.ok(Math.abs(fast.dangerAt(mine.cell) - sum) < 1e-6, `${where} fast path: ${fast.dangerAt(mine.cell)} vs ${sum}`)
+			if (Math.abs(plain.dangerAt(mine.cell) - sum) > 1e-6) changed++
+		}
+		// hitSignature : la zone visée (qui passe par lui) égale la carte exhaustive du chemin rapide sur toutes les cases libres.
+		const free = sc.grid.free()
+		const everywhere = { truncated: false, size: free.length, entries: () => free.map((cell) => ({ cell, cost: -1 })).values() }
+		const reference = buildThreatMap(sc.me, everywhere, inputs, 1, { maxPairs: Number.POSITIVE_INFINITY })
+		const zone = buildTargetZone(sc.me, inputs, 1)
+		assert.equal(zone.truncated, false, `seed ${seed}`)
+		for (const entry of reference.entries()) {
+			assert.equal(zone.dangerAt(entry.cell) ?? 0, entry.danger, `seed ${seed} zone ${entry.cell.x},${entry.cell.y}`)
+			if (entry.danger > 0) touched++
+		}
+	}
+	assert.ok(cells > 1000 && changed > 100 && touched > 10000, `cells ${cells} changed ${changed} touched ${touched}`)
 })
 
 test("target zone (fixed seeds): per cell and per enemy, the same damage as the exhaustive danger map over every free cell", () => {

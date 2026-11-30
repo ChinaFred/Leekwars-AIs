@@ -134,3 +134,32 @@ test("ally map planned by the chief: the ally's own body neither hides a cell be
 	const [step] = chiefAndAllyViews(corridor, chief, blocker, runner, [corridor.cell(7, 0)])
 	assert.deepEqual(step, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié bouchait le couloir")
 })
+
+// Laser du jeu (moteur `AreaLaserLine.getArea`) : la ligne touche toutes ses cases de la portée min à la portée max, seul un obstacle
+// l'arrête ; le tireur vise le premier corps de la ligne ou une case vide avant lui. 2 tirs de 51 (12 PT, coût 6, 2 usages).
+const laser = {
+	id: 42, name: "laser", cost: 6, minRange: 2, maxRange: 9, launchType: 1, area: 2, needsLos: true, maxUses: 2,
+	features: [{ type: 1, minValue: 43, maxValue: 59 }]
+}
+
+/** Ennemi au laser en (3,5) sans PM, mon bulbe en (7,5), moi en (10,5) ; `obstacles` : cases rendues non praticables. */
+function laserScene(obstacles = []) {
+	const world = makeWorld()
+	for (const [x, y] of obstacles) world.cell(x, y).obstacle = true
+	const memory = new EnemyMemory()
+	const me = world.place(makeEntity(1, 0), 10, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: laser, weapons: [laser], tp: 12 }), 3, 5)
+	const bulb = world.place(makeEntity(3, 0), 7, 5)
+	myTurn(memory, 1, me, [bulb], enemy)
+	return memory.getThreatMap().dangerAt(me.cell)
+}
+
+test("enemy laser: a cell behind a body on the line is hit (the line goes through entities)", () => {
+	assert.equal(laserScene(), 102, "avant : 0, la ligne de vue ordinaire s'arrêtait au bulbe")
+})
+
+test("enemy laser: an obstacle on the line stops it", () => {
+	assert.equal(laserScene([[8, 5]]), 0)
+	// Obstacle sous la portée minimale (4,5) : la case visée n'est plus en vue, aucun tir (moteur `Map.canUseAttack`).
+	assert.equal(laserScene([[4, 5]]), 0)
+})

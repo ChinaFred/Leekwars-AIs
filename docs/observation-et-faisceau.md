@@ -20,7 +20,8 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
 4. **Carte de danger** : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
    puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur
-   `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue) ; le danger des coffres s'y ajoute (« Carte de danger »). La ligne
+   `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue) ; le danger des coffres s'y ajoute (« Carte de danger »). Un laser
+   ennemi touche toute sa ligne : seul un obstacle l'arrête, jamais un corps, et il ne demande aucune ligne de vue au jeu. La ligne
    de vue d'une paire (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la
    vue) restent sur leurs cases : le cache sert aux cartes d'un même tour et est vidé au tour suivant, au tour d'un bulbe, ou quand une
    entité est déplacée, invoquée ou tuée. La carte qu'un chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la

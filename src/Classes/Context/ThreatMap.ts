@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
+import { isLaser, laserReaches, LINE_FREE, LINE_OBSTACLE, LINE_OUTSIDE } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "./ReachableCells.js"
 import {
@@ -77,7 +78,8 @@ export const TARGET_ZONE_OPERATIONS_FRACTION = OPS_BUDGET.TARGET_ZONE
 export interface ShotCellsProvider {
 	/**
 	 * `item` peut-il être lancé depuis `from` sur la case `target` (portée, motif, ligne de vue ; la zone d'effet n'est pas lue ici :
-	 * `bestThreat` demande aussi les cases visées T autour de ma case) ? Doit impliquer que la distance de Manhattan
+	 * `bestThreat` demande aussi les cases visées T autour de ma case) ? Pour un laser (`isLaser`) : le laser tiré depuis `from`
+	 * touche-t-il `target` (sa ligne traverse les entités) ? Doit impliquer que la distance de Manhattan
 	 * `from`–`target` est dans [minRange, maxRange] : `buildThreatMap` écarte sans appel les paires hors de toutes les portées.
 	 */
 	canHit(from: Cell, target: Cell, item: ShotItem): boolean
@@ -115,7 +117,9 @@ function pairKey(from: Cell, to: Cell): number {
  * cache le vide dès qu'elle change (`EnemyMemory.sightProvider`). `ignoredEntity` (carte qu'un chef calcule pour un allié) :
  * `Field.lineOfSight(from, target, id)` (doc officielle `leekwars.d.ts`, `ignoredEntities` ; moteur `FieldClass.lineOfSight` :
  * un id seul ignore la case de cette entité SEULE, celle de l'appelant bloque alors comme les autres) ; null : appel à deux
- * arguments. `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`).
+ * arguments. `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`), sauf le laser (`area` = 2, `laser`) : le laser tiré
+ * depuis S touche-t-il X ? X aligné avec S, portée et motif, puis aucune case hors carte ni (si `needsLos`) obstacle de S exclu à
+ * X inclus (`laserReaches`, cases mémorisées pour la carte) ; les entités ne comptent pas, aucun appel à `Field.lineOfSight`.
  *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
  * appel, une seule lecture de dx/dy/distance et une seule ligne de vue par paire. Mêmes réponses et mêmes appels
@@ -124,6 +128,18 @@ function pairKey(from: Cell, to: Cell): number {
 export class GeometricShotCells implements ShotCellsProvider {
 	lineOfSightCalls = 0
 	readonly launchPatterns = true
+	/** État des cases lues par le laser (`LINE_FREE`, `LINE_OBSTACLE`, `LINE_OUTSIDE`), par clé `x * 4096 + y` : fixe sur le combat. */
+	private readonly lineStates = new Map<number, number>()
+	private readonly lineState = (x: number, y: number): number => {
+		const key = x * 4096 + y
+		let state = this.lineStates.get(key)
+		if (state === undefined) {
+			const cell = Field.cellFromXY(x, y)
+			state = cell === null ? LINE_OUTSIDE : cell.obstacle ? LINE_OBSTACLE : LINE_FREE
+			this.lineStates.set(key, state)
+		}
+		return state
+	}
 
 	constructor(private readonly sight: Map<number, boolean> = new Map(), private readonly ignoredEntity: number | null = null) {}
 
@@ -134,6 +150,9 @@ export class GeometricShotCells implements ShotCellsProvider {
 		const info = infoOf(item)
 		if (distance < info.minRange || distance > info.maxRange) {
 			return false
+		}
+		if (isLaser(info)) {
+			return this.laser(from, dx, dy, info)
 		}
 		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy)) {
 			return false
@@ -158,14 +177,18 @@ export class GeometricShotCells implements ShotCellsProvider {
 		for (let i = 0; i < items.length; i++) {
 			const info = infoOf(items[i]!)
 			let hit = distance >= info.minRange && distance <= info.maxRange
-			if (hit && info.launchType !== LAUNCH_TYPE.CIRCLE) {
-				hit = isCellInLaunchPattern(info.launchType, dx, dy)
-			}
-			if (hit && info.needsLos) {
-				if (sight < 0) {
-					sight = this.visible(from, target) ? 1 : 0
+			if (hit && isLaser(info)) {
+				hit = this.laser(from, dx, dy, info)
+			} else {
+				if (hit && info.launchType !== LAUNCH_TYPE.CIRCLE) {
+					hit = isCellInLaunchPattern(info.launchType, dx, dy)
 				}
-				hit = sight === 1
+				if (hit && info.needsLos) {
+					if (sight < 0) {
+						sight = this.visible(from, target) ? 1 : 0
+					}
+					hit = sight === 1
+				}
 			}
 			hits[i] = hit
 			if (hit) {
@@ -173,6 +196,18 @@ export class GeometricShotCells implements ShotCellsProvider {
 			}
 		}
 		return signature
+	}
+
+	/** Laser (`isLaser(info)`) tiré de `from` sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`. */
+	laser(from: Cell, dx: number, dy: number, info: ItemInfo): boolean {
+		const distance = Math.abs(dx) + Math.abs(dy)
+		if ((dx !== 0 && dy !== 0) || distance < info.minRange || distance > info.maxRange) {
+			return false
+		}
+		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy)) {
+			return false
+		}
+		return laserReaches(from.x, from.y, dx, dy, info.needsLos, this.lineState)
 	}
 
 	/** Ligne de vue S → X, mémorisée par paire ordonnée (un seul appel à `Field.lineOfSight` par paire inconnue). */
@@ -493,10 +528,12 @@ interface PreparedEnemy {
 	readonly weights: readonly number[]
 	/** Meilleur plan d'une paire par signature (un même ensemble d'items qui touchent donne le même résultat). */
 	readonly outcomes: Map<number, PairOutcome | null>
-	/** Indices des items dont le motif de lancer n'est pas CIRCLE : leur coup dépend de (dx, dy), pas seulement de la distance. */
+	/** Indices des items, lasers exceptés, dont le motif de lancer n'est pas CIRCLE : leur coup dépend de (dx, dy), pas seulement de la distance. */
 	readonly shaped: readonly number[]
+	/** Indices des lasers (`isLaser`), quel que soit leur motif : testés paire par paire (`GeometricShotCells.laser`). */
+	readonly lasers: readonly number[]
 	/**
-	 * Par distance de Manhattan (rempli à la demande, `distanceInfo`) : somme des poids des items CIRCLE à portée, sans
+	 * Par distance de Manhattan (rempli à la demande, `distanceInfo`) : somme des poids des items CIRCLE à portée (lasers exceptés), sans
 	 * ligne de vue exigée (`plainByDistance`) et avec (`sightByDistance`) ; majorant de dégâts (`boundByDistance`) =
 	 * meilleur plan si TOUS les items à portée touchaient (ajouter un item ne diminue jamais le plan exact).
 	 */
@@ -532,7 +569,8 @@ function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
 
 /**
  * `a` rend `b` inutile : portées incluses, même motif, pas plus exigeante en ligne de vue, même zone d'effet si `b` en a une
- * (sinon `b` touche par éclaboussure là où `a` ne touche pas), et au moins autant de dégâts seule. Évite des appels `canHit`
+ * (sinon `b` touche par éclaboussure là où `a` ne touche pas), laser toutes deux ou aucune (un laser touche à travers les corps mais
+ * seulement en ligne), et au moins autant de dégâts seule. Évite des appels `canHit`
  * pour une arme qui ne peut jamais faire mieux. Une arme qui pose une vulnérabilité (`steps`) n'est jamais écartée : elle vaut plus
  * que ses dégâts seuls (les coups suivants gagnent sa vulnérabilité).
  */
@@ -540,7 +578,7 @@ function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
 	const x = infoOf(a.candidate.item)
 	const y = infoOf(b.candidate.item)
 	return b.candidate.steps === undefined && x.minRange <= y.minRange && x.maxRange >= y.maxRange &&
-		x.launchType === y.launchType && (!x.needsLos || y.needsLos) &&
+		x.launchType === y.launchType && (!x.needsLos || y.needsLos) && isLaser(x) === isLaser(y) &&
 		(areaOffsets(y.area).length === 0 || x.area === y.area) &&
 		weaponOnlyDamage(a, tp) >= weaponOnlyDamage(b, tp)
 }
@@ -750,14 +788,16 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withS
 		weights.push(weight)
 	}
 	const shaped: number[] = []
+	const lasers: number[] = []
 	infos.forEach((info, i) => {
-		if (info.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
+		if (isLaser(info)) lasers.push(i)
+		else if (info.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
 	})
 	return {
 		enemy, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, infos, splash,
 		minRange, maxRange, shotCells,
 		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(),
-		shaped, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
+		shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
 }
 
@@ -841,7 +881,8 @@ function hitsFromSignature(prepared: PreparedEnemy, signature: number): void {
 
 /**
  * Données par distance de Manhattan, calculées une fois par ennemi : signature des items CIRCLE à portée (sans et avec
- * ligne de vue) et majorant de dégâts de la distance (tous les items à portée touchent). Écrase `prepared.hits` : à
+ * ligne de vue ; jamais un laser, qui ne touche que les cases alignées, quel que soit son motif) et majorant de dégâts de la distance
+ * (tous les items à portée touchent, lasers compris). Écrase `prepared.hits` : à
  * n'appeler qu'entre deux paires, jamais entre le remplissage de `hits` et `pairOutcome`.
  */
 function distanceInfo(prepared: PreparedEnemy, distance: number): number {
@@ -852,7 +893,7 @@ function distanceInfo(prepared: PreparedEnemy, distance: number): number {
 		const info = infos[i]!
 		const inRange = distance >= info.minRange && distance <= info.maxRange
 		hits[i] = inRange
-		if (inRange && info.launchType === LAUNCH_TYPE.CIRCLE) {
+		if (inRange && info.launchType === LAUNCH_TYPE.CIRCLE && !isLaser(info)) {
 			if (info.needsLos) sight += weights[i]!
 			else plain += weights[i]!
 		}
@@ -964,8 +1005,8 @@ function splashSignature(
  * ne sont pas examinées ; le meilleur plan d'une paire ne dépend que de l'ensemble des items qui touchent
  * (signature) : calculé une fois par signature et par carte, une paire dont aucun item ne touche est écartée.
  * Avec `GeometricShotCells`, sans ligne de vue la signature ne dépend que de la distance (table par distance) et
- * des items à motif de lancer ≠ CIRCLE (testés par paire) ; la ligne de vue n'est demandée que si un item `needsLos`
- * figure dans la signature (une fois par paire, comme avant).
+ * des items à motif de lancer ≠ CIRCLE et des lasers (testés par paire) ; la ligne de vue n'est demandée que si un item `needsLos`
+ * autre qu'un laser figure dans la signature (une fois par paire, comme avant).
  *
  * Arrêt anticipé : à chaque distance d, le plan de tous les items à portée est un majorant des dégâts de toute paire
  * à cette distance. Les cases de tir sont parcourues par distance de majorant décroissant (ordre de `shotCells` à
@@ -988,7 +1029,7 @@ function bestThreat(
 	budget: { pairs: number, max: number },
 	cells: Map<number, Cell | null>
 ): EnemyThreat | null | "aborted" {
-	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, splash } = prepared
+	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, lasers, splash } = prepared
 	const origin = enemy.reachable.startCell
 	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - enemy.reachable.mp > prepared.maxRange) {
 		return null
@@ -1063,6 +1104,9 @@ function bestThreat(
 				}
 				if (sight > 0 && geometric.visible(from, target)) {
 					signature += sight
+				}
+				for (const i of lasers) {
+					if (geometric.laser(from, dx, dy, infos[i]!)) signature += weights[i]!
 				}
 			} else if (provider.hitSignature !== undefined) {
 				signature = provider.hitSignature(from, target, items, weights, hits)
