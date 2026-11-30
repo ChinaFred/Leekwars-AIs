@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 74
+// file version: 75
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -11,7 +11,9 @@ import {
 	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
-import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
+import {
+	BookItem, BookQuery, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf
+} from "./CombatBook.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
@@ -511,7 +513,19 @@ export interface TurnStep {
 	readonly follow: { readonly target: SimEnemy; readonly combo: Combo; readonly net: number; readonly damage: number } | null
 }
 
-export interface BeamNode { readonly state: SimState; readonly score: number; readonly steps: readonly TurnStep[]; readonly key: string; readonly group: string }
+export interface BeamNode {
+	readonly state: SimState
+	/** Somme pondérée des tours simulés, plus `beyond`. */
+	readonly score: number
+	readonly steps: readonly TurnStep[]
+	readonly key: string
+	readonly group: string
+	/**
+	 * Crédit de mes bonus encore actifs après le dernier tour de `steps` (`beyondDamage`, fiche 123), pondéré tour par tour, compris dans
+	 * `score` : l'enfant le remplace par son tour simulé et son propre crédit (`childOf`). Absent : 0.
+	 */
+	readonly beyond?: number
+}
 
 export interface BeamResult {
 	/**
@@ -2575,7 +2589,11 @@ function healingPoison(
 	return kept
 }
 
-function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number } {
+/**
+ * État simulé après `step` (mon tour, celui de mes bulbes, la phase adverse) ; `allies` : valeur du tour de mes bulbes pour moi ; `beyond` :
+ * dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
+ */
+function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number; beyond: number } {
 	const { catalog } = env
 	const used = new Set<Chip>()
 	const follow = step.follow
@@ -2612,9 +2630,13 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	const fired = catalog.book.selfBoosted ? firedBuffs(catalog.book.items, step) : NO_BUFFS
 	const carried = fired.length === 0 ? state.buffs
 		: state.buffs.filter((buff) => buff.item === undefined || catalog.book.items[buff.item]!.self!.stacks || !fired.some((f) => f.item === buff.item))
-	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
-	const buffs = [...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns })), ...fired]
-		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0).concat(round.buffs)
+	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants. `active` :
+	// bonus que les lectures de mon tour comptaient (actifs et lancés), `posed` : posés pendant (tirs d'arme) ou après (bulbes) ; tous
+	// avec leurs tours restants à partir du tour suivant (`beyondDamage`).
+	const remaining = (list: readonly Buff[]): Buff[] => list.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
+	const active = remaining([...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))])
+	const posed = remaining(fired).concat(round.buffs)
+	const buffs = [...active, ...posed]
 	// Seule la durée fait tomber un bouclier (rien n'est consommé).
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
 	const { bulbs, allies } = round
@@ -2672,8 +2694,118 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
 			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })
 		},
-		allies
+		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}
+}
+
+/** Écart de statistiques d'une relecture de l'étape (`stepReader`) : force, agilité, PT. */
+interface StatDelta { readonly strength: number; readonly agility: number; readonly tp: number }
+const NO_DELTA: StatDelta = { strength: 0, agility: 0, tp: 0 }
+
+/** Écart d'un bonus `buff` (force, agilité, PT ; null pour une autre statistique), de signe `sign`. */
+function deltaOf(buff: Buff, sign: number): StatDelta | null {
+	const value = sign * buff.value
+	return buff.stat === "strength" ? { strength: value, agility: 0, tp: 0 } : buff.stat === "agility" ? { strength: 0, agility: value, tp: 0 }
+		: buff.stat === "tp" ? { strength: 0, agility: 0, tp: value } : null
+}
+
+/**
+ * Lecteur des dégâts utiles de `step` (tour simulé depuis `state`) relue à sa classe de case avec la force, l'agilité et les PT de son tour
+ * plus un écart (moteur : dégâts × (1 + force / 100), critiques à agilité / 1000, PT des combos) : table de la variante
+ * (`CombatBook.resolveBoost`), case de tir, cible et masque de l'étape, PT de la variante moins ses soins, boucliers, soutien et invocation,
+ * comme `expandTurn` ; avec une suite, la cible de la suite seule (lecture prudente de `FollowQuery`, PT laissés par le combo qui achève
+ * la cible). Plafonnés aux PV (`blowOf`) ; `tp` : PT lus, `used` : PT du combo lu. Une unité de travail par lecture. Null sans tir.
+ */
+function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((delta: StatDelta) => { damage: number; tp: number; used: number }) | null {
+	if (step.target === null) return null
+	const { catalog } = env
+	const book = catalog.book
+	const variant = step.plan.variant
+	let agility = catalog.base.agility
+	const boosts: Boost[] = []
+	for (const buff of [...state.buffs, ...variant.buffs]) {
+		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+		else if (buff.stat === "agility") agility += buff.value
+	}
+	const spent = step.supports.reduce((sum, support) => sum + support.cost, 0) + (step.allyAid?.cost ?? 0) + (step.summon?.chip.cost ?? 0)
+	const follow = step.plan.follow
+	const followed = follow !== undefined && step.follow !== null
+	// PT du combo lu : ceux de la variante moins les autres actions, moins le combo qui achève la cible avant une suite.
+	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
+	const target = followed ? follow.target : step.target
+	const shield: Shield = { relative: target.enemy.relativeShield || 0, absolute: target.enemy.absoluteShield || 0 }
+	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
+	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0
+	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })
+	let query: BookQuery
+	if (followed) {
+		const { distance, los, shape, mask, held } = follow.query
+		query = { distance, los, shape, tp, mask, held }
+	} else {
+		const ready = (item: { readonly ref?: unknown }): boolean => state.cooldowns[catalog.chipIndex.get(item.ref as Chip)!] === 0
+		const readySplash = book.splashMaskOf(ready)
+		const dx = step.shotCell.x - target.cell.x
+		const dy = step.shotCell.y - target.cell.y
+		const distance = Math.abs(dx) + Math.abs(dy)
+		const shape = shapeOf(dx, dy)
+		const inRange = distance <= book.maxDistance
+		// Ligne de vue lue seulement si elle change les items utilisables (géométrie de la case, `expandTurn`).
+		const los = inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape) && env.lineOfSight(step.shotCell, target.cell)
+		const splash = readySplash === 0 || !inRange ? 0 : env.aim(step.shotCell, target.cell, distance, los, shape) & readySplash
+		query = { distance, los, shape, tp, mask: book.maskOf(ready) | splash, held: state.held }
+	}
+	return (delta) => {
+		env.budget.tick(1)
+		const read = tp + delta.tp
+		if (read <= 0) return { damage: 0, tp: read, used: 0 }
+		const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility) }
+		const resolved = book.resolveBoost(own, delta.strength === 0 ? boosts : [...boosts, { stat: "strength", value: delta.strength, turns: 1 }], 0, shield)
+		const combo = resolved.table.read(read === query.tp ? query : { ...query, tp: read })
+		return { damage: blowOf(target, combo, combo.total * resolved.netFactor).damage, tp: read, used: combo.tp }
+	}
+}
+
+/**
+ * Dégâts pondérés que mes bonus encore actifs après le tour simulé `step` (depuis `state`) apportent aux tours qu'ils couvrent au-delà
+ * (fiche 123, hypothèse de modèle) : chaque bonus de force, d'agilité ou de PT vaut, à chacun de ses tours restants, son gain lu sur ce tour,
+ * le dernier connu (`stepReader` avec et sans lui : `active`, compté par les lectures du tour, est retiré ; `posed`, posé par mes tirs d'arme
+ * ou mes bulbes après elles, est ajouté). Tour par tour, les gains sont plafonnés aux PV que la cible lue garde dans l'état suivant (`after`),
+ * puis pondérés comme dans le faisceau (`TURN_WEIGHTS`, le 3e tour simulé pour tout tour au-delà). 0 sans tir. PM, résistance et sagesse :
+ * 0 (leur valeur passe par des déplacements, boucliers et soins que le faisceau ne voit pas au-delà). La recharge n'est pas comptée
+ * au-delà : la valeur d'un lancer que le faisceau ne simule pas n'est pas lue.
+ */
+function beyondDamage(env: BeamEnv, state: SimState, step: TurnStep, active: readonly Buff[], posed: readonly Buff[], after: readonly SimEnemy[]): number {
+	if (step.target === null || (active.length === 0 && posed.length === 0)) return 0
+	const target = step.follow?.target ?? step.target
+	let life = after[state.enemies.indexOf(target)]?.life ?? 0
+	if (!(life > 0)) return 0
+	let read: ReturnType<typeof stepReader> = null
+	let plain = { damage: 0, tp: 0, used: 0 }
+	// Gain de chaque tour au-delà : `gains[j]` au tour k + 1 + j.
+	const gains: number[] = []
+	for (const [list, sign] of [[active, -1], [posed, 1]] as const) {
+		for (const buff of list) {
+			const delta = deltaOf(buff, sign)
+			if (delta === null) continue
+			if (read === null) {
+				read = stepReader(env, state, step)
+				if (read === null) return 0
+				plain = read(NO_DELTA)
+			}
+			// PT actifs que le combo lu laisse de côté : le meilleur combo à moins de PT est le même, gain nul sans relecture.
+			if (delta.tp < 0 && plain.used <= plain.tp + delta.tp) continue
+			const gain = Math.max(0, sign * (read(delta).damage - plain.damage))
+			for (let j = 0; j < buff.turns && gain > 0; j++) gains[j] = (gains[j] ?? 0) + gain
+		}
+	}
+	const last = TURN_WEIGHTS.length - 1
+	let weighted = 0
+	for (let j = 0; j < gains.length && life > 0; j++) {
+		const dealt = Math.min(life, gains[j]!)
+		life -= dealt
+		weighted += (TURN_WEIGHTS[Math.min(step.plan.k + 1 + j, last)] ?? 0) * dealt
+	}
+	return weighted
 }
 
 /**
@@ -2721,13 +2853,20 @@ function scoutOf(sink: readonly TurnStep[], kept: readonly TurnStep[]): TurnStep
 	return scout !== null && scout.outcome.progress > 0 && !kept.some((step) => step.key === scout!.key) ? scout : null
 }
 
-/** Enfant de `node` par l'étape `step` du tour simulé `k` : état suivant (tour de mes bulbes compris) et score pondéré. */
+/**
+ * Enfant de `node` par l'étape `step` du tour simulé `k` : état suivant (tour de mes bulbes compris) et score pondéré. Le crédit au-delà du
+ * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
+ * notés par mon objectif (dégâts seuls, linéaire).
+ */
 function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): BeamNode {
 	// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 	const after = nextState(env, node.state, step)
+	const beyond = after.beyond > 0 ? env.objective.score({
+		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
+	}) : 0
 	return {
-		state: after.state, score: node.score + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies),
-		steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`
+		state: after.state, score: node.score - (node.beyond ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies) + beyond,
+		steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`, ...(beyond !== 0 ? { beyond } : {})
 	}
 }
 

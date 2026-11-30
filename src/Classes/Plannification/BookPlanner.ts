@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 55
+// file version: 56
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -504,7 +504,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	log(() => `[Book] ops: prepare ${opsPrepared - opsStart}, beam ${budget.ops() - opsPrepared} (units are not ops)` +
 		`, levels ${result.levels.map((level, i) => `${i + 1}:${level.nodes}n/${level.ops}${level.cut ? "!" : ""}` +
 			` (cand ${level.candidates}, retreat ${level.retreat}, support ${level.support}${summon === null ? "" : `, summon ${level.summon}`}, rest ${level.rest}, LoS ${level.lineOfSight})`).join(" ")}`, LOG_CONTEXT.PLANNING)
-	for (const node of result.beam) log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
+	// ` beyond <b>` : crédit des bonus encore actifs après le dernier tour simulé, compris dans le total (`BeamNode.beyond`, fiche 123).
+	for (const node of result.beam) {
+		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
+	}
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
