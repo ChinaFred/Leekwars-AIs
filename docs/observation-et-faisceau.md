@@ -378,9 +378,9 @@ même cible si elle est touchable, son soutien d'allié n'est pas imposé (le sc
 
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : plan du chef lu
 d'abord (tableau de l'invocateur ou message, `receiveLeaderPlan`) ; s'il se lie, exécuté sans observation. Sinon seulement, observation
-légère (`observeForBulb` : zone et carte de danger rangées dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ; ni
-attribution des dégâts, ni stagnation, ni historique, ni duel), cible (`followerTarget`), livre avec le profil des bulbes, exécution
-comme ci-dessus (plan vide : il reste immobile) ; plan B sans plan du livre.
+légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ; carte plafonnée
+par `bulbThreatMapFraction` selon le compteur d'entrée, qui garde le report hôte du chef ; ni attribution des dégâts, ni stagnation, ni
+historique, ni duel), cible (`followerTarget`), livre avec le profil des bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B.
 
 ## 4. Lire un tour dans un journal
 

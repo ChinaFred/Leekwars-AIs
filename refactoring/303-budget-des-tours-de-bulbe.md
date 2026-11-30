@@ -10,7 +10,7 @@ depend_de: [301]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 303 · Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée
 

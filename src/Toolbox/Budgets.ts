@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN` (un nombre d'opérations). Politiques, pas des mesures du moteur. Les limites
@@ -22,6 +22,8 @@ export const OPS_BUDGET = {
 	 * Sous le plafond global, il reste de quoi jouer (repli sur la recherche tactique) ; valeur de politique, non calibrée.
 	 * 0,40 → 0,60 : à 0,40 la carte était coupée à 817 281 ops (paires 0/16000) alors que le tour entier n'en a coûté que
 	 * 1 108 328 (55 %) ; à 0,60 il reste 0,20 avant le plafond global pour le repli.
+	 * Carte du tour d'un BULBE : part relative à son compteur d'entrée (`bulbThreatMapFraction`) ; ce compteur garde le report hôte
+	 * du chef et des bulbes précédents (combat 55084891 : carte du 3e bulbe coupée à 1 813 824 / 3 000 000).
 	 */
 	THREAT_MAP: 0.60,
 	/**
@@ -83,3 +85,16 @@ export const OPS_BUDGET = {
 	/** Borne de cette part après multiplication (0,30 → 0,45, sous TACTICAL_SEARCH et SEARCH_GLOBAL) ; le plafond global s'y ajoute. */
 	STAGNATION_ROUTE_MAX: 0.45
 } as const
+
+/**
+ * Plafond de la carte de danger d'un bulbe (`observeForBulb`), en part de `System.maxOperations` : `THREAT_MAP` + (entrée / max) ×
+ * (1 − `THREAT_MAP` / `SEARCH_GLOBAL`), au plus `SEARCH_GLOBAL`. Son compteur ne repart pas de zéro (moteur : opérations hôte du chef et
+ * des bulbes précédents de la manche, instructions remises à zéro) : la carte garde à peu près la même place qu'à une entrée nulle et
+ * rejoint le plafond global à une entrée de 95 % (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %). `entry` : compteur lu au début du tour du bulbe.
+ * Maximum invalide (hors jeu) : `THREAT_MAP`. Le plafond global et la garde d'exécution restent absolus.
+ */
+export function bulbThreatMapFraction(entry: number, max: number): number {
+	if (!Number.isFinite(max) || max <= 0) return OPS_BUDGET.THREAT_MAP
+	const share = Math.max(0, entry) / max
+	return Math.min(OPS_BUDGET.SEARCH_GLOBAL, OPS_BUDGET.THREAT_MAP + share * (1 - OPS_BUDGET.THREAT_MAP / OPS_BUDGET.SEARCH_GLOBAL))
+}

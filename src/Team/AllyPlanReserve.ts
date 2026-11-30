@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { searchGlobalCap, setSearchReserve } from "../Classes/Plannification/ExecutionBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -18,8 +18,9 @@ import { isAllySummon, isOurs } from "./TeamRoles.js"
  * par le plafond ferait baisser la mesure suivante) + le PLUS GROS plan d'allié (le premier, tables froides ; les suivants coûtent
  * moins). Sans mesure (tour 1, aucun plan jamais calculé) : amorce `ALLY_PLANS_RESERVE_PRIMER`, sinon « jamais mesuré, donc jamais
  * réservé, donc jamais calculé ». Bornée à la moitié de `SEARCH_GLOBAL` : un plan d'allié très long n'affame pas le chef.
- * Nulle hors chef, pour un bulbe (il ne planifie pas : il joue dans le module du chef, qui partage cet état), sans bulbe allié vivant
- * et sans `System`. Un bulbe invoqué pendant le tour n'existe pas encore au moment où la réserve est posée : son plan reste opportuniste.
+ * Nulle hors chef, pour un bulbe (il ne planifie pas : il joue dans le module du chef, qui partage cet état ; son compteur ne repart pas
+ * de zéro mais garde les opérations hôte du chef et des bulbes précédents, d'où le plafond relatif de sa carte, `bulbThreatMapFraction`),
+ * sans bulbe allié vivant et sans `System`. Un bulbe invoqué pendant le tour n'existe pas encore au moment où la réserve est posée : son plan reste opportuniste.
  * Hypothèse non vérifiée en combat : le coût d'un plan d'allié d'un tour à l'autre (la mesure est celle du tour précédent).
  */
 

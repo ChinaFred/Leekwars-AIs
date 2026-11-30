@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
+import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { releaseAllyPlansReserve } from "./AllyPlanReserve.js"
@@ -20,8 +21,10 @@ const FILE = "src/Team/BulbTurn.ts"
  * `TeamOrders.ts`), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui frappe), qui choisit entre frapper, se
  * soigner et soigner un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du livre : plan B (`planAct`). Le bulbe
  * n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Observation légère (`observeForBulb`), faite seulement quand il cherche
- * lui-même (plan du chef absent ou périmé) : la mémoire est celle de l'invocateur. Il partage le module du chef, donc la réserve des plans d'alliés (`AllyPlanReserve.ts`) : il ne planifie pour personne,
- * elle est levée avant sa recherche.
+ * lui-même (plan du chef absent ou périmé) : la mémoire est celle de l'invocateur. Il partage le module du chef, donc la réserve des
+ * plans d'alliés (`AllyPlanReserve.ts`) : il ne planifie pour personne, elle est levée avant sa recherche. Son compteur ne repart pas
+ * de zéro (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
+ * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels.
  */
 export function playBulbTurn(profile: LeekProfile): void {
 	releaseAllyPlansReserve()
@@ -41,7 +44,8 @@ export function playBulbTurn(profile: LeekProfile): void {
 				executeTacticalPlan(me, leader.plan)
 				return
 			}
-			const context = { ...observeForBulb(me), hitMe: teamTargetRule }
+			const max = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations
+			const context = { ...observeForBulb(me, bulbThreatMapFraction(entry, max)), hitMe: teamTargetRule }
 			const focus = leader === null ? undefined
 				: guarded(FILE, "followerTarget", () => followerTarget(me, leaderId!, leader.intent, context.reachable, true)) ?? undefined
 			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${focus ?? "free"}`, LOG_CONTEXT.STRATEGY)

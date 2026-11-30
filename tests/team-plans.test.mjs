@@ -539,6 +539,49 @@ test("leader: the first ally plan of a turn is not refused for the cost of the p
 	}
 })
 
+// Fiche 303, commit 2. Le compteur d'un bulbe part du report hôte du chef et des bulbes précédents (1 à 1,6 M sur 3 M mesurés, combat
+// 55084891). Avant : sa carte de danger s'arrêtait à 60 % du TOTAL ; à une entrée de 1,81 M (sonde `probe_bulb_entry.mjs`) elle était
+// coupée avant sa première case, le livre refusait de jouer (données tronquées) et le plan B marchait sans rien lancer.
+const { OPS_BUDGET, bulbThreatMapFraction } = await import("../dist/Toolbox/Budgets.js")
+
+/** Tour du bulbe #9 sans plan du chef, son compteur partant de `entry` (horloge croissante : 50 opérations par lecture). */
+function bulbFromEntry(entry) {
+	const { world, ally } = teamWorld()
+	const played = withClock({ start: entry, step: () => 50 }, () => playAs(world, ally, playBulb))
+	return { ...played, chosen: played.lines.find((text) => text.startsWith("[Book] chosen")) ?? null,
+		mapCut: played.lines.filter((text) => text.startsWith("SEARCH CUT [carte de danger]")) }
+}
+
+// Test D : la part vaut 0,60 à l'entrée 0 et rejoint le plafond global à une entrée de 95 %, sans jamais le dépasser.
+test("bulb danger map ceiling: 0.60 at entry 0, 0.82 at 60 %, 0.95 at 95 %, never above SEARCH_GLOBAL", () => {
+	const max = 3000000
+	assert.ok(near(bulbThreatMapFraction(0, max), OPS_BUDGET.THREAT_MAP))
+	assert.ok(Math.abs(bulbThreatMapFraction(0.60 * max, max) - 0.82) < 0.005, `${bulbThreatMapFraction(0.60 * max, max)}`)
+	assert.ok(near(bulbThreatMapFraction(0.95 * max, max), OPS_BUDGET.SEARCH_GLOBAL))
+	for (const share of [0.99, 1, 1.5]) assert.equal(bulbThreatMapFraction(share * max, max), OPS_BUDGET.SEARCH_GLOBAL, `entry ${share}`)
+	assert.equal(bulbThreatMapFraction(1000, 0), OPS_BUDGET.THREAT_MAP, "no valid maximum: the base share")
+	assert.equal(bulbThreatMapFraction(1000, Number.POSITIVE_INFINITY), OPS_BUDGET.THREAT_MAP, "outside the game")
+})
+
+// Test C : entrée à 62 % du total (au-dessus de l'ancien plafond de 60 %) : même plan qu'à l'entrée 0, carte construite, livre joué.
+test("bulb: entering its turn at 62 % of the operations, its danger map is built and its book plays the same plan as from 0", () => {
+	const fresh = bulbFromEntry(0)
+	assert.ok(fresh.chosen !== null && fresh.actions.includes("shoot"), teamLines(fresh.lines))
+	const carried = bulbFromEntry(1860000)
+	assert.deepEqual(carried.mapCut, [], "the bulb's danger map is not cut")
+	assert.ok(carried.chosen !== null, `its book returns a plan\n${carried.lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
+	assert.deepEqual(carried.actions, fresh.actions)
+})
+
+// Test E : entrée à 95 % du total ou plus : le plafond global reste absolu, aucune recherche ne démarre (comme avant).
+test("bulb: entering its turn at 95 % of the operations or more, no search starts (the global cap stays absolute)", () => {
+	for (const entry of [2850000, 2860000]) {
+		const late = bulbFromEntry(entry)
+		assert.equal(late.chosen, null, `entry ${entry}: no book plan`)
+		assert.deepEqual(late.actions, [], `entry ${entry}: no action\n${late.lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
+	}
+})
+
 test("bulb: its turn lifts the leader's reserve, it shares the module and plans for nobody", () => {
 	const { world, ally } = teamWorld()
 	captureLines(kassbi.turn)
