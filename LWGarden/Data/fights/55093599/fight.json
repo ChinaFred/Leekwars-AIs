@@ -1,0 +1,728 @@
+{
+ "id": 55093599,
+ "date": 1795992409,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 136559,
+   "name": "Poireautecteur",
+   "level": 8,
+   "talent": 163,
+   "hat": 0,
+   "skin": 2,
+   "farmer": 98285,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 63038,
+   "name": "shindeiiru",
+   "level": 8,
+   "talent": 74,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 58331,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "98285": {
+   "id": 98285,
+   "name": "Kassbi",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "58331": {
+   "id": 58331,
+   "name": "loleektor",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 7,
+  "win": 1,
+  "leeks1": [
+   {
+    "id": 136559,
+    "name": "Poireautecteur",
+    "dead": false,
+    "tb": 120,
+    "td": 59,
+    "resources": {
+     "194": 1
+    },
+    "talent": 139,
+    "talent_gain": 1,
+    "xp": 71,
+    "cur_xp": 2277,
+    "next_xp": 2409,
+    "prev_xp": 1929,
+    "level": 9,
+    "money": 268,
+    "appearance": 1,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 63038,
+    "name": "shindeiiru",
+    "dead": true,
+    "td": -7,
+    "resources": {},
+    "talent": 75,
+    "talent_gain": -1,
+    "xp": 15,
+    "cur_xp": 1734,
+    "next_xp": 1929,
+    "prev_xp": 1507,
+    "level": 8,
+    "money": 62,
+    "appearance": 1,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   11
+  ],
+  "flags2": [
+   1,
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 98285,
+ "trophies": [],
+ "seed": 1873240151,
+ "team1_name": "Poireautecteur",
+ "team2_name": "shindeiiru",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 1,
+    "level": 8,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 221,
+    "strength": 10,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 10,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 11,
+    "mp": 3,
+    "team": 2,
+    "name": "shindeiiru",
+    "cellPos": 190,
+    "farmer": 58331,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 0,
+    "level": 9,
+    "skin": 2,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 224,
+    "strength": 0,
+    "wisdom": 70,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 10,
+    "mp": 4,
+    "team": 1,
+    "name": "Poireautecteur",
+    "cellPos": 529,
+    "farmer": 98285,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [
+      1,
+      2,
+      3,
+      19
+     ],
+     "components": []
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "4": 1,
+    "19": 2,
+    "49": 1,
+    "53": 2,
+    "62": 1,
+    "66": 2,
+    "67": 1,
+    "72": 1,
+    "74": 1,
+    "107": 1,
+    "113": 2,
+    "125": 2,
+    "126": 1,
+    "139": 1,
+    "145": 1,
+    "149": 1,
+    "163": 1,
+    "175": 1,
+    "198": 1,
+    "203": 2,
+    "211": 2,
+    "242": 1,
+    "287": 1,
+    "290": 2,
+    "296": 1,
+    "313": 1,
+    "328": 2,
+    "334": 1,
+    "344": 2,
+    "352": 1,
+    "354": 1,
+    "366": 2,
+    "370": 2,
+    "385": 1,
+    "389": 2,
+    "404": 1,
+    "412": 1,
+    "422": 2,
+    "453": 1,
+    "458": 1,
+    "461": 1,
+    "462": 2,
+    "464": 1,
+    "478": 2,
+    "481": 1,
+    "499": 1,
+    "506": 1,
+    "509": 1,
+    "526": 1,
+    "555": 2,
+    "560": 1,
+    "566": 1,
+    "568": 1,
+    "571": 2,
+    "592": 1,
+    "612": 1
+   },
+   "type": 1,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    203,
+    "On se retrouve enfin."
+   ],
+   [
+    10,
+    0,
+    460,
+    [
+     511,
+     494,
+     477,
+     460
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Je suis né au fond du potager, juste sous la fenêtre de la cuisine."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    427,
+    [
+     443,
+     426,
+     409,
+     427
+    ]
+   ],
+   [
+    203,
+    "Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote."
+   ],
+   [
+    203,
+    "Petit, je dormais sous la grande table des banquets."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    394,
+    [
+     410,
+     393,
+     411,
+     394
+    ]
+   ],
+   [
+    203,
+    "J'ai appris à compter avec les plats d'un menu de fête."
+   ],
+   [
+    203,
+    "Mon parrain était un chou farci, un sacré boute-en-train."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    326,
+    [
+     377,
+     360,
+     343,
+     326
+    ]
+   ],
+   [
+    12,
+    15,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    18,
+    1
+   ],
+   [
+    12,
+    15,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    18,
+    1
+   ],
+   [
+    203,
+    "À la fête du village, j'ai dansé jusqu'à l'aube avec les radis."
+   ],
+   [
+    203,
+    "Le cuisinier voulait me mettre en vinaigrette ; j'ai filé à l'arène."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    275,
+    [
+     309,
+     292,
+     275
+    ]
+   ],
+   [
+    12,
+    6,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    8,
+    0
+   ],
+   [
+    12,
+    12,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    30,
+    2
+   ],
+   [
+    16,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    17,
+    1
+   ],
+   [
+    16,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    19,
+    1
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    12,
+    6,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    7,
+    0
+   ],
+   [
+    12,
+    12,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    8,
+    0
+   ],
+   [
+    16,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    15,
+    1
+   ],
+   [
+    16,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    17,
+    1
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    11,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    12,
+    6,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    9,
+    0
+   ],
+   [
+    12,
+    12,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    18,
+    1
+   ],
+   [
+    16,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    18,
+    1
+   ],
+   [
+    16,
+    190,
+    1
+   ],
+   [
+    101,
+    1,
+    19,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ]
+  ],
+  "dead": {
+   "136559": false,
+   "63038": true
+  },
+  "ops": {
+   "0": 3114135
+  }
+ }
+}
