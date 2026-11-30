@@ -785,3 +785,4 @@ _apres("124", id="125", slug="exactitude-de-mes-propres-tirs", couloir="FSC", pr
 _apres("207", id="208", slug="degats-ennemis-sur-pv-et-par-cibles", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="S",
 	titre="Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles",
 	par="Non : même couloir, une fiche à la fois.", dep=["204"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("09")["etat"] = "fait"
