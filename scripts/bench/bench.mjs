@@ -48,7 +48,7 @@ import { compareRuns, depthsOf, entriesOf, journalTurns, judge, versionOf } from
 import { loadRawTables } from "./items.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const ROOT = join(HERE, "..", "..")
+export const ROOT = join(HERE, "..", "..")
 const FIGHTS = join(ROOT, "LWGarden", "Data", "fights")
 /** Rejeux menés de front. */
 const JOBS = Math.min(8, availableParallelism())
@@ -73,7 +73,7 @@ const git = (args, extra = {}) => execFileSync("git", args, { cwd: ROOT, encodin
  * Code compilé d'une version : un dossier déjà compilé (`dist`), ou un commit bâti dans le cache. Les sources du commit sont lues
  * dans la base Git par un index à part (ni l'index ni le répertoire de travail du dépôt ne changent), puis compilées par `tsc`.
  */
-function buildOf(ref, cache) {
+export function buildOf(ref, cache) {
 	if (existsSync(join(resolve(ref), "Main"))) return { label: ref, dist: resolve(ref) }
 	let sha
 	try { sha = git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).trim() }
@@ -105,7 +105,7 @@ function buildOf(ref, cache) {
 }
 
 /** Combat archivé : ses fichiers, nos poireaux, le commit qui l'a joué et les tours de nos entités lus dans le journal. */
-function readFight(id) {
+export function readFight(id) {
 	const dir = join(FIGHTS, id)
 	const read = (name) => JSON.parse(readFileSync(join(dir, name), "utf8"))
 	const meta = read("meta.json")
@@ -117,12 +117,15 @@ function readFight(id) {
 	return { id, file: join(dir, "fight.json"), leeks, version: versionOf(journal), turns: journalTurns(fight, journal, meta.farmer_id), owners }
 }
 
-/** Rejoue un poireau d'un combat avec un build, dans un processus neuf. `full` : indice d'un tour dont tout le journal est demandé. */
-function replay(build, fight, leek, items, full) {
+/**
+ * Rejoue un poireau d'un combat avec un build, dans un processus neuf. `full` : indice d'un tour dont tout le journal est demandé ;
+ * `costs` : chemin de la table des coûts (banc de coût, `ops.mjs` ; le build est alors une copie instrumentée).
+ */
+export function replay(build, fight, leek, items, full, costs) {
 	// Horizon de chaque recherche (3e tour simulé ouvert ou non), pour les tours du poireau et de ses bulbes.
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id)
 		.map((turn) => [turn.start, depthsOf(turn.lines)]))
-	const job = { dist: build.dist, fight: fight.file, items, entries: entriesOf(leek.name), leek: leek.id, depths, full }
+	const job = { dist: build.dist, fight: fight.file, items, entries: entriesOf(leek.name), leek: leek.id, depths, full, costs }
 	return new Promise((done) => {
 		const child = spawn(process.execPath, [join(HERE, "run-fight.mjs")], { stdio: ["pipe", "pipe", "pipe"] })
 		const out = [], err = []
@@ -137,7 +140,7 @@ function replay(build, fight, leek, items, full) {
 }
 
 /** Exécute `tasks` (fonctions asynchrones) à `JOBS` de front ; résultats dans l'ordre des tâches. */
-async function pool(tasks) {
+export async function pool(tasks) {
 	const results = new Array(tasks.length)
 	let next = 0
 	await Promise.all(Array.from({ length: Math.min(JOBS, tasks.length) }, async () => {
@@ -147,7 +150,7 @@ async function pool(tasks) {
 }
 
 const percent = (part, whole) => whole === 0 ? "-" : `${(100 * part / whole).toFixed(1)} %`
-const median = (values) => values.length === 0 ? NaN : [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+export const median = (values) => values.length === 0 ? NaN : [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
 function tally(counts, key) { counts.set(key, (counts.get(key) ?? 0) + 1) }
 function printCounts(counts) {
 	for (const [key, count] of [...counts].sort((a, b) => b[1] - a[1])) console.log(`  ${String(count).padStart(6)}  ${key}`)
@@ -275,4 +278,4 @@ async function main() {
 	await compare(units, runs, sides, items)
 }
 
-main().catch((error) => { console.error(`bench : ${error.message}`); process.exitCode = 1 })
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((error) => { console.error(`bench : ${error.message}`); process.exitCode = 1 })

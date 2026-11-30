@@ -1,6 +1,7 @@
 // Simulacre de l'API du jeu (`Fight`, `Field`, entités, armes, puces, `Network`, `Debug`) posé sur l'état rejoué d'un combat
 // (`replay-state.mjs`). Formes et règles reprises du moteur officiel (leek-wars-generator : `polyglot/objects.js`, `maps/Map.java`,
-// `state/State.java`, `classes/*.java`). `System` reste absent : hors du jeu, aucune recherche n'est coupée par les opérations.
+// `state/State.java`, `classes/*.java`). `System` reste absent : hors du jeu, aucune recherche n'est coupée par les opérations (seul
+// le banc de coût, `run-fight.mjs` avec une table de coûts, pose un `System` qui lit le compteur modélisé).
 //
 // Les actions de l'IA suivent le combat réel : un appel qui correspond à l'action suivante de `fight.json` reçoit son résultat exact
 // (jet de dégâts, critique, effets posés). Au premier appel qui ne correspond pas, le tour « diverge » : le reste du tour est joué à
@@ -30,20 +31,50 @@ const LAUNCH_LINE = 1
 /**
  * Pose les objets globaux du jeu sur `replay` et renvoie le monde : `play(entité, ia)` joue un tour, `world.bulbAIs` garde l'IA que
  * `me.summon` a donnée à chaque bulbe. `onLog(texte)` reçoit chaque ligne de journal (`console.log` et `Debug.log`).
+ * `meter` (banc de coût, `ops-model.mjs`) : chaque accesseur ou fonction de l'API appelé par l'IA y facture la fonction du jeu que le
+ * moteur appelle (`polyglot/objects.js` : `cell.x` → `getCellX`, `me.life` → `getEntity` + `getLife`…) ; ce que le simulacre fait
+ * pendant l'appel n'est pas facturé.
  */
-export function installWorld(replay, onLog) {
+export function installWorld(replay, onLog, meter = null) {
 	const { grid, tables } = replay
 	const world = { replay, scratch: null, current: null, calls: [], diverged: null, bulbAIs: new Map() }
 	const state = () => world.scratch ?? replay.state
 	const record = (id) => state().entities.get(id)
 	const self = () => record(world.current)
+	/**
+	 * `fn` facturé : `names` est un nom de fonction du jeu, ou rend ceux d'un appel d'après ses arguments. `readsId` : l'accesseur lit
+	 * `this.id`, qui coûte un `getEntity` sur `me`. Sans compteur : `fn`.
+	 */
+	const billed = (names, fn, readsId = false) => meter === null ? fn : function (...args) {
+		const called = typeof names === "function" ? names(...args) : names
+		if (readsId && this === me) meter.call("getEntity")
+		for (const name of Array.isArray(called) ? called : [called]) meter.call(name)
+		meter.depth++
+		try { return Reflect.apply(fn, this, args) } finally { meter.depth-- }
+	}
+	/** Remplace chaque accesseur ou méthode de `owner` nommé dans `names` (propriété → fonction du jeu) par sa version facturée. */
+	const bill = (owner, names, readsId = false) => {
+		for (const [property, name] of Object.entries(names)) {
+			const descriptor = Object.getOwnPropertyDescriptor(owner, property)
+			if (descriptor.get !== undefined) descriptor.get = billed(name, descriptor.get, readsId)
+			else descriptor.value = billed(name, descriptor.value, readsId)
+			Object.defineProperty(owner, property, descriptor)
+		}
+	}
+	/** Fonction du jeu que facture la conversion d'un argument en case (`cid` du moteur : une entité coûte un `getCell`). */
+	const cellCost = (target) => target instanceof Cell ? [] : ["getCell"]
 
 	// ---- Cases ----
 	class Cell {
-		constructor(raw) { this.id = raw.id; this.x = raw.x; this.y = raw.y; this.obstacle = raw.obstacle; Object.freeze(this) }
+		#raw
+		constructor(raw) { this.id = raw.id; this.#raw = raw; Object.freeze(this) }
+		get x() { return this.#raw.x }
+		get y() { return this.#raw.y }
+		get obstacle() { return this.#raw.obstacle }
 		get entity() { return entityOf(state().occupants.get(this.id)) }
 		get empty() { return !this.obstacle && !state().occupants.has(this.id) }
 	}
+	bill(Cell.prototype, { x: "getCellX", y: "getCellY", obstacle: "isObstacle", entity: "getEntityOnCell", empty: "isEmptyCell" })
 	const cells = grid.cells.map((raw) => new Cell(raw))
 	const cellAt = (x, y) => { const raw = grid.at(x, y); return raw === null ? null : cells[raw.id] }
 	const cellOf = (target) => target instanceof Cell ? target : target?.cell ?? null
@@ -57,16 +88,24 @@ export function installWorld(replay, onLog) {
 		if (def === undefined) return null
 		let item = items.get(def)
 		if (item !== undefined) return item
-		item = { id: def.id, name: def.name, cost: def.cost, minRange: def.minRange, maxRange: def.maxRange, needsLos: def.los,
-			launchType: def.launchType, area: def.area, maxUses: def.maxUses, features: Object.freeze([...def.features]) }
+		// Accesseur de l'item, facturé à la fonction du jeu `name` (`getWeaponCost`, `getChipCost`…).
+		const read = (name, get) => ({ get: billed(name, get), enumerable: true })
+		const constant = (name, value) => read(name, () => value)
+		const of = def.kind === "chip" ? "getChip" : "getWeapon"
+		item = Object.defineProperties({ id: def.id }, {
+			name: constant(`${of}Name`, def.name), cost: constant(`${of}Cost`, def.cost), minRange: constant(`${of}MinRange`, def.minRange),
+			maxRange: constant(`${of}MaxRange`, def.maxRange), needsLos: constant(def.kind === "chip" ? "chipNeedLos" : "weaponNeedLos", def.los),
+			launchType: constant(`${of}LaunchType`, def.launchType), area: constant(`${of}Area`, def.area),
+			maxUses: constant(`${of}MaxUses`, def.maxUses), features: constant(`${of}Effects`, Object.freeze([...def.features]))
+		})
 		if (def.kind === "chip") {
 			const template = tables.summons.get(def.features.find((feature) => feature.type === EFFECT.SUMMON)?.minValue)
 			Object.defineProperties(item, {
-				cooldown: { value: def.cooldown, enumerable: true },
-				currentCooldown: { get: () => cooldownOf(state(), self(), def), enumerable: true },
-				currentCooldownOf: { value: (entity) => cooldownOf(state(), record(entity.id), def) },
-				bulbChips: { get: () => template === undefined ? [] : template.chips.map((id) => itemOf(tables.chipById.get(id))), enumerable: true },
-				bulbStats: { value: template === undefined ? null : template.stats, enumerable: true }
+				cooldown: constant("getChipCooldown", def.cooldown),
+				currentCooldown: read("getCooldown", () => cooldownOf(state(), self(), def)),
+				currentCooldownOf: { value: billed("getCooldown", (entity) => cooldownOf(state(), record(entity.id), def)) },
+				bulbChips: read("getBulbChips", () => template === undefined ? [] : template.chips.map((id) => itemOf(tables.chipById.get(id)))),
+				bulbStats: constant("getBulbStats", template === undefined ? null : template.stats)
 			})
 		}
 		items.set(def, Object.freeze(item))
@@ -118,6 +157,14 @@ export function installWorld(replay, onLog) {
 		get birthTurn() { return record(this.id).birthTurn }
 		distance(target) { return distance(this.cell, cellOf(target)) }
 	}
+	bill(Entity.prototype, {
+		name: "getName", level: "getLevel", life: "getLife", maxLife: "getTotalLife", tp: "getTP", mp: "getMP", maxTP: "getTotalTP",
+		maxMP: "getTotalMP", strength: "getStrength", agility: "getAgility", wisdom: "getWisdom", resistance: "getResistance",
+		science: "getScience", magic: "getMagic", absoluteShield: "getAbsoluteShield", relativeShield: "getRelativeShield",
+		frequency: "getFrequency", cores: "getCores", ram: "getRAM", cell: "getCell", weapon: "getWeapon", weapons: "getWeapons",
+		chips: "getChips", effects: "getEffects", launchedEffects: "getLaunchedEffects", summoned: "isSummon", summoner: "getSummoner",
+		alive: "isAlive", dead: "isDead", birthTurn: "getBirthTurn", distance: (target) => ["getCell", "getCellDistance", ...cellCost(target)]
+	}, true)
 	class Leek extends Entity {}
 	class Bulb extends Entity {}
 	class Chest extends Entity {}
@@ -129,6 +176,8 @@ export function installWorld(replay, onLog) {
 		if (entity === undefined) {
 			const type = replay.state.entities.get(id)?.type
 			if (type === undefined) return null
+			// Moteur : une enveloppe par entité, créée au premier passage par un `getType` (`ent()` d'`objects.js`).
+			meter?.call("getType", true)
 			pool.set(id, entity = Object.freeze(new (CLASSES[type] ?? Entity)(id)))
 		}
 		return entity
@@ -257,7 +306,7 @@ export function installWorld(replay, onLog) {
 		return applied[0][3]
 	}
 	class Me extends Entity {
-		constructor() { super(-1); Object.defineProperty(this, "id", { get: () => world.current, set() {}, enumerable: true }) }
+		constructor() { super(-1); Object.defineProperty(this, "id", { get: billed("getEntity", () => world.current), set() {}, enumerable: true }) }
 		moveToward(target, mp) {
 			const goal = cellOf(target)
 			const limit = Math.min(mp ?? Infinity, mpOf(state(), self()))
@@ -308,6 +357,14 @@ export function installWorld(replay, onLog) {
 		chipCells(chip, target) { return castCells(defs.get(chip), cellOf(target)) }
 		weaponCells(target, weapon) { return Fight.weaponCells(target, weapon) }
 	}
+	const onCell = (cellName, entityName) => (target) => target instanceof Cell ? cellName : entityName
+	bill(Me.prototype, {
+		moveToward: onCell("moveTowardCell", "moveToward"), moveAwayFrom: onCell("moveAwayFromCell", "moveAwayFrom"), setWeapon: "setWeapon",
+		useWeapon: "useWeapon", useChip: "useChip", useChipOnCell: (chip, cell) => ["useChipOnCell", ...cellCost(cell)], summon: "summon",
+		say: "say", canUseWeapon: "canUseWeapon", canUseChip: "canUseChip", canUseChipOnCell: (chip, cell) => ["canUseChipOnCell", ...cellCost(cell)],
+		chipCells: (chip, target) => target instanceof Cell ? "getCellsToUseChipOnCell" : "getCellsToUseChip",
+		weaponCells: onCell("getCellsToUseWeaponOnCell", "getCellsToUseWeapon")
+	})
 	const me = new Me()
 
 	const Fight = {
@@ -331,15 +388,27 @@ export function installWorld(replay, onLog) {
 			return def === undefined ? [] : castCells(def, cellOf(target))
 		}
 	}
+	bill(Fight, { turn: "getTurn", getAllies: "getAllies", getEnemies: "getEnemies", getAliveEnemies: "getAliveEnemies",
+		getNearestEnemy: "getNearestEnemy", weaponCells: onCell("getCellsToUseWeaponOnCell", "getCellsToUseWeapon") })
 	const log = (value) => onLog(String(value))
-	Object.assign(globalThis, {
-		Fight, Chest, Bulb, Effect: EFFECT, Color: { rgb: (r, g, b) => (r << 16) | (g << 8) | b },
-		Field: { cellFromXY: cellAt, lineOfSight },
-		// Messages d'équipe : `fight.json` ne les contient pas. Le canal existe, rien n'y arrive.
-		Message: { Type: { CUSTOM: 13 } }, Network: { sendAll() {}, sendTo: () => true, getMessages: () => [] },
-		Debug: { log, mark: () => true, markText: () => true, show() {}, clearMarks() {}, pause() {} }
-	})
-	console.log = log
+	/** Ligne de journal facturée : `debug` (`debugC` en couleur) plus 1 par caractère. */
+	const logged = (value, color) => {
+		if (meter === null) return log(value)
+		meter.log(value, color !== undefined)
+		meter.depth++
+		try { log(value) } finally { meter.depth-- }
+	}
+	const Field = { cellFromXY: cellAt, lineOfSight }
+	bill(Field, { cellFromXY: "getCellFromXY", lineOfSight: (a, b) => ["lineOfSight", ...cellCost(a), ...cellCost(b)] })
+	// Messages d'équipe : `fight.json` ne les contient pas. Le canal existe, rien n'y arrive.
+	const Network = { sendAll() {}, sendTo: () => true, getMessages: () => [] }
+	bill(Network, { sendAll: "sendAll", sendTo: "sendTo", getMessages: "getMessages" })
+	const Debug = { log: logged, mark: () => true, markText: () => true, show() {}, clearMarks() {}, pause() {} }
+	bill(Debug, { mark: "mark", markText: "markText", show: "show", clearMarks: "clearMarks", pause: "pause" })
+	const Color = { rgb: (r, g, b) => (r << 16) | (g << 8) | b }
+	bill(Color, { rgb: "getColor" })
+	Object.assign(globalThis, { Fight, Chest, Bulb, Effect: EFFECT, Color, Field, Message: { Type: { CUSTOM: 13 } }, Network, Debug })
+	console.log = (value) => logged(value)
 
 	/**
 	 * Joue le tour de `entityId` avec `ai`. Renvoie les appels d'action faits et, si le tour a divergé du combat, le premier appel en

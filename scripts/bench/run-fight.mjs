@@ -10,29 +10,50 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { tablesFrom } from "./items.mjs"
+import { createMeter, installBuiltinCharges } from "./ops-model.mjs"
 import { causesOf, createReplay, nextTurn } from "./replay-state.mjs"
 import { installWorld } from "./world.mjs"
 
-/** Lignes du journal gardées pour l'auto-validation et la comparaison. */
+/** Lignes du journal gardées pour l'auto-validation et la comparaison ; avec le compteur, aussi les lignes d'opérations. */
 const KEPT = ["[Reachable]", "[Threat]", "[Book] profile", "[Book] beam", "[Book] chosen", "[Book] planning ops", "[History]", "SEARCH CUT"]
+const KEPT_OPS = [...KEPT, "[Observe] ops", "[Book] ops", "Operations:"]
 
 /**
  * `job` : `dist` (dossier du build), `fight` (chemin de fight.json), `items` (chemin du cache de la table), `entries` (IA de `Main/`
  * à essayer dans l'ordre), `leek` (id de l'entité dans le combat), `depths` (indice de l'action 7 d'un tour → pour chaque recherche
- * du tour, faux si le combat n'a pas atteint le 3e tour simulé), `full` (indice d'un tour dont tout le journal est rendu).
+ * du tour, faux si le combat n'a pas atteint le 3e tour simulé), `full` (indice d'un tour dont tout le journal est rendu), `costs`
+ * (banc de coût : chemin de la table des coûts ; `dist` est alors une copie instrumentée, `instrument.mjs`).
  * Rend `{ turns }` : pour chaque tour du poireau, `start`, `round`, `causes` (état incertain), `error`, `calls` (actions appelées),
  * `diverged` (premier appel qui quitte le combat réel, ou null) et `lines` (lignes de journal gardées) ; ou `{ unplayable }`.
+ * Avec `costs`, chaque tour porte aussi `ops` (`snapshot` du compteur en fin de tour et à la ligne `[Threat]`, fonctions sans coût).
  */
 export async function replayLeek(job) {
 	const fight = JSON.parse(readFileSync(job.fight, "utf8"))
 	const replay = createReplay(fight, tablesFrom(JSON.parse(readFileSync(job.items, "utf8"))))
+	const meter = job.costs === undefined ? null : createMeter(JSON.parse(readFileSync(job.costs, "utf8")))
 	let lines = []
 	let searches = 0
 	let depths = []
+	let observed = null
 	const world = installWorld(replay, (text) => {
 		if (text.startsWith("[Book] profile")) searches++
+		if (meter !== null && observed === null && text.startsWith("[Threat]")) observed = meter.snapshot()
 		lines.push(text)
-	})
+	}, meter)
+	if (meter !== null) {
+		installBuiltinCharges(meter)
+		// Moteur : `System.operations` est lu par l'invité, sans coût ; le maximum est celui du poireau (1 million par cœur, déduit des
+		// lignes `Operations:` des journaux), qu'un bulbe garde.
+		const maximum = 1000000 * replay.state.entities.get(job.leek).cores
+		globalThis.System = {
+			get operations() { return meter.total() },
+			get maxOperations() { meter.call("getMaxOperations"); return maximum },
+			get usedRAM() { meter.call("getUsedRAM"); return 0 },
+			get maxRAM() { meter.call("getMaxRAM"); return 0 }
+		}
+		// Le premier tour paie aussi le chargement des modules.
+		meter.active = true
+	}
 	const load = (path) => import(pathToFileURL(join(job.dist, path)).href)
 	// Hors du jeu, `BookBudget.deepenOk` répond toujours oui (pas de `System`) : le 3e tour simulé s'ouvrirait à chaque tour. En combat il
 	// dépend des opérations. Le banc le remplace par ce que le journal du combat dit de chaque recherche du tour : horizon égal.
@@ -50,23 +71,35 @@ export async function replayLeek(job) {
 		break
 	}
 	if (typeof turn !== "function") return { unplayable: `IA absente de ce build (${job.entries.map((entry) => `Main/${entry}.js`).join(", ")})` }
+	if (meter !== null) meter.active = false
 	const turns = []
+	let first = true
 	for (let now = nextTurn(replay); now !== null; now = nextTurn(replay)) {
 		const ai = now.entity === job.leek ? turn : world.bulbAIs.get(now.entity)
 		if (ai === undefined || replay.state.entities.get(now.entity)?.alive !== true) continue
 		lines = []
 		searches = 0
 		depths = job.depths?.[now.start] ?? []
+		observed = null
 		const causes = causesOf(replay.state)
 		let error = null
+		if (meter !== null) {
+			if (now.entity !== job.leek) meter.resetJs()
+			else if (!first) meter.reset()
+			first = false
+			meter.active = true
+		}
 		const played = world.play(now.entity, () => {
 			try { ai() }
 			catch (thrown) { error = String(thrown?.stack ?? thrown).split("\n").slice(0, 3).join(" | ") }
 		})
+		if (meter !== null) meter.active = false
 		if (now.entity !== job.leek) continue
+		const kept = meter === null ? KEPT : KEPT_OPS
 		turns.push({
 			start: now.start, round: now.round, causes, error, calls: played.calls, diverged: played.diverged,
-			lines: job.full === now.start ? lines : lines.filter((line) => KEPT.some((prefix) => line.startsWith(prefix)))
+			lines: job.full === now.start ? lines : lines.filter((line) => kept.some((prefix) => line.startsWith(prefix))),
+			...(meter === null ? {} : { ops: { end: meter.snapshot(), observation: observed, unknown: [...meter.unknown] } })
 		})
 	}
 	return { turns }

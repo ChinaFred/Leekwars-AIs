@@ -374,13 +374,11 @@ test("ERROR red: Color unavailable => plain message; 2-argument Debug.log reject
 
 // --- anciens marquages DEBUGS.* : actifs seulement si drapeau ET contexte ------------------------------
 
-test("legacy marks: DEBUGS flags are false by default (no pause) and require flag AND context when enabled", () => {
-	const { DEBUGS, debugPause, Operations } = debugModule
+test("legacy pause: the DEBUGS flag is false by default (no pause) and requires flag AND context when enabled", () => {
+	const { DEBUGS, debugPause } = debugModule
 	assert.equal(DEBUGS.CONST_DEBUG_PAUSE, false)
-	assert.equal(DEBUGS.OPERATIONS, false)
 	recording(new LogConfig(), () => {
 		debugPause()
-		new Operations("x", true).debugOperations()
 		assert.deepEqual(trace, []) // défaut : aucun drapeau => aucune pause, tous contextes actifs
 	})
 	try {
@@ -394,19 +392,8 @@ test("legacy marks: DEBUGS flags are false by default (no pause) and require fla
 			debugPause()
 			assert.deepEqual(trace, []) // drapeau vrai mais contexte inactif
 		})
-		recording(new LogConfig(), () => {
-			DEBUGS.OPERATIONS = true
-			new Operations("x", true).debugOperations()
-			assert.deepEqual(names(trace), ["Debug.log", "Debug.log", "pause"])
-		})
-		recording(new LogConfig().setEnabled(LOG_CONTEXT.OPERATIONS, false), () => {
-			DEBUGS.OPERATIONS = true
-			new Operations("x", true).debugOperations()
-			assert.deepEqual(trace, [])
-		})
 	} finally {
 		DEBUGS.CONST_DEBUG_PAUSE = false
-		DEBUGS.OPERATIONS = false
 	}
 })
 

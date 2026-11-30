@@ -10,14 +10,29 @@ correction, pas le coût. La seule mesure réelle vient des logs de combat.
 
 ## Où lire les mesures
 
+Lignes que le journal écrit à chaque tour (contexte `OPERATIONS`, sauf mention) :
+
 - Fin de tour : `Operations: <utilisées>/<max> (<x>%)` (`logTurnOperations`, `src/Toolbox/Debug.ts`), puis
-  `RAM: <utilisée>/<max> (<x>%)` (`logTurnRam`, même fichier), en brut et en pourcentage.
-- Par phase : `<libellé> - # Operations: <n>` avec la classe `Operations` du même fichier, sous le drapeau
-  `DEBUGS.OPERATIONS`. Pose-la autour de la phase suspecte, publie, joue quelques combats, archive.
+  `RAM: <utilisée>/<max> (<x>%)` (`logTurnRam`, même fichier).
+- Observation : `[Observe] ops: memory <a>, reachable <b>, threat <c>` (`observeTurn`, `src/Brain/TurnObservation.ts`) :
+  mémoire des ennemis et coffres, zone atteignable, carte de danger.
+- Faisceau (contexte `PLANNING`) : `[Book] ops: prepare <n>, beam <n> (units are not ops), levels <k>:<nœuds>n/<ops>`
+  avec, par niveau, `cand`, `retreat`, `support`, `summon` (puce d'invocation équipée), `rest` et `LoS`
+  (`src/Classes/Plannification/BookPlanner.ts`) ; `!` après les ops : niveau coupé.
+- Planification du tour : `[Book] planning ops: <n>, plan <found|none|leader plan|passive approach>` (`src/Brain/BookTurn.ts`).
+- Coupure d'une recherche (contexte `ERROR`) : `SEARCH CUT [<origine>] cause=<cause> ops=<utilisées>/<max> …` (`logSearchCut`).
+- Tour d'un bulbe : `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %), leader ended at <X>` (`logBulbOperations`) ; le
+  compteur d'un bulbe part des opérations de son invocateur.
 - Plafonds : `src/Classes/Plannification/ExecutionBudget.ts` (`SEARCH_GLOBAL_FRACTION`).
 
-`python LWGarden/src/FightSummary.py --fight <id>` donne les ops par tour ; `--grep "# Operations"` donne le
-détail par phase. `LWGarden/Data/resume.md` donne le pic et la médiane par version.
+`python LWGarden/src/FightSummary.py --fight <id>` donne les ops par tour ; `--grep "\[Book\] ops"` (ou une autre ligne
+ci-dessus) donne le détail par phase. `LWGarden/Data/resume.md` donne le pic et la médiane par version.
+
+Hors combat : `npm run bench:ops -- --build <commit>` (`scripts/bench/ops.mjs`) rejoue les tours archivés avec une copie
+instrumentée du build et donne, par tour et par phase, un coût **modélisé** (coûts officiels des fonctions du jeu + 0,6 par
+nœud d'expression), pas mesuré. Écart mesuré au journal (en tête de l'outil) : le modèle sous-estime d'environ 10 %
+(planification 0,89 du journal, déciles 0,88 à 0,91), de façon stable. Il sert à comparer un avant et un après sur les mêmes
+tours (`--build A`, puis `--build B`) ; `--turn <combat>:<tour>` détaille un tour par famille (coordonnées, items, grille…).
 
 ## Démarche
 
@@ -40,10 +55,12 @@ détail par phase. `LWGarden/Data/resume.md` donne le pic et la médiane par ver
 - Un gain d'ops ne vaut que s'il est réinvesti (recherche plus profonde) ou s'il évite un abandon de plan.
 - Avant de jouer des combats : `npm run bench -- --from <commit A> --to <commit B>` rejoue hors ligne les tours des combats
   archivés et donne la part des tours où la décision change, avec la liste `combat:tour`. Il ne voit ni les opérations ni qui
-  gagne (limites en tête de `scripts/bench/bench.mjs`) : il trie les variantes, les combats tranchent.
+  gagne (limites en tête de `scripts/bench/bench.mjs`) : il trie les variantes, les combats tranchent. Le coût modélisé des
+  mêmes tours vient de `npm run bench:ops` (ci-dessus).
 
 ## À ne pas faire
 
-- Inventer un coût en ops : le coût d'une primitive native se mesure, il ne se devine pas.
+- Inventer un coût en ops : le coût d'une primitive native se lit dans la table officielle des coûts
+  (`https://leekwars.com/api/function/get-all`, champ `operations`), il ne se devine pas.
 - Ajouter un cache sans mesure, ni optimiser une phase qui pèse moins de 5 % du tour.
 - Changer un seuil tactique sous couvert d'optimisation : c'est un autre commit.

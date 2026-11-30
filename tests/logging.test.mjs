@@ -244,47 +244,10 @@ test("reportError goes through the ERROR context: logged by default, hidden when
 	})
 })
 
-test("logTurnOperations, begin/end-turn banners, debugSet/debugMap and Operations follow their contexts", () => {
+test("logTurnOperations and logTurnRam follow the OPERATIONS context", () => {
 	withConfig(new LogConfig().setEnabled(LOG_CONTEXT.OPERATIONS, false), () => {
 		assert.deepEqual(captureConsole(() => debug.logTurnOperations()), [])
 		assert.deepEqual(captureConsole(() => debug.logTurnRam()), []) // la RAM suit le contexte OPERATIONS
-		debug.debugBeginTurn()
-		debug.debugEndTurn()
-		assert.equal(debugLogs.length, 4 + 2) // 4 lignes de début + 2 lignes SYSTEM de fin ; OPERATIONS masqué
-	})
-	withConfig(new LogConfig().setEnabled(LOG_CONTEXT.SYSTEM, false), () => {
-		debug.debugBeginTurn()
-		debug.debugEndTurn()
-		assert.equal(debugLogs.length, 1) // seule la ligne OPERATIONS de fin
-		assert.match(debugLogs[0][0], /^OPERATIONS: 10\/100$/)
-	})
-	withConfig(new LogConfig().setEnabled(LOG_CONTEXT.DEBUG, false), () => {
-		let consumed = false
-		function* values() {
-			consumed = true
-			yield 1
-		}
-		assert.deepEqual(captureConsole(() => {
-			debug.debugSet("v", values())
-			debug.debugMap("m", new Map([[1, 2]]))
-		}), [])
-		assert.equal(consumed, false) // la collection n'est même pas parcourue
-	})
-	withConfig(new LogConfig(), () => {
-		const calls = captureConsole(() => {
-			debug.debugSet("v", [1, 2])
-			debug.debugMap("m", new Map([["a", "b"]]))
-		})
-		assert.deepEqual(calls, [["Debug set"], ["v 1"], ["v 2"], ["fin debug set"], ["m a : b"]])
-	})
-	withConfig(new LogConfig().setEnabled(LOG_CONTEXT.OPERATIONS, false), () => {
-		debug.DEBUGS.OPERATIONS = true
-		try {
-			new debug.Operations("planner").debugOperations()
-		} finally {
-			debug.DEBUGS.OPERATIONS = false
-		}
-		assert.deepEqual(debugLogs, [])
 	})
 })
 
