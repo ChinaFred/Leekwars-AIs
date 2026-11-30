@@ -169,6 +169,36 @@ Après la passe 1 : garder le plan du chef pour les bulbes (corrigé), ou laisse
 
 Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
+## Passe 1 faite le 30 novembre 2026 (agent `stratege`, aucun fichier modifié)
+
+Sur les 45 combats qui portent `[Bulb] … ops` (J1 : 21 ; J2 : 24, dont 3 d'éleveur). `src/Team/` n'a pas changé depuis J2 (vérifié) :
+les mesures de J2 valent pour le code actuel. Recommandation du stratège : **voie A** (le bulbe cherche seul), décision de
+l'éleveur à prendre.
+
+- **Plan du chef, J2 (mesuré).** 35,5 % des opérations du chef dans les tours avec bulbes (Kassbi seul ; 30,5 % en éleveur) ; réserve
+  médiane 13,1 %, plafond de recherche du chef 82 % au lieu de 95 %, 4 recherches du chef coupées. Plans jetés : 14 refusés (5,2 M), 27
+  arrêtés à l'exécution (9,5 M).
+- **Arrêts sur état périmé (mesuré).** 27 tours de bulbe sur 603 en J2 (`shot cell blocked` 20, `chip unavailable: bandage` 7), tous de
+  rang 2 ou plus, 0 PT dépensé : 108 PT perdus, dont 45 PT d'actions prévues. Aucun arrêt sur les 59 recherches propres de J2.
+- **Recharges (mesuré).** `BookPlanner.ts` lit `chip.currentCooldown` (celles du chef) pour les puces du bulbe : explique les 14 refus.
+  Protéine du bulbe prête mais vue en recharge dans 182 tours, jamais lancée ; perte estimée à environ 4 protéines (déduit).
+- **Recherche propre d'un bulbe.** Environ 0,5 M d'opérations (médiane 499 k en J2, mesuré) ; report sur le bulbe suivant 117 k en
+  médiane (24 %), et non 0,44 M comme le dit la fiche. Aucun tour de bulbe à 80 % ou plus en J2 (maximum 56 %). Voie A simulée sur les
+  517 tours de bulbe de J2 (déduit) : fin de tour au plus 59 % (central) à 68 % (pessimiste), environ 79 % à 8 bulbes vivants.
+- **Gain attendu de la voie A (déduit).** Chef −30 à −36 % d'opérations dans les tours avec bulbes, plafond rendu à 95 %, arrêts et
+  refus supprimés par construction ; PT des bulbes 27,3 % → environ 29,7 % (supposé).
+- **Chiffres de la fiche dépassés.** Report 0,44 M (0,12 M en J2), baisse du chef 10 à 28 % (29 à 36 %), PT des bulbes 34 % (27,3 %),
+  verdict nul (4 cas en J2, rendu sans objet par la fiche 106).
+- **Test de plus proposé** : d'après 55109809 tour 4, protéine du bulbe prête, celle de Kassbi en recharge, Kassbi non boosté : le
+  bulbe lance la protéine (échoue aujourd'hui).
+- **Questions à l'éleveur.** Voie A ou B ; garder `followerFocus` en voie A (conseillé : oui) ; Poireautecteur portera-t-il une
+  puce d'invocation (1 M d'opérations : 2 à 3 bulbes qui cherchent seuls finiraient vers 77 à 89 %, déduit) ; perte des lignes
+  `[Team] message from` dans les tours de bulbe ; au moins 10 combats avec bulbes pour valider, avant la fiche 305.
+- **À relever en combat (valeurs de J2).** `[Team] plan sent` et `ops reserve` : 291 et 264 tours sur 322, attendu 0 ; arrêts en
+  tour de bulbe : 27 sur 603, attendu 0 ; fin de tour `[Bulb] … ops` : médiane 13 %, maximum 56 %, attendu médiane 20 à 26 %,
+  maximum 68 % au plus (alerte à 80 %) ; `Operations:` du chef dans les tours avec bulbes : médiane 1,62 M, baisse attendue de 29 à
+  36 %.
+
 ## Preuves détaillées
 
 Texte des vérificateurs, pour contrôle. Un script cité sous `refactoring/sondes/` est un point de départ non maintenu (voir `refactoring/sondes/README.md`). Scripts conservés sous `refactoring/sondes/bulbes-compteur/` : `bulbstats.py`, `bulbscan.py`, `timeline.py`, `opsdist.py`. Non conservés : `reserve_probe.mjs`, `probe5-allies-etrangers.mjs`, le « script des livres d'alliés ».

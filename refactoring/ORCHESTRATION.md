@@ -19,7 +19,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J3 (candidat) | `fd23d37` | 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | Intégré, validé ; déploiement à proposer à l'éleveur |
 
 - **Vague en cours (lancée après `fd23d37`) :** FSC 114, puis 123, puis 124 ; ENN 208, puis 207 (perf de la carte) ; EQP 304,
-  passe 1 (`stratege`, mesure sur les 45 combats qui portent `[Bulb] ops`, aucun code).
+  passe 1 faite (voie A recommandée, question 9).
 - **Restent ensuite :** 116 passe 2 (calage par type, attend les combats de J3), 121 étape 3, 125, 117 à 120, 302 commit 2 et 308
   (attendent un combat d'éleveur sur J3), 305 (après 304), 01 partie B.
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
@@ -102,6 +102,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 7. **Fiche 307** : facteur de passivité maintenant ou après les combats de J3 (recommandé : après) ; zone de tir sans les recharges.
 8. **Fiche 210** : un corps tué par deux items différents (recherche combinatoire plus chère) ; carte du chef pour un allié : seuls les
    chemins libérés (l'API ne retire pas un corps de la vue sans retirer le chef).
+9. **Fiche 304, voie A ou B ?** Passe 1 faite (section « Passe 1 » de la fiche) : le stratège recommande la voie A (le bulbe cherche
+   seul) ; 27 tours de bulbe perdus en J2 sur un plan périmé, plans du chef 35 % de ses opérations. Puis les questions de la fiche.
 
 Décidé sans question : 115 question 3 (horizon de 2 tours dans 2 mondes sur 1 000 : accepté) ; 210 question 4 (commit perf à part) ;
 211 question 1 (sucre lu comme le moteur, règle d'exactitude) et question 2 (`targets` des soins et vampirisation ennemie : fiche 125
