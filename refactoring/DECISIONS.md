@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 109 : répondu.** La formule du contact de l'agent est gardée. La valeur de l'invocation (protéine prévue, rôle de
+  leurre, réinvocation) est corrigée par une nouvelle fiche, la 124, ouverte à la remarque de l'éleveur.
+
 - **Fiche 06, budgets : répondu.** Garder les budgets (250, 260 et 400 lignes) ; une passe de condensation unique de
   `docs/observation-et-faisceau.md` (fiche 09) redonne de la marge.
 

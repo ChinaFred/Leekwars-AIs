@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-48 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+49 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -105,6 +105,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | à faire |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | à faire |
 | [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | à faire |
+| [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 

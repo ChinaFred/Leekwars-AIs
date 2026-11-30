@@ -49,8 +49,8 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 8. ~~Fiche 06, budgets des documents ?~~ **Réponse : garder les budgets** et condenser une fois `docs/observation-et-faisceau.md`
    (fiche 09, à lancer dès que les fiches en cours qui modifient ce document sont intégrées).
 
-Toutes les questions de l'étude sont répondues. Questions des agents encore à poser, une à une : fiche 109 (formule du contact pour
-un boost d'allié ; quelle fiche corrige le terme protéine de `summonValue`).
+Toutes les questions sont répondues. Fiche 109 : la formule du contact de l'agent est gardée ; la protéine de l'invocation,
+le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : « valoriser le fait d'avoir un allié de plus »).
 
 ## Lancer des fiches
 

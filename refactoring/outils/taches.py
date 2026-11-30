@@ -767,3 +767,9 @@ _fiche("113")["titre"] = "Contre un soigneur, le score compte la baisse nette de
 _apres("08", id="09", slug="condenser-observation-et-faisceau", couloir="PREP", prio="P1", moteur="sonnet", effort="high", taille="S",
 	titre="Condenser `docs/observation-et-faisceau.md` pour redonner de la marge à son budget",
 	par="Non : à lancer quand aucune autre fiche en cours ne modifie ce document.", dep=["06"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+
+
+# ---------------------------------------------------------------- fiche ouverte à la demande de l'éleveur (30/11, question 11)
+_apres("123", id="124", slug="valeur-complete-de-l-invocation", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+	titre="Valeur complète de l'invocation : protéine prévue, leurre et réinvocation",
+	par="Non : même couloir, une fiche à la fois.", dep=["109", "123"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
