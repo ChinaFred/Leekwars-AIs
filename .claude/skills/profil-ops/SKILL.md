@@ -38,6 +38,9 @@ détail par phase. `LWGarden/Data/resume.md` donne le pic et la médiane par ver
   échantillons de taille proche.
 - Moins de 20 combats par version : ne conclus pas sur le taux de victoire.
 - Un gain d'ops ne vaut que s'il est réinvesti (recherche plus profonde) ou s'il évite un abandon de plan.
+- Avant de jouer des combats : `npm run bench -- --from <commit A> --to <commit B>` rejoue hors ligne les tours des combats
+  archivés et donne la part des tours où la décision change, avec la liste `combat:tour`. Il ne voit ni les opérations ni qui
+  gagne (limites en tête de `scripts/bench/bench.mjs`) : il trie les variantes, les combats tranchent.
 
 ## À ne pas faire
 
