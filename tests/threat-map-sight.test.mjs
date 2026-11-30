@@ -46,11 +46,14 @@ function makeEntity(id, mp, extra = {}) {
 
 /** Début du tour de `me` (appelant `Fight.me`) : observation de l'ennemi, cases atteignables, carte de danger (alliés du jeu, moi compris). */
 function myTurn(memory, turn, me, allies, enemy) {
+	const enemies = Array.isArray(enemy) ? enemy : [enemy]
 	globalThis.Fight = { turn, me }
-	memory.identify(enemy, turn)
-	memory.update(enemy, me, turn, 1)
-	memory.updateReachable(me, allies, [enemy], turn)
-	return memory.updateThreatMap(me, [enemy], turn, [], [me, ...allies])
+	for (const each of enemies) {
+		memory.identify(each, turn)
+		memory.update(each, me, turn, 1)
+	}
+	memory.updateReachable(me, allies, enemies, turn)
+	return memory.updateThreatMap(me, enemies, turn, [], [me, ...allies])
 }
 
 // Tir de l'ennemi : 3 tirs de 15 (10 PT, coût 3).
@@ -145,6 +148,29 @@ test("ally map planned by the chief: the ally's own body neither hides a cell be
 	const chief = corridor.place(makeEntity(1, 0), 12, 0)
 	const [step] = chiefAndAllyViews(corridor, chief, blocker, runner, [corridor.cell(7, 0)])
 	assert.deepEqual(step, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié bouchait le couloir")
+})
+
+test("ally map planned by the chief: an enemy killed during the chief's turn leaves the map, the survivor stays", () => {
+	const world = makeWorld()
+	const ally = world.place(makeEntity(3, 0), 10, 10)
+	const leader = world.place(makeEntity(1, 0), 10, 5)
+	const killed = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 7, 10)
+	const survivor = world.place(makeEntity(4, 0, { weapon: gun, weapons: [gun] }), 13, 10)
+	const memory = new EnemyMemory()
+	myTurn(memory, 1, leader, [ally], [killed, survivor])
+
+	const before = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, killed, survivor]).threat
+	assert.deepEqual(before.breakdownAt(ally.cell).map((part) => part.enemyId).sort(), [2, 4])
+
+	// Le chef tue l'ennemi 2 : il n'est plus dans les entités vivantes du jeu.
+	killed.life = 0
+	const after = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, survivor]).threat
+	assert.deepEqual(after.breakdownAt(ally.cell).map((part) => part.enemyId), [4], "avant : la part de l'ennemi tué restait")
+	assert.equal(after.dangerAt(ally.cell), SHOTS)
+
+	// Sans liste d'entités (paramètre par défaut), la carte garde tous les ennemis de ma carte : jamais de danger 0 par défaut.
+	const blind = memory.updateAllyContext(ally, 1, null).threat
+	assert.deepEqual(blind.breakdownAt(ally.cell).map((part) => part.enemyId).sort(), [2, 4])
 })
 
 // Laser du jeu (moteur `AreaLaserLine.getArea`) : la ligne touche toutes ses cases de la portée min à la portée max, seul un obstacle

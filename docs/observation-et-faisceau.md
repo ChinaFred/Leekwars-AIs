@@ -27,7 +27,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    entité est déplacée, invoquée ou tuée. Une paire bloquée que la case actuelle du tireur peut couper est redemandée sans son corps
    (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. La carte qu'un
    chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent son corps, pas celui du chef (ni
-   celui du tireur : le tableau ignorerait aussi le chef).
+   celui du tireur : le tableau ignorerait aussi le chef) ; elle repart des ennemis de ma carte du tour, moins ceux que je viens de tuer.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
    cibles (`targetEnemies`), les positions ceux de tous les vivants.

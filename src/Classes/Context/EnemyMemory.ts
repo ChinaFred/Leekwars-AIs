@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -401,7 +401,8 @@ export class EnemyMemory {
 	 * l'allié est l'appelant) ; null : celles de ma carte du tour (plan que le chef calcule en fin de son tour ; pas de carte sans carte
 	 * du tour), zones ennemies recalculées en ignorant l'allié (un parcours en largeur par ennemi armé) et ligne de vue à entité ignorée
 	 * (`GeometricShotCells.ignoredEntity` : le chef appelant bloque, l'allié non). `field` : autres entités du combat aux positions
-	 * actuelles (alliés, et ennemis si `enemies` est null), avec `enemies` et `chests` pour la clé du cache de ligne de vue.
+	 * actuelles (alliés, et ennemis si `enemies` est null : un ennemi de ma carte absent de `field` est mort, il sort de la carte ; `field` vide : aucun
+	 * filtre), avec `enemies` et `chests` pour la clé du cache de ligne de vue.
 	 */
 	updateAllyContext(
 		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = [],
@@ -410,10 +411,14 @@ export class EnemyMemory {
 		const profile = this.friendlyProfileOf(ally, turn)
 		const reachable = computeReachableCells(ally, ally.mp, turn)
 		profile.setReachable(reachable)
-		const inputs = enemies !== null ? this.enemyInputs(ally, enemies, turn) : this.threatInputs?.map((input) => ({
-			...input,
-			reachable: computeReachableCells({ id: input.id, cell: input.reachable.startCell }, input.reachable.mp, turn, { ignoreEntityId: ally.id })
-		})) ?? null
+		// Carte du chef : un ennemi tué depuis le début de mon tour n'est plus dans `field` et sort de la carte ; `field` vide (non fourni) : tous restent.
+		const alive = new Set(field.filter((entity) => entity.life > 0).map((entity) => entity.id))
+		const inputs = enemies !== null ? this.enemyInputs(ally, enemies, turn) : this.threatInputs
+			?.filter((input) => field.length === 0 || alive.has(input.id))
+			.map((input) => ({
+				...input,
+				reachable: computeReachableCells({ id: input.id, cell: input.reachable.startCell }, input.reachable.mp, turn, { ignoreEntityId: ally.id })
+			})) ?? null
 		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
 			provider: this.sightProvider(sightKeyOf(ally.id, [field, enemies, chests]), enemies === null ? ally.id : null),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined,
