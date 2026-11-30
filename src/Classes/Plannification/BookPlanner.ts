@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 52
+// file version: 53
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -23,10 +23,10 @@ import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./CombatBook.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
-import type { HealCast } from "../Context/EnemyMemory.js"
+import type { HealTp } from "../Context/EnemyMemory.js"
 import type { BodyRef } from "../Context/ThreatMap.js"
 import {
-	EnemyMover, HealTp, HealingPart, KnownDanger, advanceToward, advanceTowardMe, healTpSpent, healingPartOf, moverByStance, nearestKnownOf, partOf,
+	EnemyMover, HealingPart, KnownDanger, advanceToward, advanceTowardMe, healingPartOf, moverByStance, nearestKnownOf, partOf,
 	partsOf, poisonOf
 } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
@@ -55,10 +55,10 @@ export interface BookOptions {
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
 	/**
-	 * Lancers de ce soin (`EnemyMemory.healCasts`) : leurs PT sont retirés de ses tirs aux tours simulés où il se soigne (`BeamEnv.healers`) ;
-	 * défaut : soin sans coût en PT.
+	 * PT que ce soin prend à ses tirs (`EnemyMemory.healSpent`, même choix de lancers que `healOf`) : retirés de ses tirs aux tours simulés
+	 * où il se soigne (`BeamEnv.healers`) ; défaut : soin sans coût en PT.
 	 */
-	readonly healCastsOf?: (enemyId: number) => readonly HealCast[]
+	readonly healSpentOf?: (enemyId: number) => readonly HealTp[]
 	/**
 	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle tant
 	 * qu'elle vit dans l'état simulé (tirs principaux, candidat sans tir, progrès : `BeamEnv.focus`) ; morte, ciblage libre (suite
@@ -293,17 +293,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const sight = new Map<number, boolean>()
 	// Case connue d'une case (elle-même, sinon la plus proche) : danger et parts par ennemi se lisent sur la même entrée mémoïsée.
 	const nearestKnown = nearestKnownOf(known)
-	// Soin simulé payé en PT : ennemis de l'état dont le soin attendu a des lancers (`healCastsOf`), PV max lus une fois, PT retirés de leurs
-	// tirs (`healTpSpent`) ; leur part relue à PT réduits, une fois par case connue (`healingPartOf`).
+	// Soin simulé payé en PT : ennemis de l'état dont le soin attendu prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à
+	// PT réduits, une fois par case connue (`healingPartOf`).
 	const healers = new Map<number, number>()
 	const spent = new Map<number, readonly HealTp[]>()
-	if (options.healOf !== undefined && options.healCastsOf !== undefined) {
+	if (options.healOf !== undefined && options.healSpentOf !== undefined) {
 		for (const enemy of enemies) {
-			const casts = options.healCastsOf(enemy.id)
-			const max = casts.length > 0 && options.healOf(enemy.id) > 0 ? enemy.maxLife : Number.NaN
+			const paid = options.healSpentOf(enemy.id)
+			const max = paid.some((entry) => entry.less > 0) && options.healOf(enemy.id) > 0 ? enemy.maxLife : Number.NaN
 			if (!Number.isFinite(max)) continue
 			healers.set(enemy.id, max)
-			spent.set(enemy.id, healTpSpent(casts))
+			spent.set(enemy.id, paid)
 		}
 	}
 	// Fiche 210 : corps des ennemis morts (de l'état, ou tués par l'étape) retirés des chemins et de la vue des survivants, relus sur la carte
@@ -443,7 +443,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {
-		// PT moyens que le soin prend à ses tirs (`healTpSpent`), pour un ennemi dont le soin a un coût.
+		// PT moyens que le soin prend à ses tirs (`healSpentOf`), pour un ennemi dont le soin a un coût.
 		const tpOf = (id: number): string => {
 			const tp = spent.get(id)?.reduce((sum, entry) => sum + entry.less * entry.weight, 0)
 			return tp === undefined ? "" : ` for ${tp.toFixed(1)} TP`

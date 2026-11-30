@@ -10,7 +10,7 @@ depend_de: [209]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 211 · Le soin attendu d'un ennemi est borné par ses PT
 

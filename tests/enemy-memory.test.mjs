@@ -179,6 +179,54 @@ test("expected heal follows a heal chip learned during the fight (memo keyed on 
 	assert.ok(Math.abs(memory.expectedHeal(2) - 40 * 1.3 / 2) < 1e-9, "cure : 40 x (1 + 30/100) / cooldown 2")
 })
 
+// Fiche 211 : les lancers de soin d'un tour sont choisis sous ses PT, par soin par PT décroissant ; le soin attendu et les PT qu'il prend
+// à ses tirs (`spent`) viennent du même choix. Avant : chaque puce comptée à sa cadence, quels que soient ses PT.
+const healChip = (id, cost, cooldown, value, extra = {}) =>
+	({ id, name: `heal${id}`, cost, cooldown, currentCooldown: 0, maxUses: -1, features: [{ type: 2, minValue: value, maxValue: value }], ...extra })
+
+test("expected heal is bounded by the enemy TP: casts chosen by heal per TP, the TP they cost from the same choice", async () => {
+	const { healModelOf } = await import("../dist/Classes/Context/EnemyMemory.js")
+	const two = [healChip(30, 6, 1, 30), healChip(31, 6, 1, 60)]
+	// 10 PT, deux puces de 6 PT à cadence 1 : une seule, la meilleure par PT (60 / 6) ; avant : les deux (90 pour 12 PT).
+	assert.deepEqual(healModelOf(two, 0, 10), { heal: 60, spent: [{ less: 6, weight: 1 }] })
+	// 12 PT : les deux (garde).
+	assert.deepEqual(healModelOf(two, 0, 12), { heal: 90, spent: [{ less: 12, weight: 1 }] })
+	// La meilleure à cadence 1/2 : prête (1/2), elle prend la place de l'autre ; sinon l'autre. 0,5 x 60 + 0,5 x 30, 6 PT à chaque phase.
+	assert.deepEqual(healModelOf([healChip(30, 6, 1, 30), healChip(31, 6, 2, 60)], 0, 10), { heal: 45, spent: [{ less: 6, weight: 1 }] })
+	// Sans recharge (cooldown 0, sucre) : relancée dans le tour tant qu'il a des PT (moteur `State.useChip`), au plus `maxUses` fois.
+	assert.deepEqual(healModelOf([healChip(32, 3, 0, 20)], 0, 10), { heal: 60, spent: [{ less: 9, weight: 1 }] })
+	assert.deepEqual(healModelOf([healChip(32, 3, 0, 20, { maxUses: 2 })], 0, 10), { heal: 40, spent: [{ less: 6, weight: 1 }] })
+	// PT inconnus : chaque puce une fois, sans borne (comme avant).
+	assert.deepEqual(healModelOf(two, 0), { heal: 90, spent: [{ less: 12, weight: 1 }] })
+})
+
+test("expected heal reads the TP of the enemy's next turn from the last threat map; the memo follows them", () => {
+	const field = globalThis.Field
+	globalThis.Field = { cellFromXY: () => null }
+	try {
+		const two = [healChip(30, 6, 1, 30), healChip(31, 6, 1, 60)]
+		const me = { ...makeMe(100), mp: 0, cell: { id: 0, x: 0, y: 0 } }
+		// Sans arme : il n'entre pas dans la carte, ses PT sont lus quand même.
+		const enemy = (tp) => makeEnemy({ tp, wisdom: 0, chips: two, weapons: [], cell: { id: 9, x: 9, y: 0 } })
+		const memory = new EnemyMemory()
+		memory.identify(enemy(10), 1)
+		assert.equal(memory.expectedHeal(2), 90, "PT pas encore lus : sans borne")
+		const observe = (tp, turn) => {
+			memory.updateReachable(me, [], [enemy(tp)], turn)
+			memory.updateThreatMap(me, [enemy(tp)], turn)
+		}
+		observe(10, 1)
+		assert.equal(memory.expectedHeal(2), 60)
+		assert.deepEqual(memory.healSpent(2), [{ less: 6, weight: 1 }])
+		observe(12, 2)
+		assert.equal(memory.expectedHeal(2), 90, "12 PT : les deux")
+		assert.deepEqual(memory.healSpent(2), [{ less: 12, weight: 1 }])
+	} finally {
+		if (field === undefined) delete globalThis.Field
+		else globalThis.Field = field
+	}
+})
+
 test("a numeric item id that matches both a weapon and a chip is not attributed", () => {
 	const memory = new EnemyMemory()
 	const clashingChip = { ...shield, id: 37 }
