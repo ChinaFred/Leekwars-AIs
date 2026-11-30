@@ -169,8 +169,8 @@ interface FieldApi {
 /**
  * Doc officielle (https://leekwars.com/encyclopedia/en/JavaScript_and_TypeScript, singleton `Debug`) :
  * `mark(cells, color)`, `markText(cells, text)`, `show(cell)`, `clearMarks()`, `pause()`.
- * NON confirmé pour TypeScript : `log(value, color)` à 2 arguments (la page `debug` ne montre que `Debug.log(x)` ;
- * `debugC` n'existe qu'en LeekScript) et l'argument `color` de `markText` (documenté en LeekScript seulement).
+ * `log(value, color?)` et l'argument `color` de `markText` sont déclarés par le fichier de types officiel
+ * (https://raw.githubusercontent.com/leek-wars/leek-wars/master/public/leekwars.d.ts).
  * Aucun équivalent TypeScript de `debugE`/`debugW` n'est documenté : non déclaré.
  */
 interface DebugApi {
@@ -268,22 +268,22 @@ declare const Effect: {
 	readonly ABSOLUTE_SHIELD: number
 	readonly RELATIVE_SHIELD: number
 	readonly DEBUFF: number
-	/** Nom non confirmé dans la doc TypeScript (TYPE_SUMMON = 14 déduit de `Effect.java` du générateur, de mémoire) : optionnel. */
-	readonly SUMMON?: number
-	/** Nom non confirmé dans la doc TypeScript (EFFECT_RAW_BUFF_STRENGTH = 38 en LeekScript) : optionnel. */
-	readonly RAW_BUFF_STRENGTH?: number
+	/** `EFFECT_SUMMON` = 14 (types et constantes officiels). */
+	readonly SUMMON: number
+	/** `EFFECT_RAW_BUFF_STRENGTH` = 38 (types et constantes officiels). */
+	readonly RAW_BUFF_STRENGTH: number
 	readonly BUFF_STRENGTH: number
 	readonly BUFF_AGILITY: number
-	/** Nom non confirmé dans la doc TypeScript (TYPE_RAW_BUFF_AGILITY = 41 dans `Effect.java` du générateur) : optionnel. */
-	readonly RAW_BUFF_AGILITY?: number
+	/** `EFFECT_RAW_BUFF_AGILITY` = 41 (types et constantes officiels). */
+	readonly RAW_BUFF_AGILITY: number
 	readonly BUFF_MP: number
-	/** Nom non confirmé dans la doc TypeScript (TYPE_RAW_BUFF_MP = 31 dans `Effect.java` du générateur) : optionnel. */
-	readonly RAW_BUFF_MP?: number
+	/** `EFFECT_RAW_BUFF_MP` = 31 (types et constantes officiels). */
+	readonly RAW_BUFF_MP: number
 	readonly BUFF_TP: number
-	/** Nom non confirmé dans la doc TypeScript (EFFECT_RAW_BUFF_TP = 32 en LeekScript) : optionnel. */
-	readonly RAW_BUFF_TP?: number
-	/** Nom non confirmé (TYPE_RAW_BUFF_RESISTANCE = 42 déduit de l'API des puces) : optionnel. */
-	readonly RAW_BUFF_RESISTANCE?: number
-	/** Nom non confirmé (TYPE_RAW_BUFF_WISDOM = 44 déduit de l'API des puces) : optionnel. */
-	readonly RAW_BUFF_WISDOM?: number
+	/** `EFFECT_RAW_BUFF_TP` = 32 (types et constantes officiels). */
+	readonly RAW_BUFF_TP: number
+	/** `EFFECT_RAW_BUFF_RESISTANCE` = 42 (types et constantes officiels). */
+	readonly RAW_BUFF_RESISTANCE: number
+	/** `EFFECT_RAW_BUFF_WISDOM` = 44 (types et constantes officiels). */
+	readonly RAW_BUFF_WISDOM: number
 }

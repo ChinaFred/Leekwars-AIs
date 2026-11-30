@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 export const BUDGETS = [
 	{ file: "README.md", maxLines: 120 },
-	{ file: "docs/strategies.md", maxLines: 250 },
+	{ file: "docs/strategies.md", maxLines: 250, maxLineLength: 400 },
+	{ file: "docs/repli-gele.md", maxLines: 260, maxLineLength: 400 },
+	{ file: "docs/observation-et-faisceau.md", maxLines: 400, maxLineLength: 400 },
 	{ file: "ChangeLog.md", maxLines: 200, maxLineLength: 200 },
 	{ file: "CLAUDE.md", maxLines: 80 },
 ]

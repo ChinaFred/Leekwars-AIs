@@ -46,10 +46,10 @@ Choisis le plus petit circuit qui couvre la demande.
 
 - Réponds dans la conversation : pas de fichier de rapport, de résumé, d'audit ou de sortie de tests, et aucune
   redirection de sortie vers le dépôt. Un hook refuse tout nouveau `.md`/`.txt` hors `docs/`.
-- Trois documents seulement, avec un budget de taille vérifié au commit (`scripts/check-doc-budget.mjs`) :
-  `README.md`, `docs/strategies.md`, `ChangeLog.md` (une ligne par version, uniquement lors d'un commit demandé).
-- `docs/observation-et-faisceau.md` décrit l'observation du tour, le journal, le faisceau et l'exécution : tout changement
-  de ces parties le met à jour dans le même commit.
+- Cinq documents, avec un budget de taille vérifié au commit (`scripts/check-doc-budget.mjs`) : `README.md`,
+  `docs/strategies.md` (stratégie en vigueur), son annexe `docs/repli-gele.md` (repli gelé), `ChangeLog.md` (une ligne par
+  version, uniquement lors d'un commit demandé) et `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau,
+  exécution : tout changement de ces parties le met à jour dans le même commit). `refactoring/` porte le plan de bataille.
 - `LWGarden/Data/` (combats archivés et `resume.md`) est suivi par Git ; `Data/exports/` ne l'est pas.
 
 ## Sécurité

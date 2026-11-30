@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -26,7 +26,7 @@ import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
  * meilleur est exécuté.
  */
 export const BEAM_WIDTH = 5
-/** Tours simulés : le 2e seulement si le duel est actif ou si un autre plan non létal promet plus ; un 3e si le budget le permet. */
+/** Tours simulés : le 2e toujours (`worthDeepening`, sauf `deepen: false`) ; un 3e si le budget le permet. */
 export const BEAM_DEPTH = 3
 /** Poids du tour t dans le score d'un enchaînement : décroissant, le tour 2 vaut moins que le tour 1. Non calibré. */
 export const TURN_WEIGHTS: readonly number[] = [1, 0.6, 0.4]

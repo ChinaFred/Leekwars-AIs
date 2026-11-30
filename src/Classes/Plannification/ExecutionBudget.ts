@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
@@ -9,7 +9,7 @@ import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 const TAIL_FRACTION = OPS_BUDGET.EXECUTION_TAIL
 /**
  * Part du total au-delà de laquelle ni la recherche tactique ni celle du plan B ne démarrent ni ne continuent
- * (800 000 sur 1 000 000). Source unique : les deux plafonds ne dérivent pas l'un de l'autre, ce qui supprime la
+ * (`OPS_BUDGET.SEARCH_GLOBAL`, 0,95). Source unique : les deux plafonds ne dérivent pas l'un de l'autre, ce qui supprime la
  * fenêtre où la recherche tactique s'arrêterait alors que le plan B, plus strict, serait déjà dégradé.
  * Les actions n'y sont pas soumises (voir `room`). Plafond DE BASE : les recherches lisent `searchGlobalCap()`.
  */

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 
 /**
  * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
@@ -10,14 +10,15 @@ export const OPS_BUDGET = {
 	TACTICAL_SEARCH: 0.60,
 	/**
 	 * Arrêt de la recherche du plan B, depuis son entrée. 0,03 → 0,30 : combat 55051455 tours 2-4, coupure à 447 336 /
-	 * 2 000 000 (22 %) : plan B sans mouvement, PM 0/5, 10 PT perdus. Le plafond global SEARCH_GLOBAL (0,80) borne déjà
-	 * le tour ; 0,30 reste sous TACTICAL_SEARCH (0,60). Valeur de politique, non calibrée.
+	 * 2 000 000 (22 %) : plan B sans mouvement, PM 0/5, 10 PT perdus. Le plafond global SEARCH_GLOBAL (0,95, via `searchGlobalCap()`)
+	 * borne déjà le tour ; 0,30 reste sous TACTICAL_SEARCH (0,60). Valeur de politique, non calibrée.
 	 */
 	RESERVE_SEARCH: 0.30,
 	/**
 	 * Plafond absolu de la construction de la carte de danger (`buildThreatMap`). Combat 55041971 tour 6 : 1 830 paires dont
-	 * 886 lignes de vue (≈ 1 500 ops chacune) ont consommé le plafond global à elles seules (30 cases sur 47, coupure à
-	 * 1 615 534 / 2 000 000) : plus aucune recherche ne pouvait démarrer, l'IA est restée sur place et est morte.
+	 * 886 lignes de vue ont consommé le plafond global (30 cases sur 47, coupure à 1 615 534 / 2 000 000) : plus aucune recherche
+	 * ne pouvait démarrer, l'IA est restée sur place et est morte. Une ligne de vue coûte 31 ops (coût officiel, `function/get-all`) :
+	 * le coût venait de la boucle des paires, pas de l'appel natif.
 	 * Sous le plafond global, il reste de quoi jouer (repli sur la recherche tactique) ; valeur de politique, non calibrée.
 	 * 0,40 → 0,60 : à 0,40 la carte était coupée à 817 281 ops (paires 0/16000) alors que le tour entier n'en a coûté que
 	 * 1 108 328 (55 %) ; à 0,60 il reste 0,20 avant le plafond global pour le repli.

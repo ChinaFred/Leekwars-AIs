@@ -18,7 +18,8 @@ Point d'entrée : `turn()` dans [`src/Main/Kassbi_Book.ts`](src/Main/Kassbi_Book
    gelé, sans évolution : `planAct`, un plan conjoint attaque / boost / protection / déplacement choisi par un
    score dégâts − risque, à défaut un plan B séquentiel borné en opérations.
 3. **Exécution** : le plan est affiché en entier avant la première action, puis chaque action est revérifiée
-   (PT, portée, cooldown) ; un échec arrête la séquence, sans second plan.
+   (PT, portée, cooldown) ; une puce refusée est sautée, l'échec du boost de PM ou de l'approche arrête le plan, sans
+   second plan.
 4. **Après le plan** : arme équipée au tour 1, puis lignes `Operations:` et `RAM:` de fin de tour.
 
 Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.md](docs/strategies.md).
@@ -50,7 +51,7 @@ Depuis la racine du dépôt :
 npm install
 npm run hooks:install                          # une fois : modèle et contrôle du message de commit
 npm test                                       # construit dist/ puis lance tous les tests
-npm run test:only -- tests/strategy.test.mjs   # construit puis lance les tests ciblés
+npm run test:only -- tests/tactical-planner.test.mjs   # construit puis lance les tests ciblés
 npm run typecheck
 python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
 ```
@@ -92,7 +93,8 @@ lancez `npm run agents:sync`.
 
 ## Documentation
 
-Ce README (fonctionnement et structure), [docs/strategies.md](docs/strategies.md) (stratégie en vigueur),
+Ce README (fonctionnement et structure), [docs/strategies.md](docs/strategies.md) (stratégie en vigueur) et son annexe
+[docs/repli-gele.md](docs/repli-gele.md) (repli gelé),
 [docs/observation-et-faisceau.md](docs/observation-et-faisceau.md) (observation du tour, journal, faisceau,
 exécution : mis à jour à chaque changement de ces parties) et [ChangeLog.md](ChangeLog.md) (une ligne par version).
 Tout le reste est dans le code et dans `git log`.
