@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -33,13 +33,14 @@ function operations(): number {
 }
 
 /**
- * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec son profil et celui de ses bulbes) : le plan du tour est décidé par LECTURE de la table de combos (`CombatBook.ts`,
- * `BookPlanner.ts`) : cases de tir par index, boost de force par facteur, puis exécution par `executeTacticalPlan`.
- * Paroles en fin de tour, avec les PT restants : salutation (une fois, 1 PT, reportée sans PT), puis récit du poireau (choisi par son nom). Le plan est un faisceau de 5 enchaînements sur
- * 2 à 3 tours (`BookBeam.ts`), seul le tour 1 du meilleur est exécuté, même vide (attendre est un verdict du score). Sans
- * faisceau (données absentes ou périmées, budget coupé, exception) ou si le laser écarte tous ses plans, le plan conjoint gelé
- * (`planAct`) joue. Les opérations de
- * chaque phase sont journalisées (`[Book]`) ; en fin de tour, les lignes `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
+ * Tour de l'IA principale (appelé par `turn()` de `Main/Kassbi_Book.ts` avec son profil et celui de ses bulbes) : le plan du
+ * tour est décidé par LECTURE de la table de combos (`CombatBook.ts`, `BookPlanner.ts`) : cases de tir par index, boost de force
+ * par facteur, puis exécution par `executeTacticalPlan`. Le plan est un faisceau de 5 enchaînements sur 2 à 3 tours
+ * (`BookBeam.ts`) ; seul le tour 1 du meilleur est exécuté, même vide (attendre est un verdict du score). Sans faisceau (données
+ * absentes ou périmées, budget coupé, exception) ou si le laser écarte tous ses plans, le plan conjoint gelé (`planAct`) joue.
+ * Paroles en fin de tour, avec les PT restants : salutation (une fois, 1 PT, reportée sans PT), puis récit du poireau (choisi par
+ * son nom). Les opérations de chaque phase sont journalisées (`[Book]`, `[Observe] ops`) ; en fin de tour, les lignes
+ * `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
  * propre soin : le score le compare aux tirs. Chaque poireau annonce ses poids à l'équipe et garde ceux annoncés par les autres
