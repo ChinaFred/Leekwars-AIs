@@ -18,7 +18,8 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J4 est déployé** : `Master` 
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
 | J4 | `8423fa7` | Tout depuis J3 : 114, 123, 124, 208, 207, 304 voie A, 125 | **Déployé le 30 novembre** (`leek-20261130-2006`) ; combats à jouer |
-| J5 (en cours) | `b33b04c` | 118 ; puis 212, 213, 126 | 118 intégrée, validée (hors J4) ; 212 puis 213, et 126, lancées |
+| J5 (en cours) | `b33b04c` | 118 ; puis 212, 213, 126 (et 305 si l'analyse de J4 confirme la voie A) | 118 intégrée, validée ; 212 puis 213, et 126, lancées ; **déploiement validé par l'éleveur** dès 212, 213 et 126 intégrées |
+| J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
 - **Vague en cours (lancée depuis `b33b04c`) :** ENN 212, puis 213 ; FSC 126.
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
