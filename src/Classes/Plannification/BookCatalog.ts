@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import {
 	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -18,8 +18,8 @@ export interface Buff {
 }
 
 /**
- * Bouclier actif sur moi : `absolute` = points restants (consommés par les dégâts), `relative` = % de réduction, `turns` = tours restants
- * (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit).
+ * Bouclier actif sur moi : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
+ * tours restants (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit).
  */
 export interface ShieldBuff { readonly absolute: number; readonly relative: number; readonly turns: number }
 

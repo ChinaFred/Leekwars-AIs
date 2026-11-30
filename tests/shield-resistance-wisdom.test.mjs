@@ -66,10 +66,22 @@ test("shield duration: a 3-turn shield still absorbs at the next simulated turn,
 	assert.deepEqual(long[1].supports, [], "not recast: only the carried shield is credited")
 })
 
-test("shield duration: the absolute shield is consumed by the hits, not credited twice", () => {
-	// Bouclier 30 sur danger 400 : tout part au premier tour, rien ne reste au suivant.
+test("shield duration: the absolute shield is credited once per simulated turn while it lasts, never consumed", () => {
+	// Bouclier 30 de 3 tours sur danger 400 : crédité 30 à chaque tour simulé (moteur : retiré de chaque coup, jamais consommé). Réécrit
+	// (fiche 112) : avant, la consommation simulée le vidait au premier tour, [30, 0].
 	const steps = credits(best(world({ chips: [shieldChip(3, 30)], danger: () => 400, enemies: [[22, 5, 5000]] })))
-	assert.deepEqual(steps.map((c) => c.shield), [30, 0])
+	assert.deepEqual(steps.map((c) => c.shield), [30, 30])
+	assert.deepEqual(steps[1].supports, [], "not recast (cooldown 4): only the carried shield is credited")
+})
+
+test("an active shield is not consumed: 40 for 3 turns covers a danger of 30 at each of the three simulated turns", () => {
+	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée (`EffectDamage`). Avant : le livre le vidait
+	// comme une réserve, exposé 0 / 20 / 30 et 275 PV simulés.
+	const node = best(world({ effects: [{ type: 6, value: 40, turns: 3 }], danger: () => 30, enemies: [[22, 5, 5000]] }), 3)
+	assert.equal(node.steps.length, 3)
+	assert.deepEqual(node.steps.map((s) => s.outcome.exposed), [0, 0, 0])
+	assert.deepEqual(node.steps.map((s) => s.shields.map((shield) => [shield.absolute, shield.turns])), [[[40, 3]], [[40, 2]], [[40, 1]]])
+	assert.equal(node.state.life, 300)
 })
 
 test("a shield already active on me is credited and expires with its turns", () => {

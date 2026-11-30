@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 61
+// file version: 62
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -86,7 +86,7 @@ export interface SimState {
 	/** Tours avant que la puce `catalog.chips[i]` soit relançable : 0 = prête. */
 	readonly cooldowns: readonly number[]
 	readonly buffs: readonly Buff[]
-	/** Boucliers actifs au début du tour simulé (restes non consommés, tours restants compris). */
+	/** Boucliers actifs au début du tour simulé, valeurs entières (jamais consommés), tours restants compris. */
 	readonly shields: readonly ShieldBuff[]
 	readonly enemies: readonly SimEnemy[]
 	/** Indice (dans `book.items`) de l'arme en main, -1 si aucune. */
@@ -366,7 +366,7 @@ export interface TurnStep {
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
 	readonly allyAid: AllyAid | null
-	/** Boucliers encore actifs après la phase adverse de ce tour (avant décompte des tours) : actifs + lancés − consommés. */
+	/** Boucliers actifs pendant la phase adverse de ce tour (avant décompte des tours) : actifs + lancés, valeurs entières. */
 	readonly shields: readonly ShieldBuff[]
 	readonly tpGain: number
 	readonly tpUsed: number
@@ -774,29 +774,11 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const followKills = follow !== undefined && second >= follow.target.life
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
+	// Borne sûre : boucliers retirés une fois du danger total de la case (le moteur les retire de chaque coup, la carte ne garde pas les coups).
 	const credit = Math.min(danger, absolute + danger * relative / 100)
 	const exposed = won ? 0 : danger - credit
-	// Le bouclier absolu consommé par la phase adverse : le relatif réduit d'abord le danger, l'absolu absorbe le reste ; les plus
-	// anciens boucliers s'épuisent en premier. Tour gagné : aucun dégât subi, rien n'est consommé.
-	let toAbsorb = won ? 0 : Math.min(absolute, danger * (1 - relative / 100))
-	let shields: readonly ShieldBuff[]
-	if (cast === null && (toAbsorb === 0 || state.shields.length === 0)) shields = state.shields // rien consommé, rien lancé : mêmes valeurs
-	else {
-		const left: ShieldBuff[] = []
-		for (const shield of state.shields) {
-			const taken = Math.min(shield.absolute, toAbsorb)
-			toAbsorb -= taken
-			left.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
-		}
-		if (cast !== null) {
-			for (const shield of cast) {
-				const taken = Math.min(shield.absolute, toAbsorb)
-				toAbsorb -= taken
-				left.push({ absolute: shield.absolute - taken, relative: shield.relative, turns: shield.turns })
-			}
-		}
-		shields = left
-	}
+	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières.
+	const shields: readonly ShieldBuff[] = cast === null ? state.shields : [...state.shields, ...cast]
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
@@ -2097,8 +2079,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
 	const buffs = [...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns })), ...fired]
 		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0).concat(round.buffs)
-	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
-		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))
+	// Seule la durée fait tomber un bouclier (rien n'est consommé).
+	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
 	const { bulbs, allies } = round
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!

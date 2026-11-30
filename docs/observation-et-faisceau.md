@@ -148,7 +148,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
      `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus. C'est le danger affiché
      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
-   - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`) ; 0 si le tir tue le
+   - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
+     n'est consommé, seule la durée les fait tomber), retirés une fois du total (borne sûre) ; 0 si le tir tue le
      dernier ennemi ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
      tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal.
