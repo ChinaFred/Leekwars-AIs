@@ -1250,7 +1250,7 @@ const bulbOnField = (w, id, [x, y], life = 90) => {
 	entity.cell.entity = entity
 	return entity
 }
-const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies, me, width, mover } = {}) => {
+const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies, me, width, mover, extra = {} } = {}) => {
 	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }), ...(enemies === undefined ? {} : { enemies }), ...(me === undefined ? {} : { me }) })
 	w.me.level = 49
 	w.me.summon = () => 1
@@ -1258,7 +1258,7 @@ const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = []
 	w.me.weapons = [w.me.weapon]
 	const field = bulbs.map(([id, at, hp]) => bulbOnField(w, id, at, hp))
 	if (field.length > 0) Fight.getAllies = () => [w.me, ...field]
-	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth, bulbProfile, ...(width === undefined ? {} : { width }), ...(mover === undefined ? {} : { mover }) })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth, bulbProfile, ...(width === undefined ? {} : { width }), ...(mover === undefined ? {} : { mover }), ...extra })
 	const bestWith = (summons) => run.result.beam.find((node) => (node.steps[0].summon !== null) === summons) ?? null
 	return { run, best: run.result.best, withSummon: bestWith(true), without: bestWith(false) }
 }
@@ -2229,6 +2229,36 @@ test("enemy heal (fiche 113): at a simulated turn the pebble of my bulb on the f
 	}
 	assert.ok(Math.abs(alliesOf(0) - 1.6 * 20.98) < 0.01, "no heal: two pebbles")
 	assert.ok(Math.abs(alliesOf(1000) - 20.98) < 0.01, "heal 1000: the second pebble removes regained HP only")
+})
+
+// Fiche 124, ajout du 30 novembre : la part « dégâts » de la valeur du bulbe invoqué est nette du soin ennemi, comme le tir (fiche 113, lecture
+// (a)) : ses dégâts retirent d'abord les PV que sa cible a regagnés. (a) Caillou : invocation au tour 2, ennemi hors de portée qui a regagné
+// 200 PV (300 / 500, soin 1000) : mon tour n'en retire rien, le caillou (20,98) non plus, à chacun de ses tours (même part) ; sans soin, 0,13
+// × 20,98. Avant : 0,13 × 20,98 dans les deux cas.
+test("summon net of the enemy heal (fiche 124): the pebble of the summoned bulb removes the regained HP first, without credit", () => {
+	const pebbleAt = (heal) => {
+		const w = world({ me: [2, 5], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[16, 5, 300, { maxLife: 500 }]] })
+		w.me.level = 49
+		w.me.summon = () => 1
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, width: 30, bulbProfile, healOf: () => heal, ...holding })
+		const node = run.result.beam.find((candidate) => candidate.steps.length === 2 && candidate.steps[0].summon === null && candidate.steps[1].summon !== null)
+		assert.ok(node !== undefined, run.result.beam.map((candidate) => candidate.key).join(" | "))
+		assert.equal(node.steps[1].outcome.damage, 0, "out of my range on turn 2")
+		return node.steps[1].summon.value.pebble
+	}
+	near(pebbleAt(0), BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "no heal: the pebble of every bulb turn")
+	assert.equal(pebbleAt(1000), 0, "200 regained HP left after my turn: the pebble only removes them")
+})
+
+// (b) Protéine : au contact, l'ennemi (1000 / 2000) regagne 1000 PV après mon tour 1 ; mes 2 tirs des tours 2 et 3 (78) ne retirent que des PV
+// regagnés, avec ou sans +90 de force (105) : la protéine n'y gagne rien de net. Avant : 27 et 27 (gain brut).
+test("summon net of the enemy heal (fiche 124): the planned protein gain is net of the regained HP, like the shot", () => {
+	const { run } = summonBeam(15, { enemies: [[10, 5, 1000, { maxLife: 2000 }]], width: 30, extra: { healOf: () => 1000, ...holding } })
+	const node = run.result.beam.find((candidate) => candidate.steps.length === 3 && candidate.steps[0].summon !== null &&
+		candidate.steps.slice(1).every((step) => step.combo.weaponShots === 2 && step.boosts.length === 0))
+	assert.ok(node !== undefined, run.result.beam.map((candidate) => candidate.key).join(" | "))
+	assert.ok(node.steps.slice(1).every((step) => step.outcome.regained === step.outcome.damage), "my shots of turns 2 and 3 only remove regained HP")
+	assert.deepEqual(node.summoned.planned, [0, 0])
 })
 
 // Les deux notations d'un tour simulé (étapes construites, notation élaguée) donnent le même classement avec des PV regagnés

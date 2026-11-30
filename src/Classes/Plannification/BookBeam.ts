@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 77
+// file version: 78
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1696,12 +1696,27 @@ function summonOf(
 	const discount: number[] = []
 	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push((TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1))
 	const focused = focus !== null && lives[state.enemies.indexOf(focus)]! > 0 ? focus : null
+	// Cible du bulbe (`sceneOf` : ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) : ses PV regagnés que mon tour laisse.
+	const aimed = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : followIdx >= 0 && lives[followIdx]! > 0 ? followIdx : nearestIdx(state.enemies, lives, from)
+	const regained = aimed < 0 ? 0 : regainedPart(state.enemies[aimed]!, lives[aimed]!)
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
-		contact: contactOf(env, state.enemies, lives, from, focused), discount, hasBulb: state.bulbs.length > 0, enemyLife
+		contact: contactOf(env, state.enemies, lives, from, focused), discount, hasBulb: state.bulbs.length > 0, enemyLife,
+		...(regained > 0 ? { regained } : {})
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
 	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value, facts }
+}
+
+/** Indice de l'ennemi vivant (`lives` > 0) le plus proche de `from` à vol d'oiseau ; -1 sans ennemi vivant. */
+function nearestIdx(enemies: readonly SimEnemy[], lives: readonly number[], from: Cell): number {
+	let best = -1
+	let distance = Number.POSITIVE_INFINITY
+	enemies.forEach((enemy, i) => {
+		const d = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y)
+		if (lives[i]! > 0 && d < distance) { best = i; distance = d }
+	})
+	return best
 }
 
 /**
@@ -2992,14 +3007,18 @@ function summonCredit(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): 
 
 /**
  * Gain de la protéine d'un bulbe (+`gain` de force) sur mon étape `step` depuis `state` : dégâts utiles de l'étape relue avec et sans lui
- * (`stepReader` : sa case, sa cible, ses PT ; plafonnés aux PV). 0 sans tir, ou si un bonus de force (hors bonus d'arme) est actif ou lancé ce
- * tour : la protéine ne s'empile pas.
+ * (`stepReader` : sa case, sa cible, ses PT ; plafonnés aux PV), chacun sans les PV regagnés qu'il retire d'abord (`eatenOf`, comme le terme
+ * attack de l'étape). 0 sans tir, ou si un bonus de force (hors bonus d'arme) est actif ou lancé ce tour : la protéine ne s'empile pas.
  */
 function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number): number {
 	if (step.target === null || step.plan.variant.buffs.some((buff) => buff.stat === "strength") ||
 		state.buffs.some((buff) => buff.stat === "strength" && buff.item === undefined && buff.turns > 0)) return 0
 	const read = stepReader(env, state, step)
-	return read === null ? 0 : Math.max(0, read({ strength: gain, agility: 0, tp: 0 }).damage - read(NO_DELTA).damage)
+	if (read === null) return 0
+	// Cible relue (`stepReader`) : celle de la suite s'il y en a une.
+	const target = step.follow !== null && step.plan.follow !== undefined ? step.follow.target : step.target
+	const credited = (damage: number): number => damage - eatenOf(target, damage)
+	return Math.max(0, credited(read({ strength: gain, agility: 0, tp: 0 }).damage) - credited(read(NO_DELTA).damage))
 }
 
 /**

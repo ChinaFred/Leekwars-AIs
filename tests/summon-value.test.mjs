@@ -138,6 +138,15 @@ test("decoy (fiche 124): a bulb diverts 5.8 % of the damage I take per turn, nev
 	assert.equal(summonValue(worth, { attack: 1, selfHeal: 0.5 }, { ...facts, taken: 100 }).decoy, 0, "weights without a defense price: 0")
 })
 
+// Fiche 124, ajout : les dégâts du caillou retirent d'abord les PV que sa cible a regagnés par soin simulé et que mon tour laisse (`regained`,
+// à chacun de ses tours), sans crédit, comme mes tirs (fiche 113). Avant : le caillou entier.
+test("pebble net of the enemy heal (fiche 124): the regained HP left after my turn are removed first, without credit", () => {
+	const pebbleOf = (regained) => summonValue(worth, weights, { ...facts, ...(regained === undefined ? {} : { regained }) }).pebble
+	near(pebbleOf(undefined), BULB_BEHAVIOR.pebble * worth.pebble, "no regained HP: the whole pebble")
+	near(pebbleOf(10), BULB_BEHAVIOR.pebble * (worth.pebble - 10), "10 regained HP: the rest of the pebble")
+	assert.equal(pebbleOf(30), 0, "more regained HP than the pebble: nothing")
+})
+
 test("heal: never beyond what I miss (plus the damage I take): intact, the heal value is 0", () => {
 	assert.equal(summonValue(worth, weights, facts).heal, 0, "intact, nothing exposed")
 	const heal = (extra) => summonValue(worth, weights, { ...facts, ...extra }).heal

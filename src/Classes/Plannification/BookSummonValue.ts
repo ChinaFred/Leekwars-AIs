@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -16,7 +16,7 @@ import type { BulbModel } from "./BookSummon.js"
  *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
  *   V̄ = leurre + max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour (somme des soins ≤ manquants + dégâts × N_eff) ;
- *   caillou P̂ = u_p × dégâts du caillou ; protéine (fiche 124) B̂ = max_{t < R} S(t) × Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur
+ *   caillou P̂ = u_p × max(0, dégâts du caillou − PV regagnés que sa cible garde après mon tour, `regained`) ; protéine (fiche 124) B̂ = max_{t < R} S(t) × Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur
  *   tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ; g_j = son gain relu sur l'étape de ce tour quand
  *   l'enchaînement le simule (`SummonFacts.planned`, sans u_b : le plan dit si je tire), sinon le modèle de contact de la fiche 109,
  *   u_b × D̂ × γ / (100 + force) à partir de mon premier tour de tir (`contact`), 0 avant (D̂ : mes dégâts par tour à PT pleins) ; w_j : poids
@@ -26,6 +26,10 @@ import type { BulbModel } from "./BookSummon.js"
  *   je n'évite pas plus que ce que je subirais) : part des dégâts ennemis qu'un bulbe prend à ma place.
  * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants), la protéine (ne s'empile pas) et le leurre
  *   (mesuré avec au moins un bulbe vivant) ne comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
+ * - Soin ennemi (fiche 124, comme mes tirs, fiche 113) : les dégâts du bulbe retirent d'abord les PV que sa cible a regagnés par soin simulé,
+ *   sans crédit : le caillou de chacun de ses tours face aux PV regagnés que mon tour d'invocation laisse (même part à chaque tour, hypothèse),
+ *   les gains relus de la protéine nets de ceux que mes tirs retirent (`BookBeam.ts`). Le modèle de contact de la protéine n'en retire rien :
+ *   mes propres tirs les retirent d'abord.
  * - PV ennemis : les dégâts du caillou et de la protéine sur l'horizon, en PV, ne dépassent pas ce que les ennemis vivants peuvent encore
  *   perdre après mon tour (`SummonFacts.enemyLife`) : s'ils les dépassent, les deux termes sont réduits d'un même facteur, sinon la
  *   valeur est inchangée ; à 0 PV, il reste le soin. Majorant : mes propres tirs des tours suivants prennent aussi ces PV.
@@ -180,6 +184,11 @@ export interface SummonFacts {
 	readonly hasBulb: boolean
 	/** PV que les ennemis vivants peuvent encore perdre après mon tour (somme de leurs PV restants) ; absent : pas de plafond. */
 	readonly enemyLife?: number
+	/**
+	 * PV regagnés par soin simulé que la cible du bulbe garde après mon tour (`SimEnemy.regained` moins ce que mes dégâts en ont retiré) : son
+	 * caillou les retire d'abord, sans crédit, à chacun de ses tours. Absent : 0.
+	 */
+	readonly regained?: number
 }
 
 /** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids, caillou et protéine déjà plafonnés par les PV
@@ -227,12 +236,12 @@ export function summonValue(
 	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
 	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
 	// protéine, ses dégâts (le caillou seul) sont plus petits : le plafond tient.
-	const stone = BULB_BEHAVIOR.pebble * worth.pebble
+	const stone = BULB_BEHAVIOR.pebble * Math.max(0, worth.pebble - Math.max(0, facts.regained ?? 0))
 	const withBoost = weights.attack * lift >= heal + weights.attack * stone
 	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
 	const left = facts.enemyLife === undefined ? Infinity : Math.max(0, facts.enemyLife)
 	const cap = dealt <= left ? 1 : left / dealt
-	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * cap
+	const pebble = weights.attack * stone * cap
 	const boost = weights.attack * lift * cap
 	const steady = heal + pebble
 	const decoy = first ? (weights.defense ?? 0) * DECOY_SHARE * Math.max(0, facts.taken) : 0

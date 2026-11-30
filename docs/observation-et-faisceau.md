@@ -174,10 +174,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger
    atteignable avec les PM restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT
    manquants sont pris à la suite d'abord ; combo de A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`),
-   dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE
-   `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape, même valeur à toute profondeur (« Invocation »). Sa protéine y est
-   provisoire (modèle de contact sur mes tours suivants) ; à chacun de ces tours que l'enchaînement simule, l'étape relue avec et sans son
-   gain de force donne le gain, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124).
+   dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄`
+   (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est provisoire (modèle de contact) : à chacun de mes
+   tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés comme le tir, et la valeur
+   relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou retire d'abord les PV regagnés de sa cible.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
    pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
