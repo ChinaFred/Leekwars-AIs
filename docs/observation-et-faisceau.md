@@ -214,7 +214,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 ### Passage au tour simulé suivant
 
-Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
+Pour chaque candidat gardé, on calcule l'état suivant (PT et PM du tour = `maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan : un PT déjà dépensé ne compte pas ; sans `maxTP`, `tp`, et le livre est dimensionné de même) : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge (puces de la suite comprises), les bonus restants, les PV de la cible (et de la cible de la suite), l'arme en main
 (la dernière tirée, suite comprise), et la nouvelle case des ennemis. Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les ennemis,
 juste après moi (le dernier invoqué d'abord, comme le moteur), un tour léger de leur livre avec LEURS poids (`playSimBulb`) : cible

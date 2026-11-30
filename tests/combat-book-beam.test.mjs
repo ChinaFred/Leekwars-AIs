@@ -1304,3 +1304,56 @@ test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnu
 		assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true }, `depth ${depth}`)
 	}
 })
+
+// Fiche 105 : les tours simulés partent des PT et PM du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas de ce qu'il reste au plan
+// (un PT dépensé avant le plan : piège du coffre, salutation). L'état racine garde le reste.
+const big = () => chip(14, "big", 6, 0, [feature(1, 60, 60)])
+const fullTurnWorld = (extra = {}, set = (me) => { me.tp = 9; me.maxTP = 10 }) => {
+	const w = world({ chips: [big()], enemies: [[9, 5, 1000]], ...extra })
+	set(w.me)
+	return w
+}
+
+test("simulated turns start from the full TP: 1 TP spent before the plan, turn 2 still reads a 10 TP combo", () => {
+	const w = fullTurnWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.equal(run.result.best.steps[0].tpUsed <= 9, true, "le tour joué ne dépasse pas ce qu'il reste")
+	assert.equal(run.result.best.steps[1].plan.state.tp, 10, "départ du tour 2 : le total")
+	assert.equal(run.result.best.steps[1].tpUsed, 10, "arme 4 PT + puce 6 PT, impossible à 9 PT")
+})
+
+test("simulated turns start from the full TP: a TP boost cast on turn 1 adds its gain to the total, not to the rest", () => {
+	const w = fullTurnWorld({ chips: [big(), motivation()] })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	const best = run.result.best
+	assert.deepEqual(best.steps[0].boosts.map((b) => b.chip.name), ["motivation"])
+	assert.equal(best.steps[1].plan.state.tp, 14, "10 + 4, pas 9 + 4")
+})
+
+test("simulated turns start from the full TP: an active TP boost is subtracted once from the total", () => {
+	const w = fullTurnWorld({ effects: [{ type: Effect.BUFF_TP, value: 4, turns: 2 }] }, (me) => { me.tp = 12; me.maxTP = 14 })
+	assert.equal(catalogFor(w.me).base.tp, 10, "14 - 4")
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.equal(run.result.best.steps[1].plan.state.tp, 14, "base 10 + boost encore actif au tour 2")
+})
+
+test("simulated turns start from the full MP; the root state keeps the MP left", () => {
+	const w = fullTurnWorld({ mp: 2 }, (me) => { me.maxMP = 3 })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.equal(run.result.best.steps[1].plan.state.mp, 3)
+	assert.equal(catalogFor(w.me).base.mp, 3)
+	assert.equal(w.me.mp, 2, "le monde garde les PM restants : le tour joué part de 2")
+})
+
+test("the book is sized on the full TP, not on the TP left", () => {
+	const w = fullTurnWorld({}, (me) => { me.tp = 5; me.maxTP = 10 })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.ok(run.catalog.book.maxTp >= 10, `maxTp ${run.catalog.book.maxTp}`)
+	assert.equal(run.result.best.steps[1].tpUsed, 10, "le tour 2 lit un combo de 10 PT")
+})
+
+test("without maxTP / maxMP the simulated turns fall back on the TP and MP left", () => {
+	const w = fullTurnWorld({}, (me) => { me.tp = 9 })
+	const catalog = catalogFor(w.me)
+	assert.deepEqual([catalog.base.tp, catalog.base.mp], [9, 3])
+})

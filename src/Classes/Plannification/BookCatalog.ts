@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import {
 	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -91,9 +91,12 @@ export function boostItemsOf(chip: Chip, science: number): BoostItem[] {
  */
 const books = new Map<number, { items: ReadonlySet<Weapon | Chip>; book: CombatBook }>()
 
+/** PT du tour : `maxTP` (boosts actifs compris), jamais moins que ce qu'il reste (`tp`) ; sans `maxTP`, `tp`. Les tours simulés en partent. */
+const turnTp = (me: Me): number => Math.max(me.tp, me.maxTP ?? me.tp)
+
 /** Plafond de PT de la table : PT du tour + meilleur boost de PT, arrondi à 5, au plus 30 (`TACTICAL_LIMITS.tp`). */
 function bookTp(me: Me, tpGain: number): number {
-	return Math.min(30, Math.ceil(Math.max(1, me.tp + tpGain) / 5) * 5)
+	return Math.min(30, Math.ceil(Math.max(1, turnTp(me) + tpGain) / 5) * 5)
 }
 
 /**
@@ -103,7 +106,7 @@ function bookTp(me: Me, tpGain: number): number {
  */
 export function bookFor(me: Me, tpGain = 0): CombatBook {
 	const refs = [...new Set([...(me.weapon ? [me.weapon] : []), ...me.weapons, ...me.chips])]
-	const need = Math.min(30, Math.max(1, me.tp + tpGain))
+	const need = Math.min(30, Math.max(1, turnTp(me) + tpGain))
 	const kept = books.get(me.id)
 	if (kept !== undefined && kept.book.maxTp >= need && kept.items.size === refs.length && refs.every((ref) => kept.items.has(ref))) return kept.book
 	const weapons = new Set<Weapon | Chip>([...(me.weapon ? [me.weapon] : []), ...me.weapons])
@@ -160,8 +163,8 @@ export function catalogFor(me: Me): Catalog {
 		book: bookFor(me, bestTp), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports,
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
-			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, me.tp - removed.tp),
-			mp: Math.max(0, me.mp - removed.mp),
+			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),
+			mp: Math.max(0, Math.max(me.mp, me.maxMP ?? me.mp) - removed.mp),
 			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom)
 		},
 		buffs, shields: shieldBuffs

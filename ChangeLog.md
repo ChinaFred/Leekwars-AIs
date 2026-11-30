@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : les tours simulés partent des PT et PM du tour (total, boosts actifs retranchés), pas du reste après un PT dépensé avant le plan (coffre) ; livre dimensionné sur ce total.
 - 2026-11-30 — Livre : la notation élaguée des tours simulés n'écrit plus `tpSpent` ni `boostsCast`, qu'aucun objectif ne lit ; mêmes plans, moins d'opérations (gain déduit).
 - 2026-11-30 — Livre : un livre de combat gardé par entité, sans dépendre de l'arme en main ; modèle de bulbe mémoïsé par puce et niveau ; mêmes plans, moins d'opérations (gain déduit).
 - 2026-11-30 — Livre : le repli relit le danger déjà calculé par la boucle des candidats et garde les voisines des cases sur la zone ; mêmes plans, moins d'opérations (gain déduit).
