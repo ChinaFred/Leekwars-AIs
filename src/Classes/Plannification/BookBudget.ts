@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { searchGlobalCap } from "./ExecutionBudget.js"
 
 /**
@@ -16,9 +16,10 @@ export const BOOK_DUEL_SEARCH_FRACTION = 0.95
  * le niveau 3 ne s'ouvrait jamais, car le niveau 2 seul coûte 400-540 k ops (combat 55028419 tour 8 : 837 646/2 000 000,
  * 540 651 ops de planification) ; `profile aggression 50: depth 3` est absent des 77 combats archivés. À 0,30 il s'ouvre
  * sous 600 000 ops consommées. Risque (hypothèse non mesurée) : un niveau 3 coûte près d'un niveau 2, d'où des pics d'ops
- * vers 60-70 % sur les gros tours ; coupé en cours, il est abandonné (le niveau 2 complet reste). Protections : nœuds
- * ouverts limités par `reste / (coût mesuré d'un nœud × NODE_COST_MARGIN)`, BOOK_SEARCH_FRACTION (0,95), SEARCH_GLOBAL (0,95 moins
- * la réserve des plans d'alliés du chef).
+ * vers 60-70 % sur les gros tours ; arrêté ou coupé en cours, il est gardé sur ses parents complets s'il en a au moins 2 (sinon le
+ * niveau 2 reste). Protections : garde par parent (`runBeam` : premier parent au coût mesuré d'un nœud × NODE_COST_MARGIN, les
+ * suivants au coût du plus cher déjà développé), BOOK_SEARCH_FRACTION (0,95), SEARCH_GLOBAL (0,95 moins la réserve des plans
+ * d'alliés du chef).
  */
 export const BOOK_DEEPEN_FRACTION = 0.30
 

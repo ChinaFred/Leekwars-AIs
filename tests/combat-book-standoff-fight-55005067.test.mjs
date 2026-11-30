@@ -296,9 +296,11 @@ test("step 3: the beam gets 95 % of the operations, in a duel too", async () => 
 	delete globalThis.System
 })
 
+// Fiche 107 : les parents d'un niveau sont développés un à un tant que le reste couvre le plus cher déjà développé (garde par parent) ;
+// avant, la marge `NODE_COST_MARGIN` (0,55) fixait leur nombre d'avance. Ici, les parents du niveau 2 coûtent 503, 293, 593, 256 et
+// 436 unités pour 427 au niveau 1 (relevé) : avec 2,5 fois le niveau 1 restant (1 067 unités), la garde arrête le niveau avant le 3e.
 test("step 3: the next level opens only the nodes the measured cost of a node allows, and none if it cannot pay one", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
-	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BookBeam.js")
 	// 250 opérations simulées par unité de travail ; `cap` : opérations permises au total.
 	const budgetOf = (cap) => new class extends BookBudget {
 		ops() { return this.work * 250 }
@@ -311,7 +313,7 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	const one = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) })
 	const level1 = one.work * 250
 	w = fresh()
-	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * (1 + 2.5 * NODE_COST_MARGIN)) })
+	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 3.5) })
 	assert.equal(roomy.result.depth, 2)
 	const opened = new Set(roomy.result.beam.map((node) => node.steps[0].key))
 	const firstLevel = one.result.beam.map((node) => node.steps[0].key)
@@ -324,7 +326,10 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	assert.equal(poor.result.best.steps[0].key, one.result.best.steps[0].key)
 })
 
-test("heavy turn: 2.0 x the measured node cost remaining opens 3 of 5 nodes (margin 0.55; 0.7 opened 2)", async () => {
+// Avant la fiche 107, 2 fois le niveau 1 restant ouvraient 3 nœuds sur 5 (marge 0,55) : 1 389 unités pour 854 restantes, dépassement
+// que ce test ne voyait pas (plafond désactivé). Avec la garde par parent, 4 fois le niveau 1 restant (1 708 unités) ouvrent 3 parents
+// (1 389 unités) : le 4e n'est pas tenté, car il ne reste que 319 unités pour un parent qui en a coûté jusqu'à 593.
+test("heavy turn: 4.0 x the level-1 cost remaining opens 3 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const budgetOf = (cap) => new class extends BookBudget {
@@ -340,8 +345,11 @@ test("heavy turn: 2.0 x the measured node cost remaining opens 3 of 5 nodes (mar
 		let w = replay(5)
 		const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) }).work * 250
 		w = replay(5); initLeekLogging(errors); lines.length = 0
-		planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 3) })
+		const budget = budgetOf(level1 * 5)
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget })
 		assert.match(lines.join("\n"), /beam nodes bound \(5 > 3\)/)
+		assert.equal(run.result.depth, 2, "3 complete parents: the partial level is kept")
+		assert.ok(budget.ops() <= level1 * 5, "the rest is never overrun")
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor
@@ -351,7 +359,6 @@ test("heavy turn: 2.0 x the measured node cost remaining opens 3 of 5 nodes (mar
 
 test("search cut: a deeper level refused or narrowed by the operations allowance is one red line; a roomy budget gives none", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
-	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BookBeam.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const budgetOf = (cap, deepen = true) => new class extends BookBudget {
 		ops() { return this.work * 250 }
@@ -369,7 +376,8 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 		const roomy = run({ depth: 2, budget: budgetOf(level1 * 100) })
 		assert.equal(roomy.result.result.depth, 2)
 		assert.deepEqual(roomy.lines, [])
-		const narrow = run({ depth: 2, budget: budgetOf(level1 * (1 + 2.5 * NODE_COST_MARGIN)) })
+		// 2,5 fois le niveau 1 restant : la garde par parent arrête le niveau 2 après 2 parents (voir « step 3 »).
+		const narrow = run({ depth: 2, budget: budgetOf(level1 * 3.5) })
 		assert.equal(narrow.lines.length, 1, narrow.lines.join("\n"))
 		assert.match(narrow.lines[0], /^SEARCH CUT \[livre\] cause=beam nodes bound \(\d+ > 2\) ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
 		const poor = run({ depth: 2, budget: budgetOf(level1 * 1.5) })
@@ -385,16 +393,14 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 	}
 })
 
-test("fight 55027536: remaining ops 6.9 x the measured node cost open all 5 nodes of level 2 (margin 0.55; margin 1.2 gave 3)", async () => {
+// Combat 55027536 (e7ef19c) : les nœuds du niveau 2 coûtaient environ la moitié du nœud du niveau 1. Simulé ici par un travail du
+// niveau 2 deux fois moins cher. Un nombre de nœuds fixé d'avance (reste / (coût du niveau 1 × marge)) en ouvrait 3 avec la marge 1,2 ;
+// la garde par parent lit le coût réel de chaque parent et ouvre les 5. La marge ne décide plus que du premier parent : 1,0.
+test("fight 55027536: level-2 nodes at half the level-1 cost, 3.6 x the level-1 cost remaining open all 5 nodes (a count fixed with margin 1.2 gave 3)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BookBeam.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
-	assert.equal(NODE_COST_MARGIN, 0.55)
-	const budgetOf = (cap) => new class extends BookBudget {
-		ops() { return this.work * 250 }
-		remainingOps() { return cap - this.work * 250 }
-		guard() {}
-	}()
+	assert.equal(NODE_COST_MARGIN, 1.0)
 	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
 	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
 	globalThis.Color = { rgb: () => 0xff0000 }
@@ -402,13 +408,22 @@ test("fight 55027536: remaining ops 6.9 x the measured node cost open all 5 node
 	try {
 		let w = replay(5)
 		const level1Run = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) })
-		const level1 = level1Run.work * 250
+		const units1 = level1Run.work
+		const level1 = units1 * 250
 		assert.equal(level1Run.result.beam.length, 5, "5 nodes at the beam")
-		// reste = 3,6 x coût d'un nœud (combat 55029308 : 5 > 4 à 64,5 % des ops) : 3,6 / 0,55 = 6 nœuds payés ; avec la marge 1,2, 3.
+		const ops = (work) => work <= units1 ? work * 250 : level1 + (work - units1) * 125
+		const cap = level1 * 4.6
+		const budget = new class extends BookBudget {
+			ops() { return ops(this.work) }
+			remainingOps() { return cap - this.ops() }
+			guard() {}
+		}()
 		w = replay(5); initLeekLogging(errors); lines.length = 0
-		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 4.6) })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget })
 		assert.equal(run.result.depth, 2)
+		assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5])
 		assert.deepEqual(lines.filter((line) => line.includes("beam nodes bound")), [])
+		assert.ok(budget.ops() <= cap, "within the rest")
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor

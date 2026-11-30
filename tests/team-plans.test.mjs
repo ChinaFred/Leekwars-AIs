@@ -303,18 +303,20 @@ test("ally plans reserve: the measure replaces the primer, 0 or a missing measur
 	}
 })
 
-// Sans le correctif, la recherche du chef va jusqu'à 95 % (cut `operations reserve (global cap)` vers 2 850 000), `planForAllies` voit
-// plus de 95 % et écrit `skipped` : aucun plan pour l'allié. Horloge simulée : 15 000 ops par lecture pendant la recherche du chef, 1 000
-// ensuite (dès l'envoi des ordres, qui précède les plans d'alliés), départ à 1 000 000 (observation faite).
+// Sans le correctif, la recherche du chef va jusqu'à 95 % (arrêt vers 2 850 000), `planForAllies` voit plus de 95 % et écrit `skipped` :
+// aucun plan pour l'allié. Horloge simulée : 15 000 ops par lecture pendant la recherche du chef, 1 000 ensuite (dès l'envoi des ordres,
+// qui précède les plans d'alliés), départ à 1 000 000 (observation faite). Le livre s'arrête à son plafond (75 %) : coupure `global cap`,
+// ou, depuis la fiche 107, garde par parent (`beam nodes bound`), juste avant le plafond qu'elle lit dans le reste.
 test("leader: its search stops at 95% minus the ally plans reserve, which leaves the ally plan to be computed and sent", () => {
 	teamWorld()
 	let step = 15000
 	const lines = withNetwork({ onSend: () => { step = 1000 } }, () => withClock({ start: 1000000, step: () => step }, () => captureLines(kassbi.turn)))
-	const cuts = lines.filter((text) => text.startsWith("SEARCH CUT [livre]") && text.includes("global cap")).map((text) => Number(/ops=(\d+)\//.exec(text)[1]))
-	assert.equal(cuts.length, 1, `the leader's book search reaches its cap\n${lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
-	assert.ok(cuts[0] >= MAX_OPS * 0.75 && cuts[0] < MAX_OPS * SEARCH_GLOBAL_FRACTION, `cut at ${cuts[0]}: at the leader's cap, before 95 %`)
+	const stops = lines.filter((text) => text.startsWith("SEARCH CUT [livre]")).map((text) => Number(/ops=(\d+)\//.exec(text)[1]))
+	assert.ok(stops.length > 0, `the leader's book search reaches its cap\n${lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
+	assert.ok(stops[0] >= MAX_OPS * 0.70 && stops[0] < MAX_OPS * 0.80, `first stop at ${stops[0]}: at the leader's cap (75 %), far before 95 %`)
 	assert.ok(lines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(lines))
-	assert.ok(!lines.some((text) => text.includes("skipped")), teamLines(lines))
+	// Le plan d'allié n'est pas sauté (`[Team] plan for #<id>: skipped`) ; le `skipped level 3` du livre du chef n'en est pas un.
+	assert.ok(!lines.some((text) => text.startsWith("[Team] plan for") && text.includes("skipped")), teamLines(lines))
 	assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION, "the reserve is lifted once the ally plans start")
 	assert.match(reserveLine(lines), /primer, no ally plan measured yet\), leader search cap 75\.0 %$/)
 })

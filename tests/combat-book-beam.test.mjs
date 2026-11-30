@@ -806,6 +806,91 @@ test("levels: each level reports its rest (node setup + next-level step), and it
 	assert.ok(run.result.levels.some((level) => level.rest > 0), "the setup or the next-level step ticks the test budget")
 })
 
+// Fiche 107 : garde par parent et niveau partiel gardé. Bornes des parents relevées sur un faisceau sans plafond : chaque enfant passe à
+// l'état suivant juste après le développement de son parent (`nextState` lit le soin attendu de l'ennemi, sans compter de travail), donc
+// le travail à ces lectures, dédoublonné, donne la fin de chaque parent (la première lecture précède le faisceau). Monde neuf à chaque
+// faisceau : le livre en cache ne referait pas ses tables.
+const levelWorld = () => world({ chips: [rock(), cure()] })
+function parentEnds() {
+	const w = levelWorld()
+	const budget = new BookBudget()
+	const reads = []
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget, healOf: () => { reads.push(budget.work); return 0 } })
+	const ends = []
+	for (const work of reads) if (ends[ends.length - 1] !== work) ends.push(work)
+	assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5, 5])
+	assert.equal(ends.length, 1 + 1 + 5 + 5, "one read before the beam, then one group per parent")
+	const w2 = levelWorld()
+	const two = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2 })
+	assert.equal(two.work, ends[6], "a depth-2 beam stops at the end of the 5th parent of level 2")
+	return { level3: ends.slice(7), level2End: ends[6], two: two.result.beam.map((node) => node.key) }
+}
+// `ops` : opérations simulées à `work` unités ; `cap` : plafond, franchi au contrôle du budget (toutes les 64 unités) ; `remaining` :
+// ce que le faisceau croit avoir (défaut : le vrai reste).
+const cappedBudget = async (cap, ops, remaining = (spent) => cap - spent) => {
+	const { BookCut } = await import("../dist/Classes/Plannification/BookBudget.js")
+	return new class extends BookBudget {
+		ops() { return ops(this.work) }
+		remainingOps() { return remaining(this.ops()) }
+		guard() { if (this.ops() >= cap) throw new BookCut("operations reserve (global cap)") }
+	}()
+}
+const fromParents = (beam, parents) => beam.every((node) => parents.some((key) => node.key.startsWith(`${key}/`)))
+const errorLines = async (action) => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
+	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	globalThis.Color = { rgb: () => 0xff0000 }
+	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
+	initLeekLogging(errors)
+	try { return { value: action(), lines } } finally { globalThis.Debug = oldDebug; globalThis.Color = oldColor; initLeekLogging(previous) }
+}
+
+test("levels: a level cut during its 3rd parent is kept on the children of its 2 complete parents (depth 3, not 2)", async () => {
+	const { level3, two } = parentEnds()
+	// Le reste annoncé est large (la garde laisse partir chaque parent) ; les opérations franchissent le plafond pendant le 3e parent.
+	const cap = (level3[1] + 10) * 250
+	const budget = await cappedBudget(cap, (work) => work * 250, () => Infinity)
+	const w = levelWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget })
+	assert.equal(run.result.cut, "operations reserve (global cap)")
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [5, false], [3, true]])
+	assert.equal(run.result.depth, 3)
+	assert.ok(run.result.beam.length > 0 && run.result.beam.every((node) => node.steps.length === 3))
+	assert.ok(fromParents(run.result.beam, two.slice(0, 2)), "built on the children of the 2 best nodes of level 2 only")
+	assert.equal(run.result.best, run.result.beam[0])
+})
+
+test("levels: a dearer level stops before the parent the rest no longer covers, without a cut, and keeps its complete parents", async () => {
+	const { level3, level2End, two } = parentEnds()
+	// Coût du travail doublé au niveau 3 : le coût d'un nœud du niveau 2 sous-estime ses parents. Reste au début du niveau 3 : ses
+	// 3 premiers parents plus la moitié du plus cher, donc la garde arrête le niveau avant le 4e.
+	const ops = (work) => work <= level2End ? work * 250 : level2End * 250 + (work - level2End) * 500
+	const costs = level3.map((end, i) => ops(end) - ops(i === 0 ? level2End : level3[i - 1]))
+	const dearest = Math.max(...costs.slice(0, 3))
+	const rest = costs[0] + costs[1] + costs[2] + dearest / 2
+	assert.ok(rest - costs[0] - costs[1] >= Math.max(costs[0], costs[1]), "precondition: the 3rd parent passes the guard")
+	const budget = await cappedBudget(ops(level2End) + rest, ops)
+	const { value: run, lines } = await errorLines(() => { const w = levelWorld(); return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget }) })
+	assert.deepEqual(lines.filter((line) => line.includes("operations reserve")), [], "no cut")
+	assert.equal(run.result.cut, null)
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [5, false], [3, false]])
+	assert.equal(lines.filter((line) => /cause=beam nodes bound \(5 > 3\) .* profondeur=3 niveau_atteint=2$/.test(line)).length, 1, lines.join("\n"))
+	assert.equal(run.result.depth, 3)
+	assert.ok(fromParents(run.result.beam, two.slice(0, 3)), "built on the 3 parents developed")
+})
+
+test("levels: a single complete parent at the cut keeps level 2 (a level opened on one parent never changes turn 1)", async () => {
+	const { level3, two } = parentEnds()
+	const budget = await cappedBudget((level3[0] + 10) * 250, (work) => work * 250, () => Infinity)
+	const w = levelWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget })
+	assert.equal(run.result.cut, "operations reserve (global cap)")
+	assert.deepEqual(run.result.levels.map((level) => level.cut), [false, false, true])
+	assert.equal(run.result.depth, 2)
+	assert.deepEqual(run.result.beam.map((node) => node.key), two)
+})
+
 // Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 : casque, caillou 2-34, bandage 23-28, protéine 80-100
 // force brute 2 tours), Kassbi niveau 49 et force 160 (combat 55084891). Le bulbe invoqué n'est pas joué : sa valeur est la moyenne
 // N_eff x V̄ (`BookSummonValue.ts`) ; un bulbe déjà sur le terrain joue son tour simulé avec SES poids (profil des bulbes). Arme : 2 tirs

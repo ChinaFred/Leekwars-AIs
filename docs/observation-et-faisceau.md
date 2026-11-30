@@ -244,10 +244,12 @@ les tours imaginés.
   suivants ne changeraient pas le plan. Les autres nœuds gardent leur note du niveau 1 ; ils ne servent que si le contrôle du laser écarte le plan.
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour ;
   aucune recherche ne dépasse `searchGlobalCap()` (`OPS_BUDGET.SEARCH_GLOBAL` moins la réserve du chef ; `ExecutionBudget.ts`).
-  Marge sur le coût mesuré d'un nœud (`NODE_COST_MARGIN`) : 0,55 (avant 0,7), rapport niveau 3 / niveau 2 mesuré.
-- Avant d'ouvrir un niveau, on estime le coût d'un nœud d'après le niveau précédent. Si le budget ne couvre pas tous les
-  nœuds, seuls les meilleurs sont développés. Un niveau coupé en cours est abandonné : le niveau précédent, complet,
-  reste valable. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes déjà construites, sans jouer le tour de mes bulbes
+- Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
+  (× `NODE_COST_MARGIN`, 1,0 ; avant 0,55, qui fixait d'avance le nombre de nœuds). Ses parents sont développés dans l'ordre
+  du faisceau ; avant chacun, le niveau s'arrête si le reste ne couvre plus le plus cher déjà développé (ligne `SEARCH CUT …
+  beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans coupure). Un niveau arrêté ainsi, ou coupé par le budget
+  en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a au moins 2 ; avec un seul, le niveau précédent reste.
+  Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes déjà construites, sans jouer le tour de mes bulbes
   (aucun budget de plus après la coupure).
 
 ### Choix du meilleur plan
@@ -272,8 +274,10 @@ Lignes de journal (contexte `planning`) :
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM, tour, entité), cases de la carte ≠ zone,
   plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données tronquées : ligne rouge `SEARCH CUT`.
-- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure).
-  Sert à recalibrer `NODE_COST_MARGIN`.
+- `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les parents
+  dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par la garde par parent.
+  `!` : niveau coupé par le budget, opérations jusqu'à la coupure ; il est gardé sur ses parents complets (N − 1) s'ils sont au moins 2
+  (la profondeur de `[Book] profile` le dit), sinon jeté. Sert à relire le coût d'un nœud par niveau.
   Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés),
   soin et bouclier (`support`), puis `rest` (`BeamLevel.rest`), le reste du niveau par différence : mise en place de chaque nœud dans `expandTurn` (variantes de boost, zone, masques, faits)
   et passage au niveau suivant dans `runBeam` (pénalité de fuite, `selectTop`, `nextState` et tours simulés des bulbes) ; les séparer coûterait une lecture du compteur par nœud.
