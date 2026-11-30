@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
@@ -85,8 +85,22 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 	}
 }
 
-/** Bulbe que `chip` invoquerait pour un invocateur de niveau `level` ; null si la puce ne décrit pas son bulbe. */
+/**
+ * Modèles rendus par `bulbModelOf`, par puce (l'objet : deux puces de même id peuvent différer) puis niveau. Un bulbe invoqué dans
+ * l'enchaînement n'est jamais joué (`nextState`, `BookBeam.ts`) : son champ `tables` reste vide, rien n'y dépend des boucliers du tour.
+ */
+const bulbModels = new Map<Chip, Map<number, BulbModel | null>>()
+
+/** Bulbe que `chip` invoquerait pour un invocateur de niveau `level` ; null si la puce ne décrit pas son bulbe. Mémoïsé par (puce, niveau). */
 export function bulbModelOf(chip: Chip, level: number): BulbModel | null {
+	let byLevel = bulbModels.get(chip)
+	if (byLevel === undefined) bulbModels.set(chip, byLevel = new Map())
+	let model = byLevel.get(level)
+	if (model === undefined) byLevel.set(level, model = buildBulbModel(chip, level))
+	return model
+}
+
+function buildBulbModel(chip: Chip, level: number): BulbModel | null {
 	const stats = chip.bulbStats
 	const chips = chip.bulbChips
 	if (stats === null || stats === undefined || !Array.isArray(chips)) return null

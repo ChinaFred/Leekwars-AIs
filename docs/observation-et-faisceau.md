@@ -155,7 +155,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    est construit en étape. Aux tours simulés, les candidats sont notés sans être construits (même calcul ; sans tir, une
    note par case) et seuls sont construits ceux que la sélection ou le raffinement peuvent lire : les 5 meilleurs, le
    meilleur des 5 meilleurs groupes d'actions et celui des 12 groupes raffinés ; le repli part de toutes les cases de
-   tir du groupe (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
+   tir du groupe et relit le danger que la boucle a calculé pour chaque case (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
    un poireau allié (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » (puce de soin pur, allié blessé) ou
    « boost de cet allié » (puce de boost de force, PT ou agilité non lancée sur moi par la variante, valeur > 0) est construit aussi
    (combo relu avec les PT restants), dans son propre groupe d'actions. Valeur d'un boost (`AllySupport.ts`) : gain de dégâts moyens
@@ -214,7 +214,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 ### Passage au tour simulé suivant
 
-Pour chaque candidat gardé, on calcule l'état suivant : ma case finale, mes PV (− 50 % du danger exposé + soin), les
+Pour chaque candidat gardé, on calcule l'état suivant (PT et PM du tour = `maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan : un PT déjà dépensé ne compte pas ; sans `maxTP`, `tp`, et le livre est dimensionné de même) : ma case finale, mes PV (− 50 % du danger exposé + soin), les
 temps de recharge (puces de la suite comprises), les bonus restants, les PV de la cible (et de la cible de la suite), l'arme en main
 (la dernière tirée, suite comprise), et la nouvelle case des ennemis. Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les ennemis,
 juste après moi (le dernier invoqué d'abord, comme le moteur), un tour léger de leur livre avec LEURS poids (`playSimBulb`) : cible

@@ -75,6 +75,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Sans tir promis, le plan nul rend la main au repli, dont la sortie de stagnation avance. Hypothèse non vérifiée : un ennemi qui alterne fuite et immobilité est simulé immobile après un tour immobile ; armure adverse non simulée.
 - **Soin simulé** : à chaque phase adverse simulée (y compris celle qui suit le tour réel), un ennemi vivant regagne `EnemyMemory.expectedHeal` = Σ de ses puces de soin connues de soin moyen × (1 + sagesse de base / 100) / max(1, cooldown), plafonné à ses PV manquants ; ni critique, ni boost de sagesse, ni PT, ni bulbes.
 - Une mise à mort au tour réel reste une mise à mort ; aux tours simulés, victoire et prime lisent les PV soignés. Ligne `[Book] enemy heal per simulated turn`. Risque : un soin surestimé rend tout tir « inutile » et Kassbi attend ; limite létale inchangée.
+- PT et PM de départ d'un tour simulé (`catalogFor`, `base`) : le total du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas ce qu'il reste au plan ; le tour joué garde le reste. Livre dimensionné sur ce total.
 - Dégâts pris au tour simulé suivant : `DAMAGE_TAKEN_FRACTION` = 0,5 × danger exposé de la case finale (boucliers déduits, morts retirés). Heuristique. Mes dégâts tiennent compte des critiques espérés : `criticalFactorOf(agilité)` = 1 + 0,3 × min(1, agilité / 1000) (`CRITICAL_FACTOR` = 1,3, `CombatBook.ts`), pour mes tirs et ceux d'un bulbe simulé.
 
 ### Boosts, boucliers, résistance et sagesse

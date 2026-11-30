@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 
@@ -79,9 +79,14 @@ export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approa
 	}
 }
 
-/** Case de la carte du tour 1 (ou de la zone du boost de PM) : son danger sans coffre et la part de chaque ennemi. */
+/**
+ * Case de la carte du tour 1 (ou de la zone du boost de PM) : son danger sans coffre et la part de chaque ennemi. `x` et `y` : les
+ * coordonnées de `cell`, lues une fois à la construction (`cell.x` est un accesseur facturé à chaque lecture).
+ */
 export interface KnownDanger {
 	readonly cell: Cell
+	readonly x: number
+	readonly y: number
 	readonly danger: number
 	/** Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement) ; absentes : aucune part connue. */
 	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number }>
@@ -90,20 +95,23 @@ export interface KnownDanger {
 /**
  * Case connue qui donne le danger d'une case : elle-même si elle est sur la carte du tour 1, sinon la case connue la plus proche
  * (Manhattan, la première à égalité) ; null sans case connue. Hypothèse simple : la menace dépend surtout de la distance aux
- * ennemis, pas de la case exacte. L'entrée est mémoïsée par case : danger et parts par ennemi se lisent sur la même.
+ * ennemis, pas de la case exacte. L'entrée est mémoïsée par case : danger et parts par ennemi se lisent sur la même. `known` et le
+ * mémo sont indexés par `cell.id` ; les coordonnées d'une case inconnue sont lues une fois, celles des cases connues dans l'entrée.
  */
 export function nearestKnownOf(known: ReadonlyMap<number, KnownDanger>): (cell: Cell) => KnownDanger | null {
 	const memo = new Map<number, KnownDanger | null>()
 	return (cell) => {
-		const key = cell.x * 4096 + cell.y
+		const key = cell.id
 		const direct = known.get(key)
 		if (direct !== undefined) return direct
 		let nearest = memo.get(key)
 		if (nearest === undefined) {
+			const x = cell.x
+			const y = cell.y
 			let best = Infinity
 			nearest = null
 			for (const entry of known.values()) {
-				const distance = Math.abs(entry.cell.x - cell.x) + Math.abs(entry.cell.y - cell.y)
+				const distance = Math.abs(entry.x - x) + Math.abs(entry.y - y)
 				if (distance < best) { best = distance; nearest = entry }
 			}
 			memo.set(key, nearest)

@@ -290,10 +290,47 @@ test("enemy hypotheses are replaceable functions", () => {
 	const enemy = { cell: w.foes[0].cell, mp: 3 }
 	assert.equal(advanceTowardMe(enemy, w.me.cell).x, 7)
 	assert.equal(stayStill(enemy, w.me.cell).x, 10)
-	const nearest = nearestKnownOf(new Map([[1 * 4096 + 1, { cell: { x: 1, y: 1 }, danger: 7 }], [9 * 4096 + 9, { cell: { x: 9, y: 9 }, danger: 3 }]]))
-	assert.equal(nearest({ x: 8, y: 8 }).danger, 3, "case la plus proche")
+	const nearest = nearestKnownOf(new Map([[26, { cell: { id: 26, x: 1, y: 1 }, x: 1, y: 1, danger: 7 }], [234, { cell: { id: 234, x: 9, y: 9 }, x: 9, y: 9, danger: 3 }]]))
+	assert.equal(nearest({ id: 208, x: 8, y: 8 }).danger, 3, "case la plus proche")
 	const run = (mover) => planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, mover }).result.best.steps.length
 	assert.equal(run(stayStill), 2)
+})
+
+// Case connue d'une case (`nearestKnownOf`) : table par identifiant de case, coordonnées des cases connues rangées dans l'entrée. Les
+// coordonnées d'une case sont des accesseurs facturés à chaque lecture dans le jeu : le test les compte.
+test("nearest known cell: keyed by cell id, same entry as a reference search, coordinates read only once for an unknown cell", () => {
+	let seed = 11
+	const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+	const reads = { count: 0 }
+	const grid = []
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) {
+		grid.push({ x, y, cell: { id: y * 25 + x, get x() { reads.count++; return x }, get y() { reads.count++; return y } } })
+	}
+	for (const size of [1, 3, 17, 60]) {
+		const chosen = [...grid].sort(() => random() - 0.5).slice(0, size)
+		const known = new Map(chosen.map(({ x, y, cell }) => [cell.id, { cell, x, y, danger: Math.round(random() * 100) }]))
+		// Référence : la plus petite distance de Manhattan, la première insérée à égalité.
+		const reference = (x, y) => {
+			let best = null
+			let bestDistance = Infinity
+			for (const entry of known.values()) {
+				const distance = Math.abs(entry.x - x) + Math.abs(entry.y - y)
+				if (distance < bestDistance) { bestDistance = distance; best = entry }
+			}
+			return best
+		}
+		const nearest = nearestKnownOf(known)
+		for (const { x, y, cell } of grid) {
+			reads.count = 0
+			const found = nearest(cell)
+			const first = reads.count
+			reads.count = 0
+			assert.equal(nearest(cell), found, `${size} known, (${x},${y}): same entry at the second call`)
+			assert.equal(reads.count, 0, `${size} known, (${x},${y}): no coordinate read at the second call`)
+			assert.equal(found, reference(x, y), `${size} known, (${x},${y})`)
+			assert.equal(first, known.has(cell.id) ? 0 : 2, `${size} known, (${x},${y}): coordinate reads at the first call`)
+		}
+	}
 })
 
 test("fallback: no beam on stale or truncated data, so planAct plays", () => {
@@ -977,6 +1014,47 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
 	}
 })
 
+// Repli (`bestRetreat`) : le danger de chaque case de la zone est celui que la boucle des candidats vient de calculer. Un appel à
+// `dangerAt` par case de la zone, plus un par étape de repli construite (`stepOf` relit sa case finale) ; avant, chaque groupe raffiné
+// le relisait pour chaque case atteinte.
+test("retreat: the danger of a zone cell is read once per expandTurn, not once per refined group", () => {
+	// A (#2) menace de 100 et B (#3) de 20 ou 30 les cases de x >= 7 : un groupe tire de x >= 8 et recule vers x <= 6 (danger y).
+	const parts = (cell) => ({ 2: cell.x >= 7 ? 100 : 0, 3: cell.x >= 7 ? (cell.y >= 6 ? 30 : 20) : cell.y })
+	for (const keep of [undefined, 5]) for (const k of [0, 1]) {
+		const w = world({ life: 150, mp: 8, chips: [cure(), { ...rock(0), maxRange: 3 }], enemies: [[11, 5, 30], [11, 7, 1000]] })
+		w.me.weapon = { ...gun(), maxRange: 3 }
+		w.me.weapons = [w.me.weapon]
+		const catalog = catalogFor(w.me)
+		const budget = new BookBudget()
+		budget.link(catalog.book)
+		let calls = 0
+		let zoneSize = 0
+		const env = {
+			me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat: true, summon: null, duel: null,
+			meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+			zone: (state, k, mp) => {
+				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]
+				zoneSize = cells.length
+				return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
+			},
+			dangerAt: (cell) => { calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
+			partAt: (cell, id) => parts(cell)[id] ?? 0,
+			lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+		}
+		const state = {
+			cell: w.me.cell, life: 150, tp: 10, mp: 8, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })), held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const sink = []
+		expandTurn(env, state, k, sink, keep)
+		// Étapes de repli : une par groupe raffiné au plus, la seule source d'étapes qui quittent la case de tir sans soutien.
+		const retreats = new Set(sink.filter((step) => step.finalCell !== step.shotCell && step.supports.length === 0).map((step) => step.group)).size
+		const label = `k ${k}, keep ${keep}`
+		assert.ok(retreats > 1, `${label}: several refined groups retreat (${retreats})`)
+		assert.ok(calls <= zoneSize + retreats, `${label}: ${calls} calls for ${zoneSize} zone cells and ${retreats} retreat steps`)
+	}
+})
+
 test("summoned bulb after a kill: the enemy I just killed no longer makes its cells lethal", () => {
 	// 14 PT : invocation (6) + 2 tirs (40 >= 1,1 x 30) achèvent A, qui menacerait chaque case de x >= 7 de 500 (plus que les PV du bulbe) ;
 	// B : 10. A mort, ces cases ne sont plus mortelles : le bulbe se pose sur la case valide la plus proche de B.
@@ -1016,6 +1094,29 @@ test("summon with a follow-up (finish A, then hit B): the follow-up gives up its
 	// 11 PT : rock (5) + invocation (6), plus rien pour B : la suite disparaît, A reste achevé.
 	const poor = summonsOn(11)
 	assert.ok(poor.steps.length > 0 && poor.steps.every((step) => step.follow === null && step.tpUsed === 11))
+})
+
+// Cases d'invocation et pas d'un bulbe (`cellAt` du livre, par coordonnées) près du coin (0,0) : dans cette grille la case (x,0) a
+// l'identifiant x, donc une table des cases connues par identifiant lue par `x * 4096 + y` rendrait (y,0) pour (0,y). Valeurs relevées
+// avant la table par identifiant (fiche 104) : elles ne doivent pas changer.
+test("summon near the corner (1,1): the summon cells and the steps of my bulb are the cells read by coordinates", () => {
+	const w = world({ me: [1, 1], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[0, 9, 1000]] })
+	w.me.level = 49
+	w.me.summon = () => 1
+	const field = [bulbOnField(w, 20, [0, 0])]
+	Fight.getAllies = () => [w.me, ...field]
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, bulbProfile })
+	const at = (cell) => `${cell.x},${cell.y}`
+	const summons = [...new Set(run.trace.candidates.filter((step) => step.summon !== null).map((step) => `${at(step.finalCell)}>${at(step.summon.cell)}`))]
+	const beam = run.result.beam.map((node) => `${node.key} ${node.score.toFixed(3)} bulbs ${node.state.bulbs.map((bulb) => at(bulb.cell)).join(" ")}`)
+	assert.deepEqual(summons, ["0,3>0,6", "0,2>0,5"], "final cell > summon cell")
+	assert.deepEqual(beam, [
+		"/75:75:2:2:0:0/75:75:2:2:0:0 200.588 bulbs 0,3",
+		"/75:75:2:2:0:0/75:75:2:1:0:0:S0@125 163.727 bulbs 0,5 0,3",
+		"/75:75:2:1:0:0:S0@150/75:75:2:2:0:0 157.152 bulbs 0,6 0,3",
+		"/75:75:2:2:0:0/150:150:-:0:0:0:S0@125 123.977 bulbs 0,5 0,3",
+		"/75:75:2:2:0:0/150:150:-:0:0:0 118.838 bulbs 0,3"
+	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 
 // Rang de victoire (fiche 102). Le combat s'arrête dès qu'une seule équipe vit : une étape du tour joué qui tue le dernier ennemi avec la
@@ -1202,4 +1303,57 @@ test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnu
 		assert.ok(healed !== undefined && healed.score === 160, `depth ${depth}: magnum + protein + heal wins on average at 160`)
 		assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true }, `depth ${depth}`)
 	}
+})
+
+// Fiche 105 : les tours simulés partent des PT et PM du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas de ce qu'il reste au plan
+// (un PT dépensé avant le plan : piège du coffre, salutation). L'état racine garde le reste.
+const big = () => chip(14, "big", 6, 0, [feature(1, 60, 60)])
+const fullTurnWorld = (extra = {}, set = (me) => { me.tp = 9; me.maxTP = 10 }) => {
+	const w = world({ chips: [big()], enemies: [[9, 5, 1000]], ...extra })
+	set(w.me)
+	return w
+}
+
+test("simulated turns start from the full TP: 1 TP spent before the plan, turn 2 still reads a 10 TP combo", () => {
+	const w = fullTurnWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.equal(run.result.best.steps[0].tpUsed <= 9, true, "le tour joué ne dépasse pas ce qu'il reste")
+	assert.equal(run.result.best.steps[1].plan.state.tp, 10, "départ du tour 2 : le total")
+	assert.equal(run.result.best.steps[1].tpUsed, 10, "arme 4 PT + puce 6 PT, impossible à 9 PT")
+})
+
+test("simulated turns start from the full TP: a TP boost cast on turn 1 adds its gain to the total, not to the rest", () => {
+	const w = fullTurnWorld({ chips: [big(), motivation()] })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	const best = run.result.best
+	assert.deepEqual(best.steps[0].boosts.map((b) => b.chip.name), ["motivation"])
+	assert.equal(best.steps[1].plan.state.tp, 14, "10 + 4, pas 9 + 4")
+})
+
+test("simulated turns start from the full TP: an active TP boost is subtracted once from the total", () => {
+	const w = fullTurnWorld({ effects: [{ type: Effect.BUFF_TP, value: 4, turns: 2 }] }, (me) => { me.tp = 12; me.maxTP = 14 })
+	assert.equal(catalogFor(w.me).base.tp, 10, "14 - 4")
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.equal(run.result.best.steps[1].plan.state.tp, 14, "base 10 + boost encore actif au tour 2")
+})
+
+test("simulated turns start from the full MP; the root state keeps the MP left", () => {
+	const w = fullTurnWorld({ mp: 2 }, (me) => { me.maxMP = 3 })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.equal(run.result.best.steps[1].plan.state.mp, 3)
+	assert.equal(catalogFor(w.me).base.mp, 3)
+	assert.equal(w.me.mp, 2, "le monde garde les PM restants : le tour joué part de 2")
+})
+
+test("the book is sized on the full TP, not on the TP left", () => {
+	const w = fullTurnWorld({}, (me) => { me.tp = 5; me.maxTP = 10 })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
+	assert.ok(run.catalog.book.maxTp >= 10, `maxTp ${run.catalog.book.maxTp}`)
+	assert.equal(run.result.best.steps[1].tpUsed, 10, "le tour 2 lit un combo de 10 PT")
+})
+
+test("without maxTP / maxMP the simulated turns fall back on the TP and MP left", () => {
+	const w = fullTurnWorld({}, (me) => { me.tp = 9 })
+	const catalog = catalogFor(w.me)
+	assert.deepEqual([catalog.base.tp, catalog.base.mp], [9, 3])
 })
