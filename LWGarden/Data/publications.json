@@ -986,5 +986,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "f877e74",
+  "account": "Kassbi",
+  "published_at": 1796059508,
+  "published_at_iso": "2026-11-30T17:25:08Z",
+  "commit": "f877e749dc473fc6593e9eb89c5ea79a2155262f",
+  "committed_at": 1796059428,
+  "subject": "docs(cibles): en-tête sans l'approche passive, version J3 à déployer",
+  "message": "docs(cibles): en-tête sans l'approche passive, version J3 à déployer\n\nPourquoi : jalon J3 du plan de bataille (refactoring/). Le dernier commit de src/ de la branche est une fusion dont les lignes\nVersion et Stratégie ne décrivent que la fiche 211 : ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication J2 (37e41a9). Changement propre : l'en-tête de livingTargets ne cite plus l'approche passive, retirée par la fiche 307.\nVersion: Kassbi joue son plan à chaque tour, compte exactement poison, critique, vol de vie et boucliers, et lit mieux le danger : bottes de l'ennemi, corps qu'il peut tuer, soin borné par ses PT.\nStratégie: depuis J2 : livre : poison pur à son tick, critique avant bouclier, plancher sur le jet, vol de vie crédité comme soin, mes boucliers retirés coup par coup, signatures exactes au-delà de 13 items, bouclier relancé qui remplace (121, six commits sur sept) ; aux tours simulés, un soigneur ennemi blessé tire avec ses PT moins ceux du soin (209) ; éclaireur d'approche ajouté aux 5 étapes du tour 1 (115) ; approche passive retirée, le livre joue chaque tour, progrès d'un tour sans tir en pas de marche vers la zone de tir, plus de garde à 0,75 × PV, seule reste la garde létale (307) ; une seule fonction de perte attendue, PV du tour simulé suivant : 0,8 × le danger quand l'ennemi tire au lieu de 0,5, ligne [Book] danger by enemy (116, première passe). Danger : puces de PM prêtes de l'ennemi comptées, un allié ou bulbe tuable ne protège plus, un ennemi que mon plan tue ne bouche plus la vue (210) ; soin ennemi borné par ses PT du prochain tour (211). Banc de rejeu sur J2, fiche par fiche (non cumulables) : 42 tours 1 changés sur 412 (209 et 121), 1,9 % (115), 54 approches passives remplacées (307), 1,2 % (116), 54 sur 412 (210), 0 (211). Coût modélisé de la vague 115 à 211 : opérations ×1,20 (Kassbi) et ×1,39 (Poireautecteur), pics inchangés (2,88 M et 0,94 M), recherches coupées plus souvent.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 20,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
