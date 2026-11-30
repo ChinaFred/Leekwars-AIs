@@ -1703,7 +1703,8 @@ test("enemy heal (fiche 113): at a simulated turn the pebble of my bulb on the f
 })
 
 // Les deux notations d'un tour simulé (étapes construites, notation élaguée) donnent le même classement avec des PV regagnés
-// (`SimEnemy.regained`) : cible achevable, son invocation, suite, cible non achevable. Équivalence : elle passe aussi sans le changement.
+// (`SimEnemy.regained`) : cible achevable, son invocation, suite, cible non achevable. Sans le changement, seule la prime sur 10 PV échoue :
+// l'égalité des classements tient aussi quand la notation élaguée oublie les PV regagnés (le classement final relit les étapes construites).
 test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to the built steps, with regained HP", () => {
 	const byRank = (a, b) => Number(a.lethal) - Number(b.lethal) || b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed ||
 		a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
