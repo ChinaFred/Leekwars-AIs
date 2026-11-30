@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
@@ -15,7 +15,10 @@ const TAIL_FRACTION = OPS_BUDGET.EXECUTION_TAIL
  */
 export const SEARCH_GLOBAL_FRACTION = OPS_BUDGET.SEARCH_GLOBAL
 
-/** Part du total retirée au plafond de recherche du chef pour ses plans d'alliés (0 : aucune ; posée par `Team/AllyPlanReserve.ts`). */
+/**
+ * Part du total retirée au plafond de recherche du chef pour ses plans d'alliés (0 : aucune ; posée par `Team/AllyPlanReserve.ts`).
+ * Reste à 0 depuis la fiche 304 (voie A) : plus aucun plan d'allié n'arme la réserve ; retrait du code mort : fiche 305.
+ */
 let searchReserve = 0
 
 /** Pose la réserve (part de `System.maxOperations`) ; une valeur négative ou non finie vaut 0. */
