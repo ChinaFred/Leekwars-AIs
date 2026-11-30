@@ -953,8 +953,8 @@ const bulbOnField = (w, id, [x, y], life = 90) => {
 	entity.cell.entity = entity
 	return entity
 }
-const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)] } = {}) => {
-	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }) })
+const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies } = {}) => {
+	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }), ...(enemies === undefined ? {} : { enemies }) })
 	w.me.level = 49
 	w.me.summon = () => 1
 	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
@@ -1070,6 +1070,29 @@ test("summon value: intact, no heal value; wounded, the heal follows what I miss
 	near(heal({ life: 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "a wound over the bandage: one bandage per turn at most")
 	// Intact mais exposé (danger 100 sur chaque case, rien de bloqué) : le faisceau compte 50 % du danger exposé comme dégâts du tour.
 	near(heal({ danger: () => 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "intact, 50 damage taken per turn: a bandage is useful")
+})
+
+// Fiche 108 : le caillou et la protéine du bulbe ne font pas perdre aux ennemis plus de PV qu'il ne leur en reste après mon tour. Dernier
+// ennemi hors de portée (x = 20) : la meilleure invocation vaut moins contre 5 PV que contre 600. Avant : la même valeur.
+test("summon value: capped by the HP the living enemies have left after my turn (last enemy out of range, 600 then 5 HP)", () => {
+	const valueAt = (hp) => topSummon(summonBeam(15, { enemies: [[20, 5, hp, { maxLife: 600 }]] }).run).summon.value
+	const [full, low] = [valueAt(600), valueAt(5)]
+	assert.ok(full.total > 5, `600 HP: ${full.total}`)
+	assert.ok(low.total < full.total, `5 HP: ${low.total} < ${full.total}`)
+	assert.ok(low.total <= 5 + 1e-9, "intact: the whole value is damage, at most the 5 HP left (attack weight 1)")
+	near(valueAt(1000).total, full.total, "600 HP or more: no cap")
+})
+
+// Fiche 108 : mon tir achève le dernier ennemi SANS la marge (52 de dégâts moyens pour 50 PV, < 1,1 x 50 : pas de victoire), puis j'invoque :
+// il ne reste aucun PV ennemi, les termes de dégâts du bulbe valent 0. Avant : caillou et protéine pleins.
+test("summon value: after a kill without margin of the last enemy, the damage terms of the bulb are 0", () => {
+	const { run } = summonBeam(20, { depth: 1, enemies: [[10, 5, 50, { maxLife: 300 }]] })
+	const steps = run.trace.candidates.filter((step) => step.summon !== null && step.outcome.kills)
+	assert.ok(steps.length > 0, "a kill without margin followed by a summon is a candidate")
+	for (const step of steps) {
+		assert.equal(step.outcome.won, false, step.key)
+		assert.deepEqual([step.summon.value.pebble, step.summon.value.boost, step.summon.value.total], [0, 0, 0], `${step.key}: intact, no HP left`)
+	}
 })
 
 // (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.
@@ -1316,17 +1339,21 @@ test("victory rank (a), enemy healer: the sure kill of the last enemy is played 
 })
 
 // (b) Invocation : dernier ennemi à 5 PV à 4 cases, 8 PT, bulbe prêt. Avant : « invoquer sans tirer » valait 30,6 contre 7,5, dès la profondeur 1.
+// Depuis la fiche 108, intact, l'invocation ne vaut plus que les 5 PV restants (sous 7,5) ; blessé (100 / 300), son soin la remet devant la
+// mise à mort par le score : le rang seul fait gagner le tir.
 test("victory rank (b), summon ready: the winning shot is played, without the summon", () => {
-	const summonWorld = () => {
-		const w = world({ tp: 8, chips: [punyBulb(bulbKit())], strength: 160, enemies: [[10, 5, 5, { maxLife: 300 }]] })
+	const summonWorld = (life = 100) => {
+		const w = world({ tp: 8, life, chips: [punyBulb(bulbKit())], strength: 160, enemies: [[10, 5, 5, { maxLife: 300 }]] })
 		w.me.level = 49
 		w.me.summon = () => 1
 		return w
 	}
-	let w = summonWorld()
+	let w = summonWorld(300)
+	assert.ok(topSummon(planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })).score <= 5 + 1e-9, "intact: the summon is worth the 5 HP left at most")
+	w = summonWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
 	const top = topSummon(run)
-	assert.ok(top !== undefined && top.score > 7.5, "the summon without a shot is a candidate worth more than the kill (5 x 1.5)")
+	assert.ok(top !== undefined && top.score > 7.5, "wounded, the summon without a shot is a candidate worth more than the kill (5 x 1.5)")
 	const first = run.result.best.steps[0]
 	assert.equal(first.outcome.won, true)
 	assert.equal(first.summon, null)

@@ -103,6 +103,36 @@ test("diminishing returns: with a bulb already alive, only the pebble remains (o
 	assert.ok(second.total < first.total, "the second candidate is worth less than the first")
 })
 
+// Fiche 108 : le caillou et la protéine ne peuvent pas faire perdre aux ennemis plus de PV qu'il ne leur en reste après mon tour. Avant :
+// 24,36 que le dernier ennemi ait 600, 30, 5 ou 0 PV. Le soin, lui, ne lit que mes PV manquants.
+test("enemy HP left: the damage terms never exceed what the living enemies can still lose; above it, today's value; the heal is untouched", () => {
+	const today = summonValue(worth, weights, facts)
+	assert.equal(today.total.toFixed(2), "24.36")
+	const at = (enemyLife, extra = {}) => summonValue(worth, weights, { ...facts, ...extra, enemyLife })
+	near(at(600).total, today.total, "600 HP: more than the damage of the horizon, the value of today")
+	near(at(30).total, today.total, "30 HP: still more than 24.36 HP of damage")
+	assert.ok(at(5).total < at(30).total && at(0).total < at(5).total, `${at(30).total} > ${at(5).total} > ${at(0).total}`)
+	assert.ok(at(5).total <= 5 + 1e-9, "intact (no heal): at most the 5 HP left, in points of attack 1")
+	assert.deepEqual([at(0).pebble, at(0).boost, at(0).total], [0, 0, 0], "0 HP: no damage term")
+	// Blessé : le soin est le même aux quatre valeurs ; à 0 PV il ne reste que lui.
+	const wounded = { missing: 120, taken: 20 }
+	const heals = [600, 30, 5, 0].map((life) => at(life, wounded).heal)
+	assert.ok(heals[0] > 0 && heals.every((heal) => heal === heals[0]), heals.join(" "))
+	near(at(0, wounded).total, turns * heals[0], "0 HP: the heal alone")
+	near(at(600, wounded).total, summonValue(worth, weights, { ...facts, ...wounded }).total)
+	// Jamais au-dessus de la valeur d'aujourd'hui, jamais croissante quand les PV ennemis baissent.
+	for (const extra of [{}, wounded, { boosted: true }, { hasBulb: true }]) {
+		const free = summonValue(worth, weights, { ...facts, ...extra }).total
+		let previous = Infinity
+		for (const life of [1000, 100, 30, 24, 20, 12, 8, 5, 2, 1, 0]) {
+			const value = at(life, extra)
+			assert.ok(value.total <= free + 1e-9 && value.total <= previous + 1e-9, `${JSON.stringify(extra)} ${life} HP: ${value.total}`)
+			if (value.heal === 0) assert.ok(value.total <= weights.attack * life + 1e-9, `${life} HP: no heal, the whole value is damage, within the HP left`)
+			previous = value.total
+		}
+	}
+})
+
 test("value does not depend on anything but its facts: the same facts give the same value (no turn, no depth)", () => {
 	const a = summonValue(worth, weights, { ...facts, missing: 60, taken: 8 })
 	const b = summonValue(worth, weights, { ...facts, missing: 60, taken: 8 })

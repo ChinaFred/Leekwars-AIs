@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -18,6 +18,9 @@ import type { BulbModel } from "./BookSummon.js"
  *   caillou P̂ = u_p × dégâts du caillou ; protéine B̂ = u_b × cover × D̂ × γ / (100 + force) (D̂ : mes dégâts par tour à PT pleins).
  * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants) et la protéine (ne s'empile pas) ne
  *   comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
+ * - PV ennemis : les dégâts du caillou et de la protéine sur l'horizon, en PV, ne dépassent pas ce que les ennemis vivants peuvent encore
+ *   perdre après mon tour (`SummonFacts.enemyLife`) : s'ils les dépassent, les deux termes sont réduits d'un même facteur, sinon la
+ *   valeur est inchangée ; à 0 PV, il reste le soin. Majorant : mes propres tirs des tours suivants prennent aussi ces PV.
  * - Pas comptés : le leurre (bulbe pris pour cible : dégâts évités, hypothèse non mesurable), l'invocation critique (× 1,2).
  *
  * Constantes MESURÉES sur l'archive (17 bulbes chétifs, 7 combats, tous posés par l'ancienne règle d'invocation de fin de tour : petits
@@ -110,9 +113,12 @@ export interface SummonFacts {
 	readonly damage: number
 	/** J'ai déjà un bulbe vivant (sur le terrain ou invoqué dans l'enchaînement). */
 	readonly hasBulb: boolean
+	/** PV que les ennemis vivants peuvent encore perdre après mon tour (somme de leurs PV restants) ; absent : pas de plafond. */
+	readonly enemyLife?: number
 }
 
-/** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids) et total `turns × perTurn`. */
+/** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids, caillou et protéine déjà plafonnés par les PV
+ * ennemis) et total `turns × perTurn`. */
 export interface SummonValue {
 	/** N_eff. */
 	readonly turns: number
@@ -132,9 +138,18 @@ export function summonValue(
 	const first = !facts.hasBulb
 	const missing = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
 	const heal = first ? weights.selfHeal * BULB_BEHAVIOR.heal * Math.min(worth.heal, missing) : 0
-	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble
 	const force = first && !facts.boosted ? facts.damage * worth.boost / (100 + Math.max(0, facts.force)) : 0
-	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * force
+	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
+	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
+	// protéine, ses dégâts (le caillou seul) sont plus petits : le plafond tient.
+	const stone = BULB_BEHAVIOR.pebble * worth.pebble
+	const lift = BULB_BEHAVIOR.boost * worth.cover * force
+	const withBoost = weights.attack * lift >= heal + weights.attack * stone
+	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
+	const left = facts.enemyLife === undefined ? Infinity : Math.max(0, facts.enemyLife)
+	const cap = dealt <= left ? 1 : left / dealt
+	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * cap
+	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * force * cap
 	const steady = heal + pebble
 	const perTurn = Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
 	return { turns, perTurn, heal, boost, pebble, total: turns * perTurn }

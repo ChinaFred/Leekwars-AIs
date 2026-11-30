@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : la valeur d'un bulbe invoqué est plafonnée par les PV ennemis restants après mon tour (caillou et protéine ; le soin inchangé).
 - 2026-11-30 — Équipe : le tour du chef est clos (PV de fin de tour, historique, paroles) avant les ordres et les plans de ses bulbes.
 - 2026-11-30 — Équipe : chef élu parmi les poireaux de notre éleveur ; réserve, plans, ordres et profils limités aux nôtres (`farmerID`, invocateur pour un bulbe).
 - 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.

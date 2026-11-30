@@ -198,11 +198,11 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      l'ordre non mortelle pour lui (danger sans les morts de mon tour < ses PV), puis la plus proche d'un ennemi vivant, puis l'ordre
      (mémoïsée par état, case finale et ennemis vivants), et sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`, `summonValue`),
      ajoutée au score de l'étape : mêmes entrées, même valeur à toute profondeur. `N_eff = Σ S(k−1)`, k = 1 à `SUMMON_HORIZON` (4) :
-     3,1 tours de bulbe (survie mesurée `BULB_SURVIVAL` : 1 ; 0,88 ; 0,63…). `V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle,
+     3,1 tours de bulbe (survie `BULB_SURVIVAL` : 1 ; 0,88 ; 0,63…). `V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle,
      soin + caillou)`, en points avec MES poids : soin = `selfHeal` × 0,48 × min(bandage, manquants / N_eff + dégâts encaissés par tour)
-     (donc jamais au-delà de mes PV manquants), caillou = `attack` × 0,13 × dégâts d'un lancer, protéine = `attack` × 0,33 × tours couverts
-     (la durée de l'effet, 2) × mes dégâts par tour à PT pleins (`allyTurnDamage`) × gain / (100 + ma force) ; 0 si ma force est déjà
-     boostée. Avec un bulbe déjà vivant (terrain ou invoqué dans l'enchaînement) : le caillou seul (rendements décroissants).
+     (jamais au-delà de mes PV manquants), caillou = `attack` × 0,13 × dégâts d'un lancer, protéine = `attack` × 0,33 × tours couverts (2)
+     × mes dégâts par tour à PT pleins (`allyTurnDamage`) × gain / (100 + ma force), 0 si déjà boostée ; un bulbe déjà vivant : le caillou seul. Leurs
+     dégâts sur l'horizon, en PV, au plus la somme des PV ennemis après mon tir (`lives` de `summonOf`), sinon réduits d'un même facteur.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque
    groupe d'actions. Cela évite qu'un plan qui investit (un boost par exemple) soit éliminé avant d'avoir payé.
    Au **tour joué** seulement (`betterPlayedStep`, niveau 1 complet ou coupé par le budget), deux rangs passent avant le score : étape
@@ -292,7 +292,7 @@ Lignes de journal (contexte `planning`) :
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible ;
   `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa
-  valeur moyenne (`BookSummonValue.ts`) : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou avant moyenne de cycle.
+  valeur moyenne (`BookSummonValue.ts`) : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle.
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`). La ligne `[Book] ops` ajoute alors `summon <ops>` :
