@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
 - 2026-11-30 — Livre : aux tours simulés, le bouclier de la cible tombe à sa durée et ses puces de bouclier déjà employées sont relancées dès que prêtes (hypothèse ; bulbes aussi, fiche 118).
 - 2026-11-30 — Bulbes : chaque bulbe cherche son plan à son tour, sur l'état réel ; le chef ne calcule plus leurs plans ni de réserve, sa recherche garde 95 % (fiche 304, voie A).
 - 2026-11-30 — Livre : la vulnérabilité que posent mes tirs (shotgun, shuriken, neutrino) relève mes coups suivants et ceux des tours qu'elle couvre (fiche 125).
@@ -189,8 +190,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
 - 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 % ; soin et repli préventifs quand l'ennemi est proche.
-- 2026-11-24 — Comportements de déplacement : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour.
-- 2026-11-24 — Préparation au contact : prédiction de qui peut tirer au prochain tour ; bouclier avant soin si la défense est prioritaire.
+- 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.
 - 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
 - 2026-11-24 — Repli positionnel et soin opportuniste : repli selon la distance ; soin après les tirs, sauté si tirer rapporte plus de 2× le soin.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).

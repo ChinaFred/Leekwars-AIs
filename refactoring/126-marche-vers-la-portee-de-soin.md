@@ -10,7 +10,7 @@ depend_de: [307]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 126 · La marche d'un poireau qui soigne vise aussi la portée de ses soins
 

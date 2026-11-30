@@ -924,14 +924,16 @@ test("flee penalty: an active shield left on me does not lift it, the shot is st
 	}
 })
 
-// Une étape qui recule en soignant un allié lance une action : pas de pénalité (`allyHeal` n'était pas lu).
+// Une étape qui recule en soignant un allié lance une action : pas de pénalité (`allyHeal` n'était pas lu). Recul : celui que lit la pénalité
+// (`TurnStep.retreat`, à vol d'oiseau de l'ennemi) ; depuis la fiche 126, une case près de l'allié blessé est dans la zone de soutien (progrès
+// 0, non plus négatif) : le test ne lit plus le progrès.
 test("flee penalty: a retreat that heals an ally is not penalized, a plain retreat is", () => {
 	const w = world({ me: [4, 5], chips: [cure()], enemies: [[10, 5, 1000]], danger: (cell) => cell.x <= 3 ? 10 : 150 })
 	w.profile.allowHiding = false
 	const ally = { id: 7, name: "ally", life: 100, maxLife: 300, effects: [], launchedEffects: [], cell: w.cells.get("2,7") }
 	ally.cell.entity = ally
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [ally] })
-	const retreats = run.trace.candidates.filter((step) => step.outcome.damage === 0 && step.outcome.progress < 0)
+	const retreats = run.trace.candidates.filter((step) => step.outcome.damage === 0 && step.retreat)
 	const healing = retreats.filter((step) => step.allyAid !== null)
 	assert.ok(healing.length > 0, "a retreat heals the ally")
 	assert.ok(healing.every((step) => step.fleePenalty === 0), healing.map((step) => step.fleePenalty).join(","))
@@ -2681,4 +2683,107 @@ test("shieldReadingOf (fiche 118): shield effects and the shield chips that reac
 	near(read.casts[1].parts[0].absolute, Math.round(15 * 1.13), "the bulb's resistance, its critical chance 0")
 	// Lanceur hors des ennemis (moi, un allié) : pas de relance.
 	assert.equal(shieldReadingOf(target, effects, new Set([2])).casts.length, 1)
+})
+
+// Fiche 126 : la marche d'un profil qui note le soin d'allié vise aussi la zone de soutien, cases d'où une puce de soin ou de bouclier se
+// lance sur un allié blessé ou exposé (portée, motif, ligne de vue, cibles de ses effets) ; le progrès compte les pas vers la zone la plus
+// proche (tir ou soutien), au même poids. Grille ouverte 25 x 11, moi en (6,5) à 3 PM, cure (portée 0 à 6), ennemi en (24,5) : la zone de tir
+// (arme portée 1 à 6) est à 12 pas, celle de cure sur l'allié en (0,0) à 5. Avant : seule la zone de tir comptait, la marche allait à l'est.
+const supportWorld = ({ allyLife = 100, chips = [cure()], walls = [] } = {}) => {
+	const w = world({ chips, enemies: [[24, 5, 1000]], walls })
+	const ally = { id: 7, name: "ally", life: allyLife, maxLife: 300, effects: [], launchedEffects: [], summoned: false, cell: w.cells.get("0,0") }
+	ally.cell.entity = ally
+	return { ...w, ally }
+}
+const crow = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+/** Pas de marche de chaque case de la grille (cases libres) à l'ensemble `goals` : parcours en largeur indépendant du livre. */
+const walkFrom = (w, goals) => {
+	const blocked = (cell) => cell.obstacle || (cell.entity !== null && cell.entity !== w.me)
+	const dist = new Map()
+	const queue = []
+	for (const cell of goals) if (!blocked(cell) && !dist.has(cell.id)) { dist.set(cell.id, 0); queue.push(cell) }
+	for (let head = 0; head < queue.length; head++) {
+		const cell = queue[head]
+		for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+			const next = w.cells.get(`${cell.x + dx},${cell.y + dy}`)
+			if (next === undefined || blocked(next) || dist.has(next.id)) continue
+			dist.set(next.id, dist.get(cell.id) + 1)
+			queue.push(next)
+		}
+	}
+	return dist
+}
+const zoneOf = (w, center, from, to, pattern = () => true) =>
+	[...w.cells.values()].filter((cell) => cell !== center && crow(cell, center) >= from && crow(cell, center) <= to && pattern(cell))
+const noShot = (run) => run.trace.candidates.filter((step) => step.target === null && step.boosts.length === 0 && step.supports.length === 0 && step.allyAid === null)
+
+test("support walk (fiche 126): a wounded ally nearer than the firing zone, the walk goes toward the cure range", () => {
+	const w = supportWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
+	const first = run.result.best.steps[0]
+	assert.equal(first.outcome.damage, 0)
+	assert.equal(first.outcome.progress, 3, first.key)
+	assert.ok(crow(first.finalCell, w.ally.cell) < crow(w.me.cell, w.ally.cell), `toward the ally (before: east, toward the firing zone): ${first.key}`)
+	// Chaque candidat sans tir : progrès = pas jusqu'à la zone la plus proche (tir ou soutien) depuis (6,5) moins depuis sa case finale.
+	const walk = walkFrom(w, [...zoneOf(w, w.foes[0].cell, 1, 6), ...zoneOf(w, w.ally.cell, 0, 6)])
+	assert.equal(walk.get(w.me.cell.id), 5)
+	for (const step of noShot(run)) assert.equal(step.outcome.progress, 5 - walk.get(step.finalCell.id), step.key)
+})
+
+test("support walk (fiche 126), guards: alone, an unhurt ally out of danger, or a profile that does not value ally heal: the walk is unchanged", () => {
+	const progressByCell = (run) => new Map(noShot(run).map((step) => [step.finalCell.id, step.outcome.progress]))
+	let w = supportWorld()
+	const alone = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const east = alone.result.best.steps[0]
+	assert.ok(east.finalCell.x > w.me.cell.x && east.outcome.progress === 3, `alone: toward the firing zone, ${east.key}`)
+	const reference = progressByCell(alone)
+	w = supportWorld({ allyLife: 300 })
+	const unhurt = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
+	assert.deepEqual(progressByCell(unhurt), reference, "unhurt ally, no danger on its cell (hand-made map: no reach)")
+	assert.equal(unhurt.result.best.steps[0].key, east.key)
+	w = supportWorld()
+	const striker = new LeekProfile({ allyHeal: 0 })
+	assert.deepEqual(progressByCell(planBeam(w.me, w.context, striker, { depth: 1, allies: [w.ally] })), reference, "allyHeal 0: no support zone")
+	// Puce de soin dont les effets n'atteignent pas un allié (cibles : lanceur, non-invocations, invocations ; moteur `Attack.filterTarget`).
+	w = supportWorld({ chips: [chip(13, "self cure", 4, 2, [{ ...feature(2, 40, 40), targets: 28 }])] })
+	assert.deepEqual(progressByCell(planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })), reference, "a heal of the caster only")
+})
+
+test("support walk (fiche 126): an unhurt ally is supported when an enemy can reach its cell (capacity by distance, ThreatMap.reachOf)", () => {
+	const reached = (limit) => {
+		const w = supportWorld({ allyLife: 300 })
+		const known = w.context.threat
+		const threat = new ThreatMap(w.me.id, 1, new Map([...known.entries()].map((entry) => [entry.cell.x * 4096 + entry.cell.y, entry])),
+			{ candidateCells: known.candidateCells, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 },
+			undefined, undefined, (enemyId) => (distance) => distance <= limit ? { enemyId, name: "enemy0", damage: 40 } : null)
+		return planBeam(w.me, { ...w.context, threat }, w.profile, { depth: 1, allies: [w.ally] }).result.best.steps[0]
+	}
+	// L'ennemi en (24,5) est à 29 de l'allié en (0,0).
+	const exposed = reached(29)
+	assert.ok(exposed.outcome.progress === 3 && crow(exposed.finalCell, { x: 0, y: 0 }) === 8, `exposed: ${exposed.key}`)
+	const safe = reached(28)
+	assert.ok(safe.finalCell.x > 6, `out of its reach: toward the firing zone, ${safe.key}`)
+})
+
+test("support walk (fiche 126): the zone follows the launch pattern and the line of sight of the chip", () => {
+	// Puce en ligne seulement (motif 1), vue exigée ; un mur en (0,3) cache la colonne x = 0 au-delà (y >= 3).
+	const line = chip(13, "line cure", 4, 2, [feature(2, 40, 40)], { launchType: 1, needsLos: true })
+	const w = supportWorld({ chips: [line], walls: [[0, 3]] })
+	const sees = (from, to) => {
+		if (from.x !== to.x && from.y !== to.y) return true
+		for (const cell of w.cells.values()) {
+			const between = from.x === to.x ? cell.x === from.x && cell.y > Math.min(from.y, to.y) && cell.y < Math.max(from.y, to.y)
+				: cell.y === from.y && cell.x > Math.min(from.x, to.x) && cell.x < Math.max(from.x, to.x)
+			if (between && cell.obstacle) return false
+		}
+		return true
+	}
+	Field.lineOfSight = sees
+	const support = zoneOf(w, w.ally.cell, 0, 6, (cell) => !cell.obstacle && (cell.x === 0 || cell.y === 0) && sees(cell, w.ally.cell))
+	assert.deepEqual(support.map((cell) => `${cell.x},${cell.y}`).sort(), ["0,1", "0,2", "1,0", "2,0", "3,0", "4,0", "5,0", "6,0"])
+	const walk = walkFrom(w, [...zoneOf(w, w.foes[0].cell, 1, 6), ...support])
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
+	assert.equal(walk.get(w.me.cell.id), 5, "(6,5) to (6,0)")
+	for (const step of noShot(run)) assert.equal(step.outcome.progress, 5 - walk.get(step.finalCell.id), step.key)
+	assert.equal(run.result.best.steps[0].outcome.progress, 3)
 })
