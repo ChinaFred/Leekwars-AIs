@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 301, `farmerID` illisible : répondu.** Garder le choix de l'agent : sans éleveur lisible, nos bulbes restent « à nous »
+  (reconnus par `summoner`) et gardent le plan de leur invocateur.
+
 - **Fiche 112 : répondu.** Garder la fiche entière. Principe posé par l'éleveur : le code doit être exact pour tout item du jeu,
   sans refactoring à chaque changement d'équipement. Conséquence : les défauts « latents » sont regroupés dans la fiche 121.
 

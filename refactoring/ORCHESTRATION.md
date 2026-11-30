@@ -35,8 +35,8 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 3. ~~Déployer J0 ou J1 ?~~ **Réponse : déployer J1** (fait le 30 novembre, `leek-20261130-0926`). Prochain déploiement après une
    vingtaine de combats de J1 : le reste de la branche, avec un combat d'éleveur pour juger la 301.
 4. ~~Fiche 102 : une fiche pour la victoire avec bulbes ennemis vivants ?~~ **Réponse : oui**, fiche 122 (couloir FSC, après la 109).
-5. **Fiche 301, détail :** si `farmerID` ne se lit pas en combat, nos propres bulbes restent « à nous » (choix de l'agent ; la
-   fiche prévoyait « rien n'est à nous »). Convient-il ?
+5. ~~Fiche 301, `farmerID` illisible ?~~ **Réponse : garder le choix de l'agent** (nos bulbes restent « à nous » par `summoner`).
+   À vérifier au premier combat d'éleveur : ligne `[Team] role:` de Poireautecteur.
 6. **Fiche 04 :** le banc rejoue le vrai `turn()` et valide aussi la ligne `[History]` (plus strict que la fiche). Garder ?
 7. **Fiche 03 :** un combat à deux de nos poireaux est rangé sous « Kassbi + Poireautecteur », sans être crédité à chacun.
 8. **Fiche 06 :** budgets choisis par l'agent (260 lignes pour `docs/repli-gele.md`, 400 pour `docs/observation-et-faisceau.md`).
