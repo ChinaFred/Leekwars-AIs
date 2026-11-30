@@ -1024,5 +1024,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "ccd531f",
+  "account": "Kassbi",
+  "published_at": 1796071933,
+  "published_at_iso": "2026-11-30T20:52:13Z",
+  "commit": "ccd531f339b923930b9bbff718558a592f74b4ea",
+  "committed_at": 1796071871,
+  "subject": "docs(equipe): isOurs lu sur les alliés par camp, version J5 à déployer",
+  "message": "docs(equipe): isOurs lu sur les alliés par camp, version J5 à déployer\n\nPourquoi : jalon J5 du plan de bataille (refactoring/). Le dernier commit de src/ de la branche est une fusion : ce commit, le\ndernier à toucher src/, décrit tout le delta depuis la publication J4 (8423fa7). Changement propre : l'en-tête de isOurs dit qu'il\nn'est lu que sur Fight.getAllies(), que le moteur construit par camp (fiche 213).\nVersion: Kassbi prévoit la durée et la relance des boucliers ennemis, ne se croit plus abrité derrière un corps qui bougera avant le tireur, et Poireautecteur avance aussi vers la portée de ses soins.\nStratégie: depuis J4 : livre : aux tours simulés, le bouclier de la cible tombe à sa durée et ses puces de bouclier déjà employées sont relancées dès que prêtes, bulbes compris (118 ; prévision juste au tour 2 : 76 % contre 35 % sur l'archive) ; la marche d'un soigneur (allyHeal > 0, Poireautecteur et bulbes) vise aussi les cases d'où il soigne ou protège un allié blessé ou exposé, zone la plus proche au même poids 1,25 (126). Danger : une entité qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin, ordre lu par getEntityTurnOrder (212 ; 55121536 tour 2 : 391,5 au lieu de 153,6, 371 subis) ; camps lus par le jeu (side) : en battle royale, un autre ennemi n'est plus l'allié du tireur (213, aucun changement hors battle royale). Banc de rejeu, fiche par fiche (non cumulables) : 118 : tour 1 changé dans 31 des 228 états de J3 et 64 des 433 de J2, surtout des boosts ; 212 : 6 sur 228 et 26 sur 433 ; 126 : 3 sur 228 et 14 sur 433, tous de Poireautecteur ; 213 : 0. Coût modélisé : 118 +2 200 opérations de préparation, planification x1,0025 en médiane ; 212 et 213 neutres ; 126 Poireautecteur -0,28 % (+3 % à décision égale).\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
