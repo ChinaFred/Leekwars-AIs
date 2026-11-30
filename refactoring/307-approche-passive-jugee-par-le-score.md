@@ -10,7 +10,7 @@ depend_de: [306, 115, 106, 401, 04]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 307 · L'approche passive n'écarte plus le livre : le score décide d'avancer
 

@@ -126,17 +126,23 @@ for (const [name, options] of Object.entries(unusableMaps)) {
 const east = at(cells[ENEMY_CORNER].x + 1, cells[ENEMY_CORNER].y)
 const OTHER = east && !east.obstacle ? east.id : at(cells[ENEMY_CORNER].x, cells[ENEMY_CORNER].y + 1).id
 
-// --- 3. Câblage : le tour joué par `turn()` (approche passive, puis tir) ----------------------------------------------------------
+// --- 3. Câblage : le tour joué par `turn()` après des tours passifs ---------------------------------------------------------------
 
-test("turn(): the passive approach reaches the firing zone, the reserve plan that shoots reads the map of the turn", async () => {
+// Fiche 307 : l'approche passive (marche sans PT, puis tir confié au plan B avec la carte du début du tour) est retirée. Au même tour
+// (5 tours passifs, Kassbi en 82, à 2 pas de la zone de tir), le livre joue seul la marche ET le tir, sans plan B. Avant : marche en 48,
+// deux glaces du plan B, recul en 82. `TacticalContext.startThreat` n'a plus d'appelant dans `src/` (repli gelé, sections 1 et 2).
+test("turn(): after passive turns the book plays the walk and the shot in one plan, no reserve plan after a walk", async () => {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
+	const { stagnation } = await import("../dist/Brain/TurnObservation.js")
 	let last = null
 	for (let t = 11; t <= 16; t++) {
 		const w = world({ turn: t, k: t === 16 ? 82 : KASSBI_STUCK, e: t % 2 === 0 ? ENEMY_CORNER : OTHER, enemyLife: 60 })
 		last = { w, lines: quiet(() => turn()) }
 	}
 	const { w, lines } = last
-	assert.ok(lines.some((line) => line.includes("[Tactical] passive approach:")), "the walk is the passive approach")
-	assert.match(started(lines) ?? "", /^\[Reserve\] start; danger modeled \(all enemies; map of the turn start, after the walk\)/, lines.join("\n"))
-	assert.deepEqual(w.me.events, ["move:48", "chip:ice", "chip:ice", "move:82"])
+	assert.ok(stagnation.passiveTurns >= 3, `passive turns: ${stagnation.passiveTurns}`)
+	assert.ok(!lines.some((line) => line.includes("passive approach") || line.startsWith("[Reserve]")), lines.join("\n"))
+	const chosen = lines.find((line) => line.startsWith("[Book] chosen:")) ?? ""
+	assert.match(chosen, /^\[Book\] chosen: \[\d+>\d+ [a-z_]+.* dmg [1-9]/, "the book's plan shoots")
+	assert.ok(w.me.events[0].startsWith("move:") && w.me.events.slice(1).some((event) => event.startsWith("chip:")), w.me.events.join(","))
 })

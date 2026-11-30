@@ -98,16 +98,11 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 ### Préparation
 
-- **Avant le livre** : après `PASSIVE_APPROACH_TURNS` = 3 tours passifs, `passiveApproach` (`PassiveApproach.ts`) joue une route de
-  marche vers une zone de tir et saute la recherche du livre (garde-fous : « Chaîne de décision »). Arrivé en zone de tir avec des PT,
-  `planAct` tire avec `{ reachable: null, threat: null, startThreat, hitMe }` : les cases atteignables et la carte du tour sont périmées
-  par la marche. `startThreat` est la carte de danger du DÉBUT du tour (elle ne dépend pas de ma case) avec l'état de l'approche
-  (`TacticalPlan.state`) ; le plan conjoint la refuse ; le plan B (`ReservePlan.ts`) recalcule mes cases atteignables depuis ma nouvelle
-  case et lit la carte si l'état concorde et que toute case atteignable y est, sinon danger inconnu. Journal `[Reserve] start; danger
-  modeled (all enemies; map of the turn start, after the walk)`.
+- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert plus qu'au
+  repli gelé.
 - Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
-- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : une invocation ennemie
+- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
   à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et
   invocations ennemies »). Ligne `[Book] summons not targeted`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
@@ -259,7 +254,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
   `runBeam` ; sur un niveau coupé, le raffinement inachevé aussi). `selectNodes`, en fin de niveau, n'est compté dans aucun niveau. Enfin
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
-- `[Book] planning ops: <n>, plan <found|none|leader plan|passive approach>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
+- `[Book] planning ops: <n>, plan <found|none|leader plan>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
   planification du tour et origine du plan.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
   (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le combat.
@@ -324,7 +319,7 @@ de plus, indépendante du contexte `team_message`), dernière annonce de chaque 
 (`kassbi-profile-1`, `sendAll`, 40 opérations). Ils ne servent plus à aucun plan ; l'échange reste en place et journalisé.
 
 Poireau suiveur (le chef élu est un autre poireau, `followerPlanning`) : journal des messages reçus, puis ordre de cible (`followerFocus`).
-Il ne lit aucun plan du chef : approche passive puis livre à chaque tour, sur l'état réel de son tour.
+Il ne lit aucun plan du chef : livre à chaque tour, sur l'état réel de son tour.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
 fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. La clôture passe AVANT les

@@ -1,15 +1,18 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { passiveApproach, PASSIVE_APPROACH_TURNS } from "../dist/Classes/Plannification/PassiveApproach.js"
 import { StagnationTracker } from "../dist/Classes/Context/StagnationTracker.js"
-import { PASSIVE_DANGER_LIFE_FRACTION } from "../dist/Classes/Plannification/TacticalScore.js"
+import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
+import { planBeam } from "../dist/Classes/Plannification/BookPlanner.js"
+import { LeekProfile } from "../dist/Classes/LeekProfile.js"
 import { installGlobals } from "./helpers/turn-world.mjs"
-import { cells, at, world, distance, KASSBI_STUCK, ENEMY_CORNER } from "./helpers/fight-54940819-world.mjs"
+import { cells, at, world, KASSBI_STUCK, ENEMY_CORNER, firingZone, walkDistances } from "./helpers/fight-54940819-world.mjs"
 
 // Combat 55039476 : nul en 64 tours, l'ennemi tient sa distance (kite), cycle de 6 tours sans tir (0 à 3 PT utilisés, `passive`
 // qui monte). Monde du combat 54940819 (carte et armes de ce test), ennemi qui alterne deux cases voisines (il « bouge » : la
-// sortie de stagnation, réservée aux ennemis immobiles, ne s'applique pas). Après PASSIVE_APPROACH_TURNS tours passifs, le plan
-// est une approche par la marche, jamais un boost ou « rien » ; les PV et le danger gardent la dernière parole.
+// sortie de stagnation, réservée aux ennemis immobiles, ne s'applique pas). Fiche 307 : la règle à seuil qui jouait une marche à la
+// place du livre après `PASSIVE_APPROACH_TURNS` = 3 tours passifs (`PassiveApproach.ts`, sans un PT, garde 0,75 × mes PV) est retirée.
+// Le livre joue à chaque tour ; son score porte l'approche : progrès en marche vers la zone de tir (fiche 307, commit 1) et éclaireur
+// d'approche (fiche 115). Il ne reste que sa garde létale (danger exposé >= mes PV), plus de garde à 0,75 × mes PV.
 installGlobals()
 const quiet = (action) => { const original = console.log; try { console.log = () => {}; return action() } finally { console.log = original } }
 
@@ -26,80 +29,93 @@ function passive(idle) {
 }
 const east = at(cells[ENEMY_CORNER].x + 1, cells[ENEMY_CORNER].y)
 const OTHER = east && !east.obstacle ? east.id : at(cells[ENEMY_CORNER].x, cells[ENEMY_CORNER].y + 1).id
+const KASSBI = new LeekProfile({ attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 })
+/** Distance de marche à la zone de tir de Kassbi (machine_gun, neutrino, ice, rock), aides du monde : BFS indépendant du livre. */
+const walkOf = (enemy) => walkDistances(firingZone(enemy), [enemy])
 
-test("threshold: below PASSIVE_APPROACH_TURNS the book plays, at the threshold the plan is a walking approach", () => {
-	assert.equal(PASSIVE_APPROACH_TURNS, 3)
-	const below = passive(PASSIVE_APPROACH_TURNS - 1)
-	assert.equal(below.passiveTurns < PASSIVE_APPROACH_TURNS, true)
-	assert.equal(below.active, false, "enemy moves: the stagnation escape alone would not act")
-	let w = world({ turn: 14, e: OTHER, stagnation: below })
-	assert.equal(quiet(() => passiveApproach(w.me, w.context)), null)
-	const at3 = passive(PASSIVE_APPROACH_TURNS + 1)
-	assert.ok(at3.passiveTurns >= PASSIVE_APPROACH_TURNS)
-	assert.equal(at3.active, false)
-	w = world({ turn: 16, e: OTHER, stagnation: at3 })
-	const plan = quiet(() => passiveApproach(w.me, w.context))
-	assert.ok(plan, "approach plan")
-	assert.equal(plan.progressModel, "stagnation walk route")
-	assert.ok(plan.afterMp > 0 && plan.afterMp <= w.me.mp)
-	assert.equal(plan.weaponShots, 0)
-	assert.equal(plan.boost, undefined)
-	assert.ok(plan.stagnation.walkAfter < plan.stagnation.walkBefore)
-	assert.ok(plan.danger < w.me.life * PASSIVE_DANGER_LIFE_FRACTION)
-})
-
-test("survival guard: every closer cell lethal -> no forced approach (the book plays)", () => {
-	const tracker = passive(PASSIVE_APPROACH_TURNS + 1)
-	const open = world({ turn: 16, e: OTHER, stagnation: tracker })
-	const chosen = quiet(() => passiveApproach(open.me, open.context)).destination.id
-	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell) => cell.id === KASSBI_STUCK ? null : 1e6 })
-	assert.equal(quiet(() => passiveApproach(w.me, w.context)), null)
-	const tolerated = world({ turn: 16, e: OTHER, stagnation: tracker,
-		dangerOverride: (cell) => cell.id === chosen ? w.me.life * PASSIVE_DANGER_LIFE_FRACTION : null })
-	const plan = quiet(() => passiveApproach(tolerated.me, tolerated.context))
-	assert.ok(plan === null || plan.destination.id !== chosen, "a cell at danger >= 0.75 x life is never chosen")
-})
-
-test("exposure preference (fight 55085902): a safe cell wins although a closer cell is more exposed than mine", () => {
-	const tracker = passive(PASSIVE_APPROACH_TURNS + 1)
-	const open = world({ turn: 16, e: OTHER, stagnation: tracker })
-	const control = quiet(() => passiveApproach(open.me, open.context))
-	assert.ok(control && control.danger === 0 && control.stagnation.walkAfter > 0, "control: the safe approach, outside the firing zone")
-	// Les cases que la borne de PV écartait (danger >= 0,75 x PV, plus proches à pied que `control`) passent à 100 : exposées, tolérées.
-	const limit = open.me.life * PASSIVE_DANGER_LIFE_FRACTION
-	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell, native) => native >= limit ? 100 : null })
-	const plan = quiet(() => passiveApproach(w.me, w.context))
-	assert.equal(plan?.destination.id, control.destination.id)
-	assert.equal(plan.danger, 0)
-})
-
-test("exposure preference, accepted limit: no cell at danger <= mine is closer -> the walk still crosses the exposed band", () => {
-	const tracker = passive(PASSIVE_APPROACH_TURNS + 1)
-	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell) => cell.id === KASSBI_STUCK ? null : 100 })
-	const plan = quiet(() => passiveApproach(w.me, w.context))
-	assert.ok(plan, "historical behaviour kept: the passivity crosses the frontier")
-	assert.equal(plan.danger, 100)
-})
-
-test("turn(): from the threshold on, an enemy that keeps moving no longer gets the book search, the turn approaches", async () => {
+/** `turn()` de Kassbi aux tours 11 à 18, Kassbi en 187 au début de chaque tour, ennemi qui alterne ; journal et actions de chaque tour. */
+async function turns(options = {}) {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
 	const { stagnation } = await import("../dist/Brain/TurnObservation.js")
-	const turns = []
+	const played = []
 	for (let t = 11; t <= 18; t++) {
-		const w = world({ turn: t, k: KASSBI_STUCK, e: t % 2 === 0 ? ENEMY_CORNER : OTHER, enemyLife: 60 })
+		const e = t % 2 === 0 ? ENEMY_CORNER : OTHER
+		const w = world({ turn: t, k: KASSBI_STUCK, e, enemyLife: 60, ...options })
 		const lines = [], original = console.log
 		try { console.log = (message) => lines.push(String(message)); turn() } finally { console.log = original }
-		turns.push({ t, passive: stagnation.passiveTurns, events: [...w.me.events], lines })
+		played.push({ t, passive: stagnation.passiveTurns, events: [...w.me.events], lines, walk: walkOf(e), end: w.me.cell.id })
 	}
-	const forced = turns.filter((m) => m.passive >= PASSIVE_APPROACH_TURNS)
-	assert.ok(forced.length > 0, JSON.stringify(turns.map(({ t, passive, events }) => ({ t, passive, events }))))
-	for (const m of forced) {
+	return played
+}
+
+test("turn(): from the old threshold on, the book still plays every turn and walks toward the firing zone (no forced approach, no reserve plan)", async () => {
+	const played = await turns()
+	assert.ok(played.filter((m) => m.passive >= 3).length >= 4, JSON.stringify(played.map(({ t, passive }) => ({ t, passive }))))
+	for (const m of played) {
 		const summary = JSON.stringify({ t: m.t, passive: m.passive, events: m.events })
-		assert.ok(m.lines.some((line) => line.includes("[Tactical] passive approach:")), summary)
-		assert.ok(!m.lines.some((line) => line.includes("[Book] profile")), `book search skipped: ${summary}`)
-		assert.ok(m.events.some((event) => event.startsWith("move:")), summary)
+		assert.ok(m.lines.some((line) => line.startsWith("[Book] chosen:")), `the book plays: ${summary}`)
+		assert.ok(!m.lines.some((line) => line.includes("passive approach") || line.includes("book search skipped")), summary)
+		assert.ok(!m.lines.some((line) => line.startsWith("[Reserve]")), `no reserve plan: ${summary}`)
+		assert.ok(m.walk.get(m.end) < m.walk.get(KASSBI_STUCK), `closer to the firing zone by walking: ${summary}, ${m.walk.get(KASSBI_STUCK)} -> ${m.walk.get(m.end)}`)
 	}
-	for (const m of turns.filter((x) => x.passive < PASSIVE_APPROACH_TURNS)) {
-		assert.ok(!m.lines.some((line) => line.includes("[Tactical] passive approach:")), `no forced approach below threshold (T${m.t})`)
+})
+
+test("turn(), boosts ready: on passive turns the walk carries a ready boost (the old forced walk spent no TP)", async () => {
+	const played = await turns({ boosts: true, enemyLife: 189 })
+	const boosted = played.filter((m) => m.passive >= 3 && m.events.some((event) => event === "chip:motivation" || event === "chip:protein"))
+	assert.ok(boosted.length > 0, JSON.stringify(played.map(({ t, passive, events }) => ({ t, passive, events }))))
+	for (const m of boosted) assert.ok(m.walk.get(m.end) < m.walk.get(KASSBI_STUCK) && m.events[0].startsWith("move:"), JSON.stringify(m.events))
+})
+
+test("lethal guard only: every closer cell lethal -> the book stays; a cell under my life but above 0.75 x my life is the score's call", () => {
+	const tracker = passive(4)
+	let w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell) => cell.id === KASSBI_STUCK ? null : 1e6 })
+	let first = quiet(() => planBeam(w.me, w.context, KASSBI, {})).result.best.steps[0]
+	assert.deepEqual([first.finalCell.id, first.lethal], [KASSBI_STUCK, false], "never a lethal cell while staying is not lethal")
+	// Ancienne garde (0,75 × 339 = 254,25) : la case de l'approche passive à ce danger était refusée. Le livre la juge : son tour 1 y est
+	// noté avec 0,5 × 260 d'exposition, non mortel (260 < 339 PV).
+	w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell) => cell.id === 151 ? 260 : null })
+	const run = quiet(() => planBeam(w.me, w.context, KASSBI, {}))
+	const on151 = run.trace.candidates.filter((step) => step.finalCell.id === 151 && step.target === null)
+	assert.ok(on151.length > 0 && on151.every((step) => !step.lethal && step.danger === 260), "a candidate, not lethal")
+	first = run.result.best.steps[0]
+	assert.ok(first.finalCell.id !== 151 && first.danger < 260, "the score prefers a safer approach")
+})
+
+test("exposure preference (fight 55085902): a safe cell wins although closer cells by walking are exposed", () => {
+	const tracker = passive(4)
+	const walk = walkOf(OTHER)
+	const open = world({ turn: 16, e: OTHER, stagnation: tracker })
+	const safe = quiet(() => planBeam(open.me, open.context, KASSBI, {})).result.best.steps[0]
+	assert.equal(safe.danger, 0)
+	// Les cases plus proches à pied que la case choisie passent à 100 : exposées, non mortelles.
+	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: (cell) => walk.get(cell.id) < walk.get(safe.finalCell.id) ? 100 : null })
+	const first = quiet(() => planBeam(w.me, w.context, KASSBI, {})).result.best.steps[0]
+	assert.equal(first.danger, 0, "the safe approach")
+	assert.ok(walk.get(first.finalCell.id) < walk.get(KASSBI_STUCK), "it still approaches by walking")
+})
+
+// Bande exposée (danger 100 sur toute case sauf la mienne, 339 PV) : l'approche passive la traversait sans un PT. Le livre la traverse
+// quand ses tirs des tours suivants la paient (ennemi qui avance, modèle par défaut) ; contre l'ennemi du combat, qui tient sa distance
+// (posture lue en mémoire par `turn()`), il attend. C'est le cas du facteur de passivité de la fiche 307 (poids du danger réduit après des
+// tours passifs), que l'éleveur a choisi de ne pas ajouter tant que le banc ne montre pas un livre passif.
+test("exposed band: crossed by the book when its later shots pay; against an enemy that keeps its distance, the book waits", async () => {
+	const tracker = passive(4)
+	const band = (cell) => cell.id === KASSBI_STUCK ? null : 100
+	const w = world({ turn: 16, e: OTHER, stagnation: tracker, dangerOverride: band })
+	const walk = walkOf(OTHER)
+	const best = quiet(() => planBeam(w.me, w.context, KASSBI, {})).result.best
+	assert.ok(walk.get(best.steps[0].finalCell.id) < walk.get(KASSBI_STUCK) && best.steps[0].danger === 100, "the band is crossed")
+	assert.ok(best.score > 0 && best.steps.slice(1).some((step) => step.outcome.damage > 0), "paid by a later shot")
+	const native = ThreatMap.prototype.dangerAt
+	ThreatMap.prototype.dangerAt = function (cell) { const value = native.call(this, cell); return value === null ? null : cell.id === Fight.me.cell.id ? value : 100 }
+	try {
+		const played = await turns()
+		for (const m of played.filter((x) => x.passive >= 3)) {
+			assert.ok(m.lines.some((line) => line.startsWith("[Book] chosen:")), `T${m.t}`)
+			assert.deepEqual(m.events, [], `T${m.t}: the book waits on its safe cell`)
+		}
+	} finally {
+		ThreatMap.prototype.dangerAt = native
 	}
 })
