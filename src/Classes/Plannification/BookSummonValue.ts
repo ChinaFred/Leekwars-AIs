@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -13,7 +13,8 @@ import type { BulbModel } from "./BookSummon.js"
  *
  * - Horizon : `N_eff = Σ_{k=1..R} S(k−1)`, S = survie du bulbe après k tours de bulbe (`BULB_SURVIVAL`), R = `SUMMON_HORIZON`.
  * - Par tour de bulbe : un bandage (soin sur moi, au plus ce qui me manque), un caillou ; la protéine (+force, `cover` de mes tours) prend
- *   les PT d'un tour sur `cycle` (sa recharge) : V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
+ *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
+ *   V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour (somme des soins ≤ manquants + dégâts × N_eff) ;
  *   caillou P̂ = u_p × dégâts du caillou ; protéine B̂ = u_b × cover × D̂ × γ / (100 + force) (D̂ : mes dégâts par tour à PT pleins).
  * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants) et la protéine (ne s'empile pas) ne
@@ -63,10 +64,19 @@ export interface BulbWorth {
 	/** Mes tours couverts par ce boost : sa durée d'effet. Le moteur le fait tomber au début du tour du bulbe T + durée, donc il couvre
 	 * mes tours T + 1 à T + durée (protéine, durée 2 : 2 tours ; avant : durée − 1 = 1, sous-estimé de moitié ; combats 55084891, 55084979). */
 	readonly cover: number
-	/** Recharge de cette puce : tours d'un cycle (un tour de protéine, les autres au soin et au caillou). */
+	/** Tours d'un cycle (un tour de protéine, les autres au soin et au caillou) : sa recharge, au moins sa durée (`cycleOf`). */
 	readonly cycle: number
 	/** Dégâts moyens d'un lancer de sa meilleure puce à dégâts (force du bulbe, critiques espérés), avant boucliers ennemis. */
 	readonly pebble: number
+}
+
+/**
+ * Tours d'un cycle de la protéine : sa recharge, jamais moins que sa durée (relancée avant la fin de son effet, elle ne s'empile pas) ni
+ * que 1. Recharge négative (une fois par combat), absente ou non finie (lecture prudente, comme `chipUsesOf`) : une protéine sur
+ * l'horizon, `SUMMON_HORIZON` tours (avant : 1 tour, une protéine à chaque tour, ou `NaN`).
+ */
+function cycleOf(cooldown: number, cover: number): number {
+	return Math.max(1, cover, Number.isFinite(cooldown) && cooldown >= 0 ? cooldown : SUMMON_HORIZON)
 }
 
 export function bulbWorthOf(model: BulbModel): BulbWorth {
@@ -81,7 +91,7 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 		if (gain <= boost) continue
 		boost = gain
 		cover = Math.min(...strength.map((item) => item.turns))
-		cycle = Math.max(1, aid.chip.cooldown)
+		cycle = cycleOf(aid.chip.cooldown, cover)
 	}
 	let pebble = 0
 	for (const chip of model.chips) pebble = Math.max(pebble, meanDamage(chip, model.strength) * model.critical)

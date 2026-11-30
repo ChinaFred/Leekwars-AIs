@@ -45,6 +45,27 @@ test("bulb worth: heal, protein (gain, turns covered, cycle) and pebble read fro
 	assert.deepEqual([noBoost.boost, noBoost.cover], [0, 0], "no protein in the kit: no boost value")
 })
 
+// Fiche 109, commit 2. Avant : `cycle = max(1, recharge)` : 1 pour une recharge de -1 (une fois par combat) ou de 1 (total 55,95 au lieu
+// de 24,36 : une protéine comptée à chaque tour alors qu'elle ne s'empile pas), NaN sans recharge. Le bulbe chétif (recharge 3, durée 2) ne
+// change pas.
+test("bulb worth: the protein cycle is at least its duration; a negative or unknown cooldown gives one protein over the horizon, never NaN", () => {
+	const withProtein = (cooldown) => {
+		const kitted = kit().map((item) => item.name === "protein" ? { ...item, cooldown } : item)
+		return bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: kitted }, 49))
+	}
+	const total = (bulb) => summonValue(bulb, weights, facts).total
+	assert.deepEqual([worth.cycle, worth.cover, total(worth).toFixed(2)], [3, 2, "24.36"], "the puny bulb: unchanged")
+	assert.deepEqual([withProtein(1).cycle, withProtein(1).cover], [2, 2], "cooldown 1, duration 2: no stacking, one protein every 2 turns")
+	const once = withProtein(-1)
+	assert.equal(once.cycle, SUMMON_HORIZON, "once per fight: one protein over the horizon")
+	assert.ok(Number.isFinite(total(once)) && total(once) <= total(worth) + 1e-9, `${total(once)} <= ${total(worth)}`)
+	for (const unknown of [undefined, Number.NaN, Number.POSITIVE_INFINITY]) {
+		const read = withProtein(unknown)
+		assert.ok(Number.isFinite(total(read)), `cooldown ${unknown}: ${total(read)}`)
+		assert.equal(read.cycle, once.cycle, `cooldown ${unknown}: read as once per fight (prudent, like chipUsesOf)`)
+	}
+})
+
 test("my weights are read once from the objective by unit evaluations", () => {
 	assert.deepEqual(weights, { attack: 1, selfHeal: 0.5 })
 	assert.deepEqual(valueWeights(OBJECTIVES.heal), { attack: 0.2, selfHeal: 1 })

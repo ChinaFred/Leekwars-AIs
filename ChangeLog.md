@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : cycle de la protéine d'un bulbe au moins sa durée ; recharge négative ou inconnue : une par horizon (jamais NaN).
 - 2026-11-30 — Livre : le boost d'un allié vaut les dégâts qu'il prévoit (sinon contact × 0,33), sur toute sa durée, × survie d'un bulbe lanceur.
 - 2026-11-30 — Livre : la valeur d'un bulbe invoqué est plafonnée par les PV ennemis restants après mon tour (caillou et protéine ; le soin inchangé).
 - 2026-11-30 — Équipe : le tour du chef est clos (PV de fin de tour, historique, paroles) avant les ordres et les plans de ses bulbes.

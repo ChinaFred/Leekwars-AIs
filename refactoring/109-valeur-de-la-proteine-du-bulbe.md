@@ -10,7 +10,7 @@ depend_de: [108, 301]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 109 · La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment
 
