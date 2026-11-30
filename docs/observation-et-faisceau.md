@@ -20,12 +20,14 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
 4. **Carte de danger** : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
    puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur
-   `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue) ; le danger des coffres s'y ajoute (« Carte de danger »). Un laser
+   `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours
+   en largeur de plus) ; le danger des coffres s'y ajoute (« Carte de danger »). Un laser
    ennemi touche toute sa ligne : seul un obstacle l'arrête, jamais un corps, et il ne demande aucune ligne de vue au jeu. La ligne
    de vue d'une paire (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la
    vue) restent sur leurs cases : le cache sert aux cartes d'un même tour et est vidé au tour suivant, au tour d'un bulbe, ou quand une
    entité est déplacée, invoquée ou tuée. Une paire bloquée que la case actuelle du tireur peut couper est redemandée sans son corps
-   (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. La carte qu'un
+   (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. Un corps de mon
+   camp qu'un item de l'ennemi tue d'abord (lancers payés en PT) ne bouche plus ni sa vue ni ses chemins (`bodyOption`). La carte qu'un
    chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent son corps, pas celui du chef (ni
    celui du tireur : le tableau ignorerait aussi le chef) ; elle repart des ennemis de ma carte du tour, moins ceux que je viens de tuer.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
@@ -146,7 +148,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      avec la marge et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ;
      mort lue sur ce qu'elle perd avant de jouer (`blowOf` : un poison pur ne compte que son 1er tick, les suivants dans `SimEnemy.poisoned`) ;
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
-     `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus. C'est le danger affiché
+     `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus ; son corps ne bouche plus les
+     chemins ni la vue des survivants, dont la part est relue sans lui (`ThreatMap.withoutBodies`, `BeamEnv.freedAt`, mémoïsé par case
+     connue et morts ; repli, notation élaguée et poison à venir compris ; case d'invocation et bulbes non). C'est le danger affiché
      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
    - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,

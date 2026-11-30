@@ -4,6 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : un ennemi que mon plan tue ne bouche plus le chemin ni la vue des autres, ma case finale est relue sans son corps (fiche 210).
+- 2026-11-30 — Carte de danger : un allié ou un bulbe qu'un item de l'ennemi tue d'abord (PT payés) ne bouche plus sa vue ni son chemin (fiche 210).
+- 2026-11-30 — Carte de danger : une puce de PM prête de l'ennemi (bottes) élargit ses cases de tir, son coût en PT payé (fiche 210).
 - 2026-11-30 — Livre : mes PV au tour simulé suivant perdent 0,8 du danger exposé (perte quand l'ennemi tire, J2 : 0,82), au lieu de 0,5.
 - 2026-11-30 — Journal : après `[Book] chosen`, la part du danger de chaque ennemi (poireau ou invocation) sur la case finale retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).

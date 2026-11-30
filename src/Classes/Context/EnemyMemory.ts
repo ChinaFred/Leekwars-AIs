@@ -1,14 +1,14 @@
 // @version:5.8
-// file version: 35
+// file version: 37
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import {
-	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, strengthBoostOf, threatens, tpBoostOf
+	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, strengthBoostOf, threatens, tpBoostOf
 } from "./ShotPlan.js"
-import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
+import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
 export const CRITICAL_FACTOR = 1.3
@@ -128,6 +128,8 @@ export class EnemyMemory {
 	private threatMap: ThreatMap | null = null
 	/** Entrées ennemies de `threatMap` (même tour), gardées pour `computeTargetZone` ; null sans carte. */
 	private threatInputs: readonly ThreatEnemy[] | null = null
+	/** Corps de mes alliés de `threatMap` (`ThreatMapOptions.bodies`), repris par `threatMapFor` (mêmes positions). */
+	private threatBodies: readonly ThreatBody[] = []
 	/**
 	 * Cartes de danger de mes ALLIÉS, par id (`updateAllyContext` : plan que le chef calcule pour eux, tour d'un bulbe) : rangées dans
 	 * leur entrée, jamais à la place de la mienne ; retirées à leur mort.
@@ -136,7 +138,7 @@ export class EnemyMemory {
 	/** Lignes de vue (case de tir, case visée) déjà demandées, valables tant que `sightKey` ne change pas (`sightProvider`). */
 	private readonly sightCache = new Map<number, boolean>()
 	/** Lignes de vue redemandées sans le corps du tireur, par ennemi (`GeometricShotCells.visible`) : même péremption que `sightCache`. */
-	private readonly shooterSightCache = new Map<number, Map<number, boolean>>()
+	private readonly shooterSightCache = new Map<number | string, Map<number, boolean>>()
 	private sightKey: string | null = null
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
@@ -351,12 +353,14 @@ export class EnemyMemory {
 	 * Par ennemi vivant : force, puissance et PT = ceux de son prochain tour (`nextTurnStats` : valeurs courantes moins ses boosts qui
 	 * expirent) ; magie courante ; armes = l'ÉQUIPÉE (sans coût) et les autres armes connues qui me menacent (`threatens` : dégâts,
 	 * poison ou vulnérabilité ; 1 PT de changement, une seule arme par plan) ; puces = connues, prêtes à son prochain tour
-	 * (`readyNextTurn`), qui me menacent ; leur valeur : `threatCandidate` (item mixte : dégâts ET poison) ; cases de tir = cases atteignables avec ses PM
-	 * du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
-	 * offensif, ≤ ~4 × 613 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
+	 * (`readyNextTurn`), qui me menacent ; leur valeur : `threatCandidate` (item mixte : dégâts ET poison) ; boosts prêts de force, de PT
+	 * et de PM ; cases de tir = cases atteignables avec ses PM du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici
+	 * (un parcours en largeur de plus par ennemi offensif, ≤ ~4 × 613 appels à `Field.cellFromXY`, non stocké ; un de plus par gain de PM
+	 * de ses puces de PM prêtes, dans `buildThreatMap`). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
 	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
-	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`).
+	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`) ; leurs corps (moi excepté) sont ceux qu'un ennemi peut
+	 * tuer avant de tirer (`ThreatMapOptions.bodies`, fiche 210).
 	 */
 	updateThreatMap(
 		me: Me, enemies: readonly Entity[], turn: number, chests: readonly ChestView[] = [], allies: readonly Entity[] = []
@@ -370,13 +374,15 @@ export class EnemyMemory {
 		}
 		const inputs = this.enemyInputs(me, enemies, turn)
 		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
+		const bodies = bodiesOf(me.id, allies)
 		const map = buildThreatMap(me, mine, inputs, turn, {
 			provider: this.sightProvider(this.threatSightKey),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined,
-			enemyCount: livingCount(enemies)
+			enemyCount: livingCount(enemies), bodies
 		})
 		this.threatMap = map
 		this.threatInputs = inputs
+		this.threatBodies = bodies
 		return {
 			size: map.size,
 			candidateCells: map.candidateCells,
@@ -404,8 +410,9 @@ export class EnemyMemory {
 			const otherWeapons = profile.knownWeapons.filter((known) => threatens(known) && known.id !== weapon?.id)
 			const chips = profile.knownChips.filter((chip) => threatens(chip) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
+			// Boosts de force, de PT et de PM (fiche 210 : ses PM gagnés élargissent ses cases de tir, `ThreatEnemy.boosts`).
 			const boosts = profile.knownChips.filter((chip) =>
-				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
+				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0 || mpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
 			if ((weapon === null || !threatens(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
@@ -453,10 +460,13 @@ export class EnemyMemory {
 				...input,
 				reachable: computeReachableCells({ id: input.id, cell: input.reachable.startCell }, input.reachable.mp, turn, { ignoreEntityId: ally.id })
 			})) ?? null
+		// Corps des autres entités de son camp (tour d'un bulbe : `field` = alliés du jeu) ; aucun pour la carte qu'un chef calcule pour un
+		// allié : la ligne de vue sans un corps ignorerait aussi le chef, qui bloque pour l'allié (`GeometricShotCells.ignoredEntity`).
+		const bodies = enemies === null ? [] : bodiesOf(ally.id, field, new Set(enemies.map((enemy) => enemy.id)))
 		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
 			provider: this.sightProvider(sightKeyOf(ally.id, [field, enemies, chests]), enemies === null ? ally.id : null),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined,
-			enemyCount: enemies !== null ? livingCount(enemies) : undefined, ...limits
+			enemyCount: enemies !== null ? livingCount(enemies) : undefined, bodies, ...limits
 		})
 		if (threat === null) this.allyThreatMaps.delete(ally.id)
 		else this.allyThreatMaps.set(ally.id, threat)
@@ -479,7 +489,7 @@ export class EnemyMemory {
 			return null
 		}
 		return buildThreatMap(me, reachable, this.threatInputs, turn, {
-			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap
+			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap, bodies: this.threatBodies
 		})
 	}
 
@@ -738,6 +748,26 @@ function livingCount(enemies: readonly Entity[]): number {
 }
 
 type Occupant = { readonly id?: number; readonly life: number; readonly cell: Cell | null }
+
+/**
+ * Corps de la carte de `ownerId` (`ThreatMapOptions.bodies`, fiche 210) : entités vivantes de `entities` autres que lui et que les ennemis
+ * `enemyIds`, une fois chacune ; PV, invocation et boucliers lus maintenant (accesseurs, quelques entités).
+ */
+function bodiesOf(ownerId: number, entities: readonly Entity[], enemyIds: ReadonlySet<number> | null = null): ThreatBody[] {
+	const bodies: ThreatBody[] = []
+	const seen = new Set<number>([ownerId])
+	for (const entity of entities) {
+		if (seen.has(entity.id) || !(entity.life > 0) || enemyIds?.has(entity.id) === true) continue
+		const cell = entity.cell
+		if (!cell) continue
+		seen.add(entity.id)
+		bodies.push({
+			id: entity.id, cell, x: cell.x, y: cell.y, life: entity.life, summoned: entity.summoned === true,
+			absoluteShield: entity.absoluteShield ?? 0, relativeShield: entity.relativeShield ?? 0
+		})
+	}
+	return bodies
+}
 
 /**
  * Clé du cache de ligne de vue : cases (id, triés) occupées par une entité vivante des `lists` autre que `ignoredId` (l'appelant, ou

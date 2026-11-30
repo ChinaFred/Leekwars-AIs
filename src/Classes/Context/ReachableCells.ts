@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 
 /**
  * Hypothèse (non vérifiée en combat réel) : un déplacement de 1 PM va vers un voisin orthogonal,
@@ -91,7 +91,12 @@ export class ReachableCells {
 
 	/** Coût en PM pour atteindre la case, null si elle n'est pas atteignable. */
 	costTo(cell: Cell): number | null {
-		return this.byKey.get(cellKey(cell.x, cell.y))?.cost ?? null
+		return this.costAt(cell.x, cell.y)
+	}
+
+	/** Coût en PM pour atteindre la case (x, y), null si elle n'est pas atteignable. */
+	costAt(x: number, y: number): number | null {
+		return this.byKey.get(cellKey(x, y))?.cost ?? null
 	}
 
 	/** Mêmes entrées de calcul (entité, case de départ, PM, tour) : le résultat serait identique. */
@@ -108,6 +113,8 @@ export class ReachableCells {
 export interface ReachableOptions {
 	/** Id d'une entité à ne pas traiter comme obstacle. */
 	readonly ignoreEntityId?: number
+	/** Autres entités à ne pas traiter comme obstacle (corps tués avant le déplacement : carte de danger, fiche 210). */
+	readonly ignoreEntityIds?: readonly number[]
 }
 
 /**
@@ -122,8 +129,8 @@ export interface ReachableOptions {
  * (au plus 4 × MAX_REACHABLE_CELLS). Aucun appel à `Field.pathLength`.
  *
  * `options.ignoreEntityId` : la case occupée par cette entité est traversable (comme si elle partait).
- * Sert à la carte de danger : je quitte potentiellement ma case, qui se libère pour l'ennemi. Sans option,
- * comportement inchangé.
+ * Sert à la carte de danger : je quitte potentiellement ma case, qui se libère pour l'ennemi. `options.ignoreEntityIds` : de même
+ * pour chacune de ces entités. Sans option, comportement inchangé.
  */
 export function computeReachableCells(
 	entity: Pick<Entity, "id" | "cell">,
@@ -132,6 +139,7 @@ export function computeReachableCells(
 	options: ReachableOptions = {}
 ): ReachableCells {
 	const ignoreId = options.ignoreEntityId
+	const ignored = options.ignoreEntityIds ?? []
 	const steps = sanitizeMp(mp)
 	const start = entity.cell
 	const reached = new Map<number, ReachableCell>()
@@ -165,7 +173,7 @@ export function computeReachableCells(
 				continue
 			}
 			const blocker = cell.entity
-			if (blocker !== null && blocker.id !== entity.id && blocker.id !== ignoreId) {
+			if (blocker !== null && blocker.id !== entity.id && blocker.id !== ignoreId && !ignored.includes(blocker.id)) {
 				continue
 			}
 			if (queue.length >= MAX_REACHABLE_CELLS) {

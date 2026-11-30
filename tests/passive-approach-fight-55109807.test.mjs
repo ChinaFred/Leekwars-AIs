@@ -23,10 +23,14 @@ test("fight 55109807, turn 9 of Poireautecteur: after 3 passive turns the book p
 	})
 	assert.equal(run.unplayable, undefined, run.unplayable)
 	const at = (round) => run.turns.find((turn) => turn.round === round)
+	// Depuis la fiche 210 (corps tués d'abord, puces de PM ennemies), la carte de danger des tours 6 à 8 n'est plus celle du combat :
+	// le build y marche ailleurs (le rejeu reprend l'état réel au tour suivant). Le compteur passif ne lit que les dégâts infligés,
+	// nuls dans les deux cas : la précondition porte sur l'état certain et sur ce compteur, pas sur des tours 6 à 8 identiques.
 	const eighth = at(8)
-	assert.deepEqual([eighth.causes, eighth.diverged], [[], null], "turns 1 to 8 replay the fight")
-	assert.ok(eighth.lines.some((line) => /^\[History\] T8 .* dealt 0 .* passive 2 \| bandage/.test(line)), eighth.lines.join("\n"))
+	assert.deepEqual(eighth.causes, [], "turn 8 starts from a certain state")
+	assert.ok(eighth.lines.some((line) => /^\[History\] T8 .* dealt 0 .* passive 2 \|.*bandage/.test(line)), eighth.lines.join("\n"))
 	const ninth = at(9)
+	assert.deepEqual(ninth.causes, [], "turn 9 starts from a certain state")
 	const history = ninth.lines.find((line) => line.startsWith("[History] T9"))
 	assert.match(history, / passive 3 /, "three passive turns: the old rule would have skipped the book")
 	assert.ok(!ninth.lines.some((line) => line.includes("passive approach") || line.includes("book search skipped")), ninth.lines.join("\n"))

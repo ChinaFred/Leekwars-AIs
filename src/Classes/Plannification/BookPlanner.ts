@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 51
+// file version: 52
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -10,8 +10,8 @@ import { aliveChests, isSummon, livingTargets } from "../Context/Targets.js"
 import type { EnemyThreat } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimEnemy, SimState, SummonEnv, TurnStep,
-	Zone, bestReadyBoost, runBeam
+	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState, SummonEnv,
+	TurnStep, Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { SummonValue, bulbWorthOf, valueWeights } from "./BookSummonValue.js"
@@ -24,6 +24,7 @@ import { catalogFor } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./CombatBook.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealCast } from "../Context/EnemyMemory.js"
+import type { BodyRef } from "../Context/ThreatMap.js"
 import {
 	EnemyMover, HealTp, HealingPart, KnownDanger, advanceToward, advanceTowardMe, healTpSpent, healingPartOf, moverByStance, nearestKnownOf, partOf,
 	partsOf, poisonOf
@@ -305,6 +306,36 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			spent.set(enemy.id, healTpSpent(casts))
 		}
 	}
+	// Fiche 210 : corps des ennemis morts (de l'état, ou tués par l'étape) retirés des chemins et de la vue des survivants, relus sur la carte
+	// de la case connue (`ThreatMap.withoutBodies`) aux positions du tour réel (le moteur les y bloque) ; mémoïsé par (case connue, morts).
+	const bodyAt = new Map<number, BodyRef>()
+	for (const enemy of living) { const cell = enemy.cell; bodyAt.set(enemy.id, { id: enemy.id, x: cell.x, y: cell.y }) }
+	const freedParts = new Map<KnownDanger, Map<string, FreedParts | null>>()
+	const freedAt = (cell: Cell, _k: number, gone: readonly number[]): FreedParts | null => {
+		const entry = nearestKnown(cell)
+		if (entry === null || entry.source === undefined) return null
+		const ids = [...new Set(gone)].sort((a, b) => a - b)
+		const key = ids.join(",")
+		let memo = freedParts.get(entry)
+		if (memo === undefined) freedParts.set(entry, memo = new Map())
+		let found = memo.get(key)
+		if (found === undefined) {
+			budget.tick(1)
+			const bodies: BodyRef[] = []
+			for (const id of ids) { const body = bodyAt.get(id); if (body !== undefined) bodies.push(body) }
+			const parts = entry.source.withoutBodies(entry.cell, bodies)
+			found = null
+			if (parts !== null) {
+				// Danger en plus : parts relues des survivants moins leurs parts de la carte (jamais négatif : une relecture ne baisse pas une part).
+				let gain = 0
+				for (const part of parts) gain += part.damage
+				for (const part of entry.parts ?? []) if (!ids.includes(part.enemyId)) gain -= part.damage
+				found = { gain: Math.max(0, gain), parts }
+			}
+			memo.set(key, found)
+		}
+		return found
+	}
 	const healingParts = new Map<number, Map<KnownDanger, HealingPart | null>>()
 	const healingAt = (cell: Cell, enemyId: number): HealingPart | null => {
 		const entry = nearestKnown(cell)
@@ -400,6 +431,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		partAt: (cell, enemyId) => partOf(nearestKnown(cell), enemyId),
 		poisonAt: (cell) => poisonOf(nearestKnown(cell)),
 		partsAt: (cell) => partsOf(nearestKnown(cell)),
+		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
+		...(threat.rereadsBodies ? { freedAt } : {}),
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
