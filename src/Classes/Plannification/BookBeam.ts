@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 63
+// file version: 64
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -11,7 +11,7 @@ import {
 	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
-import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
+import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
@@ -83,12 +83,12 @@ export interface SimEnemy {
  */
 interface Blow { readonly damage: number; readonly now: number; readonly before: number; readonly ticks: readonly number[] | null }
 
-function blowOf(enemy: SimEnemy, combo: Combo, net: number, critical: number): Blow {
-	const dealt = net * critical
+function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
+	const dealt = net
 	const pending = enemy.poisoned
 	if (combo.poison === undefined && pending === undefined) return { damage: Math.min(enemy.life, dealt), now: dealt, before: dealt, ticks: null }
-	// Poison du combo : à la lecture (`net` / `total`, facteur des boosts) et aux critiques espérés, comme le reste du combo.
-	const scale = combo.total > 0 ? net / combo.total * critical : 0
+	// Poison du combo à la lecture (`net` / `total` : facteur des boosts), critiques espérés compris comme le reste du combo (table).
+	const scale = combo.total > 0 ? net / combo.total : 0
 	const ticks = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
 	let total = 0
 	if (ticks !== null) for (const tick of ticks) total += tick
@@ -96,6 +96,22 @@ function blowOf(enemy: SimEnemy, combo: Combo, net: number, critical: number): B
 	if (pending !== undefined) for (const tick of pending) credited += tick
 	const now = Math.max(0, dealt - total)
 	return { damage: Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
+}
+
+/** Sagesse du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant soins, boucliers et tirs). */
+function wisdomOf(env: BeamEnv, state: SimState, variant: Variant): number {
+	let wisdom = env.catalog.base.wisdom
+	for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+	for (const buff of variant.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+	return wisdom
+}
+
+/**
+ * Vol de vie d'un coup (moteur `EffectDamage`) : dégâts DIRECTS infligés (plafonnés aux PV de la cible, jamais le poison) × sagesse
+ * / 1000 ; moyenne, sans l'arrondi par coup. L'appelant le plafonne, avec mon soin, à mes PV manquants.
+ */
+function stealOf(blow: Blow | null, enemy: SimEnemy | null | undefined, wisdom: number): number {
+	return blow === null || enemy === null || enemy === undefined || !(wisdom > 0) ? 0 : Math.min(enemy.life, blow.now) * wisdom / 1000
 }
 
 /** Ticks `a` et `b` additionnés tick par tick (`a[0]` avec `b[0]`) ; null si les deux sont vides. */
@@ -346,7 +362,7 @@ export interface FollowUp {
 	/** Indice de B dans les ennemis vivants (tables résolues de la variante). */
 	readonly enemyIdx: number
 	readonly combo: Combo
-	/** Dégâts nets lus dans la table de B (avant critiques et plafond par PV). */
+	/** Dégâts nets lus dans la table de B (critiques espérés compris, avant le plafond par PV). */
 	readonly net: number
 	/** Lecture de B sans les PT : relue à PT réduits quand un soin, un bouclier ou une invocation prend des PT (`bestSupport`, `bestSummon`). */
 	readonly query: FollowQuery
@@ -368,7 +384,6 @@ export interface Plan {
 	readonly supports: readonly SupportItem[]
 	/** Soin ou boost d'un poireau allié (tour 1), lancé depuis `shotCell` après les protections ; absent : aucun. */
 	readonly allyAid?: AllyAid
-	readonly critical: number
 	/** Distance de ma case de départ à l'ennemi visé le plus proche (`nearestTarget`), pour le progrès. */
 	readonly startDistance: number
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
@@ -397,7 +412,7 @@ export interface TurnStep {
 	readonly beforeMp: number
 	readonly afterMp: number
 	readonly combo: Combo
-	/** Dégâts nets lus dans la table (avant critiques et plafond par PV). */
+	/** Dégâts nets lus dans la table (critiques espérés compris, avant le plafond par PV). */
 	readonly net: number
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
@@ -724,9 +739,9 @@ function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): nu
 function finishedOf(p: Plan, facts: StateFacts): readonly number[] {
 	if (p.target === null) return NO_DEAD
 	// Mort avant de jouer (`blowOf.before`) : direct et 1er tick de poison.
-	const sure = blowOf(p.target, p.combo, p.net, p.critical).before >= p.target.life * KILL_MARGIN
+	const sure = blowOf(p.target, p.combo, p.net).before >= p.target.life * KILL_MARGIN
 	const follow = p.follow
-	const followSure = follow !== undefined && blowOf(follow.target, follow.combo, follow.net, p.critical).before >= follow.target.life * KILL_MARGIN
+	const followSure = follow !== undefined && blowOf(follow.target, follow.combo, follow.net).before >= follow.target.life * KILL_MARGIN
 	if (sure && (follow === undefined ? wins(facts, p.target) : followSure && wins(facts, p.target, follow.target))) return NO_DEAD
 	const ids: number[] = []
 	const fall = (enemy: SimEnemy): void => {
@@ -754,8 +769,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const cellDanger = view === undefined ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
 	const follow = p.follow
 	// Mise à mort et victoire lues sur ce que la cible perd avant de jouer (`blowOf.before` : un poison ne retire rien au lancer).
-	const blow = p.target === null ? null : blowOf(p.target, p.combo, p.net, p.critical)
-	const followBlow = follow === undefined ? null : blowOf(follow.target, follow.combo, follow.net, p.critical)
+	const blow = p.target === null ? null : blowOf(p.target, p.combo, p.net)
+	const followBlow = follow === undefined ? null : blowOf(follow.target, follow.combo, follow.net)
 	const sure = blow !== null && blow.before >= p.target!.life * KILL_MARGIN
 	const followSure = followBlow !== null && followBlow.before >= follow!.target.life * KILL_MARGIN
 	// Tour gagné : la cible (et celle de la suite) meurt avec la marge et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
@@ -778,11 +793,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	if (p.allyAid !== undefined) {
 		const aid = p.allyAid
 		if (aid.kind === "heal") {
-			// Sagesse du tour comme pour mon soin : base + boosts actifs + boosts lancés CE tour.
-			let wisdom = env.catalog.base.wisdom
-			for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
-			for (const buff of variant.buffs) if (buff.stat === "wisdom") wisdom += buff.value
-			allyHeal = Math.min(aid.ally.missing, aid.heal * (1 + wisdom / 100))
+			// Sagesse du tour comme pour mon soin.
+			allyHeal = Math.min(aid.ally.missing, aid.heal * (1 + wisdomOf(env, state, variant) / 100))
 		} else allyBoost = aid.boost
 		supportCost += aid.cost
 		supportMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
@@ -797,15 +809,9 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		cast = []
 		// Résistance et sagesse du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
 		let resistance = env.catalog.base.resistance
-		let wisdom = env.catalog.base.wisdom
-		for (const buff of state.buffs) {
-			if (buff.stat === "resistance") resistance += buff.value
-			else if (buff.stat === "wisdom") wisdom += buff.value
-		}
-		for (const buff of variant.buffs) {
-			if (buff.stat === "resistance") resistance += buff.value
-			else if (buff.stat === "wisdom") wisdom += buff.value
-		}
+		for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
+		for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
+		const wisdom = wisdomOf(env, state, variant)
 		for (const support of p.supports) {
 			heal += support.heal * (1 + wisdom / 100)
 			const scaled = support.absolute * (1 + resistance / 100)
@@ -818,6 +824,12 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		heal = Math.min(Math.max(0, env.me.maxLife - state.life), heal)
 		for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 		relative = Math.min(100, relative)
+	}
+	// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
+	if (blow !== null) {
+		const wisdom = wisdomOf(env, state, variant)
+		const steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom)
+		if (steal > 0) heal = Math.min(Math.max(0, env.me.maxLife - state.life), heal + steal)
 	}
 	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
@@ -1030,10 +1042,9 @@ function betterPlayedStep(a: TurnStep, b: TurnStep): number {
 
 /** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
 function marginOf(step: TurnStep): number {
-	const critical = step.plan.critical
-	const first = step.target === null ? 0 : blowOf(step.target, step.combo, step.net, critical).before / step.target.life
+	const first = step.target === null ? 0 : blowOf(step.target, step.combo, step.net).before / step.target.life
 	return step.follow === null ? first
-		: Math.min(first, blowOf(step.follow.target, step.follow.combo, step.follow.net, critical).before / step.follow.target.life)
+		: Math.min(first, blowOf(step.follow.target, step.follow.combo, step.follow.net).before / step.follow.target.life)
 }
 
 /**
@@ -1301,13 +1312,16 @@ function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft:
 	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value }
 }
 
-/** Variante de boost préparée pour un tour : table et facteur par cible (`CombatBook.resolveBoost`), critiques, crédit sans tir. */
+/** Variante de boost préparée pour un tour : statistiques (chance de critique comprise), table et facteur par cible (`CombatBook.resolveBoost`), crédit sans tir. */
 interface PreparedVariant {
 	readonly variant: Variant
 	readonly variantIdx: number
 	/** Boosts de force du tour (actifs et lancés) : ceux de `resolved`. */
 	readonly boosts: readonly Boost[]
-	readonly critical: number
+	/** Statistiques de base de la variante, chance de critique de son agilité comprise (`criticalChanceOf`) : celles de `resolved`. */
+	readonly stats: Stats
+	/** Sagesse du tour avec cette variante (`wisdomOf`) : vol de vie de ses tirs. */
+	readonly wisdom: number
 	readonly resolved: ReadonlyArray<{ readonly table: CombatTable; readonly netFactor: number }>
 	idle: number
 }
@@ -1325,6 +1339,8 @@ interface ClassRead {
 	readonly finishes: boolean
 	/** PV regagnés par le soin simulé que le tir retire d'abord, sans crédit (`TurnOutcome.regained`, comme `stepOf`) ; 0 sans tir. */
 	readonly regained: number
+	/** Vol de vie du tir (`stealOf`), plafonné à mes PV manquants : mon soin du tour sans soin lancé, comme `stepOf` ; 0 sans tir. */
+	readonly heal: number
 	/**
 	 * Lecture d'une suite (`followOf`) : `combo` est le combo le moins cher qui achève la cible, `follow` la lecture de l'autre ennemi ;
 	 * `damage` les dégâts des deux, `killed` ceux des cibles tuées hors PV regagnés (`TurnOutcome.killed`, présent aussi pour une seule
@@ -1351,7 +1367,7 @@ interface Finisher {
 	readonly follows: Map<number, ClassRead | null>
 }
 
-const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0 }
+const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
 
 /** Groupe d'actions d'un tour (cible, combo, variante ; sans tir : la variante seule), dans l'ordre de première apparition. */
 interface Group {
@@ -1437,6 +1453,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const stats = { strength: catalog.base.strength, magic: catalog.base.magic }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
+	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`).
+	const missing = Math.max(0, env.me.maxLife - state.life)
 	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
 	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
 	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
@@ -1449,9 +1467,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
 			else if (buff.stat === "agility") agility += buff.value
 		}
+		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique.
+		const own: Stats = { ...stats, critical: criticalChanceOf(agility) }
 		return {
-			variant, variantIdx, boosts, critical: criticalFactorOf(agility),
-			resolved: alive.map((enemy) => book.resolveBoost(stats, boosts, 0, shieldOf(enemy)))
+			variant, variantIdx, boosts, stats: own, wisdom: wisdomOf(env, state, variant),
+			resolved: alive.map((enemy) => book.resolveBoost(own, boosts, 0, shieldOf(enemy)))
 		}
 	})
 	const prepared: PreparedVariant[] = preparedBase.map((entry) => ({ ...entry, idle: 0 }))
@@ -1476,7 +1496,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const key = `${pv.variantIdx}:${b}:${gain}`
 		let found = boostedFollow.get(key)
 		if (found === undefined) {
-			boostedFollow.set(key, found = book.resolveBoost(stats, [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0, shieldOf(alive[b]!)))
+			boostedFollow.set(key, found = book.resolveBoost(pv.stats, [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0, shieldOf(alive[b]!)))
 		}
 		return found
 	}
@@ -1550,24 +1570,25 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const resolved = pv.resolved[enemyIdx]!
 		const combo = resolved.table.read(query)
 		const net = combo.total * resolved.netFactor
-		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0 }
+		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
 		const name = shotGroup(pv.variantIdx, enemyIdx, combo)
 		let group = shotGroups.get(name)
 		if (group === undefined) shotGroups.set(name, group = newGroup(name, pv, enemyIdx))
 		const target = alive[enemyIdx]!
-		const blow = blowOf(target, combo, net, pv.critical)
+		const blow = blowOf(target, combo, net)
 		const damage = blow.damage
 		const sure = blow.before >= target.life * KILL_MARGIN
 		const won = sure && wins(facts, target)
 		const kills = blow.before >= target.life
-		if (target.regained === undefined) return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0 }
+		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom))
+		if (target.regained === undefined) return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal }
 		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
 		const regained = eatenOf(target, damage)
-		return { combo, net, group, damage, won, kills, finishes: sure && !won, regained, ...(kills && regained > 0 ? { killed: damage - regained } : {}) }
+		return { combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}) }
 	}
 	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp): Plan => ({
 		state, k, target: combo.items.length > 0 ? alive[enemyIdx]! : null, enemyIdx, variantIdx: pv.variantIdx, shotCell: entry.cell,
-		finalCell: entry.cell, beforeMp: entry.cost, afterMp: 0, combo, net, variant: pv.variant, supports: [], critical: pv.critical,
+		finalCell: entry.cell, beforeMp: entry.cost, afterMp: 0, combo, net, variant: pv.variant, supports: [],
 		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid }), ...(follow === undefined ? {} : { follow })
 	})
 	// Géométrie (forme, ligne de vue, éclaboussure) de chaque ennemi vivant depuis la case courante, calculée au premier besoin : par la
@@ -1622,7 +1643,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		while (low < high) {
 			const middle = (low + high) >> 1
 			const combo = row[middle]!
-			if (blowOf(target, combo, combo.total * resolved.netFactor, pv.critical).before >= target.life * KILL_MARGIN) high = middle
+			if (blowOf(target, combo, combo.total * resolved.netFactor).before >= target.life * KILL_MARGIN) high = middle
 			else low = middle + 1
 		}
 		const combo = row[high]!
@@ -1672,8 +1693,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const net = combo.total * resolved.netFactor
 			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, PV regagnés retirés d'abord sans crédit,
 			// victoire si rien d'autre ne reste (`wins`).
-			const first = blowOf(target, finisher.combo, finisher.net, pv.critical).damage
-			const blow = blowOf(other, combo, net, pv.critical)
+			const finished = blowOf(target, finisher.combo, finisher.net)
+			const first = finished.damage
+			const blow = blowOf(other, combo, net)
 			const second = blow.damage
 			const followSure = blow.before >= other.life * KILL_MARGIN
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
@@ -1683,6 +1705,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
 				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
+				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom)),
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
 			}
 		}
@@ -1730,7 +1753,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0, lethal: false }
 	const top: Pending[] = []
 	const relative = Math.min(100, facts.relative)
-	const limit = state.life * (facts.duel === null ? 1 : facts.duel.accept)
+	const accept = facts.duel === null ? 1 : facts.duel.accept
+	const limit = state.life * accept
+	// Limite létale relevée par le vol de vie d'une lecture (`ClassRead.heal`), comme `stepOf` : (PV + soin) × acceptation du duel.
+	const lethalOf = (bare: number, healed: number): boolean => bare >= (state.life + healed) * accept ||
+		(facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life)
 	const distances: number[] = new Array(alive.length)
 	// Danger de l'état de chaque case de la zone (même indice que `zone.cells`) : la boucle le calcule pour toutes, le repli le relit.
 	const dangers: number[] = new Array(zone.cells.length)
@@ -1849,17 +1876,20 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? killExposed * facts.duel.riskScale : killExposed
 							killLethal = killExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && killExposed >= STANDOFF_NEVER_EXPOSED * state.life)
 						}
-						const atLethal = !read.won && (finishes ? killLethal : lethal)
+						const heal = read.heal
+						const bare = finishes ? killExposed : exposed
+						const atLethal = !read.won && (heal > 0 ? lethalOf(bare, heal) : finishes ? killLethal : lethal)
 						let score: number
 						if (shot || idleScore === null) {
 							scratch.damage = read.damage
+							scratch.heal = heal
 							scratch.shield = read.won ? 0 : finishes ? killCredit : credit
 							scratch.exposed = read.won ? 0 : finishes ? killJudged : judged
 							scratch.kills = read.kills
 							scratch.won = read.won
 							scratch.progress = progress
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
-							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + (finishes ? killExposed : exposed) - limit) : 0)
+							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - (state.life + heal) * accept) : 0)
 							if (!shot) idleScore = score
 						} else score = idleScore
 						const rankDanger = finishes ? killDanger : danger
@@ -1902,15 +1932,17 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const rankDanger = won ? danger : followRead.followSure ? withoutFallen(env, facts, killDanger, cell, k, follow.target, enemy) : killDanger
 						const shield = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
 						const bare = won ? 0 : rankDanger - shield
-						const atLethal = !won && (bare >= limit || (facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life))
+						const heal = followRead.heal
+						const atLethal = !won && lethalOf(bare, heal)
 						followScratch.damage = followRead.damage
+						followScratch.heal = heal
 						followScratch.shield = won ? 0 : shield
 						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? bare * facts.duel.riskScale : bare
 						followScratch.won = won
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!
 						if (facts.regaining) followScratch.regained = followRead.regained
-						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - limit) : 0)
+						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - (state.life + heal) * accept) : 0)
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
 						probe.lethal = atLethal
 						const leads = followGroup.best === null || betterStep(probe, followGroup.best) < 0
@@ -1943,10 +1975,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			return { group, tpUsed: stay.tpUsed, ceiling: stay.target === null ? stay.score : ceilingOf(env, stay) }
 		}
 		const best = group.best!
-		const { damage, kills, won, killed, regained } = best.read
+		const { damage, kills, won, killed, regained, heal } = best.read
 		return {
 			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
-				damage, heal: 0, shield: 0, exposed: 0, kills, won, progress: startNearest.distance - best.nearest, tpSpent: best.tpUsed,
+				damage, heal, shield: 0, exposed: 0, kills, won, progress: startNearest.distance - best.nearest, tpSpent: best.tpUsed,
 				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {})
 			})
 		}
@@ -2010,8 +2042,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
  */
 function idleBoostCredit(
 	env: BeamEnv, mp: number, distance: number, target: SimEnemy, duration: number,
-	plain: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }>; critical: number },
-	boosted: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }>; critical: number },
+	plain: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }> },
+	boosted: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }> },
 	enemyIdx: number, mask: number, held: number
 ): number {
 	const book = env.catalog.book
@@ -2024,7 +2056,7 @@ function idleBoostCredit(
 		const a = plain.resolved[enemyIdx]!
 		const b = boosted.resolved[enemyIdx]!
 		env.budget.tick(1)
-		gain = Math.max(gain, b.table.read(query).total * b.netFactor * boosted.critical - a.table.read(query).total * a.netFactor * plain.critical)
+		gain = Math.max(gain, b.table.read(query).total * b.netFactor - a.table.read(query).total * a.netFactor)
 	}
 	return IDLE_BOOST_SHOT_WEIGHT * covered * Math.min(gain, target.life)
 }
@@ -2123,8 +2155,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
 	// PV après mon tour : la cible perd mes dégâts directs et, avec une suite, la cible de la suite les siens (mêmes calculs que `stepOf`) ;
 	// mon poison ne retire rien au lancer (`blowOf`).
-	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net, step.plan.critical)
-	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net, step.plan.critical)
+	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net)
+	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net)
 	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
 		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : enemy.life)
 	killSummonsOfDead(env, state.enemies, lives)

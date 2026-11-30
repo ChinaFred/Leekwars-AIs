@@ -101,3 +101,47 @@ test("poison already on the enemy at the real turn: a tick that kills it at the 
 		assert.equal(step.outcome.damage, 0, "its HP are already promised to the poison")
 	}
 })
+
+// --- Constat 2 : critique avant bouclier, plancher exact, vol de vie --------------------------------------------------
+
+const { CombatBook, SHAPE, bookItemOf, floorMean } = await import("../dist/Classes/Plannification/CombatBook.js")
+const readAt = (item, stats, shield) => {
+	const book = new CombatBook([bookItemOf(item, true)], 10)
+	return book.read(stats, { distance: 2, los: true, shape: SHAPE.LINE, tp: 10, held: -1, mask: book.maskOf(() => true) }, shield)
+}
+
+test("floor: a 10-50 roll against an absolute shield of 30 is worth 5 per hit, not 0 (the floor is taken on the roll)", () => {
+	// Moteur (`EffectDamage`) : max(0, jet − 30) pour un jet uniforme sur [10, 50] : (50 − 30)² / (2 × 40) = 5. Avant : max(0, 30 − 30) = 0,
+	// item jamais proposé.
+	assert.equal(floorMean(10, 50, 30), 5)
+	assert.equal(floorMean(10, 50, 5), 25, "under the minimum: mean − shield")
+	assert.equal(floorMean(10, 50, 60), 0, "above the maximum: 0")
+	const combo = readAt(chip(40, "spark", 3, 0, [feature(1, 10, 50)], { maxUses: 1 }), { strength: 0, magic: 0 }, { relative: 0, absolute: 30 })
+	assert.equal(combo.items.length, 1)
+	assert.equal(combo.total, 5)
+})
+
+test("critical before the shield: a 40 hit on an absolute shield of 30 at 300 agility is worth 13.6, not 10.9", () => {
+	// Moteur : d × 1,3 PUIS d −= absolu. 0,7 × (40 − 30) + 0,3 × (52 − 30) = 13,6. Avant : (40 − 30) × 1,09 = 10,9.
+	const combo = readAt(chip(41, "rock", 5, 0, [feature(1, 40, 40)], { maxUses: 1 }), { strength: 0, magic: 0, critical: 0.3 }, { relative: 0, absolute: 30 })
+	assert.ok(Math.abs(combo.total - 13.6) < 1e-9, `${combo.total}`)
+	const w = world({ agility: 300, weapons: [weapon(1, "rifle", 6, [feature(1, 40, 40)], { maxUses: 1 })], enemies: [[10, 5, 1000, { absoluteShield: 30 }]] })
+	const shots = run(w).trace.candidates.filter((step) => step.combo.items.length === 1)
+	assert.ok(shots.length > 0)
+	for (const step of shots) assert.ok(Math.abs(step.outcome.damage - 13.6) < 1e-9, `${step.outcome.damage}`)
+})
+
+test("life steal: wisdom 70, 50 HP missing, a 100 shot credits a heal of 7, at the played turn and at the simulated one", () => {
+	// Moteur (`EffectDamage`) : le lanceur regagne round(dégâts × sagesse / 1000), plafonné à ses PV manquants. Avant : aucun soin.
+	const rifle = () => weapon(1, "rifle", 6, [feature(1, 100, 100)], { maxUses: 1 })
+	const w = world({ wisdom: 70, life: 250, mp: 1, weapons: [rifle()], enemies: [[10, 5, 5000]] })
+	const result = run(w, 2)
+	const shots = result.trace.candidates.filter((step) => step.combo.items.length === 1)
+	assert.ok(shots.length > 0)
+	for (const step of shots) assert.ok(Math.abs(step.outcome.heal - 7) < 1e-9, `${step.outcome.heal}`)
+	const node = result.result.best
+	assert.equal(node.steps.length, 2)
+	assert.ok(Math.abs(node.steps[1].outcome.heal - 7) < 1e-9, `turn 2: ${node.steps[1].outcome.heal}`)
+	const capped = world({ wisdom: 70, life: 297, weapons: [rifle()], enemies: [[10, 5, 5000]] })
+	for (const step of run(capped).trace.candidates.filter((s) => s.combo.items.length === 1)) assert.equal(step.outcome.heal, 3, "capped at the missing HP")
+})
