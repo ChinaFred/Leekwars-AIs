@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 112 : répondu.** Garder la fiche entière. Principe posé par l'éleveur : le code doit être exact pour tout item du jeu,
+  sans refactoring à chaque changement d'équipement. Conséquence : les défauts « latents » sont regroupés dans la fiche 121.
+
 - **Fiche 301 (développée, non intégrée).** Les 21 combats à deux poireaux de la version `7ed890c` nuancent l'étude, qui ne
   disposait que d'un combat : 97 plans du chef sur 167 lus par Poireautecteur ont été exécutés tels quels (58 %), et ces tours ne
   lui coûtent que 13 % de ses opérations en médiane. Quand il cherche seul (1 M d'opérations), sa recherche est coupée dans 64

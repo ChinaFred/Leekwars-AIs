@@ -140,16 +140,16 @@ Quatre décisions bloquent le départ ; les 23 autres arrivent avec leur fiche. 
 | Corriger seule la durée du boost d'un allié (durée − 1 devient durée) | Double une valeur déjà trop haute (81 devient 162 contre 29,6 pour le soin) : à faire avec la fiche 109 |
 | Supprimer la fuite du coffre « pour gagner 44 dégâts » | Le gain venait d'une comparaison avec un monde sans coffre ; la suppression reste justifiée (fiche 306), pas le gain |
 
-## Différé : vrai, mais sans effet avec l'équipement actuel
+## Plus rien n'est différé pour cause d'équipement
 
-À reprendre si l'équipement change. Les constats complets sont dans le rapport.
+Décision de l'éleveur (30 novembre 2026) : l'équipement change souvent, le code doit être exact pour tout item du jeu, sans
+refactoring à chaque changement. Les défauts autrefois « latents avec l'équipement actuel » sont dans la fiche 121 (poison pur,
+critique et plancher, vol de vie, mes boucliers coup par coup, livres de plus de 13 items, carte du boost de PM) et dans la fiche
+112 (bonus de force d'une arme sur son lanceur).
 
-| Défaut latent | Se réveille quand |
+Restent écartés, pour une autre raison que l'équipement :
+
+| Défaut | Pourquoi on ne le traite pas |
 |---|---|
-| Poison pur compté comme dégâts immédiats (mise à mort déclarée à tort) | Une puce Venin ou un bulbe sorcier est équipé |
-| Mon bouclier crédité une fois sur le total du danger, pas coup par coup | Une puce de bouclier est équipée (l'étape sûre est dans la fiche 112) |
-| Critique appliqué après le bouclier, plancher pris sur la moyenne, vol de vie non crédité | L'agilité ou la sagesse montent |
-| Seconde carte de danger complète pour un boost de PM | Une puce de boost de PM revient |
-| Signature de combo en nombre flottant, masques d'items sur 32 bits | Le livre dépasse 13 items (4 armes et une dizaine de puces) |
-| Progrès annulé dès le premier dégât | Jamais vu sur 1 238 plans ; les bulbes y sont plus exposés |
-| Frappes non attribuées à plusieurs ennemis (posture) | 6 tours ennemis sur 4 624 changent : ne rien faire |
+| Progrès annulé dès le premier dégât | Jamais vu sur 1 238 plans ; la correction change le score de tous les tours à petit tir |
+| Frappes non attribuées à plusieurs ennemis (posture) | Aucune API ne nomme l'auteur d'un coup ; 6 tours ennemis sur 4 624 changent |

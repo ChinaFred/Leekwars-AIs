@@ -717,3 +717,30 @@ for _i in ("106", "107"):
 _apres("07", id="08", slug="retrait-de-debugpause", couloir="PREP", prio="P2", moteur="sonnet", effort="medium", taille="S",
 	titre="Retirer `debugPause`, qui n'a plus d'appelant", par="Oui : ne touche que `src/Toolbox/` et ses tests.", dep=["05"],
 	etat="en cours", refs=[], audit=[], fichiers=[], commits=[], mission="")
+
+
+# ---------------------------------------------------------------- décision de l'éleveur du 30/11 : équipement générique
+# « L'équipement d'un poireau évolue rapidement d'une partie à l'autre, le code doit refléter cela et il ne faut pas faire un
+# refactoring à chaque changement d'équipement. » Les défauts « latents avec l'équipement actuel » ne sont plus différés.
+_apres("120", id="121", slug="exactitude-generique-des-items", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="L",
+	titre="Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres",
+	par="Non : même couloir, une fiche à la fois.", dep=["112"],
+	mission="L'éleveur change souvent l'équipement de ses poireaux et ne veut pas de refactoring à chaque changement. Plusieurs "
+		"écarts avec le moteur ont été laissés de côté parce que l'équipement du moment ne les exerçait pas. Les corriger tous, pour que "
+		"le livre et la carte de danger soient exacts quel que soit l'item équipé : poison pur, critique, plancher, vol de vie, mes "
+		"boucliers retirés coup par coup, et les livres de plus de 13 items.",
+	refs=[("boucliers-degats", "V", 3), ("boucliers-degats", "V", 2), ("boucliers-degats", "V", 1), ("tours-simules", "V", 9), ("accesseurs-ops", "V", 3)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/CombatBook.ts", "src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/BookCatalog.ts",
+		"src/Classes/Context/ShotPlan.ts", "src/Classes/Context/ThreatMap.ts", "src/Classes/Plannification/BookPlanner.ts", "tests/", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(livre): le poison pur ne compte plus comme des dégâts immédiats`",
+		"`fix(livre): critique avant bouclier, plancher exact et vol de vie`",
+		"`feat(livre): mes boucliers retirés coup par coup contre le danger`",
+		"`fix(livre): signatures et masques exacts au-delà de 13 items`",
+		"`perf(danger): la carte du boost de PM reprend les cases connues`"],
+	hors=["Toute règle à seuil : chaque correction rend le modèle exact, le score décide."],
+	fin=["Décision de l'éleveur (30 novembre 2026) : aucune de ces corrections n'est reportée au motif que l'équipement actuel ne l'exerce pas.",
+		"Fiche générée sans relecture contre le code : relire chaque emplacement cité avant de modifier (les numéros valent pour `791ed05`).",
+		"Pour le constat sur mes boucliers, faire les étapes 2 et 3 (crédit coup par coup) ; l'étape 1 est faite par la fiche 112.",
+		"Pour la seconde carte du boost de PM, la reprise des cases connues est faite sans condition sur l'équipement (la variante « seulement si une puce de PM revient » est écartée)."])
+_fiche("112")["etat"] = "à faire (entière)"

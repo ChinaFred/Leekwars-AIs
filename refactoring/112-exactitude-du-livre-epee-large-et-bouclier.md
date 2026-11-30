@@ -165,7 +165,7 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 
 ## Hors périmètre
 
-- Étapes 2 et 3 du constat sur mes boucliers (crédit coup par coup) : seulement avant d'équiper une puce de bouclier.
+- Étapes 2 et 3 du constat sur mes boucliers (crédit coup par coup) : fiche 121, juste après celle-ci (décision de l'éleveur : pas de report lié à l'équipement).
 - Étape 2, pour mémoire (effort M à L, avant d'équiper une puce de bouclier). Structure minimale : `EnemyThreat.hits: { amount, count, shielded }[]`, un montant par effet `DAMAGE` et un nombre de tirs ou de lancers, `shielded` faux pour le poison. Elle se construit une fois par plan mémoïsé (`planFor` / `planShots`) et se partage par référence : aucun coût par paire ni par case. Le faisceau lit l'exposition = Σ count × max(0, amount × (1 − R/100) − A), seulement quand un bouclier est actif ou lancé (au plus 3 ennemis × 4 entrées par case). Tant que la carte n'optimise pas le plan ennemi sous bouclier, la létalité garde la borne actuelle (une déduction), qui est sûre. Raison : appliquer les coups au plan retenu par la carte donne un minorant, car sous bouclier l'ennemi change de plan (mitrailleuse + magnum, 12 PT, force 100, bouclier 35 : dépôt 190, coup par coup sur le plan retenu 0, pire cas exact 60).
 - Étape 3, pour mémoire (effort L, exact, si une puce de bouclier entre vraiment dans l'équipement). Construire la carte avec des candidats nets par coup pour chaque état de bouclier comparé (aucun, actif, actif + puce), 2 états de plus au maximum, en partageant le cache de ligne de vue et les zones ennemies ; un état non construit lit la carte de l'état inférieur. Coût supposé : environ 70 % d'une carte par état, soit 9 % des opérations du tour en médiane, à mesurer. Ces deux étapes touchent `ThreatMap.ts` (couloir ENN).
 - Le crédit du repli gelé (`shieldCredit`, `TacticalScore.ts:152-154`) : il reste.
@@ -189,6 +189,8 @@ Deux points. (1) Le blocage de la protéine par un bonus d'épée actif au tour 
 **Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
 
 L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
+
+**Décision de l'éleveur (30 novembre 2026).** Garder la fiche entière, épée large comprise : « si j'équipe une épée, je veux qu'elle soit bien prise en compte. L'équipement d'un poireau évolue rapidement d'une partie à l'autre, le code doit refléter cela et il ne faut pas faire un refactoring à chaque changement d'équipement. » Le bonus de force doit donc être lu dans les caractéristiques de l'arme (effet sur le lanceur, valeur, durée, cumul), pas codé pour l'épée large seule : toute arme qui pose un effet sur son lanceur est concernée.
 
 ## Preuves détaillées
 

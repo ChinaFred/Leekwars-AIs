@@ -10,6 +10,9 @@ Les règles du dépôt (`CLAUDE.md`) s'appliquent toujours ; ce contrat ne rép�
   une règle à seuil posée à côté du score (« si PV < x alors… », « pas de boost quand… »).
 - **Repli gelé.** `planAct` (`TacticalPlanner.ts`, `ReservePlan.ts`, `TacticalScore.ts`, `TacticalNextTurn.ts`,
   `TacticalStagnation.ts`) ne reçoit que des corrections de bug et des baisses de coût à résultat identique. Aucune évolution.
+- **Équipement générique** (décision de l'éleveur, 30 novembre 2026). L'équipement change souvent d'un combat à l'autre : le
+  code lit les caractéristiques des items (`features`, effets, cibles, modificateurs) et doit être exact pour tout item du jeu.
+  Ne jamais reporter ni simplifier une correction au motif que l'équipement actuel ne l'exerce pas.
 - **Si la fiche contredit le code**, ou si une étape demandée revient à poser un seuil : s'arrêter, le dire, proposer la version
   conforme. Ne pas « faire au mieux ».
 - Les numéros de ligne des fiches valent pour le commit `791ed05`. Après les premières fiches d'un couloir ils auront bougé :

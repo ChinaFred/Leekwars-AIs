@@ -29,8 +29,8 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 
 1. ~~Fiche 301 : quand l'intégrer ?~~ **Réponse de l'éleveur (30 novembre) : après la fiche 107**, comme recommandé.
    Intégrer 107, puis 301, puis relancer le couloir EQP (302, 303) ; juger sur un combat d'éleveur.
-2. **Fiche 112 (bonus de force de l'épée large).** Kassbi a changé d'équipement (double_gun, laser, stalactite). L'épée large
-   est-elle encore équipée ? Sinon, ne garder que le second commit de la fiche (mon bouclier n'est plus « consommé »).
+2. ~~Fiche 112 ?~~ **Réponse : garder la fiche entière.** Principe : code exact pour tout item, pas de refactoring à chaque
+   changement d'équipement (règle ajoutée au contrat). Les défauts autrefois différés sont dans la fiche 121.
 3. **Déployer J0 ou J1 ?** Le déploiement donne des combats avec les nouvelles lignes de journal, utiles aux fiches 303 et 304.
 4. **Fiche 102 :** faut-il une fiche pour reconnaître la victoire quand le dernier poireau ennemi meurt alors qu'un de ses
    bulbes est encore une cible vivante ?

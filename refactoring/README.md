@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-44 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+45 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -92,7 +92,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [109](109-valeur-de-la-proteine-du-bulbe.md) | La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment | P1 | Fable | `high` | non | 108, 301 | L | à faire |
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | à faire |
 | [111](111-seuil-de-pv-des-boosts-retire-du-livre.md) | Sous 50 % de PV, le livre examine de nouveau les boosts | P1 | Opus | `medium` | non | 107 | S | à faire |
-| [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | à faire |
+| [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | à faire (entière) |
 | [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Le soin simulé de l'ennemi ne rend plus l'attente rentable | P2 | Fable | `high` | non | 102, 04 | M | à faire |
 | [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | à faire |
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P2 | Fable | `high` | non | 105, 107, 114 | M | à faire |
@@ -101,6 +101,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | à faire |
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
+| [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -189,16 +190,16 @@ Quatre décisions bloquent le départ ; les 23 autres arrivent avec leur fiche. 
 | Corriger seule la durée du boost d'un allié (durée − 1 devient durée) | Double une valeur déjà trop haute (81 devient 162 contre 29,6 pour le soin) : à faire avec la fiche 109 |
 | Supprimer la fuite du coffre « pour gagner 44 dégâts » | Le gain venait d'une comparaison avec un monde sans coffre ; la suppression reste justifiée (fiche 306), pas le gain |
 
-## Différé : vrai, mais sans effet avec l'équipement actuel
+## Plus rien n'est différé pour cause d'équipement
 
-À reprendre si l'équipement change. Les constats complets sont dans le rapport.
+Décision de l'éleveur (30 novembre 2026) : l'équipement change souvent, le code doit être exact pour tout item du jeu, sans
+refactoring à chaque changement. Les défauts autrefois « latents avec l'équipement actuel » sont dans la fiche 121 (poison pur,
+critique et plancher, vol de vie, mes boucliers coup par coup, livres de plus de 13 items, carte du boost de PM) et dans la fiche
+112 (bonus de force d'une arme sur son lanceur).
 
-| Défaut latent | Se réveille quand |
+Restent écartés, pour une autre raison que l'équipement :
+
+| Défaut | Pourquoi on ne le traite pas |
 |---|---|
-| Poison pur compté comme dégâts immédiats (mise à mort déclarée à tort) | Une puce Venin ou un bulbe sorcier est équipé |
-| Mon bouclier crédité une fois sur le total du danger, pas coup par coup | Une puce de bouclier est équipée (l'étape sûre est dans la fiche 112) |
-| Critique appliqué après le bouclier, plancher pris sur la moyenne, vol de vie non crédité | L'agilité ou la sagesse montent |
-| Seconde carte de danger complète pour un boost de PM | Une puce de boost de PM revient |
-| Signature de combo en nombre flottant, masques d'items sur 32 bits | Le livre dépasse 13 items (4 armes et une dizaine de puces) |
-| Progrès annulé dès le premier dégât | Jamais vu sur 1 238 plans ; les bulbes y sont plus exposés |
-| Frappes non attribuées à plusieurs ennemis (posture) | 6 tours ennemis sur 4 624 changent : ne rien faire |
+| Progrès annulé dès le premier dégât | Jamais vu sur 1 238 plans ; la correction change le score de tous les tours à petit tir |
+| Frappes non attribuées à plusieurs ennemis (posture) | Aucune API ne nomme l'auteur d'un coup ; 6 tours ennemis sur 4 624 changent |
