@@ -65,8 +65,7 @@ Demander : 20 combats de Kassbi seul, et 2 combats d'éleveur Kassbi + Poireaute
 
 ## Questions en attente (à poser une à une)
 
-0. **Fiche 111** (avant de déployer J2) : l'éleveur voulait voir les chiffres. Coût modélisé : médiane ×1,05 sur les 140 tours
-   concernés, maximum ×2,02 sur un tour ; limite du test de duel relevée de 2 700 à 3 200 unités (environ 770 000 opérations).
+0. ~~Fiche 111, coût ?~~ **Réponse : accepté** (médiane ×1,05, pire tour ×2,02, limite du test de duel 3 200).
 0bis. **Déployer J2** et lancer 20 combats de Kassbi seul plus 2 combats d'éleveur.
 
 1. ~~Fiche 113, baisse nette ?~~ **Réponse : modéliser d'abord le coût du soin ennemi** (fiche 209, couloir ENN, P1, après 206),

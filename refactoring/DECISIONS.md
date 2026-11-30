@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 111, coût : répondu.** Accepté : coût modélisé médian ×1,05 sur les tours concernés, pire tour ×2,02 ; limite du test
+  de duel relevée de 2 700 à 3 200 unités de travail.
+
 - **Fiche 113, baisse nette : répondu.** Modéliser d'abord que le soin d'un ennemi lui coûte des PT, donc des tirs (fiche 209),
   puis intégrer la baisse nette et la mesurer de nouveau sur le banc.
 
