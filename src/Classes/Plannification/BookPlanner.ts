@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -20,6 +20,7 @@ import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
+import { MAX_BOOK_ITEMS } from "./CombatBook.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import { EnemyMover, KnownDanger, advanceToward, advanceTowardMe, moverByStance, nearestKnownOf, partOf, partsOf, poisonOf } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
@@ -208,6 +209,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const budget = options.budget ?? new BookBudget(options.workLimit, duel === null ? undefined : BOOK_DUEL_SEARCH_FRACTION)
 	const opsStart = budget.ops()
 	const catalog = catalogFor(me)
+	if (catalog.book.items.length > MAX_BOOK_ITEMS) {
+		logSearchCut(cutOrigin, `book items bound (${catalog.book.items.length} > ${MAX_BOOK_ITEMS})`, `${cutOperations()} repli=${cutFallback}`)
+		return null
+	}
 	budget.link(catalog.book)
 	// Invocation (`BookSummon.ts`) : seulement avec une puce d'invocation ; sans elle, aucun appel d'API et faisceau inchangé. Bulbe
 	// modélisé par les données officielles de la puce (`bulbStats`, `bulbChips`) ; mes bulbes sur le terrain jouent dans l'état simulé.

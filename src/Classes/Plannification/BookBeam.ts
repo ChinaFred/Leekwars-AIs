@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 65
+// file version: 66
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -587,14 +587,18 @@ function supportSubsets(env: BeamEnv, state: SimState, tp: number): SupportItem[
 	return subsets
 }
 
-/** Signature numérique d'un combo (nombre de lancers par item, base 16) : mémoïsée, sans chaîne ni tri. */
-const signatures = new WeakMap<Combo, number>()
-function signatureOf(combo: Combo): number {
-	let signature = signatures.get(combo)
+/**
+ * Signature d'un combo : lancers par item, indices croissants (`0+1x3` : un lancer de l'item 0, trois de l'item 1), mémoïsée par combo.
+ * Exacte pour tout livre (une somme de 16^indice en nombre flottant confondait deux combos dès l'indice 14).
+ */
+const signatures = new WeakMap<Combo, string>()
+export function signatureOf(combo: Pick<Combo, "items">): string {
+	let signature = signatures.get(combo as Combo)
 	if (signature === undefined) {
-		signature = 0
-		for (const index of combo.items) signature += 16 ** index
-		signatures.set(combo, signature)
+		const counts = new Map<number, number>()
+		for (const index of combo.items) counts.set(index, (counts.get(index) ?? 0) + 1)
+		signature = [...counts].sort((a, b) => a[0] - b[0]).map(([index, count]) => count === 1 ? `${index}` : `${index}x${count}`).join("+")
+		signatures.set(combo as Combo, signature)
 	}
 	return signature
 }
@@ -1599,7 +1603,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		if (name === undefined) names.set(combo, name = `${alive[enemyIdx]!.enemy.id}:${signatureOf(combo)}:${variantIdx}:0`)
 		return name
 	}
-	const idleGroup = prepared.map((entry) => `-:0:${entry.variantIdx}:0`)
+	const idleGroup = prepared.map((entry) => `-::${entry.variantIdx}:0`)
 	// Groupes dans l'ordre de première apparition : il départage le classement des groupes, donc l'ordre des étapes de repli et de soin.
 	const groups: Group[] = []
 	const shotGroups = new Map<string, Group>()

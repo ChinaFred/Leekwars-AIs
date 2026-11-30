@@ -899,7 +899,7 @@ test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers it
 
 // Fiche 107 : seul le tour 1 du meilleur enchaînement est joué, et les nœuds d'un niveau descendent tous du faisceau précédent. Quand
 // tous ceux à développer ont le même tour 1, un niveau de plus ne peut pas changer le tour joué : il n'est pas ouvert. Monde unanime :
-// une seule case sans danger à portée d'un PM. Tour 1 relevé avant le changement, profondeur 3 ouverte : `131:131:2:17:0:0`.
+// une seule case sans danger à portée d'un PM. Tour 1 relevé avant le changement, profondeur 3 ouverte : `131:131:2:17:0:0` (signature en chaîne depuis la fiche 121 : `0+1`).
 test("levels: a level whose nodes all share turn 1 is not opened (unanimous turn 1); the turn played is the one depth 3 chose", () => {
 	let w = world({ mp: 1, chips: [rock()], danger: (c) => (c.x === 6 && c.y === 5 ? 0 : 120) })
 	const unanimous = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
@@ -907,14 +907,15 @@ test("levels: a level whose nodes all share turn 1 is not opened (unanimous turn
 	assert.equal(new Set(unanimous.result.beam.map((node) => node.steps[0].key)).size, 1, "the 5 nodes after level 2 share turn 1")
 	assert.equal(unanimous.result.depth, 2)
 	assert.equal(unanimous.result.skipped, "level 3: unanimous turn 1")
-	assert.equal(unanimous.result.best.steps[0].key, "131:131:2:17:0:0")
+	// Signature en chaîne (fiche 121) : « 17 » (16 + 1) s'écrit « 0+1 ».
+	assert.equal(unanimous.result.best.steps[0].key, "131:131:2:0+1:0:0")
 	// Un seul nœud au tour 1 (aucun PM à ce tour) : le niveau 2 non plus n'est pas ouvert.
 	w = world({ mp: 0, chips: [rock()] })
 	w.me.maxMP = 3
 	const lone = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
 	assert.equal(lone.result.depth, 1)
 	assert.equal(lone.result.skipped, "level 2: unanimous turn 1")
-	assert.equal(lone.result.best.steps[0].key, "131:131:2:17:0:0")
+	assert.equal(lone.result.best.steps[0].key, "131:131:2:0+1:0:0")
 	// Monde non unanime : les trois niveaux, comme avant.
 	w = levelWorld()
 	const open = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
@@ -1312,12 +1313,13 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 	const summons = [...new Set(run.trace.candidates.filter((step) => step.summon !== null).map((step) => `${at(step.finalCell)}>${at(step.summon.cell)}`))]
 	const beam = run.result.beam.map((node) => `${node.key} ${node.score.toFixed(3)} bulbs ${node.state.bulbs.map((bulb) => at(bulb.cell)).join(" ")}`)
 	assert.deepEqual(summons, ["0,3>0,6", "0,2>0,5"], "final cell > summon cell")
+	// Clés à signature en chaîne (fiche 121) : « 2 » (deux lancers de l'item 0) s'écrit « 0x2 », le combo vide « ».
 	assert.deepEqual(beam, [
-		"/75:75:2:2:0:0/75:75:2:2:0:0 200.588 bulbs 0,3",
-		"/75:75:2:2:0:0/75:75:2:1:0:0:S0@125 163.727 bulbs 0,5 0,3",
-		"/75:75:2:1:0:0:S0@150/75:75:2:2:0:0 157.152 bulbs 0,6 0,3",
-		"/75:75:2:2:0:0/150:150:-:0:0:0:S0@125 123.977 bulbs 0,5 0,3",
-		"/75:75:2:2:0:0/150:150:-:0:0:0 118.838 bulbs 0,3"
+		"/75:75:2:0x2:0:0/75:75:2:0x2:0:0 200.588 bulbs 0,3",
+		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 163.727 bulbs 0,5 0,3",
+		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 157.152 bulbs 0,6 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 123.977 bulbs 0,5 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0 118.838 bulbs 0,3"
 	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 

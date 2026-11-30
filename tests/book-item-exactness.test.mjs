@@ -189,3 +189,28 @@ test("my shields hit by hit: lethality keeps the bound of one deduction (the ene
 		assert.equal(step.lethal, true, "the lethal bound does not go under 60")
 	}
 })
+
+// --- Constat 4 : livres de plus de 13 items -------------------------------------------------------------------------
+
+const { signatureOf } = await import("../dist/Classes/Plannification/BookBeam.js")
+
+test("signatures: two combos that differ only by item 0 get different group names in a 15-item book", () => {
+	// Avant : somme de 16^indice en flottant, 16^14 + 1 === 16^14 et 2 × 16^13 + 1 === 2 × 16^13.
+	assert.notEqual(signatureOf({ items: [14] }), signatureOf({ items: [0, 14] }))
+	assert.notEqual(signatureOf({ items: [13, 13] }), signatureOf({ items: [13, 13, 0] }))
+	assert.equal(signatureOf({ items: [1, 0, 1] }), signatureOf({ items: [0, 1, 1] }), "the order of the casts does not matter")
+})
+
+test("table rows: with 16 items, the row of 'item 1, weapon 15 in hand' is not the row of 'items 0 and 1, no weapon in hand'", () => {
+	// Avant : clé ((utilisables × 16 + en main + 1) × 16) + option + 2 ; en main 15 avec les utilisables {1} = en main -1 avec {0, 1}.
+	const items = Array.from({ length: 16 }, (_, i) => ({ isWeapon: true, hits: [i === 0 ? 90 : 10], cost: 3, minRange: 0, maxRange: 6, needsLos: false, uses: 1, stat: "strength" }))
+	const book = new CombatBook(items, 6)
+	const query = { distance: 2, los: true, shape: SHAPE.LINE, tp: 6 }
+	assert.deepEqual([...book.read({ strength: 0, magic: 0 }, { ...query, mask: 0b11, held: -1 }).items], [0])
+	assert.deepEqual([...book.read({ strength: 0, magic: 0 }, { ...query, mask: 0b10, held: 15 }).items], [1])
+})
+
+test("book items bound: beyond 31 items (32-bit masks), the book is not read and the fallback plays", () => {
+	const chips = Array.from({ length: 32 }, (_, i) => chip(100 + i, `chip${i}`, 3, 1, [feature(1, 10, 10)], { maxUses: 1 }))
+	assert.equal(run(world({ chips, enemies: [[10, 5, 1000]] })), null)
+})

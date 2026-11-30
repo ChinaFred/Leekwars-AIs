@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
 	MODIFIER_ON_CASTER, MODIFIER_STACKABLE, ShotItem, areaFactor, areaOffsets, chipUsesOf, isStrengthBoostType, maxUsesOf, selfHitRadius
@@ -126,6 +126,12 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 
 /** Items d'éclaboussure d'une même puce, par distance croissante (indices dans `book.items`). */
 export interface SplashGroup { readonly of: number; readonly levels: readonly number[] }
+
+/**
+ * Items d'un livre au plus : les masques d'items sont des entiers de 32 bits (`1 << indice`, bit de signe exclu). Au-delà, le livre
+ * n'est pas lu (`planBeam` : ligne SEARCH CUT, repli).
+ */
+export const MAX_BOOK_ITEMS = 31
 
 /**
  * Item du jeu vers `BookItem`, ou null (aucun dégât, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
@@ -353,6 +359,8 @@ export class CombatBook {
 	private readonly weaponBits: number
 	private readonly splashBits: number
 	private readonly tables = new Map<string, CombatTable>()
+	/** Base des clés de ligne de `CombatTable` : plus que tout indice d'arme en main (+ 1) et d'option d'arme (+ 2). */
+	readonly rowRadix: number
 	/** Tables construites depuis la création du livre (mesure). */
 	tablesBuilt = 0
 
@@ -360,6 +368,7 @@ export class CombatBook {
 		this.items = items
 		this.maxTp = Math.max(0, Math.floor(maxTp))
 		this.key = CombatBook.keyOf(items, this.maxTp)
+		this.rowRadix = items.length + 3
 		let maxDistance = 0
 		let weaponBits = 0
 		let splashBits = 0
@@ -645,7 +654,7 @@ export class CombatTable {
 		const tp = Math.min(Math.floor(query.tp), book.maxTp)
 		const usable = book.usableAt(distance, query.los, query.shape) & query.mask
 		const option = query.weapon ?? ANY
-		const key = ((usable * 16 + query.held + 1) * 16) + option + 2
+		const key = ((usable * book.rowRadix + query.held + 1) * book.rowRadix) + option + 2
 		let row = this.cache.get(key)
 		if (row === undefined) this.cache.set(key, row = this.build(usable, query.held, option))
 		return row[tp]!
@@ -660,7 +669,7 @@ export class CombatTable {
 		if (!(query.distance >= 0 && query.distance <= book.maxDistance)) return null
 		const usable = book.usableAt(query.distance, query.los, query.shape) & query.mask
 		const option = query.weapon ?? ANY
-		const key = ((usable * 16 + query.held + 1) * 16) + option + 2
+		const key = ((usable * book.rowRadix + query.held + 1) * book.rowRadix) + option + 2
 		let row = this.cache.get(key)
 		if (row === undefined) this.cache.set(key, row = this.build(usable, query.held, option))
 		return row

@@ -163,7 +163,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers
    l'ennemi` seulement si le tour n'inflige aucun dégât ; dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
-4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost) ; on garde les 12 meilleurs
+4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
+   par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger
    atteignable avec les PM restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT
    manquants sont pris à la suite d'abord ; combo de A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`),
