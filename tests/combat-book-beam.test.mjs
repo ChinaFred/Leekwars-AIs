@@ -16,7 +16,7 @@ const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
-const { BULB_BEHAVIOR, effectiveBulbTurns } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+const { BULB_BEHAVIOR, BULB_SURVIVAL, effectiveBulbTurns } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
@@ -1250,8 +1250,8 @@ const bulbOnField = (w, id, [x, y], life = 90) => {
 	entity.cell.entity = entity
 	return entity
 }
-const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies } = {}) => {
-	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }), ...(enemies === undefined ? {} : { enemies }) })
+const summonBeam = (damage, { kit = bulbKit(), life = 300, depth = 3, bulbs = [], danger, chips = [punyBulb(kit)], enemies, me } = {}) => {
+	const w = world({ chips, strength: 160, life, ...(danger === undefined ? {} : { danger }), ...(enemies === undefined ? {} : { enemies }), ...(me === undefined ? {} : { me }) })
 	w.me.level = 49
 	w.me.summon = () => 1
 	w.me.weapon = { ...gun(), features: [feature(1, damage, damage)] }
@@ -1318,7 +1318,9 @@ test("ally support group: the retreat step of a shot + ally heal keeps the name 
 
 // (a) Avant, le tour du bulbe invoqué était joué à chaque tour simulé (`bulbsRound`) : sa valeur croissait avec la profondeur (1 tour à
 // profondeur 1, 2 à 2, 3 à 3, souvent 1 quand la recherche était coupée). Maintenant : la même valeur au tour 1, rien d'autre dans le
-// score de l'enchaînement (`node.score` = somme pondérée des scores d'étapes, aucun tour de bulbe simulé), à toute profondeur.
+// score de l'enchaînement, à toute profondeur, qu'elle-même corrigée de sa protéine relue sur mes tours suivants (fiche 124 : `node.score` =
+// somme pondérée des scores d'étapes + écart de la valeur corrigée au poids du tour 1 ; avant la fiche 124, la somme seule) : aucun tour
+// de bulbe simulé.
 test("summon value: the same at depth 1, 2 and 3, and the only trace of the bulb in a sequence (no simulated bulb turn)", () => {
 	const valuesAt = (depth) => new Map(summonBeam(15, { depth }).run.trace.candidates.filter((step) => step.summon !== null)
 		.map((step) => [step.key, step.summon.value.total]))
@@ -1331,7 +1333,9 @@ test("summon value: the same at depth 1, 2 and 3, and the only trace of the bulb
 		const nodes = run.result.beam.filter((node) => node.steps[0].summon !== null)
 		assert.ok(nodes.length > 0, `depth ${depth}: a sequence summons now`)
 		for (const node of nodes) {
-			near(node.score, node.steps.reduce((sum, step, k) => sum + TURN_WEIGHTS[k] * step.score, 0), `depth ${depth}: ${node.key}`)
+			const corrected = node.summoned === undefined ? 0 : TURN_WEIGHTS[node.summoned.at] * (node.summoned.value.total - node.steps[node.summoned.at].summon.value.total)
+			if (depth === 1) assert.equal(node.summoned?.planned.length ?? 0, 0, "one turn: nothing read yet, the provisional value")
+			near(node.score, node.steps.reduce((sum, step, k) => sum + TURN_WEIGHTS[k] * step.score, 0) + corrected, `depth ${depth}: ${node.key}`)
 			assert.ok(node.state.bulbs.length === 1 && node.state.bulbs[0].id < 0, "the summoned bulb is kept in the state, valued, never played")
 		}
 	}
@@ -1390,6 +1394,42 @@ test("summon value: after a kill without margin of the last enemy, the damage te
 		assert.equal(step.outcome.won, false, step.key)
 		assert.deepEqual([step.summon.value.pebble, step.summon.value.boost, step.summon.value.total], [0, 0, 0], `${step.key}: intact, no HP left`)
 	}
+})
+
+// Fiche 124, commit 1 : la protéine du bulbe invoqué vaut les dégâts que je prévois sur les tours qu'elle couvre. Ennemi à 25 cases (PM 3 et
+// 3, portée 6 : premier tir à mon 3e ou 4e tour suivant), aucun tir aux tours 2 et 3 de l'enchaînement : le bulbe ne la lance qu'au contact,
+// au plus tard à son 4e tour (survie 0,63), mes tours au-delà de l'enchaînement à 0,4 : 0,63 × 0,8 × 0,33 × 78 × 90 / 260 = 4,49. Avant :
+// 0,33 × 2 × D̂ × 90 / (100 + 160), D̂ = 2 tirs de 15 × 2,6 = 78, soit 17,8 quelle que soit la distance (combat 55102847, tour 1 : 39,0 sur 46,6).
+test("summon far from the enemy (fiche 124): 25 cells, no shot before 3 turns: the protein is worth 4.49, not 17.8", () => {
+	const { run } = summonBeam(15, { me: [0, 0], enemies: [[24, 1, 1000]] })
+	const late = BULB_SURVIVAL[3] * 0.8 * BULB_BEHAVIOR.boost * 78 * 90 / 260
+	const top = topSummon(run)
+	assert.ok(top !== undefined, "the summon is a candidate of turn 1")
+	near(top.summon.value.boost, late, "protein of the summon candidate")
+	const nodes = run.result.beam.filter((node) => node.steps[0].summon !== null)
+	assert.ok(nodes.length > 0, "a chain summons on turn 1")
+	for (const node of nodes) {
+		assert.deepEqual(node.summoned.planned, [0, 0], `${node.key}: no shot on turns 2 and 3`)
+		near(node.summoned.value.boost, late, `${node.key}: read on the chain, the same late cast`)
+	}
+})
+
+// Au contact (ennemi à 4 cases), la chaîne qui invoque au tour 1 tire 2 fois au pistolet aux tours 2 et 3 : la protéine y vaut ce que ces
+// tirs gagnent à +90 de force, relus sur l'étape (2 × 15 × (3,5 − 2,6) = 27 par tour), aux poids du faisceau (0,6 et 0,4 relatifs au tour
+// 1) ; le score de l'enchaînement remplace la valeur provisoire du tour 1 (modèle de contact : 0,33 × 78 × 90 / 260 par tour) par celle-là.
+test("summon in contact (fiche 124): the protein reads the shots the chain plans on the 2 turns it covers", () => {
+	const { run } = summonBeam(15)
+	const node = run.result.beam.find((candidate) => candidate.steps.length === 3 && candidate.steps[0].summon !== null &&
+		candidate.steps.slice(1).every((step) => step.combo.weaponShots === 2 && step.boosts.length === 0))
+	assert.ok(node !== undefined, run.result.beam.map((candidate) => candidate.key).join(" | "))
+	const credit = node.summoned
+	assert.ok(credit !== undefined, "the chain keeps the corrected value of its bulb")
+	assert.equal(credit.at, 0)
+	assert.deepEqual(credit.planned.map((gain) => gain.toFixed(6)), ["27.000000", "27.000000"])
+	near(credit.value.boost, 27, "0.6 x 27 + 0.4 x 27 relative to turn 1")
+	near(node.steps[0].summon.value.boost, BULB_BEHAVIOR.boost * 78 * 90 / 260, "provisional: contact model, 0.6 + 0.4 of a turn")
+	near(node.score, node.steps.reduce((sum, step, k) => sum + TURN_WEIGHTS[k] * step.score, 0) +
+		TURN_WEIGHTS[0] * (credit.value.total - node.steps[0].summon.value.total), "the chain counts the corrected value")
 })
 
 // (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.

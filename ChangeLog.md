@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : la protéine du bulbe invoqué vaut les dégâts que je prévois quand le bulbe la lance : 4,5 au lieu de 17,8 à 25 cases (fiche 124).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance, fiche 114).
 - 2026-11-30 — Journal : au tour suivant, le danger prévu pour la case du tour 2 simulé est relu sur la carte réelle (fiche 114).

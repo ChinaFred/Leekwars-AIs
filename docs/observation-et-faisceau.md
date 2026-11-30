@@ -175,7 +175,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    atteignable avec les PM restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT
    manquants sont pris à la suite d'abord ; combo de A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`),
    dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE
-   `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape, même valeur à toute profondeur (« Invocation »).
+   `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape, même valeur à toute profondeur (« Invocation »). Sa protéine y est
+   provisoire (modèle de contact sur mes tours suivants) ; à chacun de ces tours que l'enchaînement simule, l'étape relue avec et sans son
+   gain de force donne le gain, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124).
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
    pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
@@ -274,9 +276,10 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none|leader plan>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
   planification du tour et origine du plan.
-- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ beyond <b>]` : les 5 suites gardées. Un score très négatif
-  (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le combat. ` beyond`
-  en fin de ligne : crédit des bonus encore actifs après le dernier tour, compris dans le total (fiche 123).
+- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>]` : les 5 suites gardées.
+  Un score très négatif (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
+  combat. ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
+  l'étape (fiche 124). ` beyond` en fin de ligne : crédit des bonus encore actifs après le dernier tour, compris dans le total (fiche 123).
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -16,7 +16,12 @@ import type { BulbModel } from "./BookSummon.js"
  *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
  *   V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour (somme des soins ≤ manquants + dégâts × N_eff) ;
- *   caillou P̂ = u_p × dégâts du caillou ; protéine B̂ = u_b × cover × D̂ × γ / (100 + force) (D̂ : mes dégâts par tour à PT pleins).
+ *   caillou P̂ = u_p × dégâts du caillou ; protéine (fiche 124) B̂ = max_{t < R} S(t) × Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur
+ *   tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ; g_j = son gain relu sur l'étape de ce tour quand
+ *   l'enchaînement le simule (`SummonFacts.planned`, sans u_b : le plan dit si je tire), sinon le modèle de contact de la fiche 109,
+ *   u_b × D̂ × γ / (100 + force) à partir de mon premier tour de tir (`contact`), 0 avant (D̂ : mes dégâts par tour à PT pleins) ; w_j : poids
+ *   de ce tour relatif à celui de l'invocation (`discount`). Avant : u_b × cover × D̂ × γ / (100 + force) même hors de portée (combat
+ *   55102847, tour 1 : 39,0 de protéine sur 46,6, ennemi à 25 cases).
  * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants) et la protéine (ne s'empile pas) ne
  *   comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
  * - PV ennemis : les dégâts du caillou et de la protéine sur l'horizon, en PV, ne dépassent pas ce que les ennemis vivants peuvent encore
@@ -119,8 +124,23 @@ export interface SummonFacts {
 	readonly force: number
 	/** Ma force est déjà boostée (effet actif ou lancé ce tour) : une protéine ne s'empile pas. */
 	readonly boosted: boolean
-	/** Mes dégâts moyens par tour à PT pleins et à cette force (D̂). */
+	/** Mes dégâts moyens par tour à PT pleins et à cette force (D̂) : gain de la protéine sur un tour du modèle de contact. */
 	readonly damage: number
+	/**
+	 * Premier de mes tours suivants où je peux frapper (1 : mon prochain tour ; modèle de contact de la fiche 109 : chaque camp avance de ses
+	 * PM) : un tour couvert d'avant ne gagne rien. Absent : 1.
+	 */
+	readonly contact?: number
+	/**
+	 * Gain de la protéine, en PV, sur chacun de mes tours suivants que l'enchaînement simule (`planned[j − 1]` : mon j-ième tour après
+	 * l'invocation ; étape relue avec et sans son gain de force, `BookBeam.ts`) ; un tour sans entrée suit le modèle de contact. Absent : aucun.
+	 */
+	readonly planned?: readonly number[]
+	/**
+	 * Poids de mon j-ième tour suivant relatif à celui du tour de l'invocation (`discount[j − 1]`, `TURN_WEIGHTS`), pour j = 1 à R − 1 + cover ;
+	 * absent : 1.
+	 */
+	readonly discount?: readonly number[]
 	/** J'ai déjà un bulbe vivant (sur le terrain ou invoqué dans l'enchaînement). */
 	readonly hasBulb: boolean
 	/** PV que les ennemis vivants peuvent encore perdre après mon tour (somme de leurs PV restants) ; absent : pas de plafond. */
@@ -141,6 +161,24 @@ export interface SummonValue {
 	readonly total: number
 }
 
+/**
+ * Dégâts que la protéine d'un lancer m'ajoute (B̂, en PV, avant mes poids et le plafond par les PV ennemis), lancée au meilleur de ses
+ * tours de bulbe t = 0 à `horizon` − 1 (le bulbe la lance quand je vais frapper, `AllySupport.ts`), à sa survie S(t) : Σ sur mes tours
+ * t + 1 à t + cover de leur gain (tour simulé : relu ; sinon modèle de contact, u_b × D̂ × γ / (100 + force) à partir du premier tour de
+ * tir), chacun à son poids. Un lancer au seul premier tour sous-estimait une invocation précoce : son bulbe la lance au contact.
+ */
+function proteinLift(worth: BulbWorth, facts: SummonFacts, horizon: number): number {
+	const contact = facts.contact ?? 1
+	const shot = BULB_BEHAVIOR.boost * facts.damage * worth.boost / (100 + Math.max(0, facts.force))
+	let best = 0
+	for (let t = 0; t < Math.max(1, Math.floor(horizon)); t++) {
+		let lift = 0
+		for (let j = t + 1; j <= t + worth.cover; j++) lift += (facts.discount?.[j - 1] ?? 1) * (facts.planned?.[j - 1] ?? (j >= contact ? shot : 0))
+		best = Math.max(best, BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! * lift)
+	}
+	return best
+}
+
 export function summonValue(
 	worth: BulbWorth, weights: ValueWeights, facts: SummonFacts, horizon: number = SUMMON_HORIZON
 ): SummonValue {
@@ -148,18 +186,17 @@ export function summonValue(
 	const first = !facts.hasBulb
 	const missing = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
 	const heal = first ? weights.selfHeal * BULB_BEHAVIOR.heal * Math.min(worth.heal, missing) : 0
-	const force = first && !facts.boosted ? facts.damage * worth.boost / (100 + Math.max(0, facts.force)) : 0
+	const lift = first && !facts.boosted ? proteinLift(worth, facts, horizon) : 0
 	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
 	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
 	// protéine, ses dégâts (le caillou seul) sont plus petits : le plafond tient.
 	const stone = BULB_BEHAVIOR.pebble * worth.pebble
-	const lift = BULB_BEHAVIOR.boost * worth.cover * force
 	const withBoost = weights.attack * lift >= heal + weights.attack * stone
 	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
 	const left = facts.enemyLife === undefined ? Infinity : Math.max(0, facts.enemyLife)
 	const cap = dealt <= left ? 1 : left / dealt
 	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * cap
-	const boost = weights.attack * BULB_BEHAVIOR.boost * worth.cover * force * cap
+	const boost = weights.attack * lift * cap
 	const steady = heal + pebble
 	const perTurn = Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
 	return { turns, perTurn, heal, boost, pebble, total: turns * perTurn }

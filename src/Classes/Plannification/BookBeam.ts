@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 75
+// file version: 76
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -10,7 +10,7 @@ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
-import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
+import { SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import {
 	BookItem, BookQuery, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf
 } from "./CombatBook.js"
@@ -455,11 +455,23 @@ export interface Plan {
 export interface SummonStep {
 	readonly chip: Chip
 	readonly cell: Cell
-	/** Le bulbe invoqué (`id` -1) : dans l'état suivant, valorisé ici une fois pour toutes, jamais simulé. */
+	/** Le bulbe invoqué (`id` -1) : dans l'état suivant, valorisé ici, jamais simulé. */
 	readonly bulb: SimBulb
-	/** Sa valeur (`N_eff × V̄`, `BookSummonValue.ts`) ; `value.total` est comptée dans `score`. */
+	/**
+	 * Sa valeur (`N_eff × V̄`, `BookSummonValue.ts`) ; `value.total` est comptée dans `score`. Provisoire pour la protéine : modèle de contact
+	 * sur les tours qu'elle couvre, remplacé tour par tour par les gains relus de l'enchaînement (`BeamNode.summoned`, fiche 124).
+	 */
 	readonly value: SummonValue
+	/** Ce que la valeur a lu : relu par la correction de la protéine (`summonCredit`). */
+	readonly facts: SummonFacts
 }
+
+/**
+ * Valeur corrigée du bulbe invoqué à l'étape `at` de l'enchaînement (fiche 124) : `planned`, gains relus de la protéine sur mes tours
+ * suivants déjà simulés ; `value`, la valeur relue avec eux, comptée dans `BeamNode.score` à la place de `SummonStep.value` (même poids de
+ * tour, celui de l'invocation).
+ */
+export interface SummonCredit { readonly at: number; readonly planned: readonly number[]; readonly value: SummonValue }
 
 export interface TurnStep {
 	/** Cible (A) ; avec une suite, `combo` est le combo le moins cher qui l'achève. */
@@ -525,6 +537,11 @@ export interface BeamNode {
 	 * `score` : l'enfant le remplace par son tour simulé et son propre crédit (`childOf`). Absent : 0.
 	 */
 	readonly beyond?: number
+	/**
+	 * Bulbe invoqué dans `steps` dont la protéine compte (premier bulbe, ma force non boostée) : sa valeur corrigée par les gains relus de mes
+	 * tours suivants simulés (`summonCredit`, fiche 124), comprise dans `score`. Absent : aucun.
+	 */
+	readonly summoned?: SummonCredit
 }
 
 export interface BeamResult {
@@ -1195,7 +1212,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
 	const summon = p.summon === undefined || won ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal,
-		follow === undefined ? 0 : Math.max(0, follow.target.life - second), env.objective.expectedLoss(exposed))
+		follow === undefined ? 0 : Math.max(0, follow.target.life - second), env.objective.expectedLoss(exposed), facts.focus)
 	const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus.
 	const duel = facts.duel
@@ -1626,9 +1643,13 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * les ennemis VIVANTS. Valeur : moyenne `N_eff × V̄` (`summonValue`, `BookSummonValue.ts`) sur ce que je laisse : mes PV après mon soin
  * (`heal`), les dégâts que j'encaisse par tour (`taken`), ma force boostée ou non, mes dégâts par tour à PT pleins (`SummonEnv.damageAt`)
  * et la présence d'un bulbe vivant, plafonnée par les PV que les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
- * et `followLeft` : PV de ma cible et de celle de la suite après mon tir.
+ * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
+ * (`contactOf` depuis ma case finale, la cible désignée `focus` seule si elle vit), mes tours suivants pondérés comme dans le faisceau
+ * relativement à ce tour (`TURN_WEIGHTS`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
  */
-function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number): SummonStep | null {
+function summonOf(
+	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number, focus: SimEnemy | null
+): SummonStep | null {
 	const summon = env.summon!
 	const { state, k } = p
 	const option = p.summon!.option
@@ -1666,11 +1687,34 @@ function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft:
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
 	let enemyLife = 0
 	for (const life of lives) if (life > 0) enemyLife += life
-	const value = summonValue(option.worth, summon.weights, {
+	const last = TURN_WEIGHTS.length - 1
+	const discount: number[] = []
+	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push((TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1))
+	const focused = focus !== null && lives[state.enemies.indexOf(focus)]! > 0 ? focus : null
+	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
-		hasBulb: state.bulbs.length > 0, enemyLife
+		contact: contactOf(env, state.enemies, lives, from, focused), discount, hasBulb: state.bulbs.length > 0, enemyLife
+	}
+	const value = summonValue(option.worth, summon.weights, facts)
+	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value, facts }
+}
+
+/**
+ * Premier de mes tours suivants (1 : le prochain) où je peux frapper depuis `from`, modèle de contact de la fiche 109 (`AllySupport.ts`,
+ * `contactTurn`) : l'écart (distance − ma portée max, `book.maxDistance`) se ferme de mes PM de base et des PM de l'ennemi par tour ; le plus
+ * tôt sur les ennemis vivants (`lives`), ou sur la cible désignée seule (`focus`). Infini sans ennemi qui puisse être rejoint.
+ */
+function contactOf(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[], from: Cell, focus: SimEnemy | null): number {
+	const reach = env.catalog.book.maxDistance
+	const mp = Math.max(0, env.catalog.base.mp)
+	let first = Number.POSITIVE_INFINITY
+	enemies.forEach((enemy, i) => {
+		if (!(lives[i]! > 0) || (focus !== null && enemy !== focus)) return
+		const gap = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y) - reach
+		const speed = mp + (Number.isFinite(enemy.enemy.mp) ? Math.max(0, enemy.enemy.mp) : 0)
+		first = Math.min(first, gap <= 0 ? 1 : speed > 0 ? Math.max(1, Math.ceil(gap / speed)) : Number.POSITIVE_INFINITY)
 	})
-	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value }
+	return first
 }
 
 /** Variante de boost préparée pour un tour : statistiques (chance de critique comprise), table et facteur par cible (`CombatBook.resolveBoost`), crédit sans tir. */
@@ -2864,10 +2908,46 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): BeamN
 	const beyond = after.beyond > 0 ? env.objective.score({
 		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : 0
+	const summoned = summonCredit(env, node, step, k)
 	return {
-		state: after.state, score: node.score - (node.beyond ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies) + beyond,
-		steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`, ...(beyond !== 0 ? { beyond } : {})
+		state: after.state, score: node.score - (node.beyond ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies) + beyond + summoned.delta,
+		steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`, ...(beyond !== 0 ? { beyond } : {}),
+		...(summoned.credit === undefined ? {} : { summoned: summoned.credit })
 	}
+}
+
+/**
+ * Valeur du bulbe invoqué dans l'enchaînement corrigée par l'étape `step` du tour simulé `k` (fiche 124). Une étape qui invoque le premier
+ * bulbe, ma force non boostée, ouvre la correction (valeur de l'étape, aucun gain relu). Ensuite, tant qu'un lancer de sa protéine peut
+ * couvrir le tour (avant R − 1 + cover tours après l'invocation), son gain sur cette étape (`proteinGain`) remplace celui du modèle de
+ * contact : la valeur est relue (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`). Un bulbe qui n'est pas le
+ * premier, ou ma force déjà boostée, n'a pas de protéine : rien à corriger.
+ */
+function summonCredit(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): { credit?: SummonCredit; delta: number } {
+	const credit = node.summoned
+	if (credit === undefined) {
+		const summon = step.summon
+		const opens = summon !== null && !summon.facts.hasBulb && !summon.facts.boosted && step.plan.summon!.option.worth.boost > 0
+		return opens ? { credit: { at: k, planned: [], value: summon.value }, delta: 0 } : { delta: 0 }
+	}
+	const origin = node.steps[credit.at]!
+	const worth = origin.plan.summon!.option.worth
+	if (credit.planned.length >= SUMMON_HORIZON - 1 + worth.cover) return { credit, delta: 0 }
+	const planned = [...credit.planned, proteinGain(env, node.state, step, worth.boost)]
+	const value = summonValue(worth, env.summon!.weights, { ...origin.summon!.facts, planned })
+	return { credit: { at: credit.at, planned, value }, delta: (TURN_WEIGHTS[credit.at] ?? 0) * (value.total - credit.value.total) }
+}
+
+/**
+ * Gain de la protéine d'un bulbe (+`gain` de force) sur mon étape `step` depuis `state` : dégâts utiles de l'étape relue avec et sans lui
+ * (`stepReader` : sa case, sa cible, ses PT ; plafonnés aux PV). 0 sans tir, ou si un bonus de force (hors bonus d'arme) est actif ou lancé ce
+ * tour : la protéine ne s'empile pas.
+ */
+function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number): number {
+	if (step.target === null || step.plan.variant.buffs.some((buff) => buff.stat === "strength") ||
+		state.buffs.some((buff) => buff.stat === "strength" && buff.item === undefined && buff.turns > 0)) return 0
+	const read = stepReader(env, state, step)
+	return read === null ? 0 : Math.max(0, read({ strength: gain, agility: 0, tp: 0 }).damage - read(NO_DELTA).damage)
 }
 
 /**

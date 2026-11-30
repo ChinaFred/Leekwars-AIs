@@ -98,6 +98,25 @@ test("protein: it covers 2 of my turns (not 1); the value follows the turns cove
 	assert.equal(summonValue(worth, weights, { ...facts, boosted: true }).boost, 0, "my strength is already boosted: no stacking")
 })
 
+// Fiche 124, commit 1 : la protéine vaut les dégâts que je prévois sur les tours qu'elle couvre. Lancée au meilleur des tours du bulbe t = 0
+// à 3 (à sa survie S(t)), elle couvre mes tours t + 1 et t + 2 après l'invocation. Un tour que l'enchaînement simule donne son gain relu
+// (`planned`) ; un autre suit le modèle de contact de la fiche 109 : 0,33 × D̂ × 90 / (100 + force) à partir de mon premier tour de tir
+// (`contact`), 0 avant ; chaque tour au poids que lui donne le faisceau (`discount` : invocation au tour 1, 0,6 puis 0,4). Avant : D̂ sur ses
+// 2 tours, même à 25 cases de l'ennemi (combat 55102847, tour 1 : 39,0 de protéine sur 46,6).
+test("protein (fiche 124): the turns the chain simulates give their gain, the others the contact model; far from the enemy, a late cast", () => {
+	const contactGain = BULB_BEHAVIOR.boost * facts.damage * worth.boost / (100 + facts.force)
+	const chain = [0.6, 0.4, 0.4, 0.4, 0.4]
+	const boostOf = (extra) => summonValue(worth, weights, { ...facts, ...extra }).boost
+	near(boostOf({}), 2 * contactGain, "no first shot turn nor planned gain: a shot on each of my 2 next turns, as before")
+	near(boostOf({ contact: 4, discount: chain }), BULB_SURVIVAL[3] * 0.8 * contactGain,
+		"first shot on my 4th next turn: cast on the 4th turn of the bulb (survival 0.63), my turns 4 and 5 at 0.4")
+	near(boostOf({ planned: [27, 27], discount: chain }), 27, "planned gains on the 2 turns after the summon, at the weights of the chain")
+	near(boostOf({ planned: [0, 0], discount: chain }), BULB_SURVIVAL[2] * 0.8 * contactGain,
+		"the chain plans no shot on my 2 next turns: the bulb casts it later, on turns beyond the chain (contact model)")
+	assert.equal(boostOf({ planned: [0, 0, 0, 0, 0], discount: chain }), 0, "no shot on any turn it could cover: 0")
+	assert.equal(summonValue(worth, weights, { ...facts, planned: [27, 27], boosted: true }).boost, 0, "already boosted: no stacking")
+})
+
 test("heal: never beyond what I miss (plus the damage I take): intact, the heal value is 0", () => {
 	assert.equal(summonValue(worth, weights, facts).heal, 0, "intact, nothing exposed")
 	const heal = (extra) => summonValue(worth, weights, { ...facts, ...extra }).heal
