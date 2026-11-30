@@ -10,7 +10,7 @@ depend_de: [04, 02]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: oui
-etat: a-faire
+etat: fait
 ---
 # 05 · Mesurer le coût en opérations hors ligne et retirer les aides de mesure mortes
 

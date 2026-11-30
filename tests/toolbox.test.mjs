@@ -27,24 +27,8 @@ const constants = await import("../dist/Toolbox/Constants.js")
 const debug = await import("../dist/Toolbox/Debug.js")
 const speeches = await import("../dist/Toolbox/Speeches.js")
 
-test("debug helpers report operation use and preserve debug color constants", () => {
+test("debug color constants are preserved", () => {
 	assert.equal(constants.COLORS.DEBUG, colors.at(-1))
-
-	debug.DEBUGS.OPERATIONS = true
-	const operations = new debug.Operations("planner", true)
-	globalThis.System.operations = 40
-	operations.debugOperations()
-	debug.DEBUGS.OPERATIONS = false
-
-	assert.equal(logs.length, 2)
-	assert.match(logs[0][0], /planner - # Operations: 30/)
-	assert.match(logs[1][0], /40\/100 \(40%\)/)
-	assert.equal(pauses, 1)
-
-	const beforeTurn = logs.length
-	debug.debugBeginTurn()
-	debug.debugEndTurn()
-	assert.equal(logs.length - beforeTurn, 7)
 })
 
 test("operations line: format and percentage (0, partial, 100 %, max 0 or missing)", () => {

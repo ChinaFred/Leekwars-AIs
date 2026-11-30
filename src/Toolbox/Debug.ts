@@ -1,12 +1,10 @@
 // @version:5.8
-// file version: 8
-import { COLORS } from "./Constants.js"
+// file version: 9
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
 import { pauseFight } from "./Marker.js"
 
 export const DEBUGS = {
-	CONST_DEBUG_PAUSE: false,
-	OPERATIONS: false
+	CONST_DEBUG_PAUSE: false
 }
 
 /**
@@ -172,74 +170,7 @@ export function logTurnRam(): void {
 	}
 }
 
-export class Operations {
-	private readonly startCount = System.operations
-	private readonly text: string
-	private readonly paused: boolean
-
-	constructor(text = "", paused = false) {
-		this.text = text
-		this.paused = paused
-	}
-
-	debugOperations(): void {
-		if (!DEBUGS.OPERATIONS) {
-			return
-		}
-		const operations = System.operations
-		if (isLogEnabled(LOG_CONTEXT.OPERATIONS)) {
-			const used = operations - this.startCount
-			const percentage = Math.floor(operationsPercentage(operations, System.maxOperations))
-			log(`${this.text} - # Operations: ${used}`, LOG_CONTEXT.OPERATIONS, { color: COLORS.DEBUG })
-			log(`Total # of operations: ${operations}/${System.maxOperations} (${percentage}%)`, LOG_CONTEXT.OPERATIONS, { color: COLORS.DEBUG })
-		}
-		if (this.paused) {
-			// Pause historique : drapeau DEBUGS.OPERATIONS (déjà vérifié ci-dessus) ET contexte OPERATIONS actif.
-			pauseFight(LOG_CONTEXT.OPERATIONS, DEBUGS.OPERATIONS)
-		}
-	}
-}
-
 export function debugPause(): void {
 	// Pause historique : drapeau DEBUGS.CONST_DEBUG_PAUSE (faux par défaut) ET contexte SYSTEM actif.
 	pauseFight(LOG_CONTEXT.SYSTEM, DEBUGS.CONST_DEBUG_PAUSE)
-}
-
-export function debugBeginTurn(): void {
-	if (!isLogEnabled(LOG_CONTEXT.SYSTEM)) {
-		return
-	}
-	const green = { color: Color.rgb(0, 255, 0) }
-	log("*********************************************", LOG_CONTEXT.SYSTEM, green)
-	log(() => `********** Tour ${Fight.turn}`, LOG_CONTEXT.SYSTEM, green)
-	log(() => `********** ${Fight.me.name} (${Fight.me.id})`, LOG_CONTEXT.SYSTEM, green)
-	log("*********************************************", LOG_CONTEXT.SYSTEM, green)
-}
-
-export function debugEndTurn(): void {
-	const green = { color: Color.rgb(0, 255, 0) }
-	log(() => `End Turn ${Fight.turn}`, LOG_CONTEXT.SYSTEM, green)
-	log("-------", LOG_CONTEXT.SYSTEM, green)
-	log(() => `OPERATIONS: ${System.operations}/${System.maxOperations}`, LOG_CONTEXT.OPERATIONS, green)
-	debugPause()
-}
-
-export function debugSet<T>(text: string, values: Iterable<T>): void {
-	if (!isLogEnabled(LOG_CONTEXT.DEBUG)) {
-		return
-	}
-	log("Debug set", LOG_CONTEXT.DEBUG)
-	for (const value of values) {
-		log(`${text} ${String(value)}`, LOG_CONTEXT.DEBUG)
-	}
-	log("fin debug set", LOG_CONTEXT.DEBUG)
-}
-
-export function debugMap<K, V>(text: string, values: ReadonlyMap<K, V>): void {
-	if (!isLogEnabled(LOG_CONTEXT.DEBUG)) {
-		return
-	}
-	for (const [key, value] of values) {
-		log(`${text} ${String(key)} : ${String(value)}`, LOG_CONTEXT.DEBUG)
-	}
 }
