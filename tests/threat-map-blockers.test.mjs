@@ -10,6 +10,8 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4
 globalThis.Fight = { turn: 1 }
 
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
+const { buildThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
@@ -148,4 +150,50 @@ test("book: my shot that kills a body on the enemy's path frees it, the danger o
 	// La carte elle-même : sans le corps de A, la part de B est relue (contact en (3,0), deux coups).
 	const [freed] = map.withoutBodies(me.cell, [{ id: blocker.id, x: 5, y: 0 }])
 	assert.deepEqual([freed.enemyId, freed.damage, freed.shotCell.x], [runner.id, 200, 3])
+})
+
+test("enemy MP chip, exact: the danger equals the best of the map without the chip and the map at MP + gain with its TP paid", () => {
+	// Oracle sans option : deux cartes séparées, l'une sans les bottes (PM de base), l'autre à PM + 2 et 3 PT de moins. Murs et armes tirés
+	// au hasard (graine fixe) ; une puce de force les accompagne (configuration couverte : l'option de PM ne lit que ses cases en plus).
+	let seed = 7
+	const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
+	let raised = 0
+	const protein = { id: 60, name: "protein", cost: 3, cooldown: 0, minRange: 0, maxRange: 0, needsLos: false, launchType: 7, maxUses: -1,
+		features: [{ type: 6, minValue: 50, maxValue: 50, turns: 2 }] }
+	for (let round = 0; round < 6; round++) {
+		const cells = new Map()
+		for (let x = 0; x < 17; x++) for (let y = 0; y < 17; y++) {
+			const obstacle = random() < 0.15 && !(x === 3 && y === 8) && !(x === 13 && y === 8)
+			cells.set(`${x},${y}`, { id: y * 17 + x, x, y, obstacle, entity: null })
+		}
+		const cellAt = (x, y) => cells.get(`${x},${y}`) ?? null
+		const sight = (from, to) => {
+			const steps = 2 * Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y))
+			for (let i = 1; i < steps; i++) {
+				if (cellAt(Math.round(from.x + (to.x - from.x) * i / steps), Math.round(from.y + (to.y - from.y) * i / steps))?.obstacle) return false
+			}
+			return true
+		}
+		globalThis.Field = { cellFromXY: cellAt, lineOfSight: sight }
+		const me = { id: 1, cell: cellAt(13, 8), summoned: false }
+		const foe = { id: 2, cell: cellAt(3, 8) }
+		me.cell.entity = me
+		foe.cell.entity = foe
+		const minRange = 1 + Math.floor(random() * 3)
+		const weapon = { id: 70 + round, name: "w", cost: 2 + Math.floor(random() * 4), minRange, maxRange: minRange + Math.floor(random() * 6),
+			needsLos: random() < 0.6, launchType: 7, maxUses: -1, features: [{ type: 1, minValue: 10, maxValue: 30 }] }
+		const mp = 2 + Math.floor(random() * 3)
+		const enemy = (tp, moves, boosts) => ({ id: 2, name: "e", strength: 0, tp, weapon, chips: [], boosts,
+			reachable: computeReachableCells(foe, moves, 1, { ignoreEntityId: me.id }) })
+		const mine = computeReachableCells(me, 3, 1)
+		const withChip = buildThreatMap(me, mine, [enemy(10, mp, [boots, protein])], 1)
+		const without = buildThreatMap(me, mine, [enemy(10, mp, [protein])], 1)
+		const paid = buildThreatMap(me, mine, [enemy(7, mp + 2, [protein])], 1)
+		for (const { cell } of mine.entries()) {
+			const expected = Math.max(without.dangerAt(cell), paid.dangerAt(cell))
+			assert.equal(withChip.dangerAt(cell), expected, `tirage ${round}, case (${cell.x},${cell.y})`)
+			if (expected > without.dangerAt(cell)) raised++
+		}
+	}
+	assert.ok(raised > 0, "des cases où les bottes comptent")
 })

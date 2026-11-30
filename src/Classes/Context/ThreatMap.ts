@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -661,7 +661,10 @@ interface PreparedEnemy {
 	readonly shooter: Shooter
 	/** PM gagnés par les configurations de l'option (toutes le même gain) ; 0 : option de base. */
 	readonly mpGain: number
-	/** Zone dont viennent les cases de tir (`shotCells`) : `enemy.reachable`, ou sa zone à PM + `mpGain`, sans les corps `removed`. */
+	/**
+	 * Zone dont viennent les cases de tir (`shotCells`) : `enemy.reachable`, ou sa zone à PM + `mpGain`, sans les corps `removed` ; une option
+	 * de PM couverte par l'option de base (`covers`) ne garde que ses cases hors de la zone de base.
+	 */
 	readonly zone: ReachableCells
 	/** Corps tué avant de tirer (`bodyOption`) ; null : aucun. */
 	readonly killed: ThreatBody | null
@@ -951,18 +954,25 @@ function prepareOptions(
 	const start = enemy.reachable.startCell
 	const shooter: Shooter = { id: enemy.id, x: start.x, y: start.y }
 	const gains = [...new Set(variants.map((variant) => variant.mpGain))].sort((a, b) => a - b)
+	let base: PreparedEnemy | null = null
 	const options = gains.map((mpGain) => {
 		const zone = mpGain === 0 ? enemy.reachable
 			: computeReachableCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn, { ignoreEntityId: ownerId })
 		const own = variants.filter((variant) => variant.mpGain === mpGain)
+		const prepared = splash.length === 0 ? own : own.map((variant) => withSplash(variant, splash))
+		// Option de PM dont chaque configuration est couverte par une de l'option de base (`covers`) : depuis une case de la zone de base,
+		// elle ne fait jamais plus ; seules ses cases en plus sont parcourues (même part, moins de paires).
+		const known = base
+		const ring = known !== null && prepared.every((variant) => known.variants.some((rival) => covers(rival, variant)))
+		const cells = [...zone.entries()].map((entry) => entry.cell)
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain, zone, killed: null, removed: NO_BODIES, moved: false, top: 0,
-			variants: splash.length === 0 ? own : own.map((variant) => withSplash(variant, splash)), items, infos,
-			splash, minRange, maxRange, shotCells: [...zone.entries()].map((entry) => entry.cell),
+			enemy, shooter, mpGain, zone, killed: null, removed: NO_BODIES, moved: false, top: 0, variants: prepared, items, infos,
+			splash, minRange, maxRange, shotCells: ring ? cells.filter((cell) => known.zone.costAt(cell.x, cell.y) === null) : cells,
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 		}
 		option.top = topOf(option)
+		if (mpGain === 0) base = option
 		return option
 	})
 	if (bodies.length === 0 || provider === null) return options
@@ -995,12 +1005,14 @@ function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCells
 	const power = enemy.power ?? 0
 	const relative = Math.min(100, Number.isFinite(body.relativeShield) ? body.relativeShield : 0)
 	const absolute = Number.isFinite(body.absoluteShield) ? body.absoluteShield : 0
-	// L'item touche-t-il le corps depuis une case de tir de l'option, le corps en place ? Une fois par item.
+	// Toutes les cases de sa zone : celles d'une option de PM réduite à ses cases en plus (`prepareOptions`) comprises.
+	const cells = option.shotCells.length === zone.size ? option.shotCells : [...zone.entries()].map((entry) => entry.cell)
+	// L'item touche-t-il le corps depuis une case de sa zone, le corps en place ? Une fois par item.
 	const reaches = new Map<ShotItem, boolean>()
 	const canReach = (item: ShotItem): boolean => {
 		let found = reaches.get(item)
 		if (found === undefined) {
-			found = option.shotCells.some((cell) => provider.canHit(cell, body.cell, item, option.shooter))
+			found = cells.some((cell) => provider.canHit(cell, body.cell, item, option.shooter))
 			reaches.set(item, found)
 		}
 		return found
@@ -1046,7 +1058,7 @@ function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCells
 		: zone
 	const killing: PreparedEnemy = {
 		...option, killed: body, removed, zone: freed, moved: borders,
-		shotCells: freed === zone ? option.shotCells : [...freed.entries()].map((entry) => entry.cell),
+		shotCells: freed === zone ? cells : [...freed.entries()].map((entry) => entry.cell),
 		shooter: { id: enemy.id, x: start.x, y: start.y, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: 0,
 		plans: new Map(), hits: new Array<boolean>(option.hits.length).fill(false), outcomes: new Map(), fewer: new Map(),
 		plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -1061,6 +1073,9 @@ function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCells
  * corps, hors de S et de `target`. Faux : la relecture de la vue ne changerait rien sur cette case.
  */
 function sightMatters(option: PreparedEnemy, near: readonly BodyRef[], target: Cell): boolean {
+	const start = option.zone.startCell
+	// Case hors d'atteinte de toute case de tir : `bestThreat` la rejette aussitôt, rien à parcourir ici.
+	if (Math.abs(start.x - target.x) + Math.abs(start.y - target.y) - option.zone.mp > option.maxRange) return false
 	let reach = 0
 	for (const entry of option.splash) reach = Math.max(reach, entry.levels[entry.levels.length - 1]?.distance ?? 0)
 	const tx = target.x
@@ -1111,6 +1126,19 @@ function killVariant(variant: PreparedVariant, item: ShotItem, casts: number, sw
 }
 
 const NO_BODIES: readonly BodyRef[] = []
+
+/**
+ * La configuration `rival` fait-elle au moins autant que `variant` depuis toute case de tir, pour tout ensemble d'items qui touchent ?
+ * Force gagnée et PT restants au moins égaux, chaque arme et puce de `variant` (même rang d'item ou de niveau d'éclaboussure) présente chez
+ * `rival` avec des dégâts, des lancers au moins égaux et un changement d'arme au plus égal, aucune puce écartée chez elle (`MAX_MASK_CHIPS`).
+ */
+function covers(rival: PreparedVariant, variant: PreparedVariant): boolean {
+	if (rival.strengthGain < variant.strengthGain || rival.tpLeft < variant.tpLeft || rival.chips.length >= MAX_MASK_CHIPS) return false
+	return variant.weapons.every((weapon) => rival.weapons.some((other) => other.index === weapon.index && other.swapTp <= weapon.swapTp &&
+		other.candidate.damage >= weapon.candidate.damage && other.candidate.uses >= weapon.candidate.uses)) &&
+		variant.chips.every((chip) => rival.chips.some((other) => other.index === chip.index &&
+			other.candidate.damage >= chip.candidate.damage && other.candidate.uses >= chip.candidate.uses))
+}
 
 /** Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct). */
 function topOf(prepared: PreparedEnemy): number {
