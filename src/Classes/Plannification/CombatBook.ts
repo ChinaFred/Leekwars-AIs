@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
 
@@ -30,6 +30,8 @@ export interface BookItem {
 	readonly isWeapon: boolean
 	/** Dégâts moyens de base (sans statistique) de chaque feature DAMAGE ; leur somme = dégâts bruts à statistique 0. */
 	readonly hits: readonly number[]
+	/** Plus petite valeur (`minValue`) de chaque feature DAMAGE, même rang que `hits` : jet minimal d'un coup (`BookBeam.ts`) ; vide : poison pur. */
+	readonly lows: readonly number[]
 	readonly cost: number
 	readonly minRange: number
 	readonly maxRange: number
@@ -73,7 +75,7 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 			if (factor <= 0 || distance === last) continue
 			last = distance
 			const { launchType: _launchType, ...rest } = item
-			all.push({ ...rest, hits: item.hits.map((hit) => hit * factor), minRange: 0, needsLos: false, selfRadius: 0, splash: { of, distance, factor } })
+			all.push({ ...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, needsLos: false, selfRadius: 0, splash: { of, distance, factor } })
 		}
 	})
 	return all
@@ -88,11 +90,12 @@ export interface SplashGroup { readonly of: number; readonly levels: readonly nu
  */
 export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 	const hits: number[] = []
+	const lows: number[] = []
 	const poisonHits: number[] = []
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.DAMAGE) {
-			if (mean > 0) hits.push(mean)
+			if (mean > 0) { hits.push(mean); lows.push(Math.max(0, feature.minValue)) }
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
 			poisonHits.push(mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1))
@@ -104,7 +107,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 	if (hits.length === 0 || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {
-		ref: item, isWeapon: !isChip, hits, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
+		ref: item, isWeapon: !isChip, hits, lows, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
 		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0

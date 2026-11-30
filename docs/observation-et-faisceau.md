@@ -178,7 +178,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de
      `survie × (1000 + excès)` et, au classement des étapes comme des enchaînements, passe après tout candidat qui ne l'est pas :
-     un tour 1 mortel n'est choisi que si tous le sont.
+     un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal (rien d'exposé).
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers
    l'ennemi` seulement si le tour n'inflige aucun dégât. La pénalité létale s'ajoute dans tous les profils.
@@ -202,6 +202,14 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      boostée. Avec un bulbe déjà vivant (terrain ou invoqué dans l'enchaînement) : le caillou seul (rendements décroissants).
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque
    groupe d'actions. Cela évite qu'un plan qui investit (un boost par exemple) soit éliminé avant d'avoir payé.
+   Au **tour joué** seulement (`betterPlayedStep`, niveau 1 complet ou coupé par le budget), deux rangs passent avant le score : étape
+   non mortelle d'abord, puis étape qui **gagne le combat** (`outcome.won` : le dernier ennemi meurt avec la marge de 10 %). Le combat
+   s'arrête dès qu'une seule équipe vit : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après.
+   Une mise à mort sans la marge n'est pas promue, et les tours simulés gardent l'ordre du score (`betterStep`).
+   Entre deux étapes gagnantes (`betterWin`) : d'abord celle dont le **jet minimal** tue (`TurnStep.certain` : par lancer, chaque feature à
+   sa valeur minimale `BookItem.lows` × (1 + force / 100), sans critique, boucliers de la cible retirés à chaque coup, arrondi ; poison pur : 0 ;
+   avec une suite, chaque cible), puis le moindre danger de la case finale, la plus grande marge moyenne (dégâts moyens × critiques / PV), le
+   moins de PM, puis le score. Ni le score d'abord (un soin n'y vaut plus rien), ni le moins de PT (ils ne servent plus).
 
 ### Passage au tour simulé suivant
 
@@ -228,17 +236,21 @@ les tours imaginés.
 
 - Le niveau 1 est toujours complet. Le niveau 2 est toujours ouvert. Le niveau 3 est ouvert tant que le livre a
   consommé moins de 30 % des opérations, ou si un boost est en jeu.
+- Exception : si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche s'arrête là (`skipped level 2: turn 1 wins the fight`,
+  profondeur 1). Son nœud n'a plus d'ennemi vivant, il n'accumule plus rien, et le rang de victoire le garde premier : les niveaux
+  suivants ne changeraient pas le plan. Les autres nœuds gardent leur note du niveau 1 ; ils ne servent que si le contrôle du laser écarte le plan.
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour ;
   aucune recherche ne dépasse `searchGlobalCap()` (`OPS_BUDGET.SEARCH_GLOBAL` moins la réserve du chef ; `ExecutionBudget.ts`).
   Marge sur le coût mesuré d'un nœud (`NODE_COST_MARGIN`) : 0,55 (avant 0,7), rapport niveau 3 / niveau 2 mesuré.
 - Avant d'ouvrir un niveau, on estime le coût d'un nœud d'après le niveau précédent. Si le budget ne couvre pas tous les
   nœuds, seuls les meilleurs sont développés. Un niveau coupé en cours est abandonné : le niveau précédent, complet,
-  reste valable. Chaque coupure écrit une ligne `SEARCH CUT`.
+  reste valable. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes déjà construites, sans jouer le tour de mes bulbes
+  (aucun budget de plus après la coupure).
 
 ### Choix du meilleur plan
 
-- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 non mortel d'abord, puis le score total, puis le danger du
-  tour 1. Ni les PT ni les PM n'y entrent.
+- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 non mortel d'abord, puis tour 1 gagnant (`outcome.won`), puis le
+  score total, puis le danger du tour 1. Ni les PT ni les PM n'y entrent. Deux tours 1 gagnants : `betterWin`, comme au tri des étapes.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : la cible désignée, sinon l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`), puces, protections,
@@ -247,8 +259,8 @@ les tours imaginés.
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou
   si les alliés touchés coûtent plus que l'ennemi ne rapporte (dégâts de la cible du laser seulement). Un plan à deux armes dont l'une
   est un laser est écarté, comme une suite qui tire au laser (`[Book] follow-up with a laser: fallback`).
-- Si la meilleure suite ne fait rien ce tour-ci, ou si aucun plan n'existe, le plan de repli `planAct` joue : un tour
-  n'est jamais perdu.
+- Si la meilleure suite ne fait rien ce tour-ci (ni tir, boost, soutien, soutien d'allié, invocation ni déplacement), ou si aucun plan
+  n'existe, le plan de repli `planAct` joue : un tour n'est jamais perdu. Un tour 1 fait du seul soin ou boost d'un allié, lancé sans bouger, est exécuté.
 
 Lignes de journal (contexte `planning`) :
 
@@ -263,9 +275,9 @@ Lignes de journal (contexte `planning`) :
   Niveau coupé : `rest` porte aussi le raffinement inachevé du nœud coupé. `selectNodes`, en fin de niveau, vient après la mesure : il n'est compté dans aucun niveau.
   Enfin les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score]` : les 5 suites gardées. Un score très négatif
-  (autour de −1000) signale que le plan est létal.
+  (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le combat.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi.
-- `[Book] chosen: ...` : le plan retenu. Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible ;
+- `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la cible ;
   `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa
   valeur moyenne (`BookSummonValue.ts`) : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou avant moyenne de cycle.

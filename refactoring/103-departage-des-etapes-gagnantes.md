@@ -10,7 +10,7 @@ depend_de: [102]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 103 · Entre deux étapes gagnantes, garder celle dont le jet minimal tue
 

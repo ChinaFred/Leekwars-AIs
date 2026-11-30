@@ -10,7 +10,7 @@ depend_de: [101]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 102 · Une mise à mort certaine du dernier ennemi passe devant toute autre étape
 

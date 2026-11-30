@@ -133,11 +133,13 @@ test("objectives: unit scores and different choices on the same state", () => {
 	assert.ok(OBJECTIVES.heal.score(hurt) > OBJECTIVES.heal.score(hit))
 	assert.ok(OBJECTIVES.survival.score(exposed) < OBJECTIVES.damage.score(exposed), "la survie pèse plus le danger")
 	assert.deepEqual(Object.keys(OBJECTIVES).sort(), ["damage", "heal", "support", "survival"])
+	// Ennemi à 1000 PV (avant : 30 PV, tuable ce tour) : face à un dernier ennemi tuable, le rang de victoire donne le même tour 1 à tous
+	// les objectifs (fiche 102) ; ce test garde son intention, des objectifs qui choisissent différemment sur un même état.
 	const pick = (objective) => {
-		const w = world({ life: 100, chips: [cure(20)], enemies: [[9, 5, 30]], danger: () => 20 })
+		const w = world({ life: 100, chips: [cure(20)], enemies: [[9, 5, 1000]], danger: () => 20 })
 		return planBeam(w.me, w.context, w.profile, { depth: 1, objective }).result.best.steps[0]
 	}
-	assert.equal(pick(OBJECTIVES.damage).supports.length, 0, "dégâts : tuer sans soigner")
+	assert.equal(pick(OBJECTIVES.damage).supports.length, 0, "dégâts : tirer sans soigner")
 	assert.equal(pick(OBJECTIVES.heal).supports.length, 1, "soin : cure d'abord")
 })
 
@@ -485,17 +487,55 @@ test("flee without a shot loses against a non-lethal shot, wins when every shot 
 	assert.ok(flee.outcome.progress < 0 && flee.fleePenalty === 0, "fuite justifiée : aucune pénalité")
 })
 
-test("flee penalty: only a retreat without damage, heal or shield at turn 1", () => {
-	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, lethal: false, score: 10, fleePenalty: 0, ...extra })
+// L'exemption vaut pour une ACTION lancée ce tour (soin, bouclier, soutien d'allié, invocation), pas pour un reste de bouclier déjà actif
+// (`outcome.shield` crédite tous les boucliers actifs) : la pénalité lit `supports`, `allyAid` et `summon` de l'étape.
+test("flee penalty: only a retreat without damage or protective action at turn 1", () => {
+	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, lethal: false, score: 10, fleePenalty: 0,
+		supports: [], allyAid: null, summon: null, ...extra })
 	const shooter = step({ damage: 40 }, { score: 5 })
-	const sink = [step({ progress: -3 }), step({ progress: 2 }), step({ progress: 0 }), step({ progress: -3, heal: 20 }), step({ progress: -3, shield: 8 }),
+	const sink = [step({ progress: -3 }), step({ progress: 2 }), step({ progress: 0 }),
+		step({ progress: -3, heal: 20 }, { supports: [{}] }), step({ progress: -3, shield: 8 }, { supports: [{}] }),
+		step({ progress: -3 }, { allyAid: {} }), step({ progress: -3 }, { summon: {} }),
+		step({ progress: -3, shield: 8 }),
 		step({ progress: -3, damage: 5 }), shooter, step({ progress: -3 }, { lethal: true })]
 	penalizeFleeNoShot(sink)
-	assert.deepEqual(sink.map((s) => s.fleePenalty), [40, 0, 0, 0, 0, 0, 0, 40])
+	assert.deepEqual(sink.map((s) => s.fleePenalty), [40, 0, 0, 0, 0, 0, 0, 40, 0, 0, 40],
+		"un reste de bouclier sans action lancée n'exempte plus ; un soin, un bouclier, un soutien d'allié ou une invocation lancés exemptent")
 	assert.equal(sink[0].score, 10 - 40 * FLEE_NO_SHOT_WEIGHT)
 	const lethalOnly = [step({ progress: -3 }), step({ damage: 40 }, { lethal: true })]
 	penalizeFleeNoShot(lethalOnly)
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
+})
+
+// Reste de bouclier actif : il ne lève pas la pénalité de fuite, le tir reste retenu comme sans bouclier (aux profondeurs 1 et 3).
+test("flee penalty: an active shield left on me does not lift it, the shot is still chosen", () => {
+	for (const depth of [1, 3]) {
+		const pick = (effects) => {
+			const w = world({ me: [4, 5], chips: [], enemies: [[10, 5, 1000]], danger: (cell) => cell.x <= 3 ? 10 : 150, effects })
+			w.profile.allowHiding = false
+			return planBeam(w.me, w.context, w.profile, { deepen: depth > 1, depth }).result.best.steps[0]
+		}
+		const bare = pick([])
+		assert.ok(bare.outcome.damage > 0 && bare.finalCell.x === 4, `depth ${depth}: without shield the shot from (4,5) wins`)
+		const shielded = pick([{ type: Effect.ABSOLUTE_SHIELD, value: 5, turns: 2 }])
+		assert.ok(shielded.outcome.damage > 0 && shielded.finalCell.x === 4, `depth ${depth}: the shield left on me does not make the flight win`)
+		assert.equal(shielded.fleePenalty, 0)
+	}
+})
+
+// Une étape qui recule en soignant un allié lance une action : pas de pénalité (`allyHeal` n'était pas lu).
+test("flee penalty: a retreat that heals an ally is not penalized, a plain retreat is", () => {
+	const w = world({ me: [4, 5], chips: [cure()], enemies: [[10, 5, 1000]], danger: (cell) => cell.x <= 3 ? 10 : 150 })
+	w.profile.allowHiding = false
+	const ally = { id: 7, name: "ally", life: 100, maxLife: 300, effects: [], launchedEffects: [], cell: w.cells.get("2,7") }
+	ally.cell.entity = ally
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [ally] })
+	const retreats = run.trace.candidates.filter((step) => step.outcome.damage === 0 && step.outcome.progress < 0)
+	const healing = retreats.filter((step) => step.allyAid !== null)
+	assert.ok(healing.length > 0, "a retreat heals the ally")
+	assert.ok(healing.every((step) => step.fleePenalty === 0), healing.map((step) => step.fleePenalty).join(","))
+	assert.ok(retreats.some((step) => step.allyAid === null && step.supports.length === 0 && step.summon === null && step.fleePenalty > 0),
+		"a plain retreat is penalized")
 })
 
 test("a defensive enemy that fled last turn retreats at the simulated turns, the others advance", async () => {
@@ -702,6 +742,42 @@ test("summon in the beam: a clearly better combo in range is kept, the summon ca
 	assert.ok(top.score < 156, "against 2 shots (156)")
 	assert.equal(best.score.toFixed(2), "312.00")
 	assert.ok(withSummon.score < best.score)
+})
+
+// Tour 1 coupé par le budget avec un bulbe à moi vivant : les étapes déjà construites sont gardées sans jouer le tour du bulbe
+// (`nextState` compterait encore du budget et lèverait `BookCut` une seconde fois, hors du `try`).
+test("cut at turn 1 with a bulb of mine alive: no exception, the steps already built are kept", () => {
+	const cutWith = (workLimit) => {
+		const w = world({ chips: [punyBulb(bulbKit())], strength: 160 })
+		w.me.level = 49
+		w.me.summon = () => 1
+		const field = [bulbOnField(w, 7, [4, 5])]
+		Fight.getAllies = () => [w.me, ...field]
+		return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 1, workLimit, bulbProfile })
+	}
+	const run = cutWith(30)
+	assert.equal(run.result.cut, "work limit")
+	assert.equal(run.result.depth, 1)
+	assert.ok(run.result.beam.length >= 1, "the cut turn 1 keeps its steps")
+	for (const workLimit of [2, 60, 120, 256]) assert.doesNotThrow(() => cutWith(workLimit), `work limit ${workLimit}`)
+})
+
+// Un groupe « tir + soutien d'allié » porte un seul nom au tour 1, sur place comme en repli : `selectTop` garde le meilleur de chaque
+// groupe, et deux noms pour le même groupe y occuperaient deux places du faisceau.
+test("ally support group: the retreat step of a shot + ally heal keeps the name of its group", () => {
+	const w = world({ chips: [cure()], danger: (c) => (Math.abs(c.x - 10) + Math.abs(c.y - 5) <= 4 ? 60 : 0) })
+	w.me.weapon = { ...gun(), minRange: 1, maxRange: 3 }
+	w.me.weapons = [w.me.weapon]
+	const ally = { id: 7, name: "ally", life: 100, maxLife: 300, effects: [], launchedEffects: [], cell: w.cells.get("6,7") }
+	ally.cell.entity = ally
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 1, allies: [ally] })
+	const aided = run.trace.candidates.filter((step) => step.allyAid !== null && step.combo.items.length > 0 && step.supports.length === 0 &&
+		step.summon === null && step.shields.length === 0)
+	assert.ok(aided.some((step) => step.finalCell === step.shotCell), "a candidate shoots and heals in place")
+	assert.ok(aided.some((step) => step.finalCell !== step.shotCell), "a candidate shoots, heals and retreats")
+	assert.equal(new Set(aided.map((step) => step.group)).size, 1, [...new Set(aided.map((step) => step.group))].join(" "))
+	const group = aided[0].group
+	assert.equal(run.result.beam.filter((node) => node.steps[0].group === group).length, 1, "one step of this group in the beam")
 })
 
 // (a) Avant, le tour du bulbe invoqué était joué à chaque tour simulé (`bulbsRound`) : sa valeur croissait avec la profondeur (1 tour à
@@ -911,4 +987,190 @@ test("summon with a follow-up (finish A, then hit B): the follow-up gives up its
 	// 11 PT : rock (5) + invocation (6), plus rien pour B : la suite disparaît, A reste achevé.
 	const poor = summonsOn(11)
 	assert.ok(poor.steps.length > 0 && poor.steps.every((step) => step.follow === null && step.tpUsed === 11))
+})
+
+// Rang de victoire (fiche 102). Le combat s'arrête dès qu'une seule équipe vit : une étape du tour joué qui tue le dernier ennemi avec la
+// marge (`outcome.won`) passe devant toute autre étape non mortelle, quel que soit le score. Avant, son nœud cessait d'accumuler pendant que
+// les autres ajoutaient leurs tours 2 et 3 (cas a), ou un soin, une invocation ou un progrès du même tour valait plus qu'elle (cas b).
+
+// (a) Conditions du combat 55084979, tour 12, dans un monde simplifié : dernier ennemi à 13 PV (200 max), soigneur immobile (soin simulé
+// 31,5). Seule la puce de portée 10 l'atteint, en avançant de 2 cases dans un danger de 108. Avant : « avancer sans tirer, puis tuer
+// 44,5 PV au tour 2 » valait 41,3 contre 19,5 (le soin simulé grossit la mise à mort promise).
+const winSpark = () => chip(31, "spark", 3, 0, [feature(1, 20, 20)], { minRange: 0, maxRange: 10 })
+const healerWorld = () => world({ me: [2, 5], chips: [winSpark()], enemies: [[14, 5, 13, { maxLife: 200 }]],
+	danger: (cell) => Math.abs(cell.x - 14) + Math.abs(cell.y - 5) <= 10 ? 108 : 0 })
+const healerOptions = { depth: 3, deepen: true, healOf: () => 31.5, stanceOf: () => "defensive", approaching: () => false, retreating: () => false }
+
+test("victory rank (a), enemy healer: the sure kill of the last enemy is played now, not delayed for a bigger kill at a simulated turn", () => {
+	let w = healerWorld()
+	const best = planBeam(w.me, w.context, w.profile, healerOptions).result.best
+	assert.equal(best.steps[0].outcome.won, true)
+	assert.equal(best.steps[0].lethal, false, "a winning turn exposes nothing, whatever the danger of its cell")
+	w = healerWorld()
+	const plan = planWithBook(w.me, w.context, w.profile, healerOptions)
+	assert.equal(plan.usefulDamage, 13)
+	assert.deepEqual(plan.chips.map((c) => c.name).slice(0, 1), ["spark"])
+})
+
+// (b) Invocation : dernier ennemi à 5 PV à 4 cases, 8 PT, bulbe prêt. Avant : « invoquer sans tirer » valait 30,6 contre 7,5, dès la profondeur 1.
+test("victory rank (b), summon ready: the winning shot is played, without the summon", () => {
+	const summonWorld = () => {
+		const w = world({ tp: 8, chips: [punyBulb(bulbKit())], strength: 160, enemies: [[10, 5, 5, { maxLife: 300 }]] })
+		w.me.level = 49
+		w.me.summon = () => 1
+		return w
+	}
+	let w = summonWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, bulbProfile })
+	const top = topSummon(run)
+	assert.ok(top !== undefined && top.score > 7.5, "the summon without a shot is a candidate worth more than the kill (5 x 1.5)")
+	const first = run.result.best.steps[0]
+	assert.equal(first.outcome.won, true)
+	assert.equal(first.summon, null)
+	w = summonWorld()
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 1, bulbProfile })
+	assert.deepEqual([plan.usefulDamage, plan.summon], [5, undefined])
+})
+
+// (b) Soin : poids de Poireautecteur (`selfHeal` 2), blessé à 120 / 218, bandage prêt, ennemi à 10 PV à portée, danger nul. Avant : trois
+// tours de bandage passaient devant (102,0 contre 66,0 pour « bandage + tir gagnant » qui s'arrêtait au tour 1).
+test("victory rank (b), heal valued 2: the turn played wins instead of healing for three turns", () => {
+	const bandage = () => chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { maxRange: 6 })
+	const healWorld = () => {
+		const w = world({ life: 120, chips: [bandage()], enemies: [[10, 5, 10, { maxLife: 300 }]] })
+		w.me.maxLife = 218
+		w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
+		return w
+	}
+	let w = healWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	assert.equal(run.result.best.steps[0].outcome.won, true)
+	w = healWorld()
+	assert.equal(planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true }).usefulDamage, 10)
+})
+
+// Prudence : le rang lit `won` (dégâts moyens >= 1,1 x PV), jamais `kills`. Ennemi à 61 PV pour 61 de dégâts moyens (3 tirs de 20 et une
+// puce de 1, portée 3) : mise à mort SANS la marge. Elle reste jugée par le score seul : retenue quand elle est le meilleur plan, écartée
+// quand sa case expose trop (danger 250 à 4 cases ou moins, sans repli après tir : 91,5 − 125 contre 60 pour trois tirs à l'abri). Passe
+// avant et après le changement.
+test("victory rank, caution: a kill without the 10 % margin is not promoted, the score alone decides", () => {
+	const one = () => chip(40, "one", 1, 5, [feature(1, 1, 1)], { maxRange: 3 })
+	const first = (danger, depth) => {
+		const w = world({ tp: 13, chips: [one()], enemies: [[10, 5, 61, { maxLife: 300 }]],
+			danger: (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 4 ? danger : 0 })
+		w.profile.allowHiding = false
+		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: depth > 1 })
+		assert.ok(run.trace.candidates.some((step) => step.outcome.kills && !step.outcome.won && !step.lethal), "a kill without margin is a candidate")
+		assert.ok(run.trace.candidates.every((step) => !step.outcome.won), "no winning step")
+		return run.result.best.steps[0]
+	}
+	for (const depth of [1, 3]) {
+		const safe = first(0, depth)
+		assert.deepEqual([safe.outcome.kills, safe.outcome.won, safe.outcome.damage, safe.score], [true, false, 61, 91.5], `depth ${depth}`)
+		const exposed = first(250, depth)
+		assert.deepEqual([exposed.outcome.kills, exposed.outcome.damage, exposed.danger, exposed.score], [false, 60, 0, 60], `depth ${depth}`)
+	}
+})
+
+// Les deux tris des étapes du tour joué (niveau 1 complet, niveau 1 coupé par le budget) portent le rang. Ennemi à 4 PV à 13 cases, 7 PM :
+// « avancer de 6 cases sans tirer » vaut 7,5, « avancer de 7 et gagner » 6. Largeur 1 : une seule étape passe le tri, celle qui gagne.
+test("victory rank: both sorts of the played turn carry it (complete level 1, level 1 cut by the budget)", () => {
+	const farWorld = () => world({ me: [3, 5], mp: 7, enemies: [[16, 5, 4, { maxLife: 300 }]] })
+	let w = farWorld()
+	const full = planBeam(w.me, w.context, w.profile, { depth: 1, width: 1 })
+	assert.ok(full.trace.candidates.some((step) => step.outcome.damage === 0 && step.score > 6), "advancing without a shot is worth more than the kill (4 x 1.5)")
+	assert.equal(full.result.cut, null)
+	assert.equal(full.result.best.steps[0].outcome.won, true)
+	w = farWorld()
+	const cut = planBeam(w.me, w.context, w.profile, { depth: 1, width: 1, workLimit: full.work - 1 })
+	assert.equal(cut.result.cut, "work limit")
+	assert.equal(cut.result.best.steps[0].outcome.won, true, "cut level 1: the winning step already built is kept first")
+})
+
+// Avec le rang, un tour 1 gagnant en tête du niveau 1 ne peut plus être délogé par les niveaux suivants : ils ne sont pas ouverts.
+test("victory rank: a winning turn 1 stops the search after level 1, with the reason; without one, the levels are opened as before", () => {
+	let w = healerWorld()
+	const won = planBeam(w.me, w.context, w.profile, healerOptions)
+	assert.equal(won.result.depth, 1)
+	assert.equal(won.result.levels.length, 1)
+	assert.equal(won.result.skipped, "level 2: turn 1 wins the fight")
+	assert.equal(won.result.best.steps.length, 1)
+	// Même monde, ennemi à 100 PV (3 x 20 ne le tuent pas) : aucune étape gagnante, les trois niveaux sont ouverts.
+	w = world({ me: [2, 5], chips: [winSpark()], enemies: [[14, 5, 100, { maxLife: 200 }]] })
+	const open = planBeam(w.me, w.context, w.profile, healerOptions)
+	assert.equal(open.result.depth, 3)
+	assert.equal(open.result.skipped, null)
+	assert.ok(open.work > won.work, "the stop saves the work of levels 2 and 3")
+})
+
+test("victory rank, journal: a winning step is marked `won` in the beam and chosen lines, the other steps are unchanged", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		let w = healerWorld()
+		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, healerOptions))
+		const beam = lines.filter((line) => line.startsWith("[Book] beam "))
+		assert.match(beam[0], /^\[Book\] beam 19\.5: \[\d+>\d+ spark\+spark\+spark dmg 13\.0 heal 0\.0 danger 0 s 19\.5 won\]$/, lines.join("\n"))
+		assert.ok(beam.slice(1).some((line) => !line.includes(" won]")), "a step that does not win has no marker")
+		assert.match(lines.find((line) => line.startsWith("[Book] chosen")), /^\[Book\] chosen: \[.* s 19\.5 won\]$/)
+		assert.ok(lines.some((line) => line.startsWith("[Book] profile") && line.endsWith("skipped level 2: turn 1 wins the fight")), lines.join("\n"))
+		w = world({ chips: [rock()] })
+		const plain = captureLines(() => planWithBook(w.me, w.context, w.profile, { depth: 1 }))
+		assert.ok(plain.some((line) => line.startsWith("[Book] chosen: [")))
+		assert.ok(plain.every((line) => !line.includes(" won]")), "no winning step against 1000 PV")
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
+// Départage des étapes gagnantes (fiche 103). `won` est jugé sur les dégâts moyens (>= 1,1 x PV) : entre deux étapes gagnantes, celle
+// dont le jet MINIMAL tue passe devant (puis le moindre danger, la plus grande marge moyenne, le moins de PM). Avant : le moins de PT.
+// Rejeu du combat 55082496, tour 12 : Kassbi à 327 PV, force 160, 10 PT ; magnum (5 PT, 25 à 40, 2 tirs, portée 1 à 8) ; protéine prête
+// (3 PT, +80 à 100 de force) ; flash en recharge ; dernier ennemi à 100 PV à 6 cases ; danger 273,79 partout. « magnum + protéine »
+// (8 PT, jet minimal 25 x 3,5 = 87,5, soit 88) était retenu devant « magnum + magnum » (10 PT, jet minimal 2 x 25 x 2,6 = 130), à la même
+// note 150 ; l'ennemi a survécu à 10 PV.
+const magnum = () => ({ id: 47, name: "magnum", cost: 5, minRange: 1, maxRange: 8, needsLos: false, launchType: 7, maxUses: 2, area: 1, features: [feature(1, 25, 40)] })
+const replayWorld = (chips = []) => {
+	const w = world({ life: 327, strength: 160, tp: 10, enemies: [[12, 5, 100, { maxLife: 300 }]], danger: () => 273.79,
+		chips: [chip(11, "protein", 3, 4, [feature(3, 80, 100, 2)]), chip(20, "flash", 3, 1, [feature(1, 32, 35)], { currentCooldown: 1 }), ...chips] })
+	const weapon = magnum()
+	w.me.weapon = weapon
+	w.me.weapons = [weapon]
+	w.me.maxLife = 327
+	return w
+}
+const firstOf = (run) => {
+	const step = run.result.best.steps[0]
+	return { names: names(run, step), boosts: step.boosts.map((b) => b.chip.name), supports: step.supports.map((s) => s.chip.name), won: step.outcome.won }
+}
+
+test("winning steps tie-break, replay of 55082496 T12: the combo whose minimal roll kills (magnum + magnum) is kept", () => {
+	let w = replayWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const boosted = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.combo.items.length === 1)
+	assert.ok(boosted !== undefined && boosted.score === 150 && boosted.tpUsed === 8, "magnum + protein wins on average, note 150, 8 PT")
+	assert.equal(boosted.certain, false, "minimal roll 88 < 100 PV")
+	assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true })
+	assert.deepEqual([run.result.best.steps[0].certain, run.result.best.steps[0].score], [true, 150], "minimal roll 130 >= 100 PV, same note")
+	w = replayWorld()
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	assert.deepEqual([plan.weaponShots, plan.boost?.chips?.length ?? 0], [2, 0], "two shots, no boost")
+})
+
+// Même monde, puce de soin à 2 PT et 27 PV manquants : « magnum + protéine + soin » (10 PT) gagne aussi en moyenne, à une note plus haute
+// (160 contre 150, crédit du soin) ; magnum + magnum reste retenu, au tri des étapes comme au classement des nœuds (`selectNodes`).
+test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnum + protein + heal at a higher note", () => {
+	const heal = () => chip(13, "cure", 2, 2, [feature(2, 20, 20)])
+	for (const depth of [1, 3]) {
+		const w = replayWorld([heal()])
+		w.me.life = 300
+		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: depth > 1 })
+		const healed = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.supports.length === 1)
+		assert.ok(healed !== undefined && healed.score === 160, `depth ${depth}: magnum + protein + heal wins on average at 160`)
+		assert.deepEqual(firstOf(run), { names: ["magnum", "magnum"], boosts: [], supports: [], won: true }, `depth ${depth}`)
+	}
 })

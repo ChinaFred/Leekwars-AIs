@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 46
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -54,8 +54,9 @@ export const NODE_COST_MARGIN = 0.55
  */
 export const IDLE_BOOST_SHOT_WEIGHT = 0.75
 /**
- * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (progrès < 0) et ne soigne ni ne protège
- * perd ce poids × les dégâts de la meilleure étape NON létale du même tour qui tire (`penalizeFleeNoShot`). Combat 55028419,
+ * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (progrès < 0) et ne lance ni soin ou bouclier,
+ * ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure étape NON létale du même tour qui tire
+ * (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419,
  * tour 8 : recul de 5 cases + protein (0 dégât) retenu à 158,4 contre un tir non létal de 93,9 dégâts écarté à 77,2 (danger
  * exposé 0,5 × 185,76). Valeur non calibrée.
  */
@@ -301,6 +302,8 @@ export interface TurnStep {
 	/** Danger de la case finale AVANT la mise à mort de ce tour (morts de l'état retirés) : relu par soin, bouclier et invocation ajoutés. */
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
+	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
+	readonly certain: boolean
 	readonly lethal: boolean
 	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
 	readonly limit: number
@@ -655,6 +658,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) })
 	}
+	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
+	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 	const score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + exposed - limit) : 0) + (summon?.value.total ?? 0)
@@ -666,11 +671,41 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, lethal, limit, score, fleePenalty: 0,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, certain, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
 		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second }
 	}
+}
+
+/**
+ * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
+ * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
+ * coup (relatif puis absolu, plancher 0), arrondi. Un poison pur n'inflige rien ce tour : 0.
+ */
+function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
+	const items = env.catalog.book.items
+	const factor = 1 + Math.max(0, force) / 100
+	const relative = Math.max(0, Math.min(100, target.enemy.relativeShield || 0))
+	const absolute = Math.max(0, target.enemy.absoluteShield || 0)
+	let total = 0
+	for (const index of combo.items) {
+		for (const low of items[index]!.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
+	}
+	return total
+}
+
+/**
+ * Le jet minimal tue-t-il chaque cible du plan (la cible, et celle de la suite s'il y en a une) ? Force du tour : base, boosts actifs
+ * et boosts lancés par la variante (`BoostItem.gain`, comme la table).
+ */
+function minRollKills(env: BeamEnv, p: Plan): boolean {
+	if (p.target === null) return false
+	let force = env.catalog.base.strength
+	for (const buff of p.state.buffs) if (buff.stat === "strength") force += buff.value
+	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
+	return minRollOf(env, p.combo, p.target, force) >= p.target.life &&
+		(p.follow === undefined || minRollOf(env, p.follow.combo, p.follow.target, force) >= p.follow.target.life)
 }
 
 /**
@@ -770,6 +805,36 @@ interface Rank {
 function betterStep(a: Rank, b: Rank): number {
 	return Number(a.lethal) - Number(b.lethal) ||
 		b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+}
+
+/**
+ * Étapes du TOUR JOUÉ seulement : non mortelle d'abord, puis l'étape qui gagne le combat (`outcome.won` : le dernier ennemi meurt avec
+ * la marge `KILL_MARGIN`), puis `betterStep`. Le combat s'arrête dès qu'une seule équipe vit (moteur : `State.isFinished`) : rien de ce
+ * qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après. C'est un rang, comme « mortel en dernier », parce
+ * qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire seulement imaginée ne
+ * passe devant rien.
+ */
+function betterPlayedStep(a: TurnStep, b: TurnStep): number {
+	return Number(a.lethal) - Number(b.lethal) || Number(b.outcome.won) - Number(a.outcome.won) ||
+		(a.outcome.won ? betterWin(a, b) : betterStep(a, b))
+}
+
+/** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
+function marginOf(step: TurnStep): number {
+	const critical = step.plan.critical
+	const first = step.target === null ? 0 : step.net * critical / step.target.life
+	return step.follow === null ? first : Math.min(first, step.follow.net * critical / step.follow.target.life)
+}
+
+/**
+ * Entre deux étapes gagnantes du tour joué (`won` est jugé sur la MOYENNE des dégâts) : d'abord celle dont le jet minimal tue
+ * (`TurnStep.certain`), puis le moindre danger de la case finale (si le jet échoue), la plus grande marge moyenne, le moins de PM, puis
+ * le score. Pas le score d'abord : il ne diffère que par des crédits sans valeur une fois le combat gagné (soin, soutien) ; ni le
+ * moins de PT : ceux qui restent ne servent à rien dans un tour qui gagne.
+ */
+function betterWin(a: TurnStep, b: TurnStep): number {
+	return Number(b.certain) - Number(a.certain) || a.danger - b.danger || marginOf(b) - marginOf(a) ||
+		a.beforeMp + a.afterMp - b.beforeMp - b.afterMp || b.score - a.score
 }
 
 /**
@@ -1619,7 +1684,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				const combo = group.combos[found.origin]!
 				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor,
 					group.allyAid, group.follows?.[found.origin])
-				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp })
+				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp }, undefined, group.name)
 				sink.push(retreat)
 				if (betterStep(retreat, best) < 0) best = retreat
 			}
@@ -1798,7 +1863,8 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 
 /**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
- * dégâts, en recul, sans soin, bouclier ni invocation (une action, comme le soin). Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
+ * dégâts, en recul, qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle juge l'action
+ * lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
 export function penalizeFleeNoShot(sink: TurnStep[]): void {
@@ -1807,9 +1873,9 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 	const penalty = FLEE_NO_SHOT_WEIGHT * lost
 	if (penalty <= 0) return
 	for (let i = 0; i < sink.length; i++) {
-		const { outcome } = sink[i]!
-		if (outcome.damage === 0 && outcome.progress < 0 && outcome.heal === 0 && outcome.shield === 0 && !sink[i]!.summon) {
-			sink[i] = { ...sink[i]!, score: sink[i]!.score - penalty, fleePenalty: penalty }
+		const step = sink[i]!
+		if (step.outcome.damage === 0 && step.outcome.progress < 0 && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
+			sink[i] = { ...step, score: step.score - penalty, fleePenalty: penalty }
 		}
 	}
 }
@@ -1842,6 +1908,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	for (let k = 0; k < depth; k++) {
 		let nodes = beam
 		if (k >= 1) {
+			// Tour 1 gagnant en tête : le rang de victoire le garde premier quoi qu'ajoutent les niveaux suivants, ils ne sont pas ouverts.
+			if (beam[0]?.steps[0]?.outcome.won === true) { skipped = `level ${k + 1}: turn 1 wins the fight`; break }
 			if (!worthDeepening(env, beam)) { skipped = `level ${k + 1}: deepen disabled`; break }
 			// Le 3e tour reste facultatif (`deepenOk`) sauf pour un tel boost, dont l'effet dure 2 à 3 tours : les plafonds du faisceau
 			// (`BOOK_SEARCH_FRACTION`, 0,95 global) et le coût mesuré d'un nœud (`affordable`) s'appliquent toujours.
@@ -1871,7 +1939,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				sink = []
 				expandTurn(env, node.state, k, sink, width)
 				if (k === 0) penalizeFleeNoShot(sink)
-				for (const step of selectTop(sink, width, betterStep)) {
+				for (const step of selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)) {
 					// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 					const after = nextState(env, node.state, step)
 					next.push({
@@ -1885,11 +1953,12 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			cut = error.message
 			levels.push(levelOf(nodes.length, startOps, startMeter, true))
 			logSearchCut(env.cutOrigin ?? "livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
+			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné. Pas de `nextState` :
+			// il jouerait le tour de mes bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état
+			// suivant ne sert pas, et la part des bulbes est omise pour toutes les étapes.
 			if (k === 0) penalizeFleeNoShot(sink)
-			if (k === 0) for (const step of selectTop(sink, width, betterStep)) {
-				const after = nextState(env, root, step)
-				next.push({ state: after.state, score: (TURN_WEIGHTS[0] ?? 1) * (step.score + after.allies), steps: [step], key: step.key, group: step.group })
+			if (k === 0) for (const step of selectTop(sink, width, betterPlayedStep)) {
+				next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			break
@@ -1907,8 +1976,17 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	return { best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels }
 }
 
-/** Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis le score. */
+/**
+ * Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis ceux dont le
+ * tour 1 gagne le combat (`betterPlayedStep` : même rang que les étapes du tour joué), puis le score, puis le danger du tour 1. Deux
+ * tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score d'un soin inutile rendrait la tête au jet le plus faible).
+ */
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
-	return selectTop(nodes, width, (a, b) => Number(a.steps[0]?.lethal ?? false) - Number(b.steps[0]?.lethal ?? false) ||
-		b.score - a.score || (a.steps[0]?.danger ?? 0) - (b.steps[0]?.danger ?? 0))
+	return selectTop(nodes, width, (a, b) => {
+		const first = a.steps[0]
+		const second = b.steps[0]
+		return Number(first?.lethal ?? false) - Number(second?.lethal ?? false) ||
+			Number(second?.outcome.won ?? false) - Number(first?.outcome.won ?? false) ||
+			(first?.outcome.won === true ? betterWin(first, second!) : b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0))
+	})
 }

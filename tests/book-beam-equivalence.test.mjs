@@ -374,7 +374,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 28,
-   "hash": "8f52a93c7b6e9830"
+   "hash": "4ced80753f32f05f"
   },
   "groups": "85864df0cf9e8287"
  },
