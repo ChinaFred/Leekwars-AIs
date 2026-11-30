@@ -71,6 +71,12 @@ suite, chaque agent `developpeur` dans son répertoire git). Arguments :
 
 ## Pièges rencontrés
 
+- **Avant tout déploiement**, vérifier `git log -1 --format=%B -- src` : Garden publie ce commit, il doit porter `Version:` et
+  `Stratégie:`. Le commit `1b83333` (fusion de la fiche 301) porte par erreur un message `docs(refactoring)` sans ces lignes : un
+  hook a refusé le message de fusion et le commit suivant l'a repris. La prochaine fusion qui touche `src/` le recouvre ; sinon,
+  faire un commit de fusion `Master` → branche qui porte les deux lignes (voir la mémoire du dépôt). Après un refus du hook
+  pendant une fusion, vérifier `ls .git/MERGE_HEAD` avant tout autre commit.
+
 - Les hooks git sont lus dans le dépôt principal (chemin absolu) : dans son répertoire, un agent doit lancer lui-même
   `npm run docs:check` et `node scripts/sync-agents.mjs --check` avant chaque commit.
 - Les répertoires des agents sont sous `.claude/worktrees/`. Dans un conteneur neuf, les ignorer localement :
