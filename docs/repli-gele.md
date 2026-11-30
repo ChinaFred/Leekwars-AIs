@@ -171,8 +171,8 @@ Heuristique séquentielle, utilisée quand le plan conjoint est indisponible ou 
 
 1. Bornes `RESERVE_LIMITS` ; recherche limitée à `OPS_BUDGET.RESERVE_SEARCH` (0,30) des opérations depuis son entrée et à
    `searchGlobalCap()`.
-2. Attaque : **coût d'approche minimal** ; à coût égal, maximiser `min(PV cible, dégâts × tirs) − w × danger`. Un seul item
-   offensif ; une puce offensive seulement si elle est utilisable depuis la case actuelle, hors de sa zone d'effet (`selfHitRadius`),
+2. Attaque : **coût d'approche minimal** ; à coût égal, maximiser `min(PV cible, dégâts nets × tirs) − w × danger` (dégâts nets des boucliers de la cible : un item
+   entièrement absorbé n'est pas un tir candidat). Un seul item offensif ; une puce offensive seulement si elle est utilisable depuis la case actuelle, hors de sa zone d'effet (`selfHitRadius`),
    relancée tant que les PT le permettent si son cooldown de base est nul. Boost décidé ensuite, annoncé dans le plan et lancé avant
    l'attaque (voir « Boosts »).
 3. Sans attaque : progression ou couvert si `G − w × danger` bat le score de rester ; danger inconnu → seul un progrès strictement

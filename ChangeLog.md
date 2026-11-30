@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).
+- 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
 - 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).
 - 2026-11-30 — Paroles : la salutation se dit en fin de tour avec un PT non utilisé (reportée sinon) ; le plan du tour 1 dispose de 10 PT (avant 9).

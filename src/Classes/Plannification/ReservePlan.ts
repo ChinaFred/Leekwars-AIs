@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 26
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -102,16 +102,25 @@ function cachedRetreat(
 	return result
 }
 
-/** Distance de trajet vers une case de tir future ; parcours inverse multi-source borné. */
-function progressDistances(me: Me, goals: readonly Cell[], budget: () => boolean): Map<number, number> {
+/**
+ * Distance de trajet vers une case de tir future ; parcours inverse multi-source borné. `wanted` : les cases dont l'appelant lira la
+ * distance ; le parcours s'arrête dès qu'elles en ont toutes une (une distance de parcours en largeur est définitive). Sans `wanted`,
+ * ou si l'une d'elles est injoignable, le parcours va jusqu'au plafond de cases ou au budget.
+ */
+export function progressDistances(
+	me: Me, goals: readonly Cell[], budget: () => boolean, wanted?: readonly Cell[]
+): Map<number, number> {
 	const distances = new Map<number, number>()
 	const queue: Cell[] = []
+	const pending = wanted ? new Set<number>(wanted.map(key)) : null
+	const reached = (id: number): boolean => { pending?.delete(id); return pending?.size === 0 }
 	for (const cell of goals) {
 		if (queue.length >= RESERVE_LIMITS.cells) break
 		if (cell.obstacle || distances.has(key(cell))) continue
 		// Une cible occupée est autorisée comme graine uniquement (progrès sans arme abordable).
 		distances.set(key(cell), 0)
 		queue.push(cell)
+		if (reached(key(cell))) return distances
 	}
 	for (let head = 0; head < queue.length; head++) {
 		if (head % 64 === 0 && !budget()) break
@@ -123,6 +132,7 @@ function progressDistances(me: Me, goals: readonly Cell[], budget: () => boolean
 			if (queue.length >= RESERVE_LIMITS.cells) return distances
 			distances.set(key(next), distances.get(key(cell))! + 1)
 			queue.push(next)
+			if (reached(key(next))) return distances
 		}
 	}
 	return distances
@@ -301,12 +311,18 @@ export function executeReservePlan(
 				if (!candidate || !Number.isInteger(candidate.cost) || candidate.cost + equip > me.tp) continue
 				const potentiallyReachable = mayReach(target, weapon.maxRange)
 				if (potentiallyReachable) attackMayBeReachable = true
-				const damage = Math.min(target.life, candidate.damage *
+				// Dégâts d'un tir sur CETTE cible, boucliers retirés : ils dimensionnent les tirs et départagent les items.
+				const impact = netDamage(candidate, target)
+				const damage = Math.min(target.life, impact *
 					Math.min(candidate.uses, Math.floor((me.tp - equip) / candidate.cost)))
 				// Laser : un coffre sur la ligne écarte le tir ; les dégâts comptent les autres ennemis et retirent ceux des alliés.
 				// Un tir qui touche les alliés plus qu'il ne rapporte est écarté (plan B : pas d'optimisation de la visée).
 				const considerWeapon = (cell: Cell, cost: number): void => {
-					if (!isLaser(weapon)) { consider({ target, weapon, chip: null, casts: 0, cell, cost, damage }); return }
+					// Une arme entièrement absorbée n'est pas un tir candidat (le laser a son propre bilan, net lui aussi).
+					if (!isLaser(weapon)) {
+						if (impact > 0) consider({ target, weapon, chip: null, casts: 0, cell, cost, damage })
+						return
+					}
 					const hits = laserHitsFrom(me, cell, target.cell, weapon, laserKind)
 					if (hits.chests.length > 0) return
 					const shots = Math.min(candidate.uses, Math.floor((me.tp - equip) / candidate.cost))
@@ -357,15 +373,18 @@ export function executeReservePlan(
 				const candidate = toCandidate(chip, true, me.strength)
 				if (!candidate || !Number.isInteger(candidate.cost) || chip.currentCooldown !== 0 || chip.cost > me.tp) continue
 				if (mayReach(target, chip.maxRange)) attackMayBeReachable = true
+				// Salve entièrement absorbée par le bouclier de la cible : pas un tir candidat (et pas de division par 0 plus bas).
+				const impact = netDamage(candidate, target)
+				if (impact <= 0) continue
 				// Puce de zone : jamais lancée si ma case est dans sa zone centrée sur la cible (même règle que le livre et le plan conjoint).
 				if (Math.abs(me.cell.x - target.cell.x) + Math.abs(me.cell.y - target.cell.y) <= selfHitRadius(chip)) continue
 				if (!searchBudget() || !me.canUseChip(chip, target)) continue
 				// Restrictions hypothétiques non vérifiées : puces uniquement depuis la case actuelle.
 				// Jamais plus de lancers que le coup fatal : les PT restants vont au soin ou au bouclier.
 				const casts = Math.min(candidate.uses, Math.floor(me.tp / candidate.cost),
-					Math.max(1, Math.ceil(target.life / candidate.damage)))
+					Math.max(1, Math.ceil(target.life / impact)))
 				consider({ target, weapon: null, chip, casts, cell: me.cell, cost: 0,
-					damage: Math.min(target.life, candidate.damage * casts) })
+					damage: Math.min(target.life, impact * casts) })
 			}
 		}
 		// TS ne suit pas les affectations faites par consider().
@@ -377,7 +396,8 @@ export function executeReservePlan(
 			if (emergency && !attackMayBeReachable) {
 				progressDecision = { ...emergency, phase: "cached progress" }
 			} else if (reachable && searchBudget()) {
-				const distances = progressDistances(me, goals?.length ? goals : [objective.cell], searchBudget)
+				const distances = progressDistances(me, goals?.length ? goals : [objective.cell], searchBudget,
+					[origin, ...reachable.cells()])
 				const originDistance = distances.get(key(origin))
 				const originDanger = danger(origin)
 				let score = originDanger === null ? 0 : -weight * originDanger
