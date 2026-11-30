@@ -1,0 +1,719 @@
+# Table des tâches du plan de bataille. Lue par gen.py.
+# refs : (lot de vérification, "V" ou "N", numéro à partir de 1). audit : ids de constats d'audit (fichiers _synthese).
+
+COULOIRS = {
+	"PREP": "Préparation : mesure, outillage, documents (fiches toutes parallèles entre elles)",
+	"FSC": "Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`)",
+	"ENN": "Modèle de l'ennemi et carte de danger (`src/Classes/Context/`, `src/Brain/TurnObservation.ts`)",
+	"EQP": "Équipe, bulbes et déroulé du tour (`src/Team/`, `src/Brain/BookTurn.ts`, `ChestTrap.ts`, `TurnSpeech.ts`)",
+	"REP": "Repli gelé (`ReservePlan.ts`, `TacticalPlanner.ts`) : corrections de bug seulement",
+}
+
+T = []
+
+def t(**k):
+	T.append(k)
+
+# ---------------------------------------------------------------- PREP
+t(id="01", slug="archive-et-combats-de-reference", couloir="PREP", prio="P1", moteur="sonnet", effort="low", taille="S",
+	titre="Rattraper l'archive et jouer les combats de référence",
+	agents="éleveur (lancement des combats et du workflow), puis `stratege` pour la lecture",
+	par="Sans objet : première fiche. Parallèle avec toutes les fiches PREP.", dep=[],
+	mission="Donner au plan une base mesurée : archiver les combats déjà joués et non archivés, puis obtenir au moins 20 combats de "
+		"Kassbi sur la version publiée (dont des combats avec invocation) et un combat d'éleveur Kassbi + Poireautecteur. "
+		"Sans cela aucune fiche à effet tactique ne peut être validée en combat.",
+	refs=[("budget-recherche", "V", 5), ("bulbes-compteur", "V", 9), ("equipe-protocole", "V", 12)],
+	audit=["coherence-docs-code-5"],
+	fichiers=["LWGarden/Data/ (écrit par le workflow « Archive des combats », jamais à la main)", "LWGarden/Data/resume.md (régénéré)"],
+	commits=["Aucun commit de code. Le workflow « Archive des combats » publie lui-même les données ; `git pull` ensuite."],
+	hors=["Lancer un déploiement : seulement sur demande explicite de l'éleveur (skill `deploie-leek`).",
+		"Régler quoi que ce soit dans `src/` à partir de ces combats : c'est l'objet des autres fiches."],
+	fin=["L'archive contient les combats de l'historique public postérieurs au dernier combat archivé.",
+		"Au moins 20 combats de Kassbi sur la version publiée sont archivés, ou le nombre réel est donné avec la raison.",
+		"Un combat d'éleveur Kassbi + Poireautecteur est joué et ses journaux sont lus (un combat de test n'est pas archivé par le workflow : le lire par l'API).",
+		"`LWGarden/Data/resume.md` est régénéré ; le bilan de Kassbi et celui de Poireautecteur sont donnés séparément dans la réponse."])
+
+t(id="02", slug="instrumentation-des-operations", couloir="PREP", prio="P1", moteur="opus", effort="medium", taille="S",
+	titre="Journaliser le coût de l'observation, du tour de bulbe et des phases non comptées du faisceau",
+	par="Oui. Les couloirs FSC, ENN et EQP attendent cette fiche (elle touche un peu de chacun de leurs fichiers).", dep=[],
+	mission="Ajouter trois mesures au journal de combat, sans changer aucune décision : le coût de l'observation du tour, le compteur "
+		"d'opérations à l'entrée et à la fin d'un tour de bulbe, et les deux phases du faisceau qui n'ont pas de compteur. "
+		"Toutes les fiches de performance et de budget lisent ces lignes.",
+	refs=[("accesseurs-ops", "V", 9), ("accesseurs-ops", "V", 6), ("bulbes-compteur", "V", 1), ("bulbes-compteur", "N", 1)],
+	audit=[],
+	fichiers=["src/Brain/TurnObservation.ts", "src/Brain/BookTurn.ts", "src/Team/BulbTurn.ts", "src/Classes/Plannification/BookBeam.ts (BeamMeter seulement)",
+		"docs/observation-et-faisceau.md", "tests/ (politique du journal)"],
+	commits=["`feat(journal): coût de l'observation, du tour de bulbe et des phases du faisceau` (Stratégie : aucun changement de comportement)"],
+	hors=["Toute optimisation : cette fiche mesure, elle ne réduit rien.",
+		"Le plafond relatif de la carte du bulbe et l'observation à la demande : fiche 303.",
+		"Les points 2 et 3 du constat « boucle des candidats » (équivalence délicate) : différés."],
+	fin=["Format exact de la ligne du bulbe : `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %)`, sous un préfixe autre que `Operations:` (la fiche 03 la lit).",
+		"Une ligne `[Observe] ops: memory <a>, reachable <b>, threat <c>` par tour de poireau.",
+		"Aucune décision ne change : la suite complète passe sans modifier une valeur attendue de plan."])
+
+t(id="03", slug="fightsummary-bulbes-et-bilan-par-poireau", couloir="PREP", prio="P1", moteur="sonnet", effort="high", taille="S",
+	titre="FightSummary : tours de bulbe lus correctement et bilan séparé par poireau",
+	par="Oui (Python seul, aucun fichier commun avec 02).", dep=[],
+	mission="Corriger l'outil de résumé pour qu'il ne compte plus chaque tour de bulbe comme « interrompu ou en erreur », qu'il lise la "
+		"nouvelle ligne `[Bulb] ops` sans fausser les opérations du chef, et qu'il donne le bilan par poireau et par version "
+		"(aujourd'hui le « 95 % de victoires » mélange Kassbi et Poireautecteur).",
+	refs=[("bulbes-compteur", "N", 1)],
+	audit=["mesures-ops-11", "mesures-ops-10"],
+	fichiers=["LWGarden/src/FightSummary.py", "LWGarden/tests/", "LWGarden/Data/resume.md (régénéré)"],
+	commits=["`fix(garden): tours de bulbe et bilan par poireau dans le résumé`"],
+	hors=["Changer le format des journaux côté TypeScript (fiche 02)."],
+	fin=["`python -m unittest discover -s LWGarden/tests -p \"test*.py\"` passe, avec un test « combat avec bulbe et ligne `[Bulb] ops` ».",
+		"`resume.md` donne victoires, défaites et nuls par poireau et par version publiée."])
+
+t(id="04", slug="banc-de-rejeu-des-decisions", couloir="PREP", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="Banc d'essai hors ligne : rejouer les décisions des combats archivés",
+	par="Oui.", dep=[],
+	mission="Construire un banc qui reconstruit l'état de chaque début de tour d'un de nos poireaux à partir de `fight.json`, rejoue la "
+		"décision avec le code compilé courant, et compare deux versions du code sur les mêmes états. Il sert à juger un réglage "
+		"du faisceau sans attendre vingt combats par variante.",
+	refs=[("budget-recherche", "N", 1)],
+	audit=[],
+	fichiers=["scripts/bench/ (nouveau, .mjs sans dépendance)", "tests/ (un test court du banc)", "package.json (script `bench`)", ".claude/skills/profil-ops/SKILL.md"],
+	commits=["`build(banc): rejeu hors ligne des décisions des combats archivés`"],
+	hors=["Jouer des combats entiers contre une IA adverse (moteur officiel en local) : seulement si le rejeu des décisions ne suffit pas.",
+		"Écrire des sorties dans le dépôt : le banc affiche, il n'écrit aucun fichier suivi."],
+	fin=["`npm run bench -- --from <commit A> --to <commit B>` (ou équivalent documenté) donne : nombre d'états rejoués, part des tours 1 différents, exemples d'identifiants de combat et de tour.",
+		"Point de départ disponible : `refactoring/sondes/modele-ennemi/scripts/replay.mjs` (rejeu de 4 800 tours, chemins à adapter).",
+		"Les limites du banc sont écrites en tête du script (ce que `fight.json` ne donne pas)."])
+
+t(id="05", slug="banc-de-cout-en-operations", couloir="PREP", prio="P2", moteur="opus", effort="high", taille="M",
+	titre="Mesurer le coût en opérations hors ligne et retirer les aides de mesure mortes",
+	par="Oui.", dep=[],
+	mission="Rendre réutilisable le modèle de coût validé pendant l'étude (coûts natifs officiels + 0,6 par nœud d'expression, écart de "
+		"1 à 3 % sur trois phases d'un tour réel) pour qu'une fiche de performance chiffre son gain avant et après sans combat. "
+		"Retirer les aides de mesure que plus rien n'appelle et réécrire le skill `profil-ops` autour des lignes de journal réelles.",
+	refs=[("accesseurs-ops", "V", 10), ("accesseurs-ops", "V", 1)],
+	audit=[],
+	fichiers=["scripts/bench/ (outil de coût)", "src/Toolbox/Debug.ts (aides mortes)", "tests/ correspondants", ".claude/skills/profil-ops/SKILL.md"],
+	commits=["`build(banc): modèle de coût en opérations hors ligne`", "`refactor(outils): retire les aides de mesure sans appelant` (aucun changement de comportement)"],
+	hors=["Les optimisations elles-mêmes : fiches 104, 202 et 207.", "Seule la partie « outil » du constat sur les accesseurs est à faire ici."],
+	fin=["L'outil donne, pour un état rejoué, les opérations par phase et la part native, et annonce son écart mesuré sur un tour réel journalisé.",
+		"Point de départ : `refactoring/sondes/accesseurs-ops/` (`instrument.mjs`, `vworld.mjs`, `replay_turn.mjs`, `batch.py`)."])
+
+t(id="06", slug="strategies-md-lisible-et-a-jour", couloir="PREP", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Rendre `docs/strategies.md` lisible, à jour, et modifiable par plusieurs fiches à la fois",
+	par="Oui (documents seuls).", dep=[],
+	mission="Le document de stratégie tient son budget de 250 lignes avec des lignes de 15 000 caractères : deux fiches qui le modifient en "
+		"parallèle entrent en conflit à coup sûr, et plusieurs valeurs y sont périmées. Le restructurer (le livre en tête, une règle "
+		"par ligne, le repli gelé en annexe courte) et corriger les valeurs fausses.",
+	refs=[],
+	audit=["coherence-docs-code-4", "coherence-docs-code-2", "coherence-docs-code-3", "coherence-docs-code-11", "coherence-docs-code-13", "equipe-communication-12"],
+	fichiers=["docs/strategies.md", "docs/observation-et-faisceau.md", "scripts/check-doc-budget.mjs", ".claude/skills/doc-light/SKILL.md",
+		"commentaires périmés cités par les constats (sans changer de code)"],
+	commits=["`docs(strategie): le livre en tête, une règle par ligne, valeurs à jour`"],
+	hors=["Changer une règle ou une constante du code.", "Relever le budget de lignes sans l'accord de l'éleveur : si le contenu utile ne tient pas, le dire et proposer un découpage."],
+	fin=["Aucune ligne de `docs/strategies.md` ne dépasse la longueur fixée dans `scripts/check-doc-budget.mjs` (proposition : 400 caractères).",
+		"Une section par domaine (observation, carte de danger, livre, équipe et bulbes, budgets, repli gelé) pour que chaque fiche modifie sa section.",
+		"Le tableau des poids correspond au code, vérifié par un test ou généré.",
+		"Décision à demander à l'éleveur si le contenu ne tient pas dans le budget actuel."])
+
+t(id="07", slug="tests-des-constantes-non-figees", couloir="PREP", prio="P2", moteur="sonnet", effort="medium", taille="S",
+	titre="Figer par des tests les seize constantes que rien ne protège",
+	par="Oui (tests seuls).", dep=[],
+	mission="Seize poids ou constantes peuvent changer sans qu'aucun test échoue. Écrire les quatre tests courts qui les figent, pour que les "
+		"fiches suivantes ne les fassent pas dériver sans le voir.",
+	refs=[("budget-recherche", "V", 6)],
+	audit=["coherence-docs-code-10"],
+	fichiers=["tests/ (nouveaux tests seulement)"],
+	commits=["`test(profils): fige les poids et constantes sans test`"],
+	hors=["Modifier une valeur.", "Les constantes du repli gelé (`NEXT_TURN`)."],
+	fin=["Chaque mutation listée dans le constat fait échouer au moins un test."])
+
+# ---------------------------------------------------------------- FSC
+t(id="101", slug="correctifs-surs-du-livre", couloir="FSC", prio="P1", moteur="sonnet", effort="high", taille="S",
+	titre="Quatre correctifs sûrs du livre (plan de soutien jeté, coupure avec bulbe, nom de groupe, pénalité de fuite)",
+	par="Oui : premier du couloir FSC, indépendant des fiches PREP sauf 02.", dep=["02"],
+	mission="Corriger quatre défauts du livre dont la correction tient en une à quelques lignes et ne change rien hors du cas fautif. "
+		"Le premier est mesuré en combat : un plan fait du seul soin ou boost d'un allié, lancé sans bouger, est jeté comme « ne fait rien ».",
+	refs=[("plan-jete", "V", 1), ("plan-jete", "V", 4), ("plan-jete", "V", 5), ("tours-simules", "V", 8)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookPlanner.ts", "src/Classes/Plannification/BookBeam.ts", "tests/team-support.test.mjs", "tests/combat-book-beam.test.mjs", "docs/strategies.md"],
+	commits=["`fix(livre): un plan de soutien d'allié sans déplacement n'est plus jeté`",
+		"`fix(livre): la coupure du tour 1 ne lève plus avec un bulbe vivant`",
+		"`fix(livre): l'étape de repli d'un groupe tir + soutien garde le nom du groupe`",
+		"`fix(livre): la pénalité de fuite juge l'action, pas un reste de bouclier`"],
+	hors=["Supprimer la sortie « ne fait rien » vers le repli : fiche 106, après la fiche 102.",
+		"Supprimer la pénalité de fuite : elle se décide avec la fiche 115."],
+	fin=["Un commit par correctif, chacun avec son test qui échoue sans lui."])
+
+t(id="102", slug="rang-de-victoire-au-tour-joue", couloir="FSC", prio="P1", moteur="fable", effort="high", taille="S",
+	titre="Une mise à mort certaine du dernier ennemi passe devant toute autre étape",
+	par="Non : même couloir que 101.", dep=["101"],
+	mission="Le faisceau ne donne aucune valeur à la victoire : une étape qui tue le dernier ennemi cesse d'accumuler, pendant que les "
+		"étapes qui attendent ajoutent les tours 2 et 3. Poser, au tour joué seulement, le rang « étape gagnante d'abord », à côté du "
+		"rang « mortel en dernier » qui existe déjà. C'est la fin du combat telle que le moteur la définit, pas un seuil.",
+	refs=[("victoire", "V", 1)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "tests/combat-book-beam.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(livre): une étape qui gagne le combat passe devant toutes les autres`"],
+	hors=["Créditer les tours restants au nœud gagnant ou donner une valeur finie à la victoire : essayé, ne corrige pas (voir le constat).",
+		"Le départage entre étapes gagnantes : fiche 103. Le crédit du soin ennemi : fiche 113."],
+	fin=["Les trois tests décrits échouent avant et passent après.", "Le test existant qui fige le défaut est réécrit, pas supprimé.",
+		"Le journal dit qu'une étape est gagnante (`won`)."])
+
+t(id="103", slug="departage-des-etapes-gagnantes", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Entre deux étapes gagnantes, garder celle dont le jet minimal tue",
+	par="Non : même couloir.", dep=["102"],
+	mission="Entre étapes gagnantes de même score, le départage retient aujourd'hui celle qui dépense le moins de PT, donc la plus petite "
+		"marge de jet. Départager par le jet minimal qui tue, puis le moindre danger, puis la marge moyenne.",
+	refs=[("victoire", "V", 2)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/CombatBook.ts (jet minimal par item, si absent)", "tests/combat-book-beam.test.mjs", "docs/strategies.md"],
+	commits=["`fix(livre): entre étapes gagnantes, le jet minimal qui tue départage`"],
+	hors=["Remplacer la marge de 10 % par une probabilité de tuer : fiche 119."],
+	fin=["Le rejeu du combat 55082496 tour 12 retient magnum + magnum."])
+
+t(id="104", slug="perf-du-livre-trois-economies-exactes", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Trois économies d'opérations exactes dans le livre",
+	par="Non : même couloir.", dep=["103"],
+	mission="Réduire le coût du livre par trois changements qui ne modifient aucun calcul : lecture du danger par identifiant de case, "
+		"danger déjà calculé passé à la recherche de repli, et un livre gardé par entité au lieu d'une seule place.",
+	refs=[("accesseurs-ops", "N", 1), ("accesseurs-ops", "V", 5), ("accesseurs-ops", "V", 8)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookPlanner.ts", "src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/BookCatalog.ts", "tests/", "docs/observation-et-faisceau.md"],
+	commits=["`perf(livre): danger d'une case lu par son identifiant`", "`perf(livre): le repli réutilise le danger déjà calculé`", "`perf(livre): un livre de combat gardé par entité`"],
+	hors=["Toute économie qui change l'ordre des candidats (points 2 et 3 du constat « boucle des candidats »)."],
+	fin=["Chaque commit prouve l'équivalence : mêmes valeurs sur des mondes aléatoires, à travail égal.",
+		"Le gain est chiffré avant et après (journal `[Book] ops` ou banc de la fiche 05), et dit « modélisé » ou « mesuré ».",
+		"Le message de commit dit que moins d'opérations ouvre plus souvent le niveau 3 : ce n'est pas « aucun changement de comportement »."])
+
+t(id="105", slug="pt-pm-de-base-des-tours-simules", couloir="FSC", prio="P1", moteur="opus", effort="medium", taille="S",
+	titre="Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste",
+	par="Non : même couloir.", dep=["104"],
+	mission="Les tours simulés 2 et 3 reçoivent les PT et PM restants au moment du plan : après la salutation du tour 1 (1 PT), ils sont "
+		"simulés avec 9 PT au lieu de 10. Les faire partir du total de l'entité, boosts actifs retranchés.",
+	refs=[("tours-simules", "V", 2)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookCatalog.ts", "src/Classes/Plannification/CombatBook.ts", "tests/", "docs/strategies.md"],
+	commits=["`fix(livre): les tours simulés partent des PT et PM pleins`"],
+	hors=["Déplacer la salutation après le plan : fiche 306."],
+	fin=["Test : après 1 PT dépensé avant le plan, le tour simulé 2 lit un combo à 10 PT."])
+
+t(id="106", slug="plan-vide-execute-sans-repli", couloir="FSC", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé",
+	par="Non : même couloir.", dep=["102", "105"],
+	mission="Quand le premier tour du meilleur enchaînement est vide, le livre rend la main au repli gelé, qui décide par seuils : le verdict "
+		"du score est remplacé. Sur les versions récentes ce repli est inutile ou nuisible dans 10 tours sur 12. Rendre le plan vide et "
+		"l'exécuter ; le repli ne reste que sans faisceau (carte coupée, exception, budget).",
+	refs=[("plan-jete", "V", 2)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookPlanner.ts", "src/Brain/BookTurn.ts", "src/Team/BulbTurn.ts", "tests/combat-book-beam.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(livre): un meilleur enchaînement qui attend est exécuté, sans repli`"],
+	hors=["Ajouter une condition « seulement si les tours simulés ont des dégâts » : règle de plus à côté du score, écartée.",
+		"Le report des puces après une cible morte : écarté (4 lancers récupérables sur 443 combats)."],
+	fin=["Les 12 tours cités sont rejoués (banc de la fiche 04 ou script) et le résultat est donné tour par tour.",
+		"Touche `BookTurn.ts` et `BulbTurn.ts` : ne pas intégrer pendant une fiche EQP en cours."])
+
+t(id="107", slug="budget-du-faisceau-garde-par-parent", couloir="FSC", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 %",
+	par="Non : même couloir.", dep=["106"],
+	mission="Un niveau du faisceau coupé en cours est jeté en entier (1,64 M d'opérations perdues dans le seul cas récent) et une règle "
+		"périmée (30 % dépensés) empêche le 3e tour simulé dans 19 tours sur 20 arrêtés à la profondeur 2. Garder le travail déjà fait, "
+		"puis retirer la règle des 30 %, sauter un niveau qui ne peut pas changer le tour joué, et donner une marge absolue aux poireaux à 1 M.",
+	refs=[("budget-recherche", "V", 2), ("budget-recherche", "V", 3), ("budget-recherche", "V", 4), ("bulbes-compteur", "V", 6)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts (`runBeam`)", "src/Classes/Plannification/BookBudget.ts", "src/Toolbox/Budgets.ts", "tests/", "docs/observation-et-faisceau.md", "docs/strategies.md"],
+	commits=["`fix(livre): garde par parent et niveau partiel gardé quand le budget coupe`",
+		"`fix(livre): retire la règle des 30 % qui fermait le 3e tour simulé`",
+		"`perf(livre): saute un niveau quand tous les nœuds partagent le même tour 1`",
+		"`fix(budget): marge absolue de 100 000 opérations sous le plafond de recherche`"],
+	hors=["Élargir le faisceau : fiche 117.", "Recalibrer seulement la marge 0,55 : ne corrige pas le cas mesuré."],
+	fin=["Ordre des commits imposé : la règle des 30 % ne se retire qu'après la garde par parent.",
+		"Le sens du `!` dans la ligne `[Book] ops` est mis à jour dans `docs/observation-et-faisceau.md`."])
+
+t(id="108", slug="invocation-plafonnee-par-les-pv-ennemis", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="La valeur d'une invocation dépend des PV qu'il reste aux ennemis",
+	par="Non : même couloir.", dep=["107"],
+	mission="Un bulbe vaut 55,6 points que le dernier ennemi ait 5 ou 600 PV : l'invocation de 6 PT part contre un ennemi presque mort. "
+		"Plafonner la valeur de l'invocation par ce que les ennemis vivants peuvent encore perdre.",
+	refs=[("victoire", "N", 2)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookSummonValue.ts", "src/Classes/Plannification/BookBeam.ts (`summonOf`)", "tests/summon-value.test.mjs", "docs/strategies.md"],
+	commits=["`fix(livre): la valeur d'une invocation est plafonnée par les PV ennemis restants`"],
+	hors=["Un terme « leurre » : deux combats contradictoires, écarté pour l'instant.", "Recalibrer les taux 0,48 / 0,33 / 0,13 : après les combats de la fiche 01."],
+	fin=["Le plafond est une valeur lue par le score, pas une condition d'interdiction."])
+
+t(id="109", slug="valeur-de-la-proteine-du-bulbe", couloir="FSC", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment",
+	par="Non : même couloir.", dep=["108"],
+	mission="Le boost de force lancé sur un allié est valorisé comme si l'allié frappait de tous ses PT : la protéine du bulbe vaut 72 à 81 "
+		"points même quand le chef ne peut pas frapper, et passe devant le soin d'un chef mourant (1 protéine sur 9 suivie de dégâts). "
+		"Tirer sa valeur des dégâts de l'enchaînement retenu par le chef.",
+	refs=[("bulbes-compteur", "V", 8), ("bulbes-compteur", "V", 10)],
+	audit=["livre-preparation-7"],
+	fichiers=["src/Classes/Plannification/AllySupport.ts", "src/Classes/Plannification/TacticalTypes.ts (`TacticalPlan.later`)", "src/Classes/Plannification/BookPlanner.ts",
+		"src/Classes/Plannification/BookSummonValue.ts", "src/Team/TeamPlans.ts", "tests/", "docs/strategies.md"],
+	commits=["`fix(livre): le boost d'un allié vaut les dégâts qu'il prévoit, pas ses PT pleins`", "`fix(livre): gardes de la valeur moyenne du bulbe (recharge absente ou courte)`"],
+	hors=["Ajouter un seuil du type « pas de protéine si le chef est loin » : interdit par la règle d'or.", "Le terme leurre."],
+	fin=["Indicateur à suivre en combat : part des protéines de bulbe suivies de dégâts du chef (1 sur 9 avant).",
+		"Le constat d'audit « durée − 1 » (livre-preparation-7) est tranché dans la même fiche : dire ce que le moteur donne et aligner le calcul.",
+		"Touche `TeamPlans.ts` : ne pas intégrer pendant une fiche EQP en cours."])
+
+t(id="110", slug="suite-avec-le-meme-item", couloir="FSC", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="« Achever puis entamer » : le même item peut servir sur la cible suivante",
+	par="Non : même couloir.", dep=["109"],
+	mission="Après avoir achevé une cible, le livre interdit sur la suivante tout item déjà tiré, même s'il lui reste des lancers : une "
+		"étincelle qui tue un bulbe prive la suite de l'étincelle. N'interdire que les items épuisés.",
+	refs=[("tours-simules", "V", 7), ("tours-simules", "N", 1)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts (`finisherOf`, `followOf`)", "tests/combat-book-beam.test.mjs", "docs/strategies.md"],
+	commits=["`fix(livre): la suite après une mise à mort réutilise les items non épuisés`"],
+	hors=["Une clé de table étendue : plus lourd, écarté."],
+	fin=["Jamais de combo illégal : le total des lancers par famille est validé contre `uses`."])
+
+t(id="111", slug="seuil-de-pv-des-boosts-retire-du-livre", couloir="FSC", prio="P2", moteur="opus", effort="medium", taille="S",
+	titre="Sous 50 % de PV, le livre examine de nouveau les boosts",
+	par="Non : même couloir.", dep=["110"],
+	mission="Sous 50 % de PV le livre n'examine aucun boost : c'est une règle à seuil posée à côté du score, contraire à la règle d'or. "
+		"Retirer le test pour le livre ; le danger exposé et le classement des étapes mortelles jugent déjà.",
+	refs=[("budget-recherche", "V", 7)],
+	audit=["livre-preparation-5"],
+	fichiers=["src/Brain/StrengthBoost.ts (`bestReadyBoost`)", "tests/", "docs/strategies.md"],
+	commits=["`fix(livre): le score juge les boosts sous 50 % de PV, plus un seuil`"],
+	hors=["`MIN_LIFE_RATIO_FOR_BOOST` reste au repli gelé.", "Les autres règles hors score du constat : fiches 115 et 306."],
+	fin=["Le coût en opérations sous 50 % de PV est mesuré (plus de variantes de boost par nœud)."])
+
+t(id="112", slug="exactitude-du-livre-epee-large-et-bouclier", couloir="FSC", prio="P2", moteur="opus", effort="high", taille="M",
+	titre="Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé »",
+	par="Non : même couloir.", dep=["111"],
+	mission="Deux écarts avec le moteur dans le livre : le bonus de force de l'épée large (+40 par coup sur le lanceur, cumulable, 2 tours), "
+		"arme actuelle de Kassbi, n'existe pas ; et mon bouclier absolu est traité comme une réserve qui s'use alors que le moteur le "
+		"retire à chaque coup sans le consommer.",
+	refs=[("boucliers-degats", "N", 2), ("boucliers-degats", "V", 1)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/CombatBook.ts", "src/Classes/Plannification/BookCatalog.ts", "src/Classes/Plannification/BookBeam.ts", "tests/book-beam-equivalence.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(livre): compte le bonus de force de l'épée large`", "`fix(livre): mon bouclier n'est plus consommé par le danger`"],
+	hors=["Étapes 2 et 3 du constat sur mes boucliers (crédit coup par coup) : seulement avant d'équiper une puce de bouclier."],
+	fin=["Pour le bouclier : seule l'étape 1 du constat est demandée."])
+
+t(id="113", slug="soin-ennemi-sans-credit-des-pv-regagnes", couloir="FSC", prio="P2", moteur="fable", effort="high", taille="M",
+	titre="Le soin simulé de l'ennemi ne rend plus l'attente rentable",
+	par="Non : même couloir.", dep=["112", "04"],
+	mission="Les PV que l'ennemi regagne par soin simulé sont crédités de nouveau comme dégâts utiles aux tours suivants : plus l'ennemi se "
+		"soigne, plus attendre vaut. Ne créditer que les PV que l'ennemi avait au tour réel.",
+	refs=[("victoire", "V", 3)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts (`stepOf`, chemin noté de `expandTurn`)", "tests/", "docs/strategies.md"],
+	commits=["`fix(livre): les PV regagnés par le soin ennemi ne sont plus crédités comme dégâts`"],
+	hors=[],
+	fin=["Aucune variante n'a été validée pendant l'étude : mesurer sur le banc de la fiche 04 avant de livrer, et rendre le chiffre.",
+		"Équivalence stricte quand l'ennemi n'a pas de soin."])
+
+t(id="114", slug="danger-des-tours-simules-qui-suit-l-ennemi", couloir="FSC", prio="P2", moteur="fable", effort="xhigh", taille="L",
+	titre="Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi",
+	par="Non : même couloir.", dep=["113"],
+	mission="Aux tours simulés 2 et 3 le faisceau déplace l'ennemi pour calculer mes tirs, mais lit le danger de ma case sur la carte du tour "
+		"réel. Donner au danger des tours simulés une source qui suit l'ennemi : sa capacité par distance, que la carte calcule déjà. "
+		"Commencer par journaliser l'erreur de prévision actuelle.",
+	refs=[("tours-simules", "V", 1)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/BookPlanner.ts", "src/Classes/Context/ThreatMap.ts (lecture de `boundByDistance`)", "tests/", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`feat(journal): erreur de prévision du danger des tours simulés`", "`feat(livre): le danger des tours simulés suit l'ennemi simulé`"],
+	hors=["Recalculer une carte de danger par tour simulé : trop cher, écarté."],
+	fin=["Le premier commit est livré et mesuré avant le second.", "Lit `ThreatMap.ts` : ne pas intégrer pendant une fiche ENN qui modifie `boundByDistance`."])
+
+t(id="115", slug="eclaireur-d-approche", couloir="FSC", prio="P2", moteur="fable", effort="high", taille="M",
+	titre="Un candidat d'approche dans le faisceau, puis l'approche passive jugée par le score",
+	par="Non : même couloir.", dep=["105", "114"],
+	mission="Quand aucun tir n'existe ce tour, le faisceau ne garde qu'une case sans tir, choisie sur la seule note du tour : une approche en "
+		"deux tours à travers le danger n'est jamais explorée. Ajouter au tour 1 un « éclaireur » (le candidat sans tir non mortel de plus "
+		"grand progrès) et laisser les tours 2 et 3 décider. Ensuite seulement, faire de l'approche passive un candidat du faisceau.",
+	refs=[("tours-simules", "V", 6), ("tours-simules", "V", 5)],
+	audit=["execution-repli-budget-6"],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/PassiveApproach.ts", "src/Brain/BookTurn.ts", "tests/", "docs/strategies.md"],
+	commits=["`feat(livre): un éclaireur d'approche au tour 1 du faisceau`", "`fix(tour): l'approche passive devient un candidat du livre` (second temps, après mesure du premier)"],
+	hors=["Le « progrès au prorata des dégâts manquants » : nouveau terme heuristique, écarté."],
+	fin=["Coût mesuré : environ 57 000 opérations par tour attendues (un nœud de plus au niveau 2)."])
+
+t(id="116", slug="perte-attendue-et-garde-letale", couloir="FSC", prio="P3", moteur="fable", effort="xhigh", taille="M",
+	titre="Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats",
+	par="Non : même couloir.", dep=["115", "01"],
+	mission="Le danger d'une case est un quasi-majorant lu de trois façons (100 % pour la garde létale, 0,5 dans le score, 50 % pour les PV du "
+		"tour suivant) et jamais calé sur ce que l'ennemi fait (réalisé : 0,38 en moyenne, 0,50 en duel, 0,18 avec invocations). Séparer "
+		"les deux notions dans le code, journaliser prévu et subi par ennemi, puis caler.",
+	refs=[("tours-simules", "V", 3)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/BookObjective.ts", "src/Brain/TurnObservation.ts (journal)", "tests/", "docs/strategies.md"],
+	commits=["`refactor(livre): une seule fonction de perte attendue`", "`feat(journal): danger prévu et dégâts subis par ennemi`", "calage : commit séparé, après au moins 20 combats"],
+	hors=["Changer la garde létale : elle reste sur le majorant."],
+	fin=["Le calage ne se fait que sur des combats archivés de la version courante."])
+
+t(id="117", slug="parents-adaptatifs", couloir="FSC", prio="P3", moteur="fable", effort="high", taille="M",
+	titre="Réinvestir les opérations libres : plus de parents développés par niveau",
+	par="Non : même couloir.", dep=["107", "04"],
+	mission="Seul levier mesurable pour réinvestir le budget libre : développer jusqu'à 12 parents par niveau tant que le reste d'opérations "
+		"couvre le nœud le plus cher déjà développé. Gain en combat non démontré : à valider sur le banc, puis en combats.",
+	refs=[("budget-recherche", "V", 1)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts (`selectNodes`, `runBeam`)", "tests/", "docs/observation-et-faisceau.md", "docs/strategies.md"],
+	commits=["`feat(livre): jusqu'à 12 parents développés par niveau quand le budget le permet`"],
+	hors=["Profondeur 4, plus de groupes raffinés, deux cases par groupe : mesurés nuls ou négatifs."],
+	fin=["Résultat du banc donné avant toute publication : part des tours 1 différents et coût.", "Sans compteur d'opérations (tests), 5 parents comme aujourd'hui."])
+
+t(id="118", slug="boucliers-adverses-duree-et-relance", couloir="FSC", prio="P3", moteur="fable", effort="high", taille="L",
+	titre="Aux tours simulés, le bouclier de la cible expire et se relance",
+	par="Non : même couloir.", dep=["117"],
+	mission="Le bouclier de la cible est lu à sa valeur du tour réel pour les trois tours simulés : la valeur est fausse une fois sur deux au "
+		"tour 2 et deux fois sur trois au tour 3. Lire ses effets (valeur, tours restants) et la recharge de ses puces de bouclier.",
+	refs=[("boucliers-degats", "V", 6)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/BookEnemyModel.ts", "src/Classes/Plannification/BookSummon.ts", "tests/", "docs/strategies.md"],
+	commits=["`feat(livre): bouclier de la cible avec durée et relance aux tours simulés`"],
+	hors=[],
+	fin=["Le coût en tables supplémentaires est journalisé dans la ligne `[Book] ops`.", "L'hypothèse « relance dès que possible » est écrite dans `docs/strategies.md`."])
+
+t(id="119", slug="probabilite-de-tuer-exacte", couloir="FSC", prio="P3", moteur="fable", effort="xhigh", taille="L",
+	titre="Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1",
+	par="Non : même couloir.", dep=["103", "118"],
+	mission="Une mise à mort est dite certaine quand la moyenne dépasse 1,1 × les PV : des victoires certaines sont comptées mortelles, des "
+		"victoires à 80 % sont comptées sûres. Remplacer la marge par la probabilité de tuer calculée sur les jets.",
+	refs=[("victoire", "N", 1)],
+	audit=[],
+	fichiers=["src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/CombatBook.ts", "src/Classes/Plannification/TacticalScore.ts (lecture seule si gelé)", "tests/", "docs/strategies.md"],
+	commits=["`feat(livre): la certitude d'une mise à mort vient de la probabilité de tuer`"],
+	hors=["Modifier le repli gelé."],
+	fin=["Le coût en opérations du calcul est mesuré."])
+
+# ---------------------------------------------------------------- ENN
+t(id="201", slug="recharge-exacte-des-puces-ennemies", couloir="ENN", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Lire la recharge exacte des puces ennemies",
+	par="Oui : premier du couloir ENN, indépendant du couloir FSC.", dep=["02"],
+	mission="La carte de danger retire à tort une puce ennemie qui sera prête à son prochain tour (Venin relancé au combat 55084887 tour 8 : "
+		"danger annoncé 0, 249 PV subis). Lire la recharge avec `chip.currentCooldownOf(ennemi)` : prête si la valeur est inférieure ou égale à 1.",
+	refs=[("modele-ennemi", "V", 1), ("modele-ennemi", "N", 1)],
+	audit=[],
+	fichiers=["src/Classes/Context/EnemyMemory.ts", "types/leekwars.d.ts", "tests/ (assertion Venin à réécrire)", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(observation): une puce ennemie prête à son prochain tour reste dans la carte de danger`"],
+	hors=["Les PT et PM de l'ennemi : fiche 203."],
+	fin=["L'assertion Venin qui fige la règle fausse est réécrite, pas supprimée.", "À faire avant la fiche 203."])
+
+t(id="202", slug="perf-observation-memo-et-caches-d-items", couloir="ENN", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois",
+	par="Non : même couloir que 201.", dep=["201"],
+	mission="`expectedHeal` est recalculé à chaque état simulé du faisceau (3,9 à 7,2 % du tour) et les caractéristiques fixes des armes et "
+		"puces sont relues par des accesseurs natifs facturés à chaque accès. Mémoriser les deux, sans changer aucun calcul.",
+	refs=[("accesseurs-ops", "V", 2), ("accesseurs-ops", "V", 1)],
+	audit=[],
+	fichiers=["src/Classes/Context/EnemyMemory.ts", "src/Classes/Context/ShotPlan.ts", "tests/", "docs/observation-et-faisceau.md"],
+	commits=["`perf(observation): mémorise le soin attendu d'un ennemi`", "`perf(observation): caractéristiques d'armes et de puces lues une fois par combat`"],
+	hors=["La partie « coordonnées » du constat sur les accesseurs : fiche 207.", "Un module global à accesseurs fonctionnels : écarté."],
+	fin=["Seule la partie (1) « items » du constat sur les accesseurs est demandée ici.", "Équivalence prouvée et gain chiffré comme à la fiche 104."])
+
+t(id="203", slug="pt-pm-force-courants-de-l-ennemi", couloir="ENN", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent",
+	par="Non : même couloir.", dep=["202"],
+	mission="Les PT et PM d'un ennemi sont pris au plus grand jamais vu : un boost expiré reste compté à vie et une entrave est ignorée "
+		"(exactitude 80,8 % sur les PT). La valeur courante moins les boosts qu'il s'est lancés et qui expirent donne 99,3 %.",
+	refs=[("modele-ennemi", "V", 2), ("modele-ennemi", "N", 1)],
+	audit=[],
+	fichiers=["src/Classes/Context/EnemyMemory.ts", "src/Classes/Context/EntityProfile.ts", "types/leekwars.d.ts", "tests/", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(observation): PT, PM et force de l'ennemi lus à leur valeur courante`"],
+	hors=[],
+	fin=["Changement large : le danger baisse sur un tour sur cinq, Kassbi approchera plus. À valider par au moins 20 combats avant d'empiler d'autres changements tactiques.",
+		"Les trois tests du « maximum vu » sont remplacés par des tests « valeur courante moins boosts expirants »."])
+
+t(id="204", slug="degats-ennemis-exacts-dans-la-carte", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="M",
+	titre="Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative",
+	par="Non : même couloir.", dep=["203"],
+	mission="La carte de danger ignore quatre termes des dégâts ennemis du moteur. Le plus lourd : la vulnérabilité posée par le fusil à "
+		"pompe adverse (combat 55085491 tour 3 : 386 PV subis pour un danger annoncé de 379,6), qui fait que le danger n'est plus un majorant.",
+	refs=[("boucliers-degats", "N", 1), ("boucliers-degats", "V", 4)],
+	audit=[],
+	fichiers=["src/Classes/Context/ShotPlan.ts", "src/Classes/Context/ThreatMap.ts", "src/Classes/Plannification/CombatBook.ts", "types/leekwars.d.ts", "tests/", "docs/strategies.md"],
+	commits=["`fix(danger): la vulnérabilité posée par l'ennemi entre dans la carte`", "`fix(danger): poison des armes mixtes, puissance et force négative`"],
+	hors=[],
+	fin=["Touche `CombatBook.ts` : ne pas intégrer pendant une fiche FSC en cours."])
+
+t(id="205", slug="laser-ennemi-en-ligne-et-corps-du-tireur", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="M",
+	titre="Le laser ennemi traverse les entités ; le tireur ne se bloque plus lui-même",
+	par="Non : même couloir.", dep=["204"],
+	mission="La carte applique au laser ennemi la ligne de vue ordinaire : une case derrière un bulbe est notée 0 alors que le laser la touche "
+		"(12 tours dans 6 combats). Et la case actuelle du tireur bloque ses propres tirs depuis une autre case.",
+	refs=[("modele-ennemi", "V", 3), ("modele-ennemi", "V", 7)],
+	audit=[],
+	fichiers=["src/Classes/Context/ThreatMap.ts", "src/Classes/Context/ShotPlan.ts", "src/Classes/Context/LaserLine.ts", "tests/threat-map-equivalence.test.mjs", "docs/strategies.md"],
+	commits=["`fix(danger): le laser ennemi touche toute sa ligne`", "`fix(danger): la case actuelle du tireur ne bloque plus ses tirs depuis une autre case`"],
+	hors=[],
+	fin=["Les trois chemins de test de portée (`canHit`, `hitSignature`, chemin rapide de `bestThreat`) restent d'accord : l'oracle des tests d'équivalence le vérifie.",
+		"Cache de ligne de vue : clé propre à l'ennemi ; une erreur de cache périmé a déjà coûté un combat (55084891)."])
+
+t(id="206", slug="petites-exactitudes-de-la-carte", couloir="ENN", prio="P2", moteur="sonnet", effort="high", taille="S",
+	titre="Quatre petites exactitudes de la carte de danger",
+	par="Non : même couloir.", dep=["205"],
+	mission="Quatre défauts vrais mais rares, chacun d'une ligne à quelques lignes : nombre d'ennemis vivants passé au repli, plafond de cases "
+		"porté à la taille de la carte, filtre de « dominance » supprimé, ennemi mort retiré de la carte calculée pour un allié.",
+	refs=[("modele-ennemi", "V", 5), ("modele-ennemi", "V", 8), ("modele-ennemi", "V", 6), ("modele-ennemi", "V", 4)],
+	audit=[],
+	fichiers=["src/Classes/Context/ThreatMap.ts", "src/Brain/TurnObservation.ts", "tests/threat-map-equivalence.test.mjs", "docs/strategies.md"],
+	commits=["`fix(danger): le nombre d'ennemis de la carte est celui des vivants`", "`fix(danger): plafond de cases à la taille de la carte`",
+		"`fix(danger): retire le filtre de dominance des armes`", "`fix(danger): un ennemi tué ce tour sort de la carte d'un allié`"],
+	hors=["L'attribution des frappes à plusieurs ennemis (posture) : ne rien faire."],
+	fin=["Le quatrième commit est sans objet si la fiche 304 supprime les plans calculés pour les bulbes : le dire et le sauter."])
+
+t(id="207", slug="perf-carte-coordonnees-et-zones", couloir="ENN", prio="P3", moteur="opus", effort="high", taille="M",
+	titre="Économies d'opérations de la carte : coordonnées en champs, zones à la demande",
+	par="Non : même couloir.", dep=["206", "05"],
+	mission="Les coordonnées de case sont relues par des accesseurs natifs à chaque accès et les zones atteignables des autres entités sont "
+		"calculées à chaque tour sans lecteur. Poser les coordonnées en champs sur nos propres entrées, indexer par `cell.id`, et calculer "
+		"les zones à la demande.",
+	refs=[("accesseurs-ops", "V", 1), ("accesseurs-ops", "V", 11), ("accesseurs-ops", "V", 4)],
+	audit=[],
+	fichiers=["src/Classes/Context/ThreatMap.ts", "src/Classes/Context/ReachableCells.ts (ou équivalent)", "src/Brain/TurnObservation.ts", "tests/", "docs/observation-et-faisceau.md"],
+	commits=["un commit `perf(...)` par économie, chacun avec sa preuve d'équivalence et son gain chiffré"],
+	hors=["La seconde carte du boost de PM : seulement si une puce de PM revient dans l'équipement."],
+	fin=["Seule la partie (2) « coordonnées » du constat sur les accesseurs est demandée ici.", "Ne pas optimiser une phase sous 5 % du tour (skill `profil-ops`) : chiffrer d'abord avec l'outil de la fiche 05."])
+
+# ---------------------------------------------------------------- EQP
+t(id="301", slug="arret-des-plans-du-chef-pour-les-poireaux", couloir="EQP", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="Le chef ne calcule plus de plan complet pour un poireau allié",
+	par="Oui : premier du couloir EQP, indépendant des couloirs FSC et ENN.", dep=["02"],
+	mission="Le plan complet que le chef calcule pour un poireau allié ne lui apprend rien (mêmes données visibles, même livre), est périmé "
+		"dès qu'un ennemi joue entre eux (toujours le cas en N contre N), et coûte au chef 0,25 à 0,45 M d'opérations plus une réserve de "
+		"20 %. Combat réel 55086002 : aucun des plans reçus par Poireautecteur n'a été exécuté tel quel. Chaque poireau cherche lui-même, "
+		"sur l'état réel de son tour. Les bulbes gardent le plan du chef jusqu'à la fiche 304.",
+	refs=[("equipe-protocole", "V", 9), ("equipe-protocole", "V", 4), ("equipe-protocole", "V", 3), ("equipe-protocole", "V", 1), ("equipe-protocole", "V", 2),
+		("equipe-protocole", "V", 6), ("equipe-protocole", "V", 7), ("equipe-protocole", "V", 5), ("equipe-protocole", "V", 11), ("equipe-protocole", "V", 10)],
+	audit=[],
+	fichiers=["src/Brain/BookTurn.ts", "src/Team/TeamPlans.ts", "src/Team/AllyPlanReserve.ts", "src/Team/TeamRoles.ts", "src/Team/TeamChannel.ts", "tests/team-*.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(equipe): chaque poireau allié cherche son plan sur l'état réel`", "`fix(equipe): réserve, plans et élection limités aux entités de notre éleveur`"],
+	hors=["Supprimer le code devenu mort : fiche 305, après validation en combat (le retour arrière doit rester un interrupteur de quelques lignes).",
+		"Les bulbes : fiche 304.", "Un protocole d'« intentions » : le contenu est déjà observable, gain nul."],
+	fin=["Décision d'architecture retenue par l'étude : aucun plan transmis entre poireaux. Si l'éleveur préfère garder les plans du chef, appliquer à la place la liste « si les plans sont gardés » des constats.",
+		"Le chef ne pose plus de réserve pour un allié qui ne reçoit pas de plan.",
+		"Validation : combat d'éleveur Kassbi + Poireautecteur avant et après (fiche 01)."])
+
+t(id="302", slug="fin-de-la-cible-et-du-soutien-imposes", couloir="EQP", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="Plus de cible ni de soutien imposés : le livre de chaque allié choisit",
+	par="Non : même couloir que 301.", dep=["301"],
+	mission="La cible désignée et le soutien d'allié sont des filtres durs posés hors du score (`focusInReach`, `BeamEnv.focus`, "
+		"`allyAidOnly`). Les retirer : la concentration des tirs vient déjà du score (un ennemi entamé est plus près de la mise à mort).",
+	refs=[("equipe-protocole", "V", 8), ("accesseurs-ops", "N", 2)],
+	audit=[],
+	fichiers=["src/Team/TeamOrders.ts", "src/Team/BulbTurn.ts", "src/Brain/BookTurn.ts", "src/Classes/Plannification/BookPlanner.ts et BookBeam.ts (options `focus`, `allyAidOnly`)", "tests/book-focus*.test.mjs", "docs/strategies.md"],
+	commits=["`fix(equipe): la cible et le soutien ne sont plus imposés au livre d'un allié`"],
+	hors=["Une « prime de concentration » pesée : poids arbitraire de plus, écarté."],
+	fin=["Le constat sur `focusInReach` (25 834 opérations natives par appel) disparaît avec le filtre : le vérifier, ne pas l'optimiser à part.",
+		"Touche `BookPlanner.ts` et `BookBeam.ts` : ne pas intégrer pendant une fiche FSC en cours."])
+
+t(id="303", slug="budget-des-tours-de-bulbe", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée",
+	par="Non : même couloir.", dep=["302"],
+	mission="Au tour d'un bulbe le compteur d'opérations ne repart pas de zéro : il garde les opérations hôte du chef et des bulbes précédents "
+		"(1 à 1,6 M sur 3 M à l'entrée). Le bulbe calcule pourtant toute son observation avant de savoir s'il exécute le plan du chef "
+		"(26 tours sur 49 pour rien), et le plafond de sa carte est une part du total.",
+	refs=[("bulbes-compteur", "V", 1), ("bulbes-compteur", "V", 3), ("equipe-protocole", "N", 1)],
+	audit=[],
+	fichiers=["src/Team/BulbTurn.ts", "src/Brain/TurnObservation.ts", "src/Toolbox/Budgets.ts", "tests/team-bulbs*.test.mjs", "docs/observation-et-faisceau.md"],
+	commits=["`perf(bulbes): l'observation du bulbe n'est calculée que s'il cherche lui-même`", "`fix(bulbes): plafond de la carte du bulbe relatif à son compteur d'entrée`"],
+	hors=["Rendre relatifs le plafond global ou la garde d'exécution : ce serait autoriser le dépassement des 100 %.", "L'instrumentation : déjà livrée par la fiche 02."],
+	fin=["Aucun changement de décision pour le premier commit."])
+
+t(id="304", slug="bulbes-plan-du-chef-ou-recherche-propre", couloir="EQP", prio="P2", moteur="fable", effort="xhigh", taille="M",
+	titre="Bulbes : décider sur mesures entre le plan du chef et la recherche propre",
+	par="Non : même couloir.", dep=["303", "01", "101"],
+	mission="Deux vérifications de l'étude divergent : l'une recommande que chaque entité, bulbes compris, cherche seule ; l'autre demande de "
+		"ne pas basculer avant d'avoir les mesures `[Bulb] ops` (chaque bulbe qui cherche reporte environ 0,44 M d'opérations sur le "
+		"suivant). Lire au moins 10 combats avec bulbes, décider, puis appliquer : soit le bulbe cherche seul, soit le plan du chef est "
+		"gardé et corrigé (verdict « rien » transmis, réserve seulement pour les alliés planifiables, mesure censurée ignorée).",
+	refs=[("bulbes-compteur", "V", 4), ("bulbes-compteur", "V", 5), ("bulbes-compteur", "V", 7), ("equipe-protocole", "V", 9)],
+	audit=[],
+	fichiers=["src/Team/BulbTurn.ts", "src/Team/TeamPlans.ts", "src/Team/AllyPlanReserve.ts", "src/Brain/BookTurn.ts", "tests/", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["selon la décision : `fix(bulbes): le bulbe cherche son plan lui-même` ou les correctifs des plans gardés, un commit par changement"],
+	hors=["Une réserve « bulbes » chez le chef.", "Un terme leurre."],
+	fin=["La décision est écrite avec ses chiffres (opérations à l'entrée de chaque bulbe, coupures, tours perdus) dans la réponse, et soumise à l'éleveur avant le code."])
+
+t(id="305", slug="nettoyage-du-code-d-equipe", couloir="EQP", prio="P2", moteur="opus", effort="medium", taille="M",
+	titre="Supprimer le code d'équipe que plus rien n'appelle",
+	par="Non : même couloir.", dep=["304"],
+	mission="Après les fiches 301, 302 et 304 validées en combat, supprimer le code mort (plans d'alliés, réserve, options `focus` et "
+		"`allyAid` du livre, `Probe_Team.ts`), ses tests, et mettre à jour les deux documents.",
+	refs=[("equipe-protocole", "V", 9)],
+	audit=["equipe-communication-12"],
+	fichiers=["src/Team/*.ts", "src/Main/Probe_Team.ts", "src/Classes/Plannification/BookPlanner.ts et BookBeam.ts (options mortes)", "tests/team-*.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md", "README.md"],
+	commits=["`refactor(equipe): retire le code des plans d'alliés devenu mort` (aucun changement de comportement)"],
+	hors=["Supprimer avant la validation en combat des fiches 301, 302 et 304."],
+	fin=["Ne supprimer que ce que la décision de la fiche 304 rend réellement mort : lister les fichiers gardés et pourquoi.",
+		"Touche `BookPlanner.ts` et `BookBeam.ts` : ne pas intégrer pendant une fiche FSC en cours."])
+
+# ---------------------------------------------------------------- REP
+t(id="401", slug="repli-gele-deux-correctifs", couloir="REP", prio="P1", moteur="sonnet", effort="high", taille="S",
+	titre="Repli gelé : ne plus tirer des salves absorbées, et arrêter plus tôt le parcours de progression",
+	par="Oui : couloir REP, indépendant de tous les autres.", dep=[],
+	mission="Deux corrections permises par le gel du repli (bug et coût, aucune évolution) : le plan B dimensionne ses tirs sur les dégâts "
+		"bruts et tire des salves entièrement absorbées par le bouclier de la cible (87 PT sans effet sur 11 tours) ; son parcours de "
+		"progression explore jusqu'à 500 cases alors que seules ma case et ma zone sont lues.",
+	refs=[("boucliers-degats", "V", 5), ("accesseurs-ops", "V", 7)],
+	audit=["coherence-docs-code-12"],
+	fichiers=["src/Classes/Plannification/ReservePlan.ts", "tests/", "docs/strategies.md"],
+	commits=["`fix(repli): le plan B tire sur les dégâts nets du bouclier de la cible`", "`perf(repli): sortie anticipée du parcours de progression`"],
+	hors=["Toute évolution du repli gelé : il ne reçoit que des corrections de bug."],
+	fin=["Le second commit rend un résultat identique (une distance de parcours en largeur est définitive dès qu'elle est posée)."])
+
+
+# ---------------------------------------------------------------- corrections après le lot de vérification « heuristiques »
+def _fiche(i):
+	return next(x for x in T if x["id"] == i)
+
+
+def _apres(i, **k):
+	T.insert(next(n for n, x in enumerate(T) if x["id"] == i) + 1, k)
+
+
+_f = _fiche("109")
+_f["refs"] = [("bulbes-compteur", "V", 8), ("heuristiques", "V", 8), ("bulbes-compteur", "V", 10)]
+_f["audit"] = []
+_f["fin"] = ["Indicateur à suivre en combat : part des protéines de bulbe suivies de dégâts du chef (1 sur 9 avant).",
+	"La durée du boost d'allié (durée − 1 dans le code, durée dans le moteur) se corrige dans le même commit que la valeur : corrigée seule, elle double une valeur déjà trop haute (81 devient 162 contre 29,6 pour le soin).",
+	"Touche `TeamPlans.ts` : ne pas intégrer pendant une fiche EQP en cours."]
+
+_f = _fiche("111")
+_f["refs"] = [("heuristiques", "V", 1), ("budget-recherche", "V", 7)]
+_f["audit"] = []
+_f["prio"] = "P1"
+_f["fin"] = ["Le coût en opérations sous 50 % de PV est mesuré : 2,5 à 3,5 fois plus d'unités de travail attendues dans ce cas (sonde).",
+	"Seule la règle 1 du second constat (seuil de PV) est à faire ici ; les autres règles hors score ont leurs fiches (115, 302, 306, 307)."]
+
+_f = _fiche("115")
+_f["titre"] = "Un candidat d'approche dans le faisceau quand aucun tir n'existe"
+_f["mission"] = ("Quand aucun tir n'existe ce tour, le faisceau ne garde qu'une case sans tir, choisie sur la seule note du tour : une approche en "
+	"deux tours à travers le danger n'est jamais explorée. Ajouter au tour 1 un « éclaireur » (le candidat sans tir non mortel de plus "
+	"grand progrès) et laisser les tours 2 et 3 décider. C'est aussi le préalable de la fiche 307 (approche passive jugée par le score).")
+_f["audit"] = []
+_f["fichiers"] = ["src/Classes/Plannification/BookBeam.ts", "tests/combat-book-beam.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md"]
+_f["commits"] = ["`feat(livre): un éclaireur d'approche au tour 1 du faisceau`"]
+_f["hors"] = ["Le « progrès au prorata des dégâts manquants » : nouveau terme heuristique, écarté.", "Retirer l'approche passive : fiche 307.",
+	"La partie « boucliers adverses » du second constat : fiche 118."]
+
+_f = _fiche("302")
+_f["refs"] = [("equipe-protocole", "V", 8), ("heuristiques", "V", 7), ("accesseurs-ops", "N", 2)]
+_f["commits"] = ["`fix(equipe): le soutien d'allié n'est plus imposé au livre` (étape sûre, tout de suite)",
+	"`fix(equipe): la cible n'est plus imposée au livre d'un allié` (après un combat d'éleveur de référence)"]
+_f["fin"] = ["Les deux vérifications s'accordent sur le retrait des deux filtres ; elles diffèrent sur ce qui les remplace. Livrer d'abord le retrait de `allyAidOnly`. Pour `focus` : retirer, puis comparer un combat d'éleveur avant et après ; n'ajouter le terme de remplacement (dégâts que les alliés infligeront à la cible avant son prochain tour) que si les tirs se dispersent.",
+	"Le constat sur `focusInReach` (25 834 opérations natives par appel) disparaît avec le filtre : le vérifier, ne pas l'optimiser à part.",
+	"Touche `BookPlanner.ts` et `BookBeam.ts` : ne pas intégrer pendant une fiche FSC en cours."]
+
+_apres("119", id="120", slug="valeur-des-bulbes-ennemis", couloir="FSC", prio="P3", moteur="fable", effort="xhigh", taille="L",
+	titre="Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles",
+	par="Non : même couloir.", dep=["109", "119"],
+	mission="Une invocation ennemie qui n'a pas pu me toucher n'est jamais visée : c'est un filtre posé à côté du score. Or tuer un bulbe de "
+		"soutien retire d'un coup les boucliers et boosts qu'il a lancés. Remplacer le filtre par une valeur que le score lit.",
+	refs=[("heuristiques", "N", 1), ("heuristiques", "V", 10)],
+	audit=[],
+	fichiers=["src/Classes/Context/Targets.ts", "src/Classes/Plannification/BookBeam.ts", "src/Classes/Plannification/BookSummonValue.ts", "tests/", "docs/strategies.md"],
+	commits=["`feat(livre): la mort d'un bulbe ennemi a une valeur, il n'est plus exclu des cibles`"],
+	hors=["Les points (b), (c) et (d) du second constat : enjeu nul ou combat à 5 ennemis inexistant."],
+	fin=["Le garde-fou d'origine du filtre est relu avant de l'ôter : dire ce qu'il protégeait et montrer que le score le couvre.",
+		"Hypothèse de modèle écrite dans `docs/strategies.md` : un bulbe ennemi se comporte comme la moyenne mesurée de mes bulbes.",
+		"Touche `src/Classes/Context/Targets.ts` (couloir ENN)."])
+
+_apres("305", id="306", slug="regles-du-tour-hors-score", couloir="EQP", prio="P1", moteur="sonnet", effort="high", taille="S",
+	titre="Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel",
+	par="Oui pour le développement : ne dépend que de 02 et peut passer avant 304 et 305, qui attendent des mesures. Même couloir : une seule intégration à la fois.",
+	dep=["02"],
+	mission="Trois défauts du déroulé du tour, chacun corrigé en quelques lignes : la salutation coûte 1 PT avant le plan du tour 1 ; la fuite "
+		"du coffre déplace le poireau après l'observation et met le livre hors jeu pour le tour ; les compteurs de passivité et de duel "
+		"comptent les bulbes ennemis non ciblés.",
+	refs=[("heuristiques", "V", 4), ("heuristiques", "V", 3), ("heuristiques", "V", 5), ("heuristiques", "V", 6)],
+	audit=[],
+	fichiers=["src/Brain/BookTurn.ts", "src/Brain/TurnSpeech.ts", "src/Brain/ChestTrap.ts", "src/Brain/TurnObservation.ts", "src/Classes/Plannification/BookPlanner.ts (journal des retours nuls)",
+		"tests/turn-speech.test.mjs", "tests/chest-trap.test.mjs", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`fix(tour): la salutation se dit après le plan, avec les PT restants`", "`fix(coffre): retire la fuite du coffre, la carte de danger porte déjà son forfait`",
+		"`fix(observation): passivité et duel comptés sur les cibles, pas sur les bulbes non ciblés`"],
+	hors=["Retirer l'approche passive : fiche 307.", "Le tir de piège sur le coffre et l'arme d'ouverture : enjeu nul, laissés."],
+	fin=["Avec le commit du coffre : `planBeam` journalise la cause de ses retours nuls aujourd'hui muets.",
+		"Touche `src/Brain/TurnObservation.ts` (couloir ENN) et `BookPlanner.ts` (couloir FSC) : petites retouches, à intégrer quand ces couloirs n'ont rien en cours."])
+
+_apres("306", id="307", slug="approche-passive-jugee-par-le-score", couloir="EQP", prio="P2", moteur="fable", effort="xhigh", taille="L",
+	titre="L'approche passive n'écarte plus le livre : le score décide d'avancer",
+	par="Non : même couloir que 306, et elle attend le couloir FSC.", dep=["306", "115", "106", "401"],
+	mission="Après 3 tours passifs, une règle à seuil joue une marche à la place du livre, sans employer un PT, puis confie le tir au repli "
+		"gelé (43 tours dans 11 combats ; 208 PT inemployés sur 20 marches). Retirer ce court-circuit et faire porter l'avance par le "
+		"score. À ne faire qu'après l'éclaireur d'approche (fiche 115) : retirée trop tôt, la règle laisse un livre qui n'avance pas.",
+	refs=[("heuristiques", "V", 2), ("heuristiques", "V", 9)],
+	audit=[],
+	fichiers=["src/Brain/BookTurn.ts", "src/Classes/Plannification/PassiveApproach.ts", "src/Classes/Plannification/BookObjective.ts", "src/Classes/Plannification/BookBeam.ts",
+		"src/Classes/Plannification/BookStandoff.ts", "tests/", "docs/strategies.md", "docs/observation-et-faisceau.md"],
+	commits=["`feat(livre): le progrès se mesure en distance de marche vers une case de tir`",
+		"`fix(tour): l'approche passive ne remplace plus le livre`"],
+	hors=["Le temps (1) du premier constat (dégâts nets du plan B) : fiche 401.", "Garder la règle « au cas où » derrière le livre : c'est la règle à seuil qu'on retire."],
+	fin=["Préalables intégrés et mesurés : 115 (éclaireur), 106 (plan vide exécuté), 401.",
+		"Rejouer sur le banc de la fiche 04 les combats 55039476 (cycle de 64 tours, nul) et 55085902 (aucun tir du livre en 22 tours) : le livre avance.",
+		"L'hypothèse « chaque tour sans dégât infligé réduit le poids du danger exposé » est écrite dans `docs/strategies.md` avec sa justification (le danger est un majorant).",
+		"Touche `BookObjective.ts`, `BookBeam.ts` et `PassiveApproach.ts` (couloir FSC) : ne pas intégrer pendant une fiche FSC en cours."])
+
+_fiche("111")["dep"] = ["107"]
+_fiche("111")["par"] = "Non : même couloir. Ne dépend que de 107 : peut passer avant 108, 109 et 110."
+
+
+# ---------------------------------------------------------------- arbitrage après la relecture des fiches contre le code
+# « Dépend de » ne garde que les vrais préalables ; l'ordre dans un couloir est donné par les numéros.
+_DEPS = {
+	"01": [], "02": [], "03": [], "04": [], "05": ["04", "02"], "06": [], "07": [],
+	"101": ["02", "06"], "102": ["101"], "103": ["102"], "104": ["02", "06"], "105": ["02", "06"], "106": ["102", "04"],
+	"107": ["02", "06"], "108": ["102"], "109": ["108", "301"], "110": ["02", "06"], "111": ["107"], "112": ["02", "06"],
+	"113": ["102", "04"], "114": ["02", "06", "04"], "115": ["105", "107", "114"], "116": ["115", "01", "04"], "117": ["107", "04"],
+	"118": ["115"], "119": ["103", "118"], "120": ["109", "119", "04"],
+	"201": ["02", "06"], "202": ["02", "06"], "203": ["201"], "204": ["02", "06"], "205": ["02", "06"], "206": ["02", "06"], "207": ["05", "104"],
+	"301": ["02", "06"], "302": ["301"], "303": ["301"], "304": ["303", "01", "101", "106"], "305": ["304", "302"], "306": ["02", "06"],
+	"307": ["306", "115", "106", "401", "04"],
+	"401": ["06"],
+}
+for _i, _d in _DEPS.items():
+	_fiche(_i)["dep"] = _d
+
+_MEME = "Non : même couloir, une fiche à la fois."
+for _x in T:
+	if _x["couloir"] in ("FSC", "ENN", "EQP") and _x["id"] not in ("101", "201", "301", "306"):
+		_x["par"] = _MEME
+_fiche("01")["par"] = "Sans objet : première fiche. Partie A (archive) tout de suite ; partie B (combats de référence) après le déploiement de 02 et 03."
+_fiche("05")["par"] = "Non : s'intègre après 04 (mêmes fichiers sous `scripts/bench/`)."
+_fiche("06")["par"] = "Oui pour le développement. À intégrer avant toute fiche de couloir : toutes modifient `docs/strategies.md`, déjà à 250 lignes sur 250."
+_fiche("101")["par"] = "Oui : premier du couloir FSC. Attend 02 et 06."
+_fiche("201")["par"] = "Oui : premier du couloir ENN, indépendant du couloir FSC. Attend 02 et 06."
+_fiche("301")["par"] = "Oui : premier du couloir EQP, indépendant des couloirs FSC et ENN. Attend 02 et 06."
+_fiche("306")["par"] = "Oui pour le développement : n'attend que 02 et 06, et peut passer avant 304 et 305. Même couloir : une seule intégration à la fois."
+_fiche("401")["par"] = "Oui : couloir REP, indépendant de tous les autres. Attend 06."
+_fiche("111")["par"] = "Non : même couloir. N'attend que 107 : peut passer avant 108, 109 et 110."
+
+for _i in ("04", "06", "107", "109"):
+	_fiche(_i)["taille"] = "L"
+for _i in ("202", "206", "306"):
+	_fiche(_i)["taille"] = "M"
+_fiche("105")["moteur"] = "sonnet"
+_fiche("105")["effort"] = "high"
+_fiche("105")["prio"] = "P2"
+_fiche("305")["effort"] = "high"
+_fiche("304")["agents"] = "passe 1 : `stratege` (mesure et proposition), puis décision de l'éleveur ; passe 2 : `developpeur`, puis `testeur`"
+
+
+# ---------------------------------------------------------------- demande de l'éleveur du 30/11 : coordination légère du chef (ébauche)
+_apres("307", id="308", slug="coordination-legere-du-chef", couloir="EQP", prio="P2", moteur="fable", effort="xhigh", taille="M",
+	titre="Coordination légère du chef : une intention d'équipe (attaquer, soigner, booster)",
+	par=_MEME, dep=["301", "302", "109"], etat="ébauche", refs=[], audit=[], fichiers=[], commits=[], mission="")
+
+
+# ---------------------------------------------------------------- avancement
+_fiche("01")["etat"] = "partie A faite"
+_fiche("02")["etat"] = "fait"
+_fiche("06")["etat"] = "fait"
+for _i in ("03", "04", "07"):
+	_fiche(_i)["etat"] = "fait"
+for _i in ("101", "102", "103", "201", "306", "401"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("301")["etat"] = "développée, non intégrée"
+_fiche("05")["etat"] = "fait"
+for _i in ("104", "105", "202"):
+	_fiche(_i)["etat"] = "fait"
+for _i in ("106", "107"):
+	_fiche(_i)["etat"] = "à relancer"
+
+
+# ---------------------------------------------------------------- fiche ajoutée à la demande de l'éleveur (30/11)
+_apres("07", id="08", slug="retrait-de-debugpause", couloir="PREP", prio="P2", moteur="sonnet", effort="medium", taille="S",
+	titre="Retirer `debugPause`, qui n'a plus d'appelant", par="Oui : ne touche que `src/Toolbox/` et ses tests.", dep=["05"],
+	etat="en cours", refs=[], audit=[], fichiers=[], commits=[], mission="")

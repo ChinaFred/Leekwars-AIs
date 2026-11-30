@@ -1,0 +1,87 @@
+# Contrôle mécanique des fiches de refactoring/ : en-tête, chemins cités, numéros de ligne, renvois entre fiches.
+import glob
+import os
+import re
+import sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(ICI))
+OUT = REPO + "/refactoring"
+sys.path.insert(0, ICI)
+import taches  # noqa: E402
+
+ids = {t["id"]: t for t in taches.T}
+problemes = 0
+
+
+def dire(fiche, msg):
+	global problemes
+	problemes += 1
+	print(f"{fiche}: {msg}")
+
+
+def lignes(path):
+	try:
+		return sum(1 for _ in open(path, errors="replace"))
+	except OSError:
+		return None
+
+
+SECTIONS = ["## Mission", "## Constats vérifiés", "## Travail demandé", "## Tests de régression attendus", "## Risques et points d'attention",
+	"## Fichiers concernés", "## Commits attendus", "## Hors périmètre", "## Critères de fin"]
+
+for t in taches.T:
+	if t.get('etat') == 'ébauche' or t['id'] == '08':
+		continue
+	path = f"{OUT}/{t['id']}-{t['slug']}.md"
+	nom = os.path.basename(path)
+	if not os.path.exists(path):
+		dire(nom, "FICHE ABSENTE")
+		continue
+	text = open(path).read()
+	m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+	if not m:
+		dire(nom, "en-tête absent")
+		continue
+	fm = dict(re.findall(r"(?m)^(\w+): (.*)$", m.group(1)))
+	attendu = {"id": f"\"{t['id']}\"", "couloir": t["couloir"], "priorite": t["prio"], "moteur": t["moteur"], "reflexion": t["effort"],
+		"taille": t["taille"], "depend_de": f"[{', '.join(t['dep'])}]"}
+	for k, v in attendu.items():
+		if fm.get(k) != v:
+			dire(nom, f"en-tête {k} = {fm.get(k)!r}, table = {v!r}")
+	for s in SECTIONS:
+		if s not in text:
+			dire(nom, f"section manquante : {s}")
+	if ("/tm" + "p/") in text or ("/home/" + "user") in text:
+		dire(nom, "chemin absolu (/tmp ou /home/user)")
+	corps = text.split("## Preuves détaillées")[0]
+	# Chemins du dépôt cités.
+	for p in sorted(set(re.findall(r"(?<![\w/])((?:src|tests|docs|scripts|LWGarden|types|\.claude|\.github)/[\w./\-]+\.(?:ts|mjs|md|py|json|d\.ts|yml))", corps))):
+		if not os.path.exists(f"{REPO}/{p}"):
+			# Un fichier à créer est permis s'il est annoncé comme nouveau à proximité.
+			i = corps.find(p)
+			autour = corps[max(0, i - 160): i + len(p) + 160].lower()
+			if not re.search(r"nouveau|nouvel|à créer|créer|ajouter le fichier|sinon", autour):
+				dire(nom, f"chemin inexistant : {p}")
+	# Numéros de ligne cités : Fichier.ts:123
+	for f, n in sorted(set(re.findall(r"([\w./\-]+\.(?:ts|mjs|md|py)):(\d+)", corps))):
+		cands = [f"{REPO}/{f}"] if "/" in f else glob.glob(f"{REPO}/src/**/{f}", recursive=True) + glob.glob(f"{REPO}/tests/{f}") + glob.glob(f"{REPO}/docs/{f}") + glob.glob(f"{REPO}/LWGarden/src/{f}") + glob.glob(f"{REPO}/scripts/{f}") + glob.glob(f"{REPO}/{f}")
+		cands = [c for c in cands if os.path.exists(c)]
+		if not cands:
+			dire(nom, f"fichier introuvable pour {f}:{n}")
+		elif all((lignes(c) or 0) < int(n) for c in cands):
+			dire(nom, f"ligne hors fichier : {f}:{n} ({lignes(cands[0])} lignes)")
+	# Sondes citées.
+	for p in sorted(set(re.findall(r"refactoring/sondes/[\w\-]+/[\w./\-]*\w", text))):
+		if not os.path.exists(f"{REPO}/{p}"):
+			dire(nom, f"sonde absente : {p}")
+	# Renvois à d'autres fiches.
+	for n in sorted(set(re.findall(r"fiches? (\d{2,3})\b", corps))):
+		if n not in ids:
+			dire(nom, f"renvoi à une fiche inconnue : {n}")
+
+fichiers = {os.path.basename(p) for p in glob.glob(OUT + "/[0-9]*.md")}
+prevus = {f"{t['id']}-{t['slug']}.md" for t in taches.T} | {"00-rapport.md"}
+for f in sorted(fichiers - prevus):
+	print("fichier hors table :", f)
+print("fiches :", len(taches.T), "| problèmes :", problemes)

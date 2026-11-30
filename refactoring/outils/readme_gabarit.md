@@ -1,0 +1,155 @@
+# Plan de bataille — IA Kassbi
+
+Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
+{{NB}} fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+
+| Fichier | Rôle |
+|---|---|
+| [00-rapport.md](00-rapport.md) | Ce que l'étude a trouvé, avec ce qui est mesuré, déduit ou supposé |
+| [CONTRAT.md](CONTRAT.md) | Règles communes à toutes les fiches : à donner à chaque agent avec sa fiche |
+| [DECISIONS.md](DECISIONS.md) | Les questions que seul l'éleveur peut trancher, avec la recommandation de l'étude |
+| [ORCHESTRATION.md](ORCHESTRATION.md) | État d'avancement, questions en attente, et comment lancer et intégrer une fiche |
+| `outils/` | Scripts de l'orchestrateur : table des fiches, index, contrôle, résolution des conflits, scripts de workflow |
+| `NN-*.md`, `1NN-*.md`… | Une fiche par tâche |
+| [sondes/](sondes/README.md) | Scripts de vérification de l'étude, gardés comme points de départ (non maintenus) |
+
+Dossier temporaire : à supprimer quand le plan est soldé, avec l'exception `refactoring/` de `.claude/hooks/guard-docs.mjs`.
+
+## Mode d'emploi
+
+**Une seule règle de parallélisme.** Les fiches sont rangées par couloir. Un couloir traite une fiche à la fois ; les couloirs
+avancent en parallèle. Les fiches de préparation (01 à 07) se développent toutes en parallèle.
+
+```
+Préparation   01  02  03  04 ► 05  06  07
+                  │              │
+                  └──────┬───────┘     02 (journal) et 06 (document de stratégie) ouvrent les couloirs
+                         │
+                         ├─► FSC  livre et faisceau     101 ► 102 ► 103 ► 104 ► 105 ► 106 ► 107 ► … ► 120
+                         ├─► ENN  ennemi et danger      201 ► 202 ► 203 ► 204 ► 205 ► 206 ► 207
+                         ├─► EQP  équipe, bulbes, tour  301 ► 302 ► 303 ► 304 ► 305     306 ► 307     308 (ébauche)
+                         └─► REP  repli gelé            401
+```
+
+- **« Dépend de »** ne liste que les vrais préalables. Une fiche peut partir dès qu'ils sont intégrés et que son couloir est libre.
+- **Dans un couloir**, prendre la fiche de plus petit numéro dont les préalables sont intégrés. Une fiche qui attend des combats
+  ou une décision de l'éleveur libère son couloir (c'est le cas de 302 après son premier commit, et de 304 après sa passe 1).
+- **« // précédente »** répond à « puis-je lancer cette fiche pendant que la précédente tourne ? ».
+- **02 et 06 d'abord.** 02 ajoute des lignes de journal dans un fichier de chaque couloir. 06 restructure `docs/strategies.md`,
+  que toutes les fiches modifient et qui est à 250 lignes sur 250 : sans elle, chaque rebase est en conflit.
+- **Fiches qui touchent un autre couloir** : 106 (EQP), 109 (EQP), 114 (ENN), 116 (ENN et EQP), 120 (ENN), 202 (FSC), 204 (FSC et REP), 207 (FSC), 303 (ENN), 304 (FSC), 305 (ENN et FSC), 306 (ENN et FSC), 307 (FSC). Leur en-tête (`autres_couloirs`) et leurs « Critères de fin » le disent.
+  Elles se développent en parallèle, mais s'intègrent quand l'autre couloir n'a rien en cours d'intégration.
+- L'intégration se fait une fiche à la fois (rebase, puis `npm run typecheck` et `npm test`), voir `CONTRAT.md` section 3.
+- Les questions ouvertes sont dans [DECISIONS.md](DECISIONS.md) et dans chaque fiche (`decision_eleveur: oui`).
+
+**Moteur et niveau de réflexion.** Ce sont des recommandations, à passer telles quelles à l'outil qui lance l'agent
+(`model` et `effort`).
+
+| Moteur | Quand |
+|---|---|
+| Sonnet | Tâche bornée, correction décrite presque ligne par ligne, tests fournis |
+| Opus | Changement exact de modèle ou de performance, avec équivalence à prouver |
+| Fable | Score du faisceau, architecture, plusieurs fichiers en interaction, ou décision à prendre sur des mesures |
+
+Réflexion : `low`, `medium`, `high`, `xhigh`. En cas de doute, monter d'un cran plutôt que descendre : une erreur dans
+`BookBeam.ts` coûte des combats.
+
+**Agents du dépôt.** Sauf mention contraire : `developpeur` pour écrire, puis `testeur` pour valider. Le `stratege` ne sert
+qu'aux fiches qui lisent des combats (01, 116, 304).
+
+**Priorités.** P1 : à faire d'abord, le constat est mesuré ou la correction est sûre. P2 : après les premières mesures.
+P3 : à décider sur mesures, gain non démontré.
+
+**Tailles.** S : moins d'une demi-journée d'agent. M : une journée. L : plusieurs sessions.
+
+## Fiches
+
+### Préparation — mesure, outillage, documents
+
+{{TABLEAU_PREP}}
+
+### Couloir FSC — livre et faisceau
+
+{{TABLEAU_FSC}}
+
+### Couloir ENN — modèle de l'ennemi et carte de danger
+
+{{TABLEAU_ENN}}
+
+### Couloir EQP — équipe, bulbes et déroulé du tour
+
+{{TABLEAU_EQP}}
+
+### Couloir REP — repli gelé
+
+{{TABLEAU_REP}}
+
+## Jalons de validation en combat
+
+Aucun combat archivé ne porte le code actuel : sans jalons, les fiches s'empilent sans preuve. Le déploiement reste une
+décision de l'éleveur (`déploie sur leek`).
+
+| Jalon | Contenu | Ce qu'on regarde dans au moins 20 combats de Kassbi |
+|---|---|---|
+| J0 — base | 02, 03 et 06 (journal et documents, aucun changement de jeu), puis les combats de la fiche 01 | Lignes `[Observe] ops` et `[Bulb] ops` ; bilan par poireau ; combat d'éleveur Kassbi + Poireautecteur |
+| J1 — sûr | 101, 102, 103, 201, 306, 401 | Plus de mise à mort certaine refusée ; plus de plan de soutien jeté ; danger non nul face à une puce prête ; plus de salve du plan B à 0 dégât ; 10 PT au tour 1 |
+| J2 — équipe | 301, 302, 303 | Opérations du chef en équipe (96 % avant) ; tours de bulbe coupés ; combat d'éleveur rejoué |
+| J3 — budget | 104, 105, 106, 107, 202, puis 111 | Part des tours à la profondeur 3 ; niveaux coupés et jetés ; tours finis par le repli gelé (3,6 % avant) ; boosts lancés sous 50 % de PV et coût de ces tours |
+| J4 — ennemi | 203 seule | Kassbi devient moins prudent : dégâts subis par tour, cases finales, bilan |
+| J5 — valeurs | 108, 109 | Part des protéines de bulbe suivies de dégâts (1 sur 9 avant) ; invocations lancées sur un ennemi presque mort |
+| ensuite | P2 et P3, deux à quatre fiches par jalon | Indicateur écrit dans chaque fiche |
+
+Règle : jamais deux changements tactiques larges dans le même jalon (106, 114, 203, 301 et 302, 307). Le banc de la fiche 04
+permet de trier les réglages de recherche sans attendre un jalon.
+
+## Décisions qui reviennent à l'éleveur
+
+Quatre décisions bloquent le départ ; les 23 autres arrivent avec leur fiche. Liste complète et recommandations :
+[DECISIONS.md](DECISIONS.md).
+
+1. **Budget de `docs/strategies.md` (fiche 06).** Le contenu demande environ 357 lignes de 400 caractères pour un budget de
+   250. Condenser fort, relever le budget, ou découper. Recommandation : découper, le repli gelé en annexe.
+2. **Combats de référence (fiche 01).** Recommandation : archiver tout de suite ; déployer 02 et 03 (journal seul) ; puis jouer
+   20 combats de Kassbi et un combat d'éleveur Kassbi + Poireautecteur.
+3. **Architecture d'équipe (fiche 301).** Recommandation : aucun plan transmis entre poireaux, chacun cherche sur l'état réel.
+4. **Rang « étape gagnante d'abord » (fiche 102).** Il est posé hors du score, comme le rang « mortel en dernier ».
+   Recommandation : l'accepter, c'est la fin du combat et non un seuil.
+
+## Écarté par la vérification
+
+À ne pas refaire sans élément nouveau. Chaque ligne a été essayée ou mesurée pendant l'étude.
+
+| Proposition | Pourquoi elle est écartée |
+|---|---|
+| Créditer les tours restants au nœud gagnant, ou donner une valeur finie à la victoire | 415 refus de victoire sur 577 subsistent ; change 3,6 % des états sans victoire et ajoute de l'exposition |
+| N'appeler le repli que « si les tours simulés ont des dégâts » | Règle de plus à côté du score ; le repli n'a rien apporté dans les 7 tours concernés |
+| Reporter les puces sur un autre ennemi quand la cible meurt trop tôt | 4 étincelles récupérables en 443 combats ; choisit une cible hors du score |
+| Terme « leurre » dans la valeur d'une invocation | Deux combats, résultats contraires |
+| Réserve d'opérations « bulbes » chez le chef | Aucune mesure ; attendre `[Bulb] ops` |
+| Profondeur 4, plus de groupes raffinés, deux cases par groupe | Profondeur 4 change le modèle ; les deux autres mesurés à 0 % ou négatifs |
+| Recalibrer seulement la marge de coût d'un nœud (0,55) | Il fallait 1,88 pour éviter la seule coupure récente ; c'est la garde par parent qui corrige |
+| Messages d'« intentions » entre poireaux | Le contenu (cible, dégâts, case finale) est déjà visible au tour de l'allié |
+| Compléter les contrôles de validité d'un plan reçu, réserver des cases | Grossit le message ; ne couvre pas les lignes de vue ; le plan reste périmé |
+| Prime de concentration des tirs | Poids arbitraire ; la mise à mort plus proche est déjà dans le score |
+| Progrès « au prorata des dégâts manquants », ou somme attaque + progrès | Nouveau terme heuristique ; récompense de rester près après un tir |
+| Fonctions `cx(cell)` / `cy(cell)` globales | Ne rendent presque rien : il faut des champs sur nos entrées et des clés par `cell.id` |
+| Ne calculer la carte du boost de PM que « si le niveau 1 ne donne aucun tir » | Règle à seuil qui retire une variante au faisceau |
+| Attribuer une frappe à tous les ennemis à portée | Fabrique des frappes pour des bulbes inoffensifs |
+| Couper le livre au-delà de 13 items | Retire le livre aux poireaux mieux équipés |
+| Retirer l'approche passive avant que le faisceau sache avancer | Rouvre le cycle du combat 55039476 (64 tours, nul) ; 55085902 : aucun tir du livre en 22 tours. D'où l'ordre 115 puis 307 |
+| Corriger seule la durée du boost d'un allié (durée − 1 devient durée) | Double une valeur déjà trop haute (81 devient 162 contre 29,6 pour le soin) : à faire avec la fiche 109 |
+| Supprimer la fuite du coffre « pour gagner 44 dégâts » | Le gain venait d'une comparaison avec un monde sans coffre ; la suppression reste justifiée (fiche 306), pas le gain |
+
+## Différé : vrai, mais sans effet avec l'équipement actuel
+
+À reprendre si l'équipement change. Les constats complets sont dans le rapport.
+
+| Défaut latent | Se réveille quand |
+|---|---|
+| Poison pur compté comme dégâts immédiats (mise à mort déclarée à tort) | Une puce Venin ou un bulbe sorcier est équipé |
+| Mon bouclier crédité une fois sur le total du danger, pas coup par coup | Une puce de bouclier est équipée (l'étape sûre est dans la fiche 112) |
+| Critique appliqué après le bouclier, plancher pris sur la moyenne, vol de vie non crédité | L'agilité ou la sagesse montent |
+| Seconde carte de danger complète pour un boost de PM | Une puce de boost de PM revient |
+| Signature de combo en nombre flottant, masques d'items sur 32 bits | Le livre dépasse 13 items (4 armes et une dizaine de puces) |
+| Progrès annulé dès le premier dégât | Jamais vu sur 1 238 plans ; les bulbes y sont plus exposés |
+| Frappes non attribuées à plusieurs ennemis (posture) | 6 tours ennemis sur 4 624 changent : ne rien faire |

@@ -1,13 +1,15 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-43 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+44 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
 | [00-rapport.md](00-rapport.md) | Ce que l'étude a trouvé, avec ce qui est mesuré, déduit ou supposé |
 | [CONTRAT.md](CONTRAT.md) | Règles communes à toutes les fiches : à donner à chaque agent avec sa fiche |
 | [DECISIONS.md](DECISIONS.md) | Les questions que seul l'éleveur peut trancher, avec la recommandation de l'étude |
+| [ORCHESTRATION.md](ORCHESTRATION.md) | État d'avancement, questions en attente, et comment lancer et intégrer une fiche |
+| `outils/` | Scripts de l'orchestrateur : table des fiches, index, contrôle, résolution des conflits, scripts de workflow |
 | `NN-*.md`, `1NN-*.md`… | Une fiche par tâche |
 | [sondes/](sondes/README.md) | Scripts de vérification de l'étude, gardés comme points de départ (non maintenus) |
 
@@ -73,6 +75,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [05](05-banc-de-cout-en-operations.md) | Mesurer le coût en opérations hors ligne et retirer les aides de mesure mortes | P2 | Opus | `high` | non | 04, 02 | M | fait |
 | [06](06-strategies-md-lisible-et-a-jour.md) | Rendre `docs/strategies.md` lisible, à jour, et modifiable par plusieurs fiches à la fois | P1 | Opus | `high` | oui | — | L | fait |
 | [07](07-tests-des-constantes-non-figees.md) | Figer par des tests les seize constantes que rien ne protège | P2 | Sonnet | `medium` | oui | — | S | fait |
+| [08](08-retrait-de-debugpause.md) | Retirer `debugPause`, qui n'a plus d'appelant | P2 | Sonnet | `medium` | oui | 05 | S | en cours |
 
 ### Couloir FSC — livre et faisceau
 
@@ -81,10 +84,10 @@ P3 : à décider sur mesures, gain non démontré.
 | [101](101-correctifs-surs-du-livre.md) | Quatre correctifs sûrs du livre (plan de soutien jeté, coupure avec bulbe, nom de groupe, pénalité de fuite) | P1 | Sonnet | `high` | oui | 02, 06 | S | fait |
 | [102](102-rang-de-victoire-au-tour-joue.md) | Une mise à mort certaine du dernier ennemi passe devant toute autre étape | P1 | Fable | `high` | non | 101 | S | fait |
 | [103](103-departage-des-etapes-gagnantes.md) | Entre deux étapes gagnantes, garder celle dont le jet minimal tue | P1 | Opus | `high` | non | 102 | S | fait |
-| [104](104-perf-du-livre-trois-economies-exactes.md) | Trois économies d'opérations exactes dans le livre | P1 | Opus | `high` | non | 02, 06 | M | à faire |
-| [105](105-pt-pm-de-base-des-tours-simules.md) | Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste | P2 | Sonnet | `high` | non | 02, 06 | S | à faire |
-| [106](106-plan-vide-execute-sans-repli.md) | Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé | P1 | Fable | `high` | non | 102, 04 | M | à faire |
-| [107](107-budget-du-faisceau-garde-par-parent.md) | Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 % | P1 | Fable | `high` | non | 02, 06 | L | à faire |
+| [104](104-perf-du-livre-trois-economies-exactes.md) | Trois économies d'opérations exactes dans le livre | P1 | Opus | `high` | non | 02, 06 | M | fait |
+| [105](105-pt-pm-de-base-des-tours-simules.md) | Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste | P2 | Sonnet | `high` | non | 02, 06 | S | fait |
+| [106](106-plan-vide-execute-sans-repli.md) | Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé | P1 | Fable | `high` | non | 102, 04 | M | à relancer |
+| [107](107-budget-du-faisceau-garde-par-parent.md) | Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 % | P1 | Fable | `high` | non | 02, 06 | L | à relancer |
 | [108](108-invocation-plafonnee-par-les-pv-ennemis.md) | La valeur d'une invocation dépend des PV qu'il reste aux ennemis | P1 | Opus | `high` | non | 102 | S | à faire |
 | [109](109-valeur-de-la-proteine-du-bulbe.md) | La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment | P1 | Fable | `high` | non | 108, 301 | L | à faire |
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | à faire |
@@ -104,7 +107,7 @@ P3 : à décider sur mesures, gain non démontré.
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
 | [201](201-recharge-exacte-des-puces-ennemies.md) | Lire la recharge exacte des puces ennemies | P1 | Opus | `high` | oui | 02, 06 | S | fait |
-| [202](202-perf-observation-memo-et-caches-d-items.md) | Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois | P1 | Opus | `high` | non | 02, 06 | M | à faire |
+| [202](202-perf-observation-memo-et-caches-d-items.md) | Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois | P1 | Opus | `high` | non | 02, 06 | M | fait |
 | [203](203-pt-pm-force-courants-de-l-ennemi.md) | PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent | P1 | Fable | `high` | non | 201 | M | à faire |
 | [204](204-degats-ennemis-exacts-dans-la-carte.md) | Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative | P2 | Opus | `high` | non | 02, 06 | M | à faire |
 | [205](205-laser-ennemi-en-ligne-et-corps-du-tireur.md) | Le laser ennemi traverse les entités ; le tireur ne se bloque plus lui-même | P2 | Opus | `high` | non | 02, 06 | M | à faire |
