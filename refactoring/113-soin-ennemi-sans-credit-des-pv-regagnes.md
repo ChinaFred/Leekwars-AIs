@@ -10,7 +10,7 @@ depend_de: [102, 04]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: en-cours
 ---
 # 113 · Le soin simulé de l'ennemi ne rend plus l'attente rentable
 
