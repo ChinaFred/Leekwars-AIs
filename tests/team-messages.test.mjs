@@ -41,7 +41,7 @@ test("follower: each received message is logged once (author, type, raw params),
 		`[Team] message from #5 type ${MESSAGE_TYPE.ATTACK}: "hello"`,
 		"[Team] message from #6 type ?: [1]"
 	])
-	assert.ok(reads >= 3, `journal + plan + order reads: ${reads}`)
+	assert.equal(reads, 3, `profiles + journal + order reads: ${reads}`)
 	// Second passage dans le même tour (même entité) : aucune nouvelle ligne.
 	const again = withChannel(inbox, () => captureLines(() => plans.followerPlanning(world.me, 0, null, false)))
 	assert.deepEqual(messageLines(again.result), [])

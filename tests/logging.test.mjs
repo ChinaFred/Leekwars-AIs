@@ -357,10 +357,13 @@ test("turn() with every context enabled: unchanged lines and order (TURN END, th
 		assert.equal(lines.at(-1), "RAM: 0/0 (0.0%)")
 		assert.equal(lines.at(-2), "Operations: 10/100 (10.0%)")
 		assert.equal(lines.at(-3), "=== KASSBI BOOK TURN END ===\n")
+		// Le tour est clos (historique, paroles) AVANT l'ordre d'équipe et les plans d'alliés (fiche 301) : l'ordre du chef, que l'alliée
+		// de ce monde rend utile, est la dernière ligne avant TURN END.
+		assert.equal(lines.at(-4), "[Team] orders: focus #none (local rule), no message channel")
 		// Sans provocation, les 2 `say` du tour sont des lignes du récit du poireau.
-		assert.equal(lines.at(-4), "[Speech] Leek life: N")
 		assert.equal(lines.at(-5), "[Speech] Leek life: N")
-		assert.equal(lines.at(-6), "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22")
+		assert.equal(lines.at(-6), "[Speech] Leek life: N")
+		assert.equal(lines.at(-7), "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22")
 		assert.ok(lines.some((line) => line.startsWith("[Tactical] plan before execution")))
 		assert.ok(lines.some((line) => line.startsWith("[Reachable] me:")))
 		assert.ok(lines.some((line) => line.startsWith("[Threat] ")))

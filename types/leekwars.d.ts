@@ -30,6 +30,11 @@ interface Entity {
 	readonly summoned: boolean
 	/** Invocateur d'une invocation, null sinon (doc officielle `leekwars.d.ts` : getSummoner). Optionnel : absent des mocks. */
 	readonly summoner?: Entity | null
+	/**
+	 * Éleveur de l'entité (moteur `objects.js` : `get farmerID()` → `getFarmerID`, 15 opérations ; `EntityClass.getFarmerID` rend null
+	 * en combat anonyme pour l'entité d'un autre éleveur). Optionnel : jamais lu en combat par cette IA, absent des mocks.
+	 */
+	readonly farmerID?: number | null
 	distance(target: Entity): number
 }
 

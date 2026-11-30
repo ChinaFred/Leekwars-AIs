@@ -334,38 +334,44 @@ Garde-fous :
 - L'exécution s'arrête quand il reste moins de 1 % des opérations (avant 3 %) plus deux fois le plus gros segment déjà observé ;
   la recherche (livre, plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (avant 80 %),
   le livre à 90 % pour un maximum de 1 M (marge de 100 000 opérations, `bookSearchCap()`), moins la réserve des plans d'alliés du chef
-  (`searchGlobalCap()`, voir plus bas) quand il a un allié vivant.
+  (`searchGlobalCap()`, voir plus bas) quand il a un bulbe allié vivant.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
-Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message), puis la réserve
+Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux
+de notre éleveur, `isOurs` de `Team/TeamRoles.ts` : même poireau propriétaire, sinon même `farmerID` lu ; seul des nôtres, je suis mon chef), puis la réserve
 de sa recherche pour les plans d'alliés est posée (`armAllyPlansReserve`, `Team/AllyPlanReserve.ts` ; ligne `[Team] ops reserve for ally plans:
 <n> ops (<p> % of <max>, <primer | measured at the last turn with ally plans | measured <n> ops, capped at half of the global cap>), leader search
-cap <c> %`, contexte `strategy`) : 0 hors chef, pour un bulbe, sans allié vivant, sans `System` ; sinon la mesure du dernier tour où des plans ont
-été calculés, ou l'amorce 0,20, au plus la moitié de 95 %. Le plafond effectif de toute recherche du chef est alors 95 % moins cette réserve.
+cap <c> %`, contexte `strategy`) : 0 hors chef, pour un bulbe, sans bulbe vivant de notre éleveur (un poireau allié ne reçoit pas de plan, le bulbe
+d'un autre éleveur non plus : ils n'arment rien), sans `System` ; sinon la mesure du dernier tour où des plans ont été calculés, ou l'amorce 0,20, au plus la moitié de 95 %. Le plafond
+effectif de toute recherche du chef est alors 95 % moins cette réserve.
 
 Profils d'équipe, en début de tour après l'observation et l'élection du chef (`exchangeProfiles`, `Team/TeamProfiles.ts`, chef comme suiveur, jamais un bulbe) : s'il
-reste un poireau allié vivant et que le canal existe, le poireau lit les messages reçus (une lecture `Network.getMessages` de plus,
+reste un autre poireau vivant de notre éleveur et que le canal existe, le poireau lit les messages reçus (une lecture `Network.getMessages` de plus,
 indépendante du contexte `team_message`), garde dans son module la dernière annonce de chaque auteur (les siennes ignorées ;
 étiquette `kassbi-profile-1` puis les 9 poids dans l'ordre de `DEFAULT_PLAN_WEIGHTS`, sinon ignorée ; un `LeekProfile` construit
 une fois par annonce nouvelle, sans réinstaller la journalisation), puis envoie ses propres poids (`sendAll`, 40 opérations). Le jeu
-efface un message à la fin du tour de son destinataire : le profil gardé sert les tours suivants, et à un nouveau chef.
+efface un message à la fin du tour de son destinataire : le profil reste gardé d'un tour à l'autre. Il ne sert plus à aucun plan (le chef
+ne planifie plus pour un poireau allié) ; l'échange reste en place et journalisé.
+
+Poireau suiveur (le chef élu est un autre poireau, `followerPlanning` sans lecture de plan) : journal des messages reçus, puis ordre de
+cible (`followerFocus`). Il ne lit aucun plan du chef : approche passive puis livre à chaque tour, sur l'état réel de son tour.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
-ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
-règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `Network.sendAll` si le canal existe et
-ligne `[Team] orders`), puis un plan calculé pour chaque allié et envoyé, sans jamais jouer à sa place
-(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… , <announced|bulb> weights attack 1, …` : profil annoncé par un
-poireau, celui des bulbes pour un bulbe ; zone et carte de l'allié rangées dans son entrée de ma mémoire ;
+ni au repli `planAct`) ; puis mon tour est clos : enregistrement des PV de fin de tour pour attribuer les dégâts subis au tour suivant,
+fermeture de la ligne `[History]`, paroles du poireau (salutation, récit). La clôture passe AVANT les ordres et les plans d'alliés : si la
+limite d'opérations du moteur tombe pendant un plan d'allié (ils vont jusqu'à 95 %), elle est déjà faite.
+Ensuite, ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
+règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant de notre éleveur, message `Network.sendAll` si le canal existe et
+ligne `[Team] orders`), puis un plan calculé pour chaque bulbe allié de notre éleveur et envoyé, sans jamais jouer à sa place ; aucun pour un poireau allié
+(`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… (bulb) … , bulb weights attack 1, …` : profil des bulbes ;
+zone et carte de l'allié rangées dans son entrée de ma mémoire ;
 plafond `TEAM_PLANS` 95 % sans la réserve, qui est levée à l'entrée de `planForAllies` (et par le tour d'un bulbe, qui partage le module du chef),
 PT/PM de l'allié `maxTP`/`maxMP` ; premier allié du tour jamais refusé pour son coût, les suivants selon le coût du plan précédent du tour ;
 ligne `[Team] ally plans cost: <c1> + <c2> ops after <e> ops of leader execution, reserve for the next turns <e + max(c)> ops` (mesure qui
-fixe la réserve du tour suivant : exécution de mon plan depuis la fin de la recherche + plus gros plan) ; sans plan : `[Team] plan for #… : none`, `none (profile not yet
-announced)` pour un poireau dont aucune annonce n'est reçue, ou `skipped`, l'allié cherche lui-même),
-enregistrement des PV de fin de tour pour
-attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
-`Operations`.
+fixe la réserve du tour suivant : exécution de mon plan et clôture du tour depuis la fin de la recherche + plus gros plan) ; sans plan :
+`[Team] plan for #… : none` ou `skipped`, le bulbe cherche lui-même), puis les lignes `Operations` et `RAM`.
 
-**Plan du chef reçu** (suiveur et bulbe, `followLeaderPlan`, `Team/TeamPlans.ts`) : la suite voyage en champ final optionnel du
+**Plan du chef reçu** (bulbe seulement, `followLeaderPlan`, `Team/TeamPlans.ts` ; un poireau suiveur n'en lit aucun) : la suite voyage en champ final optionnel du
 message `kassbi-plan-1` (un message sans elle reste valide ; sa cible doit être vivante). Exécuté tel quel, suite comprise, s'il vaut encore (ligne
 `[Team] leader plan for #… : executed as is`) ; sinon (`… : <raison>, own plan inspired by it`) le livre de l'allié garde la même
 cible si elle est touchable et le même soutien d'allié comme seul permis ; sans plan reçu : ordre de cible.

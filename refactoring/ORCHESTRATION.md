@@ -11,13 +11,11 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. `Master` ne contient que le plan
 |---|---|---|---|
 | J0 | `942bb1b` | 02, 03, 04, 06, 07 (aucun changement de jeu) | Intégré, validé |
 | J1 | `f16127e` | 101, 102, 103, 201, 306, 401 | Intégré, validé |
-| — | `2a8e489` | 05, puis 104, 105, 202 | Intégré, validé |
+| J2/J3 | voir `git log` | 05, 08, 104, 105, 106, 107, 202, puis 301 | Intégré, validé (1051 tests) |
 
-- **Développée, non intégrée :** 301, sur la branche locale `refactoring/301-arret-des-plans-du-chef-pour-les-poireaux` (elle
-  contient aussi 306, déjà intégrée). Elle n'existe que dans ce conteneur. À intégrer juste après la fiche 107 (décision de l'éleveur).
-- **À relancer :** 106 puis 107 (interrompues avant tout commit, pour épargner le quota Fable).
-- **Accord donné, à faire :** retirer `debugPause` et `DEBUGS.CONST_DEBUG_PAUSE` (fiche 08).
-- **Bloquées par 301 :** 302, 303, 304, 305. **Bloquée par 115 et 106 :** 307.
+- **Prochaines fiches :** couloir EQP 302 puis 303 (débloquées par 301) ; couloir FSC 108 puis 109, ou 111 (n'attend que 107) ;
+  couloir ENN 203 (seule dans son jalon : elle rend Kassbi moins prudent).
+- **Bloquées :** 304 (attend des combats avec `[Bulb] ops`), 305 (attend 304), 307 (attend 115).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé

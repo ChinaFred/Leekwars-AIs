@@ -76,6 +76,14 @@ export function makeTurnWorld({
 		effects: [], launchedEffects: []
 	}, enemyAt[0], enemyAt[1])
 	if (ally !== null) place(ally, allyAt[0], allyAt[1])
+	// Même éleveur pour moi et l'allié du monde (`farmerID`, sauf valeur donnée par le test) ; celui des deux qui est un bulbe
+	// (`summoned`, parfois posé après coup par le test) a l'autre pour invocateur (`TeamRoles.isOurs`).
+	const sameFarmer = (entity, other) => {
+		if (entity.farmerID === undefined) entity.farmerID = 1
+		if (!("summoner" in entity)) Object.defineProperty(entity, "summoner", { get() { return this.summoned === true ? other : null } })
+	}
+	sameFarmer(me, ally)
+	if (ally !== null) sameFarmer(ally, me)
 	const calls = { aliveEnemies: 0, allies: 0 }
 	globalThis.Fight = {
 		me, turn: turnNumber,

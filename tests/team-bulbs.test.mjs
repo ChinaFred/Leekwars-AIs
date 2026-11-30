@@ -15,7 +15,7 @@ const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 /** Profil kamikaze des bulbes, comme dans `Main/Kassbi_Book.ts`. */
 const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 })
 
-const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon })
+const member = (id, name, { alive = true, summon = false } = {}) => ({ id, name, alive, summon, ours: true })
 
 test("leader: Kassbi first, then lowest id; the dead and bulbs never lead", () => {
 	const team = [member(7, "Sub"), member(5, "Kassbi"), member(9, "Bulb", { summon: true })]
@@ -23,6 +23,44 @@ test("leader: Kassbi first, then lowest id; the dead and bulbs never lead", () =
 	assert.equal(roles.electLeader([member(7, "Sub"), member(5, "Kassbi", { alive: false }), member(9, "Bulb", { summon: true })]), 7)
 	assert.equal(roles.electLeader([member(8, "B"), member(3, "A")]), 3)
 	assert.equal(roles.electLeader([member(5, "Kassbi", { alive: false }), member(9, "Bulb", { summon: true })]), null)
+})
+
+// Fiche 301, test E (règle seule). Avant : sans Kassbi vivant, le plus petit `id` de TOUS les poireaux alliés était chef, même celui
+// d'un autre éleveur, dont l'IA n'envoie rien ; nos poireaux le suivaient (cible la plus proche de lui).
+test("leader: elected among the leeks of our farmer only; alone among strangers, a leek leads itself", () => {
+	const stranger = (id, name) => ({ ...member(id, name), ours: false })
+	assert.equal(roles.electLeader([stranger(0, "Zombizou"), member(5, "Poireautecteur")]), 5)
+	assert.equal(roles.electLeader([stranger(0, "Zombizou"), member(7, "Sub"), member(5, "Poireautecteur")]), 5, "lowest id among ours")
+	assert.equal(roles.electLeader([stranger(0, "Kassbi"), member(5, "Poireautecteur")]), 5, "a stranger named like the leader does not lead us")
+	assert.equal(roles.electLeader([stranger(0, "Zombizou"), member(5, "Poireautecteur", { alive: false })]), null)
+	assert.equal(roles.roleOf(5, [stranger(0, "Zombizou"), member(5, "Poireautecteur")]), "leader")
+})
+
+// « À nous » : même poireau propriétaire (moi, mes bulbes, mon invocateur), sinon même `farmerID` lu des deux côtés ; un bulbe suit son
+// invocateur. `farmerID` illisible (propriété absente, ou null en combat anonyme pour un autre éleveur) : pas à nous.
+test("ours: same farmerID, a bulb follows its summoner; an unreadable farmer is not ours, my own bulbs still are", () => {
+	const me = { id: 1, name: "Kassbi", life: 300, summoned: false, farmerID: 98285 }
+	const leek = (id, farmerID) => ({ id, name: `leek${id}`, life: 300, summoned: false, farmerID })
+	const bulbOf = (id, summoner) => ({ id, name: "puny_bulb", life: 50, summoned: true, summoner })
+	const fight = globalThis.Fight
+	try {
+		globalThis.Fight = { me }
+		const mate = leek(2, 98285), stranger = leek(3, 512), anonymous = leek(4, null), noProperty = leek(5, undefined)
+		assert.deepEqual([me, mate, stranger, anonymous, noProperty].map(roles.isOurs), [true, true, false, false, false])
+		assert.deepEqual([bulbOf(10, me), bulbOf(11, mate), bulbOf(12, stranger), bulbOf(13, undefined), bulbOf(14, null)].map(roles.isOurs),
+			[true, true, false, false, false])
+		// `farmerID` illisible pour moi aussi : moi et mes bulbes restons à nous (même poireau), tout autre poireau ne l'est pas.
+		const blind = { ...me, farmerID: undefined }
+		globalThis.Fight = { me: blind }
+		assert.deepEqual([blind, bulbOf(10, blind), mate, bulbOf(11, mate)].map(roles.isOurs), [true, true, false, false])
+		// Tour d'un bulbe : son invocateur, les autres bulbes de celui-ci et un coéquipier du même éleveur sont à nous.
+		const mine = bulbOf(10, me)
+		globalThis.Fight = { me: mine }
+		assert.deepEqual([mine, me, bulbOf(15, me), mate, stranger, bulbOf(12, stranger)].map(roles.isOurs), [true, true, true, true, false, false])
+		assert.equal(roles.memberOf(stranger).ours, false)
+	} finally {
+		globalThis.Fight = fight
+	}
 })
 
 test("role: leader, follower or bulb; succession changes the roles of the survivors", () => {
@@ -240,7 +278,8 @@ test("summon detection: Entity.summoned, or instanceof Bulb; never the summon() 
 	try {
 		const bulb = Object.assign(Object.create(globalThis.Bulb.prototype), { id: 9, name: "puny_bulb", life: 50 })
 		const flagged = { id: 10, name: "puny_bulb", life: 50, summoned: true }
-		const leek = { id: 3, name: "Kassbi", life: 300, summoned: false, summon() { return 1 } }
+		// Même éleveur que `Fight.me` (monde du test précédent) : seul un poireau à nous peut être élu.
+		const leek = { id: 3, name: "Kassbi", life: 300, summoned: false, farmerID: globalThis.Fight.me.farmerID, summon() { return 1 } }
 		assert.equal(roles.memberOf(bulb).summon, true)
 		assert.equal(roles.memberOf(flagged).summon, true)
 		assert.equal(roles.memberOf(leek).summon, false)

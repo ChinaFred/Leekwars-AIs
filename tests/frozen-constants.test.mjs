@@ -63,8 +63,8 @@ test("stance window: only the 5 last of 7 recorded turns count", () => {
 
 test("leader election: Kassbi wins by name even with a larger id than another leek", () => {
 	const members = [
-		{ id: 3, name: "Poireautecteur", alive: true, summon: false },
-		{ id: 8, name: "Kassbi", alive: true, summon: false }
+		{ id: 3, name: "Poireautecteur", alive: true, summon: false, ours: true },
+		{ id: 8, name: "Kassbi", alive: true, summon: false, ours: true }
 	]
 	assert.equal(electLeader(members), 8)
 })
