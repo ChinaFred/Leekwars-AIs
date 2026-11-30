@@ -6,8 +6,10 @@ priorite: P1
 moteur: fable
 reflexion: high
 taille: M
-depend_de: [102, 105]
+depend_de: [102, 04]
 parallele_avec_precedente: non
+autres_couloirs: [EQP]
+decision_eleveur: oui
 etat: a-faire
 ---
 # 106 · Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé
@@ -16,9 +18,9 @@ etat: a-faire
 |---|---|
 | Moteur | **Fable** |
 | Niveau de réflexion | **élevé (`high`)** |
-| Parallèle avec la fiche précédente (105) | Non : même couloir. |
-| Dépend de | 102, 105 |
-| Débloque | 107 |
+| Parallèle avec la fiche précédente (105) | Non : même couloir, une fiche à la fois. |
+| Dépend de | 102, 04 |
+| Débloque | 304, 307 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P1 — à faire d'abord |
 | Taille | M (une journée d'agent) |
@@ -124,6 +126,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 - Relecture : seul un commentaire de `BookTurn.ts` doit changer, et rien dans `BulbTurn.ts`. Si aucun fichier du couloir EQP n'est modifié à la fin, le dire : la contrainte d'intégration ci-dessus tombe.
 - Le test existant de la ligne 576 est réécrit, pas supprimé.
+
+## À trancher par l'éleveur
+
+Un bulbe n'a pas d'approche passive. Après cette fiche, un bulbe dont le meilleur enchaînement est vide restera immobile, là où le repli marchait parfois (3 fois sur 12 dans l'archive). Est-ce acceptable en attendant la fiche 307 ?
+
+**Recommandation de l'étude.** Oui : c'est le verdict du score. À surveiller dans les combats avec bulbes jusqu'à la fiche 307.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 

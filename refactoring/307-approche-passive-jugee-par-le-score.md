@@ -6,8 +6,10 @@ priorite: P2
 moteur: fable
 reflexion: xhigh
 taille: L
-depend_de: [306, 115, 106, 401]
+depend_de: [306, 115, 106, 401, 04]
 parallele_avec_precedente: non
+autres_couloirs: [FSC]
+decision_eleveur: oui
 etat: a-faire
 ---
 # 307 · L'approche passive n'écarte plus le livre : le score décide d'avancer
@@ -16,8 +18,8 @@ etat: a-faire
 |---|---|
 | Moteur | **Fable** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
-| Parallèle avec la fiche précédente (306) | Non : même couloir que 306, et elle attend le couloir FSC. |
-| Dépend de | 306, 115, 106, 401 |
+| Parallèle avec la fiche précédente (306) | Non : même couloir, une fiche à la fois. |
+| Dépend de | 306, 115, 106, 401, 04 |
 | Débloque | aucune |
 | Couloir | EQP — Équipe, bulbes et déroulé du tour (`src/Team/`, `src/Brain/BookTurn.ts`, `ChestTrap.ts`, `TurnSpeech.ts`) |
 | Priorité | P2 — après les premières mesures |
@@ -77,7 +79,7 @@ En attendant cette fiche, `docs/strategies.md` doit dire que `TacticalStagnation
 
 Deux commits, dans cet ordre. Pour chacun : écris le test d'abord, vois-le échouer, puis corrige. Incrémente `// file version: N` dans chaque `.ts` modifié.
 
-### Commit 1 — `feat(livre): le progrès se mesure en distance de marche vers une case de tir`
+### Commit 1 — `feat(livre): le progrès se mesure en distance de marche`
 
 1. Repère la mesure actuelle. `TurnOutcome.progress` (`BookObjective.ts:25-26`) est la distance de Manhattan gagnée vers l'ennemi visé le plus proche. Elle est calculée dans `BookBeam.ts` : `nearestTarget` (lignes 352-357), `stepOf` (ligne 648), `expandTurn` (lignes 1132, 1383-1389, 1399 et 1584). Elle est pesée par `objectiveOf` (`BookObjective.ts:110-111`), seulement quand le tour n'inflige aucun dégât.
 2. Remplace cette mesure par la distance de MARCHE gagnée vers une case de tir : distance de marche de la case de départ à la zone de tir sur la cible, moins celle de la case finale.
@@ -144,7 +146,7 @@ Vérifiés au commit `791ed05`.
 
 Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Tests:` dès que `src/**/*.ts` change).
 
-- `feat(livre): le progrès se mesure en distance de marche vers une case de tir`
+- `feat(livre): le progrès se mesure en distance de marche`
 - `fix(tour): l'approche passive ne remplace plus le livre`
 
 ## Hors périmètre
@@ -164,6 +166,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - Le coût en opérations de la distance de marche est mesuré sur la ligne `[Book] ops` et rapporté.
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
+
+## À trancher par l'éleveur
+
+Le facteur de passivité (poids du danger plein jusqu'à 2 tours passifs, moitié au 3e, nul au 4e) entre-t-il dans le score du livre comme hypothèse de modèle documentée, ou est-ce un seuil de trop ? La sonde montre que le livre traverse déjà la zone exposée sans lui quand le faisceau est assez large (44,9 à largeur 20). À poids nul, seule la garde létale (danger ≥ mes PV) remplace l'ancienne garde à 0,75 × mes PV.
+
+**Recommandation de l'étude.** Commencer sans le facteur de passivité : mesurer sur le banc le livre avec l'éclaireur (fiche 115) et le progrès en distance de marche, et n'ajouter le facteur que si le livre reste passif.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 

@@ -8,6 +8,8 @@ reflexion: high
 taille: S
 depend_de: []
 parallele_avec_precedente: oui
+autres_couloirs: []
+decision_eleveur: oui
 etat: a-faire
 ---
 # 03 · FightSummary : tours de bulbe lus correctement et bilan séparé par poireau
@@ -126,6 +128,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 - Sur l'archive du commit `791ed05`, le résumé régénéré ne compte plus aucun tour de bulbe comme interrompu : 11 tours interrompus au total (143 avant).
 - Aucun fichier d'un autre couloir n'est touché. `LWGarden/Data/resume.md` est aussi régénéré par la fiche 01 (workflow « Archive des combats ») : après un rebase, le régénérer plutôt que résoudre le conflit à la main.
+
+## À trancher par l'éleveur
+
+Le pic d'opérations d'un combat doit-il aussi tenir compte de la fin de tour des bulbes (valeur « end » de la ligne [Bulb] ops) ? C'est le compteur que le moteur limite. La fiche laisse le pic calculé sur les seuls poireaux.
+
+**Recommandation de l'étude.** Oui : c'est le compteur que le moteur limite. À ajouter dans cette fiche si la réponse est oui.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 

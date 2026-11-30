@@ -8,6 +8,8 @@ reflexion: high
 taille: S
 depend_de: [101]
 parallele_avec_precedente: non
+autres_couloirs: []
+decision_eleveur: oui
 etat: a-faire
 ---
 # 102 · Une mise à mort certaine du dernier ennemi passe devant toute autre étape
@@ -16,9 +18,9 @@ etat: a-faire
 |---|---|
 | Moteur | **Fable** |
 | Niveau de réflexion | **élevé (`high`)** |
-| Parallèle avec la fiche précédente (101) | Non : même couloir que 101. |
+| Parallèle avec la fiche précédente (101) | Non : même couloir, une fiche à la fois. |
 | Dépend de | 101 |
-| Débloque | 103, 106 |
+| Débloque | 103, 106, 108, 113 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P1 — à faire d'abord |
 | Taille | S (moins d'une demi-journée d'agent) |
@@ -135,6 +137,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 - Le test de prudence passe avant et après.
 - Aucun fichier d'un autre couloir n'est touché.
+
+## À trancher par l'éleveur
+
+Le rang « étape gagnante d'abord » est posé hors du score, comme le rang « mortel en dernier ». L'étude le justifie : c'est la fin du combat, et les variantes par le score ont été mesurées moins bonnes. Confirmez-vous qu'il est acceptable au regard de votre règle d'or ?
+
+**Recommandation de l'étude.** Oui. Ce rang n'est pas un seuil : il dit que le combat est fini. Les variantes par le score ont été mesurées moins bonnes.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 

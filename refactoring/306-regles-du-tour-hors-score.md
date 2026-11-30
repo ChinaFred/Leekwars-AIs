@@ -5,9 +5,11 @@ couloir: EQP
 priorite: P1
 moteur: sonnet
 reflexion: high
-taille: S
-depend_de: [02]
+taille: M
+depend_de: [02, 06]
 parallele_avec_precedente: oui
+autres_couloirs: [ENN, FSC]
+decision_eleveur: non
 etat: a-faire
 ---
 # 306 · Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel
@@ -16,12 +18,12 @@ etat: a-faire
 |---|---|
 | Moteur | **Sonnet** |
 | Niveau de réflexion | **élevé (`high`)** |
-| Parallèle avec la fiche précédente (305) | Oui pour le développement : ne dépend que de 02 et peut passer avant 304 et 305, qui attendent des mesures. Même couloir : une seule intégration à la fois. |
-| Dépend de | 02 |
+| Parallèle avec la fiche précédente (305) | Oui pour le développement : n'attend que 02 et 06, et peut passer avant 304 et 305. Même couloir : une seule intégration à la fois. |
+| Dépend de | 02, 06 |
 | Débloque | 307 |
 | Couloir | EQP — Équipe, bulbes et déroulé du tour (`src/Team/`, `src/Brain/BookTurn.ts`, `ChestTrap.ts`, `TurnSpeech.ts`) |
 | Priorité | P1 — à faire d'abord |
-| Taille | S (moins d'une demi-journée d'agent) |
+| Taille | M (une journée d'agent) |
 | Agents | `developpeur`, puis `testeur` |
 
 Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes les fiches). Cette fiche se suffit à elle-même pour le reste.
@@ -85,7 +87,7 @@ Trois commits, dans cet ordre. Pour chacun : écris le test d'abord, vois-le éc
 4. Ne réserve aucun PT pour la salutation. N'en fais ni un candidat du faisceau, ni un terme du score : c'est une décision cosmétique.
 5. Mets à jour le commentaire d'en-tête de `playBookTurn` (`BookTurn.ts:38`, « salutation au tour 1 ») et le point « Paroles » de `docs/strategies.md`.
 
-### Commit 2 — `fix(coffre): retire la fuite du coffre, la carte de danger porte déjà son forfait`
+### Commit 2 — `fix(coffre): retire la fuite du coffre, la carte porte déjà son forfait`
 
 1. Dans `src/Brain/ChestTrap.ts`, `springChestTrap` : supprime la branche de fuite (lignes 115-120). Quand `contestedChest` rend null, la fonction rend `false` sans rien faire.
 2. Supprime ce qui n'a plus d'appelant : `chestEnemyCouldWake` (lignes 72-90), `enemyShotRange` (lignes 63-70) et l'import de `CHEST_REACH` (ligne 3). Vérifie par une recherche qu'aucun autre fichier de `src/` ne s'en sert (c'est le cas au commit `791ed05`).
@@ -96,7 +98,7 @@ Trois commits, dans cet ordre. Pour chacun : écris le test d'abord, vois-le éc
 7. Dans le même commit, dans `src/Classes/Plannification/BookPlanner.ts`, `planBeam` : fais journaliser la cause de chaque retour null aujourd'hui muet. Il y en a deux : celui des lignes 160-163 (aucun ennemi visé, zone ou carte absente, tronquée ou périmée, carte d'une autre entité ou d'un autre tour, `candidateCells` différent de `reachable.size`, plus de place pour exécuter) et celui de la ligne 202 (danger d'une case inconnu, non fini ou négatif). Écris une ligne `[Book]` (contexte `PLANNING`) qui nomme la cause, sur le modèle des lignes 152 et 156. Le comportement ne change pas : `planBeam` rend toujours null. C'est une garde (famille 3) rendue visible, pas une règle nouvelle.
 8. Décris la nouvelle ligne de journal dans `docs/observation-et-faisceau.md`.
 
-### Commit 3 — `fix(observation): passivité et duel comptés sur les cibles, pas sur les bulbes non ciblés`
+### Commit 3 — `fix(observation): passivité et duel comptés sur les cibles seules`
 
 1. Dans `src/Brain/TurnObservation.ts`, `observeStagnation` (lignes 58-67) : calcule la somme des PV, la distance au plus proche et le nombre d'ennemis sur les cibles, pas sur tous les vivants. Les cibles sont celles de la règle commune : `livingTargets(hitMe).targets` (`src/Classes/Context/Targets.ts`), avec `hitMe` = `enemyMemory.mayHaveHitMe` (déjà exposé par `teamTargetRule`, ligne 352 du même fichier). Tu peux appliquer `targetEnemies` à la liste du tour déjà lue (`living()`) : même résultat, et la liste des ennemis n'est pas redemandée au jeu.
 2. Ne change pas la clé des positions (`noteEnemyPositions`, ligne 64) : le constat ne porte que sur la distance, les PV et le nombre.
@@ -150,8 +152,8 @@ Vérifiés au commit `791ed05`.
 Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Tests:` dès que `src/**/*.ts` change).
 
 - `fix(tour): la salutation se dit après le plan, avec les PT restants`
-- `fix(coffre): retire la fuite du coffre, la carte de danger porte déjà son forfait`
-- `fix(observation): passivité et duel comptés sur les cibles, pas sur les bulbes non ciblés`
+- `fix(coffre): retire la fuite du coffre, la carte porte déjà son forfait`
+- `fix(observation): passivité et duel comptés sur les cibles seules`
 
 ## Hors périmètre
 

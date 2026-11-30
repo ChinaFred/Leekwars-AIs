@@ -2,25 +2,27 @@
 id: "105"
 titre: "Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste"
 couloir: FSC
-priorite: P1
-moteur: opus
-reflexion: medium
+priorite: P2
+moteur: sonnet
+reflexion: high
 taille: S
-depend_de: [104]
+depend_de: [02, 06]
 parallele_avec_precedente: non
+autres_couloirs: []
+decision_eleveur: non
 etat: a-faire
 ---
 # 105 · Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste
 
 | | |
 |---|---|
-| Moteur | **Opus** |
-| Niveau de réflexion | **moyen (`medium`)** |
-| Parallèle avec la fiche précédente (104) | Non : même couloir. |
-| Dépend de | 104 |
-| Débloque | 106, 115 |
+| Moteur | **Sonnet** |
+| Niveau de réflexion | **élevé (`high`)** |
+| Parallèle avec la fiche précédente (104) | Non : même couloir, une fiche à la fois. |
+| Dépend de | 02, 06 |
+| Débloque | 115 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
-| Priorité | P1 — à faire d'abord |
+| Priorité | P2 — après les premières mesures |
 | Taille | S (moins d'une demi-journée d'agent) |
 | Agents | `developpeur`, puis `testeur` |
 

@@ -6,8 +6,10 @@ priorite: P1
 moteur: sonnet
 reflexion: high
 taille: S
-depend_de: [02]
+depend_de: [02, 06]
 parallele_avec_precedente: oui
+autres_couloirs: []
+decision_eleveur: non
 etat: a-faire
 ---
 # 101 · Quatre correctifs sûrs du livre (plan de soutien jeté, coupure avec bulbe, nom de groupe, pénalité de fuite)
@@ -16,8 +18,8 @@ etat: a-faire
 |---|---|
 | Moteur | **Sonnet** |
 | Niveau de réflexion | **élevé (`high`)** |
-| Parallèle avec la fiche précédente (07) | Oui : premier du couloir FSC, indépendant des fiches PREP sauf 02. |
-| Dépend de | 02 |
+| Parallèle avec la fiche précédente (07) | Oui : premier du couloir FSC. Attend 02 et 06. |
+| Dépend de | 02, 06 |
 | Débloque | 102, 304 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P1 — à faire d'abord |
@@ -86,7 +88,7 @@ Quatre correctifs, quatre commits, dans cet ordre. Pour chacun : écrire le test
 3. Ne rien changer d'autre dans ce bloc. Ce qui rend le correctif sûr : la boucle s'arrête juste après (`break`), donc l'état suivant ne sert pas ; la part des bulbes (`after.allies`) est omise pour toutes les étapes, donc le classement reste cohérent entre elles ; plus rien ne compte de budget après la coupure.
 4. Dans `docs/observation-et-faisceau.md`, section « Profondeur et budget », dire en une phrase qu'un tour 1 coupé garde ses étapes déjà construites, sans jouer le tour de mes bulbes.
 
-### Commit 3 — `fix(livre): l'étape de repli d'un groupe tir + soutien garde le nom du groupe`
+### Commit 3 — `fix(livre): le repli d'un groupe tir + soutien garde le nom du groupe`
 
 1. Écrire le test du constat 3 dans `tests/combat-book-beam.test.mjs` et le voir échouer.
 2. Dans `expandTurn` (`BookBeam.ts:1616`), passer le nom du groupe à `stepOf` pour l'étape de repli, comme pour l'étape sur place : `stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp }, undefined, group.name)`.
@@ -101,7 +103,7 @@ Quatre correctifs, quatre commits, dans cet ordre. Pour chacun : écrire le test
 4. Réécrire le test existant « flee penalty: only a retreat without damage, heal or shield at turn 1 » (`tests/combat-book-beam.test.mjs`, ligne 488), sans le supprimer : voir la section des tests.
 5. Régénérer les valeurs figées de `tests/book-beam-equivalence.test.mjs` pour le seul monde qui change (voir la section des tests) et le dire dans le commit.
 6. Dans `docs/strategies.md`, section « Livre », corriger en place la phrase « Fuite sans tir au tour 1 (`penalizeFleeNoShot`…) : une étape à 0 dégât, en recul, sans soin ni bouclier… » : l'exemption vaut pour un soin, un bouclier, un soutien d'allié ou une invocation lancés ce tour.
-7. Ne pas supprimer la pénalité et ne pas changer `FLEE_NO_SHOT_WEIGHT`. Ce commit corrige un bug dans une règle existante. La pénalité reste une règle posée à côté du score : sa suppression relève de la règle d'or et se décide avec la fiche 115 (éclaireur d'approche), quand la recherche portera la valeur de position.
+7. Ne pas supprimer la pénalité et ne pas changer `FLEE_NO_SHOT_WEIGHT`. Ce commit corrige un bug dans une règle existante. La pénalité reste une règle posée à côté du score : sa suppression relève de la règle d'or et se décide après la fiche 115 (éclaireur d'approche), avec la fiche 307, quand la recherche portera la valeur de position (voir `refactoring/DECISIONS.md`).
 
 ## Tests de régression attendus
 
@@ -140,13 +142,13 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 
 - `fix(livre): un plan de soutien d'allié sans déplacement n'est plus jeté`
 - `fix(livre): la coupure du tour 1 ne lève plus avec un bulbe vivant`
-- `fix(livre): l'étape de repli d'un groupe tir + soutien garde le nom du groupe`
+- `fix(livre): le repli d'un groupe tir + soutien garde le nom du groupe`
 - `fix(livre): la pénalité de fuite juge l'action, pas un reste de bouclier`
 
 ## Hors périmètre
 
 - Supprimer la sortie « ne fait rien » vers le repli : fiche 106, après la fiche 102.
-- Supprimer la pénalité de fuite : elle se décide avec la fiche 115.
+- Supprimer la pénalité de fuite : aucune fiche ne la porte ; elle se décide avec la fiche 307 (voir `refactoring/DECISIONS.md`).
 - Constat 2, autre voie : entourer `nextState` d'un `try/catch` de `BookCut` avec repli sur `{ state: root, allies: 0 }`. Essayée, équivalente, plus lourde : non retenue.
 - La valeur donnée à la protéine d'un bulbe sur le chef : fiche 109.
 

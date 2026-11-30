@@ -6,8 +6,10 @@ priorite: P3
 moteur: fable
 reflexion: xhigh
 taille: L
-depend_de: [109, 119]
+depend_de: [109, 119, 04]
 parallele_avec_precedente: non
+autres_couloirs: [ENN]
+decision_eleveur: oui
 etat: a-faire
 ---
 # 120 · Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles
@@ -16,8 +18,8 @@ etat: a-faire
 |---|---|
 | Moteur | **Fable** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
-| Parallèle avec la fiche précédente (119) | Non : même couloir. |
-| Dépend de | 109, 119 |
+| Parallèle avec la fiche précédente (119) | Non : même couloir, une fiche à la fois. |
+| Dépend de | 109, 119, 04 |
 | Débloque | aucune |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P3 — à décider sur mesures |
@@ -66,7 +68,7 @@ Source : vérification « heuristiques », verdict 10 ; constats d'audit : obser
 
 ## Travail demandé
 
-Un seul commit : `feat(livre): la mort d'un bulbe ennemi a une valeur, il n'est plus exclu des cibles`. Seul le point (a) du constat 2 est à faire ; (b), (c) et (d) sont hors périmètre.
+Un seul commit : `feat(livre): la mort d'un bulbe ennemi a une valeur`. Seul le point (a) du constat 2 est à faire ; (b), (c) et (d) sont hors périmètre.
 
 Les fiches 109 et 119 sont intégrées avant celle-ci (et avec elles 108 et 118) : relis `BookSummonValue.ts` et la lecture des boucliers de la cible tels qu'ils sont alors, pas tels que cette fiche les cite.
 
@@ -127,7 +129,7 @@ Vérifiés au commit `791ed05`.
 
 Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Tests:` dès que `src/**/*.ts` change).
 
-- `feat(livre): la mort d'un bulbe ennemi a une valeur, il n'est plus exclu des cibles`
+- `feat(livre): la mort d'un bulbe ennemi a une valeur`
 
 ## Hors périmètre
 
@@ -146,6 +148,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - Le coût en opérations est mesuré sur la ligne `[Book] ops` et rapporté.
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
+
+## À trancher par l'éleveur
+
+Quand un invocateur a 4 bulbes vivants (vu dans le combat 55082497), le livre doit-il les garder tous dans son état, au prix d'opérations en plus, ou rester borné à 4 ennemis et céder ces tours au repli gelé ? J'ai écrit la première lecture ; elle entame le point (c) déclaré hors périmètre. À confirmer aussi : un bulbe ennemi qui n'a encore rien lancé vaut 0, donc n'est pas visé avant son premier effet.
+
+**Recommandation de l'étude.** Ne lancer cette fiche (P3) qu'après mesures ; d'ici là la borne reste.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 

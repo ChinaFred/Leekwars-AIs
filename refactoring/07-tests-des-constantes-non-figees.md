@@ -8,6 +8,8 @@ reflexion: medium
 taille: S
 depend_de: []
 parallele_avec_precedente: oui
+autres_couloirs: []
+decision_eleveur: oui
 etat: a-faire
 ---
 # 07 · Figer par des tests les seize constantes que rien ne protège
@@ -126,6 +128,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 - Précision : `OPS_BUDGET.NEXT_TURN` est la seule des seize valeurs laissée sans test (repli gelé). Quinze mutations doivent être détectées.
 - Aucun fichier d'un autre couloir n'est modifié : un seul fichier nouveau sous `tests/`, qui lit `dist/`.
+
+## À trancher par l'éleveur
+
+Faut-il aussi figer OPS_BUDGET.NEXT_TURN par un test ? La fiche l'exclut au nom du gel du repli, mais un test ne fait pas évoluer le repli.
+
+**Recommandation de l'étude.** Oui : un test ne fait pas évoluer le repli.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 

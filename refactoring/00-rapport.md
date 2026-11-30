@@ -84,8 +84,8 @@ L'objectif déclaré est la règle d'or : une décision tactique se tranche par 
 
 **4.3 Documents**
 
-- `docs/strategies.md` tient son budget de 250 lignes avec 82 309 caractères ; une ligne en fait 15 359. Le livre, stratégie
-  principale, n'y a pas de section. Fiche 06.
+- `docs/strategies.md` tient son budget de 250 lignes avec environ 80 000 caractères ; une ligne en fait 14 904, et 39 lignes
+  dépassent 400 caractères. Le livre, stratégie principale, n'y a pas de section. Fiche 06, à faire avant les couloirs.
 - Le tableau des poids donne au bulbe son ancien profil : 4 valeurs sur 8 sont fausses.
 - Les plafonds d'opérations cités (75, 70, 80 %) valent 95 % dans le code.
 
@@ -131,7 +131,8 @@ rarement par défaut (1,7 %), mais ses faux zéros sont graves.
 
 **Coût.** L'observation pèse 9 à 12 % d'un tour, pas davantage. Le vrai poste est ailleurs : les accesseurs de l'API
 (`cell.x`, `chip.features`…) sont facturés à chaque accès et pèsent 20 à 25 % d'un tour, surtout dans le faisceau. Gain
-atteignable par des changements exacts : environ 17,5 % du tour (modélisé, écart de 1 à 3 % avec un tour réel).
+atteignable par des changements exacts : environ 17,5 % du tour (modélisé ; le modèle de coût s'écartait de 1 à 3 % d'un tour
+réel d'une version antérieure, validation à refaire sur le code actuel avec la fiche 05).
 
 | Économie exacte | Gain modélisé | Fiche |
 |---|---|---|
@@ -148,9 +149,9 @@ atteignable par des changements exacts : environ 17,5 % du tour (modélisé, éc
   pas mesurée.
 - **Deux gardes de budget coûtent de la profondeur.** La règle « 30 % dépensés » cause 19 des 20 arrêts à la profondeur 2. Un
   niveau coupé en cours est jeté en entier : 1,64 M d'opérations perdues dans le seul cas récent. Fiche 107.
-- **Où réinvestir.** Seul levier mesurable : le nombre de parents développés par niveau. Huit parents donnent un meilleur total
-  à trois tours dans 6,8 % des mondes pour 1,46 fois le travail ; douze, 9,9 % pour 2,07 fois (sonde). Gain en combat non
-  démontré. Fiche 117.
+- **Où réinvestir.** Seul levier mesurable : la largeur du faisceau. Une largeur de 8 (parents et enfants) donne un meilleur
+  total à trois tours dans 6,8 % des mondes pour 1,46 fois le travail ; une largeur de 12, 9,9 % pour 2,07 fois (sonde). Le
+  cas « 12 parents à 5 enfants » que vise la fiche 117 est déduit, pas mesuré. Gain en combat non démontré.
 - **Candidats.** Quand aucun tir n'existe, une seule case sans tir est gardée : une approche en deux tours à travers le danger
   n'est jamais explorée (5,8 % des tours sont une attente en lisière). Fiche 115.
 - **Aucun banc d'essai hors ligne.** Chaque réglage attend vingt combats. Les états archivés permettent de rejouer les
@@ -191,5 +192,14 @@ Pour mémoire, afin de ne pas agir sur une première estimation.
    l'historique public (26 de Poireautecteur, 1 de Kassbi). Fiche 01.
 2. Un combat d'éleveur Kassbi + Poireautecteur avant et après les fiches 301 et 302.
 3. Les mesures d'opérations par phase et par bulbe : fiche 02.
+
+## 11. Ce que la relecture des fiches a ajouté
+
+Les 42 fiches ont été relues contre le code par dix relecteurs : 380 références corrigées, 41 fiches prêtes à être
+transmises, 1 à confirmer (120, trois lectures du code que personne n'a encore validées). Trois faits utiles au plan :
+
+- `docs/strategies.md` est à 250 lignes sur 250 et presque toutes les fiches le modifient : la fiche 06 passe avant les couloirs.
+- Les numéros de ligne des fiches valent pour `791ed05` ; après quelques fiches d'un couloir, se fier aux noms de fonction.
+- 27 questions ne se tranchent pas par le code : elles sont dans `DECISIONS.md`, avec une recommandation pour 23 d'entre elles.
 
 Le plan de bataille est dans `README.md`.

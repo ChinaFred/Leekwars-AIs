@@ -12,13 +12,19 @@ Les règles du dépôt (`CLAUDE.md`) s'appliquent toujours ; ce contrat ne rép�
   `TacticalStagnation.ts`) ne reçoit que des corrections de bug et des baisses de coût à résultat identique. Aucune évolution.
 - **Si la fiche contredit le code**, ou si une étape demandée revient à poser un seuil : s'arrêter, le dire, proposer la version
   conforme. Ne pas « faire au mieux ».
-- Les numéros de ligne des fiches valent pour le commit `791ed05`. Les relire avant de modifier.
+- Les numéros de ligne des fiches valent pour le commit `791ed05`. Après les premières fiches d'un couloir ils auront bougé :
+  retrouver chaque endroit par le nom de la fonction ou de la constante, pas par le numéro.
+- Une fiche qui porte `decision_eleveur: oui` a une section « À trancher par l'éleveur ». Sans réponse, suivre la lecture écrite
+  dans « Travail demandé », le dire, et ne rien faire d'irréversible sur ce point.
 
 ## 2. Ne jamais présenter une hypothèse comme un fait
 
 Chaque chiffre de la réponse porte une des trois étiquettes : **mesuré** (journal de combat, test, banc), **déduit** (calcul à
 partir d'une source citée), **supposé**. Un coût en opérations ne s'invente pas : il se lit dans une ligne `[Book] ops`,
 `[Observe] ops`, `[Bulb] ops`, `Operations:`, ou se calcule avec l'outil de la fiche 05. Une phase sous 5 % du tour ne s'optimise pas.
+Les fiches disent parfois **modélisé** : c'est un chiffre déduit du modèle de coût de l'étude (coûts natifs officiels + 0,6 par
+nœud d'expression), validé sur un tour réel d'une version antérieure. À traiter comme « déduit », et à refaire avec la fiche 05.
+Hors combat, sans cet outil, donner des compteurs de test (unités de travail, lectures d'accesseurs), pas des opérations.
 
 Les chiffres des fiches viennent d'une archive où **aucun combat ne porte le code actuel** (dernière version archivée : `2f97ffa`).
 Un gain « en combat » est donc supposé tant que la fiche 01 n'a pas fourni de combats de la version courante.
@@ -27,13 +33,15 @@ Un gain « en combat » est donc supposé tant que la fiche 01 n'a pas fourni de
 
 - Un agent = un répertoire de travail (`git worktree`) = une branche `refactoring/<id>-<slug>` partie de la branche d'intégration
   que l'orchestrateur indique. `npm test` et `npm run build` effacent `dist/` : jamais deux agents dans le même répertoire.
-- Dans un couloir (FSC, ENN, EQP, REP), les fiches se suivent. Entre couloirs, elles avancent en parallèle.
+- Un couloir (FSC, ENN, EQP, REP) traite une fiche à la fois ; les couloirs avancent en parallèle. Les fiches 02 et 06 passent
+  avant tous les couloirs. `depend_de` liste les vrais préalables ; `autres_couloirs` dit quels autres couloirs la fiche touche.
 - L'intégration est faite une fiche à la fois : rebase sur la branche d'intégration, puis `npm run typecheck` et `npm test` complets.
   Une fiche n'est finie que verte sur la branche d'intégration.
 - Conflits attendus, et leur règle :
   - `// file version: N` : prendre le plus grand des deux, plus un ;
   - `ChangeLog.md` : garder les deux lignes, la plus récente en haut ;
-  - `docs/strategies.md` : garder les deux apports ; chaque fiche ne modifie que la section de son domaine ;
+  - `docs/strategies.md` : garder les deux apports ; chaque fiche ne modifie que la section de son domaine. Après la fiche 06,
+    les numéros de ligne de ce document cités par les fiches ne valent plus : retrouver la phrase par son contenu ;
   - valeurs figées de tests (`tests/book-beam-equivalence.test.mjs`, `tests/threat-map-equivalence.test.mjs`) : les régénérer
     après le rebase, et dire dans le commit lesquelles ont changé et pourquoi.
 - Une fiche qui touche un fichier d'un autre couloir le dit en « Critères de fin » : ne pas l'intégrer pendant qu'une fiche de cet

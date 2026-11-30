@@ -8,6 +8,8 @@ reflexion: medium
 taille: S
 depend_de: []
 parallele_avec_precedente: oui
+autres_couloirs: []
+decision_eleveur: non
 etat: a-faire
 ---
 # 02 · Journaliser le coût de l'observation, du tour de bulbe et des phases non comptées du faisceau
@@ -18,7 +20,7 @@ etat: a-faire
 | Niveau de réflexion | **moyen (`medium`)** |
 | Parallèle avec la fiche précédente (01) | Oui. Les couloirs FSC, ENN et EQP attendent cette fiche (elle touche un peu de chacun de leurs fichiers). |
 | Dépend de | aucune |
-| Débloque | 101, 201, 301 |
+| Débloque | 05, 101, 104, 105, 107, 110, 112, 114, 201, 202, 204, 205, 206, 301, 306 |
 | Couloir | PREP — Préparation : mesure, outillage, documents (fiches toutes parallèles entre elles) |
 | Priorité | P1 — à faire d'abord |
 | Taille | S (moins d'une demi-journée d'agent) |
@@ -128,7 +130,7 @@ Il n'est pas nécessaire d'attendre 20 combats pour lire ces coûts : le monde i
 
 Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Tests:` dès que `src/**/*.ts` change).
 
-- `feat(journal): coût de l'observation, du tour de bulbe et des phases du faisceau` (Stratégie : aucun changement de comportement)
+- `feat(journal): coût de l'observation, du bulbe et du faisceau` (Stratégie : aucun changement de comportement)
 
 ## Hors périmètre
 

@@ -8,6 +8,8 @@ reflexion: high
 taille: S
 depend_de: [102]
 parallele_avec_precedente: non
+autres_couloirs: []
+decision_eleveur: non
 etat: a-faire
 ---
 # 103 · Entre deux étapes gagnantes, garder celle dont le jet minimal tue
@@ -16,9 +18,9 @@ etat: a-faire
 |---|---|
 | Moteur | **Opus** |
 | Niveau de réflexion | **élevé (`high`)** |
-| Parallèle avec la fiche précédente (102) | Non : même couloir. |
+| Parallèle avec la fiche précédente (102) | Non : même couloir, une fiche à la fois. |
 | Dépend de | 102 |
-| Débloque | 104, 119 |
+| Débloque | 119 |
 | Couloir | FSC — Livre et faisceau (`src/Classes/Plannification/Book*.ts`, `CombatBook.ts`, `AllySupport.ts`, `StrengthBoost.ts`) |
 | Priorité | P1 — à faire d'abord |
 | Taille | S (moins d'une demi-journée d'agent) |

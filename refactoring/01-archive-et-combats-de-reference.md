@@ -8,6 +8,8 @@ reflexion: low
 taille: S
 depend_de: []
 parallele_avec_precedente: sans-objet
+autres_couloirs: []
+decision_eleveur: oui
 etat: a-faire
 ---
 # 01 · Rattraper l'archive et jouer les combats de référence
@@ -16,7 +18,7 @@ etat: a-faire
 |---|---|
 | Moteur | **Sonnet** |
 | Niveau de réflexion | **faible (`low`)** |
-| Parallèle avec la fiche précédente | Sans objet : première fiche. Parallèle avec toutes les fiches PREP. |
+| Parallèle avec la fiche précédente | Sans objet : première fiche. Partie A (archive) tout de suite ; partie B (combats de référence) après le déploiement de 02 et 03. |
 | Dépend de | aucune |
 | Débloque | 116, 304 |
 | Couloir | PREP — Préparation : mesure, outillage, documents (fiches toutes parallèles entre elles) |
@@ -138,6 +140,14 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - `npm run typecheck` et `npm test` passent ; chaque changement de comportement a un test qui échoue sans lui.
 - La réponse finale dit ce qui est mesuré, déduit ou supposé, et ce qui n'a pas été fait.
 - Aucun fichier d'un autre couloir n'est touché. `LWGarden/Data/resume.md` est aussi régénéré par la fiche 03 : en cas de conflit sur ce fichier, le régénérer (`python LWGarden/src/FightSummary.py`), ne pas le fusionner à la main.
+
+## À trancher par l'éleveur
+
+Jouer les 20 combats de référence et le combat d'éleveur dès maintenant sur la version publiée 7ed890c (sans les lignes [Observe] ops et [Bulb] ops), ou attendre le déploiement des fiches 02 et 03 ? Et le combat d'éleveur, qui compte au classement : une fois avant et une fois après les fiches 301 à 303, ou seulement après ?
+
+**Recommandation de l'étude.** Partie A tout de suite. Partie B : déployer d'abord 02 et 03 (journal seul, aucun changement de jeu), puis jouer les 20 combats et le combat d'éleveur « avant » ; le rejouer après 301 à 303.
+
+Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
 ## Preuves détaillées
 
