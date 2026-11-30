@@ -750,3 +750,6 @@ _fiche("112")["etat"] = "à faire (entière)"
 _apres("121", id="122", slug="victoire-avec-bulbes-ennemis", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
 	titre="La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent",
 	par="Non : même couloir. À faire après la 109, avant la 110.", dep=["102"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+for _i in ("108", "109", "203", "303"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("302")["etat"] = "1er commit fait (cible gardée jusqu'à 308)"

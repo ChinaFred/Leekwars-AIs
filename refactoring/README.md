@@ -88,8 +88,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [105](105-pt-pm-de-base-des-tours-simules.md) | Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste | P2 | Sonnet | `high` | non | 02, 06 | S | fait |
 | [106](106-plan-vide-execute-sans-repli.md) | Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé | P1 | Fable | `high` | non | 102, 04 | M | à relancer |
 | [107](107-budget-du-faisceau-garde-par-parent.md) | Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 % | P1 | Fable | `high` | non | 02, 06 | L | à relancer |
-| [108](108-invocation-plafonnee-par-les-pv-ennemis.md) | La valeur d'une invocation dépend des PV qu'il reste aux ennemis | P1 | Opus | `high` | non | 102 | S | à faire |
-| [109](109-valeur-de-la-proteine-du-bulbe.md) | La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment | P1 | Fable | `high` | non | 108, 301 | L | à faire |
+| [108](108-invocation-plafonnee-par-les-pv-ennemis.md) | La valeur d'une invocation dépend des PV qu'il reste aux ennemis | P1 | Opus | `high` | non | 102 | S | fait |
+| [109](109-valeur-de-la-proteine-du-bulbe.md) | La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment | P1 | Fable | `high` | non | 108, 301 | L | fait |
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | à faire |
 | [111](111-seuil-de-pv-des-boosts-retire-du-livre.md) | Sous 50 % de PV, le livre examine de nouveau les boosts | P1 | Opus | `medium` | non | 107 | S | à faire |
 | [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | à faire (entière) |
@@ -110,7 +110,7 @@ P3 : à décider sur mesures, gain non démontré.
 |---|---|---|---|---|---|---|---|---|
 | [201](201-recharge-exacte-des-puces-ennemies.md) | Lire la recharge exacte des puces ennemies | P1 | Opus | `high` | oui | 02, 06 | S | fait |
 | [202](202-perf-observation-memo-et-caches-d-items.md) | Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois | P1 | Opus | `high` | non | 02, 06 | M | fait |
-| [203](203-pt-pm-force-courants-de-l-ennemi.md) | PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent | P1 | Fable | `high` | non | 201 | M | à faire |
+| [203](203-pt-pm-force-courants-de-l-ennemi.md) | PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent | P1 | Fable | `high` | non | 201 | M | fait |
 | [204](204-degats-ennemis-exacts-dans-la-carte.md) | Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative | P2 | Opus | `high` | non | 02, 06 | M | à faire |
 | [205](205-laser-ennemi-en-ligne-et-corps-du-tireur.md) | Le laser ennemi traverse les entités ; le tireur ne se bloque plus lui-même | P2 | Opus | `high` | non | 02, 06 | M | à faire |
 | [206](206-petites-exactitudes-de-la-carte.md) | Quatre petites exactitudes de la carte de danger | P2 | Sonnet | `high` | non | 02, 06 | M | à faire |
@@ -121,8 +121,8 @@ P3 : à décider sur mesures, gain non démontré.
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | développée, non intégrée |
-| [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | à faire |
-| [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | à faire |
+| [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | 1er commit fait (cible gardée jusqu'à 308) |
+| [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
 | [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | à faire |
 | [305](305-nettoyage-du-code-d-equipe.md) | Supprimer le code d'équipe que plus rien n'appelle | P2 | Opus | `high` | non | 304, 302 | M | à faire |
 | [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | fait |

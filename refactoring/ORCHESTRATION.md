@@ -13,9 +13,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J0 | `942bb1b` | 02, 03, 04, 06, 07 (aucun changement de jeu) | Intégré, validé |
 | J1 | `f0b5f68` | 101, 102, 103, 201, 306, 401 | **Déployé** (`leek-20261130-0926`) |
 | J2/J3 | voir `git log` | 05, 08, 104, 105, 106, 107, 202, puis 301 | Intégré, validé (1051 tests) |
+| — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
 
-- **Prochaines fiches :** couloir EQP 302 puis 303 (débloquées par 301) ; couloir FSC 108 puis 109, ou 111 (n'attend que 107) ;
-  couloir ENN 203 (seule dans son jalon : elle rend Kassbi moins prudent).
+- **Prochaines fiches :** FSC 122 (victoire avec bulbes ennemis), puis 110, 111, 112 ; ENN 204 ; EQP 306 est fait, 307 attend 115.
+  **Attente :** l'analyse des 19 combats de J1 (47 % de victoires contre 70 % avant), avant tout nouveau déploiement.
+- **Questions des agents à poser :** fiche 109 (formule du contact pour un boost d'allié ; quelle fiche corrige le terme protéine
+  de `summonValue`) ; fiche 203 (Kassbi moins prudent : regarder d'abord les dégâts subis).
 - **Bloquées :** 304 (attend des combats avec `[Bulb] ops`), 305 (attend 304), 307 (attend 115).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
