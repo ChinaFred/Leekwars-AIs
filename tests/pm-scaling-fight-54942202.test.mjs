@@ -305,7 +305,8 @@ test("the grouped threat-map provider path gives the same map, pairs and line-of
 			}
 			const grouped = buildThreatMap(w.me, w.context.reachable, [input], turn)
 			const base = new GeometricShotCells()
-			const single = buildThreatMap(w.me, w.context.reachable, [input], turn, { provider: { canHit: (a, b, c) => base.canHit(a, b, c) } })
+			// Le tireur (4e argument, fiche 205) est transmis : sans lui, `canHit` ne redemande pas la vue sans le corps de l'ennemi.
+			const single = buildThreatMap(w.me, w.context.reachable, [input], turn, { provider: { canHit: (a, b, c, d) => base.canHit(a, b, c, d) } })
 			assert.equal(grouped.pairsEvaluated, single.pairsEvaluated)
 			assert.equal(grouped.lineOfSightCalls, base.lineOfSightCalls)
 			assert.equal(grouped.size, single.size)

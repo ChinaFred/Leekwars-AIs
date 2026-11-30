@@ -163,3 +163,43 @@ test("enemy laser: an obstacle on the line stops it", () => {
 	// Obstacle sous la portée minimale (4,5) : la case visée n'est plus en vue, aucun tir (moteur `Map.canUseAttack`).
 	assert.equal(laserScene([[4, 5]]), 0)
 })
+
+// Fiche 205, constat 2 : la case E0 que l'ennemi quitte pour tirer ne bloque pas son tir (moteur : il n'y est plus). Arme à ligne de
+// vue, portée 3 à 8, 2 tirs de 15 (10 PT, coût 5).
+const rifle = { id: 43, name: "rifle", cost: 5, minRange: 3, maxRange: 8, needsLos: true, launchType: 1, features: [{ type: 1, minValue: 10, maxValue: 20 }] }
+
+/** Début de mon tour contre plusieurs ennemis (dans cet ordre) : danger de ma case, total et par ennemi. */
+function myTurnAgainst(memory, me, enemies) {
+	globalThis.Fight = { turn: 1, me }
+	for (const enemy of enemies) {
+		memory.identify(enemy, 1)
+		memory.update(enemy, me, 1, enemies.length)
+	}
+	memory.updateReachable(me, [], enemies, 1)
+	memory.updateThreatMap(me, enemies, 1, [], [me])
+	const map = memory.getThreatMap()
+	return { danger: map.dangerAt(me.cell), byEnemy: map.breakdownAt(me.cell).map((threat) => [threat.enemyId, threat.damage]) }
+}
+
+test("shooter's own cell: in a corridor, the cell the enemy leaves to step back no longer blocks its shot", () => {
+	// Ennemi en (5,0), 2 PM, moi en (7,0) : seules (4,0) et (3,0) sont à portée, leur segment passe par (5,0).
+	const world = makeWorld(21, 1)
+	const memory = new EnemyMemory()
+	const me = world.place(makeEntity(1, 0), 7, 0)
+	const enemy = world.place(makeEntity(2, 2, { weapon: rifle, weapons: [rifle] }), 5, 0)
+	assert.equal(myTurnAgainst(memory, me, [enemy]).danger, 30, "avant : 0, la case quittée bloquait la vue")
+})
+
+test("shooter's own cell: the answer without A's body stays A's, B is still blocked by A from the same shot cell", () => {
+	// Couloir : B (2,0), A (6,0), moi (10,0), 2 PM chacun, portée 6 à 8. (4,0) est la seule case de tir à portée de A, et une case
+	// de tir de B ; le corps de A est sur le segment (4,0) → (10,0).
+	const world = makeWorld(21, 1)
+	const memory = new EnemyMemory()
+	const me = world.place(makeEntity(1, 0), 10, 0)
+	const long = { ...rifle, id: 44, minRange: 6 }
+	const a = world.place(makeEntity(2, 2, { weapon: long, weapons: [long] }), 6, 0)
+	const b = world.place(makeEntity(3, 2, { weapon: long, weapons: [long] }), 2, 0)
+	const { danger, byEnemy } = myTurnAgainst(memory, me, [a, b])
+	assert.deepEqual(byEnemy, [[2, 30]], "A tire en reculant ; B reste caché par A, même après la réponse « sans A » de la paire (4,0)")
+	assert.equal(danger, 30)
+})

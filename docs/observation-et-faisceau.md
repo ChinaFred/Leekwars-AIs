@@ -24,8 +24,10 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    ennemi touche toute sa ligne : seul un obstacle l'arrête, jamais un corps, et il ne demande aucune ligne de vue au jeu. La ligne
    de vue d'une paire (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la
    vue) restent sur leurs cases : le cache sert aux cartes d'un même tour et est vidé au tour suivant, au tour d'un bulbe, ou quand une
-   entité est déplacée, invoquée ou tuée. La carte qu'un chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la
-   ligne de vue ignorent son corps, pas celui du chef.
+   entité est déplacée, invoquée ou tuée. Une paire bloquée que la case actuelle du tireur peut couper est redemandée sans son corps
+   (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. La carte qu'un
+   chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent son corps, pas celui du chef (ni
+   celui du tireur : le tableau ignorerait aussi le chef).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
    cibles (`targetEnemies`), les positions ceux de tous les vivants.

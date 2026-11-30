@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 205 · Le laser ennemi traverse les entités ; le tireur ne se bloque plus lui-même
 

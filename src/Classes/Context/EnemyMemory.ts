@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -110,6 +110,8 @@ export class EnemyMemory {
 	private readonly allyThreatMaps = new Map<number, ThreatMap>()
 	/** Lignes de vue (case de tir, case visée) déjà demandées, valables tant que `sightKey` ne change pas (`sightProvider`). */
 	private readonly sightCache = new Map<number, boolean>()
+	/** Lignes de vue redemandées sans le corps du tireur, par ennemi (`GeometricShotCells.visible`) : même péremption que `sightCache`. */
+	private readonly shooterSightCache = new Map<number, Map<number, boolean>>()
 	private sightKey: string | null = null
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
@@ -457,14 +459,16 @@ export class EnemyMemory {
 	 * donc partagé tant que la clé `sightKeyOf` (cases occupées par les entités vivantes autres que celle dont la case est ignorée :
 	 * l'appelant, ou `ignoredEntity`) ne change pas (cartes d'un même tour : carte du tour, zone à PM + gain, zone visée) et vidé sinon :
 	 * autre tour, autre appelant (tour d'un bulbe), carte d'un allié, entité déplacée, invoquée ou tuée (combat 55084891 tour 16 : paire
-	 * 338 → 212 bloquée par Kassbi au tour d'un bulbe, gardée en cache, Flash de 129 sur une case notée à danger 0).
+	 * 338 → 212 bloquée par Kassbi au tour d'un bulbe, gardée en cache, Flash de 129 sur une case notée à danger 0). Les caches
+	 * propres à chaque tireur (réponses sans son corps) suivent la même règle.
 	 */
 	private sightProvider(key: string, ignoredEntity: number | null = null): GeometricShotCells {
 		if (key !== this.sightKey) {
 			this.sightCache.clear()
+			this.shooterSightCache.clear()
 			this.sightKey = key
 		}
-		return new GeometricShotCells(this.sightCache, ignoredEntity)
+		return new GeometricShotCells(this.sightCache, ignoredEntity, this.shooterSightCache)
 	}
 
 	private friendlyProfileOf(entity: Entity, turn: number): EntityProfile {

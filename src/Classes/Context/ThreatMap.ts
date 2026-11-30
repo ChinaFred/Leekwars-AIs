@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -81,13 +81,16 @@ export interface ShotCellsProvider {
 	 * `bestThreat` demande aussi les cases visées T autour de ma case) ? Pour un laser (`isLaser`) : le laser tiré depuis `from`
 	 * touche-t-il `target` (sa ligne traverse les entités) ? Doit impliquer que la distance de Manhattan
 	 * `from`–`target` est dans [minRange, maxRange] : `buildThreatMap` écarte sans appel les paires hors de toutes les portées.
+	 * `shooter` : l'ennemi qui tire et sa case actuelle, qu'il quitte s'il tire d'ailleurs (null : inconnu).
 	 */
-	canHit(from: Cell, target: Cell, item: ShotItem): boolean
+	canHit(from: Cell, target: Cell, item: ShotItem, shooter?: Shooter | null): boolean
 	/**
 	 * Optionnelle : équivalent groupé de `canHit` pour tous les `items` d'une paire (voir `GeometricShotCells`).
 	 * Absente, `buildThreatMap` appelle `canHit` item par item. Doit donner exactement les mêmes réponses.
 	 */
-	hitSignature?(from: Cell, target: Cell, items: readonly ShotItem[], weights: readonly number[], hits: boolean[]): number
+	hitSignature?(
+		from: Cell, target: Cell, items: readonly ShotItem[], weights: readonly number[], hits: boolean[], shooter?: Shooter | null
+	): number
 	/**
 	 * Optionnelle : true si `canHit` refuse tout décalage hors du motif `isCellInLaunchPattern(item.launchType, dx, dy)`.
 	 * `buildTargetZone` resserre alors ses bornes par classe de décalage ; absente, seules les portées les bornent.
@@ -97,7 +100,14 @@ export interface ShotCellsProvider {
 	readonly lineOfSightCalls?: number
 }
 
-/** Entrées maximales du cache de ligne de vue partagé (mémoire bornée ; vidé au-delà). */
+/** Ennemi qui tire (`ShotCellsProvider.canHit`) : son id et les coordonnées de sa case actuelle E0 (`reachable.startCell`). */
+export interface Shooter {
+	readonly id: number
+	readonly x: number
+	readonly y: number
+}
+
+/** Entrées maximales du cache de ligne de vue partagé, et de chaque cache propre à un tireur (mémoire bornée ; vidé au-delà). */
 export const MAX_SIGHT_CACHE = 20000
 
 /** Clé numérique d'une paire ordonnée de cases (coordonnées décalées pour rester positives). */
@@ -121,6 +131,12 @@ function pairKey(from: Cell, to: Cell): number {
  * depuis S touche-t-il X ? X aligné avec S, portée et motif, puis aucune case hors carte ni (si `needsLos`) obstacle de S exclu à
  * X inclus (`laserReaches`, cases mémorisées pour la carte) ; les entités ne comptent pas, aucun appel à `Field.lineOfSight`.
  *
+ * Case du tireur (`shooter`) : une paire bloquée dont la case de tir S n'est pas E0 (sa case actuelle) et dont la boîte de S et X
+ * contient E0 est redemandée sans son corps, `Field.lineOfSight(S, X, [id])` (moteur : un tableau ignore l'appelant et les entités
+ * listées) : s'il tire d'ailleurs, il a quitté E0. Réponse rangée dans un cache PROPRE au tireur (`shooterSight`, par id), jamais
+ * dans le cache partagé : une réponse « sans le corps de A » fausserait la carte de B. Pas de seconde demande avec `ignoredEntity`
+ * (carte qu'un chef calcule pour un allié) : le tableau ignorerait aussi le chef, l'appelant, qui bloque pour l'allié.
+ *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
  * appel, une seule lecture de dx/dy/distance et une seule ligne de vue par paire. Mêmes réponses et mêmes appels
  * à `Field.lineOfSight` que `canHit` item par item.
@@ -141,9 +157,12 @@ export class GeometricShotCells implements ShotCellsProvider {
 		return state
 	}
 
-	constructor(private readonly sight: Map<number, boolean> = new Map(), private readonly ignoredEntity: number | null = null) {}
+	constructor(
+		private readonly sight: Map<number, boolean> = new Map(), private readonly ignoredEntity: number | null = null,
+		private readonly shooterSight: Map<number, Map<number, boolean>> = new Map()
+	) {}
 
-	canHit(from: Cell, target: Cell, item: ShotItem): boolean {
+	canHit(from: Cell, target: Cell, item: ShotItem, shooter: Shooter | null = null): boolean {
 		const dx = target.x - from.x
 		const dy = target.y - from.y
 		const distance = Math.abs(dx) + Math.abs(dy)
@@ -160,7 +179,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 		if (!info.needsLos) {
 			return true
 		}
-		return this.visible(from, target)
+		return this.visible(from, target, shooter)
 	}
 
 	/**
@@ -168,7 +187,9 @@ export class GeometricShotCells implements ShotCellsProvider {
 	 * paire. Même réponse que `distance >= minRange && distance <= maxRange && canHit(...)` item par item, mêmes
 	 * appels (et même ordre) à `Field.lineOfSight`. Remplit `hits` et renvoie la somme des `weights` des items qui touchent.
 	 */
-	hitSignature(from: Cell, target: Cell, items: readonly ShotItem[], weights: readonly number[], hits: boolean[]): number {
+	hitSignature(
+		from: Cell, target: Cell, items: readonly ShotItem[], weights: readonly number[], hits: boolean[], shooter: Shooter | null = null
+	): number {
 		const dx = target.x - from.x
 		const dy = target.y - from.y
 		const distance = Math.abs(dx) + Math.abs(dy)
@@ -185,7 +206,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 				}
 				if (hit && info.needsLos) {
 					if (sight < 0) {
-						sight = this.visible(from, target) ? 1 : 0
+						sight = this.visible(from, target, shooter) ? 1 : 0
 					}
 					hit = sight === 1
 				}
@@ -210,8 +231,11 @@ export class GeometricShotCells implements ShotCellsProvider {
 		return laserReaches(from.x, from.y, dx, dy, info.needsLos, this.lineState)
 	}
 
-	/** Ligne de vue S → X, mémorisée par paire ordonnée (un seul appel à `Field.lineOfSight` par paire inconnue). */
-	visible(from: Cell, target: Cell): boolean {
+	/**
+	 * Ligne de vue S → X, mémorisée par paire ordonnée (un seul appel à `Field.lineOfSight` par paire inconnue) ; bloquée, redemandée
+	 * sans le corps du tireur si sa case E0 peut être sur le segment (voir la classe).
+	 */
+	visible(from: Cell, target: Cell, shooter: Shooter | null = null): boolean {
 		const key = pairKey(from, target)
 		let visible = this.sight.get(key)
 		if (visible === undefined) {
@@ -222,7 +246,34 @@ export class GeometricShotCells implements ShotCellsProvider {
 			}
 			this.sight.set(key, visible)
 		}
-		return visible
+		if (visible || shooter === null || this.ignoredEntity !== null) {
+			return visible
+		}
+		// E0 = S ou X ne bloque jamais (départ et arrivée) ; hors de la boîte de S et X, E0 n'est pas sur le segment.
+		const { x, y } = shooter
+		const fx = from.x
+		const fy = from.y
+		const tx = target.x
+		const ty = target.y
+		if ((x === fx && y === fy) || (x === tx && y === ty) || x < Math.min(fx, tx) || x > Math.max(fx, tx) ||
+			y < Math.min(fy, ty) || y > Math.max(fy, ty)) {
+			return false
+		}
+		let own = this.shooterSight.get(shooter.id)
+		if (own === undefined) {
+			own = new Map()
+			this.shooterSight.set(shooter.id, own)
+		}
+		let clear = own.get(key)
+		if (clear === undefined) {
+			this.lineOfSightCalls++
+			clear = Field.lineOfSight(from, target, [shooter.id]) === true
+			if (own.size >= MAX_SIGHT_CACHE) {
+				own.clear()
+			}
+			own.set(key, clear)
+		}
+		return clear
 	}
 }
 
@@ -509,6 +560,8 @@ interface PreparedSplash {
 /** Préparation d'un ennemi, calculée une fois par carte (aucune valeur dépendante de la case). */
 interface PreparedEnemy {
 	readonly enemy: ThreatEnemy
+	/** L'ennemi et sa case actuelle, passés au fournisseur (`ShotCellsProvider.canHit`). */
+	readonly shooter: Shooter
 	readonly variants: readonly PreparedVariant[]
 	/** Items distincts (armes et puces de toutes les configurations). */
 	readonly items: readonly ShotItem[]
@@ -793,8 +846,9 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withS
 		if (isLaser(info)) lasers.push(i)
 		else if (info.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
 	})
+	const start = enemy.reachable.startCell
 	return {
-		enemy, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, infos, splash,
+		enemy, shooter: { id: enemy.id, x: start.x, y: start.y }, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, infos, splash,
 		minRange, maxRange, shotCells,
 		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(),
 		shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -981,7 +1035,7 @@ function splashSignature(
 			if (level.distance < first.distance) continue
 			for (const [dx, dy] of level.offsets) {
 				const center = cellAt(cells, target.x + dx, target.y + dy)
-				if (center !== null && !center.obstacle && provider.canHit(from, center, item)) {
+				if (center !== null && !center.obstacle && provider.canHit(from, center, item, prepared.shooter)) {
 					extra += weights[level.index]!
 					hits[level.index] = true
 					break search
@@ -1102,18 +1156,18 @@ function bestThreat(
 						else signature += weights[i]!
 					}
 				}
-				if (sight > 0 && geometric.visible(from, target)) {
+				if (sight > 0 && geometric.visible(from, target, prepared.shooter)) {
 					signature += sight
 				}
 				for (const i of lasers) {
 					if (geometric.laser(from, dx, dy, infos[i]!)) signature += weights[i]!
 				}
 			} else if (provider.hitSignature !== undefined) {
-				signature = provider.hitSignature(from, target, items, weights, hits)
+				signature = provider.hitSignature(from, target, items, weights, hits, prepared.shooter)
 			} else {
 				for (let i = 0; i < items.length; i++) {
 					const info = infos[i]!
-					const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!)
+					const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!, prepared.shooter)
 					hits[i] = hit
 					if (hit) {
 						signature += weights[i]!
@@ -1403,11 +1457,11 @@ function scanShots(
 		}
 		let signature = 0
 		if (provider.hitSignature !== undefined) {
-			signature = provider.hitSignature(from, target, items, weights, hits)
+			signature = provider.hitSignature(from, target, items, weights, hits, prepared.shooter)
 		} else {
 			for (let i = 0; i < items.length; i++) {
 				const info = infos[i]!
-				const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!)
+				const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!, prepared.shooter)
 				hits[i] = hit
 				if (hit) {
 					signature += weights[i]!
