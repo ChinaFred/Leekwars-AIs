@@ -2,17 +2,39 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## f877e74 — docs(cibles): en-tête sans l'approche passive, version J3 à déployer
+Compte Kassbi, publié le 2026-11-30T17:25:08Z.
+Stratégie : depuis J2 : livre : poison pur à son tick, critique avant bouclier, plancher sur le jet, vol de vie crédité comme soin, mes boucliers retirés coup par coup, signatures exactes au-delà de 13 items, bouclier relancé qui remplace (121, six commits sur sept) ; aux tours simulés, un soigneur ennemi blessé tire avec ses PT moins ceux du soin (209) ; éclaireur d'approche ajouté aux 5 étapes du tour 1 (115) ; approche passive retirée, le livre joue chaque tour, progrès d'un tour sans tir en pas de marche vers la zone de tir, plus de garde à 0,75 × PV, seule reste la garde létale (307) ; une seule fonction de perte attendue, PV du tour simulé suivant : 0,8 × le danger quand l'ennemi tire au lieu de 0,5, ligne [Book] danger by enemy (116, première passe). Danger : puces de PM prêtes de l'ennemi comptées, un allié ou bulbe tuable ne protège plus, un ennemi que mon plan tue ne bouche plus la vue (210) ; soin ennemi borné par ses PT du prochain tour (211). Banc de rejeu sur J2, fiche par fiche (non cumulables) : 42 tours 1 changés sur 412 (209 et 121), 1,9 % (115), 54 approches passives remplacées (307), 1,2 % (116), 54 sur 412 (210), 0 (211). Coût modélisé de la vague 115 à 211 : opérations ×1,20 (Kassbi) et ×1,39 (Poireautecteur), pics inchangés (2,88 M et 0,94 M), recherches coupées plus souvent.
+Combats : 25 — 17 victoires, 7 défaites, 1 nuls (68 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 21 combats — 15 victoires, 5 défaites, 1 nuls (71 % de victoires).
+- Kassbi + Poireautecteur : 4 combats — 2 victoires, 2 défaites, 0 nuls (50 % de victoires).
+Ops : pic maximal 96 % (combat 55121515), médiane des pics 85 %.
+Ressources : 757 tours joués, 226 sans aucune action payante (30 %), 42 % des PM inutilisés, 1 tours interrompus ou en erreur.
+PT (ligne [History]) : 33 % inutilisés sur 3256 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55121529 (8/17, victoire), 55121534 (105/245, victoire), 55121535 (17/42, victoire), 55121512 (9/24, victoire), 55121533 (12/32, défaite).
+
+Défaites :
+- 55121506 : 23 tours · vs BernardLeSuperPoireau · pic ops 95 %
+- 55121515 : 7 tours · vs Rakambda · pic ops 96 %
+- 55121516 : 13 tours · vs Bordeaux · pic ops 94 %
+- 55121518 : 9 tours · vs KillViper · pic ops 94 %
+- 55121520 : 12 tours · vs SoulFly777 · pic ops 94 %
+- 55121533 : 17 tours · vs GudrunePrurt, HuguesBertrand · pic ops 93 %
+- 55121536 : 9 tours · vs KrazyKlick, KrazyKeel · pic ops 93 %
+
 ## 37e41a9 — docs(tour): en-tête du tour remis en forme, version J2 à déployer
 Compte Kassbi, publié le 2026-11-30T12:16:29Z.
 Stratégie : depuis J1 : livre : plan vide du meilleur enchaînement exécuté sans repli gelé (106) ; garde par parent, niveau partiel gardé, règle des 30 % retirée, marge absolue de 100 000 opérations pour le livre (107) ; tours simulés aux PT et PM pleins (105) ; invocation plafonnée par les PV ennemis (108) ; boost d'allié valorisé sur les dégâts prévus du bénéficiaire (109) ; suite d'une mise à mort avec les items non épuisés (110) ; boosts examinés sous 50 % de PV, le score juge (111) ; bonus de force d'une arme sur son lanceur lu dans ses effets, mon bouclier n'est plus consommé (112) ; PV regagnés par le soin ennemi sans crédit (113) ; victoire quand le dernier poireau ennemi meurt avec ses bulbes (122) ; économies d'opérations exactes (104, 202). Ennemi : PT, PM et force du prochain tour au lieu du maximum vu, Kassbi moins prudent (203) ; vulnérabilité, poison des armes mixtes, puissance, poison compté à son tick (204) ; laser ennemi en ligne, case du tireur (205) ; ennemis vivants, 613 cases, filtre de dominance retiré (206). Équipe : plus de plan du chef pour un poireau allié, réserve, plans et élection limités à notre éleveur (301) ; soutien d'allié non imposé à un bulbe (302) ; observation du bulbe à la demande, plafond de sa carte relatif à son compteur (303). Banc de rejeu : tour 1 changé dans 131 des 346 états de J1 (17 sur 109 à mémoire fidèle).
-Combats : 24 — 14 victoires, 8 défaites, 2 nuls (58 % de victoires), 0 sans logs.
+Combats : 27 — 16 victoires, 9 défaites, 2 nuls (59 % de victoires), 0 sans logs.
 Par poireau :
-- Kassbi : 21 combats — 12 victoires, 7 défaites, 2 nuls (57 % de victoires).
+- Kassbi : 22 combats — 12 victoires, 8 défaites, 2 nuls (55 % de victoires).
 - Kassbi + Poireautecteur : 3 combats — 2 victoires, 1 défaites, 0 nuls (67 % de victoires).
-Ops : pic maximal 97 % (combat 55109805), médiane des pics 74 %.
-Ressources : 1622 tours joués, 813 sans aucune action payante (50 %), 39 % des PM inutilisés, 2 tours interrompus ou en erreur.
-PT (ligne [History]) : 49 % inutilisés sur 4478 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55109779 (37/52, défaite), 55109781 (15/24, défaite), 55109805 (263/437, nul), 55109804 (125/219, nul), 55109778 (13/24, victoire).
+- Poireautecteur : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 97 % (combat 55109805), médiane des pics 70 %.
+Ressources : 1657 tours joués, 834 sans aucune action payante (50 %), 39 % des PM inutilisés, 2 tours interrompus ou en erreur.
+PT (ligne [History]) : 49 % inutilisés sur 4692 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55109779 (37/52, défaite), 55111564 (17/24, défaite), 55109781 (15/24, défaite), 55109805 (263/437, nul), 55109804 (125/219, nul).
 
 Défaites :
 - 55109779 : 17 tours · vs Emotet · pic ops 95 %
@@ -23,6 +45,7 @@ Défaites :
 - 55109800 : 27 tours · vs PAX53 · pic ops 78 %
 - 55109802 : 10 tours · vs RestInPieces · pic ops 79 %
 - 55109807 : 49 tours · vs GudrunePrurt, HuguesBertrand · pic ops 91 %
+- 55111564 : 11 tours · vs d2d25 · pic ops 95 %
 
 ## f0b5f68 — docs(tour): commentaire de la salutation, version J1 à déployer
 Compte Kassbi, publié le 2026-11-30T09:26:35Z.
