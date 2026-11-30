@@ -53,6 +53,7 @@ npm run hooks:install                          # une fois : modèle et contrôle
 npm test                                       # construit dist/ puis lance tous les tests
 npm run test:only -- tests/tactical-planner.test.mjs   # construit puis lance les tests ciblés
 npm run typecheck
+npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats archivés : où la décision change (scripts/bench/bench.mjs)
 python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
 ```
 

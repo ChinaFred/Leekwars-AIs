@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 04 · Banc d'essai hors ligne : rejouer les décisions des combats archivés
 
