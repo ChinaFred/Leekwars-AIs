@@ -1,0 +1,769 @@
+{
+ "id": 55132403,
+ "date": 1796073518,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 136559,
+   "name": "Poireautecteur",
+   "level": 14,
+   "talent": 197,
+   "hat": 0,
+   "skin": 2,
+   "farmer": 98285,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 25264,
+   "name": "rangerpatatoes",
+   "level": 14,
+   "talent": 61,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 21759,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "98285": {
+   "id": 98285,
+   "name": "Kassbi",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "21759": {
+   "id": 21759,
+   "name": "guida",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 6,
+  "win": 1,
+  "leeks1": [
+   {
+    "id": 136559,
+    "name": "Poireautecteur",
+    "dead": false,
+    "tb": 135,
+    "td": 104,
+    "resources": {},
+    "talent": 175,
+    "talent_gain": 2,
+    "xp": 115,
+    "cur_xp": 5948,
+    "next_xp": 6616,
+    "prev_xp": 5747,
+    "level": 15,
+    "money": 317,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 25264,
+    "name": "rangerpatatoes",
+    "dead": true,
+    "td": -10,
+    "resources": {},
+    "talent": 63,
+    "talent_gain": -2,
+    "xp": 26,
+    "cur_xp": 5634,
+    "next_xp": 5747,
+    "prev_xp": 4948,
+    "level": 14,
+    "money": 77,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   5
+  ],
+  "flags2": [
+   6
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 98285,
+ "trophies": [],
+ "seed": 806260291,
+ "team1_name": "Poireautecteur",
+ "team2_name": "rangerpatatoes",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 1,
+    "level": 14,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 159,
+    "strength": 84,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "rangerpatatoes",
+    "cellPos": 157,
+    "farmer": 21759,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 0,
+    "level": 15,
+    "skin": 2,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 414,
+    "strength": 20,
+    "wisdom": 90,
+    "agility": 40,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 10,
+    "mp": 4,
+    "team": 1,
+    "name": "Poireautecteur",
+    "cellPos": 315,
+    "farmer": 98285,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37,
+      38
+     ],
+     "chips": [
+      1,
+      2,
+      3,
+      7,
+      19,
+      21
+     ],
+     "components": [
+      {
+       "template": 297
+      },
+      {
+       "template": 321
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "0": 1,
+    "2": 1,
+    "32": 1,
+    "43": 1,
+    "52": 1,
+    "53": 1,
+    "57": 2,
+    "61": 2,
+    "63": 1,
+    "68": 2,
+    "81": 2,
+    "82": 1,
+    "106": 1,
+    "123": 2,
+    "136": 2,
+    "146": 1,
+    "148": 1,
+    "149": 2,
+    "152": 1,
+    "156": 1,
+    "164": 1,
+    "172": 2,
+    "188": 2,
+    "197": 2,
+    "216": 2,
+    "229": 1,
+    "242": 1,
+    "246": 1,
+    "249": 1,
+    "267": 2,
+    "268": 1,
+    "279": 1,
+    "299": 1,
+    "305": 1,
+    "322": 1,
+    "350": 1,
+    "351": 1,
+    "355": 1,
+    "372": 1,
+    "375": 2,
+    "376": 1,
+    "377": 1,
+    "379": 2,
+    "407": 1,
+    "409": 2,
+    "421": 1,
+    "428": 1,
+    "429": 1,
+    "437": 1,
+    "452": 1,
+    "457": 1,
+    "461": 2,
+    "462": 1,
+    "466": 2,
+    "493": 2,
+    "494": 1,
+    "497": 1,
+    "507": 1,
+    "525": 1,
+    "530": 1,
+    "538": 2,
+    "543": 2,
+    "544": 1,
+    "546": 2,
+    "547": 1,
+    "548": 2,
+    "568": 1,
+    "595": 1,
+    "612": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    173,
+    [
+     174,
+     191,
+     173
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    247,
+    [
+     298,
+     281,
+     264,
+     247
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "À la bonne heure!"
+   ],
+   [
+    203,
+    "Je suis né au fond du potager, juste sous la fenêtre de la cuisine."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    119,
+    [
+     155,
+     137,
+     119
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    178,
+    [
+     230,
+     212,
+     195,
+     178
+    ]
+   ],
+   [
+    203,
+    "Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote."
+   ],
+   [
+    203,
+    "Petit, je dormais sous la grande table des banquets."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    135,
+    [
+     101,
+     118,
+     135
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    145,
+    [
+     161,
+     144,
+     162,
+     145
+    ]
+   ],
+   [
+    12,
+    19,
+    145,
+    1
+   ],
+   [
+    302,
+    21,
+    0,
+    0,
+    0,
+    6,
+    15,
+    2
+   ],
+   [
+    203,
+    "J'ai appris à compter avec les plats d'un menu de fête."
+   ],
+   [
+    203,
+    "Mon parrain était un chou farci, un sacré boute-en-train."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    151,
+    [
+     117,
+     134,
+     151
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    112,
+    [
+     128,
+     111,
+     94,
+     112
+    ]
+   ],
+   [
+    12,
+    15,
+    151,
+    1
+   ],
+   [
+    101,
+    1,
+    21,
+    1
+   ],
+   [
+    12,
+    15,
+    151,
+    1
+   ],
+   [
+    101,
+    1,
+    21,
+    1
+   ],
+   [
+    203,
+    "À la fête du village, j'ai dansé jusqu'à l'aube avec les radis."
+   ],
+   [
+    203,
+    "Le cuisinier voulait me mettre en vinaigrette ; j'ai filé à l'arène."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    132,
+    [
+     168,
+     150,
+     132
+    ]
+   ],
+   [
+    16,
+    112,
+    1
+   ],
+   [
+    101,
+    0,
+    21,
+    1
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    303,
+    0
+   ],
+   [
+    10,
+    0,
+    130,
+    [
+     130
+    ]
+   ],
+   [
+    12,
+    1,
+    130,
+    2
+   ],
+   [
+    103,
+    0,
+    20
+   ],
+   [
+    12,
+    13,
+    132,
+    1
+   ],
+   [
+    101,
+    1,
+    47,
+    2
+   ],
+   [
+    12,
+    12,
+    132,
+    1
+   ],
+   [
+    101,
+    1,
+    14,
+    1
+   ],
+   [
+    10,
+    0,
+    165,
+    [
+     147,
+     165
+    ]
+   ],
+   [
+    203,
+    "Il me cherche encore, sa louche à la main."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    113,
+    [
+     114,
+     131,
+     113
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    199,
+    [
+     182,
+     199
+    ]
+   ],
+   [
+    12,
+    13,
+    113,
+    1
+   ],
+   [
+    101,
+    1,
+    46,
+    2
+   ],
+   [
+    12,
+    12,
+    113,
+    1
+   ],
+   [
+    101,
+    1,
+    10,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    10,
+    0,
+    181,
+    [
+     181
+    ]
+   ],
+   [
+    203,
+    "Je ne me bats pas pour la gloire : je me bats pour le buffet."
+   ],
+   [
+    203,
+    "Une arme dans une feuille, une fourchette dans l'autre."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ]
+  ],
+  "dead": {
+   "136559": false,
+   "25264": true
+  },
+  "ops": {
+   "0": 3531290,
+   "1": 36646
+  }
+ }
+}
