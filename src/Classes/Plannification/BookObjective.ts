@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -27,7 +27,8 @@ export interface TurnOutcome {
 	readonly shield: number
 	/**
 	 * Danger de la case finale après boucliers, sans la part des ennemis morts (morts d'un tour simulé précédent, et cible tuée ce tour
-	 * avec la marge `KILL_MARGIN` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi.
+	 * avec la marge `KILL_MARGIN` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi. Ce n'est pas ce que je perds : la perte
+	 * attendue en est une part (`BookObjective.expectedLoss`).
 	 */
 	readonly exposed: number
 	/**
@@ -54,7 +55,20 @@ export interface BookObjective {
 	score(outcome: TurnOutcome): number
 	/** Multiplicateur de la pénalité létale (`BookBeam.ts`) ; absent : 1. */
 	readonly survival?: number
+	/**
+	 * Perte attendue : PV que je m'attends à perdre d'ici mon prochain tour pour une exposition (`TurnOutcome.exposed`), fraction ×
+	 * exposition (`objectiveOf`). Seule fonction de la perte attendue ; ses trois lecteurs : le terme de défense du score, mes PV au tour
+	 * simulé suivant (`BookBeam.ts`, `nextState`) et les dégâts encaissés par tour de la valeur du bulbe invoqué (`SummonFacts.taken`).
+	 * La garde létale ne la lit pas : elle compare l'exposition entière à mes PV.
+	 */
+	expectedLoss(exposed: number): number
 }
+
+/**
+ * Part de l'exposition de ma case finale que je m'attends à perdre d'ici mon prochain tour (`expectedLoss`), tours où l'ennemi ne tire
+ * pas compris. Non calée par type d'ennemi (fiche 116) ; un test la change par `objectiveOf`.
+ */
+export const DAMAGE_TAKEN_FRACTION = 0.5
 
 /**
  * Poids du choix des plans : c'est la configuration d'une IA (`LeekProfile`, déclarée dans `Main/`). Chaque terme du
@@ -65,7 +79,7 @@ export interface PlanWeights {
 	readonly attack: number
 	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
 	readonly kill: number
-	/** Défense : danger exposé de la case finale, retranché. */
+	/** Défense : prix d'un PV que je m'attends à perdre (`BookObjective.expectedLoss` de l'exposition de la case finale), retranché. */
 	readonly defense: number
 	/** Danger évité par mes boucliers. */
 	readonly shield: number
@@ -88,9 +102,9 @@ export interface PlanWeights {
 /** Poids du progrès sans tir (comme `a` du plan conjoint) : seulement quand le tour n'inflige rien. Non calibré. */
 export const PROGRESS_WEIGHT = 1.25
 
-/** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). */
+/** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). `defense` 1 : un PV perdu vaut un point de dégât. */
 export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: PROGRESS_WEIGHT, survival: 1
+	attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: PROGRESS_WEIGHT, survival: 1
 }
 
 /**
@@ -112,22 +126,29 @@ export function planWeights(partial: Partial<PlanWeights> = {}): PlanWeights {
 	return out as unknown as PlanWeights
 }
 
-/** Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`). */
-export function objectiveOf(weights: PlanWeights, name?: string): BookObjective {
+/**
+ * Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`) ; `fraction` : celle de la perte attendue
+ * (`expectedLoss`), `DAMAGE_TAKEN_FRACTION` par défaut.
+ */
+export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION): BookObjective {
 	const w = weights
+	// Terme de défense : w.defense × expectedLoss(exposition). La perte attendue est linéaire : prix et fraction sont multipliés une fois
+	// (aucun appel par note).
+	const price = w.defense * fraction
 	return {
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
+		expectedLoss: (exposed) => fraction * exposed,
 		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			w.defense * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
+			price * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }
 
 /** Jeux de poids nommés (tests, essais) ; le profil de Kassbi est `damage` (`DEFAULT_PLAN_WEIGHTS`). */
 export const OBJECTIVES: Readonly<Record<"damage" | "heal" | "support" | "survival", BookObjective>> = {
 	damage: objectiveOf(DEFAULT_PLAN_WEIGHTS, "damage"),
-	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 0.5, shield: 0.3, selfHeal: 1, allyHeal: 1, allyBoost: 0.2, progress: 0.2, survival: 1 }, "heal"),
-	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 0.5, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, allyBoost: 0.6, progress: 0.2, survival: 1 }, "support"),
-	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 2, shield: 0.5, selfHeal: 1, allyHeal: 1, allyBoost: 0.2, progress: 0, survival: 1 }, "survival")
+	heal: objectiveOf({ attack: 0.2, kill: 0.2, defense: 1, shield: 0.3, selfHeal: 1, allyHeal: 1, allyBoost: 0.2, progress: 0.2, survival: 1 }, "heal"),
+	support: objectiveOf({ attack: 0.3, kill: 0.2, defense: 1, shield: 0.6, selfHeal: 0.6, allyHeal: 0.6, allyBoost: 0.6, progress: 0.2, survival: 1 }, "support"),
+	survival: objectiveOf({ attack: 0.2, kill: 0.5, defense: 4, shield: 0.5, selfHeal: 1, allyHeal: 1, allyBoost: 0.2, progress: 0, survival: 1 }, "survival")
 }

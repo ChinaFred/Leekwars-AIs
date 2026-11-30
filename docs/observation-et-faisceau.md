@@ -155,8 +155,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
      tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal.
 3. **Score d'un tour** (poids de Kassbi) :
-   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
-   seulement si le tour n'inflige aucun dégât ; dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
+   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
+   seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), 0,5 × danger exposé
+   (`DAMAGE_TAKEN_FRACTION`) ; ses lecteurs : ce terme, mes PV du tour simulé suivant, la valeur du bulbe invoqué ; la garde létale ne la
+   lit pas. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
    **Progrès** : pas de MARCHE gagnés vers la zone de tir (`walkOf`, `BookWalk.ts`), cases d'où un item du livre (recharges et PT
    ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure).
@@ -184,7 +186,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 ### Passage au tour simulé suivant
 
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore
-actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 50 % du danger exposé et du poison qui tombe à ce tour, + soin),
+actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− perte attendue du danger exposé et du poison qui tombe à ce tour, + soin),
 les recharges, les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu

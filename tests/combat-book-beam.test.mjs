@@ -152,6 +152,46 @@ test("survival is a hard rule: a lethal cell is avoided whatever the profile", (
 	}
 })
 
+// Fiche 116 : une seule fonction de perte attendue (`BookObjective.expectedLoss`, fraction × exposition), lue par le terme de défense et
+// par mes PV du tour simulé suivant ; la garde létale garde l'exposition entière. Pierre courte (portée 3, 40) + pistolet (20) : 60 à
+// distance 3 sous un danger de 100 ; deux tirs (40) à distance 4 à 6 sous 40. 60 − 100 f contre 40 − 40 f : la pierre à f = 0,2, pas à 0,8
+// (ennemi immobile : au tour 2, la pierre, en recharge après le tour 1, n'a pas d'autre case que sous 100).
+const lossWorld = ({ life = 300, near = 100 } = {}) => {
+	const w = world({ life, mp: 3, chips: [chip(10, "rock", 5, 3, [feature(1, 40, 40)], { maxRange: 3 })], enemies: [[10, 5, 1000]],
+		danger: (cell) => { const d = Math.abs(cell.x - 10) + Math.abs(cell.y - 5); return d <= 3 ? near : d <= 6 ? 40 : 0 } })
+	w.profile.allowHiding = false
+	return w
+}
+const lossRun = (w, fraction) =>
+	planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill, objective: objectiveOf(w.profile.weights, undefined, fraction) })
+
+test("expected loss: the fraction moves the plan, and the next simulated HP and the defense term read the same fraction", () => {
+	const firstOf = (fraction) => { const run = lossRun(lossWorld(), fraction); return names(run, run.result.best.steps[0]).sort() }
+	assert.deepEqual([firstOf(0.2), firstOf(0.8)], [["gun", "rock"], ["gun", "gun"]], "f = 0,2 : la pierre sous 100 ; f = 0,8 : deux tirs sous 40")
+	for (const fraction of [0.2, 0.8]) {
+		const w = lossWorld()
+		const objective = objectiveOf(w.profile.weights, undefined, fraction)
+		const run = lossRun(w, fraction)
+		assert.equal(objective.expectedLoss(50), fraction * 50)
+		for (const node of run.result.beam) {
+			const [one, two] = node.steps
+			assert.ok(Math.abs(two.plan.state.life - (300 + one.outcome.heal - fraction * one.outcome.exposed)) < 1e-9, `${fraction} ${node.key}: PV du tour 2`)
+			const defense = objective.score(one.outcome) - objective.score({ ...one.outcome, exposed: 0 })
+			assert.ok(Math.abs(defense + w.profile.weights.defense * fraction * one.outcome.exposed) < 1e-9, `${fraction} ${node.key}: terme de défense`)
+		}
+	}
+})
+
+test("expected loss: a plan whose exposure reaches my HP stays after every plan that is not lethal, whatever the fraction", () => {
+	for (const fraction of [0.2, 0.8]) {
+		const run = lossRun(lossWorld({ life: 100, near: 120 }), fraction)
+		assert.ok(run.trace.candidates.some((step) => step.lethal && step.outcome.damage > 0), `${fraction}: un tir mortel existe`)
+		const lethal = run.result.beam.map((node) => node.steps[0].lethal)
+		assert.equal(lethal[0], false, `${fraction}: le meilleur n'est pas mortel`)
+		assert.deepEqual(lethal, [...lethal].sort((a, b) => Number(a) - Number(b)), `${fraction}: les mortels en dernier`)
+	}
+})
+
 test("several enemies: the target is the one that maximizes the score", () => {
 	const w = world({ enemies: [[12, 5, 1000], [9, 5, 30]] })
 	const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
@@ -543,8 +583,8 @@ test("profile weights pick the scenario: a profile that values healing heals fir
 		w.profile = new LeekProfile(weights)
 		return planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
 	}
-	const cautious = first({ attack: 0.8, kill: 0.3, defense: 1.2, shield: 0.4, selfHeal: 1, progress: 0.4 })
-	const bold = first({ attack: 1.2, kill: 0.7, defense: 0.2, shield: 0, selfHeal: 0.1, progress: 2.5 })
+	const cautious = first({ attack: 0.8, kill: 0.3, defense: 2.4, shield: 0.4, selfHeal: 1, progress: 0.4 })
+	const bold = first({ attack: 1.2, kill: 0.7, defense: 0.4, shield: 0, selfHeal: 0.1, progress: 2.5 })
 	assert.equal(cautious.supports.length, 1, "peu agressif : se soigne")
 	assert.equal(bold.supports.length, 0, "très agressif : garde ses PT pour frapper")
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)
@@ -1503,7 +1543,7 @@ test("victory rank (b), heal valued 2: the turn played wins instead of healing f
 	const healWorld = () => {
 		const w = world({ life: 120, chips: [bandage()], enemies: [[10, 5, 10, { maxLife: 300 }]] })
 		w.me.maxLife = 218
-		w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
+		w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
 		return w
 	}
 	let w = healWorld()
@@ -1520,7 +1560,7 @@ const bulbWorld = (summonerOf) => {
 	const bandage = () => chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { maxRange: 6 })
 	const w = world({ life: 120, chips: [bandage()], enemies: [[10, 5, 13, { maxLife: 300 }], [11, 5, 90, { maxLife: 90, summoned: true }]] })
 	w.me.maxLife = 218
-	w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
+	w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
 	w.foes[1].summoner = summonerOf(w.foes[0])
 	return w
 }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -113,7 +113,7 @@ export function valueWeights(objective: BookObjective): ValueWeights {
 export interface SummonFacts {
 	/** Mes PV manquants une fois mon soin du tour passé. */
 	readonly missing: number
-	/** Dégâts que j'encaisse en moyenne par tour (hypothèse du faisceau : `DAMAGE_TAKEN_FRACTION` × danger exposé de ma case finale). */
+	/** Dégâts que j'encaisse en moyenne par tour : perte attendue de l'exposition de ma case finale (`BookObjective.expectedLoss`). */
 	readonly taken: number
 	/** Ma force, boosts actifs et lancés ce tour compris. */
 	readonly force: number

@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
 
 /**
- * Profil d'une IA : tout ce qui la configure, en une déclaration (`new LeekProfile({ attack: 1, defense: 0.5, ... })`).
+ * Profil d'une IA : tout ce qui la configure, en une déclaration (`new LeekProfile({ attack: 1, defense: 1, ... })`).
  *
  * - Les POIDS du choix des plans (`PlanWeights`, `BookObjective.ts`) : attaque, mise à mort, défense, bouclier, soin
  *   personnel, soin des alliés, progrès. Le livre note chaque plan avec eux (`objectiveOf`) ; un poids absent prend sa valeur

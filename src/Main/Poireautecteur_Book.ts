@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -14,7 +14,7 @@ import { logRole } from "../Team/TeamRoles.js"
  */
 /** Poids de soigneur : soin perso et allié à 2 (Kassbi : 0,5), le reste comme Kassbi (sens de chacun : `Kassbi_Book.ts`). */
 const leekProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1
+	attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1
 })
 
 /**

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 70
+// file version: 71
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -36,8 +36,6 @@ export const BEAM_DEPTH = 3
 export const TURN_WEIGHTS: readonly number[] = [1, 0.6, 0.4]
 /** Groupes d'actions d'un tour qui reçoivent repli et soin/bouclier. */
 export const REFINE_KEEP = 12
-/** Part du danger exposé de la case finale (`TurnOutcome.exposed` : boucliers déduits, morts retirés) retranchée de mes PV au tour simulé suivant. Heuristique. */
-export const DAMAGE_TAKEN_FRACTION = 0.5
 /**
  * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que
  * si le reste le couvre (`remaining ops < node cost`). Chaque parent suivant est gardé par le coût mesuré du plus cher déjà développé
@@ -1126,7 +1124,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
 	const summon = p.summon === undefined || won ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal,
-		follow === undefined ? 0 : Math.max(0, follow.target.life - second), exposed * DAMAGE_TAKEN_FRACTION)
+		follow === undefined ? 0 : Math.max(0, follow.target.life - second), env.objective.expectedLoss(exposed))
 	const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus.
 	const duel = facts.duel
@@ -2572,8 +2570,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
-	// (`DAMAGE_TAKEN_FRACTION`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque ennemi sur
-	// ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
+	// (perte attendue, `BookObjective.expectedLoss`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan
+	// de chaque ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
 	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k)
@@ -2592,7 +2590,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - (step.outcome.exposed + due) * DAMAGE_TAKEN_FRACTION)),
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - env.objective.expectedLoss(step.outcome.exposed + due))),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
 			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })
