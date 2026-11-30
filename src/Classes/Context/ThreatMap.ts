@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -402,6 +402,15 @@ export interface EnemyThreat {
 	readonly hits?: readonly ShotHit[]
 }
 
+/**
+ * Ce que le livre lit d'une part d'un ennemi (`KnownDanger.parts`) : une part de la carte (`EnemyThreat`), ou sa capacité contre une case
+ * à une distance donnée (`ThreatMap.reachOf`), sans case de tir. `hit`, `mpGain` et `killed` la font relire à PT réduits (`withFewerTp`).
+ */
+export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits">
+
+/** Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`) ; null : aucun dégât. */
+export type EnemyReach = (distance: number) => EnemyPart | null
+
 /** Une case que je peux atteindre, avec son danger. */
 export interface ThreatCell {
 	readonly cell: Cell
@@ -473,9 +482,11 @@ export class ThreatMap {
 	private cachedMax: number | null = null
 	private cachedMin: number | null = null
 	/** Relecture d'un plan à PT réduits (`withFewerTp`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
-	private readonly replan: ((threat: EnemyThreat, less: number) => ShotPlan | null) | null
+	private readonly replan: ((threat: EnemyPart, less: number) => ShotPlan | null) | null
 	/** Relecture d'une case sans des corps (`withoutBodies`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
 	private readonly freed: ((cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null) | null
+	/** Capacité par distance d'un ennemi (`reachOf`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
+	private readonly reach: ((enemyId: number) => EnemyReach | null) | null
 
 	constructor(
 		entityId: number,
@@ -491,11 +502,13 @@ export class ThreatMap {
 			evaluatedCells?: number
 			operations?: number | null
 		},
-		replan?: (threat: EnemyThreat, less: number) => ShotPlan | null,
-		freed?: (cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null
+		replan?: (threat: EnemyPart, less: number) => ShotPlan | null,
+		freed?: (cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null,
+		reach?: (enemyId: number) => EnemyReach | null
 	) {
 		this.replan = replan ?? null
 		this.freed = freed ?? null
+		this.reach = reach ?? null
 		this.entityId = entityId
 		this.turn = turn
 		this.byKey = byKey
@@ -542,9 +555,19 @@ export class ThreatMap {
 	 * Plan de l'ennemi d'une part de cette carte (`breakdownAt`) quand il a `less` PT de moins pour tirer (soin payé d'abord : livre, tours
 	 * simulés) : même case de tir et mêmes items qui touchent (`EnemyThreat.hit`), configurations de boost et armes rejugées (`pairOutcome`).
 	 * Minorant du meilleur plan à PT réduits : une autre case de tir pourrait faire mieux. Null : carte faite à la main, ou part sans `hit`.
+	 * Une capacité par distance (`reachOf`) se relit de même : mêmes items à portée.
 	 */
-	withFewerTp(threat: EnemyThreat, less: number): ShotPlan | null {
+	withFewerTp(threat: EnemyPart, less: number): ShotPlan | null {
 		return this.replan === null ? null : this.replan(threat, less)
+	}
+
+	/**
+	 * Capacité de l'ennemi `enemyId` contre une case à `distance` (Manhattan) de la case d'où il part (fiche 114 : livre, tours simulés, ennemi
+	 * déplacé) : sa meilleure part si tous ses items à portée touchaient, depuis toute case de tir à ses PM (`reachOfOptions`). Majorant : ni
+	 * obstacle, ni chemin, ni ligne de vue. Null : carte faite à la main, ou ennemi absent de la carte (sans item offensif : aucune part).
+	 */
+	reachOf(enemyId: number): EnemyReach | null {
+		return this.reach === null ? null : this.reach(enemyId)
 	}
 
 	/**
@@ -1235,6 +1258,11 @@ function hitsFromSignature(prepared: PreparedEnemy, signature: number): void {
  * n'appeler qu'entre deux paires, jamais entre le remplissage de `hits` et `pairOutcome`.
  */
 function distanceInfo(prepared: PreparedEnemy, distance: number): number {
+	return distanceOutcome(prepared, distance)?.plan.damage ?? 0
+}
+
+/** `distanceInfo` avec son plan majorant ; `prepared.hits` reste celui de la distance (items à portée, meilleur niveau d'éclaboussure). */
+function distanceOutcome(prepared: PreparedEnemy, distance: number): PairOutcome | null {
 	const { infos, hits, weights } = prepared
 	let plain = 0
 	let sight = 0
@@ -1255,9 +1283,58 @@ function distanceInfo(prepared: PreparedEnemy, distance: number): number {
 	}
 	prepared.plainByDistance[distance] = plain
 	prepared.sightByDistance[distance] = sight
-	const bound = pairOutcome(prepared)?.plan.damage ?? 0
-	prepared.boundByDistance[distance] = bound
-	return bound
+	const outcome = pairOutcome(prepared)
+	prepared.boundByDistance[distance] = outcome?.plan.damage ?? 0
+	return outcome
+}
+
+/**
+ * Part majorante de l'option contre une case à `distance` de sa case de tir (`distanceOutcome` : tous ses items à portée touchent, sans
+ * ligne de vue ni motif exigés) : dégâts, poison à venir et coups du plan, items qui touchent (`hit`, relu par `withFewerTp`) ; null : aucun
+ * dégât. À n'appeler qu'une fois la carte bâtie (`hits` réécrits).
+ */
+function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null {
+	const outcome = distanceOutcome(prepared, distance)
+	if (outcome === null || !(outcome.plan.damage > 0)) return null
+	const { hits, weights, enemy } = prepared
+	let signature = 0
+	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
+	if (memoizable) for (let i = 0; i < hits.length; i++) if (hits[i]) signature += weights[i]!
+	const plan = outcome.plan
+	return {
+		enemyId: enemy.id, name: enemy.name, damage: plan.damage, ...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
+		...(plan.later === undefined ? {} : { later: plan.later }), hit: memoizable ? signature : hits.slice(),
+		...(plan.hits === undefined ? {} : { hits: plan.hits })
+	}
+}
+
+/**
+ * Capacité d'un ennemi (fiche 114) contre une case à `distance` de la case d'où il part : sa meilleure part (`reachPart`, la première à
+ * égalité) sur ses options sans corps tué (`bodyOption` : mêmes items, moins de PT et de lancers, jamais plus) et sur les distances de tir
+ * r de max(1, distance − PM de l'option) à distance + PM (inégalité triangulaire : une case de tir est à ses PM de son départ, jamais sur
+ * la case visée), dans la portée de l'option. Mémoïsée par option et distance de tir, puis par distance.
+ */
+function reachOfOptions(options: readonly PreparedEnemy[]): EnemyReach {
+	const parts = options.map(() => new Map<number, EnemyPart | null>())
+	const byDistance = new Map<number, EnemyPart | null>()
+	return (distance) => {
+		let best = byDistance.get(distance)
+		if (best === undefined) {
+			let found: EnemyPart | null = null
+			options.forEach((option, i) => {
+				const memo = parts[i]!
+				const mp = option.zone.mp
+				const last = Math.min(distance + mp, option.maxRange)
+				for (let r = Math.max(1, distance - mp, option.minRange); r <= last; r++) {
+					let part = memo.get(r)
+					if (part === undefined) memo.set(r, part = reachPart(option, r))
+					if (part !== null && part.damage > (found?.damage ?? 0)) found = part
+				}
+			})
+			byDistance.set(distance, best = found)
+		}
+		return best
+	}
 }
 
 /**
@@ -1631,6 +1708,8 @@ export function buildThreatMap(
 	if (truncated) {
 		logSearchCut(label, cause, `${cutOperations()} paires=${budget.pairs}/${budget.max} cases=${byKey.size}/${myReachable.size}`)
 	}
+	// Capacité par distance de chaque ennemi (`reachOf`), bâtie à la première demande du livre ; la carte ne la lit pas.
+	const reaches = new Map<number, EnemyReach | null>()
 	return new ThreatMap(me.id, turn, byKey, {
 		truncated,
 		inputsTruncated,
@@ -1677,6 +1756,13 @@ export function buildThreatMap(
 			if (best !== null) parts.push(best)
 		}
 		return changed ? parts : null
+	}, (enemyId) => {
+		let found = reaches.get(enemyId)
+		if (found === undefined) {
+			const options = prepared.find((entry) => entry[0]!.enemy.id === enemyId)?.filter((option) => option.killed === null) ?? []
+			reaches.set(enemyId, found = options.length === 0 ? null : reachOfOptions(options))
+		}
+		return found
 	})
 }
 

@@ -459,6 +459,95 @@ test("enemy heal costs TP under my absolute shield (fusion 209 + 121): paid dang
 	assert.deepEqual([hit.danger, hit.outcome.exposed, hit.outcome.shield], [40, 10, 30])
 })
 
+// Fiche 114, commit 2 : aux tours simulés, le danger de ma case suit la case SIMULÉE de l'ennemi. Un ennemi que l'état a déplacé menace par
+// sa capacité par distance (`ThreatMap.reachOf` : tous ses items à portée touchent depuis une case à ses PM de sa case simulée), un ennemi
+// resté sur sa case garde sa part de la carte ; le tour 1 lit la carte. Sonde `frozen.mjs` : moi en (2,5), 10 PT, 3 PM, pistolet et rock
+// (portée 6) ; ennemi en (18,5), 1 000 PV, 5 PM, une arme de 100 à 1-6 cases ; au tour 1 il ne peut atteindre aucune de mes cases
+// (13 cases au moins > 5 + 6) : carte toute à 0. Avant : danger 0 à tous les tours simulés, même au contact de l'ennemi simulé.
+const blaster = () => ({ id: 60, name: "blaster", cost: 10, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 1, area: 1, features: [feature(1, 100, 100)] })
+function frozenWorld() {
+	const w = world({ me: [2, 5], tp: 10, mp: 3, chips: [rock(1)], enemies: [[18, 5, 1000, { mp: 5 }]] })
+	const enemy = w.foes[0]
+	w.context.threat = buildThreatMap(w.me, w.context.reachable, [{
+		id: enemy.id, name: enemy.name, strength: 0, tp: 10, weapon: blaster(), otherWeapons: [], chips: [], boosts: [],
+		reachable: computeReachableCells(enemy, 5, 1, { ignoreEntityId: w.me.id })
+	}], 1)
+	return w
+}
+/** Distance de la case finale d'une étape à la case de l'ennemi dans l'état de cette étape (sa case simulée). */
+const simulatedGap = (step) => {
+	const cell = step.plan.state.enemies[0].cell
+	return Math.abs(cell.x - step.finalCell.x) + Math.abs(cell.y - step.finalCell.y)
+}
+
+test("simulated danger follows the enemy (fiche 114): all-zero map, the enemy advances 5 MP, its weapon threatens on turns 2 and 3", () => {
+	const w = frozenWorld()
+	assert.equal(w.context.threat.maxDanger, 0, "tour 1 : hors de portée, carte toute à 0")
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	assert.equal(run.result.depth, 3)
+	let near = 0
+	for (const node of run.result.beam) {
+		assert.equal(node.steps[0].danger, 0, "tour 1 : la carte du jeu")
+		for (const step of node.steps.slice(1)) {
+			const gap = simulatedGap(step)
+			assert.notEqual(step.plan.state.enemies[0].cell.id, w.foes[0].cell.id, "l'ennemi a avancé")
+			// À 6 cases ou moins de sa case simulée, il tire sans bouger ; jusqu'à 5 + 6 il s'approche de ses PM puis tire.
+			if (gap <= 6) near++
+			assert.equal(step.danger, gap <= 5 + 6 ? 100 : 0, `tour simulé ${step.plan.k + 1}, à ${gap} cases de l'ennemi simulé`)
+		}
+	}
+	assert.ok(near > 0, "une étape d'un tour simulé finit à 6 cases ou moins de l'ennemi simulé")
+})
+
+test("simulated danger follows the enemy (fiche 114): an enemy that stays on its cell keeps the danger of the map, even within its reach", () => {
+	const w = frozenWorld()
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, approaching: () => false })
+	assert.equal(run.result.depth, 3)
+	let reachable = 0
+	for (const node of run.result.beam) {
+		for (const step of node.steps) {
+			assert.equal(step.plan.state.enemies[0].cell.id, w.foes[0].cell.id, "il reste sur sa case")
+			if (simulatedGap(step) <= 5 + 6) reachable++
+			assert.equal(step.danger, 0, `tour ${step.plan.k + 1} : la carte (case connue la plus proche), pas sa capacité`)
+		}
+	}
+	assert.ok(reachable > 0, "une étape finit à sa portée : seule la carte la dit sans danger")
+})
+
+test("enemy capacity by distance (fiche 114): ThreatMap.reachOf, from a cell within its MP of where it starts, null for a hand-made map", () => {
+	const w = frozenWorld()
+	const reach = w.context.threat.reachOf(w.foes[0].id)
+	assert.ok(reach !== null)
+	assert.deepEqual([0, 1, 6, 7, 11, 12, 20].map((distance) => reach(distance)?.damage ?? 0), [100, 100, 100, 100, 100, 0, 0])
+	const part = reach(9)
+	assert.deepEqual([part.enemyId, part.hits.map((hit) => [hit.amount, hit.count])], [w.foes[0].id, [[100, 1]]])
+	assert.ok(part.hit !== undefined, "items qui touchent : relecture à PT réduits possible")
+	assert.equal(w.context.threat.withFewerTp(part, 1).damage, 0, "à 9 PT, plus de tir de 10 PT")
+	assert.equal(w.context.threat.reachOf(99), null, "ennemi absent de la carte")
+	assert.equal(world().context.threat.reachOf(2), null, "carte faite à la main")
+})
+
+// Fiche 114 et 209 : une seule lecture du danger par tour simulé. Un soigneur blessé qui avance (3 PM) : au tour simulé 2, sa part est sa
+// capacité depuis sa case simulée (pistolet 3 x 20 = 60), relue avec ses PT moins ceux de sa cure (6 PT : 40), comme une part de la carte.
+test("simulated danger follows the enemy (fiche 114): a moving healer's capacity is read with its TP minus its heal (fiche 209)", () => {
+	const w = world({ mp: 1, enemies: [[16, 5, 1000, { mp: 3, maxLife: 1100, chips: [cureOf(1)], wisdom: 0, tp: 10 }]] })
+	const enemy = w.foes[0]
+	const pistol = { id: 50, name: "pistol", cost: 3, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 4, area: 1, features: [feature(1, 20, 20)] }
+	w.context.threat = buildThreatMap(w.me, w.context.reachable, [{
+		id: enemy.id, name: enemy.name, strength: 0, tp: 10, weapon: pistol, otherWeapons: [], chips: [], boosts: [],
+		reachable: computeReachableCells(enemy, 3, 1, { ignoreEntityId: w.me.id })
+	}], 1)
+	const memory = new EnemyMemory()
+	memory.identify(enemy, 1)
+	const [real, simulated] = planBeam(w.me, w.context, w.profile, {
+		depth: 2, deepen: true, healOf: (id) => memory.expectedHeal(id), healSpentOf: (id) => memory.healSpent(id)
+	}).result.best.steps
+	assert.equal(real.cellDanger, 60, "tour réel : la carte")
+	assert.notEqual(simulated.plan.state.enemies[0].cell.id, enemy.cell.id, "il a avancé")
+	assert.ok(simulatedGap(simulated) <= 3 + 10)
+	assert.equal(simulated.cellDanger, 40, "sa capacité (60) relue à 10 - 4 PT")
+})
+
 test("enemy hypotheses are replaceable functions", () => {
 	const w = world({ enemies: [[10, 5, 100]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3 }
@@ -1734,6 +1823,50 @@ test("journal: the danger of each enemy on the chosen final cell, leek or summon
 		assert.match(lines[chosen], /^\[Book\] chosen: \[131>131 [a-z+]+ dmg [\d.]+ heal 0\.0 danger 75\.25 s [-\d.]+\]$/, lines.join("\n"))
 		assert.equal(lines[chosen + 1], "[Book] danger by enemy at 131: enemy0 #2 leek 60.3, enemy1 #3 summon 15.0; danger 75.3, exposed 75.3")
 		assert.equal(lines.filter((line) => line.startsWith("[Book] chosen")).length, 1, "a single chosen line")
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
+// Fiche 114, commit 1 : au tour suivant du même poireau, le danger que le faisceau prévoyait pour la case finale du tour 2 simulé de
+// l'enchaînement retenu est relu sur la carte du tour (même case) : une ligne, aucune au premier tour, aucune pour un plan qu'un chef
+// calcule pour un allié (l'entité qui joue n'est pas celle du plan), « inconnu » si la case n'est pas sur la carte.
+test("journal: the turn-2 danger forecast of the chosen chain is read again at the next turn of the same leek, never for an ally plan", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	const options = { depth: 2, deepen: true }
+	const forecastLines = (lines) => lines.filter((line) => line.startsWith("[Book] turn-2 forecast"))
+	try {
+		initLeekLogging(planning)
+		// Plan qu'un chef calcule pour un allié : un autre poireau joue (`Fight.me`), rien n'est relu ni gardé.
+		let w = world({ turn: 10, chips: [rock()], danger: (cell) => cell.x })
+		globalThis.Fight.me = { id: 99 }
+		assert.deepEqual(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options))), [])
+		// Tour 11 de ce poireau : aucune prévision du tour 10 (le plan était celui d'un allié).
+		w = world({ turn: 11, chips: [rock()], danger: (cell) => cell.x })
+		const run = planBeam(w.me, w.context, w.profile, options)
+		const [first, second] = run.result.best.steps
+		assert.ok(second !== undefined, "a chain of two turns")
+		w = world({ turn: 11, chips: [rock()], danger: (cell) => cell.x })
+		assert.deepEqual(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options))), [])
+		// Tour 12 : j'ai joué le tour 1 du plan ; la case finale de son tour 2 est relue sur la carte du tour 12.
+		w = world({ turn: 12, me: [first.finalCell.x, first.finalCell.y], chips: [rock()], danger: (cell) => 7 + cell.x })
+		const actual = w.context.threat.dangerAt(second.finalCell)
+		assert.ok(actual !== null, "the turn-2 cell is on the map of turn 12")
+		const error = actual - second.danger
+		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, options))
+		assert.deepEqual(forecastLines(lines), [`[Book] turn-2 forecast of turn 11 at cell ${second.finalCell.id}: predicted ${second.danger.toFixed(1)}, ` +
+			`actual ${actual.toFixed(1)}, error ${error >= 0 ? "+" : ""}${error.toFixed(1)} (chests in both; enemies the chain kills by then: none)`], lines.join("\n"))
+		// Tour 13, loin de la case prévue au tour 12 : elle n'est pas sur la carte, aucune valeur inventée.
+		w = world({ turn: 13, me: [20, 5], chips: [rock()], enemies: [[10, 5, 1000]] })
+		assert.match(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options)))[0] ?? "",
+			/^\[Book\] turn-2 forecast of turn 12 at cell \d+: predicted [\d.]+, actual unknown \(cell not on this turn's map\) /)
+		// Tour 15 : la prévision du tour 13 n'est pas celle du tour précédent, elle n'est pas relue.
+		w = world({ turn: 15, chips: [rock()] })
+		assert.deepEqual(forecastLines(captureLines(() => planWithBook(w.me, w.context, w.profile, options))), [])
 	} finally {
 		globalThis.Debug = oldDebug
 		initLeekLogging(previous)

@@ -1,15 +1,15 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
-import type { EnemyThreat, ThreatMap } from "../Context/ThreatMap.js"
+import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
- * `EnemyMover` ou `nearestKnownOf` change l'hypothèse sans toucher au faisceau.
+ * `EnemyMover`, `nearestKnownOf` ou `followedDangerOf` change l'hypothèse sans toucher au faisceau.
  */
 
 /** Position de l'ennemi après son tour, sachant que je finis le mien sur `me`. */
@@ -85,7 +85,8 @@ export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approa
 
 /**
  * Case de la carte du tour 1 (ou de la zone du boost de PM) : son danger sans coffre et la part de chaque ennemi. `x` et `y` : les
- * coordonnées de `cell`, lues une fois à la construction (`cell.x` est un accesseur facturé à chaque lecture).
+ * coordonnées de `cell`, lues une fois à la construction (`cell.x` est un accesseur facturé à chaque lecture). Aux tours simulés, une
+ * entrée suivie (`followedDangerOf`) remplace la part des ennemis déplacés (`followed`) par leur capacité depuis leur case simulée.
  */
 export interface KnownDanger {
 	readonly cell: Cell
@@ -96,9 +97,68 @@ export interface KnownDanger {
 	 * Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement), avec les ticks de poison de son plan qui tombent après mon
 	 * prochain tour (`EnemyThreat.later`) et les coups de son plan (`EnemyThreat.hits`) ; absentes : aucune part connue.
 	 */
-	readonly parts?: readonly EnemyThreat[]
+	readonly parts?: readonly EnemyPart[]
 	/** Carte d'où viennent les parts : relue à PT réduits pour un ennemi qui paie son soin (`healingPartOf`) ; absente : pas de relecture. */
 	readonly source?: ThreatMap
+	/** Entrée suivie : ennemis dont la part est leur capacité depuis leur case simulée (`ThreatMap.reachOf`) ; absente : parts de la carte. */
+	readonly followed?: readonly number[]
+	/** Entrée suivie : la case connue d'où viennent les autres parts (relue sans des corps, `followedFreedOf`). */
+	readonly known?: KnownDanger
+}
+
+/** Ennemi vivant que l'état simulé a déplacé (case ≠ sa case du tour réel) : son identifiant et sa case simulée. */
+export interface MovedEnemy { readonly id: number; readonly x: number; readonly y: number }
+
+/**
+ * Hypothèse des tours simulés (fiche 114) : danger de la case (`x`, `y`) quand des ennemis ont bougé dans l'état simulé. Un ennemi déplacé
+ * la menace par sa capacité à la distance de sa case simulée (`ThreatMap.reachOf` de la carte de `entry` : tous ses items à portée
+ * touchent depuis une case à ses PM ; majorant, ni obstacle ni ligne de vue), au lieu de sa part de la case connue ; les autres gardent
+ * leur part de la case connue `entry`, ligne de vue comprise. Sans capacité lisible (carte faite à la main), sa part de la carte reste.
+ * Rend `entry` si aucune part ne change de source.
+ */
+export function followedDangerOf(entry: KnownDanger | null, moved: readonly MovedEnemy[], x: number, y: number): KnownDanger | null {
+	const source = entry?.source
+	if (entry === null || source === undefined) return entry
+	let parts: EnemyPart[] | null = null
+	let followed: number[] | null = null
+	let danger = entry.danger
+	for (const enemy of moved) {
+		const reach = source.reachOf(enemy.id)
+		if (reach === null) continue
+		const kept: EnemyPart[] = []
+		for (const part of parts ?? entry.parts ?? NO_PARTS) {
+			if (part.enemyId === enemy.id) danger -= part.damage
+			else kept.push(part)
+		}
+		const part = reach(Math.abs(x - enemy.x) + Math.abs(y - enemy.y))
+		if (part !== null) { kept.push(part); danger += part.damage }
+		parts = kept
+		if (followed === null) followed = []
+		followed.push(enemy.id)
+	}
+	if (parts === null || followed === null) return entry
+	return { cell: entry.cell, x: entry.x, y: entry.y, danger: Math.max(0, danger), parts, source, followed, known: entry }
+}
+
+/** Part relue sans des corps (`BookBeam.FreedParts`) : dégâts, coups et poison à venir. */
+type FreedPart = { readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[]; readonly later?: readonly number[] }
+
+/**
+ * Parts d'une entrée suivie quand les corps de `gone` ne bouchent plus rien (`BeamEnv.freedAt`), d'après celles de sa case connue
+ * (`freed`, relue sans eux) : un ennemi déplacé garde sa capacité (elle ignore déjà chemins et vue), les autres prennent leur part relue ;
+ * gain : celui des seuls ennemis non déplacés. Null si la case connue ne change pas.
+ */
+export function followedFreedOf(
+	entry: KnownDanger, freed: { readonly parts: readonly FreedPart[] } | null, gone: readonly number[]
+): { gain: number; parts: FreedPart[] } | null {
+	const followed = entry.followed
+	if (freed === null || followed === undefined) return null
+	let gain = 0
+	const parts: FreedPart[] = []
+	for (const part of freed.parts) if (!followed.includes(part.enemyId)) { parts.push(part); gain += part.damage }
+	for (const part of entry.known?.parts ?? NO_PARTS) if (!followed.includes(part.enemyId) && !gone.includes(part.enemyId)) gain -= part.damage
+	for (const part of entry.parts ?? NO_PARTS) if (followed.includes(part.enemyId) && !gone.includes(part.enemyId)) parts.push(part)
+	return { gain: Math.max(0, gain), parts }
 }
 
 /**

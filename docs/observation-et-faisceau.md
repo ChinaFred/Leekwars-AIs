@@ -201,8 +201,15 @@ comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers 
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playSimBulb`) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
-(« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Le danger d'une case
-hors de la carte réelle est celui de la case connue la plus proche (`nearestKnownOf`, mémoïsé par case).
+(« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
+
+**Danger des tours simulés** (fiche 114, hypothèse non vérifiée en combat) : un ennemi vivant que l'état a déplacé (case simulée ≠ case du
+tour réel) menace ma case par sa **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items
+à portée touchaient, distances de tir de max(1, d − PM) à d + PM, options de PM comprises ; majorant : ni obstacle, ni chemin, ni ligne de
+vue) ; un ennemi resté sur sa case garde sa part de la carte, ligne de vue comprise, lue sur la case connue la plus proche pour une case hors
+de la carte réelle (`nearestKnownOf`). Une entrée par (état, case) (`followedDangerOf`) : danger, part des morts, coups sous mes boucliers,
+poison à venir, relecture sans les corps (la capacité ignore déjà chemins et vue, `followedFreedOf`) et à PT réduits d'un soigneur
+(`withFewerTp`, même signature d'items) la lisent toutes. Tour 1 : la carte. Carte faite à la main (tests) : la carte, sans capacité.
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) : le tour réel compte plus que
 les tours imaginés.
@@ -276,6 +283,13 @@ Lignes de journal (contexte `planning`, sauf mention) :
   part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`),
   danger retenu (morts retirés, coffres compris) et exposition. Relevé de la perte attendue : le subi par ennemi se lit dans `fight.json`
   (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
+- `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
+  then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2
+  simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
+  comptent les coffres ; la prévision n'a pas la part des ennemis que l'enchaînement tue d'ici la fin de ce tour 2 (liste) : seule une
+  ligne à `none` compare des grandeurs de même nature. `actual unknown (cell not on this turn's map | no threat map of this turn)` : pas de
+  valeur réelle. Mémoire par entité (poireau, bulbe), gardée seulement pour l'entité qui joue (`Fight.me`), jamais pour un plan d'allié du
+  chef ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).

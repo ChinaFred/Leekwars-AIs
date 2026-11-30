@@ -10,7 +10,7 @@ depend_de: [02, 06, 04]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 114 · Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi
 

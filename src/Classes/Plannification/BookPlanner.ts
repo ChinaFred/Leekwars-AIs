@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 53
+// file version: 55
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -7,7 +7,7 @@ import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom, laserKinds } from "../Context/LaserShot.js"
 import { toCandidate } from "../Context/ShotPlan.js"
 import { aliveChests, isSummon, livingTargets } from "../Context/Targets.js"
-import type { EnemyThreat } from "../Context/ThreatMap.js"
+import type { EnemyPart } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState, SummonEnv,
@@ -26,8 +26,8 @@ import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import type { BodyRef } from "../Context/ThreatMap.js"
 import {
-	EnemyMover, HealingPart, KnownDanger, advanceToward, advanceTowardMe, healingPartOf, moverByStance, nearestKnownOf, partOf,
-	partsOf, poisonOf
+	EnemyMover, HealingPart, KnownDanger, MovedEnemy, advanceToward, advanceTowardMe, followedDangerOf, followedFreedOf, healingPartOf,
+	moverByStance, nearestKnownOf, partOf, partsOf, poisonOf
 } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
@@ -172,7 +172,7 @@ export interface BeamRun {
 	/** Case visée d'un item d'éclaboussure lu pour ce couple (case de tir, case ennemie) pendant le faisceau ; null sinon. */
 	readonly aimCell: (shot: Cell, enemy: Cell, index: number) => Cell | null
 	/** Parts du danger par ennemi de la case connue de `cell` (`ThreatMap.breakdownAt`, zone du boost de PM comprise) : journal. */
-	readonly partsAt: (cell: Cell) => readonly EnemyThreat[]
+	readonly partsAt: (cell: Cell) => readonly EnemyPart[]
 }
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
@@ -293,6 +293,45 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const sight = new Map<number, boolean>()
 	// Case connue d'une case (elle-même, sinon la plus proche) : danger et parts par ennemi se lisent sur la même entrée mémoïsée.
 	const nearestKnown = nearestKnownOf(known)
+	// Fiche 114 : aux tours simulés, un ennemi vivant que l'état a déplacé (case ≠ sa case du tour réel) menace par sa capacité depuis sa case
+	// simulée (`followedDangerOf`) ; une entrée par (ennemis de l'état, case), que danger, parts, poison, corps et soin lisent tous.
+	const realCells = new Map<number, number>()
+	for (const enemy of root.enemies) realCells.set(enemy.enemy.id, enemy.cell.id)
+	const followers = new WeakMap<readonly SimEnemy[], ((cell: Cell) => KnownDanger | null) | null>()
+	const followerOf = (enemies: readonly SimEnemy[]): ((cell: Cell) => KnownDanger | null) | null => {
+		let follower = followers.get(enemies)
+		if (follower === undefined) {
+			const moved: MovedEnemy[] = []
+			for (const enemy of enemies) {
+				if (!(enemy.life > 0)) continue
+				const id = enemy.enemy.id
+				const at = enemy.cell
+				if (realCells.get(id) !== at.id) moved.push({ id, x: at.x, y: at.y })
+			}
+			follower = null
+			if (moved.length > 0) {
+				const memo = new Map<number, KnownDanger | null>()
+				follower = (cell) => {
+					let entry = memo.get(cell.id)
+					if (entry === undefined) {
+						const own = known.get(cell.id)
+						memo.set(cell.id, entry = followedDangerOf(nearestKnown(cell), moved, own?.x ?? cell.x, own?.y ?? cell.y))
+					}
+					return entry
+				}
+			}
+			followers.set(enemies, follower)
+		}
+		return follower
+	}
+	// Les lectures d'un même état se suivent (`expandTurn`, `nextState`) : son suiveur est gardé jusqu'à l'état suivant.
+	let lastEnemies: readonly SimEnemy[] | null = null
+	let lastFollower: ((cell: Cell) => KnownDanger | null) | null = null
+	const entryAt = (cell: Cell, k: number, enemies: readonly SimEnemy[] | undefined): KnownDanger | null => {
+		if (k === 0 || enemies === undefined) return nearestKnown(cell)
+		if (enemies !== lastEnemies) { lastEnemies = enemies; lastFollower = followerOf(enemies) }
+		return lastFollower === null ? nearestKnown(cell) : lastFollower(cell)
+	}
 	// Soin simulé payé en PT : ennemis de l'état dont le soin attendu prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à
 	// PT réduits, une fois par case connue (`healingPartOf`).
 	const healers = new Map<number, number>()
@@ -311,34 +350,40 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const bodyAt = new Map<number, BodyRef>()
 	for (const enemy of living) { const cell = enemy.cell; bodyAt.set(enemy.id, { id: enemy.id, x: cell.x, y: cell.y }) }
 	const freedParts = new Map<KnownDanger, Map<string, FreedParts | null>>()
-	const freedAt = (cell: Cell, _k: number, gone: readonly number[]): FreedParts | null => {
-		const entry = nearestKnown(cell)
-		if (entry === null || entry.source === undefined) return null
-		const ids = [...new Set(gone)].sort((a, b) => a - b)
-		const key = ids.join(",")
+	// Entrée suivie : sa case connue relue sans les corps, puis ses ennemis déplacés gardent leur capacité (`followedFreedOf`).
+	const freedOf = (entry: KnownDanger, ids: readonly number[], key: string): FreedParts | null => {
 		let memo = freedParts.get(entry)
 		if (memo === undefined) freedParts.set(entry, memo = new Map())
 		let found = memo.get(key)
 		if (found === undefined) {
-			budget.tick(1)
-			const bodies: BodyRef[] = []
-			for (const id of ids) { const body = bodyAt.get(id); if (body !== undefined) bodies.push(body) }
-			const parts = entry.source.withoutBodies(entry.cell, bodies)
-			found = null
-			if (parts !== null) {
-				// Danger en plus : parts relues des survivants moins leurs parts de la carte (jamais négatif : une relecture ne baisse pas une part).
-				let gain = 0
-				for (const part of parts) gain += part.damage
-				for (const part of entry.parts ?? []) if (!ids.includes(part.enemyId)) gain -= part.damage
-				found = { gain: Math.max(0, gain), parts }
+			if (entry.known !== undefined) found = followedFreedOf(entry, freedOf(entry.known, ids, key), ids)
+			else {
+				budget.tick(1)
+				const bodies: BodyRef[] = []
+				for (const id of ids) { const body = bodyAt.get(id); if (body !== undefined) bodies.push(body) }
+				const parts = entry.source!.withoutBodies(entry.cell, bodies)
+				found = null
+				if (parts !== null) {
+					// Danger en plus : parts relues des survivants moins leurs parts de la carte (jamais négatif : une relecture ne baisse pas une part).
+					let gain = 0
+					for (const part of parts) gain += part.damage
+					for (const part of entry.parts ?? []) if (!ids.includes(part.enemyId)) gain -= part.damage
+					found = { gain: Math.max(0, gain), parts }
+				}
 			}
 			memo.set(key, found)
 		}
 		return found
 	}
+	const freedAt = (cell: Cell, k: number, gone: readonly number[], enemies?: readonly SimEnemy[]): FreedParts | null => {
+		const entry = entryAt(cell, k, enemies)
+		if (entry === null || entry.source === undefined) return null
+		const ids = [...new Set(gone)].sort((a, b) => a - b)
+		return freedOf(entry, ids, ids.join(","))
+	}
 	const healingParts = new Map<number, Map<KnownDanger, HealingPart | null>>()
-	const healingAt = (cell: Cell, enemyId: number): HealingPart | null => {
-		const entry = nearestKnown(cell)
+	const healingAt = (cell: Cell, enemyId: number, k: number, enemies?: readonly SimEnemy[]): HealingPart | null => {
+		const entry = entryAt(cell, k, enemies)
 		if (entry === null) return null
 		let parts = healingParts.get(enemyId)
 		if (parts === undefined) healingParts.set(enemyId, parts = new Map())
@@ -427,10 +472,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			}
 			return zone
 		},
-		dangerAt: (cell) => (nearestKnown(cell)?.danger ?? 0) + chestDanger(cell),
-		partAt: (cell, enemyId) => partOf(nearestKnown(cell), enemyId),
-		poisonAt: (cell) => poisonOf(nearestKnown(cell)),
-		partsAt: (cell) => partsOf(nearestKnown(cell)),
+		dangerAt: (cell, k, enemies) => (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
+		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
+		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
+		partsAt: (cell, k, enemies) => partsOf(entryAt(cell, k, enemies)),
 		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
 		...(threat.rereadsBodies ? { freedAt } : {}),
 		lineOfSight,
@@ -473,7 +518,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
  * retirées, coffres compris) et l'exposition (`TurnOutcome.exposed`, sous mes boucliers). Le jeu ne nomme pas l'auteur d'un coup
  * instantané (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se relèvent hors ligne, dans `fight.json`.
  */
-function dangerByEnemy(step: TurnStep, parts: readonly EnemyThreat[], living: readonly Entity[]): string {
+function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: readonly Entity[]): string {
 	const shares = parts.map((part) => {
 		const enemy = living.find((entity) => entity.id === part.enemyId)
 		const kind = enemy !== undefined && (enemy.summoned === true || isSummon(enemy)) ? "summon" : "leek"
@@ -511,12 +556,55 @@ function summonLine(
 }
 
 /**
+ * Prévision du danger du tour 2 simulé de l'enchaînement retenu (fiche 114), par entité : le module est partagé par le poireau et ses
+ * bulbes. Case finale de cette étape, danger que le faisceau lui donne (`TurnStep.danger` : carte, coffres compris, sans la part des
+ * ennemis que l'enchaînement tue), ennemis morts dans l'état d'après ce tour 2. Relue au tour suivant de la même entité, puis oubliée ;
+ * aucune décision ne la lit.
+ */
+interface Forecast { readonly turn: number; readonly cell: Cell; readonly danger: number; readonly kills: readonly number[] }
+const forecasts = new Map<number, Forecast>()
+
+/** Garde la prévision du tour 2 simulé de `node` pour l'entité `id` ; rien si l'enchaînement n'a qu'un tour. */
+function noteForecast(id: number, node: BeamNode): void {
+	const second = node.steps[1]
+	if (second === undefined) return
+	const after = node.steps[2]?.plan.state ?? node.state
+	const kills = after.enemies.filter((enemy) => !(enemy.life > 0)).map((enemy) => enemy.enemy.id)
+	forecasts.set(id, { turn: Fight.turn, cell: second.finalCell, danger: second.danger, kills })
+}
+
+/**
+ * Prévision du tour précédent de l'entité `id` relue sur la carte de son tour (`ThreatMap.dangerAt`, coffres compris comme le danger du
+ * faisceau) : ligne `[Book] turn-2 forecast`, puis oubliée. Une prévision plus ancienne est oubliée sans ligne ; une carte absente, d'une
+ * autre entité ou d'un autre tour, ou une case hors de la carte, n'a pas de valeur réelle.
+ */
+function checkForecast(id: number, threat: TacticalContext["threat"]): void {
+	const forecast = forecasts.get(id)
+	if (forecast === undefined) return
+	forecasts.delete(id)
+	if (forecast.turn !== Fight.turn - 1) return
+	log(() => {
+		const map = threat !== null && threat !== undefined && threat.entityId === id && threat.turn === Fight.turn ? threat : null
+		const actual = map === null ? null : map.dangerAt(forecast.cell)
+		const kills = forecast.kills.length === 0 ? "none" : forecast.kills.map((enemy) => `#${enemy}`).join(" ")
+		const error = actual === null ? 0 : actual - forecast.danger
+		return `[Book] turn-2 forecast of turn ${forecast.turn} at cell ${forecast.cell.id}: predicted ${forecast.danger.toFixed(1)}, ` +
+			(map === null ? "actual unknown (no threat map of this turn)" : actual === null ? "actual unknown (cell not on this turn's map)"
+				: `actual ${actual.toFixed(1)}, error ${error >= 0 ? "+" : ""}${error.toFixed(1)}`) +
+			` (chests in both; enemies the chain kills by then: ${kills})`
+	}, LOG_CONTEXT.PLANNING)
+}
+
+/**
  * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si tous ses plans sont écartés par le
  * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
  * Le plan rendu laisse les dégâts prévus de ses tours simulés suivants (`notePlannedDamage`) : la valeur d'un boost lancé sur moi ce tour
- * par mes bulbes les lit (`AllySupport.ts`).
+ * par mes bulbes les lit (`AllySupport.ts`). Pour l'entité qui joue (`Fight.me`), la prévision du danger de son tour 2 simulé est relue au
+ * tour suivant (`checkForecast`) ; un plan qu'un chef calcule pour un allié (`TeamPlans.ts`) n'en lit ni n'en garde.
  */
 export function planWithBook(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): TacticalPlan | null {
+	const own = me.id === Fight.me?.id
+	if (own) checkForecast(me.id, context.threat)
 	const run = planBeam(me, context, profile, options)
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
@@ -534,6 +622,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
 		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living), LOG_CONTEXT.PLANNING)
+		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
 		return plan
 	}

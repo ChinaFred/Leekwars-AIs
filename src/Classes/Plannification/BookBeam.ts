@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 73
+// file version: 74
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -195,8 +195,8 @@ export interface FreedParts {
 }
 
 /** Danger en plus sur la case quand les corps de `gone` ne bouchent plus rien (`BeamEnv.freedAt`) ; 0 sans mort ni relecture. */
-function freedGain(env: BeamEnv, cell: Cell, k: number, gone: readonly number[]): number {
-	return gone.length === 0 || env.freedAt === undefined ? 0 : env.freedAt(cell, k, gone)?.gain ?? 0
+function freedGain(env: BeamEnv, cell: Cell, k: number, gone: readonly number[], enemies: readonly SimEnemy[]): number {
+	return gone.length === 0 || env.freedAt === undefined ? 0 : env.freedAt(cell, k, gone, enemies)?.gain ?? 0
 }
 
 /**
@@ -205,7 +205,8 @@ function freedGain(env: BeamEnv, cell: Cell, k: number, gone: readonly number[])
  */
 function withFreed(env: BeamEnv, facts: StateFacts, danger: number, cell: Cell, k: number, fallen: readonly number[]): number {
 	if (fallen.length === 0 || env.freedAt === undefined) return danger
-	return Math.max(0, danger + freedGain(env, cell, k, [...facts.dead, ...fallen]) - freedGain(env, cell, k, facts.dead))
+	const { enemies } = facts
+	return Math.max(0, danger + freedGain(env, cell, k, [...facts.dead, ...fallen], enemies) - freedGain(env, cell, k, facts.dead, enemies))
 }
 
 export interface ZoneCell { readonly cell: Cell; readonly cost: number }
@@ -281,30 +282,32 @@ export interface BeamEnv {
 	/** Cases atteignables avec `mp` PM au tour simulé `k` (0 = tour courant) depuis la case de l'état ; `cost` = PM du trajet. */
 	zone(state: SimState, k: number, mp: number): Zone
 	/**
-	 * Danger de la case au tour simulé `k` (somme des ennemis vivants au tour réel, coffres compris) : carte du jeu au tour 0, hypothèse
-	 * de `BookEnemyModel` ensuite. Le faisceau en retire la part des ennemis morts (`partAt`, `stateDanger`).
+	 * Danger de la case au tour simulé `k` (somme des ennemis vivants au tour réel, coffres compris) : carte du jeu au tour 0 ; ensuite
+	 * hypothèse de `BookEnemyModel` sur les ennemis de l'état `enemies` : un ennemi que l'état a déplacé menace par sa capacité depuis sa
+	 * case simulée (`followedDangerOf`, fiche 114), les autres par leur part de la case connue. Le faisceau en retire la part des ennemis
+	 * morts (`partAt`, `stateDanger`). Les lectures qui suivent prennent la même entrée (même `k`, mêmes `enemies`) : une lecture par état.
 	 */
-	dangerAt(cell: Cell, k: number): number
+	dangerAt(cell: Cell, k: number, enemies: readonly SimEnemy[]): number
 	/**
-	 * Part de l'ennemi `enemyId` dans `dangerAt(cell, k)` (`ThreatMap.breakdownAt`, même case connue que le danger) : retirée pour un
+	 * Part de l'ennemi `enemyId` dans `dangerAt(cell, k, enemies)` (`ThreatMap.breakdownAt`, même entrée que le danger) : retirée pour un
 	 * ennemi mort de l'état simulé et pour la cible que l'étape tue sans gagner (un mort ne frappe plus). Absente : 0, un mort menace encore.
 	 */
-	partAt?(cell: Cell, enemyId: number, k: number): number
+	partAt?(cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): number
 	/**
-	 * Ticks de poison du plan de chaque ennemi sur la case qui tombent APRÈS mon prochain tour (`EnemyThreat.later`, même case connue
-	 * que le danger, qui n'en compte que le 1er) : retirés de mes PV au tour simulé où ils tombent (`nextPoison`). Absent : aucun.
+	 * Ticks de poison du plan de chaque ennemi sur la case qui tombent APRÈS mon prochain tour (`EnemyThreat.later`, même entrée que le
+	 * danger, qui n'en compte que le 1er) : retirés de mes PV au tour simulé où ils tombent (`nextPoison`). Absent : aucun.
 	 */
-	poisonAt?(cell: Cell, k: number): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>
+	poisonAt?(cell: Cell, k: number, enemies: readonly SimEnemy[]): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>
 	/**
-	 * Parts de `dangerAt(cell, k)` par ennemi avec les coups de son plan retenu (`EnemyThreat.hits`, même case connue) : mes boucliers y sont
-	 * retirés coup par coup (`shieldedExposure`). Absente, ou part sans coups : borne d'une déduction.
+	 * Parts de `dangerAt(cell, k, enemies)` par ennemi avec les coups de son plan retenu (`EnemyThreat.hits`, même entrée) : mes boucliers y
+	 * sont retirés coup par coup (`shieldedExposure`). Absente, ou part sans coups : borne d'une déduction.
 	 */
-	partsAt?(cell: Cell, k: number): ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[] }>
+	partsAt?(cell: Cell, k: number, enemies: readonly SimEnemy[]): ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[] }>
 	/**
 	 * La case quand les corps des ennemis `gone` (morts de l'état, tués par l'étape) ne bouchent plus les chemins ni la vue des survivants
-	 * (`ThreatMap.withoutBodies`, même case connue que le danger, fiche 210). Null ou absente : rien ne change.
+	 * (`ThreatMap.withoutBodies`, même entrée que le danger, fiche 210 ; un ennemi déplacé garde sa capacité). Null ou absente : rien ne change.
 	 */
-	freedAt?(cell: Cell, k: number, gone: readonly number[]): FreedParts | null
+	freedAt?(cell: Cell, k: number, gone: readonly number[], enemies: readonly SimEnemy[]): FreedParts | null
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
 	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
@@ -320,8 +323,11 @@ export interface BeamEnv {
 	 * son plan avec ses PT moins ceux du soin (`healingAt`, `healCut`). Absent : le soin ne coûte rien.
 	 */
 	readonly healers?: ReadonlyMap<number, number>
-	/** Part de l'ennemi sur la case quand il paie son soin avant de tirer (`BookEnemyModel.healingPartOf`) ; null : la part de la carte reste. */
-	healingAt?(cell: Cell, enemyId: number): HealingPart | null
+	/**
+	 * Part de l'ennemi sur la case quand il paie son soin avant de tirer (`BookEnemyModel.healingPartOf`, même entrée que `dangerAt`) ; null :
+	 * la part de la carte reste.
+	 */
+	healingAt?(cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): HealingPart | null
 	/** Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
 	/**
@@ -750,6 +756,8 @@ export function signatureOf(combo: Pick<Combo, "items">): string {
 
 /** Ce qui ne dépend que de l'état simulé (pas de la case ni de la variante) : calculé une fois par `expandTurn`. */
 interface StateFacts {
+	/** Ennemis de l'état : leurs cases simulées font le danger des tours simulés (`BeamEnv.dangerAt` et les lectures de la même entrée). */
+	readonly enemies: readonly SimEnemy[]
 	/** Somme des boucliers absolus et relatifs déjà actifs (sans plafond), dans l'ordre de `state.shields`. */
 	readonly absolute: number
 	readonly relative: number
@@ -825,7 +833,7 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 		} else (dead ??= []).push(enemy.enemy.id)
 	}
 	return {
-		absolute, relative, alive, dead: dead ?? NO_DEAD, focus, summons: summons ?? NO_SUMMONS,
+		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, focus, summons: summons ?? NO_SUMMONS,
 		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining, healing: healing ?? NO_DEAD
 	}
 }
@@ -858,11 +866,11 @@ function withoutFallen(env: BeamEnv, facts: StateFacts, danger: number, cell: Ce
 	const id = enemy.enemy.id
 	const prior = before === undefined ? undefined : facts.summons.get(before.enemy.id)
 	if (prior?.includes(id)) return danger
-	danger = withoutPart(env, danger, cell, id, k, facts.healing)
+	danger = withoutPart(env, danger, cell, id, k, facts.enemies, facts.healing)
 	const summons = facts.summons.get(id)
 	if (summons !== undefined) {
 		for (const summon of summons) {
-			if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k, facts.healing)
+			if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k, facts.enemies, facts.healing)
 		}
 	}
 	return danger
@@ -890,9 +898,11 @@ function killSummonsOfDead(env: BeamEnv, enemies: readonly SimEnemy[], lives: nu
  * `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. Ennemi de `healing` : sa
  * part déjà réduite par son soin (`healCut`) est seule retirée.
  */
-function withoutPart(env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number, healing: readonly number[] = NO_DEAD): number {
-	let part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k)
-	if (part > 0 && healing.length > 0 && healing.includes(enemyId)) part -= healCut(env, cell, enemyId, k)
+function withoutPart(
+	env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[], healing: readonly number[] = NO_DEAD
+): number {
+	let part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k, enemies)
+	if (part > 0 && healing.length > 0 && healing.includes(enemyId)) part -= healCut(env, cell, enemyId, k, enemies)
 	return part > 0 ? Math.max(0, danger - part) : danger
 }
 
@@ -911,18 +921,19 @@ function boundExposure(danger: number, absolute: number, relative: number): numb
  * dans `danger`) : sa part et ses coups sont ceux de son plan à PT réduits (`BeamEnv.healingAt`), pas ceux de la carte.
  */
 function shieldedExposure(
-	env: BeamEnv, cell: Cell, k: number, danger: number, removed: readonly number[], absolute: number, relative: number,
-	paying: readonly number[] = NO_DEAD
+	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], danger: number, removed: readonly number[], absolute: number,
+	relative: number, paying: readonly number[] = NO_DEAD
 ): number | null {
 	// Morts retirés : les parts des survivants relues sans leurs corps (`BeamEnv.freedAt`), sinon celles de la carte.
-	const parts = (removed.length === 0 ? undefined : env.freedAt?.(cell, k, removed)?.parts) ?? env.partsAt?.(cell, k)
+	const parts = (removed.length === 0 ? undefined : env.freedAt?.(cell, k, removed, enemies)?.parts) ?? env.partsAt?.(cell, k, enemies)
 	if (parts === undefined || parts.length === 0) return null
 	let known = 0
 	let exposed = 0
 	for (const part of parts) {
 		if (removed.includes(part.enemyId)) continue
 		// Même part que `healCut` : celle du plan à PT réduits quand elle est plus petite que celle de la carte.
-		const paid = k > 0 && paying.length > 0 && env.healingAt !== undefined && paying.includes(part.enemyId) ? env.healingAt(cell, part.enemyId) : null
+		const paid = k > 0 && paying.length > 0 && env.healingAt !== undefined && paying.includes(part.enemyId)
+			? env.healingAt(cell, part.enemyId, k, enemies) : null
 		const reduced = paid !== null && paid.damage < part.damage ? paid : null
 		const hits = reduced === null ? part.hits : reduced.hits
 		if (hits === undefined) continue
@@ -947,11 +958,12 @@ function fallenWith(facts: StateFacts, enemy: SimEnemy): readonly number[] {
  * de plus sans mort ni soigneur blessé.
  */
 function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): number {
-	let danger = env.dangerAt(cell, k)
-	for (const id of facts.dead) danger = withoutPart(env, danger, cell, id, k)
+	const { enemies } = facts
+	let danger = env.dangerAt(cell, k, enemies)
+	for (const id of facts.dead) danger = withoutPart(env, danger, cell, id, k, enemies)
 	// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
-	if (facts.dead.length > 0) danger += freedGain(env, cell, k, facts.dead)
-	if (facts.healing.length > 0 && k > 0) for (const id of facts.healing) danger = Math.max(0, danger - healCut(env, cell, id, k))
+	if (facts.dead.length > 0) danger += freedGain(env, cell, k, facts.dead, enemies)
+	if (facts.healing.length > 0 && k > 0) for (const id of facts.healing) danger = Math.max(0, danger - healCut(env, cell, id, k, enemies))
 	return danger
 }
 
@@ -961,11 +973,11 @@ function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): nu
  * soigne, vivant et blessé après mon tour). 0 au tour réel (k = 0 : la carte du tour reste un majorant, il peut tirer de tous ses PT) ou
  * sans relecture.
  */
-function healCut(env: BeamEnv, cell: Cell, id: number, k: number): number {
+function healCut(env: BeamEnv, cell: Cell, id: number, k: number, enemies: readonly SimEnemy[]): number {
 	if (k === 0 || env.healingAt === undefined) return 0
-	const healing = env.healingAt(cell, id)
+	const healing = env.healingAt(cell, id, k, enemies)
 	if (healing === null) return 0
-	const part = env.partAt === undefined ? 0 : env.partAt(cell, id, k)
+	const part = env.partAt === undefined ? 0 : env.partAt(cell, id, k, enemies)
 	return Math.max(0, part - healing.damage)
 }
 
@@ -1079,7 +1091,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		// Soigneur à PV pleins que l'étape blesse sans le tuer : il se soignera, sa part baisse comme celle des soigneurs blessés.
 		if (env.healers !== undefined) {
 			const hurt = hurtHealersOf(env, facts, p)
-			for (const id of hurt) danger = Math.max(0, danger - healCut(env, p.finalCell, id, p.k))
+			for (const id of hurt) danger = Math.max(0, danger - healCut(env, p.finalCell, id, p.k, facts.enemies))
 			if (hurt.length > 0) paying = [...paying, ...hurt]
 		}
 	}
@@ -1159,7 +1171,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const bounded = Math.min(danger, absolute + danger * relative / 100)
 	const bound = won ? 0 : danger - bounded
 	const felt = won || (absolute === 0 && relative === 0) ? null
-		: shieldedExposure(env, p.finalCell, p.k, danger, [...facts.dead, ...fallen], absolute, relative, paying)
+		: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative, paying)
 	const exposed = felt ?? bound
 	const credit = felt === null ? bounded : danger - felt
 	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières.
@@ -1319,18 +1331,20 @@ function sceneOf(
 			})
 		}
 	}
-	return { foes, focus, danger: dangerWithout(env, k, dead, healingAfter(env, state.enemies, lives, k)), allies }
+	return { foes, focus, danger: dangerWithout(env, k, state.enemies, dead, healingAfter(env, state.enemies, lives, k)), allies }
 }
 
 /**
- * Danger d'une case au tour simulé `k` sans la part des ennemis `gone` (morts après mon tour : ils ne frappent plus ; null : aucun mort),
- * moins ce que leur soin prend aux soigneurs `healing` (`healingAfter`, `healCut`).
+ * Danger d'une case au tour simulé `k`, ennemis aux cases de l'état (`enemies`), sans la part des ennemis `gone` (morts après mon tour : ils
+ * ne frappent plus ; null : aucun mort), moins ce que leur soin prend aux soigneurs `healing` (`healingAfter`, `healCut`).
  */
-function dangerWithout(env: BeamEnv, k: number, gone: readonly number[] | null, healing: readonly number[] = NO_DEAD): (cell: Cell) => number {
-	return gone === null && healing.length === 0 ? (cell) => env.dangerAt(cell, k) : (cell) => {
-		let value = env.dangerAt(cell, k)
-		for (const id of gone ?? NO_DEAD) value = withoutPart(env, value, cell, id, k)
-		for (const id of healing) value = Math.max(0, value - healCut(env, cell, id, k))
+function dangerWithout(
+	env: BeamEnv, k: number, enemies: readonly SimEnemy[], gone: readonly number[] | null, healing: readonly number[] = NO_DEAD
+): (cell: Cell) => number {
+	return gone === null && healing.length === 0 ? (cell) => env.dangerAt(cell, k, enemies) : (cell) => {
+		let value = env.dangerAt(cell, k, enemies)
+		for (const id of gone ?? NO_DEAD) value = withoutPart(env, value, cell, id, k, enemies)
+		for (const id of healing) value = Math.max(0, value - healCut(env, cell, id, k, enemies))
 		return value
 	}
 }
@@ -1484,9 +1498,9 @@ function bestRetreat(
 		let danger = dangers[index]!
 		if (adjusted) {
 			const cell = zone.cells[index]!.cell
-			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, healing)
+			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, facts.enemies, healing)
 			danger = withFreed(env, facts, danger, cell, k, spared)
-			for (const id of hurt) danger = Math.max(0, danger - healCut(env, cell, id, k))
+			for (const id of hurt) danger = Math.max(0, danger - healCut(env, cell, id, k, facts.enemies))
 		}
 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
@@ -1626,7 +1640,7 @@ function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft:
 		if (cells.length > 0) {
 			const gone = state.enemies.filter((_, i) => !(lives[i]! > 0)).map((enemy) => enemy.enemy.id)
 			const foes = state.enemies.filter((_, i) => lives[i]! > 0).map((enemy) => enemy.cell)
-			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, gone.length === 0 ? null : gone, healing),
+			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone, healing),
 				(at) => !option.chip.needsLos || env.lineOfSight(from, at))
 		}
 		memo.set(key, cell)
@@ -2142,7 +2156,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				// Borne pour la létalité (`exposed`), coups des plans retenus pour le score (`felt`), comme `stepOf`.
 				const bounded = Math.min(danger, facts.absolute + danger * relative / 100)
 				exposed = danger - bounded
-				const hits = shielded ? shieldedExposure(env, cell, k, danger, facts.dead, facts.absolute, relative, facts.healing) : null
+				const hits = shielded ? shieldedExposure(env, cell, k, facts.enemies, danger, facts.dead, facts.absolute, relative, facts.healing) : null
 				const felt = hits ?? exposed
 				credit = hits === null ? bounded : danger - hits
 				judged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
@@ -2228,7 +2242,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							const bounded = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
 							killExposed = killDanger - bounded
 							const hits = shielded
-								? shieldedExposure(env, cell, k, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative, facts.healing) : null
+								? shieldedExposure(env, cell, k, facts.enemies, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative, facts.healing) : null
 							const felt = hits ?? killExposed
 							killCredit = hits === null ? bounded : killDanger - hits
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
@@ -2246,11 +2260,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							rankDanger = killDanger; cellCredit = killCredit; cellExposed = killExposed; cellJudged = killJudged; cellLethal = killLethal
 						} else if (paying && shot && !read.won && hurtHealer(env, facts, enemy, enemy.life - read.before, k)) {
 							if (hurt === null) {
-								const hurtDanger = Math.max(0, danger - healCut(env, cell, enemy.enemy.id, k))
+								const hurtDanger = Math.max(0, danger - healCut(env, cell, enemy.enemy.id, k, facts.enemies))
 								const bounded = Math.min(hurtDanger, facts.absolute + hurtDanger * relative / 100)
 								const hurtExposed = hurtDanger - bounded
 								const hits = shielded
-									? shieldedExposure(env, cell, k, hurtDanger, facts.dead, facts.absolute, relative, [...facts.healing, enemy.enemy.id]) : null
+									? shieldedExposure(env, cell, k, facts.enemies, hurtDanger, facts.dead, facts.absolute, relative, [...facts.healing, enemy.enemy.id]) : null
 								const felt = hits ?? hurtExposed
 								hurt = {
 									danger: hurtDanger, credit: hits === null ? bounded : hurtDanger - hits, exposed: hurtExposed,
@@ -2314,21 +2328,21 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						// Corps de la cible de la suite aussi retiré (fiche 210) : relecture sans les deux, moins celle sans la cible seule (dans `killDanger`).
 						let rankDanger = won ? danger : !followRead.followSure ? killDanger : Math.max(0,
 							withoutFallen(env, facts, killDanger, cell, k, follow.target, enemy) +
-							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy), ...fallenWith(facts, follow.target)]) -
-							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy)]))
+							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy), ...fallenWith(facts, follow.target)], facts.enemies) -
+							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy)], facts.enemies))
 						// Cible de la suite blessée sans être tuée : un soigneur à PV pleins se soignera (`hurtHealer`), même calcul que `stepOf`.
 						let payers = facts.healing
 						if (paying && !won) {
 							const hit = follow.target
 							if (hurtHealer(env, facts, hit, hit.life - blowOf(hit, follow.combo, follow.net).before, k)) {
-								rankDanger = Math.max(0, rankDanger - healCut(env, cell, hit.enemy.id, k))
+								rankDanger = Math.max(0, rankDanger - healCut(env, cell, hit.enemy.id, k, facts.enemies))
 								payers = [...payers, hit.enemy.id]
 							}
 						}
 						// Sur ce danger, comme `stepOf` : mes boucliers coup par coup pour le score, la borne pour la létalité.
 						const bounded = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
 						const bare = won ? 0 : rankDanger - bounded
-						const hits = won || !shielded ? null : shieldedExposure(env, cell, k, rankDanger,
+						const hits = won || !shielded ? null : shieldedExposure(env, cell, k, facts.enemies, rankDanger,
 							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])], facts.absolute, relative, payers)
 						const felt = hits ?? bare
 						const shield = hits === null ? bounded : rankDanger - hits
@@ -2548,13 +2562,14 @@ function firedBuffs(items: readonly BookItem[], step: TurnStep): Buff[] {
  * viennent de son plan à PT réduits (`BeamEnv.healingAt`), qui donne aussi sa part du danger ; sans relecture, ceux de la carte restent.
  */
 function healingPoison(
-	env: BeamEnv, cell: Cell, fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>, healing: readonly number[]
+	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>,
+	healing: readonly number[]
 ): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> {
 	if (healing.length === 0 || env.healingAt === undefined) return fresh
 	const read = env.healingAt
-	const kept = fresh.filter((part) => !healing.includes(part.enemyId) || read(cell, part.enemyId) === null)
+	const kept = fresh.filter((part) => !healing.includes(part.enemyId) || read(cell, part.enemyId, k, enemies) === null)
 	for (const id of healing) {
-		const part = read(cell, id)
+		const part = read(cell, id, k, enemies)
 		if (part !== null && part.later.length > 0) kept.push({ enemyId: id, later: part.later })
 	}
 	return kept
@@ -2625,13 +2640,13 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
-	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k)
+	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, state.enemies)
 	let facts: StateFacts | null = null
 	// Morts de l'état et tués par l'étape : poison des plans des survivants relus sans leurs corps (fiche 210, `BeamEnv.freedAt`).
 	if (env.freedAt !== undefined && !step.outcome.won) {
 		facts = factsOf(env, state)
 		const gone = [...facts.dead, ...finishedOf(step.plan, facts)]
-		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone)
+		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, state.enemies)
 		if (freed !== null) {
 			const ticks: Array<{ readonly enemyId: number; readonly later: readonly number[] }> = []
 			for (const part of freed.parts) if (part.later !== undefined && part.later.length > 0) ticks.push({ enemyId: part.enemyId, later: part.later })
@@ -2641,7 +2656,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	// Aux tours simulés, le poison d'un ennemi qui se soigne vient de son plan à PT réduits, comme sa part du danger (`healingPoison`).
 	if (env.healers !== undefined && step.plan.k > 0 && !step.outcome.won) {
 		facts ??= factsOf(env, state)
-		fresh = healingPoison(env, step.finalCell, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
+		fresh = healingPoison(env, step.finalCell, step.plan.k, state.enemies, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
 	}
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		facts ??= factsOf(env, state)
