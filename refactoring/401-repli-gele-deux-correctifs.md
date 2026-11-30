@@ -10,7 +10,7 @@ depend_de: [06]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 401 · Repli gelé : ne plus tirer des salves absorbées, et arrêter plus tôt le parcours de progression
 

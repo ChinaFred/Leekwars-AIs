@@ -7,7 +7,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 
 ## Chaîne de décision
 
-**Stratégie principale : le livre de combos** (`src/Main/Kassbi_Book.ts` `turn()`, corps dans `src/Brain/BookTurn.ts`). Le **repli gelé** (`planAct` : plan conjoint `TacticalPlanner.ts`, plan B `ReservePlan.ts`) ne sert que si le livre ne rend pas de plan. Un tour, dans l'ordre :
+**Stratégie principale : le livre de combos** (`Kassbi_Book.ts`, `BookTurn.ts`). Le **repli gelé** (`planAct` : `TacticalPlanner.ts`, `ReservePlan.ts`) ne sert que sans plan du livre et ne reçoit que des corrections de bug et des baisses de coût à résultat identique ; mais `PassiveApproach.ts` et `stagnationEscape` (`TacticalStagnation.ts`, gelé) jouent avant lui dès 3 tours passifs. Un tour :
 
 1. **Paroles** : salutation au tour 1 (`greetOnce`), puis récit du poireau avec les PT restants en fin de tour (`tellLeekLife`, récit choisi par le NOM du poireau : `lifeLinesOf`, Poireautecteur a le sien, Kassbi et tout autre nom `SPEECH_LEEK_LIFE`) ; 2 `say` au plus par tour (`TurnSpeech.ts`).
 2. **Observer** (`observeTurn`, `src/Brain/TurnObservation.ts`) : voir « Observation ». Chaque collecte est protégée : une erreur est journalisée (`ERROR`) sans interrompre le tour. Puis le coffre (`springChestTrap`, `ChestTrap.ts`) : piège ou fuite, voir « Coffres ».
