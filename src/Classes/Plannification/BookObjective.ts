@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -38,9 +38,10 @@ export interface TurnOutcome {
 	 */
 	readonly self?: number
 	/**
-	 * Pas de MARCHE gagnés vers la zone de tir : distance de marche de ma case de départ aux cases d'où un item du livre touche un ennemi
-	 * visé (la cible désignée tant qu'elle vit), moins celle de la case finale (négative si je m'en éloigne) ; aux tours simulés, l'ennemi
-	 * à sa case simulée (`BookBeam.ts`, `walkOf`). 0 sans zone de tir ni route.
+	 * Pas de MARCHE gagnés vers la zone la plus proche : distance de marche de ma case de départ aux cases d'où un item du livre touche un
+	 * ennemi visé (la cible désignée tant qu'elle vit) ou, fiche 126, d'où une puce de soin ou de bouclier atteint un allié blessé ou exposé
+	 * (`BeamEnv.needy`), moins celle de la case finale (négative si je m'en éloigne) ; aux tours simulés, l'ennemi à sa case simulée
+	 * (`BookBeam.ts`, `walkOf`). 0 sans zone ni route.
 	 */
 	readonly progress: number
 	readonly kills: boolean
@@ -101,7 +102,7 @@ export interface PlanWeights {
 	readonly allyHeal: number
 	/** Boost d'un poireau allié : gain de dégâts estimé de l'allié (force, PT, agilité) sur la durée du boost. */
 	readonly allyBoost: number
-	/** Progrès vers la zone de tir (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
+	/** Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
 	readonly progress: number
 	/**
 	 * Survie : multiplicateur de la pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV). Il ne départage que

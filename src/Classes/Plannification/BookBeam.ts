@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 83
+// file version: 84
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -17,7 +17,7 @@ import {
 } from "./CombatBook.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { STEP_RELATIVE, areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
+import { MODIFIER_ON_CASTER, STEP_RELATIVE, areaOffsets, countsEntity, featuresOf, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
@@ -354,6 +354,11 @@ export interface BeamEnv {
 	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
 	 */
 	readonly allies?: readonly AllyTarget[]
+	/**
+	 * Alliés vers qui ma marche mène aussi (fiche 126, zone de soutien de `walkOf`) : blessés, ou exposés au tour réel, quand mon profil note
+	 * le soin d'allié et que j'ai une puce de soin ou de bouclier (`BookPlanner.ts`, `needyAllies`). Vide ou absent : la zone de tir seule.
+	 */
+	readonly needy?: readonly AllyTarget[]
 	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
@@ -614,14 +619,16 @@ function nearestTarget(facts: StateFacts, enemies: readonly SimEnemy[], cell: Ce
 }
 
 /**
- * Grille de marche du faisceau et distances à la zone de tir (`walkOf`), par environnement. Leur coût est dans les opérations du livre
- * (`[Book] ops`, `BookBudget.guard` à chaque case candidate d'`expandTurn`), pas dans ses unités de travail.
+ * Grille de marche du faisceau et distances à la zone de tir et de soutien (`walkOf`), par environnement. Leur coût est dans les opérations
+ * du livre (`[Book] ops`, `BookBudget.guard` à chaque case candidate d'`expandTurn`), pas dans ses unités de travail.
  */
 interface WalkMemo {
 	readonly grid: WalkGrid
 	/** Par cases des ennemis visés : les états qui les partagent partagent le parcours. */
 	readonly fields: Map<string, WalkField | null>
 	readonly states: WeakMap<SimState, WalkField | null>
+	/** Zone de soutien (`supportCells`) et identifiants de ses cases, la même à tous les états : calculée au premier besoin ; null avant. */
+	support: { readonly cells: readonly Cell[]; readonly ids: readonly number[] } | null
 }
 const walkMemos = new WeakMap<BeamEnv, WalkMemo>()
 
@@ -669,21 +676,72 @@ function firingCells(env: BeamEnv, grid: WalkGrid, targets: readonly Cell[]): Ce
 }
 
 /**
- * Distance de marche à la zone de tir de l'état (`firingCells`) : ennemis visés de l'état (la cible désignée tant qu'elle vit, sinon tous
- * les vivants), à leur case simulée aux tours simulés. Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case
- * réelle d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas). Mémoïsée par état, et par cases des cibles pour le faisceau ;
- * null sans aucune case de tir.
+ * Effet d'une puce de soin ou de bouclier qui atteint un allié autre que moi (moteur `Attack.filterTarget` : bit des alliés, sorte de
+ * l'entité, `summoned` pour un bulbe ; `ON_CASTER` : le lanceur seul). Cibles ou modificateurs illisibles (objets factices) : il l'atteint.
+ */
+function aidsAlly(chip: Chip, summoned: boolean): boolean {
+	return featuresOf(chip).some((feature) => {
+		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+		return (modifiers & MODIFIER_ON_CASTER) === 0 && countsEntity(Number.isInteger(feature.targets) ? feature.targets : -1, true, summoned)
+	})
+}
+
+/**
+ * Zone de soutien (fiche 126) : cases praticables (`WalkGrid`) d'où une puce de soin ou de bouclier du catalogue (`catalog.supports`) se
+ * lance sur un allié à soutenir (`BeamEnv.needy`) : ses effets l'atteignent (`aidsAlly`), portée, motif de lancer et ligne de vue sur sa
+ * case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni recharges, comme la zone de tir. L'allié reste à sa case du tour réel à
+ * tous les tours simulés (son déplacement n'est pas modélisé).
+ */
+function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]): { cells: Cell[]; ids: number[] } {
+	const sources: Cell[] = []
+	const ids: number[] = []
+	const taken = new Set<number>()
+	for (const ally of needy) {
+		const chips = env.catalog.supports.filter((support) => aidsAlly(support.chip, ally.entity.summoned === true)).map((support) => support.chip)
+		let reach = -1
+		for (const chip of chips) reach = Math.max(reach, infoOf(chip).maxRange)
+		const target = ally.cell
+		const tx = target.x
+		const ty = target.y
+		for (let dx = -reach; dx <= reach; dx++) {
+			const span = reach - Math.abs(dx)
+			for (let dy = -span; dy <= span; dy++) {
+				const cell = grid.cellAt(tx + dx, ty + dy)
+				if (cell === null) continue
+				const id = cell.id
+				if (taken.has(id) || !grid.walkable(cell) || !chips.some((chip) => castsAt(env, chip, -dx, -dy, cell, target))) continue
+				taken.add(id)
+				sources.push(cell)
+				ids.push(id)
+			}
+		}
+	}
+	return { cells: sources, ids }
+}
+
+/**
+ * Distance de marche à la zone la plus proche de l'état : zone de tir (`firingCells`) des ennemis visés de l'état (la cible désignée tant
+ * qu'elle vit, sinon tous les vivants), à leur case simulée aux tours simulés, et zone de soutien des alliés à soutenir (`supportCells`,
+ * fiche 126 ; ni sur la case d'un ennemi visé). Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case réelle
+ * d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas). Mémoïsée par état, et par cases des cibles pour le faisceau ; null
+ * sans aucune case de tir ni de soutien.
  */
 function walkOf(env: BeamEnv, state: SimState, facts: StateFacts): WalkField | null {
 	let memo = walkMemos.get(env)
-	if (memo === undefined) walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id), fields: new Map(), states: new WeakMap() })
+	if (memo === undefined) walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id), fields: new Map(), states: new WeakMap(), support: null })
 	const known = memo.states.get(state)
 	if (known !== undefined) return known
 	const targets = facts.focus !== null ? [facts.focus.cell] : state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
-	const key = targets.map((cell) => cell.id).join(",")
+	const ids = targets.map((cell) => cell.id)
+	const key = ids.join(",")
 	let field = memo.fields.get(key)
 	if (field === undefined) {
 		const sources = firingCells(env, memo.grid, targets)
+		const needy = env.needy
+		if (needy !== undefined && needy.length > 0) {
+			const support = memo.support ??= supportCells(env, memo.grid, needy)
+			support.cells.forEach((cell, i) => { if (!ids.includes(support.ids[i]!)) sources.push(cell) })
+		}
 		field = sources.length === 0 ? null : new WalkField(memo.grid, sources)
 		memo.fields.set(key, field)
 	}
@@ -692,8 +750,8 @@ function walkOf(env: BeamEnv, state: SimState, facts: StateFacts): WalkField | n
 }
 
 /**
- * Progrès vers la zone de tir (`TurnOutcome.progress`) : pas de marche de la case de l'état à la zone de tir (`walkOf`) moins ceux de
- * `cell` ; négatif si `cell` s'en éloigne. 0 sans zone de tir ni route.
+ * Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`) : pas de marche de la case de l'état à la zone la plus proche
+ * (`walkOf`) moins ceux de `cell` ; négatif si `cell` s'en éloigne. 0 sans zone ni route.
  */
 function progressOf(walk: WalkField | null, state: SimState, cell: Cell): number {
 	if (walk === null) return 0
@@ -1733,11 +1791,15 @@ function bestRetreat(
  * native (`canUseChip`) est revérifiée à l'exécution.
  */
 function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boolean {
-	const dx = to.x - from.x
-	const dy = to.y - from.y
+	return castsAt(env, chip, to.x - from.x, to.y - from.y, from, to)
+}
+
+/** `canCastFrom` pour l'écart (`dx`, `dy`) de `from` à `to`, déjà connu ; portées, motif et vue lus une fois par puce (`infoOf`). */
+function castsAt(env: BeamEnv, chip: Chip, dx: number, dy: number, from: Cell, to: Cell): boolean {
+	const info = infoOf(chip)
 	const range = Math.abs(dx) + Math.abs(dy)
-	return range >= chip.minRange && range <= chip.maxRange && isCellInLaunchPattern(chip.launchType, dx, dy) &&
-		(!chip.needsLos || env.lineOfSight(from, to))
+	return range >= info.minRange && range <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy) &&
+		(!info.needsLos || env.lineOfSight(from, to))
 }
 
 /** Combo(s) d'un plan relu à PT réduits (`expandTurn`, `reread`) : celui de la cible et la suite éventuelle. */
@@ -2373,7 +2435,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		for (const support of env.catalog.supports) {
 			if (!support.heals || support.shields || !ready(support.chip)) continue
 			for (const ally of env.allies) {
-				if (ally.missing > 0 && permitted(ally, "heal")) allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+				// Même règle que la zone de soutien (`aidsAlly`) : le soin atteint cet allié.
+				if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
+					allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+				}
 			}
 		}
 		const byChip = new Map<Chip, BoostItem[]>()

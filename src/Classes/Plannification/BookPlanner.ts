@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 62
+// file version: 63
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -11,7 +11,7 @@ import {
 	areaOffsets, featuresOf, infoOf, toCandidate
 } from "../Context/ShotPlan.js"
 import { aliveChests, isSummon, livingTargets, sideOf } from "../Context/Targets.js"
-import type { EnemyPart } from "../Context/ThreatMap.js"
+import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState, SummonEnv,
@@ -323,6 +323,26 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
 function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolean): AllyTarget[] {
 	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0)
 		.map((ally) => ({ entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0 }))
+}
+
+/**
+ * Alliés à soutenir (fiche 126, `BeamEnv.needy`) : blessés, ou exposés, un ennemi vivant pouvant toucher sa case à son prochain tour d'après
+ * sa capacité par distance depuis sa case du tour réel (`ThreatMap.reachOf`, fiche 114 : tous ses items à portée touchent depuis une case à
+ * ses PM ; majorant, ni obstacle ni ligne de vue ; capacité lue contre l'entité de ma carte). Carte faite à la main (sans capacité) : un
+ * allié indemne n'est pas exposé.
+ */
+function needyAllies(allies: readonly AllyTarget[], enemies: readonly Entity[], threat: ThreatMap): AllyTarget[] {
+	return allies.filter((ally) => {
+		if (ally.missing > 0) return true
+		const x = ally.cell.x
+		const y = ally.cell.y
+		return enemies.some((enemy) => {
+			const reach = threat.reachOf(enemy.id)
+			if (reach === null) return false
+			const cell = enemy.cell
+			return (reach(Math.abs(cell.x - x) + Math.abs(cell.y - y))?.damage ?? 0) > 0
+		})
+	})
 }
 
 export interface BeamRun {
@@ -644,6 +664,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return value
 		}
 	}
+	const allies = alliesOf(me, options.allies, profile.allowHealing)
+	// Zone de soutien de ma marche (fiche 126) : seulement si mon profil note le soin d'allié et que j'ai une puce de soin ou de bouclier.
+	const needy = profile.weights.allyHeal > 0 && catalog.supports.length > 0 ? needyAllies(allies, living, threat) : []
 	const env: BeamEnv = {
 		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe
 			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon,
@@ -670,8 +693,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
+		allies, ...(needy.length === 0 ? {} : { needy }), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
+	}
+	if (needy.length > 0) {
+		log(() => `[Book] support walk: ${needy.map((ally) => `${ally.entity.name} #${ally.entity.id} ${ally.missing > 0 ? `missing ${ally.missing}` : "exposed"}`)
+			.join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {
