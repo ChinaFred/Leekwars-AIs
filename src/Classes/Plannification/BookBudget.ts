@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 8
-import { searchGlobalCap } from "./ExecutionBudget.js"
+// file version: 11
+import { bookSearchCap } from "./ExecutionBudget.js"
 
 /**
  * Part du total d'opérations que le faisceau peut consommer depuis sa création. 0,75 → 0,95 avec le plafond global (0,80 → 0,95) :
@@ -11,22 +11,11 @@ export const BOOK_SEARCH_FRACTION = 0.95
 /** Même part pendant un duel (AGGRESSIVE, voir `BookStandoff.ts`). 0,70 → 0,95, comme hors duel. Politique, non mesurée. */
 export const BOOK_DUEL_SEARCH_FRACTION = 0.95
 
-/**
- * Au-delà de cette part déjà consommée, la profondeur facultative (3e tour) n'est pas tentée. Mesure : à 0,08 (160 000 ops)
- * le niveau 3 ne s'ouvrait jamais, car le niveau 2 seul coûte 400-540 k ops (combat 55028419 tour 8 : 837 646/2 000 000,
- * 540 651 ops de planification) ; `profile aggression 50: depth 3` est absent des 77 combats archivés. À 0,30 il s'ouvre
- * sous 600 000 ops consommées. Risque (hypothèse non mesurée) : un niveau 3 coûte près d'un niveau 2, d'où des pics d'ops
- * vers 60-70 % sur les gros tours ; coupé en cours, il est abandonné (le niveau 2 complet reste). Protections : nœuds
- * ouverts limités par `reste / (coût mesuré d'un nœud × NODE_COST_MARGIN)`, BOOK_SEARCH_FRACTION (0,95), SEARCH_GLOBAL (0,95 moins
- * la réserve des plans d'alliés du chef).
- */
-export const BOOK_DEEPEN_FRACTION = 0.30
-
 export class BookCut extends Error {}
 
 /**
  * Budget du faisceau : unités de travail (itérations élémentaires, pas des opérations du jeu), plafond optionnel pour les
- * tests, et garde sur `System.operations` (même plafond global que la recherche existante). Lève `BookCut` à la coupure.
+ * tests, et garde sur `System.operations` (plafond global du livre, `bookSearchCap()`). Lève `BookCut` à la coupure.
  * `link` rattache le compteur de travail d'un livre (construction des tables) aux unités du faisceau.
  */
 export class BookBudget {
@@ -37,10 +26,10 @@ export class BookBudget {
 	private readonly start = typeof System === "undefined" ? 0 : System.operations
 	readonly fraction: number
 	/**
-	 * `globalCap` : plafond absolu du tour, lu à la création (chef : `searchGlobalCap()`, `SEARCH_GLOBAL` 0,95 moins la réserve des
-	 * plans d'alliés ; plans d'alliés en fin de tour : `TEAM_PLANS`, 0,95, sans réserve).
+	 * `globalCap` : plafond absolu du tour, lu à la création (livre du poireau : `bookSearchCap()`, 0,95 ou 1 − 100 000 / maximum à
+	 * partir de 1 M, moins la réserve des plans d'alliés du chef ; plans d'alliés en fin de tour : `TEAM_PLANS`, 0,95, sans réserve).
 	 */
-	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION, private readonly globalCap: number = searchGlobalCap()) {
+	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION, private readonly globalCap: number = bookSearchCap()) {
 		this.fraction = fraction
 	}
 
@@ -64,17 +53,10 @@ export class BookBudget {
 	/** `System.operations` (0 hors jeu) : pour mesurer une phase par différence. */
 	ops(): number { return typeof System === "undefined" ? 0 : System.operations }
 
-	/** Opérations consommées depuis la création, en fraction du total (0 hors jeu). */
-	spent(): number {
-		return typeof System === "undefined" || !(System.maxOperations > 0) ? 0 : (System.operations - this.start) / System.maxOperations
-	}
-
-	/** Opérations encore permises avant la coupure (Infinity hors jeu). */
+	/** Opérations encore permises avant la coupure (Infinity hors jeu) : lues par la garde par parent de `runBeam`, seule garde de profondeur. */
 	remainingOps(): number {
 		if (typeof System === "undefined" || !(System.maxOperations > 0)) return Infinity
 		return Math.min(System.maxOperations * this.fraction - (System.operations - this.start),
 			System.maxOperations * this.globalCap - System.operations)
 	}
-
-	deepenOk(): boolean { return this.spent() < BOOK_DEEPEN_FRACTION }
 }

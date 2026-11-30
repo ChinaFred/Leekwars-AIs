@@ -155,7 +155,7 @@ Fichiers : `StagnationTracker.ts`, `TacticalStagnation.ts`. Évite de rester blo
 |---|---|---|
 | `TACTICAL_LIMITS` | 113 cases, 4 ennemis, 4 armes, 8 puces offensives, 3 protections, 30 PT, 100 000 unités de travail | `TacticalTypes.ts` |
 | Arrêt de la recherche (relatif) | `OPS_BUDGET.TACTICAL_SEARCH` (0,60) des opérations depuis son entrée | `TacticalTypes.ts` |
-| Arrêt de la recherche (global) | `searchGlobalCap()`, partagé avec le livre et le plan B (voir « Budgets d'opérations » dans `docs/strategies.md`) | `ExecutionBudget.ts` |
+| Arrêt de la recherche (global) | `searchGlobalCap()`, partagé avec le plan B ; le livre lit `bookSearchCap()`, plus bas à 1 M (voir « Budgets d'opérations » dans `docs/strategies.md`) | `ExecutionBudget.ts` |
 | `RESERVE_LIMITS` | 4 ennemis, 4 armes, 8 puces, BFS de 500 cases, liste native de 613 cases, 8 cases en mode dégradé | `ReservePlan.ts` |
 
 - Au-delà d'une borne (par exemple plus de 113 cases atteignables, soit dès 8 PM en terrain ouvert) : repli explicite sur le plan B.

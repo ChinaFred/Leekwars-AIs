@@ -10,7 +10,7 @@ depend_de: [102, 04]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 106 · Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé
 

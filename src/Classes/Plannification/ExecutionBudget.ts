@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
@@ -24,11 +24,27 @@ export function setSearchReserve(fraction: number): void {
 }
 
 /**
- * Plafond EFFECTIF de la recherche (livre, plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) :
- * `SEARCH_GLOBAL_FRACTION` moins la réserve des plans d'alliés du chef. Lu à chaque contrôle, jamais mémorisé d'un tour à l'autre.
+ * Plafond EFFECTIF de la recherche (plan conjoint, plan B, carte de danger, boost de PM, route de stagnation ; le livre lit
+ * `bookSearchCap()`) : `SEARCH_GLOBAL_FRACTION` moins la réserve des plans d'alliés du chef. Lu à chaque contrôle, jamais mémorisé
+ * d'un tour à l'autre.
  */
 export function searchGlobalCap(): number {
 	return SEARCH_GLOBAL_FRACTION - searchReserve
+}
+
+/** Plus petit maximum réel (un cœur) : en dessous (tests à 100 ou 1 000 opérations), la marge absolue mangerait tout le tour. */
+const BOOK_END_MARGIN_FROM = 1000000
+
+/**
+ * Plafond EFFECTIF du livre du poireau (`BookBudget`, hors plans d'alliés en fin de tour) : base min(`SEARCH_GLOBAL_FRACTION`,
+ * 1 − `OPS_BUDGET.BOOK_END_MARGIN` / maximum) à partir de 1 000 000 d'opérations (0,90 à 1 M ; 0,95 à 2 M et 3 M), sinon, hors jeu
+ * ou maximum non fini, `SEARCH_GLOBAL_FRACTION` ; moins la réserve des plans d'alliés du chef, comme `searchGlobalCap()`.
+ */
+export function bookSearchCap(): number {
+	const maximum = typeof System === "undefined" ? Number.NaN : System.maxOperations
+	const base = Number.isFinite(maximum) && maximum >= BOOK_END_MARGIN_FROM
+		? Math.min(SEARCH_GLOBAL_FRACTION, 1 - OPS_BUDGET.BOOK_END_MARGIN / maximum) : SEARCH_GLOBAL_FRACTION
+	return base - searchReserve
 }
 export const EXECUTION_BUDGET_POLICY =
 	"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed"

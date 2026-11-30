@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 52
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -35,18 +35,14 @@ export const REFINE_KEEP = 12
 /** Part du danger exposé de la case finale (`TurnOutcome.exposed` : boucliers déduits, morts retirés) retranchée de mes PV au tour simulé suivant. Heuristique. */
 export const DAMAGE_TAKEN_FRACTION = 0.5
 /**
- * Marge sur le coût mesuré d'un nœud pour décider d'ouvrir un niveau de plus. Le coût est mesuré sur le niveau 1 (une seule
- * racine, qui calcule aussi ses cases atteignables) ; combat 55027536 (e7ef19c) : les nœuds du niveau 2 coûtent environ la
- * moitié (≤ 87k contre 120-155k estimés). À 2, 3 nœuds sur 5 étaient ouverts aux tours 5 et 6 alors que le tour finissait à
- * 44 % / 41 % des ops. Combat 55029308 tour 1 : racine 293 708 ops, nœuds du niveau 2 ≈ 175 k (0,6 ×), du niveau 3 ≈ 95 k (0,55 ×) ;
- * à 1,2 le faisceau était réduit à 4 puis 2 nœuds sur 5 et le tour finissait à 64,5 % des ops (plafond 70 %). À 0,7 : 5 nœuds au
- * niveau 2, 3 au niveau 3. Risque : un niveau coupé en cours est abandonné (travail perdu, le niveau précédent reste). Jamais
- * au-delà du plafond global : `searchGlobalCap()` (`SEARCH_GLOBAL_FRACTION` 0,95 moins la réserve des plans d'alliés du chef) et
- * `BOOK_SEARCH_FRACTION` (0,95) bornent toujours la recherche.
- * 0,7 → 0,55 (le rapport niveau 3 / niveau 2 mesuré, combat 55029308) : un nœud du niveau 2 de ≈ 300 k (ligne `5 > 2` à 1 064 063 ops,
- * 536 k restants ; estimation déduite, non mesurée directement) ouvrait 2 nœuds sur 5 à 0,7, en ouvre 3 à 0,55 (reste / (nœud × marge)).
+ * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que
+ * si le reste le couvre (`remaining ops < node cost`). Chaque parent suivant est gardé par le coût mesuré du plus cher déjà développé
+ * dans ce niveau (garde par parent, `runBeam`). 0,55 → 1,0 avec cette garde : rapport niveau 3 / niveau 2 par nœud mesuré sur Kassbi
+ * (51a215f à c7da0ca) de médiane 0,91, 9e décile 1,41, maximum 3,37. À 0,55 la marge fixait d'avance le nombre de parents, et un
+ * niveau plus cher était coupé puis jeté (combat 55085491 tour 1 : 1,64 M ops perdues ; 5 nœuds ouverts à 0,55 comme à 1,0). Jamais
+ * au-delà du plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95) bornent toujours la recherche.
  */
-export const NODE_COST_MARGIN = 0.55
+export const NODE_COST_MARGIN = 1.0
 /**
  * Crédit d'un boost de force posé SANS tir (voir `idleBoostCredit`) : part des dégâts supplémentaires du boost sur les tours
  * où il sert, à 0,75 comme les autres crédits de tours futurs (`FUTURE_TURN_WEIGHT`). Durées relevées dans fight.json : protein 2
@@ -331,7 +327,10 @@ export interface TurnStep {
 export interface BeamNode { readonly state: SimState; readonly score: number; readonly steps: readonly TurnStep[]; readonly key: string; readonly group: string }
 
 export interface BeamResult {
-	/** Meilleur enchaînement du dernier niveau COMPLET ; null si aucun tour n'a pu être évalué. */
+	/**
+	 * Meilleur enchaînement du dernier niveau gardé : complet, ou partiel sur au moins 2 parents complets (garde par parent, coupure) ;
+	 * tour 1 coupé : ses étapes déjà construites. Null si aucun tour n'a pu être évalué.
+	 */
 	readonly best: BeamNode | null
 	readonly beam: readonly BeamNode[]
 	readonly depth: number
@@ -339,7 +338,8 @@ export interface BeamResult {
 	/** Pourquoi un niveau n'a pas été ouvert (règle de profondeur, budget) ; null sinon. */
 	readonly skipped: string | null
 	/**
-	 * Un élément par niveau tenté : nœuds développés, opérations consommées (jusqu'à la coupure), coupé ou non, et la part de
+	 * Un élément par niveau tenté : parents développés (celui qu'une coupure interrompt compris), opérations consommées (jusqu'à la
+	 * coupure), coupé par le budget ou non (un niveau arrêté par la garde par parent n'est pas coupé), et la part de
 	 * `BeamMeter` de ce niveau (sous-phases d'`expandTurn`, lignes de vue réelles). Mesure du coût par niveau.
 	 */
 	readonly levels: ReadonlyArray<BeamLevel>
@@ -1204,7 +1204,8 @@ function insertTop(list: Pending[], item: Pending, width: number): void {
  * ou le raffinement peuvent lire sont construits, à leur rang d'arrivée dans `sink` : les `keep` meilleurs (la 2e passe de
  * `selectTop` ne prend que les premiers), le meilleur des `keep` meilleurs groupes (la 1re passe ne prend qu'un meilleur de groupe)
  * et le meilleur des groupes raffinés. Les candidats ont des clés distinctes : le résultat de `selectTop` est identique (tri stable).
- * Une coupure abandonne le niveau (`runBeam`) : rien n'est construit. Le budget compte tous les candidats, construits ou non.
+ * Une coupure abandonne le nœud en cours (`runBeam` ne garde que les parents complets) : rien n'est construit. Le budget compte tous
+ * les candidats, construits ou non.
  */
 export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep?: number): void {
 	const { catalog, budget } = env
@@ -1860,21 +1861,9 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 }
 
 /**
- * Le meilleur plan du tour n'inflige rien (aucun tir possible : ses PT seraient perdus) et un plan non létal du faisceau lance un
- * boost ? Alors un boost ne coûte aucun tir et ne se juge que sur les tours suivants (PM : zone et cases de tir plus proches ; PT et
- * force : tirs ou dégâts en plus) : sans niveau de plus il ne serait jamais comparé à ne pas le lancer. Sinon un boost qui accompagne
- * un tir paie déjà dans le score du niveau 1 : la règle du plan qui inflige plus suffit.
- */
-function investsInBoost(beam: readonly BeamNode[]): boolean {
-	const best = beam[0]?.steps[0]
-	return best !== undefined && best.outcome.damage === 0 &&
-		beam.some((node) => node.steps.some((step) => !step.lethal && step.boosts.length > 0))
-}
-
-/**
  * Le niveau suivant est toujours ouvert : un plan qui se juge sur un seul tour peut se payer au tour d'après (combat 55029810,
- * tour 2 : danger 249 sur 450 PV accepté à profondeur 1, tour 3 létal partout). Seuls `env.deepen === false` (tests, réglage), le
- * budget (`affordable`, plafonds du faisceau) et `deepenOk` au 3e tour le limitent encore.
+ * tour 2 : danger 249 sur 450 PV accepté à profondeur 1, tour 3 létal partout). Seuls `env.deepen === false` (tests, réglage) et le
+ * budget (garde par parent de `runBeam`, plafonds du faisceau) le limitent encore ; le 3e tour aussi (plus de règle des 30 %).
  */
 export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolean {
 	return env.deepen !== false
@@ -1901,8 +1890,11 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 
 /**
  * Lance le faisceau : `depth` tours au plus. Le tour 1 est complet avant tout autre niveau ; un niveau de plus n'est ouvert
- * que s'il en vaut la peine (`worthDeepening`) et que le budget couvre le coût MESURÉ d'un nœud (`NODE_COST_MARGIN`), en
- * n'ouvrant que les meilleurs nœuds si besoin. Un niveau coupé en cours est abandonné : le niveau précédent complet reste.
+ * que s'il en vaut la peine (`worthDeepening`), que ses nœuds n'ont pas tous le même tour 1 (il ne changerait pas le tour joué) et
+ * que le reste couvre le coût MESURÉ d'un nœud du niveau précédent
+ * (`NODE_COST_MARGIN`). Ses parents sont développés dans l'ordre du faisceau tant que le reste couvre le plus cher déjà développé
+ * (garde par parent). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
+ * moins 2 ; sinon le niveau précédent reste.
  */
 export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth = BEAM_DEPTH): BeamResult {
 	let beam: BeamNode[] = [{ state: root, score: 0, steps: [], key: "", group: "" }]
@@ -1925,68 +1917,76 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	}
 	const opsDetail = (): string => `ops=${env.budget.ops()}/${typeof System === "undefined" ? "?" : System.maxOperations}`
 	for (let k = 0; k < depth; k++) {
-		let nodes = beam
 		if (k >= 1) {
 			// Tour 1 gagnant en tête : le rang de victoire le garde premier quoi qu'ajoutent les niveaux suivants, ils ne sont pas ouverts.
 			if (beam[0]?.steps[0]?.outcome.won === true) { skipped = `level ${k + 1}: turn 1 wins the fight`; break }
 			if (!worthDeepening(env, beam)) { skipped = `level ${k + 1}: deepen disabled`; break }
-			// Le 3e tour reste facultatif (`deepenOk`) sauf pour un tel boost, dont l'effet dure 2 à 3 tours : les plafonds du faisceau
-			// (`BOOK_SEARCH_FRACTION`, 0,95 global) et le coût mesuré d'un nœud (`affordable`) s'appliquent toujours.
-			if (k >= 2 && !investsInBoost(beam) && !env.budget.deepenOk()) {
-				skipped = `level ${k + 1}: budget`
-				logSearchCut(env.cutOrigin ?? "livre", "deepen fraction", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-				break
-			}
-			const affordable = Math.floor(env.budget.remainingOps() / Math.max(1, nodeOps * NODE_COST_MARGIN))
-			if (affordable < 1) {
+			// Seul le tour 1 du meilleur est joué et tout nœud du niveau descend du faisceau : s'ils partagent tous le même tour 1 (un seul
+			// nœud compris), le niveau ne peut pas changer le tour joué. Il n'est pas ouvert ; ses opérations restent libres.
+			if (beam.every((node) => node.steps[0]?.key === beam[0]?.steps[0]?.key)) { skipped = `level ${k + 1}: unanimous turn 1`; break }
+			// Premier parent : le reste couvre-t-il le coût mesuré d'un nœud du niveau précédent ? Les suivants : garde par parent, plus bas.
+			if (env.budget.remainingOps() < Math.max(1, nodeOps * NODE_COST_MARGIN)) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`
 				logSearchCut(env.cutOrigin ?? "livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 				break
 			}
-			if (affordable < beam.length) {
-				logSearchCut(env.cutOrigin ?? "livre", `beam nodes bound (${beam.length} > ${affordable})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-			}
-			nodes = beam.slice(0, affordable)
 		}
 		const next: BeamNode[] = []
 		let sink: TurnStep[] = []
 		const startOps = env.budget.ops()
 		const startMeter = { ...meter }
+		// Parents complets (tous leurs enfants dans `next`), longueur de `next` à la fin du dernier d'entre eux (une coupure peut tomber
+		// entre deux enfants du parent en cours), coût du parent le plus cher de ce niveau (enfants et états suivants compris).
+		let complete = 0
+		let kept = 0
+		let dearest = 0
+		let stopped = false
 		try {
-			for (const node of nodes) {
-				if (!node.state.enemies.some((enemy) => enemy.life > 0)) { next.push(node); continue }
-				sink = []
-				expandTurn(env, node.state, k, sink, width)
-				if (k === 0) penalizeFleeNoShot(sink)
-				for (const step of selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)) {
-					// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
-					const after = nextState(env, node.state, step)
-					next.push({
-						state: after.state, score: node.score + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies),
-						steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`
-					})
+			for (const node of beam) {
+				// Garde par parent (k ≥ 1) : le reste ne couvre plus le parent le plus cher déjà développé, le niveau s'arrête là, sans coupure.
+				if (complete > 0 && env.budget.remainingOps() < dearest) { stopped = true; break }
+				const before = env.budget.ops()
+				if (!node.state.enemies.some((enemy) => enemy.life > 0)) next.push(node)
+				else {
+					sink = []
+					expandTurn(env, node.state, k, sink, width)
+					if (k === 0) penalizeFleeNoShot(sink)
+					for (const step of selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)) {
+						// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
+						const after = nextState(env, node.state, step)
+						next.push({
+							state: after.state, score: node.score + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies),
+							steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`
+						})
+					}
 				}
+				dearest = Math.max(dearest, env.budget.ops() - before)
+				complete++
+				kept = next.length
 			}
 		} catch (error) {
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
-			levels.push(levelOf(nodes.length, startOps, startMeter, true))
+			levels.push(levelOf(complete + 1, startOps, startMeter, true))
 			logSearchCut(env.cutOrigin ?? "livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné. Pas de `nextState` :
-			// il jouerait le tour de mes bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état
-			// suivant ne sert pas, et la part des bulbes est omise pour toutes les étapes.
+			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures. Pas de `nextState` : il jouerait le tour de mes
+			// bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état suivant ne sert pas, et la
+			// part des bulbes est omise pour toutes les étapes. Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
 			if (k === 0) penalizeFleeNoShot(sink)
 			if (k === 0) for (const step of selectTop(sink, width, betterPlayedStep)) {
 				next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
+			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1 }
 			break
 		}
-		levels.push(levelOf(nodes.length, startOps, startMeter, false))
-		if (next.length === 0) break
+		levels.push(levelOf(complete, startOps, startMeter, false))
+		if (stopped) logSearchCut(env.cutOrigin ?? "livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
+		if (next.length === 0 || (stopped && complete < 2)) break
 		beam = selectNodes(next, width)
 		reached = k + 1
-		nodeOps = (env.budget.ops() - startOps) / nodes.length
+		nodeOps = (env.budget.ops() - startOps) / complete
 	}
 	// Un seul tour simulé : le boost posé sans tir n'a pas de tour suivant où payer, son crédit estimé le remplace. Seulement
 	// s'il n'y a aucun tir non létal ce tour-ci : un boost seul ne doit jamais l'emporter sur un tir (combat 55005891, tour 2).

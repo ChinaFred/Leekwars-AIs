@@ -692,6 +692,25 @@ test("laser: a best plan whose line hits a chest is dropped and the NEXT beam pl
 	}
 })
 
+test("wait then shoot: a best sequence that does nothing this turn is returned as an empty plan, not left to planAct (fight 55085117, turn 4)", () => {
+	// Ennemi qui approche à 12 cases, cases proches dangereuses, aucun boost : le meilleur enchaînement attend sur place et tire au tour 2.
+	const w = world({ me: [4, 5], mp: 3, enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
+	const options = { deepen: true, depth: 2, approaching: () => true }
+	const [first, second] = planBeam(w.me, w.context, w.profile, options).result.best.steps
+	assert.equal(first.combo.items.length, 0, "tour 1 : aucun tir ni puce")
+	assert.equal(first.finalCell, w.me.cell, "tour 1 : sur place")
+	assert.ok(second.outcome.damage > 0, "tour 2 : le tir promis")
+	const plan = planWithBook(w.me, w.context, w.profile, options)
+	assert.ok(plan !== null, "le plan vide est rendu, le repli gelé ne joue pas")
+	assert.equal(plan.tpUsed, 0)
+	assert.equal(plan.weaponShots, 0)
+	assert.deepEqual(plan.chips, [])
+	assert.equal(plan.boost, undefined)
+	assert.equal(plan.destination, w.me.cell)
+	assert.equal(plan.target, w.foes[0], "cible d'un plan sans tir : l'ennemi le plus proche")
+	assert.ok(plan.later.weapon !== null, "les tours simulés tirent")
+})
+
 test("level 2 always opened: a lone best plan (no boost, no duel, nothing better) is still simulated two turns (fight 55029810, turn 2)", () => {
 	const w = world({ chips: [rock()] })
 	const open = planBeam(w.me, w.context, w.profile, { depth: 2 })
@@ -707,13 +726,16 @@ test("an enemy that did not close in last turn is simulated holding: the beam st
 	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
 	// Ennemi à 12 cases, cases proches dangereuses : s'il avance, boost sur place puis tir promis au tour 2 ; s'il tient sa distance, rien
-	// n'est promis, le livre rend la main au repli (où la sortie de stagnation avance) au lieu de reporter encore.
+	// n'est promis : pas de boost dépensé pour un tir qui ne vient pas. Le plan vide est le verdict du score, il est rendu tel quel.
 	const plan = (approaching) => {
 		const w = world({ me: [4, 5], mp: 3, chips: [protein(2)], enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
 		return planWithBook(w.me, w.context, w.profile, { deepen: true, depth: 2, approaching })
 	}
 	assert.ok(plan(() => true)?.boost !== undefined, "il avance : boost maintenant, tir au tour suivant")
-	assert.equal(plan(() => false), null, "il tient sa distance : pas de report")
+	const holding = plan(() => false)
+	assert.ok(holding !== null, "il tient sa distance : le plan du livre est rendu, pas de repli")
+	assert.equal(holding.boost, undefined, "il tient sa distance : pas de boost reporté")
+	assert.equal(holding.tpUsed, 0)
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
 	assert.equal(moverByStance(() => "mixed", () => false)(enemy, w.me.cell).x, 10)
@@ -782,6 +804,133 @@ test("levels: each level reports its rest (node setup + next-level step), and it
 		assert.equal(level.candidates + level.retreat + level.support + level.summon + level.rest, level.ops, "the parts cover the level")
 	}
 	assert.ok(run.result.levels.some((level) => level.rest > 0), "the setup or the next-level step ticks the test budget")
+})
+
+// Fiche 107 : garde par parent et niveau partiel gardé. Bornes des parents relevées sur un faisceau sans plafond : chaque enfant passe à
+// l'état suivant juste après le développement de son parent (`nextState` lit le soin attendu de l'ennemi, sans compter de travail), donc
+// le travail à ces lectures, dédoublonné, donne la fin de chaque parent (la première lecture précède le faisceau). Monde neuf à chaque
+// faisceau : le livre en cache ne referait pas ses tables.
+const levelWorld = () => world({ chips: [rock(), cure()] })
+function parentEnds() {
+	const w = levelWorld()
+	const budget = new BookBudget()
+	const reads = []
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget, healOf: () => { reads.push(budget.work); return 0 } })
+	const ends = []
+	for (const work of reads) if (ends[ends.length - 1] !== work) ends.push(work)
+	assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5, 5])
+	assert.equal(ends.length, 1 + 1 + 5 + 5, "one read before the beam, then one group per parent")
+	const w2 = levelWorld()
+	const two = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2 })
+	assert.equal(two.work, ends[6], "a depth-2 beam stops at the end of the 5th parent of level 2")
+	return { level3: ends.slice(7), level2End: ends[6], two: two.result.beam.map((node) => node.key) }
+}
+// `ops` : opérations simulées à `work` unités ; `cap` : plafond, franchi au contrôle du budget (toutes les 64 unités) ; `remaining` :
+// ce que le faisceau croit avoir (défaut : le vrai reste).
+const cappedBudget = async (cap, ops, remaining = (spent) => cap - spent) => {
+	const { BookCut } = await import("../dist/Classes/Plannification/BookBudget.js")
+	return new class extends BookBudget {
+		ops() { return ops(this.work) }
+		remainingOps() { return remaining(this.ops()) }
+		guard() { if (this.ops() >= cap) throw new BookCut("operations reserve (global cap)") }
+	}()
+}
+const fromParents = (beam, parents) => beam.every((node) => parents.some((key) => node.key.startsWith(`${key}/`)))
+const errorLines = async (action) => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
+	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	globalThis.Color = { rgb: () => 0xff0000 }
+	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
+	initLeekLogging(errors)
+	try { return { value: action(), lines } } finally { globalThis.Debug = oldDebug; globalThis.Color = oldColor; initLeekLogging(previous) }
+}
+
+test("levels: a level cut during its 3rd parent is kept on the children of its 2 complete parents (depth 3, not 2)", async () => {
+	const { level3, two } = parentEnds()
+	// Le reste annoncé est large (la garde laisse partir chaque parent) ; les opérations franchissent le plafond pendant le 3e parent.
+	const cap = (level3[1] + 10) * 250
+	const budget = await cappedBudget(cap, (work) => work * 250, () => Infinity)
+	const w = levelWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget })
+	assert.equal(run.result.cut, "operations reserve (global cap)")
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [5, false], [3, true]])
+	assert.equal(run.result.depth, 3)
+	assert.ok(run.result.beam.length > 0 && run.result.beam.every((node) => node.steps.length === 3))
+	assert.ok(fromParents(run.result.beam, two.slice(0, 2)), "built on the children of the 2 best nodes of level 2 only")
+	assert.equal(run.result.best, run.result.beam[0])
+})
+
+test("levels: a dearer level stops before the parent the rest no longer covers, without a cut, and keeps its complete parents", async () => {
+	const { level3, level2End, two } = parentEnds()
+	// Coût du travail doublé au niveau 3 : le coût d'un nœud du niveau 2 sous-estime ses parents. Reste au début du niveau 3 : ses
+	// 3 premiers parents plus la moitié du plus cher, donc la garde arrête le niveau avant le 4e.
+	const ops = (work) => work <= level2End ? work * 250 : level2End * 250 + (work - level2End) * 500
+	const costs = level3.map((end, i) => ops(end) - ops(i === 0 ? level2End : level3[i - 1]))
+	const dearest = Math.max(...costs.slice(0, 3))
+	const rest = costs[0] + costs[1] + costs[2] + dearest / 2
+	assert.ok(rest - costs[0] - costs[1] >= Math.max(costs[0], costs[1]), "precondition: the 3rd parent passes the guard")
+	const budget = await cappedBudget(ops(level2End) + rest, ops)
+	const { value: run, lines } = await errorLines(() => { const w = levelWorld(); return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget }) })
+	assert.deepEqual(lines.filter((line) => line.includes("operations reserve")), [], "no cut")
+	assert.equal(run.result.cut, null)
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [5, false], [3, false]])
+	assert.equal(lines.filter((line) => /cause=beam nodes bound \(5 > 3\) .* profondeur=3 niveau_atteint=2$/.test(line)).length, 1, lines.join("\n"))
+	assert.equal(run.result.depth, 3)
+	assert.ok(fromParents(run.result.beam, two.slice(0, 3)), "built on the 3 parents developed")
+})
+
+// Fiche 107 : la règle des 30 % (`BOOK_DEEPEN_FRACTION`, `deepenOk`) refusait le 3e tour simulé dès 30 % du total dépensés par le
+// livre, préparation comprise, même quand le reste le payait. Compteur du jeu simulé : 250 opérations par unité de travail du livre.
+test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers its 5 parents (no 30 % rule)", () => {
+	const { level2End } = parentEnds()
+	const w = levelWorld()
+	let budget
+	globalThis.System = { get operations() { return budget === undefined ? 0 : budget.work * 250 }, maxOperations: Math.round(level2End * 250 / 0.45) }
+	try {
+		budget = new BookBudget()
+		const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget })
+		assert.equal(run.result.cut, null)
+		assert.equal(run.result.skipped, null)
+		assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5, 5], "the rest (0.95 - 0.45 of the total) covers the 5 parents of level 3")
+		assert.equal(run.result.depth, 3)
+	} finally { delete globalThis.System }
+})
+
+// Fiche 107 : seul le tour 1 du meilleur enchaînement est joué, et les nœuds d'un niveau descendent tous du faisceau précédent. Quand
+// tous ceux à développer ont le même tour 1, un niveau de plus ne peut pas changer le tour joué : il n'est pas ouvert. Monde unanime :
+// une seule case sans danger à portée d'un PM. Tour 1 relevé avant le changement, profondeur 3 ouverte : `131:131:2:17:0:0`.
+test("levels: a level whose nodes all share turn 1 is not opened (unanimous turn 1); the turn played is the one depth 3 chose", () => {
+	let w = world({ mp: 1, chips: [rock()], danger: (c) => (c.x === 6 && c.y === 5 ? 0 : 120) })
+	const unanimous = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.deepEqual(unanimous.result.levels.map((level) => level.nodes), [1, 5])
+	assert.equal(new Set(unanimous.result.beam.map((node) => node.steps[0].key)).size, 1, "the 5 nodes after level 2 share turn 1")
+	assert.equal(unanimous.result.depth, 2)
+	assert.equal(unanimous.result.skipped, "level 3: unanimous turn 1")
+	assert.equal(unanimous.result.best.steps[0].key, "131:131:2:17:0:0")
+	// Un seul nœud au tour 1 (aucun PM à ce tour) : le niveau 2 non plus n'est pas ouvert.
+	w = world({ mp: 0, chips: [rock()] })
+	w.me.maxMP = 3
+	const lone = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(lone.result.depth, 1)
+	assert.equal(lone.result.skipped, "level 2: unanimous turn 1")
+	assert.equal(lone.result.best.steps[0].key, "131:131:2:17:0:0")
+	// Monde non unanime : les trois niveaux, comme avant.
+	w = levelWorld()
+	const open = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(open.result.depth, 3)
+	assert.equal(open.result.skipped, null)
+})
+
+test("levels: a single complete parent at the cut keeps level 2 (a level opened on one parent never changes turn 1)", async () => {
+	const { level3, two } = parentEnds()
+	const budget = await cappedBudget((level3[0] + 10) * 250, (work) => work * 250, () => Infinity)
+	const w = levelWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget })
+	assert.equal(run.result.cut, "operations reserve (global cap)")
+	assert.deepEqual(run.result.levels.map((level) => level.cut), [false, false, true])
+	assert.equal(run.result.depth, 2)
+	assert.deepEqual(run.result.beam.map((node) => node.key), two)
 })
 
 // Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 : casque, caillou 2-34, bandage 23-28, protéine 80-100

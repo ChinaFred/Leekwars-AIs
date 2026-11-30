@@ -4,6 +4,9 @@
 // Suites (« achever puis entamer », `BookBeam.ts` `FollowUp`) : les 4 cas à deux ennemis ont été relevés de nouveau (unités de travail,
 // candidats et groupes du tour 1, tours 2 et 3 gagnés par une suite) ; leur tour 1 retenu est inchangé, et la notation élaguée y donne le
 // même faisceau que la construction complète de chaque candidat.
+// Fiche 107 (niveau non ouvert quand ses nœuds ont tous le même tour 1) : 2 cas relevés de nouveau, tour 1 retenu inchangé.
+// « hard: two enemies, 6 MP, wounded… duel » : profondeur 3 → 2, travail 30 537 → 18 378, faisceau du niveau 2 ; « hard: two weak
+// enemies » : profondeur 3 → 2 seulement (son niveau 3 n'avait que des nœuds sans ennemi vivant, recopiés sans travail).
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -589,39 +592,39 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "groups": "4a958cea2a3e71ba"
  },
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
-  "depth": 3,
+  "depth": 2,
   "cut": null,
-  "work": 30537,
+  "work": 18378,
   "best": {
-   "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:0:0>2:16",
-   "score": 359.904,
-   "steps": "00e31bbdb1f9b7c7"
+   "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0",
+   "score": 301.368,
+   "steps": "18833fc2cf5698b9"
   },
   "beam": [
    {
-    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:0:0>2:16",
-    "score": 359.904,
-    "steps": "00e31bbdb1f9b7c7"
+    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0",
+    "score": 301.368,
+    "steps": "18833fc2cf5698b9"
    },
    {
-    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:0:16>2:16",
-    "score": 359.904,
-    "steps": "aa281ae1a98581e7"
+    "key": "/130:132:3:1296:3:0/130:182:3:1024:1:0>2:17",
+    "score": 290.664,
+    "steps": "2ac9f42c1676173d"
    },
    {
-    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:182:3:1536:1:0>2:16",
-    "score": 359.904,
-    "steps": "b76e3a9e2b7b3188"
+    "key": "/130:132:3:1296:3:0/156:182:3:1024:0:16>2:17",
+    "score": 289.344,
+    "steps": "c013298ae5c678d0"
    },
    {
-    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:180:2:1808:0:0",
-    "score": 356.988,
-    "steps": "15df244d2857a38c"
+    "key": "/130:132:3:1296:3:0/156:182:3:1024:0:0>2:17",
+    "score": 288.624,
+    "steps": "413252c0ee4da7cd"
    },
    {
-    "key": "/130:132:3:1296:3:0/182:183:2:1808:0:0/176:179:3:1040:0:0>2:1",
-    "score": 355.784,
-    "steps": "5874b77cd87f80fe"
+    "key": "/130:132:3:1296:3:0/156:159:2:1552:1:0",
+    "score": 288.576,
+    "steps": "91a0c8cf5da91586"
    }
   ],
   "candidates": {
@@ -631,7 +634,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "groups": "82bb2e0cd9db9412"
  },
  "hard: two weak enemies (kill, then win), 6 MP": {
-  "depth": 3,
+  "depth": 2,
   "cut": null,
   "work": 18905,
   "best": {

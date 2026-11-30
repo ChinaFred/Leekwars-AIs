@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 107 · Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 %
 
