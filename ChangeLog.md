@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Danger : la carte rend à la demande les PV qu'un coup ennemi sur ma case ôte à mes entités amies voisines (collatéral), hors du danger ; aucune décision ne le lit encore (fiche 215).
 - 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
 - 2026-11-30 — Journal : le tour d'un bulbe n'écrit plus que sa cible, son choix, ses opérations et ses erreurs ; J4 : 3 476 caractères par tour de bulbe, 251 après (fiche 309).
 - 2026-11-30 — Livre : le caillou d'un bulbe invoqué ne compte qu'à partir de son premier tour au contact d'un ennemi ; 8e bulbe à 15 cases : 3,5 au lieu de 8,8 (fiche 309).
@@ -47,8 +48,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : plus d'arme écartée au profit d'une autre ; le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : plafond porté à 613 cases (la carte entière) ; un ennemi à très gros PM ne force plus le repli.
 - 2026-11-30 — Carte de danger : le nombre d'ennemis de la carte est celui des vivants, armés ou non ; le repli gelé garde son plan conjoint.
-- 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa propre ligne de vue (recul dans un couloir).
-- 2026-11-30 — Carte de danger : le laser ennemi touche toute sa ligne, à travers les corps (bulbe, allié) ; seul un obstacle l'arrête.
+- 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
 - 2026-11-30 — Livre : mon bouclier n'est plus consommé par le danger simulé ; il protège chaque tour simulé tant qu'il dure.
 - 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).

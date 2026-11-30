@@ -2027,3 +2027,107 @@ test("enemy laser of min range 0 aimed at its own cell fires toward +y whatever 
 	assert.equal(buildThreatMap(me, myReach, [input], 1).dangerAt(me.cell), 80, "2 tirs à 40 ; avant : 0")
 	assert.equal(buildTargetZone(me, [input], 1).dangerAt(me.cell), 80, "zone visée : même danger")
 })
+
+// --- collatéral sur mes entités amies (fiche 215) ---------------------------------------------------------------------------------
+// Moteur (`MaskArea.getArea`, `Attack.applyOnCell`, `getPowerForCell`) : un Éclair (`flash`, cercle 1, cibles 31) touche toute entité de sa
+// zone, sans ligne de vue depuis la case visée, aux dégâts × (1 − 0,2 × distance à la case visée). Ennemi immobile en (5,10), Éclair en ligne
+// (32-35, 3 PT, portée 1 à 10, vue) : il me touche sur (10,10) à 33,5 ; un ami de sa zone y perd sa part. Le danger reste mes PV.
+const flash215 = () => chip({ id: 7, name: "flash", cost: 3, min: 32, max: 35, minRange: 1, maxRange: 10, cooldown: 1, needsLos: true,
+	launchType: LAUNCH_TYPE.LINE, area: 3 })
+const body215 = (id, x, y, { life = 200, summoned = true, absoluteShield = 0, relativeShield = 0 } = {}) =>
+	({ id, cell: null, x, y, life, summoned, absoluteShield, relativeShield })
+
+/** Ma carte en (10,10) face à l'ennemi en (5,10) (3 PT par défaut), avec mes entités amies `bodies` ; `departed` : ses corps partis. */
+function collateralWorld({ chips = [flash215()], weaponItem = null, tp = 3, bodies = [], departed } = {}) {
+	const grid = makeGrid(21, 21)
+	const { me, myReach } = setupMe(grid, [10, 10])
+	for (const body of bodies) body.cell = grid.cell(body.x, body.y)
+	const { input } = addEnemy(grid, me, 2, [5, 10], { chips, weaponItem, tp })
+	const map = buildThreatMap(me, myReach, [departed === undefined ? input : { ...input, departed }], 1, { bodies })
+	return { map, me, part: map.breakdownAt(me.cell)[0] }
+}
+
+const near215 = (a, b) => Math.abs(a - b) < 1e-9
+
+test("fiche 215: an enemy flash on my cell also hits my bulb next to me: the map counts the bulb's PV, my danger is unchanged", () => {
+	const { map, me, part } = collateralWorld({ bodies: [body215(3, 10, 11)] })
+	assert.ok(near215(map.dangerAt(me.cell), 33.5), "le danger reste mes PV")
+	assert.deepEqual(part, collateralWorld().part, "la part de l'ennemi (mes PV) ne change pas")
+	assert.ok(near215(map.collateralAt(me.cell, 3), 0.8 * 33.5), `${map.collateralAt(me.cell, 3)} : le bulbe à 1 de la case visée (× 0,8) ; avant : rien`)
+	assert.ok(near215(map.collateralAt(me.cell), 0.8 * 33.5), "toutes mes entités amies")
+	assert.equal(map.collateralAt(me.cell, 9), 0, "une entité qui n'est pas dans la carte")
+})
+
+test("fiche 215 guard: my bulb 3 cells away is out of any flash that hits me: no collateral, same map", () => {
+	const alone = collateralWorld()
+	const far = collateralWorld({ bodies: [body215(3, 13, 10)] })
+	assert.equal(far.map.collateralAt(far.me.cell), 0)
+	assert.deepEqual(far.part, alone.part)
+	assert.equal(far.map.dangerAt(far.me.cell), alone.map.dangerAt(alone.me.cell))
+})
+
+test("fiche 215: my bulb 2 cells away on the enemy's line: the flash aimed between us hits both at 0.8, the danger stays the direct hit", () => {
+	const { map, me, part } = collateralWorld({ bodies: [body215(3, 12, 10)] })
+	assert.ok(near215(map.dangerAt(me.cell), 33.5), "le danger garde le tir direct (mes PV au plus)")
+	assert.ok(near215(map.collateralAt(me.cell, 3), 0.8 * 33.5), `${map.collateralAt(me.cell, 3)} : case visée (11,10), à 1 de nous deux`)
+	assert.deepEqual([part.shotCell.x, part.shotCell.y], [5, 10])
+})
+
+test("fiche 215 guard: an enemy without an area item: same map with or without my bulb next to me", () => {
+	const gun = weapon({ id: 60, name: "gun", cost: 3, min: 30, max: 30, minRange: 1, maxRange: 8 })
+	const alone = collateralWorld({ chips: [], weaponItem: gun, tp: 6 })
+	const next = collateralWorld({ chips: [], weaponItem: gun, tp: 6, bodies: [body215(3, 10, 11)] })
+	assert.deepEqual(next.part, alone.part)
+	assert.equal(next.map.collateralAt(next.me.cell), 0)
+	const cells = (map) => [...map.entries()].map((entry) => [entry.cell.x, entry.cell.y, entry.danger, map.collateralAt(entry.cell)])
+	assert.deepEqual(cells(next.map), cells(alone.map))
+})
+
+test("fiche 215: a bulb that plays between me and the shooter (departed) is not counted: it picks its cell after mine", () => {
+	const { map, me } = collateralWorld({ bodies: [body215(3, 10, 11)], departed: [{ id: 3, x: 10, y: 11 }] })
+	assert.equal(map.collateralAt(me.cell), 0)
+	assert.ok(near215(map.dangerAt(me.cell), 33.5))
+})
+
+test("fiche 215: hitting two of my entities can change the enemy's best plan: the flash beats a stronger single shot", () => {
+	// 3 PT : un tir de 40 sur moi, ou un Éclair de 33,5 sur moi et 26,8 sur mon bulbe collé.
+	const gun = weapon({ id: 61, name: "gun", cost: 3, min: 40, max: 40, minRange: 1, maxRange: 8 })
+	const { map, me, part } = collateralWorld({ weaponItem: gun, bodies: [body215(3, 10, 11)] })
+	assert.equal(map.dangerAt(me.cell), 40, "le danger garde le plan qui me prend le plus")
+	assert.equal(part.weapon?.name, "gun")
+	assert.ok(near215(map.collateralAt(me.cell, 3), 0.8 * 33.5), "le plan qui prend le plus à mon camp est l'Éclair")
+})
+
+test("fiche 215: the collateral is net of my friend's shields and capped at its PV; an enemy laser hits my friend on its line", () => {
+	const shielded = collateralWorld({ bodies: [body215(3, 10, 11, { absoluteShield: 10, relativeShield: 50 })] })
+	assert.ok(near215(shielded.map.collateralAt(shielded.me.cell, 3), 0.8 * 33.5 * 0.5 - 10), "relatif puis absolu, coup par coup")
+	const frail = collateralWorld({ bodies: [body215(3, 10, 11, { life: 12 })] })
+	assert.equal(frail.map.collateralAt(frail.me.cell, 3), 12, "jamais plus que ses PV")
+	// Laser (ligne, portée 2 à 9 depuis (5,10)) : mon ami en (13,10), derrière moi sur la ligne, perd chaque tir ; en (10,12), rien.
+	const laser = weapon({ id: 62, name: "laser", cost: 5, min: 40, max: 40, minRange: 2, maxRange: 9, area: 2, launchType: LAUNCH_TYPE.LINE, needsLos: true })
+	const behind = collateralWorld({ chips: [], weaponItem: laser, tp: 10, bodies: [body215(3, 13, 10, { life: 500, summoned: false })] })
+	assert.equal(behind.map.dangerAt(behind.me.cell), 80)
+	assert.equal(behind.map.collateralAt(behind.me.cell, 3), 80, "deux tirs à 40 sur lui aussi")
+	const aside = collateralWorld({ chips: [], weaponItem: laser, tp: 10, bodies: [body215(3, 10, 12, { life: 500, summoned: false })] })
+	assert.equal(aside.map.collateralAt(aside.me.cell), 0)
+})
+
+test("fiche 215: EnemyMemory: my bulb plays right after me, so it is departed in my map; in the bulb's map, my cell next to it counts", () => {
+	// Ordre : moi 1, mon bulbe 2, l'ennemi 3. Le bulbe choisit sa case après moi : ma carte ne le compte pas, la sienne me compte.
+	const grid = makeGrid(21, 21)
+	const memory = new EnemyMemory()
+	const me = grid.place(makeEntity(1, 0, { turnOrder: 1, absoluteShield: 0, relativeShield: 0 }), 10, 10)
+	const bulb = grid.place(makeEntity(3, 0, { turnOrder: 2, summoned: true, absoluteShield: 0, relativeShield: 0 }), 10, 11)
+	const enemy = grid.place(makeEntity(2, 0, { tp: 3, chips: [flash215()], turnOrder: 3 }), 5, 10)
+	memory.identify(enemy, 1)
+	memory.update(enemy, me, 1, 1)
+	memory.updateReachable(me, [bulb], [enemy], 1)
+	memory.updateThreatMap(me, [enemy], 1, [], [me, bulb])
+	assert.equal(memory.getThreatMap().collateralAt(me.cell), 0, "mon bulbe joue entre moi et l'ennemi : corps parti")
+	globalThis.Fight = { turn: 1, me: bulb }
+	const { threat } = memory.updateAllyContext(bulb, 1, [enemy], [], {}, [me, bulb])
+	globalThis.Fight = { turn: 1 }
+	// Le bulbe en (10,11) n'est pas aligné avec l'ennemi : l'Éclair vise (10,10), ma case : moi × 1, le bulbe × 0,8.
+	assert.ok(near215(threat.dangerAt(bulb.cell), 0.8 * 33.5))
+	assert.ok(near215(threat.collateralAt(bulb.cell, me.id), 33.5), `${threat.collateralAt(bulb.cell, me.id)} : avant : rien`)
+})

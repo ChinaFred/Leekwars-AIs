@@ -10,7 +10,7 @@ depend_de: [208, 212, 213]
 parallele_avec_precedente: non
 autres_couloirs: [FSC, EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 215 · Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte
 
