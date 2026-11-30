@@ -15,7 +15,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J2/J3 | voir `git log` | 05, 08, 104, 105, 106, 107, 202, puis 301 | Intégré, validé (1051 tests) |
 | — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
-| — | `a8307b1` | 09, 110, 111, 112, 205, 206 | Intégré, validé. **J2 prêt** : banc, tour 1 changé dans 131 des 346 états de J1 (17 sur 109 à mémoire fidèle) |
+| J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 
 - **Prochaines fiches :** FSC 122 (victoire avec bulbes ennemis), puis 110, 111, 112 ; ENN 204 ; EQP 306 est fait, 307 attend 115.
   **Analyse des 19 combats de J1 faite (30 novembre, agent `stratege`)** : rien ne montre que J1 ait fait régresser Kassbi
@@ -66,7 +66,7 @@ Demander : 20 combats de Kassbi seul, et 2 combats d'éleveur Kassbi + Poireaute
 ## Questions en attente (à poser une à une)
 
 0. ~~Fiche 111, coût ?~~ **Réponse : accepté** (médiane ×1,05, pire tour ×2,02, limite du test de duel 3 200).
-0bis. **Déployer J2** et lancer 20 combats de Kassbi seul plus 2 combats d'éleveur.
+0bis. ~~Déployer J2 ?~~ **Fait** (`37e41a9`, 32 IA mises à jour). Demandé à l'éleveur : 20 combats de Kassbi seul et 2 combats d'éleveur.
 
 1. ~~Fiche 113, baisse nette ?~~ **Réponse : modéliser d'abord le coût du soin ennemi** (fiche 209, couloir ENN, P1, après 206),
    qui reprend ensuite la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`, aussi gardée en patch : `refactoring/outils/patches/113-baisse-nette.patch`) et la mesure de nouveau.
