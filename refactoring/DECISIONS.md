@@ -61,6 +61,8 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
   lui coûtent que 13 % de ses opérations en médiane. Quand il cherche seul (1 M d'opérations), sa recherche est coupée dans 64
   tours sur 112. En face, le plan d'un poireau coûte à Kassbi 0,62 M en médiane (24 % de ses opérations) et 69 plans de bulbe
   sont sautés faute de place. La branche `refactoring/301-…` applique la décision du 30 novembre ; elle attend une confirmation.
+- **Fiche 05.** `debugPause` et `DEBUGS.CONST_DEBUG_PAUSE` n'ont plus aucun appelant dans `src/` ; ils sont gardés faute de
+  réponse. Les retirer, ou vous en servez-vous à la main ?
 - **Fiche 102.** Faut-il une fiche pour que la victoire soit aussi reconnue quand le dernier poireau ennemi meurt alors qu'un de
   ses bulbes est encore une cible vivante ?
 - **Fiche 03.** Un combat à deux de nos poireaux est rangé sous « Kassbi + Poireautecteur », sans être crédité à chacun.

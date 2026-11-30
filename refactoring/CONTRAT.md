@@ -23,7 +23,9 @@ Chaque chiffre de la réponse porte une des trois étiquettes : **mesuré** (jou
 partir d'une source citée), **supposé**. Un coût en opérations ne s'invente pas : il se lit dans une ligne `[Book] ops`,
 `[Observe] ops`, `[Bulb] ops`, `Operations:`, ou se calcule avec l'outil de la fiche 05. Une phase sous 5 % du tour ne s'optimise pas.
 Les fiches disent parfois **modélisé** : c'est un chiffre déduit du modèle de coût de l'étude (coûts natifs officiels + 0,6 par
-nœud d'expression), validé sur un tour réel d'une version antérieure. À traiter comme « déduit », et à refaire avec la fiche 05.
+nœud d'expression). L'outil existe depuis la fiche 05 : `npm run bench:ops`. Mesuré sur 590 tours de la version `7ed890c`, il
+sous-estime les opérations d'environ 10 % (rapport médian 0,906), et non de 1 à 3 % comme l'étude l'annonçait. Un gain « modélisé »
+d'une fiche est donc un ordre de grandeur : le refaire avec l'outil, et donner l'écart.
 Hors combat, sans cet outil, donner des compteurs de test (unités de travail, lectures d'accesseurs), pas des opérations.
 
 Les chiffres des fiches viennent d'une archive où **aucun combat ne porte le code actuel** (dernière version archivée : `2f97ffa`).
