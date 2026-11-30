@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -253,9 +253,12 @@ export function strengthBoostTurns(chip: Chip): number {
 /** Identifiants officiels des vulnérabilités relative (TYPE_VULNERABILITY = 26) et absolue (27), `Effect.java`, si l'API ne les nomme pas. */
 const VULNERABILITY_ID = 26
 const ABSOLUTE_VULNERABILITY_ID = 27
-/** Modificateurs d'une feature (`Effect.java`) : cumulable, appliquée au seul lanceur, non remplaçable (ignorée si l'effet de l'item est déjà là). */
-const MODIFIER_STACKABLE = 1
-const MODIFIER_ON_CASTER = 4
+/**
+ * Modificateurs d'une feature (`Effect.java`) : cumulable, appliquée au seul lanceur, non remplaçable (ignorée si l'effet de l'item est déjà
+ * là). Les deux premiers servent aussi au bonus qu'une arme pose sur son lanceur (`CombatBook.bookItemOf`).
+ */
+export const MODIFIER_STACKABLE = 1
+export const MODIFIER_ON_CASTER = 4
 const MODIFIER_NOT_REPLACEABLE = 8
 /** Cibles d'une feature (`Effect.java`, filtre `Attack.filterTarget`) : ennemis du lanceur, non-invocations, invocations. */
 const TARGET_ENEMIES = 1

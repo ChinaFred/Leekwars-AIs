@@ -1,7 +1,9 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
+import {
+	MODIFIER_ON_CASTER, MODIFIER_STACKABLE, ShotItem, areaFactor, areaOffsets, chipUsesOf, isStrengthBoostType, maxUsesOf, selfHitRadius
+} from "../Context/ShotPlan.js"
 
 /**
  * Table de combos précalculée (« CombatBook ») : au lieu de chercher les meilleurs tirs à chaque case et à chaque
@@ -22,6 +24,24 @@ export const NO_SHIELD: Shield = { relative: 0, absolute: 0 }
 export interface Stats { readonly strength: number; readonly magic: number }
 
 export interface DamageByStat { readonly strength: number; readonly magic: number; readonly fixed: number }
+
+/**
+ * Bonus de force qu'un tir d'arme pose sur son lanceur (features de force « sur le lanceur », `bookItemOf`). Moteur (`Attack.applyOnCell`) :
+ * posé à chaque tir, après les effets précédents du même tir, facteur de zone 1 ; force brute (`EffectRawBuffStrength`) ou × (1 + science
+ * / 100) (`EffectBuffStrength`) ; perd un tour au début de mon tour. Épée large : +40, 2 tours, cumulable. Sans critique, comme les boosts.
+ */
+export interface SelfBoost {
+	/** Force moyenne gagnée par tir. */
+	readonly gain: number
+	/** Force au jet minimal (`minValue`) : un tir partage son jet entre ses effets (jet minimal d'un combo, `BookBeam.ts`). */
+	readonly low: number
+	/** Durée en tours, le tour du tir compris (au moins 1). */
+	readonly turns: number
+	/** Cumulable (`STACKABLE`) : chaque tir ajoute `gain` ; sinon un tir remplace l'effet du tir précédent de la même arme (`Effect.createEffect`). */
+	readonly stacks: boolean
+	/** Le gain dépend de la science du lanceur (`BUFF_STRENGTH`) : livre reconstruit si elle change (`bookFor`). */
+	readonly science: boolean
+}
 
 /** Item offensif (arme ou puce) décrit sans API : toute la donnée dont la table a besoin. */
 export interface BookItem {
@@ -57,6 +77,11 @@ export interface BookItem {
 	 * l'appelant l'ajoute pour un couple (case de tir, case ennemie) dont la géométrie le permet (`BookAim.ts`).
 	 */
 	readonly splash?: { readonly of: number; readonly distance: number; readonly factor: number }
+	/**
+	 * Arme qui pose un bonus de force sur son lanceur (`SelfBoost`) : dans la table, son n-ième tir lit la force de ses tirs d'avant et la
+	 * 2e arme du combo celle de tous ; les puces, lancées avant les tirs (`TacticalExecution.ts`), n'en lisent aucun. Absent : aucun bonus.
+	 */
+	readonly self?: SelfBoost
 }
 
 /**
@@ -87,11 +112,14 @@ export interface SplashGroup { readonly of: number; readonly levels: readonly nu
 /**
  * Item du jeu vers `BookItem`, ou null (aucun dégât, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
  * que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength".
+ * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
+ * lanceur ; plusieurs (aucune arme du jeu) : gains additionnés, durée la plus longue, cumulable si toutes le sont.
  */
-export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
+export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookItem | null {
 	const hits: number[] = []
 	const lows: number[] = []
 	const poisonHits: number[] = []
+	let self = null as SelfBoost | null
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.DAMAGE) {
@@ -99,6 +127,15 @@ export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
 			poisonHits.push(mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1))
+		} else if (!isChip && mean > 0 && isStrengthBoostType(feature.type) && Number.isInteger(feature.modifiers) &&
+			(feature.modifiers & MODIFIER_ON_CASTER) !== 0) {
+			const amplified = feature.type === Effect.BUFF_STRENGTH
+			const factor = amplified ? 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100 : 1
+			self = {
+				gain: (self?.gain ?? 0) + mean * factor, low: (self?.low ?? 0) + Math.max(0, feature.minValue) * factor,
+				turns: Math.max(self?.turns ?? 1, Number.isFinite(feature.turns) ? feature.turns : 1),
+				stacks: (self?.stacks ?? true) && (feature.modifiers & MODIFIER_STACKABLE) !== 0, science: (self?.science ?? false) || amplified
+			}
 		}
 	}
 	const poison = hits.length === 0 && poisonHits.length > 0
@@ -110,8 +147,27 @@ export function bookItemOf(item: ShotItem, isChip: boolean): BookItem | null {
 		ref: item, isWeapon: !isChip, hits, lows, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
 		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
-		selfRadius: isChip ? selfHitRadius(item as Chip) : 0
+		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self })
 	}
+}
+
+/** Force gagnée sur le lanceur après `shots` tirs de l'arme (`SelfBoost`) : `gain` par tir si cumulable, sinon une fois ; `low` : jet minimal. */
+export function selfGain(item: BookItem, shots: number, low = false): number {
+	const self = item.self
+	if (self === undefined || !(shots > 0)) return 0
+	const value = low ? self.low : self.gain
+	return self.stacks ? value * shots : value
+}
+
+/** Force gagnée sur moi par les tirs `indices` d'un combo (dans `items`) : `selfGain` de chaque arme à bonus, ses tirs comptés. */
+export function selfGainOf(items: readonly BookItem[], indices: readonly number[], low = false): number {
+	let gain = 0
+	indices.forEach((index, at) => {
+		const self = items[index]!.self
+		// Non cumulable : seul le premier tir de l'arme ajoute (les suivants remplacent son effet).
+		if (self !== undefined && (self.stacks || indices.indexOf(index) === at)) gain += low ? self.low : self.gain
+	})
+	return gain
 }
 
 /** Multiplicateur d'un coup critique (CRITICAL_FACTOR officiel = 1,3), chance = agilité / 1000 : partagé par mes tirs et ceux d'un bulbe simulé. */
@@ -200,9 +256,11 @@ interface State {
 	readonly shots: number
 	readonly tp: number
 	readonly items: readonly number[]
+	/** Force posée sur moi par les tirs d'arme à bonus déjà joués (`selfGain`) : la lisent les tirs suivants. */
+	readonly gained: number
 }
 
-const EMPTY_STATE: State = { total: 0, strength: 0, magic: 0, fixed: 0, hitCount: 0, shots: 0, tp: 0, items: [] }
+const EMPTY_STATE: State = { total: 0, strength: 0, magic: 0, fixed: 0, hitCount: 0, shots: 0, tp: 0, items: [], gained: 0 }
 const STATS_KEY = (stats: Stats): string => `${stats.strength}|${stats.magic}`
 
 function scaled(item: BookItem, stats: Stats): number {
@@ -241,6 +299,8 @@ export class CombatBook {
 	work = 0
 	/** Items d'éclaboussure par puce de zone (vide sans puce de zone ou sans `withSplashItems`). */
 	readonly splashGroups: readonly SplashGroup[]
+	/** Une arme au moins pose un bonus de force sur son lanceur (`BookItem.self`) ; faux : rien n'en lit. */
+	readonly selfBoosted: boolean
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
 	private readonly splashBits: number
@@ -270,6 +330,7 @@ export class CombatBook {
 		this.weaponBits = weaponBits
 		this.splashBits = splashBits
 		this.splashGroups = [...groups].map(([of, levels]) => ({ of, levels }))
+		this.selfBoosted = items.some((item) => item.self !== undefined)
 		// Classes (distance, ligne de vue, alignement) : seul compte l'ensemble des items utilisables, partagé entre classes.
 		this.classUsable = new Int32Array((maxDistance + 1) * 2 * 3)
 		for (let distance = 0; distance <= maxDistance; distance++) {
@@ -299,7 +360,8 @@ export class CombatBook {
 		return `${maxTp}#` + items.map((item) => [
 			item.isWeapon ? "W" : "C", item.hits.join("+"), item.cost, item.minRange, item.maxRange, item.needsLos ? 1 : 0,
 			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0,
-			item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`
+			(item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`) +
+			(item.self === undefined ? "" : `B${item.self.gain}/${item.self.low}/${item.self.turns}/${item.self.stacks ? 1 : 0}`)
 		].join(",")).join(";")
 	}
 
@@ -340,8 +402,9 @@ export class CombatBook {
 
 	/**
 	 * Lecture avec boosts actifs `offset` tours plus tard. Si les boosts changent le facteur d'items de statistiques
-	 * différentes (force contre magie ou dégâts fixes), ou si la cible a un bouclier absolu (net non proportionnel), le
-	 * classement peut changer : la table de l'état virtuel est lue (construite une fois, mémoïsée). Sinon la table actuelle est lue et les dégâts reçoivent le facteur
+	 * différentes (force contre magie ou dégâts fixes), si la cible a un bouclier absolu (net non proportionnel) ou si une arme pose un
+	 * bonus de force sur son lanceur (`selfBoosted` : le n-ième tir lit la force des précédents, les dégâts ne sont plus proportionnels à
+	 * 1 + force / 100), le classement peut changer : la table de l'état virtuel est lue (construite une fois, mémoïsée). Sinon la table actuelle est lue et les dégâts reçoivent le facteur
 	 * `boostFactor` de leur statistique ; `combo.raw` reste alors à statistiques actuelles, `raw` retourné est boosté.
 	 */
 	readBoosted(
@@ -368,8 +431,9 @@ export class CombatBook {
 		if (virtual.strength === stats.strength && virtual.magic === stats.magic) {
 			return { table: this.at(stats, shield), netFactor: 1, rawStrength: 1, rawMagic: 1, rebuilt: false }
 		}
-		// Bouclier absolu, positif ou négatif (vulnérabilité) : le net n'est plus proportionnel à la statistique, le facteur seul serait faux.
-		if (shield.absolute !== 0 || this.rankingMayChange(stats, virtual)) {
+		// Bouclier absolu, positif ou négatif (vulnérabilité), ou bonus de force par tir : le net n'est plus proportionnel à la statistique,
+		// le facteur seul serait faux.
+		if (shield.absolute !== 0 || this.selfBoosted || this.rankingMayChange(stats, virtual)) {
 			return { table: this.at(virtual, shield), netFactor: 1, rawStrength: 1, rawMagic: 1, rebuilt: true }
 		}
 		const strength = boostFactor(stats.strength, virtual.strength - stats.strength)
@@ -398,6 +462,9 @@ export class CombatBook {
 	 * Meilleur combo à `maxTp` budgets pour (items utilisables, arme en main, armes du combo) : tableau indexé par PT. `weapons` =
 	 * armes jouées DANS CET ORDRE (aucune : puces seules ; une ou deux : au moins un tir de chacune). Chaque arme autre que `held`
 	 * coûte 1 PT de changement ; l'arme en main doit donc venir en premier (sinon la remettre coûterait un PT de plus).
+	 * Bonus de force sur le lanceur (`BookItem.self`) : le n-ième tir d'une arme lit la force de ses n − 1 tirs d'avant et de ceux de
+	 * la 1re arme (`State.gained`) ; le 1er tir ne lit pas le sien (le moteur pose les dégâts avant le bonus). Les puces, lancées avant
+	 * les tirs (`TacticalExecution.ts`), lisent `stats` : la table est exacte pour l'ordre joué (puces, 1re arme, 2e arme).
 	 */
 	buildOption(stats: Stats, shield: Shield, usable: number, held: number, weapons: readonly number[]): Array<State | null> {
 		const { items, maxTp } = this
@@ -414,10 +481,23 @@ export class CombatBook {
 				const base = states[cost]
 				if (base === undefined) continue
 				const limit = Math.min(weapon.uses, Math.floor((maxTp - cost - equip) / weapon.cost))
+				// Force du tir variable (bonus de cette arme ou de la 1re) : dégâts sommés tir par tir.
+				const exact = weapon.self !== undefined || base.gained !== 0
+				let net = 0
+				let brut = 0
 				for (let shots = 1; shots <= limit; shots++) {
 					this.work++
 					const at = cost + equip + shots * weapon.cost
-					if (base.total + damage * shots > (next[at]?.total ?? -1)) next[at] = this.extend(base, weapon, damage, raw, option, shots, true, equip)
+					if (exact) {
+						const force = { strength: stats.strength + base.gained + selfGain(weapon, shots - 1), magic: stats.magic }
+						net += itemNet(weapon, force, shield)
+						brut += itemRaw(weapon, force)
+						if (base.total + net > (next[at]?.total ?? -1)) {
+							next[at] = this.extend(base, weapon, net, brut, option, shots, true, equip, base.gained + selfGain(weapon, shots))
+						}
+					} else if (base.total + damage * shots > (next[at]?.total ?? -1)) {
+						next[at] = this.extend(base, weapon, damage * shots, raw * shots, option, shots, true, equip)
+					}
 				}
 			}
 			states = next
@@ -458,20 +538,21 @@ export class CombatBook {
 		return best
 	}
 
+	/** `base` suivi de `count` lancers de l'item : `damage` et `raw` sont leurs totaux (net et brut), `gained` la force posée après eux. */
 	private extend(
-		base: State, item: BookItem, damage: number, raw: number, index: number, count: number, weapon = true, equip = 0
+		base: State, item: BookItem, damage: number, raw: number, index: number, count: number, weapon = true, equip = 0, gained = base.gained
 	): State {
 		const items = base.items.slice()
 		for (let n = 0; n < count; n++) items.push(index)
 		return {
-			total: base.total + damage * count,
-			strength: base.strength + (item.stat === "strength" ? raw * count : 0),
-			magic: base.magic + (item.stat === "magic" ? raw * count : 0),
-			fixed: base.fixed + (item.stat === "fixed" ? raw * count : 0),
+			total: base.total + damage,
+			strength: base.strength + (item.stat === "strength" ? raw : 0),
+			magic: base.magic + (item.stat === "magic" ? raw : 0),
+			fixed: base.fixed + (item.stat === "fixed" ? raw : 0),
 			hitCount: base.hitCount + (item.poison === true ? 0 : item.hits.length) * count,
 			shots: base.shots + (weapon ? count : 0),
 			tp: base.tp + item.cost * count + equip,
-			items
+			items, gained
 		}
 	}
 

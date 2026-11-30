@@ -6,7 +6,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, REL
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextPoison, selectTop } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -1873,4 +1873,47 @@ test("follow-up reread at reduced TP: the wide read is kept only while each item
 	assert.ok(healed.length > 0, "a heal with a follow-up is a candidate")
 	for (const step of healed) assert.deepEqual(followNames(run, step), ["rock"], step.key)
 	assertWithinUses(run, run.trace.candidates, "reread")
+})
+
+// --- bonus de force sur le lanceur (épée large : effet 38, +40, 2 tours, cumulable, posé sur le lanceur à chaque tir) ----------------
+// Moteur : l'effet est posé après les dégâts du tir (`Attack.applyOnCell`) et perd un tour au début de mon tour suivant : deux tirs au
+// tour T donnent +80 pendant le reste du tour T et tout le tour T + 1 (combat 55005601, tour 4).
+const swordBonus = { type: 38, minValue: 40, maxValue: 40, turns: 2, targets: 31, modifiers: 5 }
+const swordOf = (w) => Object.assign(w.me.weapon, { name: "broadsword", maxUses: 2, features: [feature(1, 20, 20), swordBonus] })
+const swordShots = (run, step) => names(run, step).filter((name) => name === "broadsword").length
+const weaponBonus = (state) => state.buffs.filter((buff) => buff.item !== undefined).map((buff) => [buff.stat, buff.value, buff.turns])
+
+test("broadsword: two shots give +80 strength for the next simulated turn only; protein stays a candidate", () => {
+	// Protéine en recharge au tour réel (1) : prête au tour 2, quand le bonus de l'épée est actif.
+	const w = world({ chips: [{ ...protein(2), currentCooldown: 1 }] })
+	swordOf(w)
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(run.result.depth, 3)
+	const [one, two, three] = run.result.best.steps
+	assert.equal(swordShots(run, one), 2)
+	assert.deepEqual(weaponBonus(two.plan.state), [["strength", 80, 1]], "+80 pour le tour 2 ; avant : rien")
+	assert.equal(two.plan.state.buffs.reduce((sum, buff) => sum + (buff.stat === "strength" ? buff.value : 0), 0), 80)
+	assert.deepEqual(weaponBonus(three.plan.state), swordShots(run, two) > 0 ? [["strength", 40 * swordShots(run, two), 1]] : [],
+		"le bonus du tour 1 est tombé ; seuls les tirs du tour 2 en posent un")
+	// Un bonus d'arme n'est pas une puce de boost déjà lancée : la protéine reste candidate (le moteur cumule les deux effets).
+	assert.equal(bestReadyBoost({ me: w.me, catalog: run.catalog }, two.plan.state, "strength")?.chip.name, "protein")
+})
+
+test("broadsword follow-up: after killing A, the shot on B reads the +40 of the shot on A", () => {
+	// Épée 20, 2 tirs, 10 PT : un tir achève A (15 PV) ; la suite tire sur B (500 PV) après lui : 20 × 1,4 = 28 ; avant : 20.
+	const w = world({ enemies: [[9, 5, 15], [9, 7, 500]] })
+	swordOf(w)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const followed = run.trace.candidates.filter((step) => step.follow !== null && step.target?.enemy.id === 2 && swordShots(run, step) === 1)
+	assert.ok(followed.length > 0)
+	for (const step of followed) assert.deepEqual([followNames(run, step), step.follow.net, step.follow.damage], [["broadsword"], 28, 28], step.key)
+})
+
+test("broadsword minimal roll: the 2nd shot's minimum reads the minimal bonus of the 1st (a certain kill)", () => {
+	// Jet minimal 20 + 20 × 1,4 = 48 ≥ 43 PV : mise à mort certaine ; sans le bonus du 1er tir, 40 < 43.
+	const w = world({ enemies: [[9, 5, 43]] })
+	swordOf(w)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const best = run.result.best.steps[0]
+	assert.deepEqual([swordShots(run, best), best.outcome.won, best.certain], [2, true, true])
 })

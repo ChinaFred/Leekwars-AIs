@@ -122,7 +122,9 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible. Le
   faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`) n'est lu que si le tir direct est refusé (`BookAim.ts` ;
-  « Limites connues », « Puces de zone »).
+  « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
+  épée large +40 par tir, cumulable) : son n-ième tir lit la force de ses tirs d'avant, la 2e arme et la suite celle de tous ; les puces,
+  lancées avant les tirs, aucune (ordre joué). Un boost de force lit alors la table de l'état boosté, pas un facteur.
 
 ### Un niveau de recherche = un tour simulé
 
@@ -171,8 +173,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore
 actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 50 % du danger exposé et du poison qui tombe à ce tour, + soin),
-les recharges, les bonus restants, les PV des cibles, l'arme en main et la nouvelle case des ennemis (mémoïsée par sa case, ses PM, son
-id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
+les recharges, les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
+large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles, l'arme en main et la nouvelle case des ennemis (mémoïsée par
+sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
 (`EnemyMemory.expectedHeal`) ; hypothèse non vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playSimBulb`) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score

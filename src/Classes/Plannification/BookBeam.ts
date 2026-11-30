@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 60
+// file version: 61
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -11,7 +11,7 @@ import {
 	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
-import { Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, shapeOf } from "./CombatBook.js"
+import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, criticalFactorOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
@@ -450,10 +450,11 @@ export interface Variant {
 
 /**
  * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined.
- * Aucun seuil de PV : à PV bas, le danger exposé et le classement des tours mortels jugent la variante.
+ * Aucun seuil de PV : à PV bas, le danger exposé et le classement des tours mortels jugent la variante. Le bonus d'une arme simulé
+ * (`Buff.item`) ne compte pas comme effet actif : le moteur le cumule avec celui d'une puce.
  */
 export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
-	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
+	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0 && buff.item === undefined)) return undefined
 	let best: BoostItem | undefined
 	for (const boost of env.catalog.boosts) {
 		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost > state.tp) continue
@@ -841,31 +842,36 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
  * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
  * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
  * coup (relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison pur n'inflige
- * rien ce tour : 0.
+ * rien ce tour : 0. Un tir d'arme lit aussi le bonus de force au jet minimal de ses tirs d'avant (`BookItem.self`, ordre du combo) ; les
+ * puces, lancées avant les tirs, ne le lisent pas.
  */
 function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
 	const items = env.catalog.book.items
-	const factor = 1 + Math.max(0, force) / 100
 	const relative = Math.min(100, target.enemy.relativeShield || 0)
 	const absolute = target.enemy.absoluteShield || 0
 	let total = 0
-	for (const index of combo.items) {
-		for (const low of items[index]!.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
-	}
+	let gained = 0
+	combo.items.forEach((index, at) => {
+		const item = items[index]!
+		const factor = 1 + Math.max(0, item.isWeapon ? force + gained : force) / 100
+		for (const low of item.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
+		// Non cumulable : seul le 1er tir de l'arme pose son bonus (les suivants le remplacent).
+		if (item.self !== undefined && (item.self.stacks || combo.items.indexOf(index) === at)) gained += item.self.low
+	})
 	return total
 }
 
 /**
  * Le jet minimal tue-t-il chaque cible du plan (la cible, et celle de la suite s'il y en a une) ? Force du tour : base, boosts actifs
- * et boosts lancés par la variante (`BoostItem.gain`, comme la table).
+ * et boosts lancés par la variante (`BoostItem.gain`, comme la table) ; la suite lit en plus le bonus des tirs sur la cible (jet minimal).
  */
 function minRollKills(env: BeamEnv, p: Plan): boolean {
 	if (p.target === null) return false
 	let force = env.catalog.base.strength
 	for (const buff of p.state.buffs) if (buff.stat === "strength") force += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
-	return minRollOf(env, p.combo, p.target, force) >= p.target.life &&
-		(p.follow === undefined || minRollOf(env, p.follow.combo, p.follow.target, force) >= p.follow.target.life)
+	return minRollOf(env, p.combo, p.target, force) >= p.target.life && (p.follow === undefined ||
+		minRollOf(env, p.follow.combo, p.follow.target, force + selfGainOf(env.catalog.book.items, p.combo.items, true)) >= p.follow.target.life)
 }
 
 /**
@@ -896,10 +902,13 @@ function bulbValue(env: BeamEnv, turn: BulbTurn, scene: BulbScene, left: number)
 /** Caractéristiques dont un boost d'allié a une valeur (`AllySupport.ts`) : un bulbe n'en boost pas une déjà boostée chez moi. */
 const VALUED_BOOSTS: ReadonlySet<Buff["stat"]> = new Set(["strength", "tp", "agility"])
 
-/** Mes caractéristiques boostées au moment du tour de mes bulbes : bonus actifs de ce tour et boosts que je viens de lancer. */
+/**
+ * Mes caractéristiques boostées au moment du tour de mes bulbes : bonus actifs de ce tour et boosts que je viens de lancer ; pas le bonus
+ * d'une arme simulé (`Buff.item`), que le moteur cumule avec la protéine d'un bulbe.
+ */
 function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: Buff["stat"] }[]): Set<Buff["stat"]> {
 	const stats = new Set<Buff["stat"]>()
-	for (const buff of active) if (buff.turns > 0) stats.add(buff.stat)
+	for (const buff of active) if (buff.turns > 0 && buff.item === undefined) stats.add(buff.stat)
 	for (const boost of cast) stats.add(boost.stat)
 	return stats
 }
@@ -1259,6 +1268,8 @@ function summonOf(env: BeamEnv, p: Plan, left: number, heal: number, followLeft:
 interface PreparedVariant {
 	readonly variant: Variant
 	readonly variantIdx: number
+	/** Boosts de force du tour (actifs et lancés) : ceux de `resolved`. */
+	readonly boosts: readonly Boost[]
 	readonly critical: number
 	readonly resolved: ReadonlyArray<{ readonly table: CombatTable; readonly netFactor: number }>
 	idle: number
@@ -1419,6 +1430,19 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	prepared.forEach((entry, index) => { entry.idle = idleOf(index) })
 	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
 	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
+	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible, dont les tirs d'arme à bonus posent de la
+	// force sur moi (`selfGainOf`) ; sans bonus, la table de la variante. Mémoïsée par (variante, ennemi, force posée).
+	const boostedFollow = new Map<string, { readonly table: CombatTable; readonly netFactor: number }>()
+	const followResolved = (pv: PreparedVariant, b: number, combo: Combo): { readonly table: CombatTable; readonly netFactor: number } => {
+		const gain = book.selfBoosted ? selfGainOf(book.items, combo.items) : 0
+		if (gain === 0) return pv.resolved[b]!
+		const key = `${pv.variantIdx}:${b}:${gain}`
+		let found = boostedFollow.get(key)
+		if (found === undefined) {
+			boostedFollow.set(key, found = book.resolveBoost(stats, [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0, shieldOf(alive[b]!)))
+		}
+		return found
+	}
 	// Combo de suite à `tp` PT (`FollowQuery`) : lecture prudente ; lecture large gardée si elle la bat et si chaque famille, lancers sur
 	// la cible achevée compris, reste dans son `uses`. `count` : une unité de travail pour la lecture large (`followOf`).
 	const followCombo = (table: CombatTable, query: FollowQuery, tp: number, count: boolean): Combo => {
@@ -1444,7 +1468,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const reread = (plan: Plan, tp: number): Reread => {
 		const follow = plan.follow
 		if (follow !== undefined && plan.combo.tp <= tp) {
-			const resolved = prepared[plan.variantIdx]!.resolved[follow.enemyIdx]!
+			const resolved = followResolved(prepared[plan.variantIdx]!, follow.enemyIdx, plan.combo)
 			const combo = followCombo(resolved.table, follow.query, tp - plan.combo.tp, false)
 			return combo.items.length === 0 ? { combo: plan.combo, net: plan.net }
 				: { combo: plan.combo, net: plan.net, follow: { ...follow, combo, net: combo.total * resolved.netFactor } }
@@ -1597,7 +1621,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const known = finisher.follows.get(slot)
 		if (known !== undefined) return known
 		budget.tick(1)
-		const resolved = pv.resolved[b]!
+		const resolved = followResolved(pv, b, finisher.combo)
 		const followQuery: FollowQuery = {
 			distance, los, shape, mask: (mask | splash) & ~finisher.used, wide: (mask | splash) & ~finisher.spent, held: finisher.held, casts: finisher.casts
 		}
@@ -2030,6 +2054,23 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 	return { bulbs, allies, heal, buffs }
 }
 
+const NO_BUFFS: readonly Buff[] = []
+
+/**
+ * Bonus de force que mes tirs d'arme du tour posent sur moi (`BookItem.self`, combo puis suite) : un par arme à bonus, `selfGain` de ses
+ * tirs, durée de l'effet (le tour du tir compris), marqué de l'arme (`Buff.item`). Épée large, deux tirs : +80 pour le reste du tour et
+ * le tour suivant. Limite : un bonus non cumulable encore actif est compté en plus dans la table du tour (aucune arme du jeu).
+ */
+function firedBuffs(items: readonly BookItem[], step: TurnStep): Buff[] {
+	const shots = new Map<number, number>()
+	const count = (combo: Combo): void => {
+		for (const index of combo.items) if (items[index]!.self !== undefined) shots.set(index, (shots.get(index) ?? 0) + 1)
+	}
+	count(step.combo)
+	if (step.follow !== null) count(step.follow.combo)
+	return [...shots].map(([item, n]) => ({ stat: "strength", value: selfGain(items[item]!, n), turns: items[item]!.self!.turns, item }))
+}
+
 function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number } {
 	const { catalog } = env
 	const used = new Set<Chip>()
@@ -2048,8 +2089,13 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
+	// Bonus de force posés sur moi par mes tirs d'arme du tour (`firedBuffs`) : décomptés comme les boosts. Un bonus non cumulable remplace
+	// celui de la même arme encore actif.
+	const fired = catalog.book.selfBoosted ? firedBuffs(catalog.book.items, step) : NO_BUFFS
+	const carried = fired.length === 0 ? state.buffs
+		: state.buffs.filter((buff) => buff.item === undefined || catalog.book.items[buff.item]!.self!.stacks || !fired.some((f) => f.item === buff.item))
 	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
-	const buffs = [...state.buffs, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))]
+	const buffs = [...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns })), ...fired]
 		.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0).concat(round.buffs)
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 }))
 		.filter((shield) => shield.turns > 0 && (shield.absolute > 0 || shield.relative > 0))

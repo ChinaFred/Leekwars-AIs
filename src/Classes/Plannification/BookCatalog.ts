@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import {
 	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -8,8 +8,14 @@ import {
 import { CombatBook, bookItemOf, withSplashItems } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
-/** Boost actif sur moi : `turns` = tours restants, le tour courant compte (1 = dernier tour). */
-export interface Buff { readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom"; readonly value: number; readonly turns: number }
+/**
+ * Boost actif sur moi : `turns` = tours restants, le tour courant compte (1 = dernier tour). `item` : arme (indice dans `book.items`) dont
+ * les tirs simulés ont posé ce bonus de force (`BookItem.self`, `nextState`) ; ce n'est pas une puce de boost déjà lancée (le moteur cumule
+ * les effets d'items différents). Absent : puce de boost, bulbe, ou effet lu au tour réel (`catalogFor`).
+ */
+export interface Buff {
+	readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom"; readonly value: number; readonly turns: number; readonly item?: number
+}
 
 /**
  * Bouclier actif sur moi : `absolute` = points restants (consommés par les dégâts), `relative` = % de réduction, `turns` = tours restants
@@ -89,7 +95,7 @@ export function boostItemsOf(chip: Chip, science: number): BoostItem[] {
  * Livre de chaque entité planifiée dans ce module, par identifiant : moi, un bulbe (il exécute le module de son invocateur), un allié
  * dont le chef calcule le plan (`Team/TeamPlans.ts`). Un bulbe mort laisse son livre ici (quelques tables).
  */
-const books = new Map<number, { items: ReadonlySet<Weapon | Chip>; book: CombatBook }>()
+const books = new Map<number, { items: ReadonlySet<Weapon | Chip>; book: CombatBook; science: number | null }>()
 
 /** PT du tour : `maxTP` (boosts actifs compris), jamais moins que ce qu'il reste (`tp`) ; sans `maxTP`, `tp`. Les tours simulés en partent. */
 const turnTp = (me: Me): number => Math.max(me.tp, me.maxTP ?? me.tp)
@@ -101,19 +107,21 @@ function bookTp(me: Me, tpGain: number): number {
 
 /**
  * Livre du combat de `me` (items d'éclaboussure des puces de zone compris, `withSplashItems`) : gardé par entité, reconstruit seulement
- * si l'ensemble de ses armes et puces change ou si son plafond de PT ne suffit plus. L'arme en main n'en fait pas partie (elle se lit
+ * si l'ensemble de ses armes et puces change, si son plafond de PT ne suffit plus, ou si sa science change quand une arme pose un bonus
+ * de force amplifié sur son lanceur (`SelfBoost.science`). L'arme en main n'en fait pas partie (elle se lit
  * avec `held`) : un livre gardé garde l'ordre de sa construction (arme alors en main d'abord), qui départage les combos de même total.
  */
-export function bookFor(me: Me, tpGain = 0): CombatBook {
+export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science) ? me.science : 0): CombatBook {
 	const refs = [...new Set([...(me.weapon ? [me.weapon] : []), ...me.weapons, ...me.chips])]
 	const need = Math.min(30, Math.max(1, turnTp(me) + tpGain))
 	const kept = books.get(me.id)
-	if (kept !== undefined && kept.book.maxTp >= need && kept.items.size === refs.length && refs.every((ref) => kept.items.has(ref))) return kept.book
+	if (kept !== undefined && kept.book.maxTp >= need && (kept.science === null || kept.science === science) && kept.items.size === refs.length &&
+		refs.every((ref) => kept.items.has(ref))) return kept.book
 	const weapons = new Set<Weapon | Chip>([...(me.weapon ? [me.weapon] : []), ...me.weapons])
-	const items = refs.map((ref) => ({ ref, item: validCost(ref.cost) ? bookItemOf(ref, !weapons.has(ref)) : null }))
+	const items = refs.map((ref) => ({ ref, item: validCost(ref.cost) ? bookItemOf(ref, !weapons.has(ref), science) : null }))
 		.filter((entry) => entry.item !== null)
 	const book = new CombatBook(withSplashItems(items.map((entry) => entry.item!)), bookTp(me, tpGain))
-	books.set(me.id, { items: new Set(refs), book })
+	books.set(me.id, { items: new Set(refs), book, science: book.items.some((item) => item.self?.science === true) ? science : null })
 	return book
 }
 
@@ -160,7 +168,7 @@ export function catalogFor(me: Me): Catalog {
 		removed[stat] += effect.value
 	}
 	return {
-		book: bookFor(me, bestTp), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports,
+		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports,
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),
