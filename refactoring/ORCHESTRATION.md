@@ -5,8 +5,8 @@ Dernière mise à jour : 30 novembre 2026, au déploiement de J5.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J5 est déployé** : `Master` = `ccd531f` puis la publication `0110f41`, tag
-`leek-20261130-2051` (30 novembre, 10 IA mises à jour, `DEPLOYED.ts` à jour, publication enregistrée par Garden).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.1 est déployé** : `Master` = `ad5441b` puis sa publication, tag
+`leek-20261130-2205` (30 novembre, 26 IA mises à jour, `DEPLOYED.ts` à jour, publication enregistrée par Garden).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -18,8 +18,8 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5 est déployé** : `Master` 
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
 | J4 | `8423fa7` | Tout depuis J3 : 114, 123, 124, 208, 207, 304 voie A, 125 | **Déployé le 30 novembre** (`leek-20261130-2006`) ; combats à jouer |
-| J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; combats suspendus : les failles 1 à 3 de J4 y sont aussi |
-| J5.1 | `52b16bc` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **à proposer à l'éleveur** |
+| J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; jamais joué, remplacé par J5.1 |
+| J5.1 | `ad5441b` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **Déployé le 30 novembre** (`leek-20261130-2205`, 26 IA mises à jour) ; combats à jouer |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
 - **Vague en cours :** aucune ; J5.1 intégrée (`52b16bc`). Ensuite J6 : 308, 302 commit 2, 116 passe 2 (question 6).
@@ -160,6 +160,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+14. ~~Déployer J5.1 ?~~ **Réponse : oui** (30 novembre) : `ad5441b`, `leek-20261130-2205`. Demandé : 20 combats seul, 6 d'éleveur.
 13. ~~Failles 1 à 3 de J4 avant les combats de J5 ?~~ **Réponse : oui** (30 novembre) : fiches 214 (ENN), 127 (FSC), 309 (EQP),
     et 305 lancée ; combats de J5 suspendus jusqu'à la version corrigée.
 12. ~~Fiche 208 : battle royale ?~~ **Réponse : l'éleveur pourra en jouer ; règle : tout poireau est un ennemi.** `getTeamID` existe
