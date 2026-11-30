@@ -10,7 +10,7 @@ depend_de: [105, 107, 114]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 115 · Un candidat d'approche dans le faisceau quand aucun tir n'existe
 

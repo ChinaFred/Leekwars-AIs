@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : au tour 1, un éclaireur (l'avance sans tir la plus longue) est développé en plus des 5 plans : une approche par le danger qui tire au tour 2 est jugée.
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).
 - 2026-11-30 — Livre : un bouclier relancé pendant son effet (rempart, carapace) remplace celui de la même puce, sauf s'il est cumulable.
 - 2026-11-30 — Carte de danger : avec un boost de PM prêt, la carte de la zone élargie reprend les cases déjà connues (moins d'opérations, même danger).

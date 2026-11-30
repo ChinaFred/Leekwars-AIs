@@ -2039,3 +2039,65 @@ test("broadsword minimal roll: the 2nd shot's minimum reads the minimal bonus of
 	const best = run.result.best.steps[0]
 	assert.deepEqual([swordShots(run, best), best.outcome.won, best.certain], [2, true, true])
 })
+
+// --- éclaireur d'approche (fiche 115) : au tour 1, l'étape sans tir de plus grand progrès entre au faisceau en plus des 5 gardées ---------
+// Ennemi immobile à 12 cases (1 000 PV), sa part du danger vaut 40 à 10 cases ou moins de lui ; 10 PT, 3 PM ; rock (portée 6) et pistolet
+// (portée 6). Relevé avant le changement (73006e9) : les 5 étapes gardées du tour 1 sont des cases sûres à 1 case de progrès au plus,
+// total 1,25, aucun tir en 3 tours ; (5,5), à 3 cases de progrès dans le danger, n'était jamais développée.
+const approachWorld = () => world({ me: [2, 5], chips: [rock()], enemies: [[14, 5, 1000]], threats: (c) => manhattan(c, { x: 14, y: 5 }) <= 10 ? [[2, 40]] : [] })
+const approachOptions = { deepen: true, depth: 3, approaching: () => false }
+
+test("scout (fiche 115): no shot this turn, the approach through the danger is kept at turn 1 and shoots at turn 2", () => {
+	const w = approachWorld()
+	const run = planBeam(w.me, w.context, w.profile, approachOptions)
+	const [first, second] = run.result.best.steps
+	assert.equal(run.result.depth, 3)
+	assert.deepEqual([first.finalCell.x, first.finalCell.y, first.combo.items.length, first.boosts.length, first.danger], [5, 5, 0, 0, 40],
+		"turn 1: 3 cells closer, into the danger, no shot")
+	assert.ok(second.outcome.damage > 0, "turn 2: the shot the approach opens")
+	assert.ok(run.result.best.score > 1.25, `total ${run.result.best.score} (1.25 without the scout)`)
+})
+
+test("scout (fiche 115): an opening with protein and motivation ready keeps its boosts at turn 1, total not lower", () => {
+	// Ennemi à 14 cases qui avance de 4 PM, aucun danger, aucun tir au tour 1. Relevé avant le changement (73006e9) : protéine au tour 1,
+	// total 99,75. Garde contre « un groupe sans tir par case » (variante écartée : à note égale, `betterStep` garde la variante sans boost).
+	const w = world({ me: [2, 5], chips: [protein(3), motivation()], enemies: [[16, 5, 1000, { mp: 4 }]] })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	const first = run.result.best.steps[0]
+	assert.equal(first.combo.items.length, 0, "no shot at turn 1")
+	assert.ok(first.boosts.some((boost) => boost.chip.name === "protein"), `turn 1 boosts: ${first.boosts.map((boost) => boost.chip.name)}`)
+	assert.ok(run.result.best.score >= 99.75 - 1e-9, `total ${run.result.best.score}`)
+})
+
+test("scout (fiche 115): six parents at level 2, then five chains kept; with no turn 2 to judge it, the beam drops it", () => {
+	let w = approachWorld()
+	const run = planBeam(w.me, w.context, w.profile, approachOptions)
+	assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 6, 5])
+	assert.equal(run.result.beam.length, 5)
+	w = approachWorld()
+	const one = planBeam(w.me, w.context, w.profile, { ...approachOptions, depth: 1 })
+	assert.equal(one.result.beam.length, 5)
+	assert.ok(one.result.beam.every((node) => node.steps[0].finalCell.x < 5), "depth 1: the five steps kept, not the scout")
+	near(one.result.best.score, 1.25)
+})
+
+test("scout (fiche 115): the last parent developed at level 2, so the first one the per-parent guard drops", async () => {
+	// Fin de chaque parent du niveau 2 relevée sur un faisceau sans plafond (lecture du soin attendu à chaque état suivant, comme
+	// `parentEnds`) ; le reste couvre les 5 premiers, pas le 6e : la garde arrête le niveau avant l'éclaireur, les 5 parents d'avant restent.
+	const free = new BookBudget()
+	const reads = []
+	const w0 = approachWorld()
+	planBeam(w0.me, w0.context, w0.profile, { ...approachOptions, depth: 2, budget: free, healOf: () => { reads.push(free.work); return 0 } })
+	const ends = []
+	for (const work of reads) if (ends[ends.length - 1] !== work) ends.push(work)
+	assert.equal(ends.length, 1 + 1 + 6, "one read before the beam, one for level 1, then one per parent of level 2")
+	const parents = ends.slice(2)
+	const costs = parents.map((end, i) => (end - (i === 0 ? ends[1] : parents[i - 1])) * 250)
+	const budget = await cappedBudget(parents[4] * 250 + Math.max(...costs.slice(0, 5)) - 1, (work) => work * 250)
+	const { value: run, lines } = await errorLines(() => { const w = approachWorld(); return planBeam(w.me, w.context, w.profile, { ...approachOptions, depth: 2, budget }) })
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, false], [5, false]])
+	assert.equal(lines.filter((line) => line.includes("cause=beam nodes bound (6 > 5)")).length, 1, lines.join("\n"))
+	assert.equal(run.result.depth, 2)
+	assert.ok(run.result.beam.every((node) => node.steps[0].finalCell.x < 5), "the five parents kept before the scout")
+	near(run.result.best.score, 1.25)
+})

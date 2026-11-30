@@ -171,7 +171,11 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE
    `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape, même valeur à toute profondeur (« Invocation »).
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
-   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au **tour joué** seulement (`betterPlayedStep`), deux
+   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
+   (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès (à
+   progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
+   forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
+   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), deux
    rangs passent avant le score : étape non mortelle, puis étape qui **gagne le combat** (`outcome.won`, marge de 10 % ; le combat
    s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep`). Entre deux étapes gagnantes
    (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus
@@ -207,7 +211,8 @@ les tours imaginés.
   le livre ne dépasse pas `bookSearchCap()` (`ExecutionBudget.ts`) : `OPS_BUDGET.SEARCH_GLOBAL`, ou 1 − `BOOK_END_MARGIN` / maximum s'il est
   plus petit (dès 1 M : 0,90 à 1 M), moins la réserve du chef. Les autres recherches lisent `searchGlobalCap()`. Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
-  (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau ; avant chacun, le niveau s'arrête si le reste ne
+  (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
+  `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
   couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
   au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes
