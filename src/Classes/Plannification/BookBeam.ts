@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 81
+// file version: 82
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -12,11 +12,12 @@ import {
 } from "./BookSummon.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import {
-	BookItem, BookQuery, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, selfHurtOf, shapeOf
+	BookItem, BookQuery, Boost, CRITICAL_FACTOR, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, selfHurtOf,
+	shapeOf
 } from "./CombatBook.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
+import { STEP_RELATIVE, areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
@@ -84,7 +85,16 @@ export interface SimEnemy {
 	 * prochain tour, avant qu'il joue (moteur `Entity.startTurn`), puis un par tour (`nextState`). Absent : aucun.
 	 */
 	readonly poisoned?: readonly number[]
+	/**
+	 * Vulnérabilités que mes tirs ont posées sur lui et qui couvrent encore mon prochain tour (`BookItem.poses`, `exposedAfter`) : `turns`
+	 * tours de plus, le prochain compris ; `item` : l'item qui l'a posée (non cumulable : un nouveau lancer la remplace). La table de ma
+	 * cible les retire de ses boucliers (`targetOf`). Absent : aucune.
+	 */
+	readonly exposed?: readonly ExposedMark[]
 }
+
+/** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
+export interface ExposedMark { readonly item: number; readonly relative: number; readonly absolute: number; readonly turns: number; readonly stacks: boolean }
 
 /**
  * Coup d'un combo sur `enemy` (moteur `EffectDamage`, `EffectPoison`) : `damage` = dégâts utiles crédités (poison compris, plafonnés par
@@ -1321,16 +1331,33 @@ function minRollOf(env: BeamEnv, state: SimState, combo: Combo, target: SimEnemy
 	const absolute = view.absolute
 	let total = 0
 	let gained = 0
-	combo.items.forEach((index, at) => {
+	// Vulnérabilité que les lancers d'avant ont posée (valeur minimale, `PoseStep.low`) : ordre joué, puces puis armes.
+	let posedRelative = 0
+	let posedAbsolute = 0
+	const order = env.catalog.book.posing === 0 ? combo.items
+		: [...combo.items.filter((index) => !items[index]!.isWeapon), ...combo.items.filter((index) => items[index]!.isWeapon)]
+	order.forEach((index, at) => {
 		const item = items[index]!
 		const factor = 1 + Math.max(0, item.isWeapon ? force + gained : force) / 100
+		const first = order.indexOf(index) === at && ((view.posedItems ?? 0) & (1 << index)) === 0
 		// Coup selon mes PV (`BookItem.life`) : mes PV du tour ; coup multiplié : × le nombre de cibles de sa zone (`Shield.counts`).
 		item.lows.forEach((low, j) => {
+			let own = 0
+			let ownAbsolute = 0
+			for (const step of item.poses ?? []) {
+				if (step.at <= j && (step.stacks || first)) { if (step.kind === STEP_RELATIVE) own += step.low; else ownAbsolute += step.low }
+			}
 			const scale = (item.life?.[j] === true ? state.life / 100 : factor) * (item.multiplied?.[j] === true ? view.counts?.[index] ?? 1 : 1)
-			total += Math.round(Math.max(0, low * scale * (1 - relative / 100) - absolute))
+			const kept = 1 - Math.min(100, relative - posedRelative - own) / 100
+			total += Math.round(Math.max(0, low * scale * kept - (absolute - posedAbsolute - ownAbsolute)))
 		})
+		for (const step of item.poses ?? []) {
+			if (!(step.stacks || first)) continue
+			if (step.kind === STEP_RELATIVE) posedRelative += step.low
+			else posedAbsolute += step.low
+		}
 		// Non cumulable : seul le 1er tir de l'arme pose son bonus (les suivants le remplacent).
-		if (item.self !== undefined && (item.self.stacks || combo.items.indexOf(index) === at)) gained += item.self.low
+		if (item.self !== undefined && (item.self.stacks || order.indexOf(index) === at)) gained += item.self.low
 	})
 	return total
 }
@@ -1354,10 +1381,45 @@ function minRollKills(env: BeamEnv, p: Plan): boolean {
  */
 function targetOf(env: BeamEnv, state: SimState, enemy: SimEnemy): Shield {
 	const book = env.catalog.book
-	const shield: Shield = { relative: enemy.enemy.relativeShield || 0, absolute: enemy.enemy.absoluteShield || 0 }
+	let shield: Shield = { relative: enemy.enemy.relativeShield || 0, absolute: enemy.enemy.absoluteShield || 0 }
+	// Vulnérabilités que j'ai posées aux tours simulés d'avant et qui couvrent ce tour (bouclier négatif) ; non cumulables : retenues par item.
+	if (enemy.exposed !== undefined) {
+		let relative = shield.relative
+		let absolute = shield.absolute
+		let posedItems = 0
+		for (const mark of enemy.exposed) { relative -= mark.relative; absolute -= mark.absolute; if (!mark.stacks) posedItems |= 1 << mark.item }
+		shield = { relative, absolute, ...(posedItems === 0 ? {} : { posedItems }) }
+	}
 	const summoned = book.summonItems !== undefined && enemy.enemy.summoned === true
 	const counts = book.multiplies ? countsOf(env, state, enemy) : null
 	return !summoned && counts === null ? shield : { ...shield, ...(summoned ? { summoned } : {}), ...(counts === null ? {} : { counts }) }
+}
+
+/**
+ * Vulnérabilités sur `enemy` au début de mon tour simulé suivant (moteur : un effet perd un tour au début du tour de son lanceur, disparaît
+ * à 0) : celles qu'il portait, un tour de moins, et celles que les lancers `casts` (indices de `items`, la liste de sa sorte) viennent de
+ * poser (`BookItem.poses`, × critique espéré `critical` : cumulables, une par lancer ; sinon une par item, qui remplace la précédente). Seules
+ * restent celles qui couvrent encore ce tour ; undefined s'il n'en reste aucune.
+ */
+function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readonly number[], critical: number): readonly ExposedMark[] | undefined {
+	if (enemy.exposed === undefined && !casts.some((index) => items[index]!.poses !== undefined)) return undefined
+	const factor = 1 + (CRITICAL_FACTOR - 1) * critical
+	const fresh: ExposedMark[] = []
+	const placed = new Set<number>()
+	for (const index of casts) {
+		const poses = items[index]!.poses
+		if (poses === undefined) continue
+		for (const step of poses) {
+			if (!step.stacks && placed.has(index)) continue
+			const value = step.value * factor
+			fresh.push({ item: index, relative: step.kind === STEP_RELATIVE ? value : 0, absolute: step.kind === STEP_RELATIVE ? 0 : value, turns: step.turns - 1, stacks: step.stacks })
+		}
+		placed.add(index)
+	}
+	const kept = (enemy.exposed ?? []).map((mark) => ({ ...mark, turns: mark.turns - 1 }))
+		.filter((mark) => mark.stacks || !placed.has(mark.item))
+	const marks = [...kept, ...fresh].filter((mark) => mark.turns > 0)
+	return marks.length === 0 ? undefined : marks
 }
 
 /**
@@ -2890,6 +2952,20 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	// Seule la durée fait tomber un bouclier (rien n'est consommé).
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
 	const { bulbs, allies } = round
+	// Vulnérabilités que mes tirs du tour posent sur la cible (et celle de la suite) ou qu'elle porte encore (`exposedAfter`).
+	const book = catalog.book
+	let critical = 0
+	if (book.posing !== 0) {
+		let agility = catalog.base.agility
+		for (const buff of [...state.buffs, ...step.plan.variant.buffs]) if (buff.stat === "agility") agility += buff.value
+		critical = criticalChanceOf(agility)
+	}
+	const exposedOf = (enemy: SimEnemy): readonly ExposedMark[] | undefined => {
+		if (book.posing === 0) return undefined
+		const items = book.summonItems !== undefined && enemy.enemy.summoned === true ? book.summonItems : book.items
+		const casts = enemy === step.target ? step.combo.items : follow !== null && enemy === follow.target ? follow.combo.items : []
+		return exposedAfter(enemy, items, casts, critical)
+	}
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
@@ -2900,9 +2976,15 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
 		const cell = moveEnemy(env, enemy, step.finalCell)
 		const poisoned = later[i]
-		if (life === hurt && enemy.regained === undefined) return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
+		const exposed = exposedOf(enemy)
+		if (life === hurt && enemy.regained === undefined && exposed === undefined) {
+			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
+		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
-		return { enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }) }
+		return {
+			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
+			...(exposed === undefined ? {} : { exposed })
+		}
 	})
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index

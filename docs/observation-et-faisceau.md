@@ -126,7 +126,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`) n'est lu que si le tir direct est refusé (`BookAim.ts` ;
   « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
   épée large +40 par tir, cumulable) : son n-ième tir lit la force de ses tirs d'avant, la 2e arme et la suite celle de tous ; les puces,
-  lancées avant les tirs, aucune (ordre joué). Un boost de force lit alors la table de l'état boosté, pas un facteur.
+  lancées avant les tirs, aucune (ordre joué). Un boost de force lit alors la table de l'état boosté, pas un facteur. Un item qui pose une **vulnérabilité** sur la cible (`BookItem.poses`, fiche 125 : shotgun, shuriken) relève les coups qui le suivent : puces qui en posent jouées d'abord, nombres de lancers et ordre exacts (`posingOption`), puis les autres puces et les armes tir par tir.
 
 ### Un niveau de recherche = un tour simulé
 
@@ -196,7 +196,7 @@ Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`max
 actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi, − 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire,
 `HIT_LOSS_FRACTION`, mesurée sur J2 ; + soin),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
-large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), l'arme en main et la nouvelle case des ennemis (mémoïsée par
+large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
 (`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits

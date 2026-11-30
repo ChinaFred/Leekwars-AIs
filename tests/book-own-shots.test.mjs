@@ -169,3 +169,42 @@ test("multiplied by targets (plasma): cast on an enemy with another one in its z
 	near(single.outcome.damage, 38, "(12, 6) is outside the plus zone of (10, 5)")
 })
 
+// --- Point 4 : la vulnérabilité que je pose (moteur : bouclier négatif, `EffectVulnerability`, `EffectAbsoluteVulnerability`) ----------
+
+// shotgun (`weapon/get-all`) : 5 PT, 2 tirs, portée 1 à 5 en ligne ; 33 à 43 de dégâts, puis vulnérabilité absolue 25 (1 tour, cumulable).
+const shotgun = () => weapon(4, "shotgun", 5, [feature(1, 33, 43), feature(27, 25, 25, 1, 1)], { minRange: 1, maxRange: 5, maxUses: 2, launchType: 1, needsLos: true })
+// shuriken (`chip/get-all`) : 6 PT, recharge 1, portée 1 à 10 en ligne ; 50 à 60, puis vulnérabilité 30 % (2 tours, NON cumulable).
+const shuriken = () => chip(411, "shuriken", 6, 1, [feature(1, 50, 60), feature(26, 30, 30, 2, 0)], { minRange: 1, maxRange: 10, launchType: 1, needsLos: true })
+// pistol (`weapon/get-all`) : 3 PT, 4 tirs, portée 1 à 7 ; 15 à 20.
+const pistol = () => weapon(1, "pistol", 3, [feature(1, 15, 20)], { minRange: 1, maxRange: 7, maxUses: 4, needsLos: true })
+// neutrino (`weapon/get-all`) : 4 PT, 3 tirs, portée 2 à 6 en diagonale ; 25 à 30, puis vulnérabilité 8 % (2 tours, cumulable).
+const neutrino = () => weapon(27, "neutrino", 4, [feature(1, 25, 30), feature(26, 8, 8, 2, 1)], { minRange: 2, maxRange: 6, maxUses: 3, launchType: 2, needsLos: true })
+const tableOf = (items) => new CombatBook(items, 14)
+
+test("vulnerability I pose (shotgun): the second shot gains the absolute vulnerability of the first, under the target's shield too", () => {
+	// Tir 1 : 38 ; tir 2 : 38 + 25 = 63. Bouclier absolu 10 : 28, puis 38 − (10 − 25) = 53. Avant : 76 et 56.
+	const book = tableOf([bookItemOf(shotgun(), false)])
+	const query = { distance: 3, los: true, shape: SHAPE.LINE, tp: 10, held: 0, mask: book.maskOf(() => true) }
+	near(book.read({ strength: 0, magic: 0 }, query).total, 38 + 63)
+	near(book.read({ strength: 0, magic: 0 }, query, { relative: 0, absolute: 10 }).total, 28 + 53)
+})
+
+test("vulnerability I pose (shuriken): a chip cast before the weapon shots raises them by 30 %, and it is cast first", () => {
+	// Puces avant les tirs (`TacticalExecution.ts`) : 55 + 2 × 17,5 × 1,3 = 100,5 ; avant : 90.
+	const book = tableOf([bookItemOf(pistol(), false), bookItemOf(shuriken(), true)])
+	const combo = book.read({ strength: 0, magic: 0 }, { distance: 3, los: true, shape: SHAPE.LINE, tp: 12, held: 0, mask: book.maskOf(() => true) })
+	assert.deepEqual([...combo.items].sort(), [0, 0, 1])
+	near(combo.total, 55 + 2 * 17.5 * 1.3)
+})
+
+test("vulnerability I pose (neutrino): three shots stack 8 % each, and the 24 % still on the target raise my next turn", () => {
+	// Tour 1 : 27,5 × (1 + 1,08 + 1,16) = 89,1 ; la vulnérabilité (2 tours) couvre mon tour suivant : 24 %, puis 32 %, 40 % avec les
+	// nouveaux tirs : 27,5 × (1,24 + 1,32 + 1,40) = 108,9. Avant : 82,5 à chaque tour.
+	const w = world({ me: [6, 5], tp: 12, mp: 1, weapons: [neutrino()], enemies: [[9, 8, 5000]] })
+	const node = run(w, 2).result.best
+	assert.equal(node.steps.length, 2)
+	assert.equal(node.steps[0].combo.weaponShots, 3)
+	near(node.steps[0].outcome.damage, 27.5 * (1 + 1.08 + 1.16))
+	assert.equal(node.steps[1].combo.weaponShots, 3)
+	near(node.steps[1].outcome.damage, 27.5 * (1.24 + 1.32 + 1.4))
+})
