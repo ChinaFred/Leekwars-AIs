@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-56 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+57 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -125,6 +125,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [210](210-corps-bloquants-et-pm-ennemis.md) | Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent | P1 | Opus | `xhigh` | non | 205 | M | fait |
 | [211](211-soin-ennemi-borne-par-ses-pt.md) | Le soin attendu d'un ennemi est borné par ses PT | P2 | Opus | `high` | non | 209 | S | fait |
 | [212](212-corps-qui-joue-avant-le-tireur.md) | Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue | P1 | Opus | `xhigh` | non | 210 | M | à faire |
+| [213](213-camp-des-entites-et-battle-royale.md) | Le camp de chaque entité lu par le jeu, battle royale comprise | P2 | Opus | `high` | non | 208, 212 | M | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 

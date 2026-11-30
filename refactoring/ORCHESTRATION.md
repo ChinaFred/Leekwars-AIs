@@ -20,7 +20,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J4 (en cours) | `b345e32` | 114, 123, 124, 208, 207 ; puis 304 voie A (et 125 si elle est prête) | Intégré, validé ; 304 lancée ; **déploiement validé par l'éleveur** dès 304 intégrée |
 
 - **Vague en cours (lancée après `b345e32`) :** EQP 304 passe 2, voie A (décision de l'éleveur, 30 novembre) ; FSC 125, puis 118.
-  Ensuite : ENN 212 dès qu'un agent se libère, FSC 126 après 118.
+  Ensuite : ENN 212 dès qu'un agent se libère, puis 213 ; FSC 126 après 118.
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE.
@@ -126,8 +126,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
-12. **Fiche 208** : un combat « battle royale » existe-t-il pour nos poireaux (les autres ennemis y sont traités comme alliés du
-    tireur) ?
+12. ~~Fiche 208 : battle royale ?~~ **Réponse : l'éleveur pourra en jouer ; règle : tout poireau est un ennemi.** `getTeamID` existe
+    (l'agent 208 se trompait) : fiche 213 (ENN, après 212).
 
 Décidé sans question : 115 question 3 (horizon de 2 tours dans 2 mondes sur 1 000 : accepté) ; 210 question 4 (commit perf à part) ;
 211 question 1 (sucre lu comme le moteur, règle d'exactitude) et question 2 (`targets` des soins et vampirisation ennemie : fiche 125

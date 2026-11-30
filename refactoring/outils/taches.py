@@ -829,3 +829,6 @@ _apres("211", id="212", slug="corps-qui-joue-avant-le-tireur", couloir="ENN", pr
 	titre="Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue",
 	par="Non : même couloir, une fiche à la fois.", dep=["210"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("113")["etat"] = "lecture (a) faite ; baisse nette abandonnée (décision de l'éleveur, 30/11)"
+_apres("212", id="213", slug="camp-des-entites-et-battle-royale", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="M",
+	titre="Le camp de chaque entité lu par le jeu, battle royale comprise",
+	par="Non : même couloir, une fiche à la fois.", dep=["208", "212"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
