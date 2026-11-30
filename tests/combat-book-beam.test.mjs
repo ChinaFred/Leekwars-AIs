@@ -10,7 +10,7 @@ const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextP
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
-const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+const { ThreatMap, buildThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
@@ -307,6 +307,67 @@ test("expected heal is memoized per enemy: a depth-3 beam reads each heal chip's
 	assert.ok(expected > 0)
 	assert.equal(memory.expectedHeal(2), expected, "même valeur qu'un calcul direct")
 	assert.equal(memory.expectedHeal(2), expected, "et aux appels suivants")
+})
+
+// Fiche 209 : le soin simulé d'un ennemi lui coûte des PT de tir (même hypothèse que son soin attendu : chaque puce de soin à sa cadence).
+// Moi en (6,5) avec 1 PM (plusieurs tours 1 : le niveau 2 s'ouvre), arme 2 x 20 ; soigneur immobile, pistolet 3 PT x 20 (portée 1-10), 10 PT,
+// cure 4 PT. Carte du jeu (`buildThreatMap`) : 60 sur chacune de mes cases à 10 PT, 40 à 6 PT. Tour réel : 60 (majorant) ; tour simulé 2 : 40
+// s'il se soigne (vivant et blessé après mon tour), 60 sinon.
+function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)] } = {}) {
+	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0 }]] })
+	const enemy = w.foes[0]
+	const pistol = { id: 50, name: "pistol", cost: 3, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 4, area: 1, features }
+	const mapAt = (tp) => buildThreatMap(w.me, w.context.reachable, [{
+		id: enemy.id, name: enemy.name, strength: 0, tp, weapon: pistol, otherWeapons: [], chips: [], boosts: [],
+		reachable: computeReachableCells(enemy, 0, 1, { ignoreEntityId: w.me.id })
+	}], 1)
+	w.context.threat = mapAt(10)
+	const memory = new EnemyMemory()
+	memory.identify(enemy, 1)
+	const best = () => planBeam(w.me, w.context, w.profile, {
+		depth: 2, deepen: true, mover: stayStill, healOf: (id) => memory.expectedHeal(id), healCastsOf: (id) => memory.healCasts(id)
+	}).result.best
+	return { w, mapAt, steps: () => best().steps, best }
+}
+const cureOf = (cooldown, heal = 30) => chip(40, "cure", 4, cooldown, [feature(2, heal, heal)])
+
+test("enemy heal costs TP (fiche 209): a healer of 10 TP whose cure costs 4 TP threatens on simulated turn 2 with its plan of 6 TP", () => {
+	const healer = paidHealerWorld({ chips: [cureOf(1)] })
+	for (const entry of healer.w.context.reachable.entries()) {
+		assert.deepEqual([10, 6].map((tp) => healer.mapAt(tp).dangerAt(entry.cell)), [60, 40])
+	}
+	const [real, simulated] = healer.steps()
+	assert.equal(real.cellDanger, 60, "tour réel : la carte du tour reste un majorant (tous ses PT)")
+	assert.equal(simulated.cellDanger, 40, "tour simulé 2 : sa part est celle de son plan à 10 - 4 = 6 PT (avant : 60)")
+	// Cooldown 2 : une cure une phase sur deux, comme son soin attendu (30 / 2) : 0,5 x 60 + 0,5 x 40.
+	assert.equal(paidHealerWorld({ chips: [cureOf(2)] }).steps()[1].cellDanger, 50)
+	// Garde : sans puce de soin, rien ne change.
+	assert.equal(paidHealerWorld().steps()[1].cellDanger, 60)
+})
+
+test("enemy heal costs TP only when it heals: at full life and out of my reach it keeps its TP; hit by my turn, it heals and loses them", () => {
+	// Hors de ma portée au tour réel (7 cases au moins, arme 1-6) : à PV pleins il ne se soigne pas (part de 10 PT) ; blessé, il se soigne.
+	assert.equal(paidHealerWorld({ life: 1100, chips: [cureOf(1)], at: [14, 5] }).steps()[1].cellDanger, 60)
+	assert.equal(paidHealerWorld({ life: 1000, chips: [cureOf(1)], at: [14, 5] }).steps()[1].cellDanger, 40)
+	// À portée, PV pleins, cure de 100 > mes 40 : PV pleins au début du tour simulé 2 ; mon tir l'y blesse, il paiera sa cure.
+	const [, hit] = paidHealerWorld({ life: 1100, chips: [cureOf(1, 100)] }).steps()
+	assert.equal(hit.cellDanger, 60, "PV pleins dans l'état")
+	assert.ok(hit.outcome.damage > 0)
+	assert.equal(hit.danger, 40, "blessé par mon tour, il se soignera (avant : 60)")
+})
+
+// Même modèle pour son poison : pistolet de poison cumulable (10 par tick, 3 tours), 3 tirs à 10 PT, 2 à 6 PT. Les ticks à venir après le
+// tour simulé 2 sont ceux de son plan à PT réduits (deux tirs : 20, 20), avec le reste du poison du tour réel (plan à 10 PT : 30).
+test("enemy heal costs TP: on simulated turn 2 the poison still to come from a healer is the one of its plan with fewer TP", () => {
+	globalThis.Effect.POISON = 13
+	try {
+		const healer = paidHealerWorld({ chips: [cureOf(1)], features: [{ ...feature(13, 10, 10, 3), modifiers: 1 }] })
+		assert.deepEqual([10, 6].map((tp) => healer.mapAt(tp).dangerAt(healer.w.me.cell)), [30, 20], "1er tick dans le danger")
+		const ticks = healer.best().state.poison.map((entry) => entry.ticks)
+		assert.deepEqual(ticks, [[30], [20, 20]], "tour réel : 30, 30 ; tour simulé 2 : 20, 20 (avant : 30, 30)")
+	} finally {
+		delete globalThis.Effect.POISON
+	}
 })
 
 test("enemy hypotheses are replaceable functions", () => {

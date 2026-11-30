@@ -10,7 +10,7 @@ depend_de: [204, 113]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 209 · Le soin simulé d'un ennemi lui coûte des PT, donc des tirs
 

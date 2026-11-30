@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -349,6 +349,11 @@ export interface EnemyThreat {
 	 * suivant, 3e…] (`ShotPlan.later`) ; absent : aucun. Le faisceau les retire de mes PV simulés (`BookBeam.nextState`).
 	 */
 	readonly later?: readonly number[]
+	/**
+	 * Items (et niveaux d'éclaboussure) qui touchent la case depuis `shotCell` : signature de la paire retenue (somme des 2^i), ou leur
+	 * tableau si la signature n'est pas exacte (`MAX_SIGNATURE_ITEMS`). Relue par `ThreatMap.withFewerTp` ; absente : carte faite à la main.
+	 */
+	readonly hit?: number | readonly boolean[]
 }
 
 /** Une case que je peux atteindre, avec son danger. */
@@ -416,6 +421,8 @@ export class ThreatMap {
 	private readonly byKey: ReadonlyMap<number, ThreatCell>
 	private cachedMax: number | null = null
 	private cachedMin: number | null = null
+	/** Relecture d'un plan à PT réduits (`withFewerTp`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
+	private readonly replan: ((threat: EnemyThreat, less: number) => ShotPlan | null) | null
 
 	constructor(
 		entityId: number,
@@ -430,8 +437,10 @@ export class ThreatMap {
 			candidateCells: number
 			evaluatedCells?: number
 			operations?: number | null
-		}
+		},
+		replan?: (threat: EnemyThreat, less: number) => ShotPlan | null
 	) {
+		this.replan = replan ?? null
 		this.entityId = entityId
 		this.turn = turn
 		this.byKey = byKey
@@ -472,6 +481,15 @@ export class ThreatMap {
 	/** Détail par ennemi (dégâts > 0 seulement) ; vide si la case est inconnue ou sans danger. */
 	breakdownAt(cell: Cell): readonly EnemyThreat[] {
 		return this.byKey.get(cellKey(cell))?.breakdown ?? []
+	}
+
+	/**
+	 * Plan de l'ennemi d'une part de cette carte (`breakdownAt`) quand il a `less` PT de moins pour tirer (soin payé d'abord : livre, tours
+	 * simulés) : même case de tir et mêmes items qui touchent (`EnemyThreat.hit`), configurations de boost et armes rejugées (`pairOutcome`).
+	 * Minorant du meilleur plan à PT réduits : une autre case de tir pourrait faire mieux. Null : carte faite à la main, ou part sans `hit`.
+	 */
+	withFewerTp(threat: EnemyThreat, less: number): ShotPlan | null {
+		return this.replan === null ? null : this.replan(threat, less)
 	}
 
 	/** Plus grand danger de la carte (0 si vide). */
@@ -583,6 +601,8 @@ interface PreparedEnemy {
 	readonly weights: readonly number[]
 	/** Meilleur plan d'une paire par signature (un même ensemble d'items qui touchent donne le même résultat). */
 	readonly outcomes: Map<number, PairOutcome | null>
+	/** Même chose à PT réduits (`withFewerTp`), par PT retirés puis signature : rempli après la carte, à la demande du livre. */
+	readonly fewer: Map<number, Map<number, PairOutcome | null>>
 	/** Indices des items, lasers exceptés, dont le motif de lancer n'est pas CIRCLE : leur coup dépend de (dx, dy), pas seulement de la distance. */
 	readonly shaped: readonly number[]
 	/** Indices des lasers (`isLaser`), quel que soit leur motif : testés paire par paire (`GeometricShotCells.laser`). */
@@ -826,18 +846,21 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withS
 	return {
 		enemy, shooter: { id: enemy.id, x: start.x, y: start.y }, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, infos, splash,
 		minRange, maxRange, shotCells,
-		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(),
+		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 		shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
 }
 
-/** Plan de l'ennemi pour une configuration, une arme (`slot` 0 = aucune) et un masque de puces qui touchent. */
+/**
+ * Plan de l'ennemi pour une configuration, une arme (`slot` 0 = aucune) et un masque de puces qui touchent ; `less` PT de moins que ceux de
+ * la configuration (soin payé avant de tirer, `withFewerTp`) : plan non gardé (`fewerTpPlan` garde le meilleur de la paire).
+ */
 function planFor(
-	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number
+	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number, less = 0
 ): ShotPlan {
 	const variant = prepared.variants[variantIndex]!
 	const key = (variantIndex * WEAPON_SLOTS + weaponIndex + 1) * MASK_RADIX + mask
-	const cached = prepared.plans.get(key)
+	const cached = less === 0 ? prepared.plans.get(key) : undefined
 	if (cached !== undefined) {
 		return cached
 	}
@@ -849,18 +872,18 @@ function planFor(
 	}
 	const weapon = weaponIndex < 0 ? null : variant.weapons[weaponIndex]!
 	const plan = weapon === null
-		? planShots(variant.tpLeft, null, usable)
-		: planShots(variant.tpLeft - weapon.swapTp, weapon.candidate, usable)
-	prepared.plans.set(key, plan)
+		? planShots(variant.tpLeft - less, null, usable)
+		: planShots(variant.tpLeft - less - weapon.swapTp, weapon.candidate, usable)
+	if (less === 0) prepared.plans.set(key, plan)
 	return plan
 }
 
 /**
  * Meilleur plan d'une paire (S, X) d'après `prepared.hits` (items qui touchent depuis S) : le premier maximum
  * strictement positif dans l'ordre configurations, armes, puces seules (toujours essayées) ; null si aucun plan
- * ne fait de dégâts.
+ * ne fait de dégâts. `less` : PT retirés à chaque configuration (`withFewerTp`).
  */
-function pairOutcome(prepared: PreparedEnemy): PairOutcome | null {
+function pairOutcome(prepared: PreparedEnemy, less = 0): PairOutcome | null {
 	const { variants, hits } = prepared
 	let best: ShotPlan = EMPTY_PLAN
 	let bestSwap = 0
@@ -878,7 +901,7 @@ function pairOutcome(prepared: PreparedEnemy): PairOutcome | null {
 			if (!hits[variant.weapons[w]!.index]) {
 				continue
 			}
-			const plan = planFor(prepared, v, w, mask)
+			const plan = planFor(prepared, v, w, mask, less)
 			if (plan.damage > best.damage) {
 				best = plan
 				bestSwap = variant.weapons[w]!.swapTp
@@ -889,7 +912,7 @@ function pairOutcome(prepared: PreparedEnemy): PairOutcome | null {
 		// Puces seules, même si une arme touche : un plan qui ne tire pas à l'arme ne paie pas son changement
 		// (`WEAPON_SWAP_TP`, déduit du budget de `planShots` dès que l'arme est proposée).
 		if (mask !== 0) {
-			const plan = planFor(prepared, v, -1, mask)
+			const plan = planFor(prepared, v, -1, mask, less)
 			if (plan.damage > best.damage) {
 				best = plan
 				bestSwap = 0
@@ -951,6 +974,26 @@ function reachableLevel(entry: PreparedSplash, info: ItemInfo, distance: number)
 		if (level.distance >= gap) return level
 	}
 	return null
+}
+
+/**
+ * Meilleur plan des items `hit` (part de la carte, `EnemyThreat.hit`) avec `less` PT de moins (`withFewerTp`) : `pairOutcome` à PT réduits,
+ * mémoïsé par (PT retirés, signature) ; un tableau (signature inexacte) est relu à chaque appel. À n'appeler qu'une fois la carte bâtie
+ * (`hits` réécrits).
+ */
+function fewerTpPlan(prepared: PreparedEnemy, hit: number | readonly boolean[], less: number): ShotPlan {
+	if (typeof hit !== "number") {
+		for (let i = 0; i < prepared.hits.length; i++) prepared.hits[i] = hit[i] === true
+		return pairOutcome(prepared, less)?.plan ?? EMPTY_PLAN
+	}
+	let memo = prepared.fewer.get(less)
+	if (memo === undefined) prepared.fewer.set(less, memo = new Map())
+	let outcome = memo.get(hit)
+	if (outcome === undefined) {
+		hitsFromSignature(prepared, hit)
+		memo.set(hit, outcome = pairOutcome(prepared, less))
+	}
+	return outcome?.plan ?? EMPTY_PLAN
 }
 
 /** Meilleur plan d'une signature, mémoïsé (`hits` réécrits d'après elle) ; seulement si la signature est exacte (`MAX_SIGNATURE_ITEMS`). */
@@ -1100,6 +1143,7 @@ function bestThreat(
 	let bestSwap = 0
 	let bestVariant = 0
 	let bestIndex = Number.POSITIVE_INFINITY
+	let bestHit: number | readonly boolean[] = 0
 	let aborted = false
 	scan:
 	for (const distance of distances) {
@@ -1175,6 +1219,7 @@ function bestThreat(
 				bestSwap = outcome.swap
 				bestVariant = outcome.variant
 				bestIndex = k
+				bestHit = memoizable ? signature : hits.slice()
 			}
 		}
 	}
@@ -1199,7 +1244,8 @@ function bestThreat(
 		boostTp: variants[bestVariant]!.boostTp,
 		strengthGain: variants[bestVariant]!.strengthGain,
 		tpGain: variants[bestVariant]!.tpGain,
-		...(best.later === undefined ? {} : { later: best.later })
+		...(best.later === undefined ? {} : { later: best.later }),
+		hit: bestHit
 	}
 }
 
@@ -1275,6 +1321,9 @@ export function buildThreatMap(
 		pairsEvaluated: budget.pairs,
 		lineOfSightCalls: provider.lineOfSightCalls ?? 0,
 		candidateCells: myReachable.size
+	}, (threat, less) => {
+		const item = prepared.find((entry) => entry.enemy.id === threat.enemyId)
+		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
 	})
 }
 

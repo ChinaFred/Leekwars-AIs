@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
-import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+import { EnemyMemory, HealCast, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
@@ -358,15 +358,17 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 
 /**
  * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour, les plans que je calcule pour mes alliés et le
- * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), posture, approche, fuite et soin attendu.
+ * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), posture, approche, fuite, soin attendu et ses lancers.
  */
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
 	stanceOf: (id: number) => EnemyStance; approaching: (id: number) => boolean; retreating: (id: number) => boolean; healOf: (id: number) => number
+	healCastsOf: (id: number) => readonly HealCast[]
 } {
 	return {
 		stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
-		retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id)
+		retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id),
+		healCastsOf: (id) => enemyMemory.healCasts(id)
 	}
 }
 

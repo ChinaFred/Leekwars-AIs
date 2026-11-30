@@ -13,7 +13,7 @@ const { LAUNCH_TYPE, isCellInLaunchPattern } = await import("../dist/Classes/Con
 const {
 	isStrengthBoostType, isTpBoostType, meanDamage, planShots, toCandidate, sortByRatio, strengthBoostOf, tpBoostOf, tpBoostTurns
 } = await import("../dist/Classes/Context/ShotPlan.js")
-const { buildThreatMap, GeometricShotCells, MAX_THREAT_PAIRS, MAX_THREAT_WEAPONS } = await import("../dist/Classes/Context/ThreatMap.js")
+const { buildThreatMap, GeometricShotCells, MAX_THREAT_PAIRS, MAX_THREAT_WEAPONS, ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 const { setSearchReserve } = await import("../dist/Classes/Plannification/ExecutionBudget.js")
 
@@ -1606,9 +1606,10 @@ test("target zone: cells shared with the danger map have the same danger, comput
 		if (entry.danger > 0) {
 			shared++
 			assert.equal(computed.dangerAt(entry.cell), entry.danger)
-			// même plan ; seule la case de tir retenue parmi les ex æquo peut différer (toujours une case de tir qui touche)
+			// même plan ; seule la case de tir retenue parmi les ex æquo peut différer (toujours une case de tir qui touche), et avec elle
+			// les items qui la touchent (`hit`, relecture à PT réduits de la carte de danger seulement, fiche 209)
 			const [threat] = computed.breakdownAt(entry.cell)
-			assert.deepEqual({ ...threat, shotCell: null }, { ...entry.breakdown[0], shotCell: null })
+			assert.deepEqual({ ...threat, shotCell: null, hit: null }, { ...entry.breakdown[0], shotCell: null, hit: null })
 			assert.ok(input.reachable.canReach(threat.shotCell))
 			const range = Math.abs(threat.shotCell.x - entry.cell.x) + Math.abs(threat.shotCell.y - entry.cell.y)
 			assert.ok(range >= 1 && range <= 3)
@@ -1937,4 +1938,36 @@ test("search cut: weapons over MAX_THREAT_WEAPONS and boost chips over MAX_THREA
 	const boosts = await threatCuts(build(0, 4))
 	assert.equal(boosts.length, 1, boosts.join("\n"))
 	assert.match(boosts[0], /^SEARCH CUT \[carte de danger\] cause=threat boosts bound \(4 > 3\) ops=\?\/\? repli=/)
+})
+
+// Fiche 209 : plan d'un ennemi qui paie son soin avant de tirer (`withFewerTp`) : même case de tir et mêmes items qui touchent, avec `less` PT
+// de moins. Items de même portée (toutes les cases de tir ont les mêmes items) : il vaut la carte bâtie avec ses PT moins `less`, boost de force,
+// puce et arme rejugés ; sans PT, rien. Une carte faite à la main n'a pas de relecture (null).
+test("withFewerTp: the plan with fewer TP equals the map built with those TP, boosts and chips replanned; none on a hand-made map", () => {
+	const grid = makeGrid(21, 21)
+	const { me, myReach } = setupMe(grid, [10, 10], 1)
+	const gun = weapon({ id: 91, cost: 3, min: 10, max: 14 })
+	const strike = chip({ id: 92, cost: 4, min: 25, max: 35, cooldown: 1 })
+	const { input } = addEnemy(grid, me, 2, [7, 10], { mp: 2, weaponItem: gun, chips: [strike] })
+	const full = buildThreatMap(me, myReach, [{ ...input, boosts: [boostChip(3, 60)] }], 1)
+	let compared = 0
+	for (let less = 0; less <= 11; less++) {
+		const fewer = buildThreatMap(me, myReach, [{ ...input, tp: Math.max(0, 10 - less), boosts: [boostChip(3, 60)] }], 1)
+		for (const entry of full.entries()) {
+			const part = full.breakdownAt(entry.cell)[0]
+			assert.ok(part !== undefined && part.hit !== undefined)
+			const expected = fewer.breakdownAt(entry.cell)[0]?.damage ?? 0
+			assert.ok(Math.abs(full.withFewerTp(part, less).damage - expected) < 1e-9, `less ${less} (${entry.cell.x},${entry.cell.y})`)
+			compared++
+		}
+	}
+	assert.ok(compared > 20)
+	assert.equal(full.withFewerTp(full.breakdownAt(me.cell)[0], 0).damage, full.dangerAt(me.cell))
+	// Boost de PT : lancé avant le soin, ses PT paient le soin (4 PT → 8 avec le boost, soin 4, reste 4 tirs à 10).
+	const { input: small } = addEnemy(grid, me, 3, [7, 12], { weaponItem: weapon({ id: 93, cost: 1, min: 10, max: 10 }), tp: 4 })
+	const boosted = buildThreatMap(me, myReach, [{ ...small, boosts: [tpBoostChip(4, 8)] }], 1)
+	assert.equal(boosted.dangerAt(me.cell), 80)
+	assert.equal(boosted.withFewerTp(boosted.breakdownAt(me.cell)[0], 4).damage, 40)
+	const hand = new ThreatMap(me.id, 1, new Map(), { truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0, candidateCells: 0 })
+	assert.equal(hand.withFewerTp(full.breakdownAt(me.cell)[0], 4), null)
 })
