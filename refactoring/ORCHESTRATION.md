@@ -22,8 +22,8 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.1 est déployé** : `Master
 | J5.1 | `ad5441b` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **Déployé le 30 novembre** (`leek-20261130-2205`, 26 IA mises à jour) ; combats à jouer |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
-- **Vague en cours :** analyse de J5.1 (stratège). Puis J6 : 215 (ENN), 128 (FSC), 308 (EQP, objectif des bulbes, après 215 et
-  128 si possible) ; ensuite 302 commit 2 (poireaux seulement) et 116 passe 2 (question 6).
+- **Vague en cours :** ENN 215 et FSC 128. Ensuite (J6) : EQP 310 (niveaux nommés) puis 308 (ordres combinés au profil) ; FSC 129
+  (rang mortel selon `survival`) puis 130 (Poireautecteur). Puis 302 commit 2 (poireaux) et 116 passe 2 (question 6).
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
@@ -187,6 +187,10 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+16. ~~Après J5.1 : corrections plutôt que la 308 telle qu'écrite ?~~ **Réponse : oui, et on garde la coordination** (30 novembre) :
+    le profil décide (le rang mortel obéit à `survival` : fiche 129) ; les ordres du chef se combinent avec les poids du profil
+    (fiche 308 ajustée) ; Poireautecteur (fiche 130). Demande de l'éleveur : poids du profil en niveaux nommés lisibles
+    (`SURVIVAL.kamikaze`, `SURVIVAL.important` : fiche 310).
 15. ~~Objectif des bulbes : règles rapides (a) ou score sans plan (b) ?~~ **Réponse : (b)**, avec un poids de direction : le bulbe ne
     reste pas trop loin, mais à plus d'une case des poireaux et bulbes amis (« éclair » : `flash`, zone de rayon 1, cibles 31). Lu
     comme le modèle exact des items de zone : fiches 215 (zone ennemie sur mes alliés voisins) et 128 (ma zone sur mes alliés) ;

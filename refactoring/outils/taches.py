@@ -862,3 +862,14 @@ _apres("214", id="215", slug="coups-de-zone-sur-mes-allies-voisins", couloir="EN
 _apres("127", id="128", slug="mes-coups-de-zone-sur-mes-allies", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="M",
 	titre="Mes coups de zone comptent les dégâts qu'ils font à mes alliés",
 	par="Non : même couloir, une fiche à la fois.", dep=["125", "213"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- question 16 (profil décide, ordres combinés), demande des niveaux nommés
+_fiche("308")["dep"] = ["304", "305", "309", "126", "310", "129"]
+_apres("309", id="310", slug="niveaux-nommes-du-profil", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="Les poids du profil s'écrivent par des niveaux nommés, lisibles par l'éleveur",
+	par="Non : même couloir, une fiche à la fois.", dep=["305"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("128", id="129", slug="tours-mortels-selon-le-profil", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le risque de mourir est un coût du score, pesé par la survie du profil, et non un tri avant le score",
+	par="Non : même couloir, une fiche à la fois.", dep=["128", "310"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("129", id="130", slug="poireautecteur-boosts-zone-et-soin-de-soi", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Poireautecteur : ses boosts valent ses dégâts prévus, sa zone de soutien ne garde que l'aide possible, son soin de soi est juste",
+	par="Non : même couloir, une fiche à la fois.", dep=["126", "129"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
