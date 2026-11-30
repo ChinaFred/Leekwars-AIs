@@ -852,3 +852,13 @@ _apres("308", id="309", slug="bulbes-sans-contact-et-journal", couloir="EQP", pr
 for _i in ("214", "127", "309", "305"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("309")["etat"] = "fait (commit 2, budget d'un tour de bulbe : cause non trouvée)"
+# ---------------------------------------------------------------- question 15 (objectif des bulbes, réponse b) : 308 réécrite, 215, 128
+_f308 = _fiche("308")
+_f308.update(titre="Le chef donne à chaque bulbe un objectif, choisi par le score, sans plan", prio="P1", taille="L",
+	dep=["304", "305", "309", "126"], etat="à faire")
+_apres("214", id="215", slug="coups-de-zone-sur-mes-allies-voisins", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte",
+	par="Non : même couloir, une fiche à la fois.", dep=["208", "212", "213"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("127", id="128", slug="mes-coups-de-zone-sur-mes-allies", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Mes coups de zone comptent les dégâts qu'ils font à mes alliés",
+	par="Non : même couloir, une fiche à la fois.", dep=["125", "213"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
