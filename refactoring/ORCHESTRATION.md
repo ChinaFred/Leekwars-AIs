@@ -16,15 +16,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
+| J3 (candidat) | `fd23d37` | 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | Intégré, validé ; déploiement à proposer à l'éleveur |
 
-- **Prochaines fiches :** FSC 122 (victoire avec bulbes ennemis), puis 110, 111, 112 ; ENN 204 ; EQP 306 est fait, 307 attend 115.
-  **Analyse des 19 combats de J1 faite (30 novembre, agent `stratege`)** : rien ne montre que J1 ait fait régresser Kassbi
-  (Fisher p = 0,20 ; adversaires de talent 453 contre 413 ; décisions identiques à `7ed890c` dans 88 % des tours rejoués ; aucune
-  défaite due à J1). Trois failles anciennes inscrites : 113 élargie (soigneur, passée en P1), 204 élargie (poison tick par tick),
-  nouvelle fiche 123 (boost au-delà de l'horizon).
-- **Questions des agents à poser :** fiche 109 (formule du contact pour un boost d'allié ; quelle fiche corrige le terme protéine
-  de `summonValue`) ; fiche 203 (Kassbi moins prudent : regarder d'abord les dégâts subis).
-- **Bloquées :** 304 (attend des combats avec `[Bulb] ops`), 305 (attend 304), 307 (attend 115).
+- **Vague en cours (lancée après `fd23d37`) :** FSC 114, puis 123, puis 124 ; ENN 208, puis 207 (perf de la carte) ; EQP 304,
+  passe 1 (`stratege`, mesure sur les 45 combats qui portent `[Bulb] ops`, aucun code).
+- **Restent ensuite :** 116 passe 2 (calage par type, attend les combats de J3), 121 étape 3, 125, 117 à 120, 302 commit 2 et 308
+  (attendent un combat d'éleveur sur J3), 305 (après 304), 01 partie B.
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -57,17 +54,25 @@ le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : �
 ## Intégré depuis J2 (non déployé)
 
 209 (le soin ennemi coûte des PT) et 121 (six commits sur sept), fusionnées par un agent (`9268e1e`, reprise `73006e9`) : un
-soigneur qui paie son soin est lu sous mes boucliers avec les coups de son propre plan à PT réduits. Vague lancée ensuite : 115, 307,
-116 (couloir FSC, 307 y passe parce qu'elle dépend de 115) et 210, 211 (couloir ENN).
+soigneur qui paie son soin est lu sous mes boucliers avec les coups de son propre plan à PT réduits.
+
+Puis, jusqu'à `fd23d37` : 115 (éclaireur d'approche au tour 1), 307 (progrès en pas de marche, `PassiveApproach` retiré : le livre
+joue chaque tour), 116 première passe (une seule perte attendue ; ligne `[Book] danger by enemy` ; PV simulés à 0,8 × le danger),
+210 (bottes ennemies, corps tuables, corps des ennemis que je tue), 211 (soin ennemi borné par ses PT). Conflit sémantique 210 × 307 :
+le test du combat 55109807 exigeait un tour 8 identique au combat ; la précondition porte maintenant sur l'état certain.
+
+**Coût cumulé** (banc de coût, modélisé, 522 tours de J2, `73006e9` contre `fd23d37`) : Kassbi ×1,20 au total (médiane ×1,20,
+9e décile ×1,73) ; Poireautecteur ×1,39 (médiane ×1,47, 9e décile ×2,06). Pics inchangés (2,88 M et 0,94 M modélisés) : les gardes
+coupent. Tours au-delà de 85 % du maximum : Kassbi 77 → 155, Poireautecteur 5 → 13. Le prix : plus de recherches coupées.
 
 ## Combats
 
 L'éleveur lance les combats lui-même et a demandé qu'on lui dise quand (30 novembre). Le lui dire à chaque déploiement : combien de
 combats, de quel type (Kassbi seul, combat d'éleveur Kassbi + Poireautecteur), et ce qu'on regardera. Puis lancer l'archive.
 
-Prochain moment prévu : après l'intégration de la vague 110, 111, 112, 205, 206, déployer J2 (tout ce qui est intégré depuis J1).
-J2 réunit plusieurs changements larges (106, 203, 301) : le banc de rejeu séparera leurs effets, les combats jugeront l'ensemble.
-Demander : 20 combats de Kassbi seul, et 2 combats d'éleveur Kassbi + Poireautecteur (fiche 301 ; ligne `[Team] role:`).
+Prochain moment : J3 (`fd23d37`), à proposer. Demander alors 20 combats de Kassbi seul et 3 combats d'éleveur Kassbi +
+Poireautecteur. À regarder : tours sans tir et PT employés (307), série « passive N » sans fin (facteur de passivité, question
+307 1), ligne `[Book] danger by enemy` (calage de la 116 passe 2), subi / prévu, coupures `SEARCH CUT` et pics d'opérations.
 
 ## Analyse des combats de J2 (30 novembre, agent `stratege`)
 
@@ -88,6 +93,20 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 2. **Fiche 204.** (a) Ticks de poison suivants retirés de mes PV simulés à 0,5 (comme le danger) ou en plein ? (b) Plan ennemi de la
    carte choisi sur le 1er tick ou sur le total à l'horizon ?
 3. **Fiche 113.** La valeur moyenne d'un bulbe à invoquer doit-elle retirer le soin ennemi ? (à joindre à la fiche 124)
+
+4. **Déployer J3 ?** (`fd23d37`) À poser en premier.
+5. **Coût de la vague** (×1,20 Kassbi, ×1,39 Poireautecteur) : accepter, avec la fiche 207 déjà lancée ? Pistes des agents : éclaireur
+   réservé aux tours sans tir non létal (115 : environ 2/3 de son coût, aucun tour 1 changé), marche bornée (307).
+6. **Fiche 116** : fraction du score constante à 0,5 ou apprise par ennemi ; calage par modèle de bulbe, par item ou appris ; quantile
+   haut pour la garde du tour joué (fiche ENN à ouvrir ?).
+7. **Fiche 307** : facteur de passivité maintenant ou après les combats de J3 (recommandé : après) ; zone de tir sans les recharges.
+8. **Fiche 210** : un corps tué par deux items différents (recherche combinatoire plus chère) ; carte du chef pour un allié : seuls les
+   chemins libérés (l'API ne retire pas un corps de la vue sans retirer le chef).
+
+Décidé sans question : 115 question 3 (horizon de 2 tours dans 2 mondes sur 1 000 : accepté) ; 210 question 4 (commit perf à part) ;
+211 question 1 (sucre lu comme le moteur, règle d'exactitude) et question 2 (`targets` des soins et vampirisation ennemie : fiche 125
+ou une fiche ENN, à écrire) ; 116 question 5 (banc de coût sans les poids du profil : petit changement d'outil, à faire) ; 307
+question 4 (pénalité de fuite sur le recul à vol d'oiseau, qui garde le cas 113 b).
 
 Décidé sans question, par la règle « équipement générique » : questions des agents 112 et 205 (carapace et rampart qui
 remplacent le bouclier actif, ordre « arme à bonus d'abord », laser de portée minimale 0 : à ajouter aux fiches 121, 125 et 208) ;

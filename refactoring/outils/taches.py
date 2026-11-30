@@ -810,3 +810,9 @@ _fiche("121")["etat"] = "6 commits sur 7 faits"
 _apres("210", id="211", slug="soin-ennemi-borne-par-ses-pt", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="S",
 	titre="Le soin attendu d'un ennemi est borné par ses PT",
 	par="Non : même couloir, une fiche à la fois.", dep=["209"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+
+
+# ---------------------------------------------------------------- vague du 30/11 après J2 (115, 307, 116, 210, 211)
+for _i in ("115", "307", "210", "211"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("116")["etat"] = "première passe faite ; calage par type à faire"
