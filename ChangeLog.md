@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins sur Kassbi.
 - 2026-11-30 — Plan d'un allié : un ennemi que le chef vient de tuer ne pèse plus dans la carte de danger de l'allié.
 - 2026-11-30 — Carte de danger : plus d'arme écartée au profit d'une autre ; le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : plafond porté à 613 cases (la carte entière) ; un ennemi à très gros PM ne force plus le repli.

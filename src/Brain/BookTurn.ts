@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -87,6 +87,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		plan = team?.plan ?? approach ?? guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
 			retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id),
+			healCastsOf: (id) => enemyMemory.healCasts(id),
 			focus: team?.focus, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally)),
 			bulbProfile
 		}))

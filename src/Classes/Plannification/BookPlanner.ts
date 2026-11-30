@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -21,7 +21,11 @@ import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
-import { EnemyMover, KnownDanger, advanceToward, advanceTowardMe, moverByStance, nearestKnownOf, partOf, poisonOf } from "./BookEnemyModel.js"
+import type { HealCast } from "../Context/EnemyMemory.js"
+import {
+	EnemyMover, HealTp, HealingPart, KnownDanger, advanceToward, advanceTowardMe, healTpSpent, healingPartOf, moverByStance, nearestKnownOf, partOf,
+	poisonOf
+} from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
@@ -47,6 +51,11 @@ export interface BookOptions {
 	readonly retreating?: (enemyId: number) => boolean
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
+	/**
+	 * Lancers de ce soin (`EnemyMemory.healCasts`) : leurs PT sont retirés de ses tirs aux tours simulés où il se soigne (`BeamEnv.healers`) ;
+	 * défaut : soin sans coût en PT.
+	 */
+	readonly healCastsOf?: (enemyId: number) => readonly HealCast[]
 	/**
 	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle tant
 	 * qu'elle vit dans l'état simulé (tirs principaux, candidat sans tir, progrès : `BeamEnv.focus`) ; morte, ciblage libre (suite
@@ -226,7 +235,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		const danger = threat.dangerAt(entry.cell)
 		if (danger === null || !Number.isFinite(danger) || danger < 0) return refuse(`danger of a cell unknown, not finite or negative (${danger})`)
 		const cell = entry.cell
-		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell) })
+		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell), source: threat })
 	}
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
@@ -249,7 +258,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			const danger = boosted.threat.dangerAt(entry.cell)
 			if (danger === null || !Number.isFinite(danger) || danger < 0) { extra.length = 0; break }
 			const cell = entry.cell
-			extra.push({ cell, x: cell.x, y: cell.y, danger, parts: boosted.threat.breakdownAt(cell) })
+			extra.push({ cell, x: cell.x, y: cell.y, danger, parts: boosted.threat.breakdownAt(cell), source: boosted.threat })
 		}
 		if (extra.length === entries.length) {
 			for (const entry of extra) if (!known.has(entry.cell.id)) known.set(entry.cell.id, entry)
@@ -261,6 +270,32 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const sight = new Map<number, boolean>()
 	// Case connue d'une case (elle-même, sinon la plus proche) : danger et parts par ennemi se lisent sur la même entrée mémoïsée.
 	const nearestKnown = nearestKnownOf(known)
+	// Soin simulé payé en PT : ennemis de l'état dont le soin attendu a des lancers (`healCastsOf`), PV max lus une fois, PT retirés de leurs
+	// tirs (`healTpSpent`) ; leur part relue à PT réduits, une fois par case connue (`healingPartOf`).
+	const healers = new Map<number, number>()
+	const spent = new Map<number, readonly HealTp[]>()
+	if (options.healOf !== undefined && options.healCastsOf !== undefined) {
+		for (const enemy of enemies) {
+			const casts = options.healCastsOf(enemy.id)
+			const max = casts.length > 0 && options.healOf(enemy.id) > 0 ? enemy.maxLife : Number.NaN
+			if (!Number.isFinite(max)) continue
+			healers.set(enemy.id, max)
+			spent.set(enemy.id, healTpSpent(casts))
+		}
+	}
+	const healingParts = new Map<number, Map<KnownDanger, HealingPart | null>>()
+	const healingAt = (cell: Cell, enemyId: number): HealingPart | null => {
+		const entry = nearestKnown(cell)
+		if (entry === null) return null
+		let parts = healingParts.get(enemyId)
+		if (parts === undefined) healingParts.set(enemyId, parts = new Map())
+		let found = parts.get(entry)
+		if (found === undefined) {
+			budget.tick(1)
+			parts.set(entry, found = healingPartOf(entry, enemyId, spent.get(enemyId) ?? []))
+		}
+		return found
+	}
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
 	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 }
 	const lineOfSight = (from: Cell, to: Cell): boolean => {
@@ -345,13 +380,19 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
+		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
 		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {
-		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}`).join(", ")}`,
+		// PT moyens que le soin prend à ses tirs (`healTpSpent`), pour un ennemi dont le soin a un coût.
+		const tpOf = (id: number): string => {
+			const tp = spent.get(id)?.reduce((sum, entry) => sum + entry.less * entry.weight, 0)
+			return tp === undefined ? "" : ` for ${tp.toFixed(1)} TP`
+		}
+		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}${tpOf(enemy.id)}`).join(", ")}`,
 			LOG_CONTEXT.PLANNING)
 	}
 	const opsPrepared = budget.ops()

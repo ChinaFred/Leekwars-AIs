@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -24,26 +24,51 @@ export const NEVER_ATTRIBUTE_DAMAGE = Number.POSITIVE_INFINITY
 
 type Item = Weapon | Chip
 
+/** Puce de soin d'un ennemi lancée aux tours simulés du livre : son coût en PT et sa cadence (lancers par tour, 1 / max(1, cooldown)). */
+export interface HealCast {
+	readonly cost: number
+	readonly rate: number
+}
+
+/** Soin attendu d'un ennemi par tour et les lancers qui le donnent (`healModelOf`). */
+export interface HealModel {
+	readonly heal: number
+	readonly casts: readonly HealCast[]
+}
+
+const NO_CASTS: readonly HealCast[] = []
+const NO_HEAL: HealModel = { heal: 0, casts: NO_CASTS }
+
 /**
  * Soin attendu d'un ennemi par tour (livre : phase adverse de chaque tour simulé, `BookBeam.nextState`) : Σ sur ses puces de soin
  * (features `HEAL`) de soin moyen × (1 + sagesse / 100) / cadence, cadence = max(1, cooldown de base) (une puce ne se relance qu'à son
  * cooldown). Sagesse de BASE (`EnemyProfile.stats`, vue à l'identification) : ses boosts de sagesse ne sont pas modélisés (Leekay :
- * cure 139 sous Connaissance, la surestimer ferait attendre Kassbi). Ni critique (× 1,3 occasionnel), ni PT (le soin et l'attaque se
- * disputent les PT), ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne compte pas. Conforme aux combats
- * de 1290bf4 relevés par le stratège : Ryüku (sagesse 160) cure attendue 99-120, observée 105 en moyenne.
+ * cure 139 sous Connaissance, la surestimer ferait attendre Kassbi). Ni critique (× 1,3 occasionnel), ni soins de ses bulbes ; une puce
+ * à cooldown infini (< 0, une fois par combat) ne compte pas. Conforme aux combats de 1290bf4 relevés par le stratège : Ryüku (sagesse
+ * 160) cure attendue 99-120, observée 105 en moyenne. Même hypothèse pour les PT : chaque puce du soin est lancée à sa cadence
+ * (`casts`, coût en PT fini et > 0), PT que le livre retire de ses tirs aux tours simulés (`ThreatMap.withFewerTp`).
  */
-export function expectedHealOf(chips: readonly Chip[], wisdom: number): number {
+export function healModelOf(chips: readonly Chip[], wisdom: number): HealModel {
 	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
 	let heal = 0
+	let casts: HealCast[] | null = null
 	for (const chip of chips) {
-		const base = infoOf(chip).cooldown
+		const info = infoOf(chip)
+		const base = info.cooldown
 		const cooldown = base !== undefined && Number.isFinite(base) ? base : 0
 		if (cooldown < 0) continue
 		let mean = 0
 		for (const feature of featuresOf(chip)) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
-		if (mean > 0) heal += mean * scale / Math.max(1, cooldown)
+		if (!(mean > 0)) continue
+		heal += mean * scale / Math.max(1, cooldown)
+		if (Number.isFinite(info.cost) && info.cost > 0) (casts ??= []).push({ cost: info.cost, rate: 1 / Math.max(1, cooldown) })
 	}
-	return heal
+	return { heal, casts: casts ?? NO_CASTS }
+}
+
+/** Soin attendu d'un ennemi par tour (`healModelOf`). */
+export function expectedHealOf(chips: readonly Chip[], wisdom: number): number {
+	return healModelOf(chips, wisdom).heal
 }
 
 export interface EnemyUpdate {
@@ -116,10 +141,10 @@ export class EnemyMemory {
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
 	/**
-	 * Soin attendu par ennemi (`expectedHeal`), avec le nombre de puces connues du calcul : relu à chaque état simulé du livre, il ne
-	 * change que si `knownChips` grandit (`observeChip`) ; sagesse et caractéristiques des puces sont fixes.
+	 * Soin attendu par ennemi et ses lancers (`expectedHeal`, `healCasts`), avec le nombre de puces connues du calcul : relu à chaque état
+	 * simulé du livre, il ne change que si `knownChips` grandit (`observeChip`) ; sagesse et caractéristiques des puces sont fixes.
 	 */
-	private readonly heals = new Map<number, { chips: number; heal: number }>()
+	private readonly heals = new Map<number, { chips: number; model: HealModel }>()
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -215,13 +240,22 @@ export class EnemyMemory {
 	 * ennemi tant que le nombre de ses puces connues ne change pas.
 	 */
 	expectedHeal(enemyId: number): number {
+		return this.healModel(enemyId).heal
+	}
+
+	/** Lancers de son soin attendu (`healModelOf`, mêmes puces et même mémo que `expectedHeal`) ; aucun pour un ennemi inconnu. */
+	healCasts(enemyId: number): readonly HealCast[] {
+		return this.healModel(enemyId).casts
+	}
+
+	private healModel(enemyId: number): HealModel {
 		const profile = this.profiles.get(enemyId)
-		if (profile === undefined) return 0
+		if (profile === undefined) return NO_HEAL
 		const known = this.heals.get(enemyId)
-		if (known !== undefined && known.chips === profile.knownChips.length) return known.heal
-		const heal = expectedHealOf(profile.knownChips, profile.stats.wisdom)
-		this.heals.set(enemyId, { chips: profile.knownChips.length, heal })
-		return heal
+		if (known !== undefined && known.chips === profile.knownChips.length) return known.model
+		const model = healModelOf(profile.knownChips, profile.stats.wisdom)
+		this.heals.set(enemyId, { chips: profile.knownChips.length, model })
+		return model
 	}
 
 	/** Un dégât sur moi lui a été attribué pendant le combat (`EnemyProfile.damageToMe`) ; faux pour un ennemi inconnu. */
