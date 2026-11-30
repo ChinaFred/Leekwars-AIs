@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { COLORS } from "./Constants.js"
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
 import { pauseFight } from "./Marker.js"
@@ -100,6 +100,43 @@ export function logTurnOperations(): void {
 			// System indisponible (hors jeu) : valeurs par défaut.
 		}
 		log(formatOperationsLine(operations, maxOperations), LOG_CONTEXT.OPERATIONS)
+	} catch (_error) {
+		// Un log de diagnostic ne doit jamais interrompre le tour.
+	}
+}
+
+/** Compteur d'opérations du jeu ; 0 hors jeu (`System` absent). */
+export function readOperations(): number {
+	return typeof System === "undefined" ? 0 : System.operations
+}
+
+/** Compteur lu à la fin du dernier tour de poireau de ce module, et son tour de combat (`noteLeekTurnEnd`) ; null : aucun. */
+let leekTurnEnd: { turn: number; operations: number } | null = null
+
+/** Fin de tour du poireau (`playBookTurn`, juste avant `logTurnOperations`) : mémorise le compteur, lu par la ligne `[Bulb] … ops`. */
+export function noteLeekTurnEnd(): void {
+	leekTurnEnd = { turn: Fight.turn, operations: readOperations() }
+}
+
+/**
+ * Ligne pure du tour d'un bulbe, ex. `[Bulb] #9 ops: entry 1200000, end 1650000/3000000 (55.0 %), leader ended at 1180000`.
+ * Début figé jusqu'à `(<p> %)` (lu par `FightSummary`) ; jamais le texte `Operations:` (attribué au tour du poireau).
+ */
+export function formatBulbOperationsLine(id: number, entry: number, end: number, maxOperations: number, leaderEnd: number | null): string {
+	return `[Bulb] #${id} ops: entry ${entry}, end ${end}/${maxOperations} (${operationsPercentage(end, maxOperations).toFixed(1)} %), ` +
+		`leader ended at ${leaderEnd ?? "?"}`
+}
+
+/**
+ * Tour d'un bulbe (`playBulbTurn`, dans son `finally`) : son compteur part du report hôte de l'invocateur (`entry`), lu ici à la fin ;
+ * `leader ended at` : fin du tour du poireau de ce module au même tour de combat, `?` sinon. Contexte `OPERATIONS`. Ne lève jamais.
+ */
+export function logBulbOperations(entry: number): void {
+	try {
+		const end = readOperations()
+		const max = typeof System === "undefined" ? 0 : System.maxOperations
+		const leaderEnd = leekTurnEnd !== null && leekTurnEnd.turn === Fight.turn ? leekTurnEnd.operations : null
+		log(() => formatBulbOperationsLine(Fight.me.id, entry, end, max, leaderEnd), LOG_CONTEXT.OPERATIONS)
 	} catch (_error) {
 		// Un log de diagnostic ne doit jamais interrompre le tour.
 	}

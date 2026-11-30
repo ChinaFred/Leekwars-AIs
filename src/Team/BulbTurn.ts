@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
-import { guarded } from "../Toolbox/Debug.js"
+import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { followerPlanning } from "./TeamPlans.js"
@@ -25,24 +25,31 @@ const FILE = "src/Team/BulbTurn.ts"
  */
 export function playBulbTurn(profile: LeekProfile): void {
 	releaseAllyPlansReserve()
-	guarded(FILE, "playBulbTurn", () => {
-		const me = Fight.me
-		// Le bulbe ne peut être chef, même si le jeu ne le marque pas comme invocation.
-		const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))
-		const context = { ...observeForBulb(me), hitMe: teamTargetRule }
-		const team = leaderId === null ? null
-			: guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, true))
-		log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, ${team?.plan ? "leader plan" : `focus #${team?.focus ?? "free"}`}`,
-			LOG_CONTEXT.STRATEGY)
-		if (team?.plan) {
-			executeTacticalPlan(me, team.plan)
-			return
-		}
-		const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
-			...enemyModelOptions(), focus: team?.focus, allyAid: team?.allyAid,
-			allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
-		}))
-		if (plan !== null) executeTacticalPlan(me, plan)
-		else planAct(me, profile, context)
-	})
+	// Compteur à l'entrée : le report hôte de l'invocateur et des bulbes précédents (instructions remises à zéro), lu après la levée de la
+	// réserve (une affectation) pour que toute lecture du tour voie le plafond de base ; ligne `[Bulb] … ops` écrite même si le tour lève.
+	const entry = readOperations()
+	try {
+		guarded(FILE, "playBulbTurn", () => {
+			const me = Fight.me
+			// Le bulbe ne peut être chef, même si le jeu ne le marque pas comme invocation.
+			const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))
+			const context = { ...observeForBulb(me), hitMe: teamTargetRule }
+			const team = leaderId === null ? null
+				: guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, true))
+			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, ${team?.plan ? "leader plan" : `focus #${team?.focus ?? "free"}`}`,
+				LOG_CONTEXT.STRATEGY)
+			if (team?.plan) {
+				executeTacticalPlan(me, team.plan)
+				return
+			}
+			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
+				...enemyModelOptions(), focus: team?.focus, allyAid: team?.allyAid,
+				allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			}))
+			if (plan !== null) executeTacticalPlan(me, plan)
+			else planAct(me, profile, context)
+		})
+	} finally {
+		logBulbOperations(entry)
+	}
 }

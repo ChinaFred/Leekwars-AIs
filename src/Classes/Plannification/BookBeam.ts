@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -337,7 +337,13 @@ export interface BeamResult {
 	readonly levels: ReadonlyArray<BeamLevel>
 }
 
-export interface BeamLevel extends Readonly<BeamMeter> { readonly nodes: number; readonly ops: number; readonly cut: boolean }
+/**
+ * `rest` : opérations du niveau hors des quatre sous-phases d'`expandTurn`, soit la mise en place de chaque nœud (variantes de boost,
+ * zone, masques, faits, avant la boucle des candidats) et le passage au niveau suivant (pénalité de fuite, `selectTop` des étapes,
+ * `nextState` avec les tours simulés des bulbes). Déduit par différence : une lecture du compteur par nœud pour séparer les deux parts
+ * pèserait sur les plafonds. Niveau coupé : y compte aussi le raffinement inachevé du nœud coupé.
+ */
+export interface BeamLevel extends Readonly<BeamMeter> { readonly nodes: number; readonly ops: number; readonly cut: boolean; readonly rest: number }
 
 function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
 	let best: { enemy: SimEnemy; distance: number } | null = null
@@ -1821,11 +1827,17 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let nodeOps = 0
 	const levels: BeamLevel[] = []
 	const meter = env.meter
-	// Part du niveau dans la mesure cumulée : différence avec l'état du compteur au début du niveau.
-	const levelOf = (nodes: number, startOps: number, start: Readonly<BeamMeter>, cut: boolean): BeamLevel => ({
-		nodes, ops: env.budget.ops() - startOps, cut, candidates: meter.candidates - start.candidates, retreat: meter.retreat - start.retreat,
-		support: meter.support - start.support, summon: meter.summon - start.summon, lineOfSight: meter.lineOfSight - start.lineOfSight
-	})
+	// Part du niveau dans la mesure cumulée : différence avec l'état du compteur au début du niveau. `rest` : le niveau moins les quatre
+	// sous-phases (`BeamLevel.rest`), sans lecture de plus.
+	const levelOf = (nodes: number, startOps: number, start: Readonly<BeamMeter>, cut: boolean): BeamLevel => {
+		const ops = env.budget.ops() - startOps
+		const candidates = meter.candidates - start.candidates, retreat = meter.retreat - start.retreat
+		const support = meter.support - start.support, summon = meter.summon - start.summon
+		return {
+			nodes, ops, cut, candidates, retreat, support, summon, rest: ops - candidates - retreat - support - summon,
+			lineOfSight: meter.lineOfSight - start.lineOfSight
+		}
+	}
 	const opsDetail = (): string => `ops=${env.budget.ops()}/${typeof System === "undefined" ? "?" : System.maxOperations}`
 	for (let k = 0; k < depth; k++) {
 		let nodes = beam

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -14,7 +14,7 @@ import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { aliveEnemies } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
-import { guarded, logTurnOperations, logTurnRam, withErrorReporting } from "../Toolbox/Debug.js"
+import { guarded, logTurnOperations, logTurnRam, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { armAllyPlansReserve } from "../Team/AllyPlanReserve.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
@@ -120,6 +120,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés.
 		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
+		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).
+		noteLeekTurnEnd()
 		logTurnOperations()
 		logTurnRam()
 	})

@@ -635,6 +635,25 @@ test("levels: each level reports the ops of its candidate loop, grouping + retre
 	assert.equal(run.result.levels.reduce((sum, level) => sum + level.lineOfSight, 0), calls, "real calls only: cached sight is not counted")
 })
 
+// Fiche 02 : la mise en place d'un nœud (`expandTurn` avant la boucle des candidats) et le passage au niveau suivant (`runBeam` après
+// `expandTurn`) n'avaient pas de compteur. Leur somme est le reste du niveau (`rest`), sans lecture du compteur par nœud.
+test("levels: each level reports its rest (node setup + next-level step), and its parts add up to the level ops", async () => {
+	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
+	const budget = new class extends BookBudget {
+		ops() { return this.work * 250 }
+		guard() {}
+	}()
+	const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { needsLos: true, maxRange: 8 })
+	const w = world({ life: 200, chips: [rock(), cure(), spark], danger: (c) => (c.x >= 8 ? 40 : 0) })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget })
+	assert.equal(run.result.levels.length, 2)
+	for (const level of run.result.levels) {
+		assert.ok(Number.isFinite(level.rest) && level.rest >= 0, `rest ${level.rest}`)
+		assert.equal(level.candidates + level.retreat + level.support + level.summon + level.rest, level.ops, "the parts cover the level")
+	}
+	assert.ok(run.result.levels.some((level) => level.rest > 0), "the setup or the next-level step ticks the test budget")
+})
+
 // Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 : casque, caillou 2-34, bandage 23-28, protéine 80-100
 // force brute 2 tours), Kassbi niveau 49 et force 160 (combat 55084891). Le bulbe invoqué n'est pas joué : sa valeur est la moyenne
 // N_eff x V̄ (`BookSummonValue.ts`) ; un bulbe déjà sur le terrain joue son tour simulé avec SES poids (profil des bulbes). Arme : 2 tirs

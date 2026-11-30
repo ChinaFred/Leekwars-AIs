@@ -367,7 +367,8 @@ const CONTEXT_LINES = {
 	[LOG_CONTEXT.ACCESSIBLE_ZONE]: (line) => line.startsWith("Accessible zone:"),
 	[LOG_CONTEXT.DANGER_ZONE]: (line) => line.startsWith("Danger zone:"),
 	[LOG_CONTEXT.TARGET_ZONE]: (line) => line.startsWith("Target zone:"),
-	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("RAM: ") || line.startsWith("[Book] planning ops"),
+	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("RAM: ") || line.startsWith("[Book] planning ops") ||
+		line.startsWith("[Observe] ops: memory "),
 	[LOG_CONTEXT.WEAPON]: (line) => line.startsWith("[Weapon] "),
 	[LOG_CONTEXT.CHIP]: (line) => line.startsWith("[Boost] "),
 	[LOG_CONTEXT.PLANNING]: (line) => /^\[(Tactical|Reserve|Plannification)\] |^\[Book\] (?!planning ops)/.test(line),
@@ -401,6 +402,8 @@ test("turn() with every context enabled: unchanged lines and order (TURN END, th
 		assert.ok(lines.some((line) => line.startsWith("[Reachable] me:")))
 		assert.ok(lines.some((line) => line.startsWith("[Threat] ")))
 		assert.ok(lines.some((line) => line.startsWith("[EnemyMemory] Identified")))
+		// Coût de l'observation du tour (fiche 02) : une ligne par tour de poireau ; le compteur du monde de test est fixe (10).
+		assert.deepEqual(lines.filter((line) => line.startsWith("[Observe] ops: memory ")), ["[Observe] ops: memory 0, reachable 0, threat 0"])
 		// chaque ligne est attribuée à (au moins) un contexte : plus aucune ligne « orpheline »
 		const unclaimed = lines.filter((line) => !Object.values(CONTEXT_LINES).some((matches) => matches(line)))
 		assert.deepEqual(unclaimed, [])
