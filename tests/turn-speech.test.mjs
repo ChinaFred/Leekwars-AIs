@@ -13,6 +13,10 @@ const makeMe = (tp) => ({ tp, said: [], say(message) { this.said.push(message) }
 test("greets once, then tells the leek life with the unused TP within 2 says per turn", () => {
 	const story = new LeekStory(SPEECH_LEEK_LIFE)
 	startTurnSpeech()
+	// Sans PT, `say` échoue : la salutation est reportée, pas perdue.
+	const broke = makeMe(0)
+	assert.equal(greetOnce(broke), false)
+	assert.deepEqual(broke.said, [])
 	const first = makeMe(5)
 	assert.equal(greetOnce(first), true)
 	tellLeekLife(first, story)

@@ -31,7 +31,7 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
    de l'allié (il quittera sa case), pas celui du chef (`Field.lineOfSight` avec l'allié en entité ignorée).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut, car ils coûtent beaucoup
    d'opérations (290 000 à 690 000 pour la zone visée).
-6. **Stagnation** : compte les tours consécutifs sans tir ni progrès.
+6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des cibles (`targetEnemies`), les positions ceux de tous les vivants.
 7. **Historique** : ouvre la ligne du tour dans l'historique des actions.
 
 Chaque étape est protégée séparément. Si l'une échoue, l'erreur est journalisée et le tour continue : la collecte de
@@ -113,7 +113,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   jour pour ce tour, et qu'il reste assez d'opérations. Sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le plan conjoint, le plan B et l'approche passive) : tant qu'un ennemi non invoqué est vivant, une invocation (`instanceof Bulb`) à qui
   aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'entre pas dans l'état de départ : ni cible, ni ennemi le plus proche pour le progrès, ni
-  ennemi à tuer pour gagner. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
+  ennemi à tuer pour gagner, ni dans la stagnation ni dans le compteur de duel. Elle reste un obstacle et son danger reste dans la carte. Ligne `[Book] summons not targeted`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`) :
   soignables s'ils sont blessés et que le profil permet le soin, boostables sinon aussi ; au tour 1 seulement.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un poireau suiveur (le chef élu est un autre poireau) lit l'ordre du chef
@@ -268,6 +268,8 @@ Lignes de journal (contexte `planning`) :
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis de l'état dont le soin attendu est simulé (absente sans soigneur).
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
+- `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM, tour, entité), cases de la carte ≠ zone,
+  plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données tronquées : ligne rouge `SEARCH CUT`.
 - `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure).
   Sert à recalibrer `NODE_COST_MARGIN`.
   Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés),

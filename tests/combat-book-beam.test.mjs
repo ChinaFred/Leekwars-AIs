@@ -473,6 +473,35 @@ test("search cut: the book is refused by the enemy bound or truncated data with 
 	}
 })
 
+test("planBeam refuses stale or unusable data with one [Book] line that names the cause, and still returns null", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const lines = [], oldLog = console.log, previous = getLogConfig()
+	console.log = (...args) => { lines.push(args.join(" ")) }
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	const refuse = (w) => { lines.length = 0; const run = planBeam(w.me, w.context, w.profile); return { run, book: lines.filter((line) => line.startsWith("[Book] no beam")) } }
+	try {
+		initLeekLogging(planning)
+		assert.deepEqual(refuse(world()).book, [], "usable data: no refusal line")
+		const moved = world(); moved.me.mp = 2 // la zone atteignable a été calculée avec 3 PM
+		const stale = refuse(moved)
+		assert.equal(stale.run, null)
+		assert.equal(stale.book.length, 1, stale.book.join("\n"))
+		assert.match(stale.book[0], /^\[Book\] no beam: reachable zone out of date/)
+		const turnAfter = world(); turnAfter.context.threat.turn = 9
+		assert.match(refuse(turnAfter).book[0], /^\[Book\] no beam: threat map of another turn/)
+		const otherLeek = world(); otherLeek.context.threat.entityId = 77
+		assert.match(refuse(otherLeek).book[0], /^\[Book\] no beam: threat map of another entity/)
+		const missing = world(); missing.context.threat = null
+		assert.match(refuse(missing).book[0], /^\[Book\] no beam: threat map missing/)
+		const negative = refuse(world({ danger: () => -5 }))
+		assert.equal(negative.run, null)
+		assert.match(negative.book[0], /^\[Book\] no beam: danger of a cell unknown, not finite or negative \(-5\)/)
+	} finally {
+		console.log = oldLog
+		initLeekLogging(previous)
+	}
+})
+
 // Fuite sans tir (combat 55028419, tour 8) : sans repli après tir, tirer depuis x >= 4 expose à `danger`, fuir en x = 3 (hors portée) ne coûte que le recul.
 test("flee without a shot loses against a non-lethal shot, wins when every shot is lethal", () => {
 	const pick = (danger) => {
