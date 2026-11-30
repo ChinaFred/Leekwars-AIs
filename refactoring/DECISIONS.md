@@ -60,7 +60,8 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
   disposait que d'un combat : 97 plans du chef sur 167 lus par Poireautecteur ont été exécutés tels quels (58 %), et ces tours ne
   lui coûtent que 13 % de ses opérations en médiane. Quand il cherche seul (1 M d'opérations), sa recherche est coupée dans 64
   tours sur 112. En face, le plan d'un poireau coûte à Kassbi 0,62 M en médiane (24 % de ses opérations) et 69 plans de bulbe
-  sont sautés faute de place. La branche `refactoring/301-…` applique la décision du 30 novembre ; elle attend une confirmation.
+  sont sautés faute de place. La branche `refactoring/301-…` applique la décision du 30 novembre. **Réponse de l'éleveur : l'intégrer après la fiche 107**,
+  qui rend une recherche coupée moins coûteuse, puis juger sur un combat d'éleveur.
 - **Fiche 05.** `debugPause` et `DEBUGS.CONST_DEBUG_PAUSE` n'ont plus aucun appelant dans `src/` ; ils sont gardés faute de
   réponse. Les retirer, ou vous en servez-vous à la main ?
 - **Fiche 102.** Faut-il une fiche pour que la victoire soit aussi reconnue quand le dernier poireau ennemi meurt alors qu'un de

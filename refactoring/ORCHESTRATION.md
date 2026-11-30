@@ -14,7 +14,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. `Master` ne contient que le plan
 | — | `2a8e489` | 05, puis 104, 105, 202 | Intégré, validé |
 
 - **Développée, non intégrée :** 301, sur la branche locale `refactoring/301-arret-des-plans-du-chef-pour-les-poireaux` (elle
-  contient aussi 306, déjà intégrée). Elle n'existe que dans ce conteneur. Elle attend la réponse de l'éleveur à la question 1.
+  contient aussi 306, déjà intégrée). Elle n'existe que dans ce conteneur. À intégrer juste après la fiche 107 (décision de l'éleveur).
 - **À relancer :** 106 puis 107 (interrompues avant tout commit, pour épargner le quota Fable).
 - **Accord donné, à faire :** retirer `debugPause` et `DEBUGS.CONST_DEBUG_PAUSE` (fiche 08).
 - **Bloquées par 301 :** 302, 303, 304, 305. **Bloquée par 115 et 106 :** 307.
@@ -22,17 +22,15 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. `Master` ne contient que le plan
 
 ## Quota Fable épuisé
 
-L'éleveur a demandé de continuer sur un autre modèle. Les fiches marquées « Fable » se lancent sur **Opus avec un cran de
+L'éleveur a demandé de continuer sur un autre modèle ; l'orchestration tourne sur Opus 5.5 depuis le 30 novembre. Les fiches marquées « Fable » se lancent sur **Opus avec un cran de
 réflexion de plus** (`high` devient `xhigh`). Les champs `moteur` des fiches restent l'idéal ; ne pas les modifier.
 
 ## Questions à poser à l'éleveur, une à une, avec leur contexte
 
 Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse à la précédente. Détail : `DECISIONS.md`.
 
-1. **Fiche 301 : l'intégrer maintenant, ou après les fiches qui allègent la recherche (107 surtout) ?** Contexte : dans 21
-   combats à deux poireaux, 58 % des plans du chef ont été exécutés tels quels par Poireautecteur, qui n'y dépense que 13 % de ses
-   opérations ; seul, sa recherche est coupée dans 64 tours sur 112. En face, un plan coûte à Kassbi 0,62 M en médiane.
-   Recommandation : garder la décision, intégrer 301 après 107, juger sur un combat d'éleveur.
+1. ~~Fiche 301 : quand l'intégrer ?~~ **Réponse de l'éleveur (30 novembre) : après la fiche 107**, comme recommandé.
+   Intégrer 107, puis 301, puis relancer le couloir EQP (302, 303) ; juger sur un combat d'éleveur.
 2. **Fiche 112 (bonus de force de l'épée large).** Kassbi a changé d'équipement (double_gun, laser, stalactite). L'épée large
    est-elle encore équipée ? Sinon, ne garder que le second commit de la fiche (mon bouclier n'est plus « consommé »).
 3. **Déployer J0 ou J1 ?** Le déploiement donne des combats avec les nouvelles lignes de journal, utiles aux fiches 303 et 304.
