@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Observation : caractéristiques fixes des armes et puces lues une fois par combat (carte de danger, mémoire de l'ennemi) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Observation : le soin attendu d'un ennemi est mémorisé (relu à chaque tour simulé du livre) ; mêmes valeurs, moins d'opérations (gain non mesuré en combat).
 - 2026-11-30 — Repli (plan B) : le parcours de progression s'arrête dès que ma case et ma zone ont leur distance ; même case choisie, moins d'opérations (gain déduit, non mesuré).
 - 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.

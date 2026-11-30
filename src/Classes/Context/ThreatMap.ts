@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -10,6 +10,8 @@ import {
 	areaFactor,
 	areaOffsets,
 	EMPTY_PLAN,
+	infoOf,
+	ItemInfo,
 	planShots,
 	poisonCandidate,
 	ShotCandidate,
@@ -130,13 +132,14 @@ export class GeometricShotCells implements ShotCellsProvider {
 		const dx = target.x - from.x
 		const dy = target.y - from.y
 		const distance = Math.abs(dx) + Math.abs(dy)
-		if (distance < item.minRange || distance > item.maxRange) {
+		const info = infoOf(item)
+		if (distance < info.minRange || distance > info.maxRange) {
 			return false
 		}
-		if (item.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(item.launchType, dx, dy)) {
+		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy)) {
 			return false
 		}
-		if (!item.needsLos) {
+		if (!info.needsLos) {
 			return true
 		}
 		return this.visible(from, target)
@@ -154,12 +157,12 @@ export class GeometricShotCells implements ShotCellsProvider {
 		let signature = 0
 		let sight = -1 // ligne de vue de la paire : inconnue (-1), obstruée (0), dégagée (1) ; un seul appel par paire
 		for (let i = 0; i < items.length; i++) {
-			const item = items[i]!
-			let hit = distance >= item.minRange && distance <= item.maxRange
-			if (hit && item.launchType !== LAUNCH_TYPE.CIRCLE) {
-				hit = isCellInLaunchPattern(item.launchType, dx, dy)
+			const info = infoOf(items[i]!)
+			let hit = distance >= info.minRange && distance <= info.maxRange
+			if (hit && info.launchType !== LAUNCH_TYPE.CIRCLE) {
+				hit = isCellInLaunchPattern(info.launchType, dx, dy)
 			}
-			if (hit && item.needsLos) {
+			if (hit && info.needsLos) {
 				if (sight < 0) {
 					sight = this.visible(from, target) ? 1 : 0
 				}
@@ -467,6 +470,8 @@ interface PreparedEnemy {
 	readonly variants: readonly PreparedVariant[]
 	/** Items distincts (armes et puces de toutes les configurations). */
 	readonly items: readonly ShotItem[]
+	/** Caractéristiques fixes de `items` (`infoOf`), même ordre. */
+	readonly infos: readonly ItemInfo[]
 	/** Items de zone (vide pour la zone visée, `prepare(…, false)`). */
 	readonly splash: readonly PreparedSplash[]
 	/** Portées élargies du plus grand niveau d'éclaboussure de chaque item de zone (T à k de X : S à d(S, T) ± k de X). */
@@ -524,8 +529,8 @@ function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
  * pour une arme qui ne peut jamais faire mieux.
  */
 function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
-	const x = a.candidate.item as Weapon
-	const y = b.candidate.item as Weapon
+	const x = infoOf(a.candidate.item)
+	const y = infoOf(b.candidate.item)
 	return x.minRange <= y.minRange && x.maxRange >= y.maxRange &&
 		x.launchType === y.launchType && (!x.needsLos || y.needsLos) &&
 		(areaOffsets(y.area).length === 0 || x.area === y.area) &&
@@ -558,13 +563,14 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Array
 	const boosts: Array<{ cost: number; gain: number; tpGain: number }> = []
 	const candidates: Array<{ cost: number; gain: number; tpGain: number }> = []
 	for (const chip of enemy.boosts ?? []) {
-		if (!Number.isInteger(chip.cost) || chip.cost <= 0) {
+		const cost = infoOf(chip).cost
+		if (!Number.isInteger(cost) || cost <= 0) {
 			continue
 		}
 		const gain = strengthBoostOf(chip, enemy.science ?? 0)
 		const tpGain = tpBoostOf(chip, enemy.science ?? 0)
 		if (gain > 0 || tpGain > 0) {
-			candidates.push({ cost: chip.cost, gain, tpGain })
+			candidates.push({ cost, gain, tpGain })
 		}
 	}
 	// Les gains nets positifs retenus peuvent financer une puce auparavant inaccessible.
@@ -697,9 +703,10 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, withSplashLevels = true)
 	let slots = items.length
 	let minRange = Number.POSITIVE_INFINITY
 	let maxRange = Number.NEGATIVE_INFINITY
-	items.forEach((item, i) => {
+	const infos = items.map(infoOf)
+	infos.forEach((info, i) => {
 		const levels: Array<{ distance: number; factor: number; offsets: AreaOffset[]; index: number }> = []
-		for (const offset of withSplashLevels ? areaOffsets(item.area) : []) {
+		for (const offset of withSplashLevels ? areaOffsets(info.area) : []) {
 			const distance = Math.abs(offset[0]) + Math.abs(offset[1])
 			const factor = areaFactor(distance)
 			if (factor <= 0) continue
@@ -709,8 +716,8 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, withSplashLevels = true)
 		}
 		const reach = levels[levels.length - 1]?.distance ?? 0
 		if (levels.length > 0) splash.push({ item: i, levels })
-		minRange = Math.min(minRange, item.minRange - reach)
-		maxRange = Math.max(maxRange, item.maxRange + reach)
+		minRange = Math.min(minRange, info.minRange - reach)
+		maxRange = Math.max(maxRange, info.maxRange + reach)
 	})
 	const shotCells: Cell[] = []
 	for (const reachable of enemy.reachable.entries()) {
@@ -721,11 +728,11 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, withSplashLevels = true)
 		weights.push(weight)
 	}
 	const shaped: number[] = []
-	items.forEach((item, i) => {
-		if (item.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
+	infos.forEach((info, i) => {
+		if (info.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
 	})
 	return {
-		enemy, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, splash,
+		enemy, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, infos, splash,
 		minRange, maxRange, shotCells,
 		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(),
 		shaped, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -816,22 +823,22 @@ function hitsFromSignature(prepared: PreparedEnemy, signature: number): void {
  * n'appeler qu'entre deux paires, jamais entre le remplissage de `hits` et `pairOutcome`.
  */
 function distanceInfo(prepared: PreparedEnemy, distance: number): number {
-	const { items, hits, weights } = prepared
+	const { infos, hits, weights } = prepared
 	let plain = 0
 	let sight = 0
-	for (let i = 0; i < items.length; i++) {
-		const item = items[i]!
-		const inRange = distance >= item.minRange && distance <= item.maxRange
+	for (let i = 0; i < infos.length; i++) {
+		const info = infos[i]!
+		const inRange = distance >= info.minRange && distance <= info.maxRange
 		hits[i] = inRange
-		if (inRange && item.launchType === LAUNCH_TYPE.CIRCLE) {
-			if (item.needsLos) sight += weights[i]!
+		if (inRange && info.launchType === LAUNCH_TYPE.CIRCLE) {
+			if (info.needsLos) sight += weights[i]!
 			else plain += weights[i]!
 		}
 	}
 	// Item de zone hors de portée directe : son meilleur niveau d'éclaboussure possible à cette distance.
 	for (const entry of prepared.splash) {
 		for (const level of entry.levels) hits[level.index] = false
-		const level = hits[entry.item] ? null : reachableLevel(entry, items[entry.item]!, distance)
+		const level = hits[entry.item] ? null : reachableLevel(entry, infos[entry.item]!, distance)
 		if (level !== null) hits[level.index] = true
 	}
 	prepared.plainByDistance[distance] = plain
@@ -845,8 +852,8 @@ function distanceInfo(prepared: PreparedEnemy, distance: number): number {
  * Premier niveau d'éclaboussure possible pour une case de tir S à `distance` de ma case X : une case visée T à k de X est à
  * d(S, T) ∈ [d − k, d + k] (inégalité triangulaire), qui doit couper la portée de l'item. Null : aucun niveau possible.
  */
-function reachableLevel(entry: PreparedSplash, item: ShotItem, distance: number): SplashLevel | null {
-	const gap = distance < item.minRange ? item.minRange - distance : distance > item.maxRange ? distance - item.maxRange : 0
+function reachableLevel(entry: PreparedSplash, info: ItemInfo, distance: number): SplashLevel | null {
+	const gap = distance < info.minRange ? info.minRange - distance : distance > info.maxRange ? distance - info.maxRange : 0
 	for (const level of entry.levels) {
 		if (level.distance >= gap) return level
 	}
@@ -886,12 +893,12 @@ function splashSignature(
 	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, target: Cell, provider: ShotCellsProvider,
 	cells: Map<number, Cell | null>, memoizable: boolean, floor: number, tieWins: boolean
 ): number {
-	const { items, splash, weights, hits } = prepared
+	const { items, infos, splash, weights, hits } = prepared
 	const touches = (i: number): boolean => memoizable ? Math.floor(direct / weights[i]!) % 2 === 1 : hits[i]!
 	if (memoizable) {
 		let optimistic = direct
 		for (const entry of splash) {
-			const level = touches(entry.item) ? null : reachableLevel(entry, items[entry.item]!, distance)
+			const level = touches(entry.item) ? null : reachableLevel(entry, infos[entry.item]!, distance)
 			if (level !== null) optimistic += weights[level.index]!
 		}
 		if (optimistic === direct) return 0
@@ -904,7 +911,7 @@ function splashSignature(
 		for (const level of entry.levels) hits[level.index] = false
 		if (touches(entry.item)) continue
 		const item = items[entry.item]!
-		const first = reachableLevel(entry, item, distance)
+		const first = reachableLevel(entry, infos[entry.item]!, distance)
 		if (first === null) continue
 		search:
 		for (const level of entry.levels) {
@@ -959,7 +966,7 @@ function bestThreat(
 	budget: { pairs: number, max: number },
 	cells: Map<number, Cell | null>
 ): EnemyThreat | null | "aborted" {
-	const { enemy, variants, items, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, splash } = prepared
+	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, splash } = prepared
 	const origin = enemy.reachable.startCell
 	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - enemy.reachable.mp > prepared.maxRange) {
 		return null
@@ -1026,9 +1033,9 @@ function bestThreat(
 				signature = prepared.plainByDistance[distance]!
 				let sight = prepared.sightByDistance[distance]!
 				for (const i of shaped) {
-					const item = items[i]!
-					if (distance >= item.minRange && distance <= item.maxRange && isCellInLaunchPattern(item.launchType, dx, dy)) {
-						if (item.needsLos) sight += weights[i]!
+					const info = infos[i]!
+					if (distance >= info.minRange && distance <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy)) {
+						if (info.needsLos) sight += weights[i]!
 						else signature += weights[i]!
 					}
 				}
@@ -1039,8 +1046,8 @@ function bestThreat(
 				signature = provider.hitSignature(from, target, items, weights, hits)
 			} else {
 				for (let i = 0; i < items.length; i++) {
-					const item = items[i]!
-					const hit = distance >= item.minRange && distance <= item.maxRange && provider.canHit(from, target, item)
+					const info = infos[i]!
+					const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!)
 					hits[i] = hit
 					if (hit) {
 						signature += weights[i]!
@@ -1227,7 +1234,7 @@ function appendTo(index: Map<number, Cell[]>, key: number, cell: Cell): void {
 }
 
 function prepareZone(prepared: PreparedEnemy, patterns: boolean): ZoneEnemy {
-	const { items, hits, weights } = prepared
+	const { infos, hits, weights } = prepared
 	const range = Math.floor(prepared.maxRange)
 	const bound: number[][] = []
 	const reach: number[][] = []
@@ -1249,10 +1256,10 @@ function prepareZone(prepared: PreparedEnemy, patterns: boolean): ZoneEnemy {
 			}
 			let signature = 0
 			if (exists) {
-				for (let i = 0; i < items.length; i++) {
-					const item = items[i]!
-					const hit = distance >= item.minRange && distance <= item.maxRange &&
-						(!patterns || isCellInLaunchPattern(item.launchType, dx, dy))
+				for (let i = 0; i < infos.length; i++) {
+					const info = infos[i]!
+					const hit = distance >= info.minRange && distance <= info.maxRange &&
+						(!patterns || isCellInLaunchPattern(info.launchType, dx, dy))
 					hits[i] = hit
 					if (hit) {
 						signature += weights[i]!
@@ -1308,7 +1315,7 @@ function scanShots(
 		return true
 	}
 	const { prepared, range, bound } = zone
-	const { items, hits, weights } = prepared
+	const { items, infos, hits, weights } = prepared
 	for (const from of shots) {
 		if (search.damage >= goal) {
 			return true
@@ -1332,8 +1339,8 @@ function scanShots(
 			signature = provider.hitSignature(from, target, items, weights, hits)
 		} else {
 			for (let i = 0; i < items.length; i++) {
-				const item = items[i]!
-				const hit = distance >= item.minRange && distance <= item.maxRange && provider.canHit(from, target, item)
+				const info = infos[i]!
+				const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!)
 				hits[i] = hit
 				if (hit) {
 					signature += weights[i]!

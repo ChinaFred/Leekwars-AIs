@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
+import { infoOf } from "./ShotPlan.js"
 
 /** Nombre maximal de coups conservés par ennemi (mémoire bornée). */
 export const MAX_HIT_LOG = 20
@@ -141,7 +142,7 @@ export class EnemyProfile extends EntityProfile {
 
 	/** Pose le cooldown suivi après un usage détecté (rien si la puce n'a pas de cooldown). */
 	startCooldown(chip: Chip): void {
-		const base = chip.cooldown ?? 0
+		const base = infoOf(chip).cooldown ?? 0
 		if (base === 0) {
 			return
 		}

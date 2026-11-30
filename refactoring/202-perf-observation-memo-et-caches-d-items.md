@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 202 · Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois
 

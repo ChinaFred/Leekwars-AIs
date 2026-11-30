@@ -36,6 +36,8 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 
 Chaque étape est protégée séparément. Si l'une échoue, l'erreur est journalisée et le tour continue : la collecte de
 données ne doit jamais empêcher de jouer. La liste des ennemis vivants n'est demandée au jeu qu'une seule fois par tour.
+Les caractéristiques fixes d'une arme ou d'une puce (`features`, coût, portées, type de lancer, zone, ligne de vue, utilisations,
+recharge de base), accesseurs natifs facturés à chaque accès, sont lues une fois par item et par combat (`ShotPlan.featuresOf`, `infoOf`).
 
 Si les cases atteignables ou la carte de danger sont tronquées (trop de cases), le livre ne joue pas ce tour-là et le
 plan de repli (`planAct`) prend le relais.
