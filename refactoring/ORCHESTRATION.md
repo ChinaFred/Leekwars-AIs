@@ -18,7 +18,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5 est déployé** : `Master` 
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
 | J4 | `8423fa7` | Tout depuis J3 : 114, 123, 124, 208, 207, 304 voie A, 125 | **Déployé le 30 novembre** (`leek-20261130-2006`) ; combats à jouer |
-| J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; combats à jouer |
+| J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; combats suspendus : les failles 1 à 3 de J4 y sont aussi |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
 - **Vague en cours :** aucune ; prochaine : J6 (308, 302 commit 2, 116 passe 2 après la question 6), 305 si l'analyse de J4 le permet.
@@ -81,6 +81,29 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
+
+## Analyse des combats de J4 (30 novembre, agent `stratege`)
+
+27 combats (23 seul, 4 d'éleveur ; archive `8768ec9`). Kassbi seul 19 V, 3 D, 1 N, adversaires plus faibles (écart de talent médian
+−399) : attendu 20,7, observé 19,5 (p ≈ 0,16) ; **aucun effet de version démontré**. Kassbi passe du niveau 57 au 59 pendant J4.
+- **304 confirmée** : plus aucun plan du chef ; un `chosen` par tour de bulbe ; 0 arrêt (J3 : 6) ; opérations du chef −24 % (seul) et
+  −30 % (éleveur) ; coupures 6,0 → 2,3 % (seul), 30,4 → 10,8 % (éleveur), Poireautecteur 87 → 70 %. Bulbes : fin médiane 30 %, max 59,5 %.
+  **305 peut partir** (25 combats avec bulbes sans arrêt ni dépassement dû au code mort).
+- **125** : double_gun 36 → 53 % des tirs d'arme, poison posé ×2 ; effet sur les dégâts non démontré. Leurre de 124 : environ 2,4 %.
+- 114 : danger du tour 2 sous-estimé (réel / prévu 1,61 ; 2,82 quand l'ennemi gardé immobile s'approche).
+- Erreurs : 55129193 tour 49, `too_much_ops` d'un bulbe (8 bulbes vivants, journal plein dès le tour 30) ; 55129215 : l'IA de Kassbi
+  n'a pas chargé (`BEAM_DEPTH` introuvable, incident passager supposé : la même IA a joué juste avant et après).
+- Défaites : aucune due au code de J4 ; 55129113 (stalactite de 406 sur une case à danger 0, bulbes partis : fiche 212) ; 55129219
+  (Poireautecteur seul en avant : fiche 126).
+
+Failles (toutes présentes aussi dans J5) : (1) **contact fantôme** : `moverByStance` (`BookEnemyModel.ts`) fait avancer l'ennemi
+simulé s'il s'est approché à son dernier tour ; un ennemi qui alterne fait attendre Kassbi un contact qui ne vient pas (35 % des
+tirs prévus au tour 2 ou 3 sans dégât réel, J3 13 %, p = 0,003 ; tours sans action payante 20 % contre 10 %) ; alternative : deux
+mondes « il avance », « il reste », pesés par sa part d'approches observée. (2) **Coffre** : la marche vers la zone de tir passe par
+la zone forfaitaire d'un coffre (`walkOf`, `progressOf`) : nul 55129193 (64 tours sur la même case, détour de 22 pas possible) ;
+alternative : route de progrès hors des cases sous danger forfaitaire. (3) **Pile de bulbes** : le caillou de `summonValue` n'a pas
+de modèle de contact (8e bulbe à 15 cases : 8,8 > 0) ; alternative : caillou compté dès le premier tour où un ennemi est à portée,
+journal des bulbes réduit à `chosen` et `[Bulb] ops`.
 
 ## Analyse des combats de J3 (30 novembre, agent `stratege`)
 
