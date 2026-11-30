@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 03, combat à deux poireaux : répondu.** Garder la ligne à part « Kassbi + Poireautecteur » (chaque combat compté une
+  fois) et afficher le bilan par poireau même quand une version n'a qu'un poireau.
+
 - **Fiche 04, écarts du banc : répondu.** Garder les deux : le banc rejoue le vrai `turn()` et vérifie aussi la ligne `[History]`.
 
 - **Fiche 301, `farmerID` illisible : répondu.** Garder le choix de l'agent : sans éleveur lisible, nos bulbes restent « à nous »

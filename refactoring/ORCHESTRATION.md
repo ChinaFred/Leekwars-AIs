@@ -44,7 +44,8 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 5. ~~Fiche 301, `farmerID` illisible ?~~ **Réponse : garder le choix de l'agent** (nos bulbes restent « à nous » par `summoner`).
    À vérifier au premier combat d'éleveur : ligne `[Team] role:` de Poireautecteur.
 6. ~~Fiche 04, écarts du banc ?~~ **Réponse : garder les deux écarts** (vrai `turn()` rejoué, ligne `[History]` vérifiée).
-7. **Fiche 03 :** un combat à deux de nos poireaux est rangé sous « Kassbi + Poireautecteur », sans être crédité à chacun.
+7. ~~Fiche 03, combat à deux poireaux ?~~ **Réponse : garder la ligne à part** « Kassbi + Poireautecteur », et le bilan par
+   poireau même quand une version n'a qu'un poireau.
 8. **Fiche 06 :** budgets choisis par l'agent (260 lignes pour `docs/repli-gele.md`, 400 pour `docs/observation-et-faisceau.md`).
 
 ## Lancer des fiches
