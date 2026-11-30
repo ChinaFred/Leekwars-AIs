@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : les effets de mes tirs sur moi (dark_katana : 44 dégâts, 15 % de vulnérabilité) ne touchent plus la cible et me coûtent mes PV (fiche 125).
 - 2026-11-30 — Livre : le poison de mes armes mixtes (double_gun : 2 ticks de 10,5 par tir) compte avec leurs dégâts, à la magie, sans bouclier (fiche 125).
 - 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
 - 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
@@ -189,7 +190,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 % ; soin et repli préventifs quand l'ennemi est proche.
 - 2026-11-24 — Comportements de déplacement : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour.
 - 2026-11-24 — Préparation au contact : prédiction de qui peut tirer au prochain tour ; bouclier avant soin si la défense est prioritaire.
-- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV.
+- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
 - 2026-11-24 — Repli positionnel et soin opportuniste : repli selon la distance ; soin après les tirs, sauté si tirer rapporte plus de 2× le soin.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
 - 2026-11-24 — Journalisation des erreurs : rapport structuré (fichier, fonction, message, pile), erreur relancée après journalisation.
@@ -197,4 +198,3 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-24 — Première étape TypeScript : profils, stratégies et actions en TypeScript 5.8, tests des seuils de stratégie.
 - 2026-11-24 — Garden, synchronisation : déploiement sans suppression distante, clé API, PULL destructif confirmé ; suppression distante (corbeille) sur confirmation explicite.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts` (extension préservée) ; débit sous 5 requêtes par seconde, fins de ligne LF, repli Windows-1252, noms d'IA sans suffixe.
-- 2026-11-24 — Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.

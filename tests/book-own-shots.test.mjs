@@ -1,0 +1,120 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+
+// Fiche 125 : exactitude de mes propres tirs dans le livre (effets sur le lanceur, cibles des effets, vulnérabilité que je pose). Items
+// réels de la table officielle (`weapon/get-all`, `chip/get-all`) ; règles du moteur : `Attack.applyOnCell`, `EffectDamage`,
+// `EffectLifeDamage`, `EffectVulnerability`, `EffectAbsoluteVulnerability`.
+globalThis.Effect = {
+	DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13,
+	VULNERABILITY: 26, ABSOLUTE_VULNERABILITY: 27, LIFE_DAMAGE: 28
+}
+const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+const { CombatBook, SHAPE, bookItemOf } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
+const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+
+const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
+
+const feature = (type, min, max, turns = 0, modifiers = 0, targets = 31) => ({ type, minValue: min, maxValue: max, turns, targets, modifiers })
+const weapon = (id, name, cost, features, extra = {}) =>
+	({ id, name, cost, minRange: 1, maxRange: 8, needsLos: false, launchType: 7, maxUses: 3, area: 1, features, ...extra })
+const chip = (id, name, cost, cooldown, features, extra = {}) =>
+	({ id, name, cost, cooldown, currentCooldown: 0, minRange: 0, maxRange: 8, needsLos: false, launchType: 7, maxUses: -1, area: 1, features, ...extra })
+const near = (actual, expected, message = "") => assert.ok(Math.abs(actual - expected) < 1e-9, `${message} ${actual} != ${expected}`)
+
+/** Grille ouverte 25 x 11 (comme `book-item-exactness`) ; ennemis `[x, y, life, extra]` ; `parts(cell, foes)` : détail du danger par ennemi. */
+function world({
+	me: at = [6, 5], tp = 10, mp = 0, life = 300, maxLife = 300, strength = 0, weapons = [], chips = [], enemies = [[7, 5, 1000]],
+	danger = () => 0, parts = null, effects = []
+} = {}) {
+	delete globalThis.System
+	resetBookCache()
+	const cells = new Map()
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
+	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
+	const me = { id: 1, name: "me", level: 25, life, maxLife, mp, tp, strength, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
+		absoluteShield: 0, relativeShield: 0, weapon: weapons[0] ?? null, weapons, chips, effects, launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
+		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
+	me.cell.entity = me
+	const foes = enemies.map(([x, y, hp, extra = {}], i) => {
+		const enemy = { id: 2 + i, name: `enemy${i}`, life: hp, maxLife: hp, mp: 0, tp: 10, weapon: { maxRange: 6 }, weapons: [], chips: [],
+			absoluteShield: 0, relativeShield: 0, effects: [], launchedEffects: [], cell: cells.get(`${x},${y}`), ...extra }
+		enemy.cell.entity = enemy
+		return enemy
+	})
+	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes, getAllies: () => [me] }
+	const reachable = computeReachableCells(me, me.mp, 1)
+	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) =>
+		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: parts === null ? [] : parts(cell, foes) }])),
+	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
+	return { me, foes, profile: new LeekProfile(), context: { reachable, threat }, cells }
+}
+const run = (w, depth = 1) => planBeam(w.me, w.context, w.profile, { deepen: depth > 1, depth })
+const shares = (damage, hits) => (cell, foes) => foes.map((foe) => ({ enemyId: foe.id, name: foe.name, damage, shotCell: cell, weapon: null,
+	weaponShots: 0, chips: [], swapTp: 0, boostTp: 0, strengthGain: 0, tpGain: 0, ...(hits === undefined ? {} : { hits }) }))
+const shotsOf = (steps, shots) => steps.filter((step) => step.combo.weaponShots === shots && step.supports.length === 0)
+
+// --- Point 2 : effets sur le lanceur ----------------------------------------------------------------------------------
+
+// dark_katana (`weapon/get-all`) : 7 PT, 2 tirs, portée 1 ; 99 sur la cible, puis sur le LANCEUR une vulnérabilité de 15 % (1 tour,
+// cumulable : modificateurs 5) et 44 dégâts (modificateurs 4).
+const darkKatana = () => weapon(32, "dark_katana", 7, [feature(1, 99, 99), feature(26, 15, 15, 1, 5), feature(1, 44, 44, 0, 4)],
+	{ minRange: 1, maxRange: 1, maxUses: 2, needsLos: true })
+
+test("on the caster (dark_katana): the 44 damage it deals to me are not credited on the target", () => {
+	// Avant : 99 + 44 = 143 par tir sur la cible.
+	const book = new CombatBook([bookItemOf(darkKatana(), false)], 14)
+	const combo = book.read({ strength: 0, magic: 0 }, { distance: 1, los: true, shape: SHAPE.LINE, tp: 14, held: 0, mask: book.maskOf(() => true) })
+	assert.equal(combo.weaponShots, 2)
+	assert.equal(combo.total, 2 * 99)
+})
+
+test("on the caster (dark_katana): my own vulnerability raises the damage I deal myself; my HP, score and lethality count it", () => {
+	// Tir 1 : vulnérabilité 15 % sur moi, puis 44 × 1,15 = 50,6 ; tir 2 : 30 %, 44 × 1,3 = 57,2. Force 100 : × 2 (moteur : la force du
+	// lanceur amplifie aussi le coup sur lui). Avant : rien sur moi.
+	const w = world({ tp: 14, strength: 100, weapons: [darkKatana()] })
+	const step = shotsOf(run(w).trace.candidates, 2)[0]
+	assert.ok(step !== undefined, "two shots are a candidate")
+	near(step.outcome.self, 2 * (50.6 + 57.2), "self damage")
+	near(step.outcome.damage, 2 * 2 * 99)
+	near(step.score, 2 * 2 * 99 - 2 * (50.6 + 57.2), "a sure loss at the price of defense (1)")
+	const after = run(world({ tp: 14, strength: 100, weapons: [darkKatana()] })).result.beam.find((node) => node.steps[0].combo.weaponShots === 2)
+	near(after.state.life, 300 - 2 * (50.6 + 57.2), "my simulated HP lose it")
+	// 100 PV : deux tirs me tueraient (215,6), un seul aussi (101,2) : tout tir est mortel, aucun n'est joué.
+	const weak = run(world({ tp: 14, strength: 100, life: 100, weapons: [darkKatana()] }))
+	for (const candidate of weak.trace.candidates.filter((s) => s.combo.weaponShots > 0)) assert.equal(candidate.lethal, true, candidate.key)
+	assert.equal(weak.result.best.steps[0].combo.weaponShots, 0, "never a shot that kills me")
+})
+
+test("on the caster (dark_katana): my shields reduce the damage I deal myself, my vulnerability raises the enemy's hits on me", () => {
+	// Bouclier absolu 10 (2 tours) : 50,6 − 10 et 57,2 − 10. Danger : 2 coups de 30 de l'ennemi pendant sa phase, sous ma vulnérabilité de
+	// 30 % (1 tour : elle tombe au début de mon tour suivant) et mon bouclier : 2 × (30 × 1,3 − 10) = 58 ; avant : 2 × (30 − 10) = 40.
+	const w = world({ tp: 14, weapons: [darkKatana()], effects: [{ type: 6, value: 10, turns: 2 }], danger: () => 60,
+		parts: shares(60, [{ amount: 30, count: 2, shielded: true }]) })
+	const step = shotsOf(run(w).trace.candidates, 2)[0]
+	near(step.outcome.self, 40.6 + 47.2)
+	near(step.outcome.exposed, 58)
+	const idle = run(w).trace.candidates.find((s) => s.combo.items.length === 0)
+	near(idle.outcome.exposed, 40, "without the shots, no vulnerability")
+	assert.equal(idle.outcome.self ?? 0, 0)
+})
+
+test("on the caster: the simulated turns note a self-hurting shot like the played turn (same score as its step)", () => {
+	// Tours simulés (`expandTurn`, notation élaguée) : le meilleur enchaînement garde ses scores d'étape, recalculés par `stepOf`.
+	const w = world({ tp: 14, mp: 1, weapons: [darkKatana()], enemies: [[7, 5, 5000]] })
+	const result = run(w, 2).result
+	assert.equal(result.depth, 2)
+	let checked = 0
+	for (const node of result.beam) {
+		const second = node.steps[1]
+		if (second.combo.weaponShots === 0) continue
+		checked++
+		assert.ok(second.outcome.self > 0, "the second turn hurts me too")
+		near(second.score, second.outcome.damage - second.outcome.self - 0.5 * second.outcome.exposed, node.key)
+	}
+	assert.ok(checked > 0, "a sequence shoots on turn 2")
+})
+

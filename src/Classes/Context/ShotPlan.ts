@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -275,6 +275,11 @@ function isHitType(type: number): boolean {
 	return type === Effect.DAMAGE || type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID)
 }
 
+/** La feature fait-elle des dégâts selon les PV du lanceur (`LIFE_DAMAGE`, `EffectLifeDamage`) ? Carte de danger et livre. */
+export function isLifeDamageType(type: number): boolean {
+	return type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID)
+}
+
 const multipliedCache = new WeakMap<object, boolean>()
 
 /** L'item a-t-il une feature `DAMAGE` multipliée par le nombre de cibles (`MULTIPLIED_BY_TARGETS`) ? Mémorisé par instance. */
@@ -321,13 +326,13 @@ export function reachesTarget(feature: Feature, summoned: boolean): boolean {
  * (`STACKABLE`) oui ; sinon il remplace celui du même item ; non remplaçable (`NOT_REPLACEABLE`) : il n'est pas reposé. Modificateurs
  * illisibles (objets factices) : cumulable.
  */
-function stacks(feature: Feature): boolean {
+export function featureStacks(feature: Feature): boolean {
 	const modifiers = feature.modifiers
 	return !Number.isInteger(modifiers) || ((modifiers & MODIFIER_STACKABLE) !== 0 && (modifiers & MODIFIER_NOT_REPLACEABLE) === 0)
 }
 
-/** Type de vulnérabilité d'une feature : `STEP_ABSOLUTE`, `STEP_RELATIVE`, ou `STEP_HIT` (0) si elle n'en est pas une. */
-function vulnerabilityKind(type: number): number {
+/** Type de vulnérabilité d'une feature : `STEP_ABSOLUTE`, `STEP_RELATIVE`, ou `STEP_HIT` (0) si elle n'en est pas une. Carte et livre. */
+export function vulnerabilityKind(type: number): number {
 	return type === (Effect.ABSOLUTE_VULNERABILITY ?? ABSOLUTE_VULNERABILITY_ID) ? STEP_ABSOLUTE
 		: type === (Effect.VULNERABILITY ?? VULNERABILITY_ID) ? STEP_RELATIVE : STEP_HIT
 }
@@ -554,7 +559,7 @@ export function threatCandidate(
 		if (feature.type === Effect.POISON) {
 			const tick = mean * poisonFactor
 			const ticks = Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
-			const cumulative = stacks(feature)
+			const cumulative = featureStacks(feature)
 			if (cumulative) poison += tick
 			else poisonOnce += tick
 			addTicks(cumulative ? later : laterOnce, new Array<number>(ticks - 1).fill(tick))
@@ -562,7 +567,7 @@ export function threatCandidate(
 		}
 		const kind = vulnerabilityKind(feature.type)
 		if (kind === STEP_HIT) continue
-		steps.push({ kind, value: mean, stacks: stacks(feature) })
+		steps.push({ kind, value: mean, stacks: featureStacks(feature) })
 		vulnerable = true
 	}
 	const candidate = candidateOf(item, isChip, direct + poison, vulnerable || poisonOnce > 0)

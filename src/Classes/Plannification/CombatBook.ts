@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, ShotItem, areaFactor, areaOffsets, chipUsesOf, isStrengthBoostType, maxUsesOf, selfHitRadius
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, ShotItem, areaFactor, areaOffsets, chipUsesOf,
+	featureStacks, isLifeDamageType, isStrengthBoostType, maxUsesOf, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
 
 /**
@@ -45,6 +46,26 @@ export interface SelfBoost {
 	readonly stacks: boolean
 	/** Le gain dépend de la science du lanceur (`BUFF_STRENGTH`) : livre reconstruit si elle change (`bookFor`). */
 	readonly science: boolean
+}
+
+/** Coup en % de mes PV (`LIFE_DAMAGE` sur le lanceur, `SelfStep.kind`) ; les autres sortes sont celles de `ShotStep` (`ShotPlan.ts`). */
+export const STEP_LIFE = 3
+
+/**
+ * Effet d'un lancer sur son lanceur (feature `ON_CASTER` ; moteur `Attack.applyOnCell` : appliqué au lanceur, facteur de zone 1, dans
+ * l'ordre des features du lancer). `kind` : `STEP_HIT` (dégâts à ma force, `EffectDamage`), `STEP_LIFE` (% de mes PV, `EffectLifeDamage`),
+ * `STEP_RELATIVE` ou `STEP_ABSOLUTE` (vulnérabilité posée sur moi : bouclier négatif, `EffectVulnerability`).
+ */
+export interface SelfStep {
+	readonly kind: number
+	/** Moyenne : dégâts de base, % de PV, ou points de vulnérabilité. */
+	readonly value: number
+	/** Plus grande valeur (`maxValue`) : jet uniforme entre 2 × `value` − `high` et `high`. */
+	readonly high: number
+	/** Vulnérabilité : cumulable à chaque lancer (`featureStacks`) ; sinon un lancer suivant du même item la remplace. */
+	readonly stacks: boolean
+	/** Vulnérabilité : durée en tours, le tour du lancer compris (au moins 1 : elle couvre la phase adverse qui suit). */
+	readonly turns: number
 }
 
 /** Item offensif (arme ou puce) décrit sans API : toute la donnée dont la table a besoin. */
@@ -102,6 +123,11 @@ export interface BookItem {
 	 * 2e arme du combo celle de tous ; les puces, lancées avant les tirs (`TacticalExecution.ts`), n'en lisent aucun. Absent : aucun bonus.
 	 */
 	readonly self?: SelfBoost
+	/**
+	 * Effets de chaque lancer sur moi, dans l'ordre des features (`SelfStep` : dark_katana, 44 dégâts et 15 % de vulnérabilité). La table
+	 * ne les compte pas (ils ne touchent pas la cible) ; le faisceau les retire de mes PV (`selfHurtOf`). Absent : aucun.
+	 */
+	readonly onMe?: readonly SelfStep[]
 }
 
 /**
@@ -154,9 +180,20 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 	const ticks: number[] = []
 	let poisonOnce = false
 	let self = null as SelfBoost | null
+	const onMe: SelfStep[] = []
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.DAMAGE) {
+		// Sur le lanceur (`ON_CASTER`) : rien sur la cible. Dégâts et vulnérabilité sur moi (`onMe`) ; bonus de force d'une arme (`self`).
+		const onCaster = Number.isInteger(feature.modifiers) && (feature.modifiers & MODIFIER_ON_CASTER) !== 0
+		const vulnerability = vulnerabilityKind(feature.type)
+		if (onCaster && mean > 0 && (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type) || vulnerability !== STEP_HIT)) {
+			onMe.push({
+				kind: feature.type === Effect.DAMAGE ? STEP_HIT : isLifeDamageType(feature.type) ? STEP_LIFE : vulnerability, value: mean,
+				high: feature.maxValue, stacks: featureStacks(feature), turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			})
+		} else if (onCaster && !(!isChip && isStrengthBoostType(feature.type))) {
+			continue
+		} else if (feature.type === Effect.DAMAGE) {
 			if (mean > 0) { hits.push(mean); lows.push(Math.max(0, feature.minValue)); highs.push(feature.maxValue) }
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
@@ -185,9 +222,64 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
 		...(ticks.length > 0 ? { ticks } : {}), ...(poisonOnce && ticks.length > 0 ? { poisonOnce } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
-		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self })
+		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe })
 	}
 }
+
+/**
+ * Ce que les lancers `casts` (indices dans `items`, dans l'ordre joué) m'infligent (`BookItem.onMe`), et la vulnérabilité qu'ils me laissent
+ * pour la phase adverse (`marks`, une par lancer cumulable ; un lancer non cumulable remplace celle du même item). Moteur (`EffectDamage`,
+ * `EffectLifeDamage`, `EffectVulnerability`) : un coup vaut sa moyenne × (1 + max(0, force) / 100) (ma force à ce tir : `stats` et les
+ * bonus de force des tirs d'arme d'avant, `BookItem.self`), ou value / 100 × mes PV à ce moment ; × critique 1,3 (chance `stats.critical`) ;
+ * puis mon bouclier relatif moins la vulnérabilité déjà posée sur moi, puis l'absolu, plancher 0 pris sur le jet (`floorMean`). Une
+ * vulnérabilité vaut sa moyenne × critique espéré. Au plus `life` : à 0 PV je meurs, rien ne suit. Sans critique espéré par branche pour
+ * la vulnérabilité d'un lancer critique (sa moyenne est prise pour les lancers suivants).
+ */
+export function selfHurtOf(
+	items: readonly BookItem[], casts: readonly number[], stats: Stats, life: number, shield: Shield
+): { readonly damage: number; readonly relative: number; readonly absolute: number; readonly marks: readonly SelfMark[] } {
+	const chance = stats.critical ?? 0
+	const critical = 1 + (CRITICAL_FACTOR - 1) * chance
+	let damage = 0
+	let gained = 0
+	const marks: SelfMark[] = []
+	const vulnerable = (kind: number): number => {
+		let total = 0
+		for (const mark of marks) total += kind === STEP_RELATIVE ? mark.relative : mark.absolute
+		return total
+	}
+	casts.forEach((index, at) => {
+		const item = items[index]!
+		const steps = item.onMe
+		if (steps !== undefined && damage < life) {
+			for (const step of steps) {
+				if (step.kind === STEP_RELATIVE || step.kind === STEP_ABSOLUTE) {
+					const value = step.value * critical
+					// Non cumulable : il remplace la vulnérabilité que le même item a posée sur moi.
+					const replaced = step.stacks ? -1 : marks.findIndex((mark) => mark.item === index && mark.kind === step.kind)
+					const mark: SelfMark = { item: index, kind: step.kind, turns: step.turns, relative: step.kind === STEP_RELATIVE ? value : 0,
+						absolute: step.kind === STEP_ABSOLUTE ? value : 0 }
+					if (replaced >= 0) marks[replaced] = mark
+					else marks.push(mark)
+					continue
+				}
+				const scale = step.kind === STEP_LIFE ? Math.max(0, life - damage) / 100 : 1 + Math.max(0, stats.strength + (item.isWeapon ? gained : 0)) / 100
+				const keep = scale * (1 - Math.min(100, (shield.relative || 0) - vulnerable(STEP_RELATIVE)) / 100)
+				const absolute = (shield.absolute || 0) - vulnerable(STEP_ABSOLUTE)
+				const low = (2 * step.value - step.high) * keep
+				const high = step.high * keep
+				const plain = floorMean(low, high, absolute)
+				damage += chance > 0 ? (1 - chance) * plain + chance * floorMean(low * CRITICAL_FACTOR, high * CRITICAL_FACTOR, absolute) : plain
+			}
+		}
+		// Non cumulable : seul le 1er tir de l'arme pose son bonus (les suivants le remplacent), comme la table.
+		if (item.self !== undefined && (item.self.stacks || casts.indexOf(index) === at)) gained += item.self.gain
+	})
+	return { damage: Math.min(Math.max(0, life), damage), relative: vulnerable(STEP_RELATIVE), absolute: vulnerable(STEP_ABSOLUTE), marks }
+}
+
+/** Vulnérabilité qu'un lancer de l'item `item` a posée sur moi (`selfHurtOf`) : sorte, valeur, durée (le tour du lancer compris). */
+export interface SelfMark { readonly item: number; readonly kind: number; readonly turns: number; readonly relative: number; readonly absolute: number }
 
 /** Force gagnée sur le lanceur après `shots` tirs de l'arme (`SelfBoost`) : `gain` par tir si cumulable, sinon une fois ; `low` : jet minimal. */
 export function selfGain(item: BookItem, shots: number, low = false): number {
@@ -399,6 +491,8 @@ export class CombatBook {
 	readonly splashGroups: readonly SplashGroup[]
 	/** Une arme au moins pose un bonus de force sur son lanceur (`BookItem.self`) ; faux : rien n'en lit. */
 	readonly selfBoosted: boolean
+	/** Un item au moins a un effet sur moi (`BookItem.onMe`) ; faux : `selfHurtOf` n'est jamais appelé. */
+	readonly hurtsMe: boolean
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
 	private readonly splashBits: number
@@ -432,6 +526,7 @@ export class CombatBook {
 		this.splashBits = splashBits
 		this.splashGroups = [...groups].map(([of, levels]) => ({ of, levels }))
 		this.selfBoosted = items.some((item) => item.self !== undefined)
+		this.hurtsMe = items.some((item) => item.onMe !== undefined)
 		// Classes (distance, ligne de vue, alignement) : seul compte l'ensemble des items utilisables, partagé entre classes.
 		this.classUsable = new Int32Array((maxDistance + 1) * 2 * 3)
 		for (let distance = 0; distance <= maxDistance; distance++) {
@@ -463,7 +558,8 @@ export class CombatBook {
 			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0,
 			(item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`) +
 			(item.self === undefined ? "" : `B${item.self.gain}/${item.self.low}/${item.self.turns}/${item.self.stacks ? 1 : 0}`) +
-			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}${item.poisonOnce === true ? "O" : ""}`)
+			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}${item.poisonOnce === true ? "O" : ""}`) +
+			(item.onMe === undefined ? "" : `M${item.onMe.map((step) => `${step.kind}:${step.value}:${step.high}:${step.stacks ? 1 : 0}:${step.turns}`).join("+")}`)
 		].join(",")).join(";")
 	}
 
