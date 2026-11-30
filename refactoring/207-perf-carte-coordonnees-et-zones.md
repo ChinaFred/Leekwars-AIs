@@ -10,7 +10,7 @@ depend_de: [05, 104]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 207 · Économies d'opérations de la carte : coordonnées en champs, zones à la demande
 
