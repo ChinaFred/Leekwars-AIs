@@ -313,19 +313,24 @@ test("expected heal is memoized per enemy: a depth-3 beam reads each heal chip's
 // Moi en (6,5) avec 1 PM (plusieurs tours 1 : le niveau 2 s'ouvre), arme 2 x 20 ; soigneur immobile, pistolet 3 PT x 20 (portée 1-10), 10 PT,
 // cure 4 PT. Carte du jeu (`buildThreatMap`) : 60 sur chacune de mes cases à 10 PT, 40 à 6 PT. Tour réel : 60 (majorant) ; tour simulé 2 : 40
 // s'il se soigne (vivant et blessé après mon tour), 60 sinon.
-function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)], effects = [] } = {}) {
-	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0 }]], effects })
+// `observed` : ses PT (`tp`) lus par la mémoire comme au début de mon tour (`updateThreatMap`, fiche 211) ; sinon inconnus (soin sans borne).
+function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)], effects = [], tp = 10, observed = false } = {}) {
+	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0, tp }]], effects })
 	const enemy = w.foes[0]
 	const pistol = { id: 50, name: "pistol", cost: 3, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 4, area: 1, features }
 	const mapAt = (tp) => buildThreatMap(w.me, w.context.reachable, [{
 		id: enemy.id, name: enemy.name, strength: 0, tp, weapon: pistol, otherWeapons: [], chips: [], boosts: [],
 		reachable: computeReachableCells(enemy, 0, 1, { ignoreEntityId: w.me.id })
 	}], 1)
-	w.context.threat = mapAt(10)
+	w.context.threat = mapAt(tp)
 	const memory = new EnemyMemory()
 	memory.identify(enemy, 1)
+	if (observed) {
+		memory.updateReachable(w.me, [], [enemy], 1)
+		memory.updateThreatMap(w.me, [enemy], 1)
+	}
 	const best = () => planBeam(w.me, w.context, w.profile, {
-		depth: 2, deepen: true, mover: stayStill, healOf: (id) => memory.expectedHeal(id), healCastsOf: (id) => memory.healCasts(id)
+		depth: 2, deepen: true, mover: stayStill, healOf: (id) => memory.expectedHeal(id), healSpentOf: (id) => memory.healSpent(id)
 	}).result.best
 	return { w, mapAt, steps: () => best().steps, best }
 }
@@ -343,6 +348,18 @@ test("enemy heal costs TP (fiche 209): a healer of 10 TP whose cure costs 4 TP t
 	assert.equal(paidHealerWorld({ chips: [cureOf(2)] }).steps()[1].cellDanger, 50)
 	// Garde : sans puce de soin, rien ne change.
 	assert.equal(paidHealerWorld().steps()[1].cellDanger, 60)
+})
+
+// Fiche 211 : son soin est borné par ses PT. Deux cures de 6 PT à cadence 1 : à 10 PT, une seule (plan à 4 PT : un tir de 20 ; avant :
+// 12 PT retirés, part 0) ; à 12 PT, les deux prennent vraiment tous ses PT : part 0 (garde).
+test("enemy heal bounded by its TP (fiche 211): a healer of 10 TP with two cures of 6 TP casts one and still threatens with 4 TP", () => {
+	const cures = [chip(40, "cure", 6, 1, [feature(2, 30, 30)]), chip(41, "cure2", 6, 1, [feature(2, 30, 30)])]
+	const ten = paidHealerWorld({ chips: cures, observed: true })
+	assert.equal(ten.mapAt(4).dangerAt(ten.w.me.cell), 20)
+	const [real, simulated] = ten.steps()
+	assert.equal(real.cellDanger, 60, "tour réel : la carte du tour")
+	assert.equal(simulated.cellDanger, 20, "tour simulé 2 : une cure, plan à 10 - 6 = 4 PT (avant : 0)")
+	assert.equal(paidHealerWorld({ chips: cures, tp: 12, observed: true }).steps()[1].cellDanger, 0, "12 PT : les deux cures, plus un PT")
 })
 
 test("enemy heal costs TP only when it heals: at full life and out of my reach it keeps its TP; hit by my turn, it heals and loses them", () => {

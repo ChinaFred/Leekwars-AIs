@@ -188,7 +188,7 @@ actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 50 % d
 les recharges, les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
-(`EnemyMemory.expectedHeal`) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
+(`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
@@ -238,7 +238,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur
   atteinte et raison d'un arrêt.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT
-  moyens qu'il prend à leurs tirs (`healTpSpent`) ; absente sans soigneur.
+  moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données

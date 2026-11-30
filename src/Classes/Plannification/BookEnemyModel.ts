@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
-import type { HealCast } from "../Context/EnemyMemory.js"
+import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyThreat, ThreatMap } from "../Context/ThreatMap.js"
@@ -143,27 +143,6 @@ export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["par
 	return entry === null || entry.parts === undefined ? NO_PARTS : entry.parts
 }
 
-/** PT qu'une phase adverse simulée retire des tirs d'un ennemi pour son soin (`less`), avec leur probabilité (`weight`, somme 1). */
-export interface HealTp { readonly less: number; readonly weight: number }
-
-/**
- * PT que le soin simulé d'un ennemi prend à ses tirs, à chaque phase adverse simulée où il se soigne (`BookBeam`) : chaque puce de son
- * soin (`HealCast`) est lancée à sa cadence, indépendamment des autres. Même hypothèse que le soin attendu (`EnemyMemory.healModelOf`,
- * Σ cadence × soin moyen) : une puce de cadence 1 (cooldown 0 ou 1) est lancée à chaque phase, une de cooldown 2 une phase sur deux.
- */
-export function healTpSpent(casts: readonly HealCast[]): readonly HealTp[] {
-	let spread: HealTp[] = [{ less: 0, weight: 1 }]
-	for (const { cost, rate } of casts) {
-		const next = new Map<number, number>()
-		for (const { less, weight } of spread) {
-			if (rate < 1) next.set(less, (next.get(less) ?? 0) + weight * (1 - rate))
-			next.set(less + cost, (next.get(less + cost) ?? 0) + weight * rate)
-		}
-		spread = [...next].map(([less, weight]) => ({ less, weight }))
-	}
-	return spread
-}
-
 /**
  * Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case, ticks de poison à venir de ce plan (`EnemyThreat.later`) et ses
  * coups (`ShotPlan.hits`, nombre de chaque coup pondéré par la probabilité de sa dépense : l'exposé sous mes boucliers est linéaire en
@@ -172,7 +151,7 @@ export function healTpSpent(casts: readonly HealCast[]): readonly HealTp[] {
 export interface HealingPart { readonly damage: number; readonly later: readonly number[]; readonly hits?: readonly ShotHit[] }
 
 /**
- * Part de l'ennemi `enemyId` sur cette case connue quand son soin lui prend des PT (`spent`, `healTpSpent`) : espérance des plans relus à
+ * Part de l'ennemi `enemyId` sur cette case connue quand son soin lui prend des PT (`spent`, `EnemyMemory.healModelOf`) : espérance des plans relus à
  * PT réduits sur la carte de la case (`ThreatMap.withFewerTp` : même case de tir, mêmes items qui touchent). Null : aucune part de cet
  * ennemi, ou relecture impossible (carte faite à la main) : la part de la carte reste.
  */
