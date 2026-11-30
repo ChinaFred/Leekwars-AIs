@@ -118,3 +118,54 @@ test("on the caster: the simulated turns note a self-hurting shot like the playe
 	assert.ok(checked > 0, "a sequence shoots on turn 2")
 })
 
+// --- Point 3 : cibles des effets (moteur `Attack.filterTarget`), dégâts selon mes PV, multipliés par le nombre de cibles ----------------
+
+// burning (`chip/get-all`) : dégâts 78 à 87 et poison 78 à 87 (1 tour) sur les ennemis INVOCATIONS seulement (cibles 17) ; portée 4 à 6.
+const burning = () => chip(105, "burning", 5, 2, [feature(1, 78, 87, 0, 0, 17), feature(13, 78, 87, 1, 1, 17), feature(16, 0, 0, 0, 0, 22)],
+	{ minRange: 4, maxRange: 6, area: 5, needsLos: true })
+// repotting (`chip/get-all`) : 18 à 20 de dégâts sur les alliés, le lanceur et les invocations (cibles 22), jamais sur un ennemi.
+const repotting = () => chip(157, "repotting", 4, 2, [feature(11, 0, 0, 0, 0, 22), feature(1, 18, 20, 0, 0, 22)], { minRange: 1, maxRange: 14 })
+
+test("targets: burning hurts enemy summons only, repotting no enemy at all; neither is credited on a leek", () => {
+	// Avant : 82,5 de dégâts (et son poison) crédités sur un poireau ; repotting : 19 sur tout ennemi.
+	const leek = run(world({ tp: 9, chips: [burning(), repotting()], enemies: [[11, 5, 1000]] }))
+	for (const step of leek.trace.candidates) assert.equal(step.combo.items.length, 0, step.key)
+	const bulb = run(world({ tp: 9, chips: [burning(), repotting()], enemies: [[11, 5, 1000, { summoned: true }]] }))
+	const shot = bulb.trace.candidates.find((step) => step.combo.items.length > 0)
+	assert.ok(shot !== undefined, "burning is cast on a summon")
+	assert.deepEqual(shot.combo.items.map((i) => bulb.catalog.book.items[i].ref.name), ["burning"])
+	near(shot.outcome.damage, 82.5 + 82.5, "damage and poison on the summon")
+})
+
+// punishment (`chip/get-all`) : 25 % de mes PV sur la cible, puis 75 % de mes PV sur moi (`LIFE_DAMAGE`, modificateurs 4) ; portée 1.
+const punishment = () => chip(114, "punishment", 5, 3, [feature(28, 25, 25), feature(28, 75, 75, 0, 4)], { minRange: 1, maxRange: 1, needsLos: true })
+
+test("life damage (punishment): 25 % of my HP on the target, 75 % of what I keep on me; my strength plays no part", () => {
+	// Moteur (`EffectLifeDamage`) : (valeur / 100) × PV du lanceur, ni force ni nombre de cibles. 300 PV : 75 sur la cible, 225 sur moi
+	// (mes PV après le 1er effet). Avant : aucun dégât (pas de feature `DAMAGE`), puce ignorée.
+	const w = world({ tp: 5, strength: 200, chips: [punishment()] })
+	const step = run(w).trace.candidates.find((s) => s.combo.items.length > 0)
+	assert.ok(step !== undefined, "punishment is a candidate")
+	near(step.outcome.damage, 75)
+	near(step.outcome.self, 225)
+	const book = new CombatBook([bookItemOf(punishment(), true)], 5)
+	const query = { distance: 1, los: true, shape: SHAPE.LINE, tp: 5, held: -1, mask: book.maskOf(() => true) }
+	near(book.read({ strength: 0, magic: 0, life: 120 }, query).total, 30, "a fifth of the HP: a fifth of the damage")
+})
+
+// plasma (`chip/get-all`) : 37 à 39 de dégâts multipliés par le nombre de cibles de sa zone (en plus de 2, cibles 31 : tout le monde) ;
+// portée 0 à 6.
+const plasma = () => chip(143, "plasma", 9, 3, [feature(1, 37, 39, 0, 2)], { minRange: 0, maxRange: 6, area: 6, needsLos: true })
+
+test("multiplied by targets (plasma): cast on an enemy with another one in its zone, each hit counts both", () => {
+	// Moteur (`Attack.applyOnCell`, `EffectDamage`) : targetCount = entités de la zone que ses cibles retiennent, la cible comprise. Avant : 38.
+	const alone = run(world({ tp: 9, chips: [plasma()], enemies: [[10, 5, 1000]] })).trace.candidates.find((s) => s.combo.items.length > 0)
+	near(alone.outcome.damage, 38)
+	const pair = run(world({ tp: 9, chips: [plasma()], enemies: [[10, 5, 1000], [11, 5, 1000]] }))
+	const onFirst = pair.trace.candidates.find((s) => s.combo.items.length > 0 && s.target.enemy.id === 2)
+	near(onFirst.outcome.damage, 2 * 38, "the second enemy is in the plus zone of the first")
+	const apart = run(world({ tp: 9, chips: [plasma()], enemies: [[10, 5, 1000], [12, 6, 1000]] }))
+	const single = apart.trace.candidates.find((s) => s.combo.items.length > 0 && s.target.enemy.id === 2)
+	near(single.outcome.damage, 38, "(12, 6) is outside the plus zone of (10, 5)")
+})
+

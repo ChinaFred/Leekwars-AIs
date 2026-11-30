@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, ShotItem, areaFactor, areaOffsets, chipUsesOf,
-	featureStacks, isLifeDamageType, isStrengthBoostType, maxUsesOf, selfHitRadius, vulnerabilityKind
+	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, ShotItem,
+	areaFactor, areaOffsets, chipUsesOf, featureStacks, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesTarget, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
 
 /**
@@ -18,15 +18,30 @@ import {
 
 export type ScaleStat = "strength" | "magic" | "fixed"
 
-/** Boucliers de la cible : relatif en % (au plus 100), absolu en points, appliqués par feature ; négatifs : la cible est vulnérable. */
-export interface Shield { readonly relative: number; readonly absolute: number }
+/**
+ * La cible d'une table : boucliers relatif en % (au plus 100) et absolu en points, appliqués par feature (négatifs : la cible est
+ * vulnérable) ; `summoned` : une invocation (cibles des features, `reachesTarget` : table des items contre les invocations,
+ * `CombatBook.summonItems`) ; `counts` : nombre de cibles de la zone de chaque item multiplié (`BookItem.multiplied`, par indice ; absent : 1).
+ */
+export interface Shield {
+	readonly relative: number
+	readonly absolute: number
+	readonly summoned?: boolean
+	readonly counts?: readonly number[]
+}
 export const NO_SHIELD: Shield = { relative: 0, absolute: 0 }
 
 /**
  * Statistiques du tireur lues par la table. `critical` : chance de critique (agilité / 1000, plafonnée à 1, `criticalChanceOf`) ; absente :
  * 0. Moteur (`EffectDamage`, `EffectPoison`) : le critique multiplie le coup par 1,3 AVANT les boucliers de la cible.
  */
-export interface Stats { readonly strength: number; readonly magic: number; readonly critical?: number }
+export interface Stats {
+	readonly strength: number
+	readonly magic: number
+	readonly critical?: number
+	/** Mes PV : dégâts selon mes PV (`BookItem.life`, `EffectLifeDamage`) ; absents : 0. Lus par la table seulement si un item en a. */
+	readonly life?: number
+}
 
 export interface DamageByStat { readonly strength: number; readonly magic: number; readonly fixed: number }
 
@@ -77,6 +92,16 @@ export interface BookItem {
 	readonly hits: readonly number[]
 	/** Plus petite valeur (`minValue`) de chaque feature DAMAGE, même rang que `hits` : jet minimal d'un coup (`BookBeam.ts`) ; vide : poison pur. */
 	readonly lows: readonly number[]
+	/**
+	 * Même rang que `hits` : coup selon mes PV (`LIFE_DAMAGE`, moteur `EffectLifeDamage` : valeur en % × mes PV / 100 × critique, ni force ni
+	 * nombre de cibles ; mes PV au début du tour, `Stats.life`). Absent : aucun.
+	 */
+	readonly life?: readonly boolean[]
+	/**
+	 * Même rang que `hits` : coup multiplié par le nombre de cibles de la zone (`MULTIPLIED_BY_TARGETS`, `EffectDamage` : avant les boucliers ;
+	 * `Shield.counts`). Absent : aucun.
+	 */
+	readonly multiplied?: readonly boolean[]
 	/**
 	 * Plus grande valeur (`maxValue`) de chaque feature DAMAGE, même rang que `hits` : le jet est uniforme entre `2 × hit − high` et `high`
 	 * (plancher exact sous un bouclier absolu, `itemNet`). Absent (items décrits à la main) : coup de valeur fixe `hit`.
@@ -172,10 +197,12 @@ export const MAX_BOOK_ITEMS = 31
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
  * lanceur ; plusieurs (aucune arme du jeu) : gains additionnés, durée la plus longue, cumulable si toutes le sont.
  */
-export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookItem | null {
+export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summoned = false): BookItem | null {
 	const hits: number[] = []
 	const lows: number[] = []
 	const highs: number[] = []
+	const life: boolean[] = []
+	const multiplied: boolean[] = []
 	const poisonHits: number[] = []
 	const ticks: number[] = []
 	let poisonOnce = false
@@ -193,8 +220,16 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 			})
 		} else if (onCaster && !(!isChip && isStrengthBoostType(feature.type))) {
 			continue
-		} else if (feature.type === Effect.DAMAGE) {
-			if (mean > 0) { hits.push(mean); lows.push(Math.max(0, feature.minValue)); highs.push(feature.maxValue) }
+		} else if (!onCaster && !reachesTarget(feature, summoned)) {
+			// Cibles de la feature (moteur `Attack.filterTarget`) : ni les ennemis, ni cette sorte de cible (invocation ou non) : rien sur elle.
+			continue
+		} else if (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type)) {
+			if (mean > 0) {
+				hits.push(mean); lows.push(Math.max(0, feature.minValue)); highs.push(feature.maxValue)
+				life.push(feature.type !== Effect.DAMAGE)
+				// Seul `EffectDamage` lit le nombre de cibles (`multipliedTargets`).
+				multiplied.push(feature.type === Effect.DAMAGE && Number.isInteger(feature.modifiers) && (feature.modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) !== 0)
+			}
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
 			const turns = Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
@@ -221,9 +256,19 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 		ref: item, isWeapon: !isChip, hits, lows, highs, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
 		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
 		...(ticks.length > 0 ? { ticks } : {}), ...(poisonOnce && ticks.length > 0 ? { poisonOnce } : {}),
+		...(!poison && life.includes(true) ? { life } : {}), ...(!poison && multiplied.includes(true) ? { multiplied } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe })
 	}
+}
+
+/**
+ * Item qui ne fait rien sur une sorte de cible (`bookItemOf` null pour elle, pas pour l'autre) : mêmes coût, portées, lancers, effets sur
+ * moi, sans dégâts ni poison ; la table ne le propose jamais (`CombatTable`, items bloqués). Garde les rangs des deux listes du livre.
+ */
+export function inertOf(item: BookItem): BookItem {
+	const { poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, ...rest } = item
+	return { ...rest, hits: [], lows: [], highs: [] }
 }
 
 /**
@@ -384,7 +429,7 @@ export function boostedStats(stats: Stats, boosts: readonly Boost[], offset = 0)
 		if (boost.stat === "strength") strength += boost.value
 		else magic += boost.value
 	}
-	return stats.critical === undefined ? { strength, magic } : { strength, magic, critical: stats.critical }
+	return { ...stats, strength, magic }
 }
 
 interface State {
@@ -407,11 +452,17 @@ function scaled(item: BookItem, stats: Stats): number {
 	return item.stat === "strength" ? 1 + stats.strength / 100 : item.stat === "magic" ? 1 + stats.magic / 100 : 1
 }
 
-/** Dégâts bruts d'un item à `stats` (somme des features × (1 + statistique / 100)), critiques espérés compris ; sans le poison d'un item mixte. */
-function itemRaw(item: BookItem, stats: Stats): number {
+/**
+ * Dégâts bruts d'un item à `stats` (somme des features × (1 + statistique / 100), ou × mes PV / 100 pour un coup selon mes PV, × `count` pour
+ * un coup multiplié), critiques espérés compris ; sans le poison d'un item mixte.
+ */
+function itemRaw(item: BookItem, stats: Stats, count = 1): number {
+	const scale = scaled(item, stats)
 	let base = 0
-	for (const hit of item.hits) base += hit
-	return base * scaled(item, stats) * (1 + (CRITICAL_FACTOR - 1) * (stats.critical ?? 0))
+	item.hits.forEach((hit, j) => {
+		base += hit * (item.life?.[j] === true ? (stats.life ?? 0) / 100 : scale) * (item.multiplied?.[j] === true ? count : 1)
+	})
+	return base * (1 + (CRITICAL_FACTOR - 1) * (stats.critical ?? 0))
 }
 
 /**
@@ -432,15 +483,15 @@ function mixedPoison(item: BookItem, stats: Stats): number {
  */
 interface Cast { readonly net: number; readonly direct: number; readonly poison: number; readonly once: number }
 
-function castOf(item: BookItem, stats: Stats, shield: Shield): Cast {
+function castOf(item: BookItem, stats: Stats, shield: Shield, count = 1): Cast {
 	if (item.poison === true) {
 		const raw = itemRaw(item, stats)
 		return item.poisonOnce === true ? { net: 0, direct: 0, poison: 0, once: raw } : { net: raw, direct: raw, poison: 0, once: 0 }
 	}
-	const direct = directNet(item, stats, shield)
+	const direct = directNet(item, stats, shield, count)
 	const poison = mixedPoison(item, stats)
-	return item.poisonOnce === true ? { net: direct, direct: itemRaw(item, stats), poison: 0, once: poison }
-		: { net: direct + poison, direct: itemRaw(item, stats), poison, once: 0 }
+	return item.poisonOnce === true ? { net: direct, direct: itemRaw(item, stats, count), poison: 0, once: poison }
+		: { net: direct + poison, direct: itemRaw(item, stats, count), poison, once: 0 }
 }
 
 /** Espérance de max(0, X − `shield`) pour X uniforme sur [`low`, `high`] (jet du moteur : `value1 + jet × value2`). */
@@ -462,16 +513,21 @@ function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
 	return directNet(item, stats, shield) + mixedPoison(item, stats)
 }
 
-/** Dégâts nets des seules features DAMAGE d'un lancer (`itemNet` sans le poison). */
-function directNet(item: BookItem, stats: Stats, shield: Shield): number {
+/**
+ * Dégâts nets des seules features DAMAGE et LIFE_DAMAGE d'un lancer (`itemNet` sans le poison) ; `count` : nombre de cibles de sa zone pour
+ * un coup multiplié (`BookItem.multiplied`).
+ */
+function directNet(item: BookItem, stats: Stats, shield: Shield, count = 1): number {
 	const relative = Math.min(100, shield.relative || 0)
 	const absolute = shield.absolute || 0
-	const keep = scaled(item, stats) * (1 - relative / 100)
+	const kept = 1 - relative / 100
+	const strength = scaled(item, stats) * kept
 	const chance = stats.critical ?? 0
 	let net = 0
 	item.hits.forEach((hit, j) => {
 		const high = item.highs?.[j] ?? hit
 		const low = 2 * hit - high
+		const keep = (item.life?.[j] === true ? (stats.life ?? 0) / 100 * kept : strength) * (item.multiplied?.[j] === true ? count : 1)
 		const plain = floorMean(low * keep, high * keep, absolute)
 		net += chance > 0 ? (1 - chance) * plain + chance * floorMean(low * keep * CRITICAL_FACTOR, high * keep * CRITICAL_FACTOR, absolute) : plain
 	})
@@ -493,6 +549,18 @@ export class CombatBook {
 	readonly selfBoosted: boolean
 	/** Un item au moins a un effet sur moi (`BookItem.onMe`) ; faux : `selfHurtOf` n'est jamais appelé. */
 	readonly hurtsMe: boolean
+	/**
+	 * Items contre une invocation, même rang que `items` (contre un poireau) : présents seulement si les cibles d'une feature distinguent
+	 * les deux sortes (`reachesTarget` ; burning : dégâts sur les invocations seules). Une table par sorte (`Shield.summoned`).
+	 */
+	readonly summonItems?: readonly BookItem[]
+	/** Un item au moins fait des dégâts selon mes PV (`BookItem.life`) : la clé des tables lit `Stats.life`. */
+	readonly lifeScaled: boolean
+	/** Un item au moins a un coup multiplié par le nombre de cibles (`BookItem.multiplied`) : la clé des tables lit `Shield.counts`. */
+	readonly multiplies: boolean
+	/** Items sans effet sur un poireau (`inertOf`), sur une invocation : jamais proposés par leur table. */
+	readonly inertLeek: number
+	readonly inertSummon: number
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
 	private readonly splashBits: number
@@ -502,8 +570,15 @@ export class CombatBook {
 	/** Tables construites depuis la création du livre (mesure). */
 	tablesBuilt = 0
 
-	constructor(items: readonly BookItem[], maxTp: number) {
+	constructor(items: readonly BookItem[], maxTp: number, summonItems?: readonly BookItem[]) {
 		this.items = items
+		if (summonItems !== undefined && summonItems.length === items.length) this.summonItems = summonItems
+		const all = this.summonItems === undefined ? items : [...items, ...this.summonItems]
+		this.lifeScaled = all.some((item) => item.life !== undefined)
+		this.multiplies = all.some((item) => item.multiplied !== undefined)
+		const inert = (list: readonly BookItem[]): number => list.reduce((bits, item, i) => item.hits.length === 0 ? bits | (1 << i) : bits, 0)
+		this.inertLeek = inert(items)
+		this.inertSummon = this.summonItems === undefined ? this.inertLeek : inert(this.summonItems)
 		this.maxTp = Math.max(0, Math.floor(maxTp))
 		this.key = CombatBook.keyOf(items, this.maxTp)
 		this.rowRadix = items.length + 3
@@ -559,7 +634,8 @@ export class CombatBook {
 			(item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`) +
 			(item.self === undefined ? "" : `B${item.self.gain}/${item.self.low}/${item.self.turns}/${item.self.stacks ? 1 : 0}`) +
 			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}${item.poisonOnce === true ? "O" : ""}`) +
-			(item.onMe === undefined ? "" : `M${item.onMe.map((step) => `${step.kind}:${step.value}:${step.high}:${step.stacks ? 1 : 0}:${step.turns}`).join("+")}`)
+			(item.onMe === undefined ? "" : `M${item.onMe.map((step) => `${step.kind}:${step.value}:${step.high}:${step.stacks ? 1 : 0}:${step.turns}`).join("+")}`) +
+			(item.life === undefined ? "" : `L${item.life.map(Number).join("")}`) + (item.multiplied === undefined ? "" : `X${item.multiplied.map(Number).join("")}`)
 		].join(",")).join(";")
 	}
 
@@ -584,7 +660,9 @@ export class CombatBook {
 
 	/** Table pour cet état de statistiques (mémoïsée : construite à la première lecture, une fois par état). */
 	at(stats: Stats, shield: Shield = NO_SHIELD): CombatTable {
-		const key = `${STATS_KEY(stats)}|${shield.relative}|${shield.absolute}`
+		// Mes PV, la sorte de la cible et les nombres de cibles ne font une autre table que si un item les lit.
+		const key = `${STATS_KEY(stats)}|${shield.relative}|${shield.absolute}` + (this.lifeScaled ? `|L${stats.life ?? 0}` : "") +
+			(this.summonItems !== undefined && shield.summoned === true ? "|S" : "") + (this.multiplies && shield.counts !== undefined ? `|C${shield.counts.join(",")}` : "")
 		let table = this.tables.get(key)
 		if (table === undefined) {
 			this.tables.set(key, table = new CombatTable(this, stats, shield))
@@ -653,9 +731,11 @@ export class CombatBook {
 			if (factor === null) factor = f
 			return Math.abs(f - factor) > 1e-9
 		}
-		for (const item of this.items) {
+		for (const item of this.summonItems === undefined ? this.items : [...this.items, ...this.summonItems]) {
 			if (differs(factorOf(item.stat))) return true
 			if (item.ticks !== undefined && item.poison !== true && differs(factorOf("magic"))) return true
+			// Coup selon mes PV : la force ne le change pas.
+			if (item.life !== undefined && differs(1)) return true
 		}
 		return false
 	}
@@ -671,15 +751,16 @@ export class CombatBook {
 	 * la 1re arme (`State.gained`) ; le 1er tir ne lit pas le sien (le moteur pose les dégâts avant le bonus). Les puces, lancées avant
 	 * les tirs (`TacticalExecution.ts`), lisent `stats` : la table est exacte pour l'ordre joué (puces, 1re arme, 2e arme).
 	 */
-	buildOption(stats: Stats, shield: Shield, usable: number, held: number, weapons: readonly number[]): Array<State | null> {
-		const { items, maxTp } = this
+	buildOption(stats: Stats, shield: Shield, usable: number, held: number, weapons: readonly number[], items: readonly BookItem[] = this.items): Array<State | null> {
+		const { maxTp } = this
+		const countOf = (index: number): number => shield.counts?.[index] ?? 1
 		let states: Array<State | undefined> = new Array(maxTp + 1)
 		states[0] = EMPTY_STATE
 		// Combo à arme : seuls des états avec au moins un tir de chaque arme (un état sans arme au même coût exact masquerait le combo à arme).
 		for (const option of weapons) {
 			const weapon = items[option]!
 			const equip = option !== held ? 1 : 0
-			const cast = castOf(weapon, stats, shield)
+			const cast = castOf(weapon, stats, shield, countOf(option))
 			const next: Array<State | undefined> = new Array(maxTp + 1)
 			for (let cost = 0; cost <= maxTp; cost++) {
 				const base = states[cost]
@@ -694,8 +775,8 @@ export class CombatBook {
 					this.work++
 					const at = cost + equip + shots * weapon.cost
 					if (exact) {
-						const force = { strength: stats.strength + base.gained + selfGain(weapon, shots - 1), magic: stats.magic }
-						const shot = castOf(weapon, force, shield)
+						const force = { ...stats, strength: stats.strength + base.gained + selfGain(weapon, shots - 1), critical: 0 }
+						const shot = castOf(weapon, force, shield, countOf(option))
 						net += shot.net
 						brut += shot.direct
 						poison += shot.poison
@@ -712,7 +793,7 @@ export class CombatBook {
 		for (let i = 0; i < items.length; i++) {
 			const chip = items[i]!
 			if (chip.isWeapon || (usable & (1 << i)) === 0) continue
-			const one = castOf(chip, stats, shield)
+			const one = castOf(chip, stats, shield, countOf(i))
 			const casts = Math.min(chip.uses, Math.floor(maxTp / chip.cost))
 			for (let cast = 0; cast < casts; cast++) {
 				const next = states.slice()
@@ -767,7 +848,7 @@ export class CombatBook {
 		}
 	}
 
-	comboOf(state: State | null): Combo {
+	comboOf(state: State | null, items: readonly BookItem[] = this.items): Combo {
 		if (state === null) return EMPTY_COMBO
 		let minRange = 0
 		let maxRange = Infinity
@@ -776,7 +857,7 @@ export class CombatBook {
 		let base = 0
 		for (let at = 0; at < state.items.length; at++) {
 			const index = state.items[at]!
-			const item = this.items[index]!
+			const item = items[index]!
 			minRange = Math.max(minRange, item.minRange, item.selfRadius ? item.selfRadius + 1 : 0)
 			maxRange = Math.min(maxRange, item.maxRange)
 			needsLos ||= item.needsLos
@@ -799,15 +880,23 @@ export class CombatBook {
 /** Lecture par index pour un état de statistiques. */
 export class CombatTable {
 	private readonly cache = new Map<number, Array<Combo>>()
+	/** Items de la table : contre une invocation, ceux du livre pour elle (`CombatBook.summonItems`) ; sinon ceux contre un poireau. */
+	readonly items: readonly BookItem[]
+	/** Items sans effet sur cette sorte de cible (`inertOf`) : retirés des utilisables. */
+	private readonly inert: number
 
-	constructor(private readonly book: CombatBook, readonly stats: Stats, readonly shield: Shield) {}
+	constructor(private readonly book: CombatBook, readonly stats: Stats, readonly shield: Shield) {
+		const summon = shield.summoned === true && book.summonItems !== undefined
+		this.items = summon ? book.summonItems! : book.items
+		this.inert = summon ? book.inertSummon : book.inertLeek
+	}
 
 	read(query: BookQuery): Combo {
 		const book = this.book
 		const distance = query.distance
 		if (!(distance >= 0 && distance <= book.maxDistance) || !(query.tp > 0)) return EMPTY_COMBO
 		const tp = Math.min(Math.floor(query.tp), book.maxTp)
-		const usable = book.usableAt(distance, query.los, query.shape) & query.mask
+		const usable = book.usableAt(distance, query.los, query.shape) & query.mask & ~this.inert
 		const option = query.weapon ?? ANY
 		const key = ((usable * book.rowRadix + query.held + 1) * book.rowRadix) + option + 2
 		let row = this.cache.get(key)
@@ -822,7 +911,7 @@ export class CombatTable {
 	row(query: Omit<BookQuery, "tp">): readonly Combo[] | null {
 		const book = this.book
 		if (!(query.distance >= 0 && query.distance <= book.maxDistance)) return null
-		const usable = book.usableAt(query.distance, query.los, query.shape) & query.mask
+		const usable = book.usableAt(query.distance, query.los, query.shape) & query.mask & ~this.inert
 		const option = query.weapon ?? ANY
 		const key = ((usable * book.rowRadix + query.held + 1) * book.rowRadix) + option + 2
 		let row = this.cache.get(key)
@@ -843,7 +932,7 @@ export class CombatTable {
 				for (let b = a + 1; b < weapons.length; b++) options.push(weapons[b] === held ? [weapons[b]!, weapons[a]!] : [weapons[a]!, weapons[b]!])
 			}
 		} else if (option >= 0 && (usable & (1 << option)) === 0) return new Array(book.maxTp + 1).fill(EMPTY_COMBO)
-		const vectors = options.map((o) => book.buildOption(this.stats, this.shield, usable, held, o))
+		const vectors = options.map((o) => book.buildOption(this.stats, this.shield, usable, held, o, this.items))
 		const row: Combo[] = []
 		for (let tp = 0; tp <= book.maxTp; tp++) {
 			let best: State | null = null
@@ -851,7 +940,7 @@ export class CombatTable {
 				const state = vector[tp]!
 				if (state !== null && (best === null || state.total > best.total)) best = state
 			}
-			row.push(book.comboOf(best))
+			row.push(book.comboOf(best, this.items))
 		}
 		return row
 	}

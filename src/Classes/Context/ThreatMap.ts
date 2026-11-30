@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -23,11 +23,8 @@ import {
 	ShotPlan,
 	sortByRatio,
 	strengthBoostOf,
-	TARGET_ALLIES,
 	TARGET_CASTER,
-	TARGET_ENEMIES,
-	TARGET_NON_SUMMONS,
-	TARGET_SUMMONS,
+	countsEntity,
 	threatCandidate,
 	tpBoostOf
 } from "./ShotPlan.js"
@@ -1042,8 +1039,7 @@ export function targetCount(
 	const span = maxRange - Math.max(0, info.minRange)
 	let best = 1
 	for (const mask of masks) {
-		const keeps = (enemy: boolean, kind: boolean): boolean => mask < 0 ||
-			((mask & (enemy ? TARGET_ALLIES : TARGET_ENEMIES)) !== 0 && (mask & (kind ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0)
+		const keeps = (enemy: boolean, kind: boolean): boolean => countsEntity(mask, enemy, kind)
 		const self = keeps(true, caster.summoned) && (mask < 0 || (mask & TARGET_CASTER) !== 0)
 		const kept = others.filter((entity) => entity.id !== skip && entity.id !== caster.id && keeps(entity.enemy, entity.summoned))
 		let count = 0

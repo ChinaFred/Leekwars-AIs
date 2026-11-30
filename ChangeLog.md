@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : mes tirs ne comptent que sur les cibles de leurs effets (burning : invocations), selon mes PV (Punition), × cibles de la zone (Plasma) (fiche 125).
 - 2026-11-30 — Livre : les effets de mes tirs sur moi (dark_katana : 44 dégâts, 15 % de vulnérabilité) ne touchent plus la cible et me coûtent mes PV (fiche 125).
 - 2026-11-30 — Livre : le poison de mes armes mixtes (double_gun : 2 ticks de 10,5 par tir) compte avec leurs dégâts, à la magie, sans bouclier (fiche 125).
 - 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-24 — Repli positionnel et soin opportuniste : repli selon la distance ; soin après les tirs, sauté si tirer rapporte plus de 2× le soin.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
 - 2026-11-24 — Journalisation des erreurs : rapport structuré (fichier, fonction, message, pile), erreur relancée après journalisation.
-- 2026-11-24 — Planificateur et entrée TypeScript : `planAct` et `Kassbi_Class.ts` (`turn()`), modèle de danger, première séquence de combat.
-- 2026-11-24 — Première étape TypeScript : profils, stratégies et actions en TypeScript 5.8, tests des seuils de stratégie.
+- 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils ; `planAct`, `Kassbi_Class.ts` (`turn()`), modèle de danger.
 - 2026-11-24 — Garden, synchronisation : déploiement sans suppression distante, clé API, PULL destructif confirmé ; suppression distante (corbeille) sur confirmation explicite.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts` (extension préservée) ; débit sous 5 requêtes par seconde, fins de ligne LF, repli Windows-1252, noms d'IA sans suffixe.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 80
+// file version: 81
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -16,6 +16,7 @@ import {
 } from "./CombatBook.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
@@ -1313,16 +1314,21 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
  * rien ce tour : 0. Un tir d'arme lit aussi le bonus de force au jet minimal de ses tirs d'avant (`BookItem.self`, ordre du combo) ; les
  * puces, lancées avant les tirs, ne le lisent pas.
  */
-function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
-	const items = env.catalog.book.items
-	const relative = Math.min(100, target.enemy.relativeShield || 0)
-	const absolute = target.enemy.absoluteShield || 0
+function minRollOf(env: BeamEnv, state: SimState, combo: Combo, target: SimEnemy, force: number): number {
+	const view = targetOf(env, state, target)
+	const items = view.summoned === true ? env.catalog.book.summonItems! : env.catalog.book.items
+	const relative = Math.min(100, view.relative)
+	const absolute = view.absolute
 	let total = 0
 	let gained = 0
 	combo.items.forEach((index, at) => {
 		const item = items[index]!
 		const factor = 1 + Math.max(0, item.isWeapon ? force + gained : force) / 100
-		for (const low of item.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
+		// Coup selon mes PV (`BookItem.life`) : mes PV du tour ; coup multiplié : × le nombre de cibles de sa zone (`Shield.counts`).
+		item.lows.forEach((low, j) => {
+			const scale = (item.life?.[j] === true ? state.life / 100 : factor) * (item.multiplied?.[j] === true ? view.counts?.[index] ?? 1 : 1)
+			total += Math.round(Math.max(0, low * scale * (1 - relative / 100) - absolute))
+		})
 		// Non cumulable : seul le 1er tir de l'arme pose son bonus (les suivants le remplacent).
 		if (item.self !== undefined && (item.self.stacks || combo.items.indexOf(index) === at)) gained += item.self.low
 	})
@@ -1338,8 +1344,53 @@ function minRollKills(env: BeamEnv, p: Plan): boolean {
 	let force = env.catalog.base.strength
 	for (const buff of p.state.buffs) if (buff.stat === "strength") force += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
-	return minRollOf(env, p.combo, p.target, force) >= p.target.life && (p.follow === undefined ||
-		minRollOf(env, p.follow.combo, p.follow.target, force + selfGainOf(env.catalog.book.items, p.combo.items, true)) >= p.follow.target.life)
+	return minRollOf(env, p.state, p.combo, p.target, force) >= p.target.life && (p.follow === undefined ||
+		minRollOf(env, p.state, p.follow.combo, p.follow.target, force + selfGainOf(env.catalog.book.items, p.combo.items, true)) >= p.follow.target.life)
+}
+
+/**
+ * La cible `enemy` de l'état `state` vue par la table (`Shield`) : ses boucliers ; si le livre distingue les sortes de cible, invocation ou
+ * non (`CombatBook.summonItems`) ; si un item du livre est multiplié par le nombre de cibles, ce nombre pour chacun (`countsOf`).
+ */
+function targetOf(env: BeamEnv, state: SimState, enemy: SimEnemy): Shield {
+	const book = env.catalog.book
+	const shield: Shield = { relative: enemy.enemy.relativeShield || 0, absolute: enemy.enemy.absoluteShield || 0 }
+	const summoned = book.summonItems !== undefined && enemy.enemy.summoned === true
+	const counts = book.multiplies ? countsOf(env, state, enemy) : null
+	return !summoned && counts === null ? shield : { ...shield, ...(summoned ? { summoned } : {}), ...(counts === null ? {} : { counts }) }
+}
+
+/**
+ * Nombre de cibles de chaque item multiplié du livre (`BookItem.multiplied`) lancé sur `enemy` (moteur `Attack.applyOnCell` : entités vivantes
+ * de la zone que les cibles de la feature retiennent, `countsEntity`, `targetCount` côté carte), par indice : 1 (la cible) plus, dans la zone
+ * centrée sur sa case (`areaOffsets`), les autres ennemis vivants de l'état à leur case simulée, mes poireaux alliés (case du tour réel) et
+ * mes bulbes ; jamais moi (une puce qui me toucherait n'est pas lancée de si près, `selfRadius`). Plusieurs features multipliées : la plus
+ * grande. Item d'éclaboussure (case visée voisine, choisie par paire de cases, `BookAim.ts`) et laser : 1, la cible seule (minorant). Null si
+ * tous valent 1.
+ */
+function countsOf(env: BeamEnv, state: SimState, enemy: SimEnemy): readonly number[] | null {
+	const items = env.catalog.book.items
+	let counts: number[] | null = null
+	const x = enemy.cell.x
+	const y = enemy.cell.y
+	items.forEach((item, index) => {
+		if (item.multiplied === undefined || item.splash !== undefined || item.ref === undefined) return
+		const offsets = areaOffsets(infoOf(item.ref).area)
+		if (offsets.length === 0) return
+		const inZone = (cell: Cell): boolean => offsets.some(([dx, dy]) => cell.x - x === dx && cell.y - y === dy)
+		let best = 1
+		for (const mask of multipliedTargets(item.ref, enemy.enemy.summoned === true)) {
+			let count = 1
+			for (const other of state.enemies) {
+				if (other !== enemy && other.life > 0 && inZone(other.cell) && countsEntity(mask, false, other.enemy.summoned === true)) count++
+			}
+			for (const ally of env.allies ?? []) if (inZone(ally.cell) && countsEntity(mask, true, ally.entity.summoned === true)) count++
+			for (const bulb of state.bulbs) if (inZone(bulb.cell) && countsEntity(mask, true, true)) count++
+			best = Math.max(best, count)
+		}
+		if (best > 1) (counts ??= new Array<number>(items.length).fill(1))[index] = best
+	})
+	return counts
 }
 
 /**
@@ -1941,7 +1992,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const mask = book.maskOf(ready)
 	// Items d'éclaboussure de puces prêtes : ajoutés au masque couple (case, ennemi) par couple, quand la géométrie le permet (`env.aim`).
 	const readySplash = book.splashMaskOf(ready)
-	const stats = { strength: catalog.base.strength, magic: catalog.base.magic }
+	// Mes PV du tour : dégâts selon mes PV (`BookItem.life`), lus par la table seulement si un item en a.
+	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
 	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`).
@@ -1951,7 +2003,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const walk = walkOf(env, state, facts)
 	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
 	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
-	const shieldOf = (enemy: SimEnemy): Shield => ({ relative: enemy.enemy.relativeShield || 0, absolute: enemy.enemy.absoluteShield || 0 })
+	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy)
 	// Une résolution par (variante de boost, cible), pas par case : table à lire et facteurs (`CombatBook.resolveBoost`).
 	const preparedBase = variants.map((variant, variantIdx) => {
 		let agility = catalog.base.agility
@@ -2931,7 +2983,7 @@ function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((delta: Sta
 	// PT du combo lu : ceux de la variante moins les autres actions, moins le combo qui achève la cible avant une suite.
 	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
 	const target = followed ? follow.target : step.target
-	const shield: Shield = { relative: target.enemy.relativeShield || 0, absolute: target.enemy.absoluteShield || 0 }
+	const shield = targetOf(env, state, target)
 	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
 	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0
 	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })
@@ -2956,7 +3008,7 @@ function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((delta: Sta
 		env.budget.tick(1)
 		const read = tp + delta.tp
 		if (read <= 0) return { damage: 0, tp: read, used: 0 }
-		const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility) }
+		const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility), life: state.life }
 		const resolved = book.resolveBoost(own, delta.strength === 0 ? boosts : [...boosts, { stat: "strength", value: delta.strength, turns: 1 }], 0, shield)
 		const combo = resolved.table.read(read === query.tp ? query : { ...query, tp: read })
 		return { damage: blowOf(target, combo, combo.total * resolved.netFactor).damage, tp: read, used: combo.tp }

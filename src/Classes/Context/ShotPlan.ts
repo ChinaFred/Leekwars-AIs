@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -309,9 +309,19 @@ export function multipliedTargets(item: ShotItem, summoned: boolean): number[] {
 }
 
 /**
- * La feature d'un item ennemi atteint-elle sa cible (moteur `Attack.applyOnCell`) ? Non si elle ne s'applique qu'au lanceur (`ON_CASTER`),
- * ou si ses cibles excluent les ennemis du lanceur, ou les invocations (`summoned` : la cible est un bulbe), ou les non-invocations.
- * `targets` ou `modifiers` illisibles (objets factices des tests) : elle l'atteint.
+ * Une feature multipliée de cibles `mask` (`multipliedTargets`) compte-t-elle une entité du camp du tireur (`allied`) ou de l'autre,
+ * invocation ou non (`summoned`) ? Moteur `Attack.filterTarget` ; `mask` < 0 (cibles illisibles) : toute entité. Le tireur à part
+ * (`TARGET_CASTER`). Carte de danger (`ThreatMap.targetCount`) et livre (`BookBeam.ts`, `countsOf`).
+ */
+export function countsEntity(mask: number, allied: boolean, summoned: boolean): boolean {
+	return mask < 0 || ((mask & (allied ? TARGET_ALLIES : TARGET_ENEMIES)) !== 0 && (mask & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0)
+}
+
+/**
+ * La feature d'un item atteint-elle sa cible, un ennemi de son lanceur (moteur `Attack.applyOnCell`, `filterTarget`) ? Non si elle ne
+ * s'applique qu'au lanceur (`ON_CASTER`), ou si ses cibles excluent les ennemis du lanceur, ou les invocations (`summoned` : la cible est
+ * un bulbe), ou les non-invocations. Items ennemis (carte de danger) et les miens (livre, `CombatBook.bookItemOf`). `targets` ou
+ * `modifiers` illisibles (objets factices des tests) : elle l'atteint.
  */
 export function reachesTarget(feature: Feature, summoned: boolean): boolean {
 	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0

@@ -7,8 +7,9 @@ const { CombatBook, SHAPE, bookItemOf } = await import("../dist/Classes/Plannifi
 const chip = (features, extra = {}) => ({
 	id: 1, name: "venom", cost: 4, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 10, needsLos: true, features, ...extra
 })
-const poison = (min, max, turns) => ({ type: 13, minValue: min, maxValue: max, turns, targets: 0, modifiers: 0 })
-const damage = (min, max) => ({ type: 1, minValue: min, maxValue: max, turns: 0, targets: 0, modifiers: 0 })
+// Fiche 125 : cibles 31 (tout le monde, comme Venin dans `chip/get-all`) ; avec 0, plus aucune feature n'atteint d'ennemi (`reachesTarget`).
+const poison = (min, max, turns) => ({ type: 13, minValue: min, maxValue: max, turns, targets: 31, modifiers: 0 })
+const damage = (min, max) => ({ type: 1, minValue: min, maxValue: max, turns: 0, targets: 31, modifiers: 0 })
 
 test("pure poison chip (Venom) becomes a magic-scaled book item worth mean x turns", () => {
 	const item = bookItemOf(chip([poison(10, 20, 3)]), true)
