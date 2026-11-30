@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : une puce de PM prête de l'ennemi (bottes) élargit ses cases de tir, son coût en PT payé (fiche 210).
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).
 - 2026-11-30 — Livre : un bouclier relancé pendant son effet (rempart, carapace) remplace celui de la même puce, sauf s'il est cumulable.
 - 2026-11-30 — Carte de danger : avec un boost de PM prêt, la carte de la zone élargie reprend les cases déjà connues (moins d'opérations, même danger).

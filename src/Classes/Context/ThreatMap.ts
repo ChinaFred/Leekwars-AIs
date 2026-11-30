@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { isLaser, laserReaches, LINE_FREE, LINE_OBSTACLE, LINE_OUTSIDE } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
-import { MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "./ReachableCells.js"
+import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "./ReachableCells.js"
 import {
 	AreaOffset,
 	areaFactor,
@@ -13,6 +13,7 @@ import {
 	EMPTY_PLAN,
 	infoOf,
 	ItemInfo,
+	mpBoostOf,
 	planShots,
 	ShotHit,
 	ShotCandidate,
@@ -300,10 +301,11 @@ export interface ThreatEnemy {
 	 */
 	readonly chips: readonly Chip[]
 	/**
-	 * Puces de boost de force ou de PT PRÊTES (cooldown déjà filtré) : l'ennemi peut en lancer sur lui avant de
+	 * Puces de boost de force, de PT ou de PM PRÊTES (cooldown déjà filtré) : l'ennemi peut en lancer sur lui avant de
 	 * tirer, chacune au plus une fois, en payant son coût en PT ; la force gagnée s'ajoute à `strength` (voir
-	 * `strengthBoostOf`) et les PT gagnés à son budget (`tpBoostOf`, immédiats). Au plus `MAX_THREAT_BOOSTS` sont
-	 * combinées. Absent = aucune.
+	 * `strengthBoostOf`), les PT gagnés à son budget (`tpBoostOf`, immédiats) et les PM gagnés à ses PM (`mpBoostOf` arrondi comme le
+	 * moteur, `EffectBuffMP` : immédiats) : ses cases de tir sont alors celles de sa zone à PM + gain, en ignorant mon entité. Au plus
+	 * `MAX_THREAT_BOOSTS` sont combinées. Absent = aucune.
 	 */
 	readonly boosts?: readonly Chip[]
 	/** Science de l'ennemi (amplifie `BUFF_STRENGTH` et `BUFF_TP`) ; absente = 0. */
@@ -345,6 +347,8 @@ export interface EnemyThreat {
 	readonly strengthGain: number
 	/** PT gagnés par ces boosts (0 : aucun boost de PT). */
 	readonly tpGain: number
+	/** PM gagnés par ces boosts (puces de PM, `ThreatEnemy.boosts`) : `shotCell` est dans sa zone à PM + gain ; absent : 0. */
+	readonly mpGain?: number
 	/**
 	 * Ticks de poison du plan qui tombent APRÈS mon prochain tour, hors `damage` (qui n'en compte que le 1er) : [au début de mon 2e tour
 	 * suivant, 3e…] (`ShotPlan.later`) ; absent : aucun. Le faisceau les retire de mes PV simulés (`BookBeam.nextState`).
@@ -556,6 +560,8 @@ interface PreparedVariant {
 	readonly boostTp: number
 	readonly strengthGain: number
 	readonly tpGain: number
+	/** PM gagnés (puces de PM) : la configuration n'est jouée que depuis les cases de tir de la zone à PM + gain (`PreparedEnemy.mpGain`). */
+	readonly mpGain: number
 	/** PT restants après les boosts (coût payé, PT gagnés ajoutés ; avant tout changement d'arme). */
 	readonly tpLeft: number
 	readonly weapons: readonly PreparedWeapon[]
@@ -583,17 +589,26 @@ interface PreparedSplash {
 	readonly levels: readonly SplashLevel[]
 }
 
-/** Préparation d'un ennemi, calculée une fois par carte (aucune valeur dépendante de la case). */
+/**
+ * Préparation d'un ennemi, calculée une fois par carte (aucune valeur dépendante de la case) : une OPTION de l'ennemi (`prepareOptions`),
+ * soit ses configurations sans PM gagnés (la première), soit celles d'un même gain de PM, jouées depuis sa zone à PM + gain.
+ */
 interface PreparedEnemy {
 	readonly enemy: ThreatEnemy
 	/** L'ennemi et sa case actuelle, passés au fournisseur (`ShotCellsProvider.canHit`). */
 	readonly shooter: Shooter
+	/** PM gagnés par les configurations de l'option (toutes le même gain) ; 0 : option de base. */
+	readonly mpGain: number
+	/** Zone dont viennent les cases de tir (`shotCells`) : `enemy.reachable`, ou sa zone à PM + `mpGain`. */
+	readonly zone: ReachableCells
+	/** Plus grands dégâts d'un plan de l'option (tous ses items directs touchent) : une case où l'ennemi fait déjà autant n'est pas relue. */
+	top: number
 	readonly variants: readonly PreparedVariant[]
 	/** Items distincts (armes et puces de toutes les configurations). */
 	readonly items: readonly ShotItem[]
 	/** Caractéristiques fixes de `items` (`infoOf`), même ordre. */
 	readonly infos: readonly ItemInfo[]
-	/** Items de zone (vide pour la zone visée, `prepare(…, false)`). */
+	/** Items de zone (vide pour la zone visée, `prepareOptions(…, false)`). */
 	readonly splash: readonly PreparedSplash[]
 	/** Portées élargies du plus grand niveau d'éclaboussure de chaque item de zone (T à k de X : S à d(S, T) ± k de X). */
 	readonly minRange: number
@@ -674,10 +689,13 @@ function withSplash(variant: PreparedVariant, splash: readonly PreparedSplash[])
 	return { ...variant, weapons, chips: chips.slice(0, MAX_MASK_CHIPS) }
 }
 
-/** Configurations de force et de PT : aucun boost, puis combinaisons de puces de boost (≤ `MAX_THREAT_BOOSTS`), non dominées. */
-function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Array<{ cost: number; gain: number; tpGain: number }> {
-	const boosts: Array<{ cost: number; gain: number; tpGain: number }> = []
-	const candidates: Array<{ cost: number; gain: number; tpGain: number }> = []
+/** Une configuration de boosts : PT payés, force, PT et PM gagnés. */
+interface BoostConfig { cost: number; gain: number; tpGain: number; mpGain: number }
+
+/** Configurations de force, de PT et de PM : aucun boost, puis combinaisons de puces de boost (≤ `MAX_THREAT_BOOSTS`), non dominées. */
+function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): BoostConfig[] {
+	const boosts: BoostConfig[] = []
+	const candidates: BoostConfig[] = []
 	for (const chip of enemy.boosts ?? []) {
 		const cost = infoOf(chip).cost
 		if (!Number.isInteger(cost) || cost <= 0) {
@@ -685,8 +703,10 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Array
 		}
 		const gain = strengthBoostOf(chip, enemy.science ?? 0)
 		const tpGain = tpBoostOf(chip, enemy.science ?? 0)
-		if (gain > 0 || tpGain > 0) {
-			candidates.push({ cost, gain, tpGain })
+		// Moteur (`EffectBuffMP`, `EffectRawBuffMP`) : PM gagnés arrondis au plus proche, effet par effet.
+		const mpGain = Math.round(mpBoostOf(chip, enemy.science ?? 0))
+		if (gain > 0 || tpGain > 0 || mpGain > 0) {
+			candidates.push({ cost, gain, tpGain, mpGain })
 		}
 	}
 	// Les gains nets positifs retenus peuvent financer une puce auparavant inaccessible.
@@ -704,17 +724,20 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Array
 		const left = candidates.filter((boost) => boost.cost <= maxTp && boost.cost - boost.tpGain < maxTp).length
 		if (left > 0) cuts.boosts = Math.max(cuts.boosts, boosts.length + left)
 	}
-	const empty = { cost: 0, gain: 0, tpGain: 0 }
-	const all: Array<{ cost: number; gain: number; tpGain: number }> = [empty]
-	const states: Array<{ cost: number; gain: number; tpGain: number } | null> = [empty]
+	const empty: BoostConfig = { cost: 0, gain: 0, tpGain: 0, mpGain: 0 }
+	const all: BoostConfig[] = [empty]
+	const states: Array<BoostConfig | null> = [empty]
 	for (let mask = 1; mask < (1 << boosts.length); mask++) {
-		let state: { cost: number; gain: number; tpGain: number } | null = null
+		let state: BoostConfig | null = null
 		for (let i = 0; i < boosts.length; i++) {
 			if ((mask & (1 << i)) !== 0) {
 				const previous = states[mask ^ (1 << i)]
 				const boost = boosts[i]!
 				if (previous && boost.cost <= tp - previous.cost + previous.tpGain) {
-					state = { cost: previous.cost + boost.cost, gain: previous.gain + boost.gain, tpGain: previous.tpGain + boost.tpGain }
+					state = {
+						cost: previous.cost + boost.cost, gain: previous.gain + boost.gain, tpGain: previous.tpGain + boost.tpGain,
+						mpGain: previous.mpGain + boost.mpGain
+					}
 					break
 				}
 			}
@@ -724,15 +747,16 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Array
 			all.push(state)
 		}
 	}
-	// Une configuration qui coûte plus de PT pour moins de force et de PT qu'une autre est inutile.
+	// Une configuration qui coûte plus de PT pour moins de force, de PT et de PM qu'une autre est inutile.
 	return all.filter((variant, index) => !all.some((rival, other) =>
-		other !== index && rival.gain >= variant.gain && rival.tpGain >= variant.tpGain && rival.cost <= variant.cost &&
-		(rival.gain > variant.gain || rival.tpGain > variant.tpGain || rival.cost < variant.cost || other < index)))
+		other !== index && rival.gain >= variant.gain && rival.tpGain >= variant.tpGain && rival.mpGain >= variant.mpGain &&
+		rival.cost <= variant.cost &&
+		(rival.gain > variant.gain || rival.tpGain > variant.tpGain || rival.mpGain > variant.mpGain || rival.cost < variant.cost || other < index)))
 }
 
 /** `summoned` : la cible de la carte est un bulbe (cibles des features, `threatCandidate`). */
 function prepareVariant(
-	enemy: ThreatEnemy, cost: number, gain: number, tpGain: number, tp: number, indexOf: (item: ShotItem) => number, cuts: PrepareCuts,
+	enemy: ThreatEnemy, { cost, gain, tpGain, mpGain }: BoostConfig, tp: number, indexOf: (item: ShotItem) => number, cuts: PrepareCuts,
 	summoned: boolean
 ): PreparedVariant | null {
 	const tpLeft = Math.floor(tp - cost + tpGain)
@@ -777,6 +801,7 @@ function prepareVariant(
 		boostTp: cost,
 		strengthGain: gain,
 		tpGain,
+		mpGain,
 		tpLeft,
 		weapons,
 		chips: sortByRatio(chips).slice(0, MAX_MASK_CHIPS).map((candidate) => ({ candidate, index: indexOf(candidate.item) }))
@@ -792,8 +817,13 @@ function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${MAX_THREAT_BOOSTS})`, `${cutOperations()} repli=puces en trop ignorées`)
 }
 
-/** `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe. */
-function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withSplashLevels = true): PreparedEnemy | null {
+/**
+ * Options d'un ennemi (`PreparedEnemy`), une par gain de PM de ses configurations, par gain croissant : sans puce de PM, ses cases de tir
+ * sont `enemy.reachable` ; avec un gain g, sa zone à PM + g, parcourue depuis sa case en ignorant l'entité de la carte (`ownerId`), comme
+ * `reachable`. Items, éclaboussure et portées sont communs. Vide : aucun item offensif utilisable. `withSplashLevels` faux (zone visée) :
+ * tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe.
+ */
+function prepareOptions(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, ownerId: number, withSplashLevels = true): PreparedEnemy[] {
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const items: ShotItem[] = []
 	const indexOf = (item: ShotItem): number => {
@@ -805,14 +835,14 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withS
 		return items.length - 1
 	}
 	const variants: PreparedVariant[] = []
-	for (const { cost, gain, tpGain } of boostVariants(enemy, tp, cuts)) {
-		const variant = prepareVariant(enemy, cost, gain, tpGain, tp, indexOf, cuts, summoned)
+	for (const config of boostVariants(enemy, tp, cuts)) {
+		const variant = prepareVariant(enemy, config, tp, indexOf, cuts, summoned)
 		if (variant !== null) {
 			variants.push(variant)
 		}
 	}
 	if (variants.length === 0) {
-		return null
+		return []
 	}
 	// Niveaux d'éclaboussure des items de zone, numérotés après les items directs.
 	const splash: PreparedSplash[] = []
@@ -835,10 +865,6 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withS
 		minRange = Math.min(minRange, info.minRange - reach)
 		maxRange = Math.max(maxRange, info.maxRange + reach)
 	})
-	const shotCells: Cell[] = []
-	for (const reachable of enemy.reachable.entries()) {
-		shotCells.push(reachable.cell)
-	}
 	const weights: number[] = []
 	for (let i = 0, weight = 1; i < slots; i++, weight *= 2) {
 		weights.push(weight)
@@ -850,12 +876,28 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withS
 		else if (info.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
 	})
 	const start = enemy.reachable.startCell
-	return {
-		enemy, shooter: { id: enemy.id, x: start.x, y: start.y }, variants: splash.length === 0 ? variants : variants.map((variant) => withSplash(variant, splash)), items, infos, splash,
-		minRange, maxRange, shotCells,
-		plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
-		shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
-	}
+	const shooter: Shooter = { id: enemy.id, x: start.x, y: start.y }
+	const gains = [...new Set(variants.map((variant) => variant.mpGain))].sort((a, b) => a - b)
+	return gains.map((mpGain) => {
+		const zone = mpGain === 0 ? enemy.reachable
+			: computeReachableCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn, { ignoreEntityId: ownerId })
+		const own = variants.filter((variant) => variant.mpGain === mpGain)
+		const option: PreparedEnemy = {
+			enemy, shooter, mpGain, zone, top: 0, variants: splash.length === 0 ? own : own.map((variant) => withSplash(variant, splash)), items, infos,
+			splash, minRange, maxRange, shotCells: [...zone.entries()].map((entry) => entry.cell),
+			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
+			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
+		}
+		option.top = topOf(option)
+		return option
+	})
+}
+
+/** Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct). */
+function topOf(prepared: PreparedEnemy): number {
+	const { hits, items } = prepared
+	for (let i = 0; i < hits.length; i++) hits[i] = i < items.length
+	return pairOutcome(prepared)?.plan.damage ?? 0
 }
 
 /**
@@ -1101,17 +1143,21 @@ function splashSignature(
  * de la signature ; le majorant par distance compte chaque item de zone à son meilleur niveau possible (portées élargies du plus
  * grand niveau) : l'arrêt anticipé reste exact. Les cases T ne sont examinées (lignes de vue comprises) que si ce majorant de la
  * paire bat le meilleur plan connu et dépasse le tir direct ; les cases T ne comptent pas dans `budget.pairs`.
+ *
+ * `floor` > 0 (autre option du même ennemi, `prepareOptions`) : dégâts déjà atteints par une option précédente, qui garde l'égalité ; seule
+ * une paire qui fait STRICTEMENT plus est retenue (null sinon), et le parcours s'arrête dès que le majorant restant ne dépasse plus `floor`.
  */
 function bestThreat(
 	prepared: PreparedEnemy,
 	target: Cell,
 	provider: ShotCellsProvider,
 	budget: { pairs: number, max: number },
-	cells: Map<number, Cell | null>
+	cells: Map<number, Cell | null>,
+	floor = 0
 ): EnemyThreat | null | "aborted" {
 	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, lasers, splash } = prepared
-	const origin = enemy.reachable.startCell
-	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - enemy.reachable.mp > prepared.maxRange) {
+	const origin = prepared.zone.startCell
+	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - prepared.zone.mp > prepared.maxRange) {
 		return null
 	}
 	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
@@ -1146,10 +1192,11 @@ function bestThreat(
 		bucket.push(k)
 	}
 
-	let best: ShotPlan = EMPTY_PLAN
+	// Plancher d'une option précédente : un meilleur fictif d'indice -1, que l'égalité ne déloge pas.
+	let best: ShotPlan = floor > 0 ? { ...EMPTY_PLAN, damage: floor } : EMPTY_PLAN
 	let bestSwap = 0
 	let bestVariant = 0
-	let bestIndex = Number.POSITIVE_INFINITY
+	let bestIndex = floor > 0 ? -1 : Number.POSITIVE_INFINITY
 	let bestHit: number | readonly boolean[] = 0
 	let aborted = false
 	scan:
@@ -1236,7 +1283,7 @@ function bestThreat(
 	if (aborted) {
 		return "aborted"
 	}
-	if (bestIndex === Number.POSITIVE_INFINITY) {
+	if (bestIndex === Number.POSITIVE_INFINITY || bestIndex < 0) {
 		return null
 	}
 	return {
@@ -1251,6 +1298,7 @@ function bestThreat(
 		boostTp: variants[bestVariant]!.boostTp,
 		strengthGain: variants[bestVariant]!.strengthGain,
 		tpGain: variants[bestVariant]!.tpGain,
+		...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
 		...(best.later === undefined ? {} : { later: best.later }),
 		hit: bestHit,
 		...(best.hits === undefined ? {} : { hits: best.hits })
@@ -1265,7 +1313,8 @@ function bestThreat(
  * Coût borné : au plus `maxPairs` (défaut `MAX_THREAT_PAIRS`) paires (S, X) ; un ennemi sans item offensif
  * utilisable (aucune arme équipée avec dégâts, aucune puce prête avec dégâts, coût > PT) n'est pas parcouru.
  * S'arrête (`truncated`) au plafond d'opérations, contrôlé une fois par case, ou au plafond de paires : la case en
- * cours est abandonnée, les suivantes sont absentes.
+ * cours est abandonnée, les suivantes sont absentes. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM) : sa part est
+ * la meilleure (`optionsThreat`).
  */
 export function buildThreatMap(
 	me: Entity,
@@ -1276,13 +1325,13 @@ export function buildThreatMap(
 ): ThreatMap {
 	const provider = options.provider ?? new GeometricShotCells()
 	const budget = { pairs: 0, max: options.maxPairs ?? MAX_THREAT_PAIRS }
-	const prepared: PreparedEnemy[] = []
+	const prepared: PreparedEnemy[][] = []
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	let inputsTruncated = myReachable.truncated
 	for (const enemy of enemies) {
-		inputsTruncated = inputsTruncated || enemy.reachable.truncated
-		const item = prepare(enemy, cuts, me.summoned === true)
-		if (item !== null) {
+		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id)
+		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
+		if (item.length > 0) {
 			prepared.push(item)
 		}
 	}
@@ -1314,7 +1363,7 @@ export function buildThreatMap(
 		let danger = 0
 		const breakdown: EnemyThreat[] = []
 		for (const item of prepared) {
-			const threat = bestThreat(item, candidate.cell, provider, budget, cells)
+			const threat = optionsThreat(item, candidate.cell, provider, budget, cells)
 			if (threat === "aborted") {
 				truncated = true
 				cause = "pairs cap"
@@ -1340,9 +1389,29 @@ export function buildThreatMap(
 		lineOfSightCalls: provider.lineOfSightCalls ?? 0,
 		candidateCells: myReachable.size
 	}, (threat, less) => {
-		const item = prepared.find((entry) => entry.enemy.id === threat.enemyId)
+		const item = prepared.find((entry) => entry[0]!.enemy.id === threat.enemyId)?.find((option) => option.mpGain === (threat.mpGain ?? 0))
 		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
 	})
+}
+
+/**
+ * Part d'un ennemi sur la case : le meilleur plan de ses options (`prepareOptions`), la première à égalité. Une option suivante n'est lue
+ * que si son plus grand plan possible (`PreparedEnemy.top`) dépasse ce que les précédentes font déjà, et seulement pour faire mieux
+ * (`bestThreat`, plancher).
+ */
+function optionsThreat(
+	options: readonly PreparedEnemy[], target: Cell, provider: ShotCellsProvider, budget: { pairs: number, max: number },
+	cells: Map<number, Cell | null>
+): EnemyThreat | null | "aborted" {
+	let best: EnemyThreat | null = null
+	for (const option of options) {
+		const floor = best?.damage ?? 0
+		if (best !== null && option.top <= floor) continue
+		const threat = bestThreat(option, target, provider, budget, cells, floor)
+		if (threat === "aborted") return threat
+		if (threat !== null) best = threat
+	}
+	return best
 }
 
 /** Classe d'un décalage (dx, dy) entre case de tir et case visée : les trois cas de `isCellInLaunchPattern`. */
@@ -1528,8 +1597,8 @@ function scanShots(
  * alors elle-même).
  */
 function shotsWithin(zone: ZoneEnemy, target: Cell, radius: number): Cell[] {
-	const origin = zone.prepared.enemy.reachable.startCell
-	const mp = zone.prepared.enemy.reachable.mp
+	const origin = zone.prepared.zone.startCell
+	const mp = zone.prepared.zone.mp
 	const nearest = zone.nearest
 	const shots: Cell[] = []
 	const lastX = Math.min(origin.x + mp, target.x + radius)
@@ -1622,6 +1691,7 @@ function zoneThreat(
 		boostTp: variant.boostTp,
 		strengthGain: variant.strengthGain,
 		tpGain: variant.tpGain,
+		...(zone.prepared.mpGain === 0 ? {} : { mpGain: zone.prepared.mpGain }),
 		...(outcome.plan.later === undefined ? {} : { later: outcome.plan.later }),
 		...(outcome.plan.hits === undefined ? {} : { hits: outcome.plan.hits })
 	}
@@ -1630,7 +1700,8 @@ function zoneThreat(
 /**
  * Zone visée : toutes les cases qu'au moins un ennemi peut toucher à son prochain tour, que je puisse les atteindre
  * ou non, avec le modèle de la carte de danger (« si j'étais sur cette case ») au tir DIRECT seulement : sans l'éclaboussure
- * des items de zone (`prepare(…, false)`), sauf sur les cases reprises de `known` ; voir `zoneThreat`. Les cases à danger nul ne
+ * des items de zone (`prepareOptions(…, false)`), sauf sur les cases reprises de `known` ; voir `zoneThreat` (un ennemi à puce de PM :
+ * la meilleure de ses options). Les cases à danger nul ne
  * sont pas retenues. Le planificateur ne la lit pas (affichage).
  *
  * Candidates : par ennemi, un parcours en largeur sur les coordonnées (obstacles et bords traversés : seule la
@@ -1655,24 +1726,26 @@ export function buildTargetZone(
 	const budget = { pairs: 0, max: options.maxPairs ?? MAX_TARGET_ZONE_PAIRS }
 	const ceiling = operationsCeiling(TARGET_ZONE_OPERATIONS_FRACTION)
 	const known = options.known ?? null
-	const zones: ZoneEnemy[] = []
+	// Options de chaque ennemi (puces de PM, `prepareOptions`) : une zone par option, la part de l'ennemi est la meilleure.
+	const byEnemy: ZoneEnemy[][] = []
 	let inputsTruncated = false
 	let truncated = false
 	/** Plafond qui coupe (vide : pas de coupure, ou portée infinie, entrée non gérée et non plafond). */
 	let cause = ""
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	for (const enemy of enemies) {
-		inputsTruncated = inputsTruncated || enemy.reachable.truncated
-		const item = prepare(enemy, cuts, me.summoned === true, false)
-		if (item === null) {
+		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, false)
+		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
+		if (item.length === 0) {
 			continue
 		}
-		if (!Number.isFinite(item.maxRange)) {
+		if (!Number.isFinite(item[0]!.maxRange)) {
 			truncated = true
 			continue
 		}
-		zones.push(prepareZone(item, provider.launchPatterns === true))
+		byEnemy.push(item.map((option) => prepareZone(option, provider.launchPatterns === true)))
 	}
+	const zones = byEnemy.flat()
 	logPrepareCuts("zone visée", cuts)
 
 	// Candidates rangées par distance à ma case (anneaux) : pas de tri, ordre stable.
@@ -1767,16 +1840,20 @@ export function buildTargetZone(
 			}
 			let danger = 0
 			const breakdown: EnemyThreat[] = []
-			for (const zone of zones) {
-				const threat = zoneThreat(zone, cell, provider, budget)
-				if (threat === "aborted") {
-					truncated = true
-					cause = "pairs cap"
-					break evaluation
+			for (const options of byEnemy) {
+				let best: EnemyThreat | null = null
+				for (const zone of options) {
+					const threat = zoneThreat(zone, cell, provider, budget)
+					if (threat === "aborted") {
+						truncated = true
+						cause = "pairs cap"
+						break evaluation
+					}
+					if (threat !== null && (best === null || threat.damage > best.damage)) best = threat
 				}
-				if (threat !== null) {
-					danger += threat.damage
-					breakdown.push(threat)
+				if (best !== null) {
+					danger += best.damage
+					breakdown.push(best)
 				}
 			}
 			evaluatedCells++

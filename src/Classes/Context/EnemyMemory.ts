@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import {
-	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, strengthBoostOf, threatens, tpBoostOf
+	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, strengthBoostOf, threatens, tpBoostOf
 } from "./ShotPlan.js"
 import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
@@ -351,9 +351,10 @@ export class EnemyMemory {
 	 * Par ennemi vivant : force, puissance et PT = ceux de son prochain tour (`nextTurnStats` : valeurs courantes moins ses boosts qui
 	 * expirent) ; magie courante ; armes = l'ÉQUIPÉE (sans coût) et les autres armes connues qui me menacent (`threatens` : dégâts,
 	 * poison ou vulnérabilité ; 1 PT de changement, une seule arme par plan) ; puces = connues, prêtes à son prochain tour
-	 * (`readyNextTurn`), qui me menacent ; leur valeur : `threatCandidate` (item mixte : dégâts ET poison) ; cases de tir = cases atteignables avec ses PM
-	 * du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
-	 * offensif, ≤ ~4 × 613 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
+	 * (`readyNextTurn`), qui me menacent ; leur valeur : `threatCandidate` (item mixte : dégâts ET poison) ; boosts prêts de force, de PT
+	 * et de PM ; cases de tir = cases atteignables avec ses PM du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici
+	 * (un parcours en largeur de plus par ennemi offensif, ≤ ~4 × 613 appels à `Field.cellFromXY`, non stocké ; un de plus par gain de PM
+	 * de ses puces de PM prêtes, dans `buildThreatMap`). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
 	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
 	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`).
@@ -404,8 +405,9 @@ export class EnemyMemory {
 			const otherWeapons = profile.knownWeapons.filter((known) => threatens(known) && known.id !== weapon?.id)
 			const chips = profile.knownChips.filter((chip) => threatens(chip) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
+			// Boosts de force, de PT et de PM (fiche 210 : ses PM gagnés élargissent ses cases de tir, `ThreatEnemy.boosts`).
 			const boosts = profile.knownChips.filter((chip) =>
-				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
+				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0 || mpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
 			if ((weapon === null || !threatens(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
