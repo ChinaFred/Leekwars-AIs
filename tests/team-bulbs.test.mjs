@@ -11,6 +11,7 @@ const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+const logger = await import("../dist/Toolbox/Logger.js")
 
 /** Profil kamikaze des bulbes, comme dans `Main/Kassbi_Book.ts`. */
 const bulbProfile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 })
@@ -206,8 +207,12 @@ test("enemy out of reach, no shot possible, summon chip ready: the book plan sum
 	bulbWorld()
 	const bulbLines = captureLines(() => ai())
 	assert.ok(bulbLines.some((line) => line.startsWith("[Team] bulb #9:")), bulbLines.join("\n"))
-	assert.ok(bulbLines.some((line) => line.startsWith("[Book] profile weights attack 0.4, kill 0.2, defense 0, shield 0, selfHeal 0, allyHeal 2, allyBoost 1.5, progress 1.25, survival 0")),
-		bulbLines.filter((line) => line.includes("[Book]")).join("\n"))
+	// Fiche 309 : le tour d'un bulbe n'écrit plus la ligne `[Book] profile` (avant : « weights attack 0.4, … ») ; ses poids se lisent au
+	// score de son choix : ses tirs au poids d'attaque 0,4 des bulbes (BULB_WEIGHTS ; 1 pour Kassbi).
+	const chosen = bulbLines.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(bulbLines.join("\n"))
+	const [, dealt, score] = /dmg ([\d.]+) .* s ([\d.-]+)\]$/.exec(chosen) ?? assert.fail(chosen)
+	assert.ok(Number(dealt) > 0, chosen)
+	assert.equal(Number(score).toFixed(1), (0.4 * Number(dealt)).toFixed(1), `the bulbs' attack weight 0.4: ${chosen}`)
 })
 
 // Avant : `summonBulbIfSpare` invoquait en fin de tour avec les PT que le plan laissait (tour 1 de 55084738 : 3 PT, jamais assez).
@@ -348,4 +353,32 @@ test("bulb ops: leader ended at = the counter read at the end of the leek turn o
 	const lines = withSystem({ operations: 900_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
 	const line = lines.find((text) => BULB_OPS_LINE.test(text)) ?? assert.fail(lines.join("\n"))
 	assert.equal(line, "[Bulb] #9 ops: entry 900000, end 900000/3000000 (30.0 %), leader ended at 777777")
+})
+
+// Fiche 309 : un tour de bulbe écrivait 18 lignes, 3 476 caractères en médiane (J4, 45 % du journal ; 55129193 plein au tour 30). Il
+// n'écrit plus que ce que l'analyse lit : `[Team] bulb #… focus #…`, `[Book] chosen`, `[Bulb] … ops` et les erreurs (contexte ERROR).
+const KEPT_IN_BULB_TURN = /^(\[Team\] bulb #9: |\[Book\] chosen|\[Bulb\] #9 ops: |SEARCH CUT |\{"level":"ERROR")/
+test("bulb journal (fiche 309): a bulb turn writes only its focus, its choice, its ops line and the errors", () => {
+	bulbWorld()
+	const lines = withSystem({ operations: 900_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
+	assert.deepEqual(lines.filter((line) => !KEPT_IN_BULB_TURN.test(line)), [], "nothing else")
+	for (const kept of ["[Team] bulb #9: ", "[Book] chosen", "[Bulb] #9 ops: "]) assert.ok(lines.some((line) => line.startsWith(kept)), `${kept}\n${lines.join("\n")}`)
+	// Une erreur reste écrite.
+	bulbWorld()
+	globalThis.Fight.getAllies = () => { throw new Error("allies unavailable") }
+	const failed = withSystem({ operations: 500_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
+	assert.ok(failed.some((line) => line.includes("allies unavailable") && line.startsWith('{"level":"ERROR"')), failed.join("\n"))
+})
+
+test("bulb journal (fiche 309): the leek turn writes its whole journal, even after a bulb turn the engine cut short", () => {
+	summonWorld({ enemyAt: [17, 5] })
+	// Tour de bulbe interrompu (`too_much_ops` : son `finally` ne s'exécute pas) : le journal réduit est resté ouvert.
+	logger.setBulbTurnLogging(true)
+	const lines = captureLines(() => kassbi.turn())
+	assert.ok(lines.some((line) => line.startsWith("[Book] profile")), lines.slice(0, 5).join("\n"))
+	assert.ok(lines.some((line) => line.startsWith("[Tactical] plan before execution")), "execution lines of the leek")
+	bulbWorld()
+	const after = captureLines(() => bulbTurn.playBulbTurn(bulbProfile))
+	assert.ok(after.length > 0 && after.every((line) => KEPT_IN_BULB_TURN.test(line)), after.join("\n"))
+	assert.equal(logger.isLogEnabled("planning"), true, "the bulb turn closes its reduced journal")
 })

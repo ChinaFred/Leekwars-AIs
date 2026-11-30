@@ -70,7 +70,9 @@ test("TEAM_MESSAGE off: no line and no extra read; the follower plays the same a
 // Fiche 304 (réécrit) : au tour d'un bulbe, seule reste la ligne de l'ordre lu sur le tableau. Le bulbe ne lit plus ses messages (ni plan
 // du chef, ni journal `logTeamMessages` : sans canal, la ligne « no message channel » disparaît). Le plan posé sur le tableau par
 // `planForAllies` (sans appelant depuis la fiche 304, retrait : fiche 305) reste journalisé quand `followerPlanning` le lit.
-test("bulb: the order read on the board is logged as the message would have carried it; a plan read on the board too", () => {
+// Fiche 309 (réécrit) : le journal du tour d'un bulbe est réduit ; la ligne de l'ordre lu sur le tableau n'y est plus écrite, l'ordre
+// se lit dans la cible de `[Team] bulb #… focus #…`. Hors d'un tour de bulbe, la ligne du tableau reste.
+test("bulb: the order read on the board is used (focus of the [Team] bulb line), its board line is no longer written; a plan read on the board too", () => {
 	// Ordre seul sur le tableau : `receiveOrders` le prend.
 	orders.resetTeamOrders()
 	plans.resetTeamPlans()
@@ -80,7 +82,8 @@ test("bulb: the order read on the board is logged as the message would have carr
 	world.me.id = 9
 	orders.publishOrders({ turn: 2, leader: 0, focus: world.enemy.id }, "leader plan")
 	const lines = captureLines(() => bulbTurn.playBulbTurn(new LeekProfile({ defense: 0, selfHeal: 0, allyHeal: 1, survival: 0 })))
-	assert.deepEqual(messageLines(lines), [`[Team] message from #0 (board): ["kassbi-orders-1",2,0,${world.enemy.id}]`])
+	assert.deepEqual(messageLines(lines), [], "no team message line in a bulb turn")
+	assert.ok(lines.includes(`[Team] bulb #9: leader #0, focus #${world.enemy.id}`), lines.join("\n"))
 	// Plan posé pour le bulbe par un appel direct de `planForAllies` : `receivePlan` le prend sur le tableau.
 	orders.resetTeamOrders()
 	plans.resetTeamPlans()

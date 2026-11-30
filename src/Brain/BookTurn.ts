@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -14,7 +14,7 @@ import { livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, logTurnRam, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
-import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
+import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { followerPlanning } from "../Team/TeamPlans.js"
 import { issueOrders, publishOrders } from "../Team/TeamOrders.js"
@@ -47,6 +47,8 @@ function operations(): number {
  * poireau suiveur cherchent le leur à leur tour, sur l'état réel, avec la cible désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
+	// Journal entier : un tour de bulbe interrompu par le moteur (`too_much_ops`) a pu laisser son journal réduit ouvert.
+	setBulbTurnLogging(false)
 	withErrorReporting(FILE, "turn", () => {
 		const me = Fight.me
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)

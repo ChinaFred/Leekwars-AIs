@@ -89,8 +89,12 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
   (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
-  rien si aucun message. Ordre lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>` ; un bulbe
-  ne lit plus ses messages (fiche 304 : ni plan du chef, ni ce journal). Contexte coupé : les messages ne sont même pas lus.
+  rien si aucun message. Un bulbe ne lit plus ses messages (fiche 304) ; son ordre lu sur le tableau du module n'est plus écrit (fiche
+  309, ci-dessous). Contexte coupé : les messages ne sont même pas lus.
+- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au
+  début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et le contexte `error`
+  (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. J4 : 3 476 caractères par tour de bulbe en
+  médiane (18 lignes, 45 % du journal ; 55129193 plein au tour 30), 251 pour les seules lignes gardées.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
@@ -375,7 +379,8 @@ autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), livre avec le profil des
-bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B. Ligne `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>`.
+bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B. Ligne `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>` ;
+journal réduit à elle, `[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
 
