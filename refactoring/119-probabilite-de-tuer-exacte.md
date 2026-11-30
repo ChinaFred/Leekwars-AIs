@@ -9,7 +9,7 @@ taille: L
 depend_de: [103, 118]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 119 · Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1
@@ -155,7 +155,9 @@ Une mise à mort à moins de 100 % depuis une case mortelle (étincelle × 3 à 
 
 **Recommandation de l'étude.** Garder la lecture prudente de la fiche.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

@@ -9,7 +9,7 @@ taille: M
 depend_de: [05, 104]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 207 · Économies d'opérations de la carte : coordonnées en champs, zones à la demande
@@ -206,7 +206,9 @@ Deux choix. (1) Accepte-t-on de retirer le test « à dégâts égaux, la case d
 
 **Recommandation de l'étude.** (1) Non. (2) Non tant que le gain reste sous 5 % du tour.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

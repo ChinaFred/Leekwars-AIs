@@ -9,7 +9,7 @@ taille: L
 depend_de: [02, 06, 04]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 114 · Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi
@@ -157,7 +157,9 @@ La mesure entre les deux commits : le banc de la fiche 04 (rejeu des tours archi
 
 **Recommandation de l'étude.** Le banc suffit pour autoriser le second commit ; les combats jugent ensuite au jalon.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

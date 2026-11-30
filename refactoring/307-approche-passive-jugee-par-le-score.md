@@ -9,7 +9,7 @@ taille: L
 depend_de: [306, 115, 106, 401, 04]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 307 · L'approche passive n'écarte plus le livre : le score décide d'avancer
@@ -173,7 +173,9 @@ Le facteur de passivité (poids du danger plein jusqu'à 2 tours passifs, moiti�
 
 **Recommandation de l'étude.** Commencer sans le facteur de passivité : mesurer sur le banc le livre avec l'éclaireur (fiche 115) et le progrès en distance de marche, et n'ajouter le facteur que si le livre reste passif.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

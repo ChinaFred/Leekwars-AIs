@@ -9,7 +9,7 @@ taille: S
 depend_de: [107]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 111 · Sous 50 % de PV, le livre examine de nouveau les boosts
@@ -147,7 +147,9 @@ Le test de limite de travail qui casse représente environ 650 000 opérations p
 
 **Recommandation de l'étude.** Voir les chiffres d'abord : la fiche rend le coût en unités de travail avant toute retouche de la limite.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

@@ -3,6 +3,11 @@
 Les relecteurs ont relevé, fiche par fiche, les points que le code ne tranche pas. Chaque question est aussi écrite dans sa fiche.
 Répondre ici, ou en une phrase à l'agent qui lance la fiche. Sans réponse, l'agent suit la lecture écrite dans la fiche et le dit.
 
+**Décision de l'éleveur du 30 novembre 2026 : toutes les recommandations de l'étude ci-dessous sont acceptées.** L'architecture
+d'équipe est confirmée : chaque poireau calcule son propre plan. L'éleveur veut en plus, plus tard, une coordination légère du
+chef (une intention : attaquer, soigner ou booster) : voir l'ébauche de la fiche 308. Restent ouvertes les quatre questions sans
+recommandation (fiches 05, 302, 304 et 305).
+
 ## À décider avant de lancer le plan
 
 | Fiche | Question | Recommandation de l'étude |

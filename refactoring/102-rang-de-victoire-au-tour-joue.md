@@ -9,7 +9,7 @@ taille: S
 depend_de: [101]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 102 · Une mise à mort certaine du dernier ennemi passe devant toute autre étape
@@ -144,7 +144,9 @@ Le rang « étape gagnante d'abord » est posé hors du score, comme le rang « 
 
 **Recommandation de l'étude.** Oui. Ce rang n'est pas un seuil : il dit que le combat est fini. Les variantes par le score ont été mesurées moins bonnes.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

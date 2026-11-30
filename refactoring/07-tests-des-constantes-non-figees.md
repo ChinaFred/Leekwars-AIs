@@ -9,7 +9,7 @@ taille: S
 depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 07 · Figer par des tests les seize constantes que rien ne protège
@@ -135,7 +135,9 @@ Faut-il aussi figer OPS_BUDGET.NEXT_TURN par un test ? La fiche l'exclut au nom 
 
 **Recommandation de l'étude.** Oui : un test ne fait pas évoluer le repli.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

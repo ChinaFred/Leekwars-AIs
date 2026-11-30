@@ -9,7 +9,7 @@ taille: M
 depend_de: [105, 107, 114]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 115 · Un candidat d'approche dans le faisceau quand aucun tir n'existe
@@ -164,7 +164,9 @@ La suppression de la pénalité de fuite sans tir (`penalizeFleeNoShot`), que la
 
 **Recommandation de l'étude.** La décider avec la fiche 307, une fois l'approche portée par le score.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

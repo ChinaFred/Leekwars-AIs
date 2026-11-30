@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-42 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+43 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -25,7 +25,7 @@ Préparation   01  02  03  04 ► 05  06  07
                          │
                          ├─► FSC  livre et faisceau     101 ► 102 ► 103 ► 104 ► 105 ► 106 ► 107 ► … ► 120
                          ├─► ENN  ennemi et danger      201 ► 202 ► 203 ► 204 ► 205 ► 206 ► 207
-                         ├─► EQP  équipe, bulbes, tour  301 ► 302 ► 303 ► 304 ► 305     306 ► 307
+                         ├─► EQP  équipe, bulbes, tour  301 ► 302 ► 303 ► 304 ► 305     306 ► 307     308 (ébauche)
                          └─► REP  repli gelé            401
 ```
 
@@ -122,6 +122,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [305](305-nettoyage-du-code-d-equipe.md) | Supprimer le code d'équipe que plus rien n'appelle | P2 | Opus | `high` | non | 304, 302 | M | à faire |
 | [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | à faire |
 | [307](307-approche-passive-jugee-par-le-score.md) | L'approche passive n'écarte plus le livre : le score décide d'avancer | P2 | Fable | `xhigh` | non | 306, 115, 106, 401, 04 | L | à faire |
+| [308](308-coordination-legere-du-chef.md) | Coordination légère du chef : une intention d'équipe (attaquer, soigner, booster) | P2 | Fable | `xhigh` | non | 301, 302, 109 | M | ébauche |
 
 ### Couloir REP — repli gelé
 

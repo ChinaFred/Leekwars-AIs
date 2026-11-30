@@ -9,7 +9,7 @@ taille: L
 depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 06 · Rendre `docs/strategies.md` lisible, à jour, et modifiable par plusieurs fiches à la fois
@@ -240,7 +240,9 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 
 **Recommandation de l'étude.** Découper : `docs/strategies.md` garde le livre, l'équipe et les budgets ; le repli gelé part dans une annexe à budget propre, puisqu'il ne bouge plus. Sans réponse, l'agent s'arrête avant de dépasser le budget.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

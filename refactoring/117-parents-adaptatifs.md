@@ -9,7 +9,7 @@ taille: M
 depend_de: [107, 04]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 117 · Réinvestir les opérations libres : plus de parents développés par niveau
@@ -128,7 +128,9 @@ Si le banc montre des tours 1 différents sans mesure de gain, accepte-t-on envi
 
 **Recommandation de l'étude.** Non sans gain mesuré sur le banc.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

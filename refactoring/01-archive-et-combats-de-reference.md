@@ -9,7 +9,7 @@ taille: S
 depend_de: []
 parallele_avec_precedente: sans-objet
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 01 · Rattraper l'archive et jouer les combats de référence
@@ -147,7 +147,9 @@ Jouer les 20 combats de référence et le combat d'éleveur dès maintenant sur 
 
 **Recommandation de l'étude.** Partie A tout de suite. Partie B : déployer d'abord 02 et 03 (journal seul, aucun changement de jeu), puis jouer les 20 combats et le combat d'éleveur « avant » ; le rejouer après 301 à 303.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

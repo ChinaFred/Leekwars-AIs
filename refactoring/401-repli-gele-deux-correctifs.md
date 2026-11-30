@@ -9,7 +9,7 @@ taille: S
 depend_de: [06]
 parallele_avec_precedente: oui
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 401 · Repli gelé : ne plus tirer des salves absorbées, et arrêter plus tôt le parcours de progression
@@ -148,7 +148,9 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 
 **Recommandation de l'étude.** Il reste gelé ; la fiche 307 retire son appel du chemin principal.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

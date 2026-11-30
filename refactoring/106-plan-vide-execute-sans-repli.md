@@ -9,7 +9,7 @@ taille: M
 depend_de: [102, 04]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 106 · Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé
@@ -133,7 +133,9 @@ Un bulbe n'a pas d'approche passive. Après cette fiche, un bulbe dont le meille
 
 **Recommandation de l'étude.** Oui : c'est le verdict du score. À surveiller dans les combats avec bulbes jusqu'à la fiche 307.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

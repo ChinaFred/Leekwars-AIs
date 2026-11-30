@@ -9,7 +9,7 @@ taille: M
 depend_de: [201]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 203 · PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent
@@ -164,7 +164,9 @@ Le danger baisse sur un tour sur cinq et Kassbi approchera plus. L'éleveur acce
 
 **Recommandation de l'étude.** Oui : seule dans son jalon.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

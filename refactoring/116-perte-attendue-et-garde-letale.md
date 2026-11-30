@@ -9,7 +9,7 @@ taille: M
 depend_de: [115, 01, 04]
 parallele_avec_precedente: non
 autres_couloirs: [ENN, EQP]
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 116 · Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats
@@ -182,7 +182,9 @@ Après le commit 2 (journal), déploie-t-on pour récolter 20 combats puis relan
 
 **Recommandation de l'étude.** Couper en deux passes : journal, puis calage après 20 combats.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

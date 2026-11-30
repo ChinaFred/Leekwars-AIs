@@ -9,7 +9,7 @@ taille: S
 depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 03 · FightSummary : tours de bulbe lus correctement et bilan séparé par poireau
@@ -135,7 +135,9 @@ Le pic d'opérations d'un combat doit-il aussi tenir compte de la fin de tour de
 
 **Recommandation de l'étude.** Oui : c'est le compteur que le moteur limite. À ajouter dans cette fiche si la réponse est oui.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

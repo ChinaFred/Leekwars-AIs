@@ -9,7 +9,7 @@ taille: L
 depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: []
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 107 · Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 %
@@ -197,7 +197,9 @@ Le plafond de recherche à 90 % pour un poireau à 1 M s'applique, tel qu'écrit
 
 **Recommandation de l'étude.** Le limiter au livre ; le repli gelé garde son plafond.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 

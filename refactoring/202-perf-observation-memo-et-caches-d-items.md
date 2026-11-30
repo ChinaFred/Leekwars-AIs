@@ -9,7 +9,7 @@ taille: M
 depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
-decision_eleveur: oui
+decision_eleveur: prise
 etat: a-faire
 ---
 # 202 · Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois
@@ -160,7 +160,9 @@ Faut-il garder dans cette fiche ENN les deux retouches qui touchent des fichiers
 
 **Recommandation de l'étude.** Les retirer : gain faible pour un fichier d'un autre couloir.
 
-Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
+**Décision de l'éleveur (30 novembre 2026).** Recommandation acceptée.
+
+L'agent applique cette décision. Si elle contredit une étape de « Travail demandé », la décision l'emporte et il le dit dans sa réponse.
 
 ## Preuves détaillées
 
