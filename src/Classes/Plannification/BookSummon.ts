@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
@@ -147,6 +147,11 @@ export interface SimBulb {
 	readonly cooldowns: readonly number[]
 	/** PV (constants : le bulbe simulé n'encaisse rien) : une case finale où le danger les atteint lui est mortelle. */
 	readonly life: number
+	/**
+	 * Prix d'un de ses PV que mes coups de zone lui retirent (fiche 128, `BookFriendlyFire.ts`), en points de mon score : sa valeur moyenne
+	 * (`summonValue`) divisée par ses PV. Absent : celui de l'entité du tour réel (`BeamEnv.friends`), ou 0.
+	 */
+	readonly price?: number
 }
 
 /**
