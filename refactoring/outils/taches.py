@@ -873,3 +873,5 @@ _apres("128", id="129", slug="tours-mortels-selon-le-profil", couloir="FSC", pri
 _apres("129", id="130", slug="poireautecteur-boosts-zone-et-soin-de-soi", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Poireautecteur : ses boosts valent ses dégâts prévus, sa zone de soutien ne garde que l'aide possible, son soin de soi est juste",
 	par="Non : même couloir, une fiche à la fois.", dep=["126", "129"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+for _i in ("215", "128"):
+	_fiche(_i)["etat"] = "fait"

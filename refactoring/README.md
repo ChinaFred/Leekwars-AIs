@@ -109,7 +109,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | fait |
 | [126](126-marche-vers-la-portee-de-soin.md) | La marche d'un poireau qui soigne vise aussi la portée de ses soins | P1 | Fable | `high` | non | 307 | M | fait |
 | [127](127-marche-hors-de-la-zone-des-coffres.md) | La marche vers la zone de tir contourne la zone d'un coffre vivant | P1 | Opus | `high` | non | 307, 126 | S | fait |
-| [128](128-mes-coups-de-zone-sur-mes-allies.md) | Mes coups de zone comptent les dégâts qu'ils font à mes alliés | P1 | Opus | `high` | non | 125, 213 | M | à faire |
+| [128](128-mes-coups-de-zone-sur-mes-allies.md) | Mes coups de zone comptent les dégâts qu'ils font à mes alliés | P1 | Opus | `high` | non | 125, 213 | M | fait |
 | [129](129-tours-mortels-selon-le-profil.md) | Le risque de mourir est un coût du score, pesé par la survie du profil, et non un tri avant le score | P1 | Opus | `xhigh` | non | 128, 310 | M | à faire |
 | [130](130-poireautecteur-boosts-zone-et-soin-de-soi.md) | Poireautecteur : ses boosts valent ses dégâts prévus, sa zone de soutien ne garde que l'aide possible, son soin de soi est juste | P1 | Opus | `xhigh` | non | 126, 129 | M | à faire |
 
@@ -131,7 +131,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [212](212-corps-qui-joue-avant-le-tireur.md) | Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue | P1 | Opus | `xhigh` | non | 210 | M | fait |
 | [213](213-camp-des-entites-et-battle-royale.md) | Le camp de chaque entité lu par le jeu, battle royale comprise | P2 | Opus | `high` | non | 208, 212 | M | fait |
 | [214](214-deplacement-ennemi-selon-ses-approches.md) | L'ennemi simulé avance selon ses approches observées, pas selon son seul dernier tour | P1 | Opus | `xhigh` | non | 114, 123 | M | fait |
-| [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | à faire |
+| [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | fait |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
