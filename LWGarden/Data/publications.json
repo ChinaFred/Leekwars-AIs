@@ -948,5 +948,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "f0b5f68",
+  "account": "Kassbi",
+  "published_at": 1796030795,
+  "published_at_iso": "2026-11-30T09:26:35Z",
+  "commit": "f0b5f689e13fc0be80fa64e680b675952523b3fe",
+  "committed_at": 1796030728,
+  "subject": "docs(tour): commentaire de la salutation, version J1 à déployer",
+  "message": "docs(tour): commentaire de la salutation, version J1 à déployer\n\nPourquoi : jalon J1 du plan de bataille (refactoring/). Le dernier commit de src/ de J1 est une fusion sans ligne Version ni\nStratégie, que Garden publierait comme « non renseignée » : ce commit, le dernier à toucher src/, décrit le delta depuis la\npublication 7ed890c. Changement propre : le commentaire de greetOnce dit qu'elle est marquée faite avant `say`.\nVersion: Kassbi joue la mise à mort certaine du dernier ennemi, garde le combo dont le jet minimal tue, voit une puce ennemie prête à son prochain tour, et salue sans perdre de PT avant son plan.\nStratégie: livre : une étape qui gagne le combat passe devant toute autre (soin, invocation, attente), entre étapes gagnantes le jet minimal qui tue départage (fiches 102, 103) ; un plan fait du seul soutien d'allié n'est plus jeté, la coupure du tour 1 ne lève plus avec un bulbe, la pénalité de fuite juge l'action (101) ; carte de danger : puce ennemie prête si sa recharge lue vaut 1 ou moins, Venin compris (201) ; tour : salutation dite après le plan avec les PT restants (10 PT au tour 1, avant 9), fuite du coffre retirée, passivité et duel comptés sur les cibles seules (306) ; repli gelé : plan B en dégâts nets du bouclier de la cible, parcours de progression arrêté plus tôt (401) ; journal : lignes [Observe] ops et [Bulb] ops, champ rest de [Book] ops (02). Banc de rejeu : tour 1 changé dans 167 des 899 états validés de 7ed890c (sans dire s'il est meilleur).\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 15,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
