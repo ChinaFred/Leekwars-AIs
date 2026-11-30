@@ -1,16 +1,108 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
+import type { Shield } from "./CombatBook.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
- * `EnemyMover`, `nearestKnownOf` ou `followedDangerOf` change l'hypothèse sans toucher au faisceau.
+ * `EnemyMover`, `nearestKnownOf`, `followedDangerOf` ou `shieldAt` change l'hypothèse sans toucher au faisceau.
  */
+
+/**
+ * Effet lu au tour réel sur un ennemi qui change ses boucliers (moteur `stats.setStat` : bouclier, brut ou non, positif ; vulnérabilité,
+ * négative) : sa part de `relativeShield` et d'`absoluteShield`, ses tours restants (-1 : permanent), l'item qui l'a posé (identifiant ;
+ * null : inconnu) et son type d'effet (un lancer ne remplace qu'un effet du même type et du même item, `Effect.createEffect`).
+ */
+export interface ShieldEffect {
+	readonly type: number
+	readonly relative: number
+	readonly absolute: number
+	readonly turns: number
+	readonly item: number | null
+}
+
+/**
+ * Effet de bouclier qu'un lancer pose sur l'ennemi (une feature) : type d'effet, valeur espérée (jet, arrondi du moteur et critique
+ * du lanceur compris), durée en tours (-1 : permanent), cumulable (`STACKABLE` : il s'ajoute à celui de la même puce au lieu de le remplacer).
+ */
+export interface ShieldPart {
+	readonly type: number
+	readonly relative: number
+	readonly absolute: number
+	readonly turns: number
+	readonly stacks: boolean
+}
+
+/**
+ * Puce de bouclier qui protège l'ennemi, relancée dès qu'elle est prête (hypothèse « relance dès que possible », combat 55082504) :
+ * `ready`, premier tour de son lanceur où elle l'est (1 : son prochain tour, avant mon tour simulé 2 ; recharge lue ≤ 1) ; `every`, tours
+ * entre deux lancers (recharge de base ; Infinity : une fois par combat) ; `locked` (`NOT_REPLACEABLE`) : pas posée tant qu'un effet de
+ * la puce est sur lui (`Attack.applyOnCell`), relancée au premier tour où il est tombé.
+ */
+export interface ShieldCast {
+	readonly item: number
+	readonly ready: number
+	readonly every: number
+	readonly locked: boolean
+	readonly parts: readonly ShieldPart[]
+}
+
+/** Boucliers d'un ennemi lus au tour réel (`BookPlanner.shieldReadingOf`, une fois par recherche) : valeurs en direct, effets, relances. */
+export interface ShieldReading {
+	readonly relative: number
+	readonly absolute: number
+	readonly effects: readonly ShieldEffect[]
+	readonly casts: readonly ShieldCast[]
+}
+
+/** Effet en cours dans `shieldAt` : il vaut à mon tour m tant que m < `end` ; `read` : lu au tour réel (sa part est dans la valeur lue). */
+interface LiveShield { readonly type: number; readonly relative: number; readonly absolute: number; readonly end: number; readonly item: number | null; readonly read: boolean }
+
+/**
+ * Boucliers de l'ennemi à mon tour simulé `k` (fiche 118), sans appel au jeu. k = 0 : la valeur lue. Ensuite, la valeur lue moins les
+ * effets lus tombés ou remplacés, plus ceux des relances encore actifs. Moteur : un effet perd un tour au début du tour de son lanceur et
+ * tombe à 0 (`Entity.startTurn`), tout lanceur joue une fois entre deux de mes tours : un effet lu avec `turns` tours restants vaut encore
+ * à mon tour k si turns > k (-1 : toujours). Relance (`ShieldCast`) au tour adverse j (entre mes tours j − 1 et j) : un effet de durée T
+ * y vaut à mes tours j à j + T − 1 ; non cumulable, il remplace le premier effet du même type et de la même puce (`Effect.createEffect`).
+ * Un bouclier que les effets lus n'expliquent pas reste compté.
+ */
+export function shieldAt(reading: ShieldReading, k: number): Shield {
+	let relative = reading.relative
+	let absolute = reading.absolute
+	if (k <= 0 || (reading.effects.length === 0 && reading.casts.length === 0)) return { relative, absolute }
+	const live: LiveShield[] = []
+	for (const effect of reading.effects) {
+		live.push({ type: effect.type, relative: effect.relative, absolute: effect.absolute, end: effect.turns < 0 ? Infinity : effect.turns, item: effect.item, read: true })
+	}
+	const removed: LiveShield[] = []
+	const next = reading.casts.map((cast) => cast.ready)
+	for (let j = 1; j <= k; j++) {
+		reading.casts.forEach((cast, s) => {
+			if (next[s]! > j) return
+			// Un effet qui tombe au tour j est parti avant le lancer (hypothèse : son lanceur joue avant ; c'est lui-même pour ses puces).
+			if (cast.locked && live.some((effect) => effect.item === cast.item && effect.end > j)) return
+			for (const part of cast.parts) {
+				if (!part.stacks) {
+					const at = live.findIndex((effect) => effect.item === cast.item && effect.type === part.type)
+					if (at >= 0) removed.push(...live.splice(at, 1))
+				}
+				live.push({ type: part.type, relative: part.relative, absolute: part.absolute, end: part.turns < 0 ? Infinity : j + part.turns, item: cast.item, read: false })
+			}
+			next[s] = j + cast.every
+		})
+	}
+	for (const effect of removed) if (effect.read) { relative -= effect.relative; absolute -= effect.absolute }
+	for (const effect of live) {
+		if (effect.read && effect.end <= k) { relative -= effect.relative; absolute -= effect.absolute }
+		else if (!effect.read && effect.end > k) { relative += effect.relative; absolute += effect.absolute }
+	}
+	return { relative, absolute }
+}
 
 /** Position de l'ennemi après son tour, sachant que je finis le mien sur `me`. */
 export type EnemyMover = (enemy: { cell: Cell; mp: number; id?: number }, me: Cell) => Cell
@@ -47,7 +139,7 @@ export function advanceToward(enemy: { cell: Cell; mp: number }, me: Cell, cellA
 /**
  * Hypothèse d'un ennemi à posture défensive qui vient de fuir (`EnemyBehavior.ts`) : il recule de ses PM, un pas à la fois sur l'axe de plus
  * grand écart (puis l'autre), uniquement si le pas l'éloigne de moi ; il s'arrête contre un obstacle, une entité ou le bord.
- * Ni soin ni armure simulés. Non vérifiée en combat.
+ * Ni soin ni bouclier dans ce déplacement (ils sont simulés à part : `EnemyMemory.expectedHeal`, `shieldAt`). Non vérifiée en combat.
  */
 export const retreatFromMe: EnemyMover = (enemy, me) => {
 	let cell = enemy.cell

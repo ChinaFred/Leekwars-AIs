@@ -116,7 +116,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   seul, ne sont pas restreints. Lignes `[Team] follow leader #… : focus #… (message | local rule), in reach | out of reach`,
   `[Team] follow leader … free targeting` et `[Book] team focus`. Borne `enemies bound` : ennemis visés au tour réel (la cible désignée seule).
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; Kassbi : `DEFAULT_PLAN_WEIGHTS`). L'**état de départ**
-  contient ma case, mes PV, PT, PM, recharges, bonus actifs, les ennemis (case et PV), l'arme en main et mes bulbes vivants (ils jouent un
+  contient ma case, mes PV, PT, PM, recharges, bonus actifs, les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité avec leurs tours restants, puces de bouclier déjà employées qui les protègent et leur recharge `currentCooldownOf`), l'arme en main et mes bulbes vivants (ils jouent un
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
   poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
@@ -197,7 +197,7 @@ actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâ
 `HIT_LOSS_FRACTION`, mesurée sur J2 ; + soin),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
-sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
+sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
 (`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
@@ -259,15 +259,15 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 
 Lignes de journal (contexte `planning`, sauf mention) :
 
-- `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur
-  atteinte et raison d'un arrêt.
+- `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
+- `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT
   moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : ligne rouge `SEARCH CUT`.
-- `[Book] ops: prepare ..., beam ... (units are not ops), levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...)` :
+- `[Book] ops: prepare ..., beam ... (units are not ops), levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...), tables 3` :
   opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les
   parents dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par
   la garde par parent. `!` : niveau coupé par le budget, opérations jusqu'à la coupure ; gardé sur ses parents complets (N − 1) s'ils sont
@@ -276,7 +276,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   soin et bouclier (`support`), `summon` (avec une puce d'invocation équipée : case d'invocation et valeur moyenne), puis `rest`
   (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
   `runBeam` ; sur un niveau coupé, le raffinement inachevé aussi). `selectNodes`, en fin de niveau, n'est compté dans aucun niveau. Enfin
-  les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
+  les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none|leader plan>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
   planification du tour et origine du plan.
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5

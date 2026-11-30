@@ -277,6 +277,14 @@ declare const Effect: {
 	readonly HEAL: number
 	readonly ABSOLUTE_SHIELD: number
 	readonly RELATIVE_SHIELD: number
+	/**
+	 * Boucliers bruts, sans la résistance du lanceur (`EFFECT_RAW_ABSOLUTE_SHIELD` = 37, `EFFECT_RAW_RELATIVE_SHIELD` = 54) et bouclier volé
+	 * (`EFFECT_STEAL_ABSOLUTE_SHIELD` = 29) : moteur `Effect.java`, `EffectRawAbsoluteShield`, `EffectRawRelativeShield`, `EffectStealAbsoluteShield`.
+	 * Optionnels : absents des objets factices des tests.
+	 */
+	readonly RAW_ABSOLUTE_SHIELD?: number
+	readonly RAW_RELATIVE_SHIELD?: number
+	readonly STEAL_ABSOLUTE_SHIELD?: number
 	readonly DEBUFF: number
 	/** `EFFECT_SUMMON` = 14 (types et constantes officiels). */
 	readonly SUMMON: number
