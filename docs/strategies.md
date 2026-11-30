@@ -41,7 +41,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Suite : dégâts = A + B, chacun plafonné par ses PV ; prime `kill` sur les seules cibles tuées (`TurnOutcome.killed`) ; victoire par `wins` ; pas de suite sur une invocation de A ; part de B retirée du danger s'il meurt avec la marge ; soin, bouclier ou invocation réduisent la suite d'abord, puis relisent A seul si son combo n'est plus payable.
 - Exécution de la suite (`TacticalPlan.followUp`) : actions sur A, puis la suite, puis déplacement final et invocation ; A mort : la suite vise B ; A vivant : elle vise A, item par item si le contrôle natif l'accepte, sinon l'item est sauté (`[Tactical] follow-up: …`). Suite au laser : plan écarté (`[Book] follow-up with a laser: fallback`).
 - **Laser d'arme** : le faisceau ne simule pas la ligne. Le plan est écarté si la ligne touche un coffre ou si les alliés touchés coûtent plus que les ennemis ne rapportent : le plan SUIVANT du faisceau le remplace (`planAct` seulement si tous sont écartés) ; sinon il note `laserAllies` (visée non optimisée, tours simulés non vérifiés).
-- **Fuite sans tir** (`penalizeFleeNoShot`) : au tour 1, une étape à 0 dégât, en recul, qui ne lance ni soin, bouclier, soutien d'allié ni invocation (un reste de bouclier n'exempte pas) perd `FLEE_NO_SHOT_WEIGHT` = 1,0 × les dégâts du meilleur tir non létal (rien si tout tir est létal). Non calibré. **Case visée** des puces de zone (`BookAim.ts`) : voir « Limites connues », « Puces de zone ».
+- **Fuite sans tir** (`penalizeFleeNoShot`) : au tour 1, une étape à 0 dégât qui recule (plus loin à vol d'oiseau de l'ennemi visé, `retreat`) sans soin, bouclier, soutien d'allié ni invocation (un reste de bouclier n'exempte pas) perd `FLEE_NO_SHOT_WEIGHT` = 1,0 × les dégâts du meilleur tir non létal (rien si tout tir est létal). Non calibré. Case visée des puces de zone : « Puces de zone ».
 
 ### Score et poids
 `new LeekProfile(poids, agressivité du repli = 50)` configure une IA. Déclarations dans `Main/` : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts` et `Poireautecteur_Book.ts` déclarent chacun deux profils, `leekProfile` (le poireau) et `bulbProfile` (ses bulbes, `BULB_WEIGHTS`). Le premier profil construit installe la journalisation.
@@ -57,7 +57,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 | `selfHeal` | mon soin | 0,5 | 2 | 0 |
 | `allyHeal` | soin d'un poireau allié | 0,5 | 2 | 2 |
 | `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | 0,5 | 0,5 | 1,5 |
-| `progress` | progrès vers l'ennemi, sans dégâts seulement (`PROGRESS_WEIGHT`) | 1,25 | 1,25 | 1,25 |
+| `progress` | pas de marche gagnés vers la zone de tir (cases d'où un item du livre touche l'ennemi visé, ennemi à sa case simulée aux tours simulés), sans dégâts seulement (`PROGRESS_WEIGHT`) | 1,25 | 1,25 | 1,25 |
 | `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) | 1 | 1 | 0 |
 
 - Part d'un ennemi mort (`defense`) : `ThreatMap.breakdownAt`, `BeamEnv.partAt` ; cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent, et ses invocations : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés.

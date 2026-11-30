@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 69
+// file version: 70
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -12,6 +12,7 @@ import {
 } from "./BookSummon.js"
 import { SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import { BookItem, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf } from "./CombatBook.js"
+import { WalkField, WalkGrid } from "./BookWalk.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
@@ -53,9 +54,9 @@ export const NODE_COST_MARGIN = 1.0
  */
 export const IDLE_BOOST_SHOT_WEIGHT = 0.75
 /**
- * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (progrès < 0) et ne lance ni soin ou bouclier,
- * ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure étape NON létale du même tour qui tire
- * (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419,
+ * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (s'éloigne à vol d'oiseau de l'ennemi visé,
+ * `TurnStep.retreat`) et ne lance ni soin ou bouclier, ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure
+ * étape NON létale du même tour qui tire (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419,
  * tour 8 : recul de 5 cases + protein (0 dégât) retenu à 158,4 contre un tir non létal de 93,9 dégâts écarté à 77,2 (danger
  * exposé 0,5 × 185,76). Valeur non calibrée.
  */
@@ -399,7 +400,7 @@ export interface Plan {
 	readonly supports: readonly SupportItem[]
 	/** Soin ou boost d'un poireau allié (tour 1), lancé depuis `shotCell` après les protections ; absent : aucun. */
 	readonly allyAid?: AllyAid
-	/** Distance de ma case de départ à l'ennemi visé le plus proche (`nearestTarget`), pour le progrès. */
+	/** Distance à vol d'oiseau de ma case de départ à l'ennemi visé le plus proche (`nearestTarget`) : recul de l'étape (`TurnStep.retreat`). */
 	readonly startDistance: number
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
@@ -441,6 +442,12 @@ export interface TurnStep {
 	/** Danger de la case finale AVANT la mise à mort de ce tour (morts de l'état retirés) : relu par soin, bouclier et invocation ajoutés. */
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
+	/**
+	 * La case finale est plus loin à vol d'oiseau de l'ennemi visé le plus proche que ma case de départ (`nearestTarget`) : le recul que lit la
+	 * pénalité de fuite (`penalizeFleeNoShot`). Ce n'est pas le progrès (`outcome.progress`, en marche vers la zone de tir) : quitter une case
+	 * de tir pour une case plus proche de l'ennemi, d'où un autre item tirera, n'est pas une fuite.
+	 */
+	readonly retreat: boolean
 	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
 	readonly certain: boolean
 	readonly lethal: boolean
@@ -501,11 +508,104 @@ function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEne
 	return best
 }
 
-/** Ennemi visé le plus proche de `cell` (progrès) : la cible désignée tant qu'elle vit dans l'état (`StateFacts.focus`), sinon `nearestAlive`. */
+/**
+ * Ennemi visé le plus proche de `cell` à vol d'oiseau (recul d'une étape, `TurnStep.retreat` ; contact estimé du crédit de boost sans tir,
+ * `idleBoostCredit`) : la cible désignée tant qu'elle vit dans l'état (`StateFacts.focus`), sinon `nearestAlive`.
+ */
 function nearestTarget(facts: StateFacts, enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
 	const focus = facts.focus
 	if (focus === null) return nearestAlive(enemies, cell)
 	return { enemy: focus, distance: Math.abs(focus.cell.x - cell.x) + Math.abs(focus.cell.y - cell.y) }
+}
+
+/**
+ * Grille de marche du faisceau et distances à la zone de tir (`walkOf`), par environnement. Leur coût est dans les opérations du livre
+ * (`[Book] ops`, `BookBudget.guard` à chaque case candidate d'`expandTurn`), pas dans ses unités de travail.
+ */
+interface WalkMemo {
+	readonly grid: WalkGrid
+	/** Par cases des ennemis visés : les états qui les partagent partagent le parcours. */
+	readonly fields: Map<string, WalkField | null>
+	readonly states: WeakMap<SimState, WalkField | null>
+}
+const walkMemos = new WeakMap<BeamEnv, WalkMemo>()
+
+/**
+ * Zone de tir : cases praticables (`WalkGrid`, hors des cases des ennemis visés) d'où un item du livre touche un ennemi visé, comme la
+ * lecture de la table (`expandTurn`, `geometry` puis `readClass`) : distance au plus `book.maxDistance`, classe de case (distance, ligne
+ * de vue, forme) et items d'éclaboussure que la géométrie permet (`env.aim`). Ligne de vue lue seulement si elle change les items
+ * utilisables. Ni PT ni recharges : c'est la géométrie de l'équipement, la même à chaque tour simulé (une puce en recharge au tour 2 sera
+ * prête plus tard ; le tir de chaque tour, lui, lit les items prêts).
+ */
+function firingCells(env: BeamEnv, grid: WalkGrid, targets: readonly Cell[]): Cell[] {
+	const book = env.catalog.book
+	const mask = book.maskOf(() => true)
+	const splash = book.splashMaskOf(() => true)
+	const reach = book.maxDistance
+	const sources: Cell[] = []
+	const taken = new Set<number>()
+	for (const target of targets) taken.add(target.id)
+	for (const target of targets) {
+		const tx = target.x
+		const ty = target.y
+		for (let dx = -reach; dx <= reach; dx++) {
+			const span = reach - Math.abs(dx)
+			for (let dy = -span; dy <= span; dy++) {
+				const cell = grid.cellAt(tx + dx, ty + dy)
+				if (cell === null || taken.has(cell.id) || !grid.walkable(cell)) continue
+				const distance = Math.abs(dx) + Math.abs(dy)
+				const shape = shapeOf(dx, dy)
+				const blind = book.usableAt(distance, false, shape)
+				let fires = (blind & mask) !== 0
+				if (!fires) {
+					const seen = book.usableAt(distance, true, shape)
+					if ((seen & (mask | splash)) === 0) continue
+					const los = seen !== blind && env.lineOfSight(cell, target)
+					const aimed = splash === 0 ? 0 : env.aim(cell, target, distance, los, shape) & splash
+					fires = (book.usableAt(distance, los, shape) & (mask | aimed)) !== 0
+				}
+				if (!fires) continue
+				taken.add(cell.id)
+				sources.push(cell)
+			}
+		}
+	}
+	return sources
+}
+
+/**
+ * Distance de marche à la zone de tir de l'état (`firingCells`) : ennemis visés de l'état (la cible désignée tant qu'elle vit, sinon tous
+ * les vivants), à leur case simulée aux tours simulés. Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case
+ * réelle d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas). Mémoïsée par état, et par cases des cibles pour le faisceau ;
+ * null sans aucune case de tir.
+ */
+function walkOf(env: BeamEnv, state: SimState, facts: StateFacts): WalkField | null {
+	let memo = walkMemos.get(env)
+	if (memo === undefined) walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id), fields: new Map(), states: new WeakMap() })
+	const known = memo.states.get(state)
+	if (known !== undefined) return known
+	const targets = facts.focus !== null ? [facts.focus.cell] : state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
+	const key = targets.map((cell) => cell.id).join(",")
+	let field = memo.fields.get(key)
+	if (field === undefined) {
+		const sources = firingCells(env, memo.grid, targets)
+		field = sources.length === 0 ? null : new WalkField(memo.grid, sources)
+		memo.fields.set(key, field)
+	}
+	memo.states.set(state, field)
+	return field
+}
+
+/**
+ * Progrès vers la zone de tir (`TurnOutcome.progress`) : pas de marche de la case de l'état à la zone de tir (`walkOf`) moins ceux de
+ * `cell` ; négatif si `cell` s'en éloigne. 0 sans zone de tir ni route.
+ */
+function progressOf(walk: WalkField | null, state: SimState, cell: Cell): number {
+	if (walk === null) return 0
+	const start = walk.distanceOf(state.cell)
+	if (start === null) return 0
+	const here = walk.distanceOf(cell)
+	return here === null ? 0 : start - here
 }
 
 export interface Variant {
@@ -905,8 +1005,10 @@ interface CellView {
 	readonly facts: StateFacts
 	/** Danger de la case dans l'état (`stateDanger`), AVANT la mise à mort de l'étape : `stepOf` retire la part de la cible qu'elle tue. */
 	readonly danger: number
-	/** Distance à l'ennemi visé le plus proche depuis la case finale (`nearestTarget`) ; null sans ennemi vivant. */
+	/** Distance à vol d'oiseau à l'ennemi visé le plus proche depuis la case finale (`nearestTarget`) ; null sans ennemi vivant. */
 	readonly distance: number | null
+	/** Progrès de la case finale (`progressOf`). */
+	readonly progress: number
 	/** Début de `TurnStep.key` : `finalCell:shotCell:`. */
 	readonly prefix: string
 }
@@ -1019,6 +1121,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const credit = felt === null ? bounded : danger - felt
 	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières.
 	const shields: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
+	const progress = view === undefined ? progressOf(walkOf(env, state, facts), state, p.finalCell) : view.progress
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
@@ -1031,7 +1134,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const lethal = !won && (bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life))
 	const outcome: TurnOutcome = {
 		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
-		progress: distance === null ? 0 : p.startDistance - distance, tpSpent: tpUsed, boostsCast: variant.boosts.length,
+		progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
 		...(regained > 0 ? {
@@ -1053,7 +1156,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, certain, lethal, limit, score, fleePenalty: 0,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome,
+		retreat: distance !== null && distance > p.startDistance, certain, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
 		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second }
@@ -1379,11 +1483,11 @@ function bestSupport(
 	let best: TurnStep | null = null
 	const plan = base.plan
 	const aid = plan.allyAid
-	// Même case finale pour tous les sous-ensembles : danger, distance au plus proche et début de clé lus une fois. Danger d'AVANT la
-	// mise à mort : le combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
+	// Même case finale pour tous les sous-ensembles : danger, progrès et début de clé lus une fois. Danger d'AVANT la mise à mort : le
+	// combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
 	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null,
+		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
@@ -1417,10 +1521,10 @@ function bestSummon(
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
 	const cost = option.chip.cost
 	if (state.cooldowns[option.chipIdx] !== 0 || cost > tp || state.bulbs.length - summon.rootBulbs >= summon.slots) return null
-	// Danger d'AVANT la mise à mort, comme `bestSupport` : le combo relu peut ne plus tuer.
+	// Danger d'AVANT la mise à mort et progrès de la case finale, comme `bestSupport` : le combo relu peut ne plus tuer.
 	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null,
+		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
@@ -1586,8 +1690,10 @@ interface Pending extends Rank {
 	readonly entry: ZoneCell
 	readonly enemyIdx: number
 	readonly read: ClassRead
-	/** Distance à l'ennemi visé le plus proche depuis la case (la cible désignée tant qu'elle vit). */
+	/** Distance à vol d'oiseau à l'ennemi visé le plus proche depuis la case (la cible désignée tant qu'elle vit). */
 	readonly nearest: number
+	/** Progrès de la case (`progressOf`). */
+	readonly progress: number
 	readonly group: Group
 	step: TurnStep | null
 }
@@ -1645,6 +1751,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`).
 	const missing = Math.max(0, env.me.maxLife - state.life)
 	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
+	// Progrès de chaque case : pas de marche gagnés vers la zone de tir de l'état (`walkOf`, `progressOf`).
+	const walk = walkOf(env, state, facts)
 	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
 	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
 	const shieldOf = (enemy: SimEnemy): Shield => ({ relative: enemy.enemy.relativeShield || 0, absolute: enemy.enemy.absoluteShield || 0 })
@@ -1934,7 +2042,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		}
 	}
 	const allyGroups = new Map<string, Group>()
-	const viewOf = (cell: Cell, danger: number, nearest: number): CellView => ({ facts, danger, distance: nearest, prefix: `${cell.id}:${cell.id}:` })
+	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
+		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })
 	const prune = keep !== undefined && keep >= 1 && k > 0
 	// Tours simulés avec un soigneur dont le soin coûte des PT (`BeamEnv.healers`) : seul cas où un tir change sa part du danger (`hurtHealer`).
 	const paying = k > 0 && env.healers !== undefined
@@ -1966,8 +2075,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const entry = zone.cells[cellIdx]!
 			budget.tick(1)
 			const cell = entry.cell
-			// Distance à chaque ennemi vivant (les suites les lisent) ; le plus proche est le premier à égalité, comme `nearestAlive`, ou la
-			// cible désignée tant qu'elle vit (`nearestTarget`).
+			// Distance à chaque ennemi vivant (les suites les lisent) ; le plus proche (ennemi du candidat sans tir, recul) est le premier à
+			// égalité, comme `nearestAlive`, ou la cible désignée tant qu'elle vit (`nearestTarget`).
 			let closest = 0
 			for (let e = 0; e < alive.length; e++) {
 				distances[e] = Math.abs(alive[e]!.cell.x - cell.x) + Math.abs(alive[e]!.cell.y - cell.y)
@@ -1975,17 +2084,16 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			}
 			if (focusIdx >= 0) closest = focusIdx
 			const nearest = distances[closest]!
+			const progress = progressOf(walk, state, cell)
 			const danger = stateDanger(env, facts, cell, k)
 			dangers[cellIdx] = danger
-			const view = prune ? null : viewOf(cell, danger, nearest)
-			// Tours simulés : progrès et, tour non gagné, crédit des boucliers actifs, exposition et létalité de la case ; note sans tir au premier besoin.
+			const view = prune ? null : viewOf(cell, danger, nearest, progress)
+			// Tours simulés : tour non gagné, crédit des boucliers actifs, exposition et létalité de la case ; note sans tir au premier besoin.
 			let credit = 0
 			let exposed = 0
 			let judged = 0
 			let lethal = false
-			let progress = 0
 			if (prune) {
-				progress = startNearest.distance - nearest
 				// Borne pour la létalité (`exposed`), coups des plans retenus pour le score (`felt`), comme `stepOf`.
 				const bounded = Math.min(danger, facts.absolute + danger * relative / 100)
 				exposed = danger - bounded
@@ -2129,7 +2237,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						if (leads || ranks) {
 							const pending: Pending = {
 								score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
-								read, nearest, group, step: null
+								read, nearest, progress, group, step: null
 							}
 							if (leads) group.best = pending
 							if (ranks) insertTop(top, pending, keep!)
@@ -2193,7 +2301,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						if (!leads && !ranks) continue
 						const pending: Pending = {
 							score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
-							read: followRead, nearest, group: followGroup, step: null
+							read: followRead, nearest, progress, group: followGroup, step: null
 						}
 						if (leads) followGroup.best = pending
 						if (ranks) insertTop(top, pending, keep!)
@@ -2221,7 +2329,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const { damage, kills, won, killed, regained, heal } = best.read
 		return {
 			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
-				damage, heal, shield: 0, exposed: 0, kills, won, progress: startNearest.distance - best.nearest, tpSpent: best.tpUsed,
+				damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
 				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {})
 			})
 		}
@@ -2235,7 +2343,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			if (pending.step !== null) continue
 			const { entry, read, group } = pending
 			pending.step = stepOf(env, planOf(entry, pending.enemyIdx, group.pv, read.combo, read.net, undefined, read.follow),
-				viewOf(entry.cell, pending.cellDanger, pending.nearest), group.name)
+				viewOf(entry.cell, pending.cellDanger, pending.nearest, pending.progress), group.name)
 			sink.push(pending.step)
 		}
 	}
@@ -2504,8 +2612,9 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 
 /**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
- * dégâts, en recul, qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle juge l'action
- * lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
+ * dégâts, en recul (`retreat`), qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
+ * juge l'action lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée :
+ * rien n'est changé.
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
 export function penalizeFleeNoShot(sink: TurnStep[]): void {
@@ -2515,7 +2624,7 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 	if (penalty <= 0) return
 	for (let i = 0; i < sink.length; i++) {
 		const step = sink[i]!
-		if (step.outcome.damage === 0 && step.outcome.progress < 0 && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
+		if (step.outcome.damage === 0 && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
 			sink[i] = { ...step, score: step.score - penalty, fleePenalty: penalty }
 		}
 	}
@@ -2523,9 +2632,9 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 
 /**
  * Éclaireur d'approche du tour 1 (fiche 115) : l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien
- * d'allié, de plus grand progrès vers l'ennemi visé (à progrès égal, moindre danger, puis `betterStep`), si ce progrès est positif et
- * si `kept` ne l'a pas déjà (même clé) ; null sinon. Sa note du seul tour 1 paie l'entrée dans le danger et la laissait hors des
- * gardées ; ce sont ses tours 2 et 3 qui la jugent (`runBeam`).
+ * d'allié, de plus grand progrès en marche vers la zone de tir (à progrès égal, moindre danger, puis `betterStep`), si ce progrès est
+ * positif et si `kept` ne l'a pas déjà (même clé) ; null sinon. Sa note du seul tour 1 paie l'entrée dans le danger et la laissait hors
+ * des gardées ; ce sont ses tours 2 et 3 qui la jugent (`runBeam`).
  */
 function scoutOf(sink: readonly TurnStep[], kept: readonly TurnStep[]): TurnStep | null {
 	let scout: TurnStep | null = null

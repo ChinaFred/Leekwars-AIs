@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -30,7 +30,11 @@ export interface TurnOutcome {
 	 * avec la marge `KILL_MARGIN` : un mort ne frappe plus) ; 0 si le tour tue le dernier ennemi.
 	 */
 	readonly exposed: number
-	/** Distance de Manhattan gagnée vers l'ennemi vivant le plus proche, la cible désignée tant qu'elle vit (négative si je recule). */
+	/**
+	 * Pas de MARCHE gagnés vers la zone de tir : distance de marche de ma case de départ aux cases d'où un item du livre touche un ennemi
+	 * visé (la cible désignée tant qu'elle vit), moins celle de la case finale (négative si je m'en éloigne) ; aux tours simulés, l'ennemi
+	 * à sa case simulée (`BookBeam.ts`, `walkOf`). 0 sans zone de tir ni route.
+	 */
 	readonly progress: number
 	readonly kills: boolean
 	/**
@@ -71,7 +75,7 @@ export interface PlanWeights {
 	readonly allyHeal: number
 	/** Boost d'un poireau allié : gain de dégâts estimé de l'allié (force, PT, agilité) sur la durée du boost. */
 	readonly allyBoost: number
-	/** Progrès vers l'ennemi le plus proche, compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
+	/** Progrès vers la zone de tir (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
 	readonly progress: number
 	/**
 	 * Survie : multiplicateur de la pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV). Il ne départage que
