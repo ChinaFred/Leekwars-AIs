@@ -105,12 +105,12 @@ test("danger map and tactical planner agree on the enemy count when a chest is t
 	assert.equal(w.chest.life, 100)
 })
 
-test("control: without the Chest class the same chest is a plain unarmed enemy and the planner falls back", () => {
+test("control: without the Chest class the same chest is a plain unarmed enemy, counted like any living enemy", () => {
 	delete globalThis.Chest
 	const w = arena()
 	const context = buildContext(w)
-	assert.equal(context.threat.enemyCount, 1)
-	assert.equal(evaluateTacticalPlans(w.me, new LeekProfile(), context).reason, "stale/inconsistent enemy count")
+	assert.equal(context.threat.enemyCount, 2, "the unarmed chest and the enemy are both living enemies")
+	assert.notEqual(evaluateTacticalPlans(w.me, new LeekProfile(), context).reason, "stale/inconsistent enemy count")
 })
 
 test("an armed chest still adds nothing to the danger map or its breakdown", () => {

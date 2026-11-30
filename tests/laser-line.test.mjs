@@ -6,7 +6,7 @@ globalThis.Color = { rgb: () => 0 }
 globalThis.Debug = { log() {}, pause() {} }
 delete globalThis.System
 
-const { AREA_LASER_LINE, isLaser, laserBalance, laserHits, laserLine } =
+const { AREA_LASER_LINE, isLaser, laserBalance, laserHits, laserLine, laserReaches, LINE_FREE, LINE_OBSTACLE, LINE_OUTSIDE } =
 	await import("../dist/Classes/Context/LaserLine.js")
 const { evaluateTacticalPlans } = await import("../dist/Classes/Plannification/TacticalPlanner.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
@@ -113,6 +113,41 @@ test("laser geometry: min range skipped, same axis only, obstacle stops a LOS we
 	assert.equal(isLaser({ area: AREA_LASER_LINE }), true)
 	assert.equal(isLaser({ area: 1 }), false)
 	assert.equal(isLaser({}), false)
+})
+
+// Moteur : le tir est permis vers une case visée T alignée à portée dont la ligne de vue (obstacles) est dégagée (`Map.canUseAttack`),
+// puis la ligne `AreaLaserLine` part de la portée min. `laserReaches` doit dire exactement si une telle T met X dans `laserLine(S, T)`.
+test("laserReaches equals: some aim T in range, with a clear path S -> T, puts X in laserLine(S, T) (random walls)", () => {
+	let state = 205
+	const random = () => ((state = (state * 1103515245 + 12345) % 2147483648) / 2147483648)
+	let reached = 0
+	let stopped = 0
+	for (let round = 0; round < 300; round++) {
+		const cells = new Map()
+		for (let x = 0; x < 12; x++) cells.set(`${x},0`, { x, y: 0, obstacle: random() < 0.15, entity: null })
+		const at = (x, y) => cells.get(`${x},${y}`) ?? null
+		const stateAt = (x, y) => { const c = at(x, y); return c === null ? LINE_OUTSIDE : c.obstacle ? LINE_OBSTACLE : LINE_FREE }
+		const minRange = 1 + Math.floor(random() * 4)
+		const item = laser({ minRange, maxRange: minRange + Math.floor(random() * 7), needsLos: random() < 0.8 })
+		const from = at(0, 0)
+		from.obstacle = false
+		for (let d = item.minRange; d <= Math.min(item.maxRange, 11); d++) {
+			const target = at(d, 0)
+			if (target.obstacle) continue
+			let expected = false
+			for (let k = item.minRange; k <= item.maxRange; k++) {
+				const aim = at(k, 0)
+				if (aim === null) break
+				let clear = true
+				for (let i = 1; i <= k && item.needsLos; i++) clear &&= !at(i, 0).obstacle
+				if (clear && laserLine(from, aim, item, at).includes(target)) expected = true
+			}
+			assert.equal(laserReaches(0, 0, d, 0, item.needsLos, stateAt), expected, `round ${round} d ${d}`)
+			if (expected) reached++
+			else stopped++
+		}
+	}
+	assert.ok(reached > 200 && stopped > 200, `reached ${reached} stopped ${stopped}`)
 })
 
 test("laser balance: other enemies add, allies subtract, each bounded by its life, the primary target is not counted twice", () => {

@@ -898,7 +898,7 @@ test("EnemyMemory.updateThreatMap: a ready TP boost chip raises the danger, one 
 test("truncated reachable inputs are flagged", () => {
 	const grid = makeGrid(41, 41)
 	const { me, myReach } = setupMe(grid, [20, 20])
-	const { input } = addEnemy(grid, me, 2, [20, 30], { mp: 16, weaponItem: weapon({ minRange: 1, maxRange: 20 }) })
+	const { input } = addEnemy(grid, me, 2, [20, 30], { mp: 18, weaponItem: weapon({ minRange: 1, maxRange: 20 }) })
 	assert.equal(input.reachable.truncated, true)
 	const map = buildThreatMap(me, myReach, [input], 1)
 	assert.equal(map.inputsTruncated, true)
@@ -1409,6 +1409,15 @@ test("at most MAX_THREAT_WEAPONS weapons are examined, the equipped one first", 
 	assert.equal(capped.breakdown[0].damage, 2) // la 5e arme (900) n'est pas examinée
 	const within = dangerOf(makeGrid(21, 21), { tp: 4, weaponItem: equipped, otherWeapons: [fillers[0], fifth] })
 	assert.equal(within.breakdown[0].damage, 900)
+})
+
+test("no weapon is dropped for another one: the equipped gun and the flame chip fill the TP a stronger weapon would waste", () => {
+	// 11 PT, force 100. Magnum seul : 2 tirs de 65 = 130 (10 PT, 1 de perdu). Flamme x2 (60) + pistolet (35) = 155 (11 PT).
+	const gun = weapon({ id: 60, cost: 3, min: 15, max: 20, minRange: 1, maxRange: 7, maxUses: 4 })
+	const magnum = weapon({ id: 61, cost: 5, min: 25, max: 40, minRange: 1, maxRange: 8, maxUses: 2 })
+	const flame = chip({ id: 62, cost: 4, min: 29, max: 31, minRange: 2, maxRange: 7, cooldown: 0, maxUses: 3 })
+	const { map, me } = dangerOf(makeGrid(21, 21), { tp: 11, strength: 100, weaponItem: gun, otherWeapons: [magnum], chips: [flame] }, [10, 10], [6, 10])
+	assert.equal(map.dangerAt(me.cell), 155)
 })
 
 test("several enemies: the swap only applies to the enemy that changes weapon, dangers add up", () => {
