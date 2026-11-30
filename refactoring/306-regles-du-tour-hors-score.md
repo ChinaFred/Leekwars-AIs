@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: oui
 autres_couloirs: [ENN, FSC]
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 306 · Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel
 
