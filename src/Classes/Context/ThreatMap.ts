@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 38
+// file version: 40
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -107,6 +107,33 @@ export interface Shooter {
 	readonly id: number
 	readonly x: number
 	readonly y: number
+	/**
+	 * Corps qui ne bouchent plus sa vue (fiche 210 : corps qu'il tue avant de tirer, `ThreatBody`) : une paire bloquée est redemandée sans
+	 * ceux qui sont dans la boîte des deux cases ; absent : aucun.
+	 */
+	readonly removed?: readonly BodyRef[]
+	/** Clé du cache des réponses redemandées (le tireur et ses corps retirés) ; absente : son id. */
+	readonly key?: number | string
+}
+
+/** Corps d'une entité : son id et sa case (coordonnées). */
+export interface BodyRef {
+	readonly id: number
+	readonly x: number
+	readonly y: number
+}
+
+/**
+ * Corps d'une entité de mon camp autre que l'entité de la carte (allié, bulbe) : il bouche les lignes de vue et les chemins de l'ennemi,
+ * qui peut le tuer avant de tirer (fiche 210, `bodyOption`). PV et boucliers lus au début du tour.
+ */
+export interface ThreatBody extends BodyRef {
+	readonly cell: Cell
+	readonly life: number
+	/** Invocation (cibles des features, `reachesTarget`). */
+	readonly summoned: boolean
+	readonly absoluteShield: number
+	readonly relativeShield: number
 }
 
 /** Entrées maximales du cache de ligne de vue partagé, et de chaque cache propre à un tireur (mémoire bornée ; vidé au-delà). */
@@ -135,9 +162,10 @@ function pairKey(from: Cell, to: Cell): number {
  *
  * Case du tireur (`shooter`) : une paire bloquée dont la case de tir S n'est pas E0 (sa case actuelle) et dont la boîte de S et X
  * contient E0 est redemandée sans son corps, `Field.lineOfSight(S, X, [id])` (moteur : un tableau ignore l'appelant et les entités
- * listées) : s'il tire d'ailleurs, il a quitté E0. Réponse rangée dans un cache PROPRE au tireur (`shooterSight`, par id), jamais
- * dans le cache partagé : une réponse « sans le corps de A » fausserait la carte de B. Pas de seconde demande avec `ignoredEntity`
- * (carte qu'un chef calcule pour un allié) : le tableau ignorerait aussi le chef, l'appelant, qui bloque pour l'allié.
+ * listées) : s'il tire d'ailleurs, il a quitté E0. De même sans ses corps retirés dans la boîte (`Shooter.removed` : tués avant le tir).
+ * Réponse rangée dans un cache PROPRE au tireur et à ses corps retirés (`shooterSight`, clé `Shooter.key`), jamais dans le cache
+ * partagé : une réponse « sans le corps de A » fausserait la carte de B. Pas de seconde demande avec `ignoredEntity` (carte qu'un chef
+ * calcule pour un allié) : le tableau ignorerait aussi le chef, l'appelant, qui bloque pour l'allié.
  *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
  * appel, une seule lecture de dx/dy/distance et une seule ligne de vue par paire. Mêmes réponses et mêmes appels
@@ -161,7 +189,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 
 	constructor(
 		private readonly sight: Map<number, boolean> = new Map(), private readonly ignoredEntity: number | null = null,
-		private readonly shooterSight: Map<number, Map<number, boolean>> = new Map()
+		private readonly shooterSight: Map<number | string, Map<number, boolean>> = new Map()
 	) {}
 
 	canHit(from: Cell, target: Cell, item: ShotItem, shooter: Shooter | null = null): boolean {
@@ -235,7 +263,8 @@ export class GeometricShotCells implements ShotCellsProvider {
 
 	/**
 	 * Ligne de vue S → X, mémorisée par paire ordonnée (un seul appel à `Field.lineOfSight` par paire inconnue) ; bloquée, redemandée
-	 * sans le corps du tireur si sa case E0 peut être sur le segment (voir la classe).
+	 * sans le corps du tireur si sa case E0 peut être sur le segment (voir la classe), et sans ses corps retirés (`Shooter.removed`) qui
+	 * sont dans la boîte des deux cases.
 	 */
 	visible(from: Cell, target: Cell, shooter: Shooter | null = null): boolean {
 		const key = pairKey(from, target)
@@ -251,25 +280,28 @@ export class GeometricShotCells implements ShotCellsProvider {
 		if (visible || shooter === null || this.ignoredEntity !== null) {
 			return visible
 		}
-		// E0 = S ou X ne bloque jamais (départ et arrivée) ; hors de la boîte de S et X, E0 n'est pas sur le segment.
-		const { x, y } = shooter
+		// Un corps en S ou X ne bloque jamais (départ et arrivée) ; hors de la boîte de S et X, il n'est pas sur le segment.
 		const fx = from.x
 		const fy = from.y
 		const tx = target.x
 		const ty = target.y
-		if ((x === fx && y === fy) || (x === tx && y === ty) || x < Math.min(fx, tx) || x > Math.max(fx, tx) ||
-			y < Math.min(fy, ty) || y > Math.max(fy, ty)) {
+		const onSegment = (x: number, y: number): boolean => !((x === fx && y === fy) || (x === tx && y === ty) ||
+			x < Math.min(fx, tx) || x > Math.max(fx, tx) || y < Math.min(fy, ty) || y > Math.max(fy, ty))
+		let ids: number[] | null = onSegment(shooter.x, shooter.y) ? [shooter.id] : null
+		for (const body of shooter.removed ?? []) if (onSegment(body.x, body.y)) (ids ??= []).push(body.id)
+		if (ids === null) {
 			return false
 		}
-		let own = this.shooterSight.get(shooter.id)
+		const cache = shooter.key ?? shooter.id
+		let own = this.shooterSight.get(cache)
 		if (own === undefined) {
 			own = new Map()
-			this.shooterSight.set(shooter.id, own)
+			this.shooterSight.set(cache, own)
 		}
 		let clear = own.get(key)
 		if (clear === undefined) {
 			this.lineOfSightCalls++
-			clear = Field.lineOfSight(from, target, [shooter.id]) === true
+			clear = Field.lineOfSight(from, target, ids) === true
 			if (own.size >= MAX_SIGHT_CACHE) {
 				own.clear()
 			}
@@ -349,6 +381,10 @@ export interface EnemyThreat {
 	readonly tpGain: number
 	/** PM gagnés par ces boosts (puces de PM, `ThreatEnemy.boosts`) : `shotCell` est dans sa zone à PM + gain ; absent : 0. */
 	readonly mpGain?: number
+	/** Corps tué avant de tirer (`ThreatMapOptions.bodies`, `bodyOption`) : son id ; absent : aucun. */
+	readonly killed?: number
+	/** PT payés pour le tuer (lancers de l'item, changement d'arme compris), hors `boostTp` ; absent : 0. */
+	readonly killTp?: number
 	/**
 	 * Ticks de poison du plan qui tombent APRÈS mon prochain tour, hors `damage` (qui n'en compte que le 1er) : [au début de mon 2e tour
 	 * suivant, 3e…] (`ShotPlan.later`) ; absent : aucun. Le faisceau les retire de mes PV simulés (`BookBeam.nextState`).
@@ -396,6 +432,11 @@ export interface ThreatMapOptions {
 	 * `extraDanger` de cette carte, et le coût en PM de cette zone. `buildTargetZone` : la case de `known` telle quelle.
 	 */
 	readonly known?: ThreatMap | null
+	/**
+	 * Corps de mon camp autres que l'entité de la carte (alliés, bulbes) qu'un ennemi peut tuer avant de tirer (`bodyOption`) ; absent :
+	 * aucun. La zone visée ne les lit pas.
+	 */
+	readonly bodies?: readonly ThreatBody[]
 }
 
 export type TargetZoneOptions = ThreatMapOptions
@@ -562,6 +603,8 @@ interface PreparedVariant {
 	readonly tpGain: number
 	/** PM gagnés (puces de PM) : la configuration n'est jouée que depuis les cases de tir de la zone à PM + gain (`PreparedEnemy.mpGain`). */
 	readonly mpGain: number
+	/** PT payés pour tuer le corps de l'option (`bodyOption`) avant de tirer, déjà retirés de `tpLeft` ; 0 sans corps. */
+	readonly killTp: number
 	/** PT restants après les boosts (coût payé, PT gagnés ajoutés ; avant tout changement d'arme). */
 	readonly tpLeft: number
 	readonly weapons: readonly PreparedWeapon[]
@@ -599,8 +642,14 @@ interface PreparedEnemy {
 	readonly shooter: Shooter
 	/** PM gagnés par les configurations de l'option (toutes le même gain) ; 0 : option de base. */
 	readonly mpGain: number
-	/** Zone dont viennent les cases de tir (`shotCells`) : `enemy.reachable`, ou sa zone à PM + `mpGain`. */
+	/** Zone dont viennent les cases de tir (`shotCells`) : `enemy.reachable`, ou sa zone à PM + `mpGain`, sans les corps `removed`. */
 	readonly zone: ReachableCells
+	/** Corps tué avant de tirer (`bodyOption`) ; null : aucun. */
+	readonly killed: ThreatBody | null
+	/** Corps absents des chemins et des lignes de vue de l'option (`killed`, et ceux que mon plan tue : `ThreatMap.withoutBodies`). */
+	readonly removed: readonly BodyRef[]
+	/** Le corps tué (`killed`) bordait la zone : elle a été refaite sans lui ; faux : même zone, seule la vue peut changer. */
+	readonly moved: boolean
 	/** Plus grands dégâts d'un plan de l'option (tous ses items directs touchent) : une case où l'ennemi fait déjà autant n'est pas relue. */
 	top: number
 	readonly variants: readonly PreparedVariant[]
@@ -802,6 +851,7 @@ function prepareVariant(
 		strengthGain: gain,
 		tpGain,
 		mpGain,
+		killTp: 0,
 		tpLeft,
 		weapons,
 		chips: sortByRatio(chips).slice(0, MAX_MASK_CHIPS).map((candidate) => ({ candidate, index: indexOf(candidate.item) }))
@@ -820,10 +870,14 @@ function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 /**
  * Options d'un ennemi (`PreparedEnemy`), une par gain de PM de ses configurations, par gain croissant : sans puce de PM, ses cases de tir
  * sont `enemy.reachable` ; avec un gain g, sa zone à PM + g, parcourue depuis sa case en ignorant l'entité de la carte (`ownerId`), comme
- * `reachable`. Items, éclaboussure et portées sont communs. Vide : aucun item offensif utilisable. `withSplashLevels` faux (zone visée) :
- * tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe.
+ * `reachable`. Puis, pour chacune et chaque corps de `bodies` qu'il peut tuer avant de tirer, l'option « corps tué d'abord »
+ * (`bodyOption`, lignes de vue demandées à `provider`). Items, éclaboussure et portées sont communs. Vide : aucun item offensif utilisable.
+ * `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe.
  */
-function prepareOptions(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, ownerId: number, withSplashLevels = true): PreparedEnemy[] {
+function prepareOptions(
+	enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, ownerId: number, withSplashLevels = true, bodies: readonly ThreatBody[] = [],
+	provider: ShotCellsProvider | null = null
+): PreparedEnemy[] {
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const items: ShotItem[] = []
 	const indexOf = (item: ShotItem): number => {
@@ -878,12 +932,13 @@ function prepareOptions(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean
 	const start = enemy.reachable.startCell
 	const shooter: Shooter = { id: enemy.id, x: start.x, y: start.y }
 	const gains = [...new Set(variants.map((variant) => variant.mpGain))].sort((a, b) => a - b)
-	return gains.map((mpGain) => {
+	const options = gains.map((mpGain) => {
 		const zone = mpGain === 0 ? enemy.reachable
 			: computeReachableCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn, { ignoreEntityId: ownerId })
 		const own = variants.filter((variant) => variant.mpGain === mpGain)
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain, zone, top: 0, variants: splash.length === 0 ? own : own.map((variant) => withSplash(variant, splash)), items, infos,
+			enemy, shooter, mpGain, zone, killed: null, removed: NO_BODIES, moved: false, top: 0,
+			variants: splash.length === 0 ? own : own.map((variant) => withSplash(variant, splash)), items, infos,
 			splash, minRange, maxRange, shotCells: [...zone.entries()].map((entry) => entry.cell),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -891,7 +946,152 @@ function prepareOptions(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean
 		option.top = topOf(option)
 		return option
 	})
+	if (bodies.length === 0 || provider === null) return options
+	const killing: PreparedEnemy[] = []
+	for (const option of options) {
+		for (const body of bodies) {
+			const found = bodyOption(option, body, provider, ownerId)
+			if (found !== null) killing.push(found)
+		}
+	}
+	return killing.length === 0 ? options : [...options, ...killing]
 }
+
+/**
+ * Option « tuer d'abord le corps `body` » d'une option de l'ennemi (fiche 210) : le corps bouche peut-être un chemin ou une ligne de vue
+ * vers ma case. L'ennemi le tue avec UN de ses items de la configuration (arme ou puce) : dégâts par lancer sur le corps (`threatCandidate`
+ * à la force de la configuration, cibles de la sorte du corps, ses boucliers retirés de chaque coup comme le moteur `EffectDamage`) ×
+ * lancers ≥ PV du corps, lancers ≤ `uses`, l'item touchant le corps depuis une case de tir de l'option, corps en place (`canHit`). Ces
+ * lancers et le changement d'arme sont payés en PT avant de tirer sur moi, l'item garde ses lancers restants, une arme autre que l'équipée
+ * devient l'arme en main (l'ancienne coûte alors un changement). Cases de tir : sa zone sans le corps (refaite si le corps la borde),
+ * ligne de vue redemandée sans lui (`Shooter.removed`). Majorant : le déplacement pour viser le corps n'est pas retiré de ses PM. Non
+ * modélisés : un corps tué par deux items, ou par l'éclaboussure d'un item de zone ; le coup qui tue le corps et me touche aussi (laser).
+ * Null : corps hors d'atteinte (distance au départ de l'ennemi > PM + portée), aucun item ne le tue, ou plus aucun tir sur moi.
+ */
+function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCellsProvider, ownerId: number): PreparedEnemy | null {
+	const { enemy, zone, items } = option
+	const start = zone.startCell
+	if (Math.abs(start.x - body.x) + Math.abs(start.y - body.y) > zone.mp + option.maxRange) return null
+	const magic = enemy.magic ?? 0
+	const power = enemy.power ?? 0
+	const relative = Math.min(100, Number.isFinite(body.relativeShield) ? body.relativeShield : 0)
+	const absolute = Number.isFinite(body.absoluteShield) ? body.absoluteShield : 0
+	// L'item touche-t-il le corps depuis une case de tir de l'option, le corps en place ? Une fois par item.
+	const reaches = new Map<ShotItem, boolean>()
+	const canReach = (item: ShotItem): boolean => {
+		let found = reaches.get(item)
+		if (found === undefined) {
+			found = option.shotCells.some((cell) => provider.canHit(cell, body.cell, item, option.shooter))
+			reaches.set(item, found)
+		}
+		return found
+	}
+	const variants: PreparedVariant[] = []
+	for (const variant of option.variants) {
+		const strength = enemy.strength + variant.strengthGain
+		// Lancers qui tuent le corps avec des PT de reste (0 : aucun dans ses `uses` et ses PT) ; la géométrie n'est lue qu'ensuite.
+		const castsToKill = (item: ShotItem, isChip: boolean, uses: number, swap: number): number => {
+			let perCast = 0
+			for (const amount of threatCandidate(item, isChip, strength, body.summoned, magic, power)?.amounts ?? []) {
+				perCast += Math.max(0, amount * (1 - relative / 100) - absolute)
+			}
+			if (!(perCast > 0)) return 0
+			const casts = Math.ceil(body.life / perCast)
+			return casts <= uses && casts * infoOf(item).cost + swap < variant.tpLeft && canReach(item) ? casts : 0
+		}
+		for (const weapon of variant.weapons) {
+			if (weapon.index >= items.length) continue // niveau d'éclaboussure : la même arme
+			const item = weapon.candidate.item
+			const casts = castsToKill(item, false, weapon.candidate.uses, weapon.swapTp)
+			const killed = casts > 0 ? killVariant(variant, item, casts, weapon.swapTp, true) : null
+			if (killed !== null) variants.push(killed)
+		}
+		for (const chip of variant.chips) {
+			if (chip.index >= items.length) continue
+			const item = chip.candidate.item
+			const casts = castsToKill(item, true, chip.candidate.uses, 0)
+			const killed = casts > 0 ? killVariant(variant, item, casts, 0, false) : null
+			if (killed !== null) variants.push(killed)
+		}
+	}
+	if (variants.length === 0) return null
+	const removed = [...option.removed, body]
+	const ignored = removed.map((entry) => entry.id)
+	// Le corps borde la zone (une voisine atteinte avec des PM de reste) : sans lui, la zone change.
+	const borders = MOVE_NEIGHBOR_OFFSETS.some(([dx, dy]) => {
+		const cost = zone.costAt(body.x + dx, body.y + dy)
+		return cost !== null && cost < zone.mp
+	})
+	const freed = borders
+		? computeReachableCells({ id: enemy.id, cell: start }, zone.mp, zone.turn, { ignoreEntityId: ownerId, ignoreEntityIds: ignored })
+		: zone
+	const killing: PreparedEnemy = {
+		...option, killed: body, removed, zone: freed, moved: borders,
+		shotCells: freed === zone ? option.shotCells : [...freed.entries()].map((entry) => entry.cell),
+		shooter: { id: enemy.id, x: start.x, y: start.y, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: 0,
+		plans: new Map(), hits: new Array<boolean>(option.hits.length).fill(false), outcomes: new Map(), fewer: new Map(),
+		plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
+	}
+	killing.top = topOf(killing)
+	return killing
+}
+
+/**
+ * Un corps de `near` peut-il changer la vue de l'option sur `target` ? Il faut une case de tir S à portée (`maxRange`, éclaboussure
+ * comprise) dont la boîte avec `target`, élargie du rayon de la plus grande zone d'effet (case visée T autour de `target`), contient le
+ * corps, hors de S et de `target`. Faux : la relecture de la vue ne changerait rien sur cette case.
+ */
+function sightMatters(option: PreparedEnemy, near: readonly BodyRef[], target: Cell): boolean {
+	let reach = 0
+	for (const entry of option.splash) reach = Math.max(reach, entry.levels[entry.levels.length - 1]?.distance ?? 0)
+	const tx = target.x
+	const ty = target.y
+	for (const from of option.shotCells) {
+		const fx = from.x
+		const fy = from.y
+		if (Math.abs(fx - tx) + Math.abs(fy - ty) > option.maxRange) continue
+		for (const body of near) {
+			if ((body.x === fx && body.y === fy) || (body.x === tx && body.y === ty)) continue
+			if (body.x >= Math.min(fx, tx) - reach && body.x <= Math.max(fx, tx) + reach &&
+				body.y >= Math.min(fy, ty) - reach && body.y <= Math.max(fy, ty) + reach) return true
+		}
+	}
+	return false
+}
+
+/**
+ * Configuration après la mise à mort d'un corps par `casts` lancers de `item` (`bodyOption`) : ces PT et le changement d'arme `swap`
+ * retirés de `tpLeft`, l'item garde ses lancers restants ; arme (`weapon`) : elle est en main, l'ancienne coûte un changement. Null :
+ * plus de PT ou plus aucun item pour tirer sur moi.
+ */
+function killVariant(variant: PreparedVariant, item: ShotItem, casts: number, swap: number, weapon: boolean): PreparedVariant | null {
+	const killTp = casts * infoOf(item).cost + swap
+	const tpLeft = variant.tpLeft - killTp
+	if (tpLeft <= 0) return null
+	const weapons: PreparedWeapon[] = []
+	for (const entry of variant.weapons) {
+		let candidate = entry.candidate
+		let swapTp = entry.swapTp
+		if (candidate.item === item) {
+			if (candidate.uses - casts <= 0) continue
+			candidate = { ...candidate, uses: candidate.uses - casts }
+			swapTp = 0
+		} else if (weapon && swapTp === 0) swapTp = WEAPON_SWAP_TP
+		if (candidate.cost + swapTp <= tpLeft) weapons.push({ candidate, swapTp, index: entry.index })
+	}
+	const chips: PreparedChip[] = []
+	for (const entry of variant.chips) {
+		let candidate = entry.candidate
+		if (candidate.item === item) {
+			if (candidate.uses - casts <= 0) continue
+			candidate = { ...candidate, uses: candidate.uses - casts }
+		}
+		if (candidate.cost <= tpLeft) chips.push({ candidate, index: entry.index })
+	}
+	return weapons.length === 0 && chips.length === 0 ? null : { ...variant, killTp, tpLeft, weapons, chips }
+}
+
+const NO_BODIES: readonly BodyRef[] = []
 
 /** Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct). */
 function topOf(prepared: PreparedEnemy): number {
@@ -1299,6 +1499,7 @@ function bestThreat(
 		strengthGain: variants[bestVariant]!.strengthGain,
 		tpGain: variants[bestVariant]!.tpGain,
 		...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
+		...(prepared.killed === null ? {} : { killed: prepared.killed.id, killTp: variants[bestVariant]!.killTp }),
 		...(best.later === undefined ? {} : { later: best.later }),
 		hit: bestHit,
 		...(best.hits === undefined ? {} : { hits: best.hits })
@@ -1313,8 +1514,8 @@ function bestThreat(
  * Coût borné : au plus `maxPairs` (défaut `MAX_THREAT_PAIRS`) paires (S, X) ; un ennemi sans item offensif
  * utilisable (aucune arme équipée avec dégâts, aucune puce prête avec dégâts, coût > PT) n'est pas parcouru.
  * S'arrête (`truncated`) au plafond d'opérations, contrôlé une fois par case, ou au plafond de paires : la case en
- * cours est abandonnée, les suivantes sont absentes. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM) : sa part est
- * la meilleure (`optionsThreat`).
+ * cours est abandonnée, les suivantes sont absentes. Un ennemi a plusieurs options (`prepareOptions` : ses puces de PM, les corps
+ * `options.bodies` qu'il peut tuer avant de tirer) : sa part est la meilleure (`optionsThreat`).
  */
 export function buildThreatMap(
 	me: Entity,
@@ -1329,7 +1530,7 @@ export function buildThreatMap(
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	let inputsTruncated = myReachable.truncated
 	for (const enemy of enemies) {
-		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id)
+		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, true, options.bodies ?? [], provider)
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
 		if (item.length > 0) {
 			prepared.push(item)
@@ -1389,7 +1590,8 @@ export function buildThreatMap(
 		lineOfSightCalls: provider.lineOfSightCalls ?? 0,
 		candidateCells: myReachable.size
 	}, (threat, less) => {
-		const item = prepared.find((entry) => entry[0]!.enemy.id === threat.enemyId)?.find((option) => option.mpGain === (threat.mpGain ?? 0))
+		const item = prepared.find((entry) => entry[0]!.enemy.id === threat.enemyId)
+			?.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1))
 		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
 	})
 }
@@ -1407,6 +1609,8 @@ function optionsThreat(
 	for (const option of options) {
 		const floor = best?.damage ?? 0
 		if (best !== null && option.top <= floor) continue
+		// Corps tué d'abord, même zone : moins de PT pour la même géométrie, sauf si le corps peut être entre une case de tir et la case.
+		if (option.killed !== null && !option.moved && !sightMatters(option, [option.killed], target)) continue
 		const threat = bestThreat(option, target, provider, budget, cells, floor)
 		if (threat === "aborted") return threat
 		if (threat !== null) best = threat

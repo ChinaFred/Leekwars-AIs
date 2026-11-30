@@ -79,3 +79,33 @@ test("enemy MP chip: boots ready, a stalactite out of reach at 4 MP, in reach at
 	const short = poor.place(makeEntity(2, 4, { tp: 7, chips: [boots, stalactite] }), 3, 5)
 	assert.equal(myTurn(new EnemyMemory(), meToo, [], [short]).dangerAt(meToo.cell), 0)
 })
+
+// Arme à ligne de vue, 10 par tir, 3 PT ; flamme (puce sans délai, 3 lancers, ligne de vue) : 30 par lancer, 4 PT.
+const gun = { id: 40, name: "gun", cost: 3, minRange: 1, maxRange: 10, needsLos: true, launchType: 7, maxUses: -1,
+	features: [{ type: 1, minValue: 5, maxValue: 15 }] }
+const flame = { id: 31, name: "flame", cost: 4, cooldown: 0, minRange: 1, maxRange: 10, needsLos: true, launchType: 7, maxUses: 3,
+	features: [{ type: 1, minValue: 30, maxValue: 30 }] }
+
+/** Ennemi immobile en (2,5), moi en (10,5), mon bulbe sur la seule ligne de vue en (6,5) (combat 55109780 tour 3). */
+function bulbOnTheLine(bulbLife, extra = {}) {
+	const world = makeWorld()
+	const me = world.place(makeEntity(1, 0), 10, 5)
+	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun], chips: [flame] }), 2, 5)
+	const bulb = world.place(makeEntity(3, 0, { life: bulbLife, summoned: true, ...extra }), 6, 5)
+	const map = myTurn(new EnemyMemory(), me, [bulb], [enemy])
+	return map.dangerAt(me.cell) === null ? null : { danger: map.dangerAt(me.cell), parts: map.breakdownAt(me.cell) }
+}
+
+test("a body the enemy can kill no longer hides me: an ally bulb on the only line of sight, killed by one flame", () => {
+	// La flamme tue le bulbe (30 >= 25 PV, 4 PT) ; reste 6 PT : une flamme (30, 2 lancers restants) ou deux tirs (20). L'arme le tue en
+	// 3 tirs (9 PT) : il ne reste rien pour moi.
+	const killed = bulbOnTheLine(25)
+	assert.equal(killed.danger, 30, "avant : 0, le bulbe cachait ma case")
+	assert.equal(killed.parts[0].killed, 3)
+	assert.equal(killed.parts[0].killTp, 4)
+	// Corps trop solide pour un seul item dans 10 PT (flamme : 2 lancers, 60 ; arme : 3 tirs, 30) : il cache toujours ma case.
+	assert.equal(bulbOnTheLine(95).danger, 0)
+	// Ses boucliers comptent, retirés de chaque coup : absolu 6, la flamme ne fait plus que 24 (< 25 PV) ; deux flammes (8 PT) le tuent,
+	// il ne reste plus de quoi tirer sur moi.
+	assert.equal(bulbOnTheLine(25, { absoluteShield: 6 }).danger, 0)
+})

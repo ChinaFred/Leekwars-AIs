@@ -26,7 +26,8 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    de vue d'une paire (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la
    vue) restent sur leurs cases : le cache sert aux cartes d'un même tour et est vidé au tour suivant, au tour d'un bulbe, ou quand une
    entité est déplacée, invoquée ou tuée. Une paire bloquée que la case actuelle du tireur peut couper est redemandée sans son corps
-   (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. La carte qu'un
+   (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. Un corps de mon
+   camp qu'un item de l'ennemi tue d'abord (lancers payés en PT) ne bouche plus ni sa vue ni ses chemins (`bodyOption`). La carte qu'un
    chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent son corps, pas celui du chef (ni
    celui du tireur : le tableau ignorerait aussi le chef) ; elle repart des ennemis de ma carte du tour, moins ceux que je viens de tuer.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
