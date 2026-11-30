@@ -334,7 +334,10 @@ Poireau suiveur (le chef élu est un autre poireau, `followerPlanning` sans lect
 cible (`followerFocus`). Il ne lit aucun plan du chef : approche passive puis livre à chaque tour, sur l'état réel de son tour.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
-ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
+ni au repli `planAct`) ; puis mon tour est clos : enregistrement des PV de fin de tour pour attribuer les dégâts subis au tour suivant,
+fermeture de la ligne `[History]`, paroles du poireau (salutation, récit). La clôture passe AVANT les ordres et les plans d'alliés : si la
+limite d'opérations du moteur tombe pendant un plan d'allié (ils vont jusqu'à 95 %), elle est déjà faite.
+Ensuite, ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
 règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant de notre éleveur, message `Network.sendAll` si le canal existe et
 ligne `[Team] orders`), puis un plan calculé pour chaque bulbe allié de notre éleveur et envoyé, sans jamais jouer à sa place ; aucun pour un poireau allié
 (`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… (bulb) … , bulb weights attack 1, …` : profil des bulbes ;
@@ -342,11 +345,8 @@ zone et carte de l'allié rangées dans son entrée de ma mémoire ;
 plafond `TEAM_PLANS` 95 % sans la réserve, qui est levée à l'entrée de `planForAllies` (et par le tour d'un bulbe, qui partage le module du chef),
 PT/PM de l'allié `maxTP`/`maxMP` ; premier allié du tour jamais refusé pour son coût, les suivants selon le coût du plan précédent du tour ;
 ligne `[Team] ally plans cost: <c1> + <c2> ops after <e> ops of leader execution, reserve for the next turns <e + max(c)> ops` (mesure qui
-fixe la réserve du tour suivant : exécution de mon plan depuis la fin de la recherche + plus gros plan) ; sans plan : `[Team] plan for #… : none`
-ou `skipped`, le bulbe cherche lui-même),
-enregistrement des PV de fin de tour pour
-attribuer les dégâts subis au tour suivant, fermeture de la ligne `[History]`, réplique du poireau, puis la ligne
-`Operations`.
+fixe la réserve du tour suivant : exécution de mon plan et clôture du tour depuis la fin de la recherche + plus gros plan) ; sans plan :
+`[Team] plan for #… : none` ou `skipped`, le bulbe cherche lui-même), puis les lignes `Operations` et `RAM`.
 
 **Plan du chef reçu** (bulbe seulement, `followLeaderPlan`, `Team/TeamPlans.ts` ; un poireau suiveur n'en lit aucun) : la suite voyage en champ final optionnel du
 message `kassbi-plan-1` (un message sans elle reste valide ; sa cible doit être vivante). Exécuté tel quel, suite comprise, s'il vaut encore (ligne

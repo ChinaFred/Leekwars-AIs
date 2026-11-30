@@ -145,6 +145,30 @@ test("leader: it computes a plan for its bulb and sends it; the bulb executes it
 	assert.ok(!lines.some((text) => text.startsWith("[Book] chosen")), "no search of its own")
 })
 
+// Fiche 301, test F. Les plans d'alliés vont jusqu'à 95 % des opérations : si la limite du moteur tombe pendant l'un d'eux, tout ce qui
+// le suit est perdu. Le tour du chef est donc clos AVANT (PV de fin de tour, historique, paroles) ; restent après : les lignes d'opérations.
+test("leader: its turn is closed (history line, speech) before the ally plans are computed", () => {
+	const said = []
+	const { world } = teamWorld()
+	world.me.say = (message) => { said.push(message); return true }
+	let saidBeforePlans = null
+	const lines = captureLines(() => {
+		const original = console.log
+		console.log = (...args) => {
+			if (saidBeforePlans === null && String(args[0]).startsWith("[Team] plan sent to")) saidBeforePlans = said.length
+			original(...args)
+		}
+		try { kassbi.turn() } finally { console.log = original }
+	})
+	const history = lines.findIndex((text) => text.startsWith("[History] T3 "))
+	const sent = lines.findIndex((text) => text.startsWith("[Team] plan sent to #9 (bulb)"))
+	const orders = lines.findIndex((text) => text.startsWith("[Team] orders"))
+	assert.ok(history >= 0 && sent >= 0 && orders >= 0, teamLines(lines))
+	assert.ok(history < orders && orders < sent, `history ${history}, orders ${orders}, plan sent ${sent}`)
+	assert.ok(said.length > 0 && saidBeforePlans === said.length, `speech before the ally plans: ${saidBeforePlans} of ${said.length}`)
+	assert.ok(sent < lines.findIndex((text) => text.includes("=== KASSBI BOOK TURN END ===")), "the end-of-turn lines stay last")
+})
+
 test("bulb: a plan made stale by an enemy move inspires its own plan (same target)", () => {
 	const { world, ally } = teamWorld()
 	captureLines(kassbi.turn)

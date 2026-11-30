@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -103,6 +103,13 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		else planAct(me, leekProfile, context)
 		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
 		equipOpeningWeapon(me, plan, mpStart)
+		// Mon tour est clos AVANT les ordres et les plans d'alliés (qui vont jusqu'à `TEAM_PLANS`) : si la limite d'opérations du moteur
+		// tombe pendant un plan d'allié, mes PV de fin de tour, l'historique et les paroles sont déjà faits.
+		recordMyTurnEnd(me)
+		actionHistory.end()
+		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés. La salutation passe la première (`say` coûte 1 PT).
+		guarded(FILE, "greeting", () => greetOnce(me))
+		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
 		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
 		if (leading) {
 			const issued = guarded(FILE, "publishOrders", () => {
@@ -111,14 +118,10 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				return orders
 			})
 			// Chef : un plan pour chaque bulbe allié (profil des bulbes), envoyé (tableau et message), avec les opérations qui restent
-			// (`Team/TeamPlans.ts`) ; l'exécution de mon plan (depuis la fin de ma recherche) compte dans la réserve du tour suivant.
+			// (`Team/TeamPlans.ts`) ; l'exécution de mon plan et la clôture du tour (depuis la fin de ma recherche) comptent dans la
+			// réserve du tour suivant.
 			guarded(FILE, "planForAllies", () => planForAllies(me, bulbProfile, issued?.focus ?? null, plan === null ? 0 : operations() - searchEnd))
 		}
-		recordMyTurnEnd(me)
-		actionHistory.end()
-		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés. La salutation passe la première (`say` coûte 1 PT).
-		guarded(FILE, "greeting", () => greetOnce(me))
-		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).
 		noteLeekTurnEnd()
