@@ -39,7 +39,9 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 
 Chaque étape est protégée séparément : si l'une échoue, l'erreur est journalisée et le tour continue. La liste des ennemis vivants
 n'est demandée au jeu qu'une fois par tour. Les caractéristiques fixes d'une arme ou d'une puce (accesseurs natifs facturés à chaque
-accès) sont lues une fois par item et par combat (`ShotPlan.featuresOf`, `infoOf`).
+accès) sont lues une fois par item et par combat (`ShotPlan.featuresOf`, `infoOf`). Les coordonnées d'une case (`cell.x`, 5 opérations
+par lecture) : le parcours en largeur les range dans ses entrées (`ReachableCell.x`, `y`) ; la carte de danger les lit une fois par case
+visée et range celles des cases de tir de chaque option ennemie (`PreparedEnemy.sx`, `sy`), jamais par paire.
 Si les cases atteignables ou la carte de danger sont tronquées, le livre ne joue pas ce tour-là et le repli (`planAct`) prend le relais.
 
 ### Ce qui est journalisé et comment

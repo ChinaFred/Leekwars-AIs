@@ -4,6 +4,7 @@ import test from "node:test"
 // Fiche 202 : en combat, chaque caractéristique d'une arme ou d'une puce est un accesseur natif facturé à chaque accès (`features` 125
 // opérations ; coût, portées, type de lancer, zone, utilisations, recharge de base 15 ; `needsLos` 10). Elles sont fixes sur un combat :
 // l'observation les lit une fois par item (`featuresOf`, `infoOf` de `ShotPlan.ts`). Ici, des items factices comptent leurs lectures.
+// Fiche 207 : de même pour les coordonnées des cases (`cell.x`, `cell.y`, 5 opérations chacune).
 globalThis.Color = { rgb: () => 0 }
 globalThis.Debug = { log() {}, pause() {} }
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4, POISON: 5, BUFF_STRENGTH: 6 }
@@ -36,13 +37,30 @@ const weaponOf = (id, name, extra) => counted({ id, name, cost: 4, minRange: 1, 
 const chipOf = (id, name, extra) => counted({ id, name, cost: 3, minRange: 0, maxRange: 6, launchType: 7, area: 1, needsLos: true, maxUses: -1,
 	cooldown: 0, ...extra })
 
-function world() {
+/**
+ * Case de la grille ; `read` donné : `x` et `y` sont des accesseurs qui l'appellent (fiche 207 : `cell.x` coûte 5 opérations en combat).
+ * `NATIVE` : coordonnées que lisent les fonctions du jeu simulées (`Field.lineOfSight`), sans compte (natives, non facturées en combat).
+ */
+const NATIVE = new WeakMap()
+function cellOf(x, y, read) {
+	const cell = { id: y * 21 + x, empty: true, obstacle: false, entity: null }
+	NATIVE.set(cell, { x, y })
+	if (read === undefined) return Object.assign(cell, { x, y })
+	Object.defineProperty(cell, "x", { enumerable: true, get() { read(cell); return x } })
+	Object.defineProperty(cell, "y", { enumerable: true, get() { read(cell); return y } })
+	return cell
+}
+
+function world(read) {
 	const cells = new Map()
-	for (let x = 0; x < 21; x++) for (let y = 0; y < 21; y++) cells.set(`${x},${y}`, { id: y * 21 + x, x, y, empty: true, obstacle: false, entity: null })
+	for (let x = 0; x < 21; x++) for (let y = 0; y < 21; y++) cells.set(`${x},${y}`, cellOf(x, y, read))
 	for (const [x, y] of [[8, 9], [8, 10], [8, 11]]) Object.assign(cells.get(`${x},${y}`), { obstacle: true, empty: false })
 	globalThis.Field = {
 		cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null,
-		lineOfSight: (from, to) => !(from.y === to.y && Math.min(from.x, to.x) < 8 && Math.max(from.x, to.x) > 8 && Math.abs(from.y - 10) <= 1)
+		lineOfSight: (start, end) => {
+			const from = NATIVE.get(start), to = NATIVE.get(end)
+			return !(from.y === to.y && Math.min(from.x, to.x) < 8 && Math.max(from.x, to.x) > 8 && Math.abs(from.y - 10) <= 1)
+		}
 	}
 	const place = (entity, x, y) => {
 		if (entity.cell) { entity.cell.entity = null; entity.cell.empty = true }
@@ -98,4 +116,23 @@ test("an observation turn reads each fixed item characteristic at most once per 
 	const over = [...reads].filter(([, count]) => count > 1).map(([key, count]) => `${key} x${count}`)
 	assert.deepEqual(over, [], "une lecture au plus par caractéristique et par item")
 	for (const item of w.items) assert.equal(reads.get(`${item.name}.features`), 1, `${item.name}.features lu`)
+})
+
+test("the danger map reads cell coordinates per distinct cell, not per pair", () => {
+	// Tour d'observation (zones atteignables, carte de danger) sur des cases dont `x` et `y` sont comptés. La carte examine des centaines
+	// de paires (case de tir, case de la zone) : avant la fiche 207, `bestThreat` relisait 4 coordonnées par paire et par case de tir.
+	let count = 0
+	const distinct = new Set()
+	const w = world((cell) => { count++; distinct.add(cell) })
+	const memory = new EnemyMemory()
+	memory.identify(w.enemy, 1)
+	memory.update(w.enemy, w.me, 1, 1)
+	count = 0
+	distinct.clear()
+	memory.updateReachable(w.me, [], [w.enemy], 1)
+	const update = memory.updateThreatMap(w.me, [w.enemy], 1, [], [w.me])
+	assert.ok(update !== null && update.maxDanger > 0 && update.pairsEvaluated > 200, `carte calculée, ${update?.pairsEvaluated} paires`)
+	assert.ok(count <= 4 * distinct.size, `${count} lectures pour ${distinct.size} cases distinctes et ${update.pairsEvaluated} paires`)
+	// Avant la fiche 207 : 5 414 lectures (51 cases distinctes) pour les mêmes 298 paires.
+	assert.deepEqual({ count, distinct: distinct.size, pairs: update.pairsEvaluated }, { count: 56, distinct: 25, pairs: 298 })
 })

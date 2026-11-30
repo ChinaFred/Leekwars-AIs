@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { isLaser, laserReaches, LINE_FREE, LINE_OBSTACLE, LINE_OUTSIDE } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
-import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCells } from "./ReachableCells.js"
+import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCell, ReachableCells } from "./ReachableCells.js"
 import {
 	AreaOffset,
 	areaFactor,
@@ -146,11 +146,9 @@ export interface ThreatBody extends BodyRef {
 /** Entrées maximales du cache de ligne de vue partagé, et de chaque cache propre à un tireur (mémoire bornée ; vidé au-delà). */
 export const MAX_SIGHT_CACHE = 20000
 
-/** Clé numérique d'une paire ordonnée de cases (coordonnées décalées pour rester positives). */
-function pairKey(from: Cell, to: Cell): number {
-	const a = (from.x + 1024) * 2048 + (from.y + 1024)
-	const b = (to.x + 1024) * 2048 + (to.y + 1024)
-	return a * 4194304 + b
+/** Clé numérique d'une paire ordonnée de cases (fx, fy) → (tx, ty) (coordonnées décalées pour rester positives). */
+function pairKey(fx: number, fy: number, tx: number, ty: number): number {
+	return ((fx + 1024) * 2048 + (fy + 1024)) * 4194304 + (tx + 1024) * 2048 + (ty + 1024)
 }
 
 /**
@@ -177,6 +175,10 @@ function pairKey(from: Cell, to: Cell): number {
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
  * appel, une seule lecture de dx/dy/distance et une seule ligne de vue par paire. Mêmes réponses et mêmes appels
  * à `Field.lineOfSight` que `canHit` item par item.
+ *
+ * Coordonnées (fiche 207) : `cell.x` et `cell.y` sont des accesseurs natifs facturés à chaque lecture (5 opérations). `canHitAt` et
+ * `visibleAt` reçoivent celles que l'appelant connaît déjà (`bestThreat` : cases de tir `PreparedEnemy.sx`, `sy`) ; `canHit` et
+ * `visible` les lisent puis les appellent. Mêmes réponses, mêmes appels à `Field.lineOfSight`.
  */
 export class GeometricShotCells implements ShotCellsProvider {
 	lineOfSightCalls = 0
@@ -200,15 +202,20 @@ export class GeometricShotCells implements ShotCellsProvider {
 	) {}
 
 	canHit(from: Cell, target: Cell, item: ShotItem, shooter: Shooter | null = null): boolean {
-		const dx = target.x - from.x
-		const dy = target.y - from.y
+		return this.canHitAt(from, from.x, from.y, target, target.x, target.y, item, shooter)
+	}
+
+	/** `canHit`, coordonnées de `from` (fx, fy) et de `target` (tx, ty) fournies. */
+	canHitAt(from: Cell, fx: number, fy: number, target: Cell, tx: number, ty: number, item: ShotItem, shooter: Shooter | null = null): boolean {
+		const dx = tx - fx
+		const dy = ty - fy
 		const distance = Math.abs(dx) + Math.abs(dy)
 		const info = infoOf(item)
 		if (distance < info.minRange || distance > info.maxRange) {
 			return false
 		}
 		if (isLaser(info)) {
-			return this.laser(from, dx, dy, info)
+			return this.laser(fx, fy, dx, dy, info)
 		}
 		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy)) {
 			return false
@@ -216,7 +223,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 		if (!info.needsLos) {
 			return true
 		}
-		return this.visible(from, target, shooter)
+		return this.visibleAt(from, fx, fy, target, tx, ty, shooter)
 	}
 
 	/**
@@ -227,8 +234,12 @@ export class GeometricShotCells implements ShotCellsProvider {
 	hitSignature(
 		from: Cell, target: Cell, items: readonly ShotItem[], weights: readonly number[], hits: boolean[], shooter: Shooter | null = null
 	): number {
-		const dx = target.x - from.x
-		const dy = target.y - from.y
+		const fx = from.x
+		const fy = from.y
+		const tx = target.x
+		const ty = target.y
+		const dx = tx - fx
+		const dy = ty - fy
 		const distance = Math.abs(dx) + Math.abs(dy)
 		let signature = 0
 		let sight = -1 // ligne de vue de la paire : inconnue (-1), obstruée (0), dégagée (1) ; un seul appel par paire
@@ -236,14 +247,14 @@ export class GeometricShotCells implements ShotCellsProvider {
 			const info = infoOf(items[i]!)
 			let hit = distance >= info.minRange && distance <= info.maxRange
 			if (hit && isLaser(info)) {
-				hit = this.laser(from, dx, dy, info)
+				hit = this.laser(fx, fy, dx, dy, info)
 			} else {
 				if (hit && info.launchType !== LAUNCH_TYPE.CIRCLE) {
 					hit = isCellInLaunchPattern(info.launchType, dx, dy)
 				}
 				if (hit && info.needsLos) {
 					if (sight < 0) {
-						sight = this.visible(from, target, shooter) ? 1 : 0
+						sight = this.visibleAt(from, fx, fy, target, tx, ty, shooter) ? 1 : 0
 					}
 					hit = sight === 1
 				}
@@ -257,10 +268,10 @@ export class GeometricShotCells implements ShotCellsProvider {
 	}
 
 	/**
-	 * Laser (`isLaser(info)`) tiré de `from` sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`. Portée min
-	 * ≤ 0 (`laserOwnCell`) : la colonne vers +y est touchée quel que soit le motif.
+	 * Laser (`isLaser(info)`) tiré de la case (fx, fy) sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`.
+	 * Portée min ≤ 0 (`laserOwnCell`) : la colonne vers +y est touchée quel que soit le motif.
 	 */
-	laser(from: Cell, dx: number, dy: number, info: ItemInfo): boolean {
+	laser(fx: number, fy: number, dx: number, dy: number, info: ItemInfo): boolean {
 		const distance = Math.abs(dx) + Math.abs(dy)
 		if ((dx !== 0 && dy !== 0) || distance < info.minRange || distance > info.maxRange) {
 			return false
@@ -268,7 +279,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy) && !laserOwnCell(info, dx, dy)) {
 			return false
 		}
-		return laserReaches(from.x, from.y, dx, dy, info.needsLos, this.lineState)
+		return laserReaches(fx, fy, dx, dy, info.needsLos, this.lineState)
 	}
 
 	/**
@@ -277,7 +288,12 @@ export class GeometricShotCells implements ShotCellsProvider {
 	 * sont dans la boîte des deux cases.
 	 */
 	visible(from: Cell, target: Cell, shooter: Shooter | null = null): boolean {
-		const key = pairKey(from, target)
+		return this.visibleAt(from, from.x, from.y, target, target.x, target.y, shooter)
+	}
+
+	/** `visible`, coordonnées de `from` (fx, fy) et de `target` (tx, ty) fournies. */
+	visibleAt(from: Cell, fx: number, fy: number, target: Cell, tx: number, ty: number, shooter: Shooter | null = null): boolean {
+		const key = pairKey(fx, fy, tx, ty)
 		let visible = this.sight.get(key)
 		if (visible === undefined) {
 			this.lineOfSightCalls++
@@ -291,10 +307,6 @@ export class GeometricShotCells implements ShotCellsProvider {
 			return visible
 		}
 		// Un corps en S ou X ne bloque jamais (départ et arrivée) ; hors de la boîte de S et X, il n'est pas sur le segment.
-		const fx = from.x
-		const fy = from.y
-		const tx = target.x
-		const ty = target.y
 		const onSegment = (x: number, y: number): boolean => !((x === fx && y === fy) || (x === tx && y === ty) ||
 			x < Math.min(fx, tx) || x > Math.max(fx, tx) || y < Math.min(fy, ty) || y > Math.max(fy, ty))
 		let ids: number[] | null = onSegment(shooter.x, shooter.y) ? [shooter.id] : null
@@ -489,6 +501,11 @@ export type TargetZoneOptions = ThreatMapOptions
 
 function cellKey(cell: Cell): number {
 	return cell.x * 4096 + cell.y
+}
+
+/** `cellKey` de la case (x, y), coordonnées déjà lues. */
+function keyAt(x: number, y: number): number {
+	return x * 4096 + y
 }
 
 /**
@@ -733,6 +750,9 @@ interface PreparedEnemy {
 	readonly minRange: number
 	readonly maxRange: number
 	readonly shotCells: readonly Cell[]
+	/** Coordonnées des cases de tir, même ordre que `shotCells` (`shotsOf` : celles du parcours, aucune lecture de `cell.x`). */
+	readonly sx: readonly number[]
+	readonly sy: readonly number[]
 	/** Plans déjà calculés, par (configuration, arme, masque de puces qui touchent) : un seul `planShots` par combinaison. */
 	readonly plans: Map<number, ShotPlan>
 	/** Réponses de `canHit` de la paire en cours, items directs puis niveaux d'éclaboussure (réutilisé, réécrit à chaque paire). */
@@ -1030,6 +1050,22 @@ export function targetCount(
 	return best
 }
 
+/** Cases de tir d'une zone et leurs coordonnées (`PreparedEnemy.shotCells`, `sx`, `sy`), dans l'ordre de ses entrées ; `keep` : filtre. */
+function shotsOf(
+	zone: ReachableCells, keep: ((entry: ReachableCell) => boolean) | null = null
+): { shotCells: Cell[]; sx: number[]; sy: number[] } {
+	const shotCells: Cell[] = []
+	const sx: number[] = []
+	const sy: number[] = []
+	for (const entry of zone.entries()) {
+		if (keep !== null && !keep(entry)) continue
+		shotCells.push(entry.cell)
+		sx.push(entry.x)
+		sy.push(entry.y)
+	}
+	return { shotCells, sx, sy }
+}
+
 /**
  * Options d'un ennemi (`PreparedEnemy`), une par gain de PM de ses configurations, par gain croissant : sans puce de PM, ses cases de tir
  * sont `enemy.reachable` ; avec un gain g, sa zone à PM + g, parcourue depuis sa case en ignorant l'entité de la carte (`ownerId`), comme
@@ -1105,10 +1141,9 @@ function prepareOptions(
 		// elle ne fait jamais plus ; seules ses cases en plus sont parcourues (même part, moins de paires).
 		const known = base
 		const ring = known !== null && prepared.every((variant) => known.variants.some((rival) => covers(rival, variant)))
-		const cells = [...zone.entries()].map((entry) => entry.cell)
 		const option: PreparedEnemy = {
 			enemy, shooter, mpGain, countKey: targets.key, zone, killed: null, removed: NO_BODIES, moved: false, top: 0, variants: prepared, items, infos,
-			splash, minRange, maxRange, shotCells: ring ? cells.filter((cell) => known.zone.costAt(cell.x, cell.y) === null) : cells,
+			splash, minRange, maxRange, ...shotsOf(zone, ring ? (entry) => known.zone.costAt(entry.x, entry.y) === null : null),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 		}
@@ -1144,24 +1179,29 @@ function bodyOption(
 ): PreparedEnemy | null {
 	const { enemy, zone, items } = option
 	const start = zone.startCell
-	if (Math.abs(start.x - body.x) + Math.abs(start.y - body.y) > zone.mp + option.maxRange) return null
+	const { x: ox, y: oy } = option.shooter
+	if (Math.abs(ox - body.x) + Math.abs(oy - body.y) > zone.mp + option.maxRange) return null
 	const magic = enemy.magic ?? 0
 	const power = enemy.power ?? 0
 	const life = enemy.life ?? 0
 	// Nombre de cibles de chaque item sur la case du corps (1 sans feature multipliée), par position dans `items` ; null : aucune entité lue.
-	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: start.x, y: start.y, mp: zone.mp, summoned: enemy.summoned === true }
+	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: ox, y: oy, mp: zone.mp, summoned: enemy.summoned === true }
 	const counts = caster === null ? null
 		: items.map((item) => multipliesTargets(item) ? targetCount(item, body.summoned, body.x, body.y, caster, others, body.id) : 1)
 	const relative = Math.min(100, Number.isFinite(body.relativeShield) ? body.relativeShield : 0)
 	const absolute = Number.isFinite(body.absoluteShield) ? body.absoluteShield : 0
 	// Toutes les cases de sa zone : celles d'une option de PM réduite à ses cases en plus (`prepareOptions`) comprises.
-	const cells = option.shotCells.length === zone.size ? option.shotCells : [...zone.entries()].map((entry) => entry.cell)
+	const all = option.shotCells.length === zone.size ? option : shotsOf(zone)
+	const cells = all.shotCells
+	const geometric = provider instanceof GeometricShotCells ? provider : null
 	// L'item touche-t-il le corps depuis une case de sa zone, le corps en place ? Une fois par item.
 	const reaches = new Map<ShotItem, boolean>()
 	const canReach = (item: ShotItem): boolean => {
 		let found = reaches.get(item)
 		if (found === undefined) {
-			found = cells.some((cell) => provider.canHit(cell, body.cell, item, option.shooter))
+			found = cells.some((cell, k) => geometric !== null
+				? geometric.canHitAt(cell, all.sx[k]!, all.sy[k]!, body.cell, body.x, body.y, item, option.shooter)
+				: provider.canHit(cell, body.cell, item, option.shooter))
 			reaches.set(item, found)
 		}
 		return found
@@ -1207,8 +1247,8 @@ function bodyOption(
 		: zone
 	const killing: PreparedEnemy = {
 		...option, killed: body, removed, zone: freed, moved: borders,
-		shotCells: freed === zone ? cells : [...freed.entries()].map((entry) => entry.cell),
-		shooter: { id: enemy.id, x: start.x, y: start.y, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: 0,
+		...(freed === zone ? { shotCells: cells, sx: all.sx, sy: all.sy } : shotsOf(freed)),
+		shooter: { id: enemy.id, x: ox, y: oy, removed, key: `${enemy.id}:${ignored.join(",")}` }, variants, top: 0,
 		plans: new Map(), hits: new Array<boolean>(option.hits.length).fill(false), outcomes: new Map(), fewer: new Map(),
 		plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
 	}
@@ -1219,19 +1259,17 @@ function bodyOption(
 /**
  * Un corps de `near` peut-il changer la vue de l'option sur `target` ? Il faut une case de tir S à portée (`maxRange`, éclaboussure
  * comprise) dont la boîte avec `target`, élargie du rayon de la plus grande zone d'effet (case visée T autour de `target`), contient le
- * corps, hors de S et de `target`. Faux : la relecture de la vue ne changerait rien sur cette case.
+ * corps, hors de S et de `target`. Faux : la relecture de la vue ne changerait rien sur cette case. (tx, ty) : coordonnées de `target`.
  */
-function sightMatters(option: PreparedEnemy, near: readonly BodyRef[], target: Cell): boolean {
-	const start = option.zone.startCell
+function sightMatters(option: PreparedEnemy, near: readonly BodyRef[], tx: number, ty: number): boolean {
 	// Case hors d'atteinte de toute case de tir : `bestThreat` la rejette aussitôt, rien à parcourir ici.
-	if (Math.abs(start.x - target.x) + Math.abs(start.y - target.y) - option.zone.mp > option.maxRange) return false
+	if (Math.abs(option.shooter.x - tx) + Math.abs(option.shooter.y - ty) - option.zone.mp > option.maxRange) return false
 	let reach = 0
 	for (const entry of option.splash) reach = Math.max(reach, entry.levels[entry.levels.length - 1]?.distance ?? 0)
-	const tx = target.x
-	const ty = target.y
-	for (const from of option.shotCells) {
-		const fx = from.x
-		const fy = from.y
+	const { sx, sy } = option
+	for (let k = 0; k < sx.length; k++) {
+		const fx = sx[k]!
+		const fy = sy[k]!
 		if (Math.abs(fx - tx) + Math.abs(fy - ty) > option.maxRange) continue
 		for (const body of near) {
 			if ((body.x === fx && body.y === fy) || (body.x === tx && body.y === ty)) continue
@@ -1468,11 +1506,13 @@ function cellAt(cells: Map<number, Cell | null>, x: number, y: number): Cell | n
  * l'exige). Avant toute géométrie (signature exacte seulement) : la paire est d'abord majorée en mettant chaque item de zone à son
  * meilleur niveau possible (`reachableLevel`) ; −1 si ce majorant ne bat pas le meilleur plan connu (`floor`, et `tieWins` : à
  * dégâts égaux la paire gagne-t-elle ?), 0 sans aucune case visée examinée si le tir direct atteint déjà ce majorant (à dégâts
- * égaux, le plan direct est gardé). Sans signature exacte, `hits` des niveaux est réécrit.
+ * égaux, le plan direct est gardé). Sans signature exacte, `hits` des niveaux est réécrit. (fx, fy), (tx, ty) : coordonnées de S et X ;
+ * `geometric` : le fournisseur s'il est géométrique (`canHitAt`, coordonnées de T calculées), null sinon (`provider.canHit`).
  */
 function splashSignature(
-	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, target: Cell, provider: ShotCellsProvider,
-	cells: Map<number, Cell | null>, memoizable: boolean, floor: number, tieWins: boolean
+	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, fx: number, fy: number, tx: number, ty: number,
+	provider: ShotCellsProvider, geometric: GeometricShotCells | null, cells: Map<number, Cell | null>, memoizable: boolean, floor: number,
+	tieWins: boolean
 ): number {
 	const { items, infos, splash, weights, hits } = prepared
 	const touches = (i: number): boolean => memoizable ? Math.floor(direct / weights[i]!) % 2 === 1 : hits[i]!
@@ -1498,8 +1538,11 @@ function splashSignature(
 		for (const level of entry.levels) {
 			if (level.distance < first.distance) continue
 			for (const [dx, dy] of level.offsets) {
-				const center = cellAt(cells, target.x + dx, target.y + dy)
-				if (center !== null && !center.obstacle && provider.canHit(from, center, item, prepared.shooter)) {
+				const cx = tx + dx
+				const cy = ty + dy
+				const center = cellAt(cells, cx, cy)
+				if (center !== null && !center.obstacle && (geometric !== null
+					? geometric.canHitAt(from, fx, fy, center, cx, cy, item, prepared.shooter) : provider.canHit(from, center, item, prepared.shooter))) {
 					extra += weights[level.index]!
 					hits[level.index] = true
 					break search
@@ -1546,24 +1589,27 @@ function splashSignature(
 function bestThreat(
 	prepared: PreparedEnemy,
 	target: Cell,
+	tx: number,
+	ty: number,
 	provider: ShotCellsProvider,
 	budget: { pairs: number, max: number },
 	cells: Map<number, Cell | null>,
 	floor = 0
 ): EnemyThreat | null | "aborted" {
-	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, buckets, distances, boundByDistance, shaped, lasers, splash } = prepared
-	const origin = prepared.zone.startCell
-	if (Math.abs(origin.x - target.x) + Math.abs(origin.y - target.y) - prepared.zone.mp > prepared.maxRange) {
+	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, sx, sy, buckets, distances, boundByDistance, shaped, lasers, splash } = prepared
+	// Coordonnées : (tx, ty) celles de la case X, lues une fois par l'appelant ; celles des cases de tir et de la case de départ de l'ennemi
+	// sont rangées (`sx`, `sy`, `shooter`).
+	if (Math.abs(prepared.shooter.x - tx) + Math.abs(prepared.shooter.y - ty) - prepared.zone.mp > prepared.maxRange) {
 		return null
 	}
 	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
-	const geometric = memoizable && provider instanceof GeometricShotCells ? provider : null
+	const fast = provider instanceof GeometricShotCells ? provider : null
+	const geometric = memoizable ? fast : null
 
 	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
 	distances.length = 0
-	for (let k = 0; k < shotCells.length; k++) {
-		const from = shotCells[k]!
-		const distance = Math.abs(from.x - target.x) + Math.abs(from.y - target.y)
+	for (let k = 0; k < sx.length; k++) {
+		const distance = Math.abs(sx[k]! - tx) + Math.abs(sy[k]! - ty)
 		if (distance === 0 || distance < prepared.minRange || distance > prepared.maxRange) {
 			continue
 		}
@@ -1613,10 +1659,12 @@ function bestThreat(
 			}
 			budget.pairs++
 			const from = shotCells[k]!
+			const fx = sx[k]!
+			const fy = sy[k]!
 			let signature = 0
 			if (geometric !== null) {
-				const dx = target.x - from.x
-				const dy = target.y - from.y
+				const dx = tx - fx
+				const dy = ty - fy
 				signature = prepared.plainByDistance[distance]!
 				let sight = prepared.sightByDistance[distance]!
 				for (const i of shaped) {
@@ -1626,11 +1674,11 @@ function bestThreat(
 						else signature += weights[i]!
 					}
 				}
-				if (sight > 0 && geometric.visible(from, target, prepared.shooter)) {
+				if (sight > 0 && geometric.visibleAt(from, fx, fy, target, tx, ty, prepared.shooter)) {
 					signature += sight
 				}
 				for (const i of lasers) {
-					if (geometric.laser(from, dx, dy, infos[i]!)) signature += weights[i]!
+					if (geometric.laser(fx, fy, dx, dy, infos[i]!)) signature += weights[i]!
 				}
 			} else if (provider.hitSignature !== undefined) {
 				signature = provider.hitSignature(from, target, items, weights, hits, prepared.shooter)
@@ -1645,7 +1693,7 @@ function bestThreat(
 				}
 			}
 			if (splash.length > 0) {
-				const extra = splashSignature(prepared, signature, distance, from, target, provider, cells, memoizable, best.damage, k < bestIndex)
+				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, cells, memoizable, best.damage, k < bestIndex)
 				if (extra < 0) {
 					continue
 				}
@@ -1792,13 +1840,16 @@ export function buildThreatMap(
 	const freedOptions = new Map<string, Map<string, FreedOption[]>>()
 	evaluation:
 	for (const candidate of myReachable.entries()) {
+		// Coordonnées de la case lues une fois (clé et `bestThreat`).
+		const tx = candidate.cell.x
+		const ty = candidate.cell.y
 		// Case de la carte du tour : la part de chaque ennemi ne dépend que de la case (pas de ma zone) ; aucune paire de plus.
 		const reused = known === null ? null : known.entryAt(candidate.cell)
 		if (reused !== null) {
 			let danger = 0
 			for (const threat of reused.breakdown) danger += threat.damage
 			if (options.extraDanger) danger += options.extraDanger(candidate.cell)
-			byKey.set(cellKey(candidate.cell), { cell: candidate.cell, mpCost: candidate.cost, danger, breakdown: reused.breakdown })
+			byKey.set(keyAt(tx, ty), { cell: candidate.cell, mpCost: candidate.cost, danger, breakdown: reused.breakdown })
 			continue
 		}
 		if (overCeiling(ceiling)) {
@@ -1809,7 +1860,7 @@ export function buildThreatMap(
 		let danger = 0
 		const breakdown: EnemyThreat[] = []
 		for (const item of prepared) {
-			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, provider, budget, cells)
+			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, tx, ty, provider, budget, cells)
 			if (threat === "aborted") {
 				truncated = true
 				cause = "pairs cap"
@@ -1821,7 +1872,7 @@ export function buildThreatMap(
 			}
 		}
 		if (options.extraDanger) danger += options.extraDanger(candidate.cell)
-		byKey.set(cellKey(candidate.cell), { cell: candidate.cell, mpCost: candidate.cost, danger, breakdown })
+		byKey.set(keyAt(tx, ty), { cell: candidate.cell, mpCost: candidate.cost, danger, breakdown })
 	}
 
 	if (truncated) {
@@ -1839,7 +1890,9 @@ export function buildThreatMap(
 			.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1))
 		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
 	}, (cell, gone) => {
-		const entry = byKey.get(cellKey(cell))
+		const tx = cell.x
+		const ty = cell.y
+		const entry = byKey.get(keyAt(tx, ty))
 		if (entry === undefined) return null
 		const key = gone.map((body) => body.id).sort((a, b) => a - b).join(",")
 		let rebuilt = freedOptions.get(key)
@@ -1867,8 +1920,8 @@ export function buildThreatMap(
 				for (const { option, near, moved } of freed) {
 					const floor = best?.damage ?? 0
 					// Même zone : seule la vue change, et seulement si un corps retiré peut être entre une case de tir et la case (`sightMatters`).
-					if (option.top <= floor || (!moved && !sightMatters(option, near, cell))) continue
-					const threat = bestThreat(option, cell, provider, extra, cells, floor)
+					if (option.top <= floor || (!moved && !sightMatters(option, near, tx, ty))) continue
+					const threat = bestThreat(option, cell, tx, ty, provider, extra, cells, floor)
 					if (threat === "aborted") break
 					if (threat !== null) { best = threat; changed = true }
 				}
@@ -1890,7 +1943,8 @@ interface FreedOption { readonly option: PreparedEnemy; readonly near: readonly 
 function withoutBodiesOption(option: PreparedEnemy, gone: readonly BodyRef[], ownerId: number): FreedOption | null {
 	const { enemy, zone } = option
 	const start = zone.startCell
-	const near = gone.filter((body) => Math.abs(start.x - body.x) + Math.abs(start.y - body.y) <= zone.mp + option.maxRange)
+	const { x: ox, y: oy } = option.shooter
+	const near = gone.filter((body) => Math.abs(ox - body.x) + Math.abs(oy - body.y) <= zone.mp + option.maxRange)
 	if (near.length === 0) return null
 	const removed = [...option.removed, ...near]
 	const ignored = removed.map((body) => body.id)
@@ -1904,8 +1958,8 @@ function withoutBodiesOption(option: PreparedEnemy, gone: readonly BodyRef[], ow
 	return {
 		near, moved: freed !== zone,
 		option: {
-			...option, removed, zone: freed, shotCells: freed === zone ? option.shotCells : [...freed.entries()].map((entry) => entry.cell),
-			shooter: { id: enemy.id, x: start.x, y: start.y, removed, key: `${enemy.id}:${ignored.join(",")}` }, buckets: [], distances: []
+			...option, removed, zone: freed, ...(freed === zone ? {} : shotsOf(freed)),
+			shooter: { id: enemy.id, x: ox, y: oy, removed, key: `${enemy.id}:${ignored.join(",")}` }, buckets: [], distances: []
 		}
 	}
 }
@@ -1916,7 +1970,7 @@ function withoutBodiesOption(option: PreparedEnemy, gone: readonly BodyRef[], ow
  * (`bestThreat`, plancher).
  */
 function optionsThreat(
-	options: readonly PreparedEnemy[], target: Cell, provider: ShotCellsProvider, budget: { pairs: number, max: number },
+	options: readonly PreparedEnemy[], target: Cell, tx: number, ty: number, provider: ShotCellsProvider, budget: { pairs: number, max: number },
 	cells: Map<number, Cell | null>
 ): EnemyThreat | null | "aborted" {
 	let best: EnemyThreat | null = null
@@ -1924,8 +1978,8 @@ function optionsThreat(
 		const floor = best?.damage ?? 0
 		if (best !== null && option.top <= floor) continue
 		// Corps tué d'abord, même zone : moins de PT pour la même géométrie, sauf si le corps peut être entre une case de tir et la case.
-		if (option.killed !== null && !option.moved && !sightMatters(option, [option.killed], target)) continue
-		const threat = bestThreat(option, target, provider, budget, cells, floor)
+		if (option.killed !== null && !option.moved && !sightMatters(option, [option.killed], tx, ty)) continue
+		const threat = bestThreat(option, target, tx, ty, provider, budget, cells, floor)
 		if (threat === "aborted") return threat
 		if (threat !== null) best = threat
 	}

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
 - 2026-11-30 — Carte de danger : un laser ennemi de portée min 0 touche sa colonne vers +y quel que soit son motif (visée sur sa case, fiche 208).
 - 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition) et dégâts multipliés par le nombre de cibles de la zone (Plasma) (fiche 208).
 - 2026-11-30 — Livre : le soin attendu d'un ennemi tient dans ses PT (meilleur soin par PT d'abord) ; un soigneur garde de quoi tirer (fiche 211).
