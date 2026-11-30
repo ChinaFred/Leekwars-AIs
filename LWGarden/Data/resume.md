@@ -2,6 +2,23 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## f0b5f68 — docs(tour): commentaire de la salutation, version J1 à déployer
+Compte Kassbi, publié le 2026-11-30T09:26:35Z.
+Stratégie : livre : une étape qui gagne le combat passe devant toute autre (soin, invocation, attente), entre étapes gagnantes le jet minimal qui tue départage (fiches 102, 103) ; un plan fait du seul soutien d'allié n'est plus jeté, la coupure du tour 1 ne lève plus avec un bulbe, la pénalité de fuite juge l'action (101) ; carte de danger : puce ennemie prête si sa recharge lue vaut 1 ou moins, Venin compris (201) ; tour : salutation dite après le plan avec les PT restants (10 PT au tour 1, avant 9), fuite du coffre retirée, passivité et duel comptés sur les cibles seules (306) ; repli gelé : plan B en dégâts nets du bouclier de la cible, parcours de progression arrêté plus tôt (401) ; journal : lignes [Observe] ops et [Bulb] ops, champ rest de [Book] ops (02). Banc de rejeu : tour 1 changé dans 167 des 899 états validés de 7ed890c (sans dire s'il est meilleur).
+Combats : 7 — 2 victoires, 4 défaites, 1 nuls (29 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 7 combats — 2 victoires, 4 défaites, 1 nuls (29 % de victoires).
+Ops : pic maximal 96 % (combat 55102636), médiane des pics 84 %.
+Ressources : 353 tours joués, 128 sans aucune action payante (36 %), 70 % des PM inutilisés, 1 tours interrompus ou en erreur.
+PT (ligne [History]) : 33 % inutilisés sur 1320 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55102648 (82/114, victoire), 55102636 (23/40, victoire), 55102641 (9/22, défaite), 55102850 (10/35, défaite), 55102847 (2/8, défaite).
+
+Défaites :
+- 55102641 : 11 tours · vs BernardLeSuperPoireau · pic ops 84 %
+- 55102654 : 4 tours · vs Whistleblower · pic ops 74 %
+- 55102847 : 4 tours · vs KillViper · pic ops 79 %
+- 55102850 : 17 tours · vs Mandarinne2 · pic ops 87 %
+
 ## 7ed890c — feat(bulbes): profil de soutien qui frappe quand il peut
 Compte Kassbi, publié le 2026-11-29T17:46:00Z.
 Stratégie : poids des bulbes attack 1→0,4, kill 0,5→0,2, allyHeal 1→2, allyBoost 1→1,5 ; profil unique BULB_WEIGHTS.
