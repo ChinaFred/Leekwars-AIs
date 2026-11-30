@@ -49,6 +49,11 @@ l'éleveur (le code doit être exact pour tout item du jeu, contrat section 1), 
 6. Tests : un test par point, avec un item réel de la table officielle (`weapon/get-all`, `chip/get-all`), qui échoue aujourd'hui.
 7. Banc de rejeu sur `7ed890c` et `f0b5f68` : nombre de tours 1 changés.
 
+## Ajout du 30 novembre 2026 : le poison de mes armes mixtes
+
+Relevé par l'agent de la fiche 121 : le livre ne compte pas le poison de mes items à dégâts et poison (double_gun, que Kassbi porte).
+Même modèle de ticks que la fiche 121 (`blowOf`, `SimEnemy.poisoned`) ; un commit à part, mesuré au banc (il change les choix actuels).
+
 ## Commits attendus
 
 Un par point (2, 3, 4), sujets de 72 caractères au plus.

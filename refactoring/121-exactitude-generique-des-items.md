@@ -130,6 +130,14 @@ Le repli gelé garde `shieldCredit`.
 - docs/strategies.md
 - docs/observation-et-faisceau.md
 
+## Suivi du 30 novembre 2026
+
+Six des sept changements sont faits et en cours d'intégration. Reste l'étape 3 du constat sur mes boucliers : des cartes de danger
+qui optimisent le plan ennemi sous mon bouclier (au plus deux états de plus, environ 70 % d'une carte chacun, coût à mesurer). Par
+la règle « équipement générique », elle n'est pas reportée : elle se fait dans une seconde passe de cette fiche. D'ici là, le score lit
+un minorant (coups du plan retenu) et la létalité garde la borne sûre. Coût modélisé des six changements : +3,7 % en médiane,
+accepté (sous le seuil de 5 % du contrat).
+
 ## Commits attendus
 
 Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Tests:` dès que `src/**/*.ts` change).

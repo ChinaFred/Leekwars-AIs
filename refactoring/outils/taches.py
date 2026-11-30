@@ -805,3 +805,8 @@ _fiche("116")["dep"] = ["04", "01"]
 _apres("209", id="210", slug="corps-bloquants-et-pm-ennemis", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent",
 	par="Non : même couloir, une fiche à la fois.", dep=["205"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("209")["etat"] = "fait"
+_fiche("121")["etat"] = "6 commits sur 7 faits"
+_apres("210", id="211", slug="soin-ennemi-borne-par-ses-pt", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="Le soin attendu d'un ennemi est borné par ses PT",
+	par="Non : même couloir, une fiche à la fois.", dep=["209"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

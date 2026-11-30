@@ -74,6 +74,14 @@ corrige les trois termes dans le modèle lu par le score, sans aucun seuil.
    - deux états identiques, puce prête : invoquer au tour 1 vaut plus qu'invoquer au tour 2 du fait de la réinvocation (garde).
 7. Banc de rejeu sur `f0b5f68` et `7ed890c` : combien de tours 1 changent, et dans combien l'invocation est avancée ou retardée.
 
+## Ajout du 30 novembre 2026 : la valeur de l'invocation doit être nette du soin ennemi
+
+Relevé par l'agent de la fiche 209. Sur le banc, la baisse nette des PV (fiche 113, non intégrée) remplace surtout des tirs
+(3 étincelles) par une étincelle plus une invocation. Hypothèse non vérifiée : avec la baisse nette, un tir vaut ses dégâts moins le
+soin repris, alors que la valeur moyenne d'un bulbe (`summonValue`) ne retire pas ce soin ; l'invocation y gagne. Dans cette fiche,
+calculer la part « dégâts » de la valeur du bulbe (caillou, protéine) nette du soin ennemi attendu, comme le tir. Puis remesurer la
+baisse nette (patch `refactoring/outils/patches/113-baisse-nette.patch`) sur le banc, et dire si elle peut enfin s'intégrer.
+
 ## Commits attendus
 
 Un par terme, dans cet ordre :

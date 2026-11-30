@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-53 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+54 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -102,7 +102,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | à faire |
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
-| [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | à faire |
+| [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
 | [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | à faire |
 | [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | à faire |
@@ -120,8 +120,9 @@ P3 : à décider sur mesures, gain non démontré.
 | [206](206-petites-exactitudes-de-la-carte.md) | Quatre petites exactitudes de la carte de danger | P2 | Sonnet | `high` | non | 02, 06 | M | fait |
 | [207](207-perf-carte-coordonnees-et-zones.md) | Économies d'opérations de la carte : coordonnées en champs, zones à la demande | P3 | Opus | `high` | non | 05, 104 | M | à faire |
 | [208](208-degats-ennemis-sur-pv-et-par-cibles.md) | Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles | P2 | Opus | `high` | non | 204 | S | à faire |
-| [209](209-cout-du-soin-ennemi.md) | Le soin simulé d'un ennemi lui coûte des PT, donc des tirs | P1 | Opus | `xhigh` | non | 204, 113 | M | à faire |
+| [209](209-cout-du-soin-ennemi.md) | Le soin simulé d'un ennemi lui coûte des PT, donc des tirs | P1 | Opus | `xhigh` | non | 204, 113 | M | fait |
 | [210](210-corps-bloquants-et-pm-ennemis.md) | Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent | P1 | Opus | `xhigh` | non | 205 | M | à faire |
+| [211](211-soin-ennemi-borne-par-ses-pt.md) | Le soin attendu d'un ennemi est borné par ses PT | P2 | Opus | `high` | non | 209 | S | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
