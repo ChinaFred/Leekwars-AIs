@@ -122,7 +122,8 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
   poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
-  de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible. Le
+  de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible
+  (critique espéré avant le bouclier, plancher à 0 pris sur le jet : une table par chance de critique). Le
   faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`) n'est lu que si le tir direct est refusé (`BookAim.ts` ;
   « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
@@ -145,22 +146,25 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
    case de B). Le candidat ordinaire reste en concurrence.
 2. **Évaluation** d'un candidat (`stepOf`) :
-   - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
+   - dégâts utiles = dégâts du combo (critiques compris), plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : la part des cibles tuées, base de la prime de mise à mort) ; tour gagné (`wins`) si la cible (et B) meurt
      avec la marge et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ;
+     mort lue sur ce qu'elle perd avant de jouer (`blowOf` : un poison pur ne compte que son 1er tick, les suivants dans `SimEnemy.poisoned`) ;
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
      `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus. C'est le danger affiché
      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
-   - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
-     n'est consommé, seule la durée les fait tomber), retirés une fois du total (borne sûre) ; 0 si le tir tue le
-     dernier ennemi ;
-   - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
+   - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
+     n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
+     `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
+   - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
+     changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
      tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal.
 3. **Score d'un tour** (poids de Kassbi) :
-   `1 × dégâts + 0,5 × soin (le mien et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers
+   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès vers
    l'ennemi` seulement si le tour n'inflige aucun dégât ; dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
-4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost) ; on garde les 12 meilleurs
+4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
+   par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger
    atteignable avec les PM restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT
    manquants sont pris à la suite d'abord ; combo de A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`),
@@ -178,10 +182,11 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore
 actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 50 % du danger exposé et du poison qui tombe à ce tour, + soin),
 les recharges, les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
-large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles, l'arme en main et la nouvelle case des ennemis (mémoïsée par
+large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
 (`EnemyMemory.expectedHeal`) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
-comme sur celle d'un bulbe, et son poison à venir sont ceux de son plan relu à PT réduits (`BeamEnv.healingAt`, `healCut`) ; hypothèse non
+comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
+(`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playSimBulb`) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score

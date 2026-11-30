@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import {
-	agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
 	strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
@@ -19,9 +19,10 @@ export interface Buff {
 
 /**
  * Bouclier actif sur moi : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
- * tours restants (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit).
+ * tours restants (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit). `item` :
+ * identifiant de la puce qui l'a posé (relance : `SupportItem.stacks`) ; absent : inconnu, jamais remplacé.
  */
-export interface ShieldBuff { readonly absolute: number; readonly relative: number; readonly turns: number }
+export interface ShieldBuff { readonly absolute: number; readonly relative: number; readonly turns: number; readonly item?: number }
 
 export interface BoostItem {
 	readonly chip: Chip
@@ -45,6 +46,13 @@ export interface SupportItem {
 	readonly turns: number
 	readonly heals: boolean
 	readonly shields: boolean
+	/**
+	 * Relance pendant son effet (moteur `Effect.createEffect`) : cumulable (`STACKABLE` sur ses effets de bouclier), le nouveau bouclier
+	 * s'ajoute ; sinon il REMPLACE celui de la même puce. `locked` (`NOT_REPLACEABLE`, `Attack.applyOnCell`) : tant qu'un effet de la
+	 * puce est sur moi, son bouclier n'est pas posé.
+	 */
+	readonly stacks: boolean
+	readonly locked: boolean
 }
 
 export interface Catalog {
@@ -148,8 +156,12 @@ export function catalogFor(me: Me): Catalog {
 		const shields = chip.features.some((feature) => feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)
 		if (chip.features.length > 0 && (heals || shields) && chip.features.every((feature) =>
 			feature.type === Effect.HEAL || feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)) {
+			const guards = chip.features.filter((feature) => feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)
+			const modifiers = (feature: Feature): number => Number.isInteger(feature.modifiers) ? feature.modifiers : 0
 			supports.push({
-				chip, cost: chip.cost, heal, absolute, relative: Math.min(100, relative), turns: shieldTurnsOf(chip), heals, shields
+				chip, cost: chip.cost, heal, absolute, relative: Math.min(100, relative), turns: shieldTurnsOf(chip), heals, shields,
+				stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
+				locked: guards.some((feature) => (modifiers(feature) & MODIFIER_NOT_REPLACEABLE) !== 0)
 			})
 		}
 	}
@@ -158,8 +170,11 @@ export function catalogFor(me: Me): Catalog {
 	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
 	for (const effect of me.effects ?? []) {
 		if (!(effect.turns > 0)) continue
-		if (effect.type === Effect.ABSOLUTE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: effect.value, relative: 0, turns: effect.turns }); continue }
-		if (effect.type === Effect.RELATIVE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: 0, relative: effect.value, turns: effect.turns }); continue }
+		// Puce qui l'a posé (objet ou identifiant selon l'API, `Effect.item`) : une relance non cumulable de la même puce le remplace.
+		const source = typeof effect.item === "number" ? effect.item : effect.item?.id
+		const item = typeof source === "number" ? { item: source } : {}
+		if (effect.type === Effect.ABSOLUTE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: effect.value, relative: 0, turns: effect.turns, ...item }); continue }
+		if (effect.type === Effect.RELATIVE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: 0, relative: effect.value, turns: effect.turns, ...item }); continue }
 		const stat = isStrengthBoostType(effect.type) ? "strength" : isTpBoostType(effect.type) ? "tp" :
 			isAgilityBoostType(effect.type) ? "agility" : isMpBoostType(effect.type) ? "mp" :
 			isResistanceBoostType(effect.type) ? "resistance" : isWisdomBoostType(effect.type) ? "wisdom" : null

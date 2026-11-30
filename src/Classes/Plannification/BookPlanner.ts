@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 50
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -9,7 +9,7 @@ import { toCandidate } from "../Context/ShotPlan.js"
 import { aliveChests, livingTargets } from "../Context/Targets.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimState, SummonEnv, TurnStep,
+	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, REFINE_KEEP, SimEnemy, SimState, SummonEnv, TurnStep,
 	Zone, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
@@ -20,11 +20,12 @@ import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
+import { MAX_BOOK_ITEMS } from "./CombatBook.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealCast } from "../Context/EnemyMemory.js"
 import {
 	EnemyMover, HealTp, HealingPart, KnownDanger, advanceToward, advanceTowardMe, healTpSpent, healingPartOf, moverByStance, nearestKnownOf, partOf,
-	poisonOf
+	partsOf, poisonOf
 } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
@@ -138,6 +139,20 @@ function summonersOf(enemies: readonly Entity[]): Map<number, number> {
 	return summoners
 }
 
+/**
+ * Poison déjà posé sur l'ennemi au tour réel (`enemy.effects`, type `POISON`, quel que soit le lanceur) : un tick de `value` au début de
+ * chacun de ses `turns` prochains tours (moteur `EffectPoison.applyStartTurn`) ; il entre dans `SimEnemy.poisoned` (`BookBeam.ts`).
+ */
+function poisonedOf(enemy: SimEnemy): SimEnemy {
+	let ticks: number[] | null = null
+	for (const effect of enemy.enemy.effects ?? []) {
+		if (effect.type !== Effect.POISON || !(effect.value > 0) || !(effect.turns > 0)) continue
+		ticks ??= []
+		for (let i = 0; i < effect.turns; i++) ticks[i] = (ticks[i] ?? 0) + effect.value
+	}
+	return ticks === null ? enemy : { ...enemy, poisoned: ticks }
+}
+
 /** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
 function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolean): AllyTarget[] {
 	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0)
@@ -203,6 +218,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const budget = options.budget ?? new BookBudget(options.workLimit, duel === null ? undefined : BOOK_DUEL_SEARCH_FRACTION)
 	const opsStart = budget.ops()
 	const catalog = catalogFor(me)
+	if (catalog.book.items.length > MAX_BOOK_ITEMS) {
+		logSearchCut(cutOrigin, `book items bound (${catalog.book.items.length} > ${MAX_BOOK_ITEMS})`, `${cutOperations()} repli=${cutFallback}`)
+		return null
+	}
 	budget.link(catalog.book)
 	// Invocation (`BookSummon.ts`) : seulement avec une puce d'invocation ; sans elle, aucun appel d'API et faisceau inchangé. Bulbe
 	// modélisé par les données officielles de la puce (`bulbStats`, `bulbChips`) ; mes bulbes sur le terrain jouent dans l'état simulé.
@@ -239,7 +258,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const root: SimState = {
 		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
-		buffs: catalog.buffs, shields: catalog.shields, enemies: enemies.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })),
+		buffs: catalog.buffs, shields: catalog.shields, enemies: enemies.map((enemy) => poisonedOf({ enemy, cell: enemy.cell, life: enemy.life })),
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs
 	}
 	const toZone = (cells: ReadonlyArray<{ cell: Cell; cost: number }>): Zone =>
@@ -377,6 +396,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		dangerAt: (cell) => (nearestKnown(cell)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId) => partOf(nearestKnown(cell), enemyId),
 		poisonAt: (cell) => poisonOf(nearestKnown(cell)),
+		partsAt: (cell) => partsOf(nearestKnown(cell)),
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
