@@ -53,6 +53,15 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 Toutes les questions sont répondues. Fiche 109 : la formule du contact de l'agent est gardée ; la protéine de l'invocation,
 le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : « valoriser le fait d'avoir un allié de plus »).
 
+## Combats
+
+L'éleveur lance les combats lui-même et a demandé qu'on lui dise quand (30 novembre). Le lui dire à chaque déploiement : combien de
+combats, de quel type (Kassbi seul, combat d'éleveur Kassbi + Poireautecteur), et ce qu'on regardera. Puis lancer l'archive.
+
+Prochain moment prévu : après l'intégration de la vague 110, 111, 112, 205, 206, déployer J2 (tout ce qui est intégré depuis J1).
+J2 réunit plusieurs changements larges (106, 203, 301) : le banc de rejeu séparera leurs effets, les combats jugeront l'ensemble.
+Demander : 20 combats de Kassbi seul, et 2 combats d'éleveur Kassbi + Poireautecteur (fiche 301 ; ligne `[Team] role:`).
+
 ## Questions en attente (à poser une à une)
 
 1. ~~Fiche 113, baisse nette ?~~ **Réponse : modéliser d'abord le coût du soin ennemi** (fiche 209, couloir ENN, P1, après 206),
