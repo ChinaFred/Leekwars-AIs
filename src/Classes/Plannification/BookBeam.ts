@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 62
+// file version: 63
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -68,6 +68,42 @@ export interface SimEnemy {
 	 * de mise à mort (`TurnOutcome.regained`). Absente : 0.
 	 */
 	readonly regained?: number
+	/**
+	 * Ticks de MON poison pur encore à venir sur lui, déjà crédités en dégâts utiles au tour du lancer : `poisoned[0]` tombe au début de son
+	 * prochain tour, avant qu'il joue (moteur `Entity.startTurn`), puis un par tour (`nextState`). Absent : aucun.
+	 */
+	readonly poisoned?: readonly number[]
+}
+
+/**
+ * Coup d'un combo sur `enemy` (moteur `EffectDamage`, `EffectPoison`) : `damage` = dégâts utiles crédités (poison compris, plafonnés par
+ * les PV qui ne sont pas déjà promis à un poison crédité : `SimEnemy.poisoned`) ; `now` = dégâts directs du tour (sans le poison, qui
+ * ne retire rien au lancer) ; `before` = ce qu'il a perdu avant de jouer son prochain tour (direct + 1er tick du combo + tick déjà
+ * posé) : mise à mort, victoire et part du danger retirée se lisent sur lui ; `ticks` : ticks du combo (null sans poison).
+ */
+interface Blow { readonly damage: number; readonly now: number; readonly before: number; readonly ticks: readonly number[] | null }
+
+function blowOf(enemy: SimEnemy, combo: Combo, net: number, critical: number): Blow {
+	const dealt = net * critical
+	const pending = enemy.poisoned
+	if (combo.poison === undefined && pending === undefined) return { damage: Math.min(enemy.life, dealt), now: dealt, before: dealt, ticks: null }
+	// Poison du combo : à la lecture (`net` / `total`, facteur des boosts) et aux critiques espérés, comme le reste du combo.
+	const scale = combo.total > 0 ? net / combo.total * critical : 0
+	const ticks = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
+	let total = 0
+	if (ticks !== null) for (const tick of ticks) total += tick
+	let credited = 0
+	if (pending !== undefined) for (const tick of pending) credited += tick
+	const now = Math.max(0, dealt - total)
+	return { damage: Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
+}
+
+/** Ticks `a` et `b` additionnés tick par tick (`a[0]` avec `b[0]`) ; null si les deux sont vides. */
+function mergeTicks(a: readonly number[] | undefined | null, b: readonly number[] | undefined | null): number[] | null {
+	if ((a === undefined || a === null || a.length === 0) && (b === undefined || b === null || b.length === 0)) return null
+	const merged: number[] = []
+	for (const ticks of [a, b]) if (ticks !== undefined && ticks !== null) ticks.forEach((tick, i) => { merged[i] = (merged[i] ?? 0) + tick })
+	return merged
 }
 
 /** Part de `left` (PV qu'il garde après des dégâts) venue du soin simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`). */
@@ -574,8 +610,24 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let summons: Map<number, number[]> | null = null
 	let regaining = false
 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
+	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN`, comme une mise à mort) : il ne joue plus, ses
+	// invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire, cible désignée).
+	let doomed: Set<number> | null = null
 	for (const enemy of state.enemies) {
-		if (enemy.life > 0) {
+		const tick = enemy.poisoned?.[0]
+		if (tick !== undefined && enemy.life > 0 && tick >= enemy.life * KILL_MARGIN) (doomed ??= new Set()).add(enemy.enemy.id)
+	}
+	if (doomed !== null && summoners !== null) {
+		for (const enemy of state.enemies) {
+			let id = enemy.enemy.id
+			for (let up = summoners.get(id), n = 0; up !== undefined && n < state.enemies.length; up = summoners.get(id), n++) {
+				if (doomed.has(up)) { doomed.add(enemy.enemy.id); break }
+				id = up
+			}
+		}
+	}
+	for (const enemy of state.enemies) {
+		if (enemy.life > 0 && (doomed === null || !doomed.has(enemy.enemy.id))) {
 			alive++
 			if (enemy.enemy.id === env.focus) focus = enemy
 			if (enemy.regained !== undefined) regaining = true
@@ -671,9 +723,10 @@ function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): nu
  */
 function finishedOf(p: Plan, facts: StateFacts): readonly number[] {
 	if (p.target === null) return NO_DEAD
-	const sure = p.net * p.critical >= p.target.life * KILL_MARGIN
+	// Mort avant de jouer (`blowOf.before`) : direct et 1er tick de poison.
+	const sure = blowOf(p.target, p.combo, p.net, p.critical).before >= p.target.life * KILL_MARGIN
 	const follow = p.follow
-	const followSure = follow !== undefined && follow.net * p.critical >= follow.target.life * KILL_MARGIN
+	const followSure = follow !== undefined && blowOf(follow.target, follow.combo, follow.net, p.critical).before >= follow.target.life * KILL_MARGIN
 	if (sure && (follow === undefined ? wins(facts, p.target) : followSure && wins(facts, p.target, follow.target))) return NO_DEAD
 	const ids: number[] = []
 	const fall = (enemy: SimEnemy): void => {
@@ -700,10 +753,11 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const facts = view === undefined ? factsOf(env, state) : view.facts
 	const cellDanger = view === undefined ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
 	const follow = p.follow
-	const dealt = p.net * p.critical
-	const followDealt = follow === undefined ? 0 : follow.net * p.critical
-	const sure = p.target !== null && dealt >= p.target.life * KILL_MARGIN
-	const followSure = follow !== undefined && followDealt >= follow.target.life * KILL_MARGIN
+	// Mise à mort et victoire lues sur ce que la cible perd avant de jouer (`blowOf.before` : un poison ne retire rien au lancer).
+	const blow = p.target === null ? null : blowOf(p.target, p.combo, p.net, p.critical)
+	const followBlow = follow === undefined ? null : blowOf(follow.target, follow.combo, follow.net, p.critical)
+	const sure = blow !== null && blow.before >= p.target!.life * KILL_MARGIN
+	const followSure = followBlow !== null && followBlow.before >= follow!.target.life * KILL_MARGIN
 	// Tour gagné : la cible (et celle de la suite) meurt avec la marge et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
 	const won = sure && (follow === undefined ? wins(facts, p.target!) : followSure && wins(facts, p.target!, follow.target))
 	// Cible (et cible de la suite) tuée sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
@@ -767,11 +821,11 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	}
 	// Dégâts utiles : chaque cible plafonnée par ses PV ; la prime de mise à mort ne porte que sur les cibles tuées (`TurnOutcome.killed`).
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
-	const first = p.target === null ? 0 : Math.min(p.target.life, dealt)
-	const second = follow === undefined ? 0 : Math.min(follow.target.life, followDealt)
+	const first = blow === null ? 0 : blow.damage
+	const second = followBlow === null ? 0 : followBlow.damage
 	const damage = follow === undefined ? first : first + second
-	const kills = p.target !== null && first >= p.target.life
-	const followKills = follow !== undefined && second >= follow.target.life
+	const kills = blow !== null && blow.before >= p.target!.life
+	const followKills = followBlow !== null && followBlow.before >= follow!.target.life
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
 	// Borne sûre : boucliers retirés une fois du danger total de la case (le moteur les retire de chaque coup, la carte ne garde pas les coups).
@@ -977,8 +1031,9 @@ function betterPlayedStep(a: TurnStep, b: TurnStep): number {
 /** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
 function marginOf(step: TurnStep): number {
 	const critical = step.plan.critical
-	const first = step.target === null ? 0 : step.net * critical / step.target.life
-	return step.follow === null ? first : Math.min(first, step.follow.net * critical / step.follow.target.life)
+	const first = step.target === null ? 0 : blowOf(step.target, step.combo, step.net, critical).before / step.target.life
+	return step.follow === null ? first
+		: Math.min(first, blowOf(step.follow.target, step.follow.combo, step.follow.net, critical).before / step.follow.target.life)
 }
 
 /**
@@ -1500,11 +1555,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		let group = shotGroups.get(name)
 		if (group === undefined) shotGroups.set(name, group = newGroup(name, pv, enemyIdx))
 		const target = alive[enemyIdx]!
-		const dealt = net * pv.critical
-		const damage = Math.min(target.life, dealt)
-		const sure = dealt >= target.life * KILL_MARGIN
+		const blow = blowOf(target, combo, net, pv.critical)
+		const damage = blow.damage
+		const sure = blow.before >= target.life * KILL_MARGIN
 		const won = sure && wins(facts, target)
-		const kills = damage >= target.life
+		const kills = blow.before >= target.life
 		if (target.regained === undefined) return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0 }
 		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
 		const regained = eatenOf(target, damage)
@@ -1557,15 +1612,17 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const finisherOf = (read: ClassRead, pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number, splash: number): Finisher => {
 		if (read.finisher !== undefined) return read.finisher
 		const resolved = pv.resolved[enemyIdx]!
-		const life = alive[enemyIdx]!.life
+		const target = alive[enemyIdx]!
 		const row = resolved.table.row({ distance, los, shape, mask: mask | splash, held: state.held })!
 		// Une unité par recherche (quelques lectures de la ligne déjà construite), comme une lecture de suite (`followOf`).
 		budget.tick(1)
 		let low = 1
 		let high = Math.min(Math.floor(pv.variant.tp), book.maxTp)
+		// `high` tue toujours (la lecture `read` le fait) : le T rendu tue, le plus petit si les dégâts avant son tour croissent avec T.
 		while (low < high) {
 			const middle = (low + high) >> 1
-			if (row[middle]!.total * resolved.netFactor * pv.critical >= life * KILL_MARGIN) high = middle
+			const combo = row[middle]!
+			if (blowOf(target, combo, combo.total * resolved.netFactor, pv.critical).before >= target.life * KILL_MARGIN) high = middle
 			else low = middle + 1
 		}
 		const combo = row[high]!
@@ -1615,16 +1672,16 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const net = combo.total * resolved.netFactor
 			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, PV regagnés retirés d'abord sans crédit,
 			// victoire si rien d'autre ne reste (`wins`).
-			const first = Math.min(target.life, finisher.net * pv.critical)
-			const dealt = net * pv.critical
-			const second = Math.min(other.life, dealt)
-			const followSure = dealt >= other.life * KILL_MARGIN
+			const first = blowOf(target, finisher.combo, finisher.net, pv.critical).damage
+			const blow = blowOf(other, combo, net, pv.critical)
+			const second = blow.damage
+			const followSure = blow.before >= other.life * KILL_MARGIN
 			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
 			found = {
 				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
-				killed: first - (target.regained ?? 0) + (second >= other.life ? second - (other.regained ?? 0) : 0), followSure,
+				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
 			}
@@ -2064,13 +2121,27 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	if (step.summon !== null) used.add(step.summon.chip)
 	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
-	// PV après mon tour : la cible perd ses dégâts utiles et, avec une suite, la cible de la suite les siens (mêmes calculs que `stepOf`).
-	const first = follow === null || step.target === null ? step.outcome.damage : Math.min(step.target.life, step.net * step.plan.critical)
-	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - first)
-		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - follow.damage) : enemy.life)
+	// PV après mon tour : la cible perd mes dégâts directs et, avec une suite, la cible de la suite les siens (mêmes calculs que `stepOf`) ;
+	// mon poison ne retire rien au lancer (`blowOf`).
+	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net, step.plan.critical)
+	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net, step.plan.critical)
+	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : enemy.life)
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
+	// Mon poison (posé avant et ce tour) : un tick au début du tour de chaque ennemi, après mes bulbes, avant qu'il joue et se soigne
+	// (`Entity.startTurn`) ; le reste à venir passe à l'état suivant (`SimEnemy.poisoned`).
+	const later: Array<readonly number[] | undefined> = new Array(state.enemies.length)
+	let poisonedDead = false
+	state.enemies.forEach((enemy, i) => {
+		const ticks = mergeTicks(enemy.poisoned, enemy === step.target ? blow!.ticks : follow !== null && enemy === follow.target ? followBlow!.ticks : null)
+		if (ticks === null || !(lives[i]! > 0)) return
+		lives[i] = Math.max(0, lives[i]! - ticks[0]!)
+		if (lives[i] === 0) poisonedDead = true
+		else if (ticks.length > 1) later[i] = ticks.slice(1)
+	})
+	if (poisonedDead) killSummonsOfDead(env, state.enemies, lives)
 	// Bonus de force posés sur moi par mes tirs d'arme du tour (`firedBuffs`) : décomptés comme les boosts. Un bonus non cumulable remplace
 	// celui de la même arme encore actif.
 	const fired = catalog.book.selfBoosted ? firedBuffs(catalog.book.items, step) : NO_BUFFS
@@ -2091,9 +2162,10 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
 		const cell = moveEnemy(env, enemy, step.finalCell)
-		if (life === hurt && enemy.regained === undefined) return { enemy: enemy.enemy, life, cell }
+		const poisoned = later[i]
+		if (life === hurt && enemy.regained === undefined) return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		const regained = regainedPart(enemy, hurt) + life - hurt
-		return regained > 0 ? { enemy: enemy.enemy, life, cell, regained } : { enemy: enemy.enemy, life, cell }
+		return { enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }) }
 	})
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index

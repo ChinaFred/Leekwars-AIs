@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
 	MODIFIER_ON_CASTER, MODIFIER_STACKABLE, ShotItem, areaFactor, areaOffsets, chipUsesOf, isStrengthBoostType, maxUsesOf, selfHitRadius
@@ -67,6 +67,11 @@ export interface BookItem {
 	 * restent comptés sur leurs seuls dégâts.
 	 */
 	readonly poison?: boolean
+	/**
+	 * Poison pur : valeur de base de chaque tick, `ticks[0]` au début du prochain tour de la cible, puis un par tour (moteur `EffectPoison`,
+	 * `Entity.startTurn` : rien au lancer) ; somme = somme de `hits`. Absent : aucun poison.
+	 */
+	readonly ticks?: readonly number[]
 	/** Cooldown de base d'une puce en tours (0 : aucun) ; sert à la propagation des cooldowns, pas à la table. */
 	readonly cooldown?: number
 	/** Rayon d'auto-touche (`selfHitRadius`, puces de zone) : la table ne propose pas l'item à une distance ≤ rayon ; absent : 0. */
@@ -100,7 +105,10 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 			if (factor <= 0 || distance === last) continue
 			last = distance
 			const { launchType: _launchType, ...rest } = item
-			all.push({ ...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, needsLos: false, selfRadius: 0, splash: { of, distance, factor } })
+			all.push({
+				...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, needsLos: false, selfRadius: 0,
+				splash: { of, distance, factor }, ...(item.ticks === undefined ? {} : { ticks: item.ticks.map((tick) => tick * factor) })
+			})
 		}
 	})
 	return all
@@ -119,6 +127,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 	const hits: number[] = []
 	const lows: number[] = []
 	const poisonHits: number[] = []
+	const ticks: number[] = []
 	let self = null as SelfBoost | null
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
@@ -126,7 +135,9 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 			if (mean > 0) { hits.push(mean); lows.push(Math.max(0, feature.minValue)) }
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
-			poisonHits.push(mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1))
+			const turns = Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			poisonHits.push(mean * turns)
+			for (let tick = 0; tick < turns; tick++) ticks[tick] = (ticks[tick] ?? 0) + mean
 		} else if (!isChip && mean > 0 && isStrengthBoostType(feature.type) && Number.isInteger(feature.modifiers) &&
 			(feature.modifiers & MODIFIER_ON_CASTER) !== 0) {
 			const amplified = feature.type === Effect.BUFF_STRENGTH
@@ -145,7 +156,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {
 		ref: item, isWeapon: !isChip, hits, lows, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
-		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
+		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison, ticks } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self })
 	}
@@ -188,8 +199,13 @@ export function shapeOf(dx: number, dy: number): number {
 export interface Combo {
 	/** Indices (dans `book.items`) un par lancer, dans l'ordre joué : les tirs de la 1re arme, ceux de la 2e (au plus 2 armes), puis les puces. */
 	readonly items: readonly number[]
-	/** Dégâts bruts (sans boucliers) par statistique. */
+	/** Dégâts bruts (sans boucliers) par statistique ; `raw.magic` = poison pur (`BookItem.poison`, le seul item de statistique « magic »). */
 	readonly raw: DamageByStat
+	/**
+	 * Ticks de mon poison pur à la statistique de la table (somme = `raw.magic`) : `poison[0]` tombe au début du prochain tour de la cible,
+	 * avant qu'elle joue ; absent sans poison. Les dégâts IMMÉDIATS du combo sont `total − raw.magic` (le poison passe les boucliers).
+	 */
+	readonly poison?: readonly number[]
 	/** Dégâts nets des boucliers de la cible : le critère de classement. */
 	readonly total: number
 	/** Nombre de features DAMAGE touchées (pour le bouclier absolu). */
@@ -361,7 +377,8 @@ export class CombatBook {
 			item.isWeapon ? "W" : "C", item.hits.join("+"), item.cost, item.minRange, item.maxRange, item.needsLos ? 1 : 0,
 			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0,
 			(item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`) +
-			(item.self === undefined ? "" : `B${item.self.gain}/${item.self.low}/${item.self.turns}/${item.self.stacks ? 1 : 0}`)
+			(item.self === undefined ? "" : `B${item.self.gain}/${item.self.low}/${item.self.turns}/${item.self.stacks ? 1 : 0}`) +
+			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}`)
 		].join(",")).join(";")
 	}
 
@@ -561,16 +578,24 @@ export class CombatBook {
 		let minRange = 0
 		let maxRange = Infinity
 		let needsLos = false
+		let ticks: number[] | null = null
+		let base = 0
 		for (const index of state.items) {
 			const item = this.items[index]!
 			minRange = Math.max(minRange, item.minRange, item.selfRadius ? item.selfRadius + 1 : 0)
 			maxRange = Math.min(maxRange, item.maxRange)
 			needsLos ||= item.needsLos
+			if (item.ticks !== undefined) {
+				ticks ??= []
+				item.ticks.forEach((tick, i) => { ticks![i] = (ticks![i] ?? 0) + tick; base += tick })
+			}
 		}
+		// Ticks à la magie de la table : même facteur que le total du poison (`raw.magic`).
+		const poison = ticks === null || !(base > 0) ? null : ticks.map((tick) => tick * state.magic / base)
 		return {
 			items: state.items, raw: { strength: state.strength, magic: state.magic, fixed: state.fixed },
 			total: state.total, hitCount: state.hitCount, tp: state.tp, weaponShots: state.shots,
-			minRange, maxRange, needsLos
+			minRange, maxRange, needsLos, ...(poison === null ? {} : { poison })
 		}
 	}
 }
