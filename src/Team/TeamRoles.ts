@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isSummon } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
@@ -43,6 +43,8 @@ function ownerOf(entity: Entity): Entity | null {
  * Entité de notre éleveur : même poireau propriétaire que moi (moi, mes bulbes, mon invocateur et ses bulbes), sinon même `farmerID`
  * LU des deux côtés (15 opérations la lecture). Un bulbe est à nous si son invocateur l'est. `farmerID` absent ou null (combat anonyme :
  * le moteur rend null pour un autre éleveur, la vraie valeur pour le nôtre), invocateur inconnu : pas à nous, chacun joue son livre.
+ * Lu seulement sur `Fight.getAllies()`, que le moteur construit par camp (`side`) : en battle royale, un poireau du même éleveur mais
+ * d'un autre camp n'y figure pas (fiche 213).
  */
 export function isOurs(entity: Entity): boolean {
 	const mine = ownerOf(Fight.me)
