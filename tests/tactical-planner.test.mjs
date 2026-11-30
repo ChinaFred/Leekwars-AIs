@@ -576,23 +576,20 @@ test("joint planner scores only the complete validated danger snapshot", () => {
 	assert.deepEqual(w.events, [])
 })
 
-test("EnemyMemory map omitting an unarmed enemy causes explicit unknown-danger fallback", () => {
+test("EnemyMemory map counts every living enemy, armed or not, so the joint plan is not refused", () => {
 	const w = world({ positions: [[3, 0], [4, 0]] })
 	Object.assign(w.enemies[0], { tp: 4, strength: 0, weapon: item("enemy gun", 2, 10),
 		weapons: [], chips: [] })
 	Object.assign(w.enemies[1], { tp: 4, strength: 0, weapon: null, weapons: [], chips: [] })
 	const memory = new EnemyMemory()
 	memory.updateReachable(w.me, [], w.enemies, Fight.turn)
-	memory.updateThreatMap(w.me, w.enemies, Fight.turn)
+	const update = memory.updateThreatMap(w.me, w.enemies, Fight.turn)
 	const context = { reachable: memory.getReachable(w.me.id), threat: memory.getThreatMap() }
-	assert.equal(context.threat.enemyCount, 1)
-	assert.equal(evaluateTacticalPlans(w.me, w.profile, context).reason, "stale/inconsistent enemy count")
-	const messages = [], original = console.log
-	try { console.log = m => messages.push(m); planAct(w.me, w.profile, context) }
-	finally { console.log = original }
-	assert.deepEqual(w.events, ["shoot:2", "shoot:2", "shoot:2"])
-	assert.ok(messages.some(m => m.includes("fallback: stale/inconsistent enemy count")))
-	assert.ok(messages.some(m => m.includes("danger unknown")))
+	assert.equal(update.enemies, 1, "the [Threat] line keeps counting the armed enemies")
+	assert.equal(context.threat.enemyCount, 2)
+	assert.notEqual(evaluateTacticalPlans(w.me, w.profile, context).reason, "stale/inconsistent enemy count")
+	const other = memory.threatMapFor(w.me, context.reachable, Fight.turn)
+	assert.equal(other.enemyCount, 2, "the map of a boosted-MP zone counts the same enemies")
 })
 
 test("execution aborts a failed approach and checks final blockers after shooting", () => {

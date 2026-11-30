@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : le nombre d'ennemis de la carte est celui des vivants, armés ou non ; le repli gelé garde son plan conjoint.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa propre ligne de vue (recul dans un couloir).
 - 2026-11-30 — Carte de danger : le laser ennemi touche toute sa ligne, à travers les corps (bulbe, allié) ; seul un obstacle l'arrête.
 - 2026-11-30 — Carte de danger : un poison ne compte que son tick d'avant mon prochain tour ; le livre retire les ticks suivants de mes PV simulés, sauf si leur lanceur est tué.

@@ -198,7 +198,7 @@ test("wiring: EnemyMemory.updateThreatMap adds the chest danger without counting
 	memory.updateReachable(w.me, [], aliveEnemies(), Fight.turn)
 	const withChest = memory.updateThreatMap(w.me, aliveEnemies(), Fight.turn, [w.iron])
 	const map = memory.getThreatMap()
-	assert.equal(map.enemyCount, 0, "the enemy has no known item here; the chest is not an enemy")
+	assert.equal(map.enemyCount, 1, "the living enemy counts even without a known item; the chest is not an enemy")
 	const flat = Math.max(CHEST_FLAT_DANGER, 3 * w.me.maxLife)
 	for (const { cell } of w.reachable.entries()) assert.equal(map.dangerAt(cell), reach(w, cell) <= CHEST_REACH ? flat : 0, `cell ${cell.id}`)
 	assert.ok(withChest.maxDanger >= flat)

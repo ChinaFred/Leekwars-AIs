@@ -31,7 +31,7 @@ const bandage = () => ({
 	id: 3, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 0, needsLos: false,
 	features: [{ type: 2, minValue: 30, maxValue: 30, turns: 0 }]
 })
-// Ennemi armé : la carte de danger compte les ennemis armés (`threat.enemyCount`), sans quoi le planificateur se replie.
+// Ennemi armé : la carte de danger compte les ennemis vivants (`threat.enemyCount`), armés ou non.
 const enemyGun = { id: 90, name: "enemy gun", cost: 3, minRange: 0, maxRange: 6, needsLos: false, features: [{ type: 1, minValue: 10, maxValue: 20 }] }
 
 // --- monde de combat pour turn() : grille vide 31 x 11, planificateur réel -------------------------------------

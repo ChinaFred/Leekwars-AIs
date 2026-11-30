@@ -102,6 +102,18 @@ test("sight cache: an answer seen during a bulb's turn (my body on the segment) 
 	assert.equal(again.lineOfSightCalls, 0)
 })
 
+test("enemy count of a bulb's map: the living enemies, armed or not, the dead and duplicates left out", () => {
+	const world = makeWorld()
+	const memory = new EnemyMemory()
+	const bulb = world.place(makeEntity(3, 1), 9, 5)
+	const armed = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 2, 5)
+	const unarmed = world.place(makeEntity(4, 0), 2, 7)
+	const dead = world.place(makeEntity(5, 0, { weapon: gun, weapons: [gun], life: 0 }), 2, 9)
+	globalThis.Fight = { turn: 1, me: bulb }
+	const view = memory.updateAllyContext(bulb, 1, [armed, unarmed, dead, armed], [], {}, [bulb])
+	assert.equal(view.threat.enemyCount, 2)
+})
+
 /**
  * Chef en fin de tour : sa carte du tour (début de tour), puis la carte qu'il calcule pour l'allié (`updateAllyContext` sans ennemis,
  * comme `contextForAlly` : alliés et ennemis du jeu). Puis l'allié à son tour, avec sa propre mémoire (poireau allié) : même danger.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -338,7 +338,8 @@ export class EnemyMemory {
 		this.threatSightKey = sightKeyOf(me.id, [allies, enemies, chests])
 		const map = buildThreatMap(me, mine, inputs, turn, {
 			provider: this.sightProvider(this.threatSightKey),
-			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined
+			extraDanger: chests.length > 0 ? chestDangerOf(chests, me.maxLife) : undefined,
+			enemyCount: livingCount(enemies)
 		})
 		this.threatMap = map
 		this.threatInputs = inputs
@@ -415,7 +416,8 @@ export class EnemyMemory {
 		})) ?? null
 		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
 			provider: this.sightProvider(sightKeyOf(ally.id, [field, enemies, chests]), enemies === null ? ally.id : null),
-			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined, ...limits
+			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined,
+			enemyCount: enemies !== null ? livingCount(enemies) : undefined, ...limits
 		})
 		if (threat === null) this.allyThreatMaps.delete(ally.id)
 		else this.allyThreatMaps.set(ally.id, threat)
@@ -436,7 +438,9 @@ export class EnemyMemory {
 		if (this.threatMap === null || this.threatInputs === null) {
 			return null
 		}
-		return buildThreatMap(me, reachable, this.threatInputs, turn, { provider: this.sightProvider(this.threatSightKey) })
+		return buildThreatMap(me, reachable, this.threatInputs, turn, {
+			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount
+		})
 	}
 
 	/**
@@ -688,6 +692,11 @@ export class EnemyMemory {
 }
 
 /** Entité vue par la clé de ligne de vue : un coffre (`ChestView`) n'a pas d'id. */
+/** Ennemis vivants distincts de la liste (même filtre que `enemyInputs`), armés ou non : `ThreatMap.enemyCount`. */
+function livingCount(enemies: readonly Entity[]): number {
+	return new Set(enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.id)).size
+}
+
 type Occupant = { readonly id?: number; readonly life: number; readonly cell: Cell | null }
 
 /**

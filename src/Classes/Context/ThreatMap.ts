@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -373,6 +373,8 @@ export interface ThreatMapOptions {
 	readonly ceilingFraction?: number
 	/** Origine affichée dans les lignes de coupure ; absent : « carte de danger ». */
 	readonly label?: string
+	/** Ennemis vivants de la carte, armés ou non ; absent : le nombre d'entrées `enemies` (les seules armées, voir `EnemyMemory`). */
+	readonly enemyCount?: number
 }
 
 export interface TargetZoneOptions extends ThreatMapOptions {
@@ -399,7 +401,7 @@ export class ThreatMap {
 	readonly truncated: boolean
 	/** true si une `ReachableCells` en entrée (la mienne ou celle d'un ennemi) était elle-même tronquée. */
 	readonly inputsTruncated: boolean
-	/** Ennemis pris en compte (ceux sans item offensif utilisable sont comptés mais n'ajoutent rien). */
+	/** Ennemis vivants au calcul, armés ou non (ceux sans item offensif utilisable n'ajoutent rien au danger). */
 	readonly enemyCount: number
 	/** Paires (S, X) examinées. */
 	readonly pairsEvaluated: number
@@ -1295,7 +1297,7 @@ export function buildThreatMap(
 	return new ThreatMap(me.id, turn, byKey, {
 		truncated,
 		inputsTruncated,
-		enemyCount: enemies.length,
+		enemyCount: options.enemyCount ?? enemies.length,
 		pairsEvaluated: budget.pairs,
 		lineOfSightCalls: provider.lineOfSightCalls ?? 0,
 		candidateCells: myReachable.size
