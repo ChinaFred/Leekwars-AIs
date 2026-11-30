@@ -1,5 +1,22 @@
 // @version:5.8
-// file version: 4
+// file version: 5
+
+/** Camps lus par entité (`sideOf`) : fixes sur le combat (moteur : équipe posée à l'entrée de l'entité). */
+const sides = new Map<number, number>()
+
+/**
+ * Camp d'une entité dans le combat (`Entity.side`, getSide, 5 opérations ; fiche 213), lu une fois par entité et par combat. Moteur : en
+ * battle royale chaque poireau a le sien et ses invocations le même que lui ; deux entités sont alliées si elles ont le même. Null :
+ * illisible (objet factice), non mémorisé ; l'appelant garde alors la règle à deux camps (mes alliés du jeu contre mes ennemis).
+ */
+export function sideOf(entity: Entity): number | null {
+	const known = sides.get(entity.id)
+	if (known !== undefined) return known
+	const side = entity.side
+	if (typeof side !== "number" || !Number.isFinite(side)) return null
+	sides.set(entity.id, side)
+	return side
+}
 
 /** Un coffre n'est pas un adversaire : suivi à part, jamais ciblé ni compté dans le danger. */
 export function isChest(entity: Entity): boolean {

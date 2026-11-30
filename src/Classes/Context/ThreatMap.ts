@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -381,6 +381,8 @@ export interface ThreatEnemy {
 	readonly life?: number
 	/** L'ennemi est une invocation (ses cibles le comptent-elles, `targetCount`) ; absent : non. */
 	readonly summoned?: boolean
+	/** Son camp (`Targets.sideOf`, fiche 213) : celui de ses alliés pour `targetCount` ; absent : illisible, deux camps (`CountedEntity.enemy`). */
+	readonly side?: number
 	/**
 	 * Corps partis (fiche 212, `EnemyMemory.departureOf`) : entités qui jouent entre l'entité de la carte et lui ; quand il tire, elles ont
 	 * quitté ces cases : absents de sa vue (`Shooter.removed`) et de ses chemins (`reachable` et ses zones à PM + gain les ignorent), jamais
@@ -393,15 +395,20 @@ export interface ThreatEnemy {
 
 /**
  * Entité du combat qu'un effet multiplié par le nombre de cibles peut compter (`MULTIPLIED_BY_TARGETS`, `ThreatMapOptions.others`) : sa
- * case actuelle, invocation ou non, et son camp vu des ennemis de la carte.
+ * case actuelle, invocation ou non, et son camp.
  */
 export interface CountedEntity {
 	readonly id: number
 	readonly x: number
 	readonly y: number
 	readonly summoned: boolean
-	/** Du camp des ennemis de la carte (alliée du tireur) ; faux : de mon camp, ou coffre (ennemie du tireur). */
+	/**
+	 * Règle à deux camps, quand un camp est illisible : du camp des ennemis de la carte (alliée du tireur) ; faux : de mon camp, ou coffre
+	 * (ennemie du tireur).
+	 */
 	readonly enemy: boolean
+	/** Camp lu (`Targets.sideOf`, fiche 213) : alliée du tireur si c'est le sien (`ThreatEnemy.side`), ennemie sinon ; absent : illisible, coffre. */
+	readonly side?: number
 }
 
 /** Coût en PT d'un changement d'arme (règle du jeu : `setWeapon` coûte 1 PT). */
@@ -999,8 +1006,13 @@ interface TargetCounts {
 
 const NO_COUNTS: TargetCounts = { counts: new Map(), key: "", others: [] }
 
-/** Tireur vu par `targetCount` : id, case de départ, PM (gains compris), invocation ou non. */
-interface Caster { readonly id: number; readonly x: number; readonly y: number; readonly mp: number; readonly summoned: boolean }
+/** Tireur vu par `targetCount` : id, case de départ, PM (gains compris), invocation ou non, camp (`ThreatEnemy.side`). */
+interface Caster { readonly id: number; readonly x: number; readonly y: number; readonly mp: number; readonly summoned: boolean; readonly side?: number }
+
+/** Une entité comptée est-elle alliée du tireur : même camp lu (fiche 213 : en battle royale, d'un autre poireau, jamais), sinon deux camps. */
+function alliedWith(caster: Caster, entity: CountedEntity): boolean {
+	return caster.side !== undefined && entity.side !== undefined ? entity.side === caster.side : entity.enemy
+}
 
 /** Décalages de la zone d'effet, centre compris, par clé `(dx + 64) * 128 + dy + 64`, par type de zone (`areaOffsets`). */
 const areaKeys = new Map<number, ReadonlySet<number>>()
@@ -1023,7 +1035,7 @@ const SINGLE_TARGET_AREAS: ReadonlySet<number | undefined> = new Set([undefined,
  * vivantes de la zone que les cibles de la feature retiennent, elle comprise ; `EffectDamage` multiplie ses dégâts par ce nombre).
  * Majorant, la plus grande valeur sur les cases visées T dont la zone contient (x, y) et que le tireur peut viser d'une case de sa zone
  * (distance de T à son départ ≤ PM + portée max) : 1, plus les entités de `others` (hors `skip` et le tireur) dans la zone de T que ses
- * cibles retiennent (alliées du tireur : `TARGET_ALLIES` ; les autres : `TARGET_ENEMIES` ; invocation ou non), plus le tireur si ses
+ * cibles retiennent (alliées du tireur, `alliedWith` : `TARGET_ALLIES` ; les autres : `TARGET_ENEMIES` ; invocation ou non), plus le tireur si ses
  * cibles le comptent (alliés et lanceur) et qu'une case de sa zone peut être dans celle de T (distance ≤ PM + rayon de la zone). Laser : les
  * entités de la ligne ou de la colonne de (x, y) à moins de (portée max − portée min), le tireur si la portée min est 0. Zones « ennemis »
  * et « alliés » (14, 15) ou inconnues : toutes les entités retenues. Case seule, premier en ligne : 1. Majorant aussi parce que les autres
@@ -1047,7 +1059,7 @@ export function targetCount(
 	for (const mask of masks) {
 		const keeps = (enemy: boolean, kind: boolean): boolean => countsEntity(mask, enemy, kind)
 		const self = keeps(true, caster.summoned) && (mask < 0 || (mask & TARGET_CASTER) !== 0)
-		const kept = others.filter((entity) => entity.id !== skip && entity.id !== caster.id && keeps(entity.enemy, entity.summoned))
+		const kept = others.filter((entity) => entity.id !== skip && entity.id !== caster.id && keeps(alliedWith(caster, entity), entity.summoned))
 		let count = 0
 		if (laser) {
 			let row = 0
@@ -1216,7 +1228,7 @@ function bodyOption(
 	const power = enemy.power ?? 0
 	const life = enemy.life ?? 0
 	// Nombre de cibles de chaque item sur la case du corps (1 sans feature multipliée), par position dans `items` ; null : aucune entité lue.
-	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: ox, y: oy, mp: zone.mp, summoned: enemy.summoned === true }
+	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: ox, y: oy, mp: zone.mp, summoned: enemy.summoned === true, side: enemy.side }
 	const counts = caster === null ? null
 		: items.map((item) => multipliesTargets(item) ? targetCount(item, body.summoned, body.x, body.y, caster, others, body.id) : 1)
 	const relative = Math.min(100, Number.isFinite(body.relativeShield) ? body.relativeShield : 0)
@@ -1857,7 +1869,7 @@ function enemyOptions(
 	let mp = enemy.reachable.mp
 	for (const option of base) mp = Math.max(mp, option.zone.mp)
 	const start = enemy.reachable.startCell
-	const caster: Caster = { id: enemy.id, x: start.x, y: start.y, mp, summoned: enemy.summoned === true }
+	const caster: Caster = { id: enemy.id, x: start.x, y: start.y, mp, summoned: enemy.summoned === true, side: enemy.side }
 	const byKey = new Map<string, PreparedEnemy[]>([["", base]])
 	const of = (key: string): readonly PreparedEnemy[] => {
 		let found = byKey.get(key)

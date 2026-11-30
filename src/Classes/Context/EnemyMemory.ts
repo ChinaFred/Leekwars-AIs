@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
+import { sideOf } from "./Targets.js"
 import {
 	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, multipliesTargets, strengthBoostOf, threatens,
 	tpBoostOf
@@ -463,6 +464,9 @@ export class EnemyMemory {
 				continue
 			}
 			const gone = departed(enemy)
+			// Lus seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, lesquelles sont ses alliées : `targetCount`).
+			const multiplied = [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item))
+			const side = multiplied ? sideOf(enemy) : null
 			inputs.push({
 				id: enemy.id,
 				name: enemy.name,
@@ -476,8 +480,8 @@ export class EnemyMemory {
 				magic: enemy.magic ?? 0,
 				power: stats.power,
 				life,
-				// Lue seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, `targetCount`).
-				summoned: [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item)) && enemy.summoned === true,
+				summoned: multiplied && enemy.summoned === true,
+				...(side === null ? {} : { side }),
 				...(gone.length === 0 ? {} : { departed: gone }),
 				reachable: computeReachableCells(enemy, stats.mp, turn,
 					gone.length === 0 ? { ignoreEntityId: me.id } : { ignoreEntityId: me.id, ignoreEntityIds: gone.map((body) => body.id) })
@@ -885,8 +889,9 @@ function bodiesOf(ownerId: number, entities: readonly Entity[], enemyIds: Readon
 
 /**
  * Entités comptées par un item multiplié par le nombre de cibles (`ThreatMapOptions.others`) : vivantes de `entities` (une fois chacune ;
- * camp ennemi : `enemyIds`) et coffres (ennemis de tous, ids négatifs), à leur case actuelle. Undefined, sans lire une seule entité, si
- * aucune arme ni puce des `inputs` n'est multipliée (`multipliesTargets`).
+ * camp lu, `sideOf`, fiche 213 : en battle royale, un autre ennemi n'est pas l'allié du tireur ; illisible : deux camps, celui des ennemis
+ * étant `enemyIds`) et coffres (ennemis de tous, ids négatifs), à leur case actuelle. Undefined, sans lire une seule entité, si aucune arme
+ * ni puce des `inputs` n'est multipliée (`multipliesTargets`).
  */
 function countedOf(
 	inputs: readonly ThreatEnemy[], entities: readonly Entity[], enemyIds: ReadonlySet<number>, chests: readonly ChestView[]
@@ -899,7 +904,9 @@ function countedOf(
 	for (const entity of entities) {
 		if (seen.has(entity.id) || !(entity.life > 0) || !entity.cell) continue
 		seen.add(entity.id)
-		counted.push({ id: entity.id, x: entity.cell.x, y: entity.cell.y, summoned: entity.summoned === true, enemy: enemyIds.has(entity.id) })
+		const side = sideOf(entity)
+		counted.push({ id: entity.id, x: entity.cell.x, y: entity.cell.y, summoned: entity.summoned === true, enemy: enemyIds.has(entity.id),
+			...(side === null ? {} : { side }) })
 	}
 	chests.forEach((chest, i) => {
 		if (chest.life > 0) counted.push({ id: -1 - i, x: chest.cell.x, y: chest.cell.y, summoned: false, enemy: false })

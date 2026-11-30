@@ -22,7 +22,8 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur `currentCooldownOf`
    ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours en largeur de plus) ; le
    danger des coffres s'y ajoute (« Carte de danger »). Un item multiplié par le nombre de cibles lit les entités et coffres à leur case
-   (`ThreatMapOptions.others`, lus seulement si un ennemi en porte un). Un laser ennemi touche toute sa ligne : un obstacle l'arrête,
+   (`ThreatMapOptions.others`, lus seulement si un ennemi en porte un) et leur camp (`side`, une fois par entité et par combat, fiche
+   213 : alliées du tireur, celles de son camp ; en battle royale, ses seules invocations ; illisible : deux camps). Un laser ennemi touche toute sa ligne : un obstacle l'arrête,
    jamais un corps, sans ligne de vue au jeu ; de portée min 0, aussi sa colonne vers +y (visée sur sa case). La ligne de vue d'une paire
    (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la vue) restent sur leurs
    cases : le cache sert aux cartes d'un même tour, vidé au tour suivant, au tour d'un bulbe, ou quand une entité est déplacée, invoquée ou
@@ -118,7 +119,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   seul, ne sont pas restreints. Lignes `[Team] follow leader #… : focus #… (message | local rule), in reach | out of reach`,
   `[Team] follow leader … free targeting` et `[Book] team focus`. Borne `enemies bound` : ennemis visés au tour réel (la cible désignée seule).
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; Kassbi : `DEFAULT_PLAN_WEIGHTS`). L'**état de départ**
-  contient ma case, mes PV, PT, PM, recharges, bonus actifs, les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité avec leurs tours restants, puces de bouclier déjà employées qui les protègent et leur recharge `currentCooldownOf`), l'arme en main et mes bulbes vivants (ils jouent un
+  contient ma case, mes PV, PT, PM, recharges, bonus actifs, les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité avec leurs tours restants, puces de bouclier déjà employées qui les protègent, de lui ou d'un lanceur de son camp, et leur recharge), l'arme en main et mes bulbes vivants (ils jouent un
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
   poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
