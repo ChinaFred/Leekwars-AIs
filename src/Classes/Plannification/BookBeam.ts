@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1885,11 +1885,12 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			cut = error.message
 			levels.push(levelOf(nodes.length, startOps, startMeter, true))
 			logSearchCut(env.cutOrigin ?? "livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné.
+			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures ; plus loin, niveau abandonné. Pas de `nextState` :
+			// il jouerait le tour de mes bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état
+			// suivant ne sert pas, et la part des bulbes est omise pour toutes les étapes.
 			if (k === 0) penalizeFleeNoShot(sink)
 			if (k === 0) for (const step of selectTop(sink, width, betterStep)) {
-				const after = nextState(env, root, step)
-				next.push({ state: after.state, score: (TURN_WEIGHTS[0] ?? 1) * (step.score + after.allies), steps: [step], key: step.key, group: step.group })
+				next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			break

@@ -233,7 +233,8 @@ les tours imaginés.
   Marge sur le coût mesuré d'un nœud (`NODE_COST_MARGIN`) : 0,55 (avant 0,7), rapport niveau 3 / niveau 2 mesuré.
 - Avant d'ouvrir un niveau, on estime le coût d'un nœud d'après le niveau précédent. Si le budget ne couvre pas tous les
   nœuds, seuls les meilleurs sont développés. Un niveau coupé en cours est abandonné : le niveau précédent, complet,
-  reste valable. Chaque coupure écrit une ligne `SEARCH CUT`.
+  reste valable. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes déjà construites, sans jouer le tour de mes bulbes
+  (aucun budget de plus après la coupure).
 
 ### Choix du meilleur plan
 

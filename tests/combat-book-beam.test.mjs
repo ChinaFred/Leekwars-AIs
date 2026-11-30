@@ -704,6 +704,24 @@ test("summon in the beam: a clearly better combo in range is kept, the summon ca
 	assert.ok(withSummon.score < best.score)
 })
 
+// Tour 1 coupé par le budget avec un bulbe à moi vivant : les étapes déjà construites sont gardées sans jouer le tour du bulbe
+// (`nextState` compterait encore du budget et lèverait `BookCut` une seconde fois, hors du `try`).
+test("cut at turn 1 with a bulb of mine alive: no exception, the steps already built are kept", () => {
+	const cutWith = (workLimit) => {
+		const w = world({ chips: [punyBulb(bulbKit())], strength: 160 })
+		w.me.level = 49
+		w.me.summon = () => 1
+		const field = [bulbOnField(w, 7, [4, 5])]
+		Fight.getAllies = () => [w.me, ...field]
+		return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 1, workLimit, bulbProfile })
+	}
+	const run = cutWith(30)
+	assert.equal(run.result.cut, "work limit")
+	assert.equal(run.result.depth, 1)
+	assert.ok(run.result.beam.length >= 1, "the cut turn 1 keeps its steps")
+	for (const workLimit of [2, 60, 120, 256]) assert.doesNotThrow(() => cutWith(workLimit), `work limit ${workLimit}`)
+})
+
 // (a) Avant, le tour du bulbe invoqué était joué à chaque tour simulé (`bulbsRound`) : sa valeur croissait avec la profondeur (1 tour à
 // profondeur 1, 2 à 2, 3 à 3, souvent 1 quand la recherche était coupée). Maintenant : la même valeur au tour 1, rien d'autre dans le
 // score de l'enchaînement (`node.score` = somme pondérée des scores d'étapes, aucun tour de bulbe simulé), à toute profondeur.
