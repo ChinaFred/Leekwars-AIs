@@ -140,7 +140,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - `Targets.ts` : `isSummon` = `instanceof Bulb` ; `livingTargets`, une seule règle pour le livre, le plan conjoint, le plan B et l'approche passive (`hitMe` passé par le contexte du tour).
 - Tant qu'un ennemi non invoqué est vivant, une invocation qui n'a pas pu me toucher de tout le combat (`EnemyMemory.mayHaveHitMe` : ni dégât attribué, ni suspicion) n'est pas une cible : ni dégâts, ni prime de mise à mort, ni progrès vers elle. Tuer le dernier poireau compte comme victoire.
 - Dégât attribué à une invocation (`EnemyProfile.damageToMe`) : effet sur moi dont elle est le lanceur, ou perte de PV quand elle était le seul ennemi vivant.
-- Elle reste un obstacle (`Cell.entity`) et compte dans la carte de danger, les positions du plan, `ThreatMap.enemyCount` et les seuils du repli gelé (distance au plus proche vivant). Ligne `[Book] summons not targeted` (`PLANNING`) ; plan B : `targets <cibles>/<vivants>`.
+- Elle reste un obstacle (`Cell.entity`) et compte dans la carte de danger, les positions du plan et `ThreatMap.enemyCount`. Passivité (distance, PV, nombre d'ennemis) et duel (PV) ne comptent que les cibles. Ligne `[Book] summons not targeted` (`PLANNING`) ; plan B : `targets <cibles>/<vivants>`.
 - Risques : bulbe qui soigne son invocateur ignoré ; bulbe qui bloque une ligne de tir non modélisé ; un bulbe armé à portée quand le poireau me frappe devient suspect, donc cible (suspicion prudente, faux suspects possibles).
 
 ### Coffres

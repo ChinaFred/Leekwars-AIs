@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
-import { aliveChests, aliveEnemies } from "../Classes/Context/Targets.js"
+import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
@@ -58,11 +58,14 @@ const allyList = (): EntityList => lazyList(() => Fight.getAllies())
 function observeStagnation(me: Me, living: EntityList): void {
 	guarded("observeStagnation", () => {
 		const enemies = living()
-		const enemyLife = enemies.reduce((total, enemy) => total + enemy.life, 0)
-		const enemyDistance = enemies.reduce((best, enemy) =>
+		// PV, distance et nombre d'ennemis sur les CIBLES (règle commune `targetEnemies`) : un bulbe qui n'a jamais pu me toucher ne fixe
+		// ni le minimum de distance de la passivité ni la somme des PV. Les positions restent celles de tous les vivants (mouvement vu).
+		const targets = targetEnemies(enemies, teamTargetRule)
+		const enemyLife = targets.reduce((total, enemy) => total + enemy.life, 0)
+		const enemyDistance = targets.reduce((best, enemy) =>
 			Math.min(best, Math.abs(me.cell.x - enemy.cell.x) + Math.abs(me.cell.y - enemy.cell.y)), Number.POSITIVE_INFINITY)
 		stagnation.noteEnemyPositions(enemies.map((enemy) => `${enemy.cell.x},${enemy.cell.y}`).sort().join(";"))
-		stagnation.observe(Fight.turn, enemyLife, enemyDistance, actionHistory.lastDealt, enemies.length)
+		stagnation.observe(Fight.turn, enemyLife, enemyDistance, actionHistory.lastDealt, targets.length)
 	})
 }
 

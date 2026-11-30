@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -11,7 +11,7 @@ import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { passiveApproach } from "../Classes/Plannification/PassiveApproach.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
-import { aliveEnemies } from "../Classes/Context/Targets.js"
+import { livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, logTurnRam, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
@@ -73,7 +73,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
 			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
 		}
-		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, aliveEnemies(), dealtLastTurn))
+		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
+		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
 		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; un suiveur lit le plan du chef (exécuté s'il vaut
 		// encore), sinon son intention ou l'ordre de cible.
 		guarded(FILE, "exchangeProfiles", () => exchangeProfiles(me, leekProfile))
