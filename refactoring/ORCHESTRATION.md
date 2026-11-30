@@ -17,11 +17,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
+| J4 (en cours) | `b345e32` | 114, 123, 124, 208, 207 ; puis 304 voie A (et 125 si elle est prête) | Intégré, validé ; 304 lancée |
 
-- **Vague en cours (lancée après `fd23d37`) :** FSC 114, puis 123, puis 124 ; ENN 208, puis 207 (perf de la carte) ; EQP 304,
-  passe 1 faite (voie A recommandée, question 9).
-- **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 125, 117 à 120, 302 commit 2 et 308
-  (4 combats d'éleveur de J3 archivés), 305 (après 304), 01 partie B ; failles 1 et 3 de l'analyse de J3 (fiches à écrire).
+- **Vague en cours (lancée après `b345e32`) :** EQP 304 passe 2, voie A (décision de l'éleveur, 30 novembre) ; FSC 125, puis 118.
+- **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
+  (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire : failles 1 et 3 de J3,
+  modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE.
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -120,13 +121,25 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 7. **Fiche 307** : facteur de passivité maintenant ou après les combats de J3 (recommandé : après) ; zone de tir sans les recharges.
 8. **Fiche 210** : un corps tué par deux items différents (recherche combinatoire plus chère) ; carte du chef pour un allié : seuls les
    chemins libérés (l'API ne retire pas un corps de la vue sans retirer le chef).
-9. **Fiche 304, voie A ou B ?** Passe 1 faite (section « Passe 1 » de la fiche) : le stratège recommande la voie A (le bulbe cherche
-   seul) ; 27 tours de bulbe perdus en J2 sur un plan périmé, plans du chef 35 % de ses opérations. Puis les questions de la fiche.
+9. ~~Fiche 304, voie A ou B ?~~ **Réponse : voie A** (30 novembre), avec la cible désignée par le chef (`followerFocus`) gardée.
+10. **Failles 1 et 3 de J3** : ouvrir une fiche ENN (corps d'un allié qui joue avant l'ennemi : option « corps parti ») et une fiche
+    FSC (marche du suiveur vers la portée de ses soins) ? Recommandé : oui.
+11. **Fiche 124** : leurre à 5,8 % (majorant, l'ennemi bouge) ou 2,1 % (depuis sa case de tir) ? Baisse nette (113) : abandonner,
+    puisqu'elle reste plus attentiste avec un bulbe net du soin (+12 tours sans tir sur J2) ?
+12. **Fiche 208** : un combat « battle royale » existe-t-il pour nos poireaux (les autres ennemis y sont traités comme alliés du
+    tireur) ?
 
 Décidé sans question : 115 question 3 (horizon de 2 tours dans 2 mondes sur 1 000 : accepté) ; 210 question 4 (commit perf à part) ;
 211 question 1 (sucre lu comme le moteur, règle d'exactitude) et question 2 (`targets` des soins et vampirisation ennemie : fiche 125
 ou une fiche ENN, à écrire) ; 116 question 5 (banc de coût sans les poids du profil : petit changement d'outil, à faire) ; 307
 question 4 (pénalité de fuite sur le recul à vol d'oiseau, qui garde le cas 113 b).
+
+Décidé sans question, vague 114 à 207 : 114 Q1 (capacité sans ligne de vue : surestimation 7,5 → 13,6 %, à juger en combat) et Q3
+(surcoût des arguments : pas prioritaire) ; 123 Q1 (pas de terme de recharge au-delà de l'horizon : il casse les tests de la fiche),
+Q2 (poids du faisceau pour les tours crédités) et Q3 (gain lu tel que joué) ; 124 Q1 (réinvocation symétrique), Q3 (protéine relue
+sans le taux 0,33) et Q5 (recharge « une fois par combat » remise à 0 par `nextState` : bug, confié à la fiche 125) ; 208 Q1 (PV
+courants, majorant) et Q2 (un majorant par case) ; 207 Q1 (recaler `bench:ops` sur les combats de J3, `--played f877e74`) et Q2
+(options « corps tué » : fiche de perf à écrire si le coût l'exige).
 
 Décidé sans question, par la règle « équipement générique » : questions des agents 112 et 205 (carapace et rampart qui
 remplacent le bouclier actif, ordre « arme à bonus d'abord », laser de portée minimale 0 : à ajouter aux fiches 121, 125 et 208) ;

@@ -816,3 +816,9 @@ _apres("210", id="211", slug="soin-ennemi-borne-par-ses-pt", couloir="ENN", prio
 for _i in ("115", "307", "210", "211"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("116")["etat"] = "première passe faite ; calage par type à faire"
+
+
+# ---------------------------------------------------------------- vague du 30/11 après J3 (114, 123, 124, 208, 207)
+for _i in ("114", "123", "124", "208", "207"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("304")["etat"] = "passe 1 faite ; voie A décidée par l'éleveur, passe 2 en cours"

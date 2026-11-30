@@ -95,7 +95,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [111](111-seuil-de-pv-des-boosts-retire-du-livre.md) | Sous 50 % de PV, le livre examine de nouveau les boosts | P1 | Opus | `medium` | non | 107 | S | fait |
 | [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | fait |
 | [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | lecture (a) faite ; baisse nette en attente |
-| [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | à faire |
+| [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | fait |
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P1 | Fable | `high` | non | 105, 107, 114 | M | fait |
 | [116](116-perte-attendue-et-garde-letale.md) | Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats | P1 | Fable | `xhigh` | non | 04, 01 | M | première passe faite ; calage par type à faire |
 | [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P3 | Fable | `high` | non | 107, 04 | M | à faire |
@@ -104,8 +104,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
-| [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | à faire |
-| [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | à faire |
+| [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | fait |
+| [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | fait |
 | [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
@@ -118,8 +118,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [204](204-degats-ennemis-exacts-dans-la-carte.md) | Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative | P2 | Opus | `high` | non | 02, 06 | M | fait |
 | [205](205-laser-ennemi-en-ligne-et-corps-du-tireur.md) | Le laser ennemi traverse les entités ; le tireur ne se bloque plus lui-même | P2 | Opus | `high` | non | 02, 06 | M | fait |
 | [206](206-petites-exactitudes-de-la-carte.md) | Quatre petites exactitudes de la carte de danger | P2 | Sonnet | `high` | non | 02, 06 | M | fait |
-| [207](207-perf-carte-coordonnees-et-zones.md) | Économies d'opérations de la carte : coordonnées en champs, zones à la demande | P3 | Opus | `high` | non | 05, 104 | M | à faire |
-| [208](208-degats-ennemis-sur-pv-et-par-cibles.md) | Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles | P2 | Opus | `high` | non | 204 | S | à faire |
+| [207](207-perf-carte-coordonnees-et-zones.md) | Économies d'opérations de la carte : coordonnées en champs, zones à la demande | P3 | Opus | `high` | non | 05, 104 | M | fait |
+| [208](208-degats-ennemis-sur-pv-et-par-cibles.md) | Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles | P2 | Opus | `high` | non | 204 | S | fait |
 | [209](209-cout-du-soin-ennemi.md) | Le soin simulé d'un ennemi lui coûte des PT, donc des tirs | P1 | Opus | `xhigh` | non | 204, 113 | M | fait |
 | [210](210-corps-bloquants-et-pm-ennemis.md) | Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent | P1 | Opus | `xhigh` | non | 205 | M | fait |
 | [211](211-soin-ennemi-borne-par-ses-pt.md) | Le soin attendu d'un ennemi est borné par ses PT | P2 | Opus | `high` | non | 209 | S | fait |
@@ -131,7 +131,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | 1er commit fait (cible gardée jusqu'à 308) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
-| [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | à faire |
+| [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | passe 1 faite ; voie A décidée par l'éleveur, passe 2 en cours |
 | [305](305-nettoyage-du-code-d-equipe.md) | Supprimer le code d'équipe que plus rien n'appelle | P2 | Opus | `high` | non | 304, 302 | M | à faire |
 | [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | fait |
 | [307](307-approche-passive-jugee-par-le-score.md) | L'approche passive n'écarte plus le livre : le score décide d'avancer | P1 | Fable | `xhigh` | non | 306, 115, 106, 401, 04 | L | fait |

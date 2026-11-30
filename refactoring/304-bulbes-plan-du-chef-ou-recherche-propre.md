@@ -169,6 +169,12 @@ Après la passe 1 : garder le plan du chef pour les bulbes (corrigé), ou laisse
 
 Sans réponse, l'agent applique la lecture écrite dans « Travail demandé », le dit dans sa réponse, et ne fait rien d'irréversible sur ce point.
 
+## Décision de l'éleveur (30 novembre 2026) : voie A
+
+Le bulbe cherche son plan lui-même ; la cible désignée par le chef (`followerFocus`) est gardée. Motif mesuré en J3 (`f877e74`) :
+la réserve des plans de bulbe coupe la recherche du chef (6,1 % des tours planifiés de Kassbi seul, 30 % en combat d'éleveur,
+contre 1,0 % et 1,5 % en J2) ; plans de bulbe du chef ×1,49 en médiane ; un bulbe n'emploie que 11 % de son budget.
+
 ## Passe 1 faite le 30 novembre 2026 (agent `stratege`, aucun fichier modifié)
 
 Sur les 45 combats qui portent `[Bulb] … ops` (J1 : 21 ; J2 : 24, dont 3 d'éleveur). `src/Team/` n'a pas changé depuis J2 (vérifié) :
