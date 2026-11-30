@@ -9,6 +9,7 @@ const { playBookTurn } = await import("../dist/Brain/BookTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const bulbTurn = await import("../dist/Team/BulbTurn.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
+const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
@@ -109,6 +110,26 @@ test("leader: with no shot possible this turn, the plan heals the ally", () => {
 	kassbi.turn()
 	assert.ok(world.actions.includes("heal:4"), world.actions.join(","))
 	assert.ok(!world.actions.includes("shoot"))
+})
+
+// Un tour 1 fait du seul soutien d'un allié, lancé sans bouger, est exécuté : il n'est pas jeté comme « ne fait rien ».
+test("bulb: a plan made of the leader's heal alone, cast without moving, is played and not dropped", () => {
+	orders.resetTeamOrders()
+	const world = bulbWorld({ ally: leek(0, "Kassbi", 210, 564), allyAt: [5, 7], enemyAt: [25, 5] })
+	world.me.mp = 0
+	giveHeal(world)
+	const lines = captureLines(() => bulbTurn.playBulbTurn(new LeekProfile(BULB_WEIGHTS)))
+	assert.deepEqual(world.actions, ["heal:0"])
+	assert.ok(!lines.some((text) => text.includes("best sequence does nothing")), lines.join("\n"))
+})
+
+test("leek: with no MP and no shot in reach, the plan still heals the allied leek", () => {
+	orders.resetTeamOrders()
+	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: leek(4, "Sub", 100), allyAt: [5, 7], enemyAt: [25, 5] })
+	world.me.mp = 0
+	giveHeal(world)
+	kassbi.turn()
+	assert.deepEqual(world.actions, ["heal:4"])
 })
 
 test("follower: the plan heals the wounded leader", () => {

@@ -247,8 +247,8 @@ les tours imaginés.
 - Contrôle du laser : le faisceau ne simule pas la ligne du laser. Le plan est écarté si la ligne touche un coffre ou
   si les alliés touchés coûtent plus que l'ennemi ne rapporte (dégâts de la cible du laser seulement). Un plan à deux armes dont l'une
   est un laser est écarté, comme une suite qui tire au laser (`[Book] follow-up with a laser: fallback`).
-- Si la meilleure suite ne fait rien ce tour-ci, ou si aucun plan n'existe, le plan de repli `planAct` joue : un tour
-  n'est jamais perdu.
+- Si la meilleure suite ne fait rien ce tour-ci (ni tir, boost, soutien, soutien d'allié, invocation ni déplacement), ou si aucun plan
+  n'existe, le plan de repli `planAct` joue : un tour n'est jamais perdu. Un tour 1 fait du seul soin ou boost d'un allié, lancé sans bouger, est exécuté.
 
 Lignes de journal (contexte `planning`) :
 

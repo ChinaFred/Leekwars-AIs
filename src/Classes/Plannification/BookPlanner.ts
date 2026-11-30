@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -376,7 +376,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
 		if (first.combo.items.length === 0 && first.boosts.length === 0 && first.supports.length === 0 && first.summon === null &&
-			first.finalCell === me.cell) {
+			first.allyAid === null && first.finalCell === me.cell) {
 			log(() => "[Book] best sequence does nothing this turn: fallback", LOG_CONTEXT.PLANNING)
 			return null
 		}
