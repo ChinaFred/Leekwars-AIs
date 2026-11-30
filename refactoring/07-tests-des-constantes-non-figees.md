@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 07 · Figer par des tests les seize constantes que rien ne protège
 
