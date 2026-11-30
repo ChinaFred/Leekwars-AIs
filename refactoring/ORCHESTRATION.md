@@ -54,6 +54,12 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 Toutes les questions sont répondues. Fiche 109 : la formule du contact de l'agent est gardée ; la protéine de l'invocation,
 le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : « valoriser le fait d'avoir un allié de plus »).
 
+## Intégré depuis J2 (non déployé)
+
+209 (le soin ennemi coûte des PT) et 121 (six commits sur sept), fusionnées par un agent (`9268e1e`, reprise `73006e9`) : un
+soigneur qui paie son soin est lu sous mes boucliers avec les coups de son propre plan à PT réduits. Vague lancée ensuite : 115, 307,
+116 (couloir FSC, 307 y passe parce qu'elle dépend de 115) et 210, 211 (couloir ENN).
+
 ## Combats
 
 L'éleveur lance les combats lui-même et a demandé qu'on lui dise quand (30 novembre). Le lui dire à chaque déploiement : combien de
