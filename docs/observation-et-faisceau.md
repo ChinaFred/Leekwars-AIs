@@ -373,14 +373,14 @@ fixe la réserve du tour suivant : exécution de mon plan et clôture du tour de
 
 **Plan du chef reçu** (bulbe seulement, `followLeaderPlan`, `Team/TeamPlans.ts` ; un poireau suiveur n'en lit aucun) : la suite voyage en champ final optionnel du
 message `kassbi-plan-1` (un message sans elle reste valide ; sa cible doit être vivante). Exécuté tel quel, suite comprise, s'il vaut encore (ligne
-`[Team] leader plan for #… : executed as is`) ; sinon (`… : <raison>, own plan inspired by it`) le livre de l'allié garde la même
-cible si elle est touchable et le même soutien d'allié comme seul permis ; sans plan reçu : ordre de cible.
+`[Team] leader plan for #… : executed as is`) ; sinon (`… : <raison>, own plan inspired by it (target #…)`) le livre de l'allié garde la
+même cible si elle est touchable, son soutien d'allié n'est pas imposé (le score choisit) ; sans plan reçu : ordre de cible.
 
-**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : observation
-légère (`observeForBulb` : sa zone atteignable et sa carte de danger, rangées dans son entrée de la mémoire de l'invocateur, jamais
-à la place des siennes (`updateAllyContext`) ; ni attribution
-des dégâts, ni stagnation, ni historique, ni duel), plan du chef lu sur le tableau de l'invocateur ou par message, puis comme ci-dessus ;
-livre avec le profil des bulbes, exécution comme ci-dessus (plan vide : il reste immobile) ; plan B sans plan du livre.
+**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : plan du chef lu
+d'abord (tableau de l'invocateur ou message, `receiveLeaderPlan`) ; s'il se lie, exécuté sans observation. Sinon seulement, observation
+légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ; carte plafonnée
+par `bulbThreatMapFraction` selon le compteur d'entrée, qui garde le report hôte du chef ; ni attribution des dégâts, ni stagnation, ni
+historique, ni duel), cible (`followerTarget`), livre avec le profil des bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B.
 
 ## 4. Lire un tour dans un journal
 

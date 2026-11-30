@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
 import { EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
@@ -345,12 +345,13 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
  * Observation du tour d'un BULBE (`Team/BulbTurn.ts`) : il s'exécute dans le module de son invocateur et partage donc cette
  * mémoire. Sa zone atteignable et sa carte de danger (positions actuelles, armes et puces ennemies connues de l'invocateur) sont
  * rangées dans SON entrée de la mémoire (`updateAllyContext`), jamais à la place de celles de l'invocateur ; ni attribution des
- * dégâts, ni stagnation, ni historique. Null : zone ou carte indisponible (le bulbe joue alors le plan B).
+ * dégâts, ni stagnation, ni historique. Null : zone ou carte indisponible (le bulbe joue alors le plan B). `ceilingFraction` : plafond
+ * de sa carte, relatif à son compteur d'entrée (`bulbThreatMapFraction`, `Budgets.ts`), toujours borné par le plafond global.
  */
-export function observeForBulb(me: Me): TacticalContext {
+export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext {
 	let context: TacticalContext = { reachable: null, threat: null }
 	guarded("observeForBulb", () => {
-		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests(), {}, Fight.getAllies())
+		context = enemyMemory.updateAllyContext(me, Fight.turn, aliveEnemies(), aliveChests(), { ceilingFraction }, Fight.getAllies())
 	})
 	return context
 }

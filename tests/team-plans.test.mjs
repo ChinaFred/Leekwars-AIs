@@ -145,6 +145,34 @@ test("leader: it computes a plan for its bulb and sends it; the bulb executes it
 	assert.ok(!lines.some((text) => text.startsWith("[Book] chosen")), "no search of its own")
 })
 
+// Fiche 303, test A. Le compteur d'un bulbe garde les opérations hôte du chef et des bulbes précédents : avant, le bulbe calculait sa zone
+// et sa carte de danger (une seconde fois : le chef l'a faite pour son plan) puis exécutait le plan du chef sans les lire (26 tours sur 49).
+test("bulb: a leader plan executed as is skips the bulb's observation: its danger map stays the one the leader computed", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const leaderMade = enemyMemory.getAllyThreatMap(ally.id)
+	assert.equal(leaderMade?.entityId, ally.id, "the leader computed the bulb's map for its plan")
+	const { lines, actions } = playAs(world, ally, playBulb)
+	assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
+	assert.ok(actions.includes("shoot"), actions.join(","))
+	assert.equal(enemyMemory.getAllyThreatMap(ally.id), leaderMade, "not rebuilt at the bulb's turn")
+	assert.ok(lines.includes("[Team] bulb #9: leader #1, leader plan"), teamLines(lines))
+})
+
+// Fiche 303, test B : sans plan exécutable, le bulbe observe (sa carte est refaite depuis les positions actuelles) et cherche le sien.
+test("bulb: a stale leader plan makes the bulb observe (its map is rebuilt) and play its own book", () => {
+	const { world, ally } = teamWorld()
+	captureLines(kassbi.turn)
+	const leaderMade = enemyMemory.getAllyThreatMap(ally.id)
+	const from = world.enemy.cell, to = world.cell(10, 6)
+	from.entity = null; from.empty = true; to.entity = world.enemy; to.empty = false; world.enemy.cell = to
+	const { lines, actions } = playAs(world, ally, playBulb)
+	const rebuilt = enemyMemory.getAllyThreatMap(ally.id)
+	assert.ok(rebuilt !== null && rebuilt !== leaderMade && rebuilt.entityId === ally.id, "rebuilt from the current positions")
+	assert.ok(lines.some((text) => text.startsWith("[Book] chosen")), teamLines(lines))
+	assert.ok(actions.includes("shoot"), actions.join(","))
+})
+
 // Fiche 301, test F. Les plans d'alliés vont jusqu'à 95 % des opérations : si la limite du moteur tombe pendant l'un d'eux, tout ce qui
 // le suit est perdu. Le tour du chef est donc clos AVANT (PV de fin de tour, historique, paroles) ; restent après : les lignes d'opérations.
 test("leader: its turn is closed (history line, speech) before the ally plans are computed", () => {
@@ -178,6 +206,41 @@ test("bulb: a plan made stale by an enemy move inspires its own plan (same targe
 	assert.ok(lines.includes("[Team] leader plan for #9: enemies moved, own plan inspired by it (target #2)"), teamLines(lines))
 	assert.ok(lines.some((text) => text.startsWith("[Book] chosen")))
 	assert.ok(actions.includes("shoot"))
+})
+
+// Fiche 302, commit 1. Plan reçu qui ne se lie pas (ennemi listé à une autre case) et dont le soutien prévu est un boost de Kassbi ;
+// Kassbi est blessé après son tour, le bulbe a une puce de soin prête (2 PT). Avant : le seul soutien permis était le boost prévu
+// (`allyAidOnly`), le bulbe tirait deux fois sans soigner. Son livre choisit sur les PV réels : soin (30 PV) puis deux tirs, 10 PT.
+test("bulb: a stale leader plan that planned a boost does not forbid healing the wounded leader; the book heals when it scores best", () => {
+	const { world, ally } = teamWorld()
+	const bandage = { id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
+		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] }
+	ally.chips = [bandage]
+	captureLines(kassbi.turn)
+	plans.resetTeamPlans()
+	world.me.life = 100
+	const sent = {
+		turn: 3, leader: world.me.id, ally: ally.id, origin: [5, 7], target: world.enemy.id, shot: [5, 7], destination: [5, 7], beforeMp: 0, afterMp: 0,
+		tpUsed: 8, segments: [[ally.weapon.id, 2]], chips: [], chipAims: [], protection: [], boosts: [], tpGain: 0, mpBoost: -1, mpGain: 0,
+		supports: [[301, world.me.id, "boost"]], enemies: [[world.enemy.id, 11, 5]], laserAllies: [], usefulDamage: 45, danger: 0, score: 45
+	}
+	const { lines, actions } = withNetwork({ inbox: () => [teamMessage(world.me.id, plans.encodePlan(sent))] }, () => playAs(world, ally, () => {
+		ally.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= ally.tp && ally.distance(target) >= chip.minRange &&
+			ally.distance(target) <= chip.maxRange
+		ally.useChip = (chip, target) => {
+			world.actions.push(`heal:${target.id}`)
+			ally.tp -= chip.cost
+			chip.currentCooldown = chip.cooldown
+			target.life = Math.min(target.maxLife, target.life + 30)
+			return 1
+		}
+		playBulb()
+	}))
+	assert.ok(lines.includes("[Team] leader plan for #9: enemies moved, own plan inspired by it (target #2)"), "planned boost not announced as followed\n" + teamLines(lines))
+	const chosen = lines.find((text) => text.startsWith("[Book] chosen")) ?? ""
+	assert.match(chosen, / ally heal:bandage>#1 /, chosen)
+	assert.deepEqual(actions.filter((action) => action !== "move"), ["heal:1", "shoot", "shoot"], `${teamLines(lines)}\n${chosen}`)
+	assert.equal(world.me.life, 130)
 })
 
 /** Plan du chef pour le poireau #9 tel qu'il voyageait par message : 1 PM vers (5,6), `shots` tirs sur l'ennemi #2 resté en (10,5). */
@@ -473,6 +536,49 @@ test("leader: the first ally plan of a turn is not refused for the cost of the p
 		assert.ok(!second.some((text) => text.includes("skipped")), `93 % used, the plan of the turn before cost more than the 2 % left\n${teamLines(second)}`)
 	} finally {
 		delete globalThis.System
+	}
+})
+
+// Fiche 303, commit 2. Le compteur d'un bulbe part du report hôte du chef et des bulbes précédents (1 à 1,6 M sur 3 M mesurés, combat
+// 55084891). Avant : sa carte de danger s'arrêtait à 60 % du TOTAL ; à une entrée de 1,81 M (sonde `probe_bulb_entry.mjs`) elle était
+// coupée avant sa première case, le livre refusait de jouer (données tronquées) et le plan B marchait sans rien lancer.
+const { OPS_BUDGET, bulbThreatMapFraction } = await import("../dist/Toolbox/Budgets.js")
+
+/** Tour du bulbe #9 sans plan du chef, son compteur partant de `entry` (horloge croissante : 50 opérations par lecture). */
+function bulbFromEntry(entry) {
+	const { world, ally } = teamWorld()
+	const played = withClock({ start: entry, step: () => 50 }, () => playAs(world, ally, playBulb))
+	return { ...played, chosen: played.lines.find((text) => text.startsWith("[Book] chosen")) ?? null,
+		mapCut: played.lines.filter((text) => text.startsWith("SEARCH CUT [carte de danger]")) }
+}
+
+// Test D : la part vaut 0,60 à l'entrée 0 et rejoint le plafond global à une entrée de 95 %, sans jamais le dépasser.
+test("bulb danger map ceiling: 0.60 at entry 0, 0.82 at 60 %, 0.95 at 95 %, never above SEARCH_GLOBAL", () => {
+	const max = 3000000
+	assert.ok(near(bulbThreatMapFraction(0, max), OPS_BUDGET.THREAT_MAP))
+	assert.ok(Math.abs(bulbThreatMapFraction(0.60 * max, max) - 0.82) < 0.005, `${bulbThreatMapFraction(0.60 * max, max)}`)
+	assert.ok(near(bulbThreatMapFraction(0.95 * max, max), OPS_BUDGET.SEARCH_GLOBAL))
+	for (const share of [0.99, 1, 1.5]) assert.equal(bulbThreatMapFraction(share * max, max), OPS_BUDGET.SEARCH_GLOBAL, `entry ${share}`)
+	assert.equal(bulbThreatMapFraction(1000, 0), OPS_BUDGET.THREAT_MAP, "no valid maximum: the base share")
+	assert.equal(bulbThreatMapFraction(1000, Number.POSITIVE_INFINITY), OPS_BUDGET.THREAT_MAP, "outside the game")
+})
+
+// Test C : entrée à 62 % du total (au-dessus de l'ancien plafond de 60 %) : même plan qu'à l'entrée 0, carte construite, livre joué.
+test("bulb: entering its turn at 62 % of the operations, its danger map is built and its book plays the same plan as from 0", () => {
+	const fresh = bulbFromEntry(0)
+	assert.ok(fresh.chosen !== null && fresh.actions.includes("shoot"), teamLines(fresh.lines))
+	const carried = bulbFromEntry(1860000)
+	assert.deepEqual(carried.mapCut, [], "the bulb's danger map is not cut")
+	assert.ok(carried.chosen !== null, `its book returns a plan\n${carried.lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
+	assert.deepEqual(carried.actions, fresh.actions)
+})
+
+// Test E : entrée à 95 % du total ou plus : le plafond global reste absolu, aucune recherche ne démarre (comme avant).
+test("bulb: entering its turn at 95 % of the operations or more, no search starts (the global cap stays absolute)", () => {
+	for (const entry of [2850000, 2860000]) {
+		const late = bulbFromEntry(entry)
+		assert.equal(late.chosen, null, `entry ${entry}: no book plan`)
+		assert.deepEqual(late.actions, [], `entry ${entry}: no action\n${late.lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
 	}
 })
 

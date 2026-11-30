@@ -10,7 +10,7 @@ depend_de: [301]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: oui
-etat: a-faire
+etat: en-cours
 ---
 # 302 · Plus de cible ni de soutien imposés : le livre de chaque allié choisit
 
