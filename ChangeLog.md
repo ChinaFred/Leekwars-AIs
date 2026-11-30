@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : le repli d'un groupe tir + soutien d'allié garde le nom du groupe (une seule place dans le faisceau au lieu de deux) ; jamais produit en combat.
 - 2026-11-30 — Livre : un tour 1 coupé par le budget garde son plan même avec un bulbe vivant (plus d'exception, plus de repli) ; défaut latent, aucun cas archivé.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
 - 2026-11-30 — Journal : coût de l'observation (`[Observe] ops`), du tour de bulbe (`[Bulb] … ops`) et reste non ventilé du faisceau (`rest`) ; aucun changement de décision.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1619,7 +1619,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				const combo = group.combos[found.origin]!
 				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor,
 					group.allyAid, group.follows?.[found.origin])
-				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp })
+				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp }, undefined, group.name)
 				sink.push(retreat)
 				if (betterStep(retreat, best) < 0) best = retreat
 			}

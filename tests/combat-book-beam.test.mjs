@@ -722,6 +722,24 @@ test("cut at turn 1 with a bulb of mine alive: no exception, the steps already b
 	for (const workLimit of [2, 60, 120, 256]) assert.doesNotThrow(() => cutWith(workLimit), `work limit ${workLimit}`)
 })
 
+// Un groupe « tir + soutien d'allié » porte un seul nom au tour 1, sur place comme en repli : `selectTop` garde le meilleur de chaque
+// groupe, et deux noms pour le même groupe y occuperaient deux places du faisceau.
+test("ally support group: the retreat step of a shot + ally heal keeps the name of its group", () => {
+	const w = world({ chips: [cure()], danger: (c) => (Math.abs(c.x - 10) + Math.abs(c.y - 5) <= 4 ? 60 : 0) })
+	w.me.weapon = { ...gun(), minRange: 1, maxRange: 3 }
+	w.me.weapons = [w.me.weapon]
+	const ally = { id: 7, name: "ally", life: 100, maxLife: 300, effects: [], launchedEffects: [], cell: w.cells.get("6,7") }
+	ally.cell.entity = ally
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 1, allies: [ally] })
+	const aided = run.trace.candidates.filter((step) => step.allyAid !== null && step.combo.items.length > 0 && step.supports.length === 0 &&
+		step.summon === null && step.shields.length === 0)
+	assert.ok(aided.some((step) => step.finalCell === step.shotCell), "a candidate shoots and heals in place")
+	assert.ok(aided.some((step) => step.finalCell !== step.shotCell), "a candidate shoots, heals and retreats")
+	assert.equal(new Set(aided.map((step) => step.group)).size, 1, [...new Set(aided.map((step) => step.group))].join(" "))
+	const group = aided[0].group
+	assert.equal(run.result.beam.filter((node) => node.steps[0].group === group).length, 1, "one step of this group in the beam")
+})
+
 // (a) Avant, le tour du bulbe invoqué était joué à chaque tour simulé (`bulbsRound`) : sa valeur croissait avec la profondeur (1 tour à
 // profondeur 1, 2 à 2, 3 à 3, souvent 1 quand la recherche était coupée). Maintenant : la même valeur au tour 1, rien d'autre dans le
 // score de l'enchaînement (`node.score` = somme pondérée des scores d'étapes, aucun tour de bulbe simulé), à toute profondeur.
