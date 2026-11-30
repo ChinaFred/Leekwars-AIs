@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -196,9 +196,9 @@ export class GeometricShotCells implements ShotCellsProvider {
 export interface ThreatEnemy {
 	readonly id: number
 	readonly name: string
-	/** Force actuelle (hypothèse : inclut déjà les buffs en cours ; BUFF_STRENGTH n'est pas ajouté). */
+	/** Force à son prochain tour : la courante (buffs en cours compris) moins ses boosts qui expirent (`EnemyMemory.nextTurnStats`). */
 	readonly strength: number
-	/** PT disponibles pour son prochain tour (hypothèse : maximum de `entity.tp` observé). */
+	/** PT de son prochain tour : son total courant moins ses boosts qui expirent (`EnemyMemory.nextTurnStats`). */
 	readonly tp: number
 	/** Arme ÉQUIPÉE : utilisable sans PT de changement. */
 	readonly weapon: Weapon | null

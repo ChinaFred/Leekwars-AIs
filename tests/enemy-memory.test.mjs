@@ -315,6 +315,46 @@ test("the maximum compatible damage grows with the number of elapsed turns", () 
 	assert.equal(lossAfter(3), "inferred") // 2 tours écoulés : max 52
 })
 
+test("the damage bound reads the TP of the turn just played: no maximum from an earlier turn, its own expiring boost still counts", () => {
+	// pistolet 15-20 (3 PT) : 1 tir [15, 26], 2 tirs [15, 52] ; une perte de 40 n'est compatible qu'avec 6 PT.
+	const sourceOf = (secondTp, effects = []) => {
+		const memory = new EnemyMemory()
+		memory.identify(makeEnemy({ weapon: pistol, tp: 6, chips: [] }), 1)
+		memory.update(makeEnemy({ weapon: pistol, tp: 6, chips: [] }), makeMe(100), 1)
+		memory.endMyTurn(makeMe(100), 1)
+		return memory.update(makeEnemy({ weapon: pistol, tp: secondTp, chips: [], effects }), makeMe(60), 2).hit.source
+	}
+	assert.equal(sourceOf(6), "inferred")
+	assert.equal(sourceOf(3), "ambiguous") // 3 PT au tour qu'il vient de jouer : un tir au plus
+	// Boost de PT qu'il s'est lancé (turns = 1) : il tombe au début de son PROCHAIN tour, il était actif pendant celui-ci.
+	assert.equal(sourceOf(6, [{ type: 32, value: 3, caster: 2, turns: 1 }]), "inferred")
+})
+
+test("suspect: the reach uses the MP of the turn just played, not a maximum from an earlier turn; its own expiring boost still counts", () => {
+	const pebble = { id: 19, name: "pebble", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 5, features: [{ type: 1, minValue: 2, maxValue: 34 }] }
+	const field = globalThis.Field
+	globalThis.Field = { cellFromXY: () => null } // zones réduites à la case de départ : seuls les PM comptent
+	try {
+		// Ennemi armé à 9 cases (portée 5) d'un autre ennemi inoffensif : suspect si PM + 5 ≥ 9.
+		const suspectedWith = (mp, effects = []) => {
+			const memory = new EnemyMemory()
+			const me = (life) => ({ ...makeMe(life), mp: 0, cell: { id: 0, x: 0, y: 0 } })
+			const other = makeEnemy({ chips: [], weapons: [], cell: { id: 20, x: 20, y: 0 } })
+			const armed = (extra) => makeEnemy({ id: 3, chips: [pebble], weapons: [], cell: { id: 9, x: 9, y: 0 }, ...extra })
+			for (const enemy of [other, armed({ mp: 6 })]) { memory.identify(enemy, 1); memory.update(enemy, me(100), 1, 2) }
+			memory.updateReachable(me(100), [], [other, armed({ mp: 6 })], 1)
+			memory.endMyTurn(me(100), 1, [other, armed({ mp: 6 })])
+			return memory.update(armed({ mp, effects }), me(80), 2, 2).suspected
+		}
+		assert.equal(suspectedWith(4), true)
+		assert.equal(suspectedWith(3), false) // 6 PM au tour 1 (boost), 3 au tour qu'il vient de jouer : hors d'atteinte
+		assert.equal(suspectedWith(4, [{ type: 31, value: 1, caster: 3, turns: 1 }]), true) // boost actif pendant ce tour-là
+	} finally {
+		if (field === undefined) delete globalThis.Field
+		else globalThis.Field = field
+	}
+})
+
 test("several compatible candidates or none leave the hit ambiguous", () => {
 	const memory = new EnemyMemory()
 	const make = () => makeEnemy({ weapon: pistol, tp: 3, chips: [spark] })

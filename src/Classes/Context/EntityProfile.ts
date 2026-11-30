@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { ReachableCells } from "./ReachableCells.js"
 
 /**
- * Ce que l'on sait d'une entité (moi, allié ou ennemi) : identité, PM observés et cases atteignables.
+ * Ce que l'on sait d'une entité (moi, allié ou ennemi) : identité et cases atteignables. Les PM d'une autre entité ne sont pas
+ * gardés : relus à chaque tour (`nextTurnStats`, `EnemyMemory.ts`).
  * Collecte de données uniquement : aucune décision tactique n'en dépend. `EnemyProfile` en hérite.
  */
 export class EntityProfile {
@@ -11,11 +12,6 @@ export class EntityProfile {
 	readonly name: string
 	readonly level: number
 	readonly identifiedTurn: number
-	/**
-	 * Plus grand `entity.mp` vu pendant mon tour. Pour un autre poireau, `entity.mp` peut être les PM restants
-	 * de SON dernier tour (non vérifié) : le maximum observé est l'estimation de ses PM au prochain tour.
-	 */
-	maxMpSeen = 0
 	/** Cases atteignables calculées au début de mon dernier tour (null : jamais calculées ou entité morte). */
 	reachable: ReachableCells | null = null
 
@@ -34,12 +30,6 @@ export class EntityProfile {
 	/** Tour de calcul de `reachable` (null s'il n'y en a pas). */
 	get reachableTurn(): number | null {
 		return this.reachable?.turn ?? null
-	}
-
-	observeMp(mp: number): void {
-		if (Number.isFinite(mp)) {
-			this.maxMpSeen = Math.max(this.maxMpSeen, mp)
-		}
 	}
 
 	setReachable(reachable: ReachableCells): void {

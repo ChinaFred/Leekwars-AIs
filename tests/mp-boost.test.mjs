@@ -174,9 +174,11 @@ test("(a) no shot this turn and +2 MP unlocks a firing cell: the boosted plan wi
 })
 
 test("the danger of the unlocked cells counts: the lethal firing zone is never entered, the same turn shoots with a harmless enemy", () => {
-	// Ennemi immobile, portée 6, 200 de dégâts par tir : les cases de tir débloquées (distance <= 6) sont létales, la zone à 3 PM est sûre.
+	// Ennemi à 3 PM, portée 6, 200 de dégâts par tir : il touche toute case à 9 ou moins. Une case de tir débloquée est à 6 au plus,
+	// et le PM restant ne ramène pas au-delà de 7 : toute fin de tour après un tir est létale ; ma case (à 10) est sûre. Ses PM sont
+	// ceux lus à ce tour (un ennemi immobile, 0 PM, laisserait « tirer en (9,5) puis reculer en (8,5) », à 7 : plan sûr).
 	const lethalGun = { ...enemyGun, features: [{ type: 1, minValue: 200, maxValue: 200 }] }
-	const w = makeWorld({ turnNumber: 50, enemyWeapon: lethalGun, enemyMp: 0 })
+	const w = makeWorld({ turnNumber: 50, enemyWeapon: lethalGun, enemyMp: 3 })
 	const lines = captureTurn(w)
 	const report = lines.filter((text) => /Boost|Tactical|ERROR/.test(text)).join("\n")
 	assert.equal(w.actions.includes("shoot"), false, report)
@@ -185,7 +187,7 @@ test("the danger of the unlocked cells counts: the lethal firing zone is never e
 	const chosen = lines.find((text) => text.includes("[Tactical] plan before execution"))
 	assert.equal(chosen === undefined ? 0 : JSON.parse(chosen.slice(chosen.indexOf("{"))).danger, 0)
 	// Sans le danger dans le score (ancien comportement), les bottes auraient mené le plan sur les cases de tir : même tour, ennemi inoffensif.
-	const harmless = makeWorld({ turnNumber: 54, enemyMp: 0 })
+	const harmless = makeWorld({ turnNumber: 54, enemyMp: 3 })
 	captureTurn(harmless)
 	assert.deepEqual(harmless.actions, ["leather_boots", "move", "shoot"])
 })

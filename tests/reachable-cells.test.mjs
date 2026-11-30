@@ -329,33 +329,52 @@ test("an identical computation within the same turn is not repeated, a new turn 
 	assert.deepEqual(next.map((u) => u.recomputed), [true, true, true])
 })
 
-test("my mp is the current mp, another entity's mp is the maximum observed", () => {
+test("my mp and another entity's mp are those read this turn: a boost seen at an earlier turn is not kept", () => {
 	const { me, ally, enemy } = makeScene()
 	const memory = new EnemyMemory()
 
-	enemy.mp = 3
+	enemy.mp = 5
 	ally.mp = 4
 	me.mp = 5
 	memory.updateReachable(me, [ally], [enemy], 1)
-	assert.equal(memory.getReachable(2).mp, 3)
+	assert.equal(memory.getReachable(2).mp, 5)
 	assert.equal(memory.getReachable(5).mp, 4)
 	assert.equal(memory.getReachable(1).mp, 5)
 
-	// PM restants d'un dernier tour (0) ou plus bas : le maximum vu est conservé pour les autres, pas pour moi
-	enemy.mp = 0
+	// Hors de son tour, `mp` est le total d'une entité (moteur `Entity.endTurn`) : boost tombé, ou entrave, la zone suit la lecture.
+	enemy.mp = 3
 	ally.mp = 1
 	me.mp = 2
 	memory.updateReachable(me, [ally], [enemy], 2)
 	assert.equal(memory.getReachable(2).mp, 3)
 	assert.equal(memory.getEntityProfile(2).reachableMp, 3)
-	assert.equal(memory.getEntityProfile(2).maxMpSeen, 3)
-	assert.equal(memory.getReachable(5).mp, 4)
+	assert.equal(memory.getReachable(5).mp, 1)
 	assert.equal(memory.getReachable(1).mp, 2)
-	assert.equal(memory.getEntityProfile(1).maxMpSeen, 5)
 
 	enemy.mp = 6
 	memory.updateReachable(me, [ally], [enemy], 3)
 	assert.equal(memory.getReachable(2).mp, 6)
+})
+
+test("an ally's and an enemy's own MP boosts that end at the start of their turn (turns = 1) are removed; mine are not", () => {
+	const { me, ally, enemy } = makeScene()
+	const memory = new EnemyMemory()
+	// PM bruts (31) : moteur `Entity.startTurn`, un effet non périodique perd un tour au début du tour de son lanceur.
+	const boost = (value, caster, turns = 1) => ({ type: 31, value, caster, turns, critical: false, item: null, target: null, modifiers: 0 })
+	enemy.mp = 5
+	enemy.effects = [boost(2, enemy)]
+	ally.mp = 4
+	ally.effects = [boost(1, 5)]
+	me.mp = 5
+	me.effects = [boost(2, me)]
+	memory.updateReachable(me, [ally], [enemy], 1)
+	assert.equal(memory.getReachable(2).mp, 3)
+	assert.equal(memory.getReachable(5).mp, 3)
+	assert.equal(memory.getReachable(1).mp, 5) // mes PM du tour, que je joue maintenant
+	// Lancé par une autre entité, ou encore actif à son prochain tour (turns = 2) : compté.
+	enemy.effects = [boost(2, 1), boost(1, enemy, 2)]
+	memory.updateReachable(me, [ally], [enemy], 2)
+	assert.equal(memory.getReachable(2).mp, 5)
 })
 
 test("a first sight with 0 mp gives only the start cell until a higher value is observed", () => {
