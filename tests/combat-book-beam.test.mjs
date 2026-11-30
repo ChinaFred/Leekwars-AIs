@@ -313,8 +313,8 @@ test("expected heal is memoized per enemy: a depth-3 beam reads each heal chip's
 // Moi en (6,5) avec 1 PM (plusieurs tours 1 : le niveau 2 s'ouvre), arme 2 x 20 ; soigneur immobile, pistolet 3 PT x 20 (portée 1-10), 10 PT,
 // cure 4 PT. Carte du jeu (`buildThreatMap`) : 60 sur chacune de mes cases à 10 PT, 40 à 6 PT. Tour réel : 60 (majorant) ; tour simulé 2 : 40
 // s'il se soigne (vivant et blessé après mon tour), 60 sinon.
-function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)] } = {}) {
-	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0 }]] })
+function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)], effects = [] } = {}) {
+	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0 }]], effects })
 	const enemy = w.foes[0]
 	const pistol = { id: 50, name: "pistol", cost: 3, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 4, area: 1, features }
 	const mapAt = (tp) => buildThreatMap(w.me, w.context.reachable, [{
@@ -368,6 +368,18 @@ test("enemy heal costs TP: on simulated turn 2 the poison still to come from a h
 	} finally {
 		delete globalThis.Effect.POISON
 	}
+})
+
+// Fusion des fiches 209 et 121 : un soigneur qui paie son soin (209) sous mon bouclier absolu de 15 (121, coup par coup). Carte du jeu :
+// pistolet 3 x 20 à 10 PT, 2 x 20 à 6 PT (cure de 4 PT). Le danger retenu est celui de 209 ; l'exposé se lit sur les coups de CE plan.
+test("enemy heal costs TP under my absolute shield (fusion 209 + 121): paid danger, exposure hit by hit on the plan with fewer TP", () => {
+	const [real, hit] = paidHealerWorld({ life: 1100, chips: [cureOf(1, 100)], effects: [{ type: Effect.ABSOLUTE_SHIELD, value: 15, turns: 3 }] }).steps()
+	assert.deepEqual([real.danger, real.outcome.exposed], [60, 15], "tour réel : toute la carte, 3 coups de 20 sous le bouclier : 3 x 5")
+	// Tour simulé 2 : PV pleins dans l'état, blessé par mon tir : danger 40 (209) ; 2 coups de 20 de son plan à 6 PT : 2 x 5 = 10.
+	// 121 seul : 15 sur un danger de 60 ; 209 seul : borne 40 - 15 = 25.
+	assert.equal(hit.cellDanger, 60)
+	assert.ok(hit.outcome.damage > 0)
+	assert.deepEqual([hit.danger, hit.outcome.exposed, hit.outcome.shield], [40, 10, 30])
 })
 
 test("enemy hypotheses are replaceable functions", () => {
@@ -960,7 +972,7 @@ test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers it
 
 // Fiche 107 : seul le tour 1 du meilleur enchaînement est joué, et les nœuds d'un niveau descendent tous du faisceau précédent. Quand
 // tous ceux à développer ont le même tour 1, un niveau de plus ne peut pas changer le tour joué : il n'est pas ouvert. Monde unanime :
-// une seule case sans danger à portée d'un PM. Tour 1 relevé avant le changement, profondeur 3 ouverte : `131:131:2:17:0:0`.
+// une seule case sans danger à portée d'un PM. Tour 1 relevé avant le changement, profondeur 3 ouverte : `131:131:2:17:0:0` (signature en chaîne depuis la fiche 121 : `0+1`).
 test("levels: a level whose nodes all share turn 1 is not opened (unanimous turn 1); the turn played is the one depth 3 chose", () => {
 	let w = world({ mp: 1, chips: [rock()], danger: (c) => (c.x === 6 && c.y === 5 ? 0 : 120) })
 	const unanimous = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
@@ -968,14 +980,15 @@ test("levels: a level whose nodes all share turn 1 is not opened (unanimous turn
 	assert.equal(new Set(unanimous.result.beam.map((node) => node.steps[0].key)).size, 1, "the 5 nodes after level 2 share turn 1")
 	assert.equal(unanimous.result.depth, 2)
 	assert.equal(unanimous.result.skipped, "level 3: unanimous turn 1")
-	assert.equal(unanimous.result.best.steps[0].key, "131:131:2:17:0:0")
+	// Signature en chaîne (fiche 121) : « 17 » (16 + 1) s'écrit « 0+1 ».
+	assert.equal(unanimous.result.best.steps[0].key, "131:131:2:0+1:0:0")
 	// Un seul nœud au tour 1 (aucun PM à ce tour) : le niveau 2 non plus n'est pas ouvert.
 	w = world({ mp: 0, chips: [rock()] })
 	w.me.maxMP = 3
 	const lone = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
 	assert.equal(lone.result.depth, 1)
 	assert.equal(lone.result.skipped, "level 2: unanimous turn 1")
-	assert.equal(lone.result.best.steps[0].key, "131:131:2:17:0:0")
+	assert.equal(lone.result.best.steps[0].key, "131:131:2:0+1:0:0")
 	// Monde non unanime : les trois niveaux, comme avant.
 	w = levelWorld()
 	const open = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
@@ -1277,6 +1290,53 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
 	}
 })
 
+// Fusion des fiches 209 et 121, avec un reste de danger sans coups connus (coffre) : la baisse de la part du soigneur qui paie son soin
+// reste la sienne, elle n'est pas prise au reste.
+test("enemy heal costs TP under my absolute shield (fusion 209 + 121): the paid part keeps its own hits, the rest keeps its bound; pruned = built", () => {
+	// Case : soigneur #2 (1000 / 1000 PV) 60 = 3 coups de 20, 40 = 2 coups de 20 quand il paie sa cure ; 30 sans coups (coffre) ; bouclier
+	// absolu 15. Mon tir (2 x 20) le blesse : danger 30 + 40 = 70 (209) ; exposé 2 x 5 + borne du reste (30 - 15) = 25. Ses coups de la
+	// carte sur ce danger donneraient 15 (3 x 5, reste 70 - 60 = 10 sous le bouclier) ; 121 seul : 30 sur 90 ; 209 seul : 70 - 15 = 55.
+	const w = world({ enemies: [[10, 5, 1000]] })
+	const catalog = catalogFor(w.me)
+	const paid = { damage: 40, later: [], hits: [{ amount: 20, count: 2, shielded: true }] }
+	for (const allowRetreat of [true, false]) {
+		const env = () => {
+			const budget = new BookBudget()
+			budget.link(catalog.book)
+			return {
+				me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat, summon: null, duel: null,
+				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+				zone: (state, k, mp) => {
+					const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]
+					return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
+				},
+				dangerAt: () => 90, partAt: (cell, id) => id === 2 ? 60 : 0, partsAt: () => [{ enemyId: 2, damage: 60, hits: [{ amount: 20, count: 3, shielded: true }] }],
+				healers: new Map([[2, 1000]]), healingAt: (cell, id) => id === 2 ? paid : null,
+				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+			}
+		}
+		const state = {
+			cell: w.me.cell, life: 300, tp: 10, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [{ absolute: 15, relative: 0, turns: 2 }],
+			bulbs: [], enemies: w.foes.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })),
+			held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const full = []
+		const pruned = []
+		expandTurn(env(), state, 1, full)
+		expandTurn(env(), state, 1, pruned, 5)
+		const label = `retreat ${allowRetreat}`
+		const shots = full.filter((step) => step.combo.items.length > 0)
+		assert.ok(shots.length > 0, label)
+		for (const step of shots) {
+			assert.deepEqual([step.cellDanger, step.danger, step.outcome.exposed, step.outcome.shield], [90, 70, 25, 45], `${label}: ${step.key}`)
+		}
+		// Sans tir, il reste à PV pleins et ne paie rien : coups de la carte, 3 x 5 + borne du reste 15.
+		for (const step of full.filter((step) => step.combo.items.length === 0)) assert.deepEqual([step.danger, step.outcome.exposed], [90, 30], `${label}: ${step.key}`)
+		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
+		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
+	}
+})
+
 // Repli (`bestRetreat`) : le danger de chaque case de la zone est celui que la boucle des candidats vient de calculer. Un appel à
 // `dangerAt` par case de la zone, plus un par étape de repli construite (`stepOf` relit sa case finale) ; avant, chaque groupe raffiné
 // le relisait pour chaque case atteinte.
@@ -1373,12 +1433,13 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 	const summons = [...new Set(run.trace.candidates.filter((step) => step.summon !== null).map((step) => `${at(step.finalCell)}>${at(step.summon.cell)}`))]
 	const beam = run.result.beam.map((node) => `${node.key} ${node.score.toFixed(3)} bulbs ${node.state.bulbs.map((bulb) => at(bulb.cell)).join(" ")}`)
 	assert.deepEqual(summons, ["0,3>0,6", "0,2>0,5"], "final cell > summon cell")
+	// Clés à signature en chaîne (fiche 121) : « 2 » (deux lancers de l'item 0) s'écrit « 0x2 », le combo vide « ».
 	assert.deepEqual(beam, [
-		"/75:75:2:2:0:0/75:75:2:2:0:0 200.588 bulbs 0,3",
-		"/75:75:2:2:0:0/75:75:2:1:0:0:S0@125 163.727 bulbs 0,5 0,3",
-		"/75:75:2:1:0:0:S0@150/75:75:2:2:0:0 157.152 bulbs 0,6 0,3",
-		"/75:75:2:2:0:0/150:150:-:0:0:0:S0@125 123.977 bulbs 0,5 0,3",
-		"/75:75:2:2:0:0/150:150:-:0:0:0 118.838 bulbs 0,3"
+		"/75:75:2:0x2:0:0/75:75:2:0x2:0:0 200.588 bulbs 0,3",
+		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 163.727 bulbs 0,5 0,3",
+		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 157.152 bulbs 0,6 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 123.977 bulbs 0,5 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0 118.838 bulbs 0,3"
 	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 

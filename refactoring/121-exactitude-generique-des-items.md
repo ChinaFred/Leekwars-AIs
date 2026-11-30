@@ -10,7 +10,7 @@ depend_de: [112]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 121 · Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres
 

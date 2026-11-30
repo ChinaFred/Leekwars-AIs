@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 37
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -14,6 +14,7 @@ import {
 	infoOf,
 	ItemInfo,
 	planShots,
+	ShotHit,
 	ShotCandidate,
 	ShotItem,
 	ShotPlan,
@@ -354,6 +355,11 @@ export interface EnemyThreat {
 	 * tableau si la signature n'est pas exacte (`MAX_SIGNATURE_ITEMS`). Relue par `ThreatMap.withFewerTp` ; absente : carte faite à la main.
 	 */
 	readonly hit?: number | readonly boolean[]
+	/**
+	 * Coups du plan retenu (`ShotPlan.hits`, même objet que le plan mémoïsé : aucun coût par case) : le faisceau y retire mes boucliers coup
+	 * par coup (`BookBeam.ts`) ; absent : coups inconnus (borne d'une déduction).
+	 */
+	readonly hits?: readonly ShotHit[]
 }
 
 /** Une case que je peux atteindre, avec son danger. */
@@ -380,15 +386,15 @@ export interface ThreatMapOptions {
 	readonly label?: string
 	/** Ennemis vivants de la carte, armés ou non ; absent : le nombre d'entrées `enemies` (les seules armées, voir `EnemyMemory`). */
 	readonly enemyCount?: number
-}
-
-export interface TargetZoneOptions extends ThreatMapOptions {
 	/**
-	 * Carte de danger construite avec les MÊMES `enemies` : ses cases sont reprises telles quelles (même valeur),
-	 * sans paire ni ligne de vue de plus.
+	 * Carte de danger du même tour construite avec les MÊMES `enemies` : ses cases sont reprises sans paire ni ligne de vue de plus.
+	 * `buildThreatMap` : la part de chaque ennemi telle quelle, le danger refait de leur somme (sans le terme de coffre de `known`) plus
+	 * `extraDanger` de cette carte, et le coût en PM de cette zone. `buildTargetZone` : la case de `known` telle quelle.
 	 */
 	readonly known?: ThreatMap | null
 }
+
+export type TargetZoneOptions = ThreatMapOptions
 
 function cellKey(cell: Cell): number {
 	return cell.x * 4096 + cell.y
@@ -642,9 +648,10 @@ const WEAPON_SLOTS = 32
  */
 function scaled(candidate: ShotCandidate, factor: number): ShotCandidate {
 	const steps = candidate.steps?.map((step) => ({ ...step, value: step.value * factor }))
-	const { poison, poisonOnce, later, laterOnce } = candidate
+	const { poison, poisonOnce, later, laterOnce, amounts } = candidate
 	return {
 		...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor, ...(steps === undefined ? {} : { steps }),
+		...(amounts === undefined ? {} : { amounts: amounts.map((amount) => amount * factor) }),
 		...(poison === undefined ? {} : { poison: poison * factor }), ...(poisonOnce === undefined ? {} : { poisonOnce: poisonOnce * factor }),
 		...(later === undefined ? {} : { later: later.map((tick) => tick * factor) }),
 		...(laterOnce === undefined ? {} : { laterOnce: laterOnce.map((tick) => tick * factor) })
@@ -1245,7 +1252,8 @@ function bestThreat(
 		strengthGain: variants[bestVariant]!.strengthGain,
 		tpGain: variants[bestVariant]!.tpGain,
 		...(best.later === undefined ? {} : { later: best.later }),
-		hit: bestHit
+		hit: bestHit,
+		...(best.hits === undefined ? {} : { hits: best.hits })
 	}
 }
 
@@ -1286,8 +1294,18 @@ export function buildThreatMap(
 	let truncated = false
 	let cause = ""
 	const cells = new Map<number, Cell | null>()
+	const known = options.known ?? null
 	evaluation:
 	for (const candidate of myReachable.entries()) {
+		// Case de la carte du tour : la part de chaque ennemi ne dépend que de la case (pas de ma zone) ; aucune paire de plus.
+		const reused = known === null ? null : known.entryAt(candidate.cell)
+		if (reused !== null) {
+			let danger = 0
+			for (const threat of reused.breakdown) danger += threat.damage
+			if (options.extraDanger) danger += options.extraDanger(candidate.cell)
+			byKey.set(cellKey(candidate.cell), { cell: candidate.cell, mpCost: candidate.cost, danger, breakdown: reused.breakdown })
+			continue
+		}
 		if (overCeiling(ceiling)) {
 			truncated = true
 			cause = "operations ceiling"
@@ -1604,7 +1622,8 @@ function zoneThreat(
 		boostTp: variant.boostTp,
 		strengthGain: variant.strengthGain,
 		tpGain: variant.tpGain,
-		...(outcome.plan.later === undefined ? {} : { later: outcome.plan.later })
+		...(outcome.plan.later === undefined ? {} : { later: outcome.plan.later }),
+		...(outcome.plan.hits === undefined ? {} : { hits: outcome.plan.hits })
 	}
 }
 

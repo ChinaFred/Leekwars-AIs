@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
-import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
+import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
 
 /**
  * Le bulbe dans le faisceau du livre : son modèle (données officielles), le tour simulé d'un bulbe DÉJÀ sur le terrain (une évaluation
@@ -49,8 +49,10 @@ export interface BulbModel {
 	readonly aids: readonly BulbAid[]
 	readonly strength: number
 	readonly magic: number
-	/** Facteur des critiques espérés (agilité du bulbe). */
+	/** Facteur des critiques espérés sur ses dégâts BRUTS (agilité du bulbe, `criticalFactorOf`) : valeur d'un caillou (`BookSummonValue.ts`). */
 	readonly critical: number
+	/** Chance de critique (`criticalChanceOf`) : dans la table de ses tirs, avant les boucliers de la cible (moteur `EffectDamage`). */
+	readonly criticalChance: number
 	readonly tp: number
 	readonly mp: number
 	readonly life: number
@@ -80,7 +82,7 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 	}
 	return {
 		name, book: new CombatBook(items, Math.max(1, stats.tp)), chips: refs, aids: aids.map((aid, i) => ({ ...aid, slot: refs.length + i })),
-		strength: stats.strength, magic: stats.magic, critical: criticalFactorOf(stats.agility), tp: stats.tp, mp: stats.mp, life: stats.life,
+		strength: stats.strength, magic: stats.magic, critical: criticalFactorOf(stats.agility), criticalChance: criticalChanceOf(stats.agility), tp: stats.tp, mp: stats.mp, life: stats.life,
 		tables: new Map()
 	}
 }
@@ -229,7 +231,7 @@ function strike(world: BulbWorld, model: BulbModel, from: Cell, foe: BulbFoe, tp
 	let table = model.tables.get(foe.enemy.id)
 	if (table === undefined) {
 		const shield = { relative: foe.enemy.relativeShield || 0, absolute: foe.enemy.absoluteShield || 0 }
-		model.tables.set(foe.enemy.id, table = book.at({ strength: model.strength, magic: model.magic }, shield))
+		model.tables.set(foe.enemy.id, table = book.at({ strength: model.strength, magic: model.magic, critical: model.criticalChance }, shield))
 	}
 	return table.read({ distance: range, los, shape, tp, mask, held: -1, weapon: NONE })
 }
@@ -312,7 +314,7 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 			for (const target of strikes) {
 				const foe = target >= 0 ? foes[target]! : null
 				const read = foe === null || model.tp - spent < cheapest ? EMPTY_COMBO : strike(world, model, cell, foe, model.tp - spent, mask)
-				const damage = foe === null ? 0 : Math.min(foe.life, read.total * model.critical)
+				const damage = foe === null ? 0 : Math.min(foe.life, read.total)
 				const combo = damage > 0 ? read : EMPTY_COMBO
 				const tp = spent + combo.tp
 				const score = world.objective.score({

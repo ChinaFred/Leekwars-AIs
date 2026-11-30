@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealCast } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
+import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyThreat, ThreatMap } from "../Context/ThreatMap.js"
 
 /**
@@ -93,7 +94,7 @@ export interface KnownDanger {
 	readonly danger: number
 	/**
 	 * Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement), avec les ticks de poison de son plan qui tombent après mon
-	 * prochain tour (`EnemyThreat.later`) ; absentes : aucune part connue.
+	 * prochain tour (`EnemyThreat.later`) et les coups de son plan (`EnemyThreat.hits`) ; absentes : aucune part connue.
 	 */
 	readonly parts?: readonly EnemyThreat[]
 	/** Carte d'où viennent les parts : relue à PT réduits pour un ennemi qui paie son soin (`healingPartOf`) ; absente : pas de relecture. */
@@ -135,6 +136,13 @@ export function partOf(entry: KnownDanger | null, enemyId: number): number {
 	return 0
 }
 
+const NO_PARTS: NonNullable<KnownDanger["parts"]> = []
+
+/** Parts par ennemi de cette case connue (coups des plans compris) ; vide sans case ou sans part. */
+export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["parts"]> {
+	return entry === null || entry.parts === undefined ? NO_PARTS : entry.parts
+}
+
 /** PT qu'une phase adverse simulée retire des tirs d'un ennemi pour son soin (`less`), avec leur probabilité (`weight`, somme 1). */
 export interface HealTp { readonly less: number; readonly weight: number }
 
@@ -156,8 +164,12 @@ export function healTpSpent(casts: readonly HealCast[]): readonly HealTp[] {
 	return spread
 }
 
-/** Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case et ticks de poison à venir de ce plan (`EnemyThreat.later`). */
-export interface HealingPart { readonly damage: number; readonly later: readonly number[] }
+/**
+ * Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case, ticks de poison à venir de ce plan (`EnemyThreat.later`) et ses
+ * coups (`ShotPlan.hits`, nombre de chaque coup pondéré par la probabilité de sa dépense : l'exposé sous mes boucliers est linéaire en
+ * eux, `BookBeam.shieldedExposure`) ; `hits` absent : coups inconnus.
+ */
+export interface HealingPart { readonly damage: number; readonly later: readonly number[]; readonly hits?: readonly ShotHit[] }
 
 /**
  * Part de l'ennemi `enemyId` sur cette case connue quand son soin lui prend des PT (`spent`, `healTpSpent`) : espérance des plans relus à
@@ -170,13 +182,20 @@ export function healingPartOf(entry: KnownDanger | null, enemyId: number, spent:
 	if (part === undefined || source === undefined) return null
 	let damage = 0
 	const later: number[] = []
+	let hits: ShotHit[] | null = []
 	for (const { less, weight } of spent) {
 		const plan = source.withFewerTp(part, less)
 		if (plan === null) return null
 		damage += weight * plan.damage
 		addTicks(later, plan.later, weight)
+		// Plan sans coups connus (hors plan vide) : coups inconnus pour toute la part.
+		if (plan.hits === undefined) {
+			if (plan.damage > 0) hits = null
+		} else if (hits !== null) {
+			for (const hit of plan.hits) hits.push({ ...hit, count: hit.count * weight })
+		}
 	}
-	return { damage, later }
+	return hits === null ? { damage, later } : { damage, later, hits }
 }
 
 const NO_POISON: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> = []

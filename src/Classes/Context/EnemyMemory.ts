@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -471,14 +471,15 @@ export class EnemyMemory {
 	/**
 	 * Carte de danger d'une AUTRE zone atteignable de `me` (zone d'un boost de PM), à partir des entrées ennemies de la
 	 * carte du tour (leurs zones ne dépendent pas de mes PM) : lecture seule, rien n'est stocké ni remplacé. Null sans
-	 * carte du tour. Coût : une évaluation par case de la zone, ligne de vue partagée avec la carte du tour.
+	 * carte du tour. Coût : une évaluation par case de la zone hors de la carte du tour (ses cases sont reprises, option `known`,
+	 * sans son terme de coffre), ligne de vue partagée avec elle.
 	 */
 	threatMapFor(me: Me, reachable: ReachableCells, turn: number): ThreatMap | null {
 		if (this.threatMap === null || this.threatInputs === null) {
 			return null
 		}
 		return buildThreatMap(me, reachable, this.threatInputs, turn, {
-			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount
+			provider: this.sightProvider(this.threatSightKey), enemyCount: this.threatMap.enemyCount, known: this.threatMap
 		})
 	}
 
