@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -29,6 +29,8 @@ import type { BulbModel } from "./BookSummon.js"
  * - PV ennemis : les dégâts du caillou et de la protéine sur l'horizon, en PV, ne dépassent pas ce que les ennemis vivants peuvent encore
  *   perdre après mon tour (`SummonFacts.enemyLife`) : s'ils les dépassent, les deux termes sont réduits d'un même facteur, sinon la
  *   valeur est inchangée ; à 0 PV, il reste le soin. Majorant : mes propres tirs des tours suivants prennent aussi ces PV.
+ * - Prochaine invocation (fiche 124) : comptée par le faisceau au-delà de son dernier tour, au tour où la puce est prête (`BookBeam.ts`,
+ *   `nextSummonCredit`), à la probabilité que le combat dure jusque-là (`FIGHT_ONGOING`).
  * - Pas comptée : l'invocation critique (× 1,2).
  *
  * Constantes MESURÉES sur l'archive (17 bulbes chétifs, 7 combats, tous posés par l'ancienne règle d'invocation de fin de tour : petits
@@ -64,6 +66,16 @@ export const BULB_BEHAVIOR = { heal: 0.48, boost: 0.33, pebble: 0.13 } as const
  * sans déplacement de l'ennemi). Le poison sur nos bulbes (378 PV, lanceur non nommé) n'est pas compté.
  */
 export const DECOY_SHARE = 0.058
+
+/**
+ * Probabilité que le combat dure encore r tours (`FIGHT_ONGOING[r]`, au-delà de la table : la dernière valeur) : part des tours de Kassbi
+ * suivis d'au moins r autres de ses tours, MESURÉE le 30 novembre 2026 sur 86 combats (7ed890c, f0b5f68, 37e41a9 ; 1 437 tours ; dernier
+ * tour de Kassbi médian 10, quartiles 6 et 19). Elle pondère la prochaine invocation au-delà de l'horizon (fiche 124) : moins d'une chance
+ * sur deux au-delà de 10 tours, durée de vie probable du combat.
+ */
+export const FIGHT_ONGOING: readonly number[] = [
+	1, 0.94, 0.88, 0.82, 0.76, 0.71, 0.67, 0.62, 0.58, 0.54, 0.5, 0.47, 0.44, 0.42, 0.4, 0.38, 0.36, 0.34, 0.32, 0.31, 0.29
+]
 
 /** N_eff : tours de bulbe espérés sur `horizon` tours (somme des survies S(0) à S(horizon − 1)). */
 export function effectiveBulbTurns(horizon: number = SUMMON_HORIZON): number {

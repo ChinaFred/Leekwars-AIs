@@ -9,7 +9,7 @@ installGlobals()
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
 const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
-const { BULB_SURVIVAL, DECOY_SHARE, SUMMON_HORIZON, summonValue } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+const { BULB_SURVIVAL, DECOY_SHARE, FIGHT_ONGOING, SUMMON_HORIZON, summonValue } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
 const { electLeader } = await import("../dist/Team/TeamRoles.js")
 const { allyTurnDamage } = await import("../dist/Classes/Plannification/AllySupport.js")
@@ -47,6 +47,10 @@ test("summon value: bulb survival 1, 0.88, 0.63 x 4, 0.54; decoy share 0.058; ho
 	assert.deepEqual([...BULB_SURVIVAL], [1, 0.88, 0.63, 0.63, 0.63, 0.63, 0.54])
 	assert.equal(DECOY_SHARE, 0.058)
 	assert.equal(SUMMON_HORIZON, 4)
+})
+
+test("next summon: the fight goes on r turns later with 1, 0.94, 0.88, ... 0.29 (20 turns)", () => {
+	assert.deepEqual([...FIGHT_ONGOING], [1, 0.94, 0.88, 0.82, 0.76, 0.71, 0.67, 0.62, 0.58, 0.54, 0.5, 0.47, 0.44, 0.42, 0.4, 0.38, 0.36, 0.34, 0.32, 0.31, 0.29])
 })
 
 const turnRecord = (turn, over = {}) => ({

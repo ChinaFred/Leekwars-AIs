@@ -218,7 +218,10 @@ les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et 
 fiche 123, hypothèse de modèle) : à chacun de leurs tours restants, le gain lu sur ce dernier tour (l'étape relue à sa case et sur sa cible,
 avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafonné tour par tour aux PV qu'elle garde, au poids que ce tour
 aurait (0,4 au-delà du 3e), noté par mon objectif. Un enfant le remplace par son tour simulé et son propre crédit. Ni PM, ni résistance, ni
-sagesse, ni recharge ; aucun crédit sur un tour 1 coupé (pas d'état suivant).
+sagesse, ni recharge ; aucun crédit sur un tour 1 coupé (pas d'état suivant). Avec une puce d'invocation et une place d'équipe, s'y ajoute
+la prochaine invocation (`BeamNode.nextSummon`, fiche 124, hypothèse de modèle) : la valeur moyenne d'un bulbe sur l'état du tour réel, la
+même pour tout enchaînement, au tour r où la puce est prête (tours simulés + recharge restante), au poids de ce tour × la probabilité
+mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par chaque enfant comme le crédit des bonus.
 
 ### Profondeur et budget
 
@@ -276,10 +279,11 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none|leader plan>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
   planification du tour et origine du plan.
-- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>]` : les 5 suites gardées.
-  Un score très négatif (autour de −1000) signale que le plan est létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
+- `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
+  suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
-  l'étape (fiche 124). ` beyond` en fin de ligne : crédit des bonus encore actifs après le dernier tour, compris dans le total (fiche 123).
+  l'étape (fiche 124). ` beyond` : crédit des bonus encore actifs après le dernier tour (fiche 123) ; ` next summon` : crédit de la
+  prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon.

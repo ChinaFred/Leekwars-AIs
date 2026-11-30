@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 76
+// file version: 77
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -10,7 +10,7 @@ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
-import { SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
+import { FIGHT_ONGOING, SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import {
 	BookItem, BookQuery, Boost, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf
 } from "./CombatBook.js"
@@ -542,6 +542,11 @@ export interface BeamNode {
 	 * tours suivants simulés (`summonCredit`, fiche 124), comprise dans `score`. Absent : aucun.
 	 */
 	readonly summoned?: SummonCredit
+	/**
+	 * Crédit de la prochaine invocation au-delà du dernier tour de `steps` (`nextSummonCredit`, fiche 124), compris dans `score` : l'enfant le
+	 * remplace par le sien (`childOf`). Absent : 0.
+	 */
+	readonly nextSummon?: number
 }
 
 export interface BeamResult {
@@ -2902,18 +2907,65 @@ function scoutOf(sink: readonly TurnStep[], kept: readonly TurnStep[]): TurnStep
  * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
  * notés par mon objectif (dégâts seuls, linéaire).
  */
-function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): BeamNode {
+function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later: readonly number[]): BeamNode {
 	// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 	const after = nextState(env, node.state, step)
 	const beyond = after.beyond > 0 ? env.objective.score({
 		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : 0
 	const summoned = summonCredit(env, node, step, k)
+	const steps = [...node.steps, step]
+	const nextSummon = nextSummonCredit(env, after.state, steps, later)
 	return {
-		state: after.state, score: node.score - (node.beyond ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies) + beyond + summoned.delta,
-		steps: [...node.steps, step], key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`, ...(beyond !== 0 ? { beyond } : {}),
-		...(summoned.credit === undefined ? {} : { summoned: summoned.credit })
+		state: after.state, steps, key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`,
+		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies) + beyond +
+			summoned.delta + nextSummon,
+		...(beyond !== 0 ? { beyond } : {}), ...(summoned.credit === undefined ? {} : { summoned: summoned.credit }),
+		...(nextSummon !== 0 ? { nextSummon } : {})
 	}
+}
+
+/**
+ * Valeur d'une invocation future de chaque puce d'invocation (`env.summon.options`, même rang), pour le crédit au-delà de l'horizon
+ * (`nextSummonCredit`, fiche 124) : la valeur moyenne d'un bulbe (`summonValue`) sur l'état du tour réel, mes bonus tombés (force de base,
+ * non boostée), dégâts encaissés lus sur ma case, contact depuis elle. La même pour tout enchaînement. Vide sans puce d'invocation ni place
+ * d'équipe.
+ */
+function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
+	const summon = env.summon
+	if (summon === null || summon.slots <= 0) return []
+	const lives = root.enemies.map((enemy) => enemy.life)
+	let enemyLife = 0
+	for (const life of lives) if (life > 0) enemyLife += life
+	const focus = env.focus === undefined || env.focus === null ? null : root.enemies.find((enemy) => enemy.enemy.id === env.focus && enemy.life > 0) ?? null
+	const force = env.catalog.base.strength
+	const facts: SummonFacts = {
+		missing: Math.max(0, env.me.maxLife - root.life), taken: env.objective.expectedLoss(env.dangerAt(root.cell, 0, root.enemies)), force,
+		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell, focus), hasBulb: root.bulbs.length > 0,
+		enemyLife
+	}
+	return summon.options.map((option) => summonValue(option.worth, summon.weights, facts).total)
+}
+
+/**
+ * Prochaine invocation au-delà du dernier tour de `steps` (fiche 124, hypothèse de modèle ; même principe que le crédit des boosts de la
+ * fiche 123) : pour chaque puce d'invocation, sa valeur future (`later`) au tour r où elle est prête (r = tours de `steps` + recharge restante
+ * dans l'état `after`), au poids de ce tour (`TURN_WEIGHTS`, le 3e au-delà) × la probabilité que le combat dure encore r tours
+ * (`FIGHT_ONGOING`). Tout enchaînement la reçoit, qu'il invoque ou non : invoquer tôt libère la puce plus tôt, ne pas invoquer la garde prête.
+ * Aucun crédit sans place d'équipe, ni pour une puce une fois par combat (recharge négative) déjà lancée dans l'enchaînement.
+ */
+function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnStep[], later: readonly number[]): number {
+	const summon = env.summon
+	if (summon === null || later.length === 0 || after.bulbs.length - summon.rootBulbs >= summon.slots) return 0
+	const last = TURN_WEIGHTS.length - 1
+	let credit = 0
+	summon.options.forEach((option, i) => {
+		const value = later[i] ?? 0
+		if (!(value > 0) || (option.chip.cooldown < 0 && steps.some((step) => step.summon?.chip === option.chip))) return
+		const turn = steps.length + (after.cooldowns[option.chipIdx] ?? 0)
+		credit += (TURN_WEIGHTS[Math.min(turn, last)] ?? 0) * FIGHT_ONGOING[Math.min(turn, FIGHT_ONGOING.length - 1)]! * value
+	})
+	return credit
 }
 
 /**
@@ -2961,6 +3013,9 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
  */
 export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth = BEAM_DEPTH): BeamResult {
 	let beam: BeamNode[] = [{ state: root, score: 0, steps: [], key: "", group: "" }]
+	// Valeur d'une invocation future, la même pour tout enchaînement (`laterSummonValues`) : crédit au-delà de l'horizon (`childOf`). Lue dans
+	// le niveau 1 (elle compte du budget : une coupure y est celle du tour 1).
+	let later: readonly number[] | null = null
 	let reached = 0
 	let scout: BeamNode | null = null
 	let cut: string | null = null
@@ -3006,6 +3061,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let dearest = 0
 		let stopped = false
 		try {
+			later ??= laterSummonValues(env, root)
 			for (const node of beam) {
 				// Garde par parent (k ≥ 1) : le reste ne couvre plus le parent le plus cher déjà développé, le niveau s'arrête là, sans coupure.
 				if (complete > 0 && env.budget.remainingOps() < dearest) { stopped = true; break }
@@ -3016,9 +3072,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 					expandTurn(env, node.state, k, sink, width)
 					if (k === 0) penalizeFleeNoShot(sink)
 					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
-					for (const step of kept) next.push(childOf(env, node, step, k))
+					for (const step of kept) next.push(childOf(env, node, step, k, later))
 					const lead = k === 0 ? scoutOf(sink, kept) : null
-					if (lead !== null) scout = childOf(env, node, lead, 0)
+					if (lead !== null) scout = childOf(env, node, lead, 0, later)
 				}
 				dearest = Math.max(dearest, env.budget.ops() - before)
 				complete++
