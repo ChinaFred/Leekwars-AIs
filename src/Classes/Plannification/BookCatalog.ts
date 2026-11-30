@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -100,8 +100,8 @@ export function boostItemsOf(chip: Chip, science: number): BoostItem[] {
 }
 
 /**
- * Livre de chaque entité planifiée dans ce module, par identifiant : moi, un bulbe (il exécute le module de son invocateur), un allié
- * dont le chef calcule le plan (`Team/TeamPlans.ts`). Un bulbe mort laisse son livre ici (quelques tables).
+ * Livre de chaque entité planifiée dans ce module, par identifiant : moi, ou un bulbe (il exécute le module de son invocateur). Un bulbe
+ * mort laisse son livre ici (quelques tables).
  */
 const books = new Map<number, { items: ReadonlySet<Weapon | Chip>; book: CombatBook; science: number | null }>()
 

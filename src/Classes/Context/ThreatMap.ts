@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 49
+// file version: 50
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -41,8 +41,7 @@ export const MAX_THREAT_PAIRS = 16000
 
 /**
  * Plafond d'opérations de la construction (au-delà, la carte est `truncated`) : `fraction` (carte de mon tour `OPS_BUDGET.THREAT_MAP`,
- * 0,60) de `System.maxOperations`, jamais au-delà du plafond global de recherche (`searchGlobalCap()` : 0,95 moins la réserve des
- * plans d'alliés du chef, nulle pendant ces plans) pour laisser au repli
+ * 0,60) de `System.maxOperations`, jamais au-delà du plafond global de recherche (`searchGlobalCap()`, 0,95) pour laisser au repli
  * (recherche tactique, plan B) de quoi jouer : à 0,80 la carte pouvait épuiser le tour seule (combat 55041971 tour 6).
  * Sans lui, `MAX_THREAT_PAIRS` paires pouvaient dépasser à elles seules le total du tour (erreur
  * d'exécution, aucune action) ; avec lui, la carte s'arrête et le planificateur se replie sur `operations reserve`.
@@ -155,10 +154,7 @@ function pairKey(fx: number, fy: number, tx: number, ty: number): number {
  * peut être FOURNI et partagé entre cartes : une paire déjà vue ne coûte plus d'appel. Vérifié dans le moteur
  * (leek-wars-generator, `FieldClass.lineOfSight` → `Map.verifyLoS`) : une case occupée par une entité, hors départ, arrivée
  * et case du poireau qui appelle, bloque la vue ; la réponse dépend donc de la position des entités, et le fournisseur du
- * cache le vide dès qu'elle change (`EnemyMemory.sightProvider`). `ignoredEntity` (carte qu'un chef calcule pour un allié) :
- * `Field.lineOfSight(from, target, id)` (doc officielle `leekwars.d.ts`, `ignoredEntities` ; moteur `FieldClass.lineOfSight` :
- * un id seul ignore la case de cette entité SEULE, celle de l'appelant bloque alors comme les autres) ; null : appel à deux
- * arguments. `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`), sauf le laser (`area` = 2, `laser`) : le laser tiré
+ * cache le vide dès qu'elle change (`EnemyMemory.sightProvider`). `launchType` absent → CIRCLE. Ignore la zone d'effet (`area`), sauf le laser (`area` = 2, `laser`) : le laser tiré
  * depuis S touche-t-il X ? X aligné avec S, portée et motif, puis aucune case hors carte ni (si `needsLos`) obstacle de S exclu à
  * X inclus (`laserReaches`, cases mémorisées pour la carte) ; les entités ne comptent pas, aucun appel à `Field.lineOfSight`.
  *
@@ -166,8 +162,7 @@ function pairKey(fx: number, fy: number, tx: number, ty: number): number {
  * contient E0 est redemandée sans son corps, `Field.lineOfSight(S, X, [id])` (moteur : un tableau ignore l'appelant et les entités
  * listées) : s'il tire d'ailleurs, il a quitté E0. De même sans ses corps retirés dans la boîte (`Shooter.removed` : tués avant le tir).
  * Réponse rangée dans un cache PROPRE au tireur et à ses corps retirés (`shooterSight`, clé `Shooter.key`), jamais dans le cache
- * partagé : une réponse « sans le corps de A » fausserait la carte de B. Pas de seconde demande avec `ignoredEntity` (carte qu'un chef
- * calcule pour un allié) : le tableau ignorerait aussi le chef, l'appelant, qui bloque pour l'allié.
+ * partagé : une réponse « sans le corps de A » fausserait la carte de B.
  *
  * `hitSignature` est la forme groupée utilisée par `buildThreatMap` : tous les items d'une paire (S, X) en un
  * appel, une seule lecture de dx/dy/distance et une seule ligne de vue par paire. Mêmes réponses et mêmes appels
@@ -194,7 +189,7 @@ export class GeometricShotCells implements ShotCellsProvider {
 	}
 
 	constructor(
-		private readonly sight: Map<number, boolean> = new Map(), private readonly ignoredEntity: number | null = null,
+		private readonly sight: Map<number, boolean> = new Map(),
 		private readonly shooterSight: Map<number | string, Map<number, boolean>> = new Map()
 	) {}
 
@@ -294,13 +289,13 @@ export class GeometricShotCells implements ShotCellsProvider {
 		let visible = this.sight.get(key)
 		if (visible === undefined) {
 			this.lineOfSightCalls++
-			visible = (this.ignoredEntity === null ? Field.lineOfSight(from, target) : Field.lineOfSight(from, target, this.ignoredEntity)) === true
+			visible = Field.lineOfSight(from, target) === true
 			if (this.sight.size >= MAX_SIGHT_CACHE) {
 				this.sight.clear()
 			}
 			this.sight.set(key, visible)
 		}
-		if (visible || shooter === null || this.ignoredEntity !== null) {
+		if (visible || shooter === null) {
 			return visible
 		}
 		// Un corps en S ou X ne bloque jamais (départ et arrivée) ; hors de la boîte de S et X, il n'est pas sur le segment.
@@ -491,11 +486,9 @@ export interface ThreatMapOptions {
 	readonly extraDanger?: (cell: Cell) => number
 	/**
 	 * Plafond de la construction en part de `System.maxOperations` ; absent : `OPS_BUDGET.THREAT_MAP` (0,60, carte de mon tour :
-	 * elle laisse sa place à ma recherche). Plan qu'un chef calcule pour un allié en fin de tour : plafond global (`TeamPlans.ts`).
+	 * elle laisse sa place à ma recherche). Tour d'un bulbe : part relative à son compteur d'entrée (`bulbThreatMapFraction`).
 	 */
 	readonly ceilingFraction?: number
-	/** Origine affichée dans les lignes de coupure ; absent : « carte de danger ». */
-	readonly label?: string
 	/** Ennemis vivants de la carte, armés ou non ; absent : le nombre d'entrées `enemies` (les seules armées, voir `EnemyMemory`). */
 	readonly enemyCount?: number
 	/**
@@ -1924,7 +1917,7 @@ export function buildThreatMap(
 			prepared.push(enemyOptions(item, me, provider, bodies, others))
 		}
 	}
-	const label = options.label ?? "carte de danger"
+	const label = "carte de danger"
 	logPrepareCuts(label, cuts)
 
 	const ceiling = operationsCeiling(options.ceilingFraction ?? OPS_BUDGET.THREAT_MAP)

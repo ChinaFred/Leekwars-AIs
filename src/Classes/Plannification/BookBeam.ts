@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 85
+// file version: 86
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -359,7 +359,7 @@ export interface BeamEnv {
 	 * le soin d'allié et que j'ai une puce de soin ou de bouclier (`BookPlanner.ts`, `needyAllies`). Vide ou absent : la zone de tir seule.
 	 */
 	readonly needy?: readonly AllyTarget[]
-	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
+	/** Seul soutien d'allié permis (`BookOptions.allyAid`) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
 	 * Cible désignée par le chef (`BookOptions.focus`) : tant qu'elle vit dans l'état simulé, tirs principaux, candidat sans tir et progrès
@@ -373,8 +373,6 @@ export interface BeamEnv {
 	 * (invocateur inconnu) : l'ennemi ne meurt qu'à ses propres PV.
 	 */
 	readonly summoners?: ReadonlyMap<number, number>
-	/** Origine des lignes de coupure (plan d'un chef pour un allié) ; absente : « livre ». */
-	readonly cutOrigin?: string
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Invocation et bulbes simulés ; null sans puce d'invocation (faisceau inchangé). */
@@ -3438,7 +3436,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// Premier parent : le reste couvre-t-il le coût mesuré d'un nœud du niveau précédent ? Les suivants : garde par parent, plus bas.
 			if (env.budget.remainingOps() < Math.max(1, nodeOps * NODE_COST_MARGIN)) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`
-				logSearchCut(env.cutOrigin ?? "livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+				logSearchCut("livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 				break
 			}
 		}
@@ -3476,7 +3474,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
 			levels.push(levelOf(complete + 1, startOps, startMeter, true))
-			logSearchCut(env.cutOrigin ?? "livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures. Pas de `nextState` : il jouerait le tour de mes
 			// bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état suivant ne sert pas, et la
 			// part des bulbes est omise pour toutes les étapes. Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
@@ -3489,7 +3487,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			break
 		}
 		levels.push(levelOf(complete, startOps, startMeter, false))
-		if (stopped) logSearchCut(env.cutOrigin ?? "livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+		if (stopped) logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
 		if (next.length === 0 || (stopped && complete < 2)) break
 		beam = selectNodes(next, width)

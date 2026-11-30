@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 /**
  * Invocation de bulbes : ce que le moteur impose (effet, limite d'équipe, codes de retour). La DÉCISION (invoquer ou non, quand,
  * sur quelle case) est une action du plan du livre, jugée par le score du faisceau (`BookSummon.ts`), jouée par
  * `TacticalExecution.ts` : `me.summon(chip, cell, () => playBulbTurn(profil des bulbes))` (doc officielle `leekwars.d.ts`) ; la
- * fonction est l'IA du bulbe, rejouée à chacun de ses tours dans le module de l'invocateur (il y lit les ordres et les plans du
- * chef, `TeamOrders.ts`, `TeamPlans.ts`) ; sans elle le moteur renvoie -1 (`ChipClass.summon` : 65 invocations sur 65 à -1 dans
+ * fonction est l'IA du bulbe, rejouée à chacun de ses tours dans le module de l'invocateur (il y lit l'ordre de cible du chef,
+ * `TeamOrders.ts`) ; sans elle le moteur renvoie -1 (`ChipClass.summon` : 65 invocations sur 65 à -1 dans
  * les combats 55082099 à 55082504). Ce module n'importe pas `BulbTurn.ts` : `Brain/BookTurn.ts` passe l'IA du bulbe à l'exécution.
  * Moteur (`State.summonEntity`) : -2 PT, -3 recharge, -4 case hors portée, hors vue ou occupée, -5 limite d'invocations vivantes de
  * l'équipe atteinte (`Fight.SUMMON_LIMIT`, 8 selon la doc, `summonLimit`). Non vérifié en combat : l'effet `Effect.SUMMON` (14 si la

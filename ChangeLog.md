@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
 - 2026-11-30 — Journal : le tour d'un bulbe n'écrit plus que sa cible, son choix, ses opérations et ses erreurs ; J4 : 3 476 caractères par tour de bulbe, 251 après (fiche 309).
 - 2026-11-30 — Livre : le caillou d'un bulbe invoqué ne compte qu'à partir de son premier tour au contact d'un ennemi ; 8e bulbe à 15 cases : 3,5 au lieu de 8,8 (fiche 309).
 - 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
@@ -184,8 +185,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Archives Garden et messages de commit : combats et versions publiées archivés ; modèle et contrôle des messages de commit.
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
-- 2026-11-25 — Erreurs en rouge et zones sur le terrain : contexte `ERROR` en rouge ; zone accessible et zone de danger marquées avec pause (`Marker.ts`).
-- 2026-11-25 — Journalisation par contexte : fonction unique `log(texte, contexte)`, 16 contextes actifs par défaut, textes paresseux.
+- 2026-11-25 — Journalisation par contexte : `log(texte, contexte)`, 16 contextes actifs, textes paresseux ; `ERROR` en rouge ; zones accessible et de danger marquées (`Marker.ts`).
 - 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
 - 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.

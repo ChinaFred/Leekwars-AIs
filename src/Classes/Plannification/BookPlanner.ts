@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 64
+// file version: 65
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -75,8 +75,8 @@ export interface BookOptions {
 	 */
 	readonly allies?: readonly Entity[]
 	/**
-	 * Seul soutien d'allié permis (intention d'un plan du chef qui n'a pas pu être exécuté tel quel, `Team/TeamPlans.ts`) : ce
-	 * soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible.
+	 * Seul soutien d'allié permis : ce soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible. Aucun appelant en jeu
+	 * depuis la fin des plans du chef (fiches 302 et 305 : son seul auteur était l'intention d'un plan reçu) ; option gardée pour la fiche 302.
 	 */
 	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
@@ -84,8 +84,6 @@ export interface BookOptions {
 	 * mon profil.
 	 */
 	readonly bulbProfile?: LeekProfile
-	/** Origine et repli affichés dans les lignes de coupure (plan d'un chef pour un allié) ; absents : livre, plan conjoint puis plan B. */
-	readonly cutLabel?: { readonly origin: string; readonly fallback: string }
 	/** Plafond d'unités de travail (tests) ; sans lui, seul le plafond d'opérations du jeu coupe. */
 	readonly workLimit?: number
 	/** Compteur de duel (`BookStandoff.ts`) : lu seulement en posture AGGRESSIVE. */
@@ -363,8 +361,6 @@ export interface BeamRun {
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
 	const { living, eligible: enemies, focused } = bookTargets(context, options)
-	const cutOrigin = options.cutLabel?.origin ?? "livre"
-	const cutFallback = options.cutLabel?.fallback ?? "plan conjoint puis plan B"
 	if (enemies.length < living.length) {
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
@@ -376,12 +372,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// réel : la cible désignée seule, sinon tous ceux de l'état.
 	const targeted = focused === null ? enemies.length : 1
 	if (targeted > TACTICAL_LIMITS.enemies) {
-		logSearchCut(cutOrigin, `enemies bound (${targeted} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=${cutFallback}`)
+		logSearchCut("livre", `enemies bound (${targeted} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
 	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
-		logSearchCut(cutOrigin, `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
-			`${cutOperations()} repli=${cutFallback}`)
+		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
+			`${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
 	// Retours nuls sans plan : la cause est écrite (`[Book] no beam: ...`), le repli (plan conjoint puis plan B) joue. Les données tronquées
@@ -407,7 +403,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const opsStart = budget.ops()
 	const catalog = catalogFor(me)
 	if (catalog.book.items.length > MAX_BOOK_ITEMS) {
-		logSearchCut(cutOrigin, `book items bound (${catalog.book.items.length} > ${MAX_BOOK_ITEMS})`, `${cutOperations()} repli=${cutFallback}`)
+		logSearchCut("livre", `book items bound (${catalog.book.items.length} > ${MAX_BOOK_ITEMS})`, `${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
 	budget.link(catalog.book)
@@ -693,7 +689,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies, ...(needy.length === 0 ? {} : { needy }), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
+		allies, ...(needy.length === 0 ? {} : { needy }), allyAidOnly: options.allyAid, focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}
 	if (needy.length > 0) {
@@ -836,7 +832,7 @@ function checkForecast(id: number, threat: TacticalContext["threat"]): void {
  * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
  * Le plan rendu laisse les dégâts prévus de ses tours simulés suivants (`notePlannedDamage`) : la valeur d'un boost lancé sur moi ce tour
  * par mes bulbes les lit (`AllySupport.ts`). Pour l'entité qui joue (`Fight.me`), la prévision du danger de son tour 2 simulé est relue au
- * tour suivant (`checkForecast`) ; un plan qu'un chef calcule pour un allié (`TeamPlans.ts`) n'en lit ni n'en garde.
+ * tour suivant (`checkForecast`) ; un plan calculé pour une autre entité n'en lit ni n'en garde.
  */
 export function planWithBook(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): TacticalPlan | null {
 	const own = me.id === Fight.me?.id

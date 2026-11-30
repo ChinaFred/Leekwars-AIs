@@ -31,9 +31,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. Une entité non statique qui joue entre moi et le tireur
    (rang `turnOrder` lu une fois par entité, ordre cyclique ; fiche 212) aura bougé : ni ses chemins ni sa vue ne passent par sa case
    (corps parti, `departureOf`). Un corps de mon camp qui joue après lui et qu'un de ses items tue d'abord (lancers payés en PT) ne bouche
-   plus ni sa vue ni ses chemins (`bodyOption`). Carte d'un bulbe, à son tour : même règle, depuis lui. La carte qu'un chef calcule pour
-   un allié (sans appelant depuis la fiche 304) est vue depuis l'allié, sans corps parti : zones ennemies et vue ignorent son corps, pas
-   celui du chef (ni celui du tireur : le tableau ignorerait aussi le chef) ; elle repart des ennemis de ma carte, moins ceux que j'ai tués.
+   plus ni sa vue ni ses chemins (`bodyOption`). Carte d'un bulbe, à son tour : même règle, depuis lui (seule carte d'allié depuis la fiche 305).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
    cibles (`targetEnemies`), les positions ceux de tous les vivants.
@@ -87,7 +85,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   `(<p> %)` (lu par `FightSummary`) ; jamais `Operations:` ni `TURN END`, que `FightSummary` attribuerait au tour du poireau.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
-  (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
+  (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
   rien si aucun message. Un bulbe ne lit plus ses messages (fiche 304) ; son ordre lu sur le tableau du module n'est plus écrit (fiche
   309, ci-dessous). Contexte coupé : les messages ne sont même pas lus.
@@ -288,8 +286,8 @@ Lignes de journal (contexte `planning`, sauf mention) :
   (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
   `runBeam` ; sur un niveau coupé, le raffinement inachevé aussi). `selectNodes`, en fin de niveau, n'est compté dans aucun niveau. Enfin
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
-- `[Book] planning ops: <n>, plan <found|none|leader plan>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la
-  planification du tour et origine du plan.
+- `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
+  tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
 - `[Book] beam <score>: [PV avant>après combo dmg heal danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
   suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
@@ -312,8 +310,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
   comptent les coffres ; la prévision n'a pas la part des ennemis que l'enchaînement tue d'ici la fin de ce tour 2 (liste) : seule une
   ligne à `none` compare des grandeurs de même nature. `actual unknown (cell not on this turn's map | no threat map of this turn)` : pas de
-  valeur réelle. Mémoire par entité (poireau, bulbe), gardée seulement pour l'entité qui joue (`Fight.me`), jamais pour un plan d'allié du
-  chef ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
+  valeur réelle. Mémoire par entité (poireau, bulbe), gardée seulement pour l'entité qui joue (`Fight.me`) ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `used (once per fight)`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).
@@ -352,28 +349,25 @@ Garde-fous :
   actions n'est pas compté comme ayant bougé).
 - L'exécution s'arrête quand il reste moins de 1 % des opérations plus deux fois le plus gros segment déjà observé ; la recherche (livre,
   plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (`searchGlobalCap()`), le livre à
-  90 % pour un maximum de 1 M (`bookSearchCap()`) ; un bulbe allié vivant n'y retire plus rien (fiche 304).
+  90 % pour un maximum de 1 M (`bookSearchCap()`), pour toute entité (la réserve des plans d'alliés est supprimée, fiche 305).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux
-de notre éleveur, `isOurs` de `Team/TeamRoles.ts`). Il ne pose plus de réserve pour des plans d'alliés (fiche 304 : `armAllyPlansReserve`,
-`Team/AllyPlanReserve.ts`, et sa ligne `[Team] ops reserve for ally plans` sans appelant, retrait à la fiche 305) : sa recherche garde 95 %.
+de notre éleveur, `isOurs` de `Team/TeamRoles.ts`).
 
 Profils d'équipe (`exchangeProfiles`, `Team/TeamProfiles.ts`, après l'observation et l'élection, chef comme suiveur, jamais un bulbe) :
 s'il reste un autre poireau vivant de notre éleveur et que le canal existe, lecture des messages reçus (une lecture `Network.getMessages`
 de plus, indépendante du contexte `team_message`), dernière annonce de chaque auteur gardée dans le module, envoi des 9 poids
 (`kassbi-profile-1`, `sendAll`, 40 opérations). Ils ne servent plus à aucun plan ; l'échange reste en place et journalisé.
 
-Poireau suiveur (le chef élu est un autre poireau, `followerPlanning`) : journal des messages reçus, puis ordre de cible (`followerFocus`).
-Il ne lit aucun plan du chef : livre à chaque tour, sur l'état réel de son tour.
+Poireau suiveur (le chef élu est un autre poireau) : journal des messages reçus (`logTeamMessages`), puis ordre de cible (`followerFocus`) ;
+livre à chaque tour, sur l'état réel de son tour.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
 fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. Ensuite, si je suis le chef :
 ordre de l'équipe (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon règle locale ; tableau du module et, s'il reste un
-autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Il ne calcule de plan pour aucun allié (fiche 304, voie A :
-`planForAllies` et les lignes `[Team] plan sent`, `[Team] ally plans cost` sans appelant). Puis les lignes `Operations` et `RAM`.
-
-**Plan du chef reçu** : plus lu depuis la fiche 304 (`followLeaderPlan`, message `kassbi-plan-1` : code gardé sans appelant jusqu'à la fiche 305).
+autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Il ne calcule de plan pour aucun allié (plans d'alliés,
+message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis les lignes `Operations` et `RAM`.
 
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur), à chaque tour, sur l'état
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;

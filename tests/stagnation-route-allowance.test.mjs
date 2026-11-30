@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { stagnationEscape, stagnationRouteFraction } from "../dist/Classes/Plannification/TacticalStagnation.js"
 import { Budget } from "../dist/Classes/Plannification/TacticalTypes.js"
-import { setSearchReserve } from "../dist/Classes/Plannification/ExecutionBudget.js"
 import { OPS_BUDGET } from "../dist/Toolbox/Budgets.js"
 import { initLeekLogging, LogConfig, LOG_CONTEXT } from "../dist/Toolbox/Logger.js"
 
@@ -59,22 +58,6 @@ test("allowance: base 10 % per blocked turn, multiplied by the blocked turns, ca
 	assert.equal(stagnationRouteFraction(5), 0.10 * 4)
 	assert.equal(stagnationRouteFraction(500), OPS_BUDGET.STAGNATION_ROUTE_MAX)
 	assert.ok(OPS_BUDGET.STAGNATION_ROUTE_MAX <= OPS_BUDGET.TACTICAL_SEARCH && OPS_BUDGET.STAGNATION_ROUTE_MAX < OPS_BUDGET.SEARCH_GLOBAL)
-})
-
-test("the walking route search stops at the global cap minus the ally plans reserve (leader with allies to plan for)", () => {
-	// Départ à 80 % : le BFS (~50 000 ops) finit avant 95 %, pas avant 75 % (plafond du chef avec une réserve de 0,20). Budget sans garde
-	// propre : seule la limite de la route (`searchGlobalCap()`) arrête le parcours.
-	const unguarded = { tick() {}, check() {}, bound() { throw new Error("bound") } }
-	assert.equal(scenario({ turns: 2, step: 500, startOps: MAX_OPS * 0.8, budget: unguarded }).plan?.progressModel, "stagnation walk route",
-		"no reserve: the route is found")
-	setSearchReserve(0.2)
-	try {
-		const { plan, messages } = scenario({ turns: 2, step: 500, startOps: MAX_OPS * 0.8, budget: unguarded })
-		assert.equal(plan?.progressModel, "stagnation approach", "the route search is stopped at 75 %: plain approach")
-		assert.ok(messages.some((m) => m.includes("walking route search stopped by its operations allowance")), messages.join("\n"))
-	} finally {
-		setSearchReserve(0)
-	}
 })
 
 test("fight 54994953: a firing zone 26 walking cells away under a realistic allowance gives a move (afterMp > 0), not a hold", () => {

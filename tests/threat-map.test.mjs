@@ -15,7 +15,6 @@ const {
 } = await import("../dist/Classes/Context/ShotPlan.js")
 const { buildThreatMap, GeometricShotCells, MAX_THREAT_PAIRS, MAX_THREAT_WEAPONS, ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
-const { setSearchReserve } = await import("../dist/Classes/Plannification/ExecutionBudget.js")
 
 // --- mocks -----------------------------------------------------------------
 
@@ -1808,27 +1807,6 @@ test("danger map: stops at its own 60 % ceiling, below the 80 % global search ca
 		const complete = targetZoneScenario().danger
 		assert.deepEqual([complete.truncated, complete.size, complete.candidateCells], [false, 13, 13])
 	} finally {
-		globalThis.System = previous
-	}
-})
-
-test("danger map and target zone: never past the leader's search cap (95 % minus the ally plans reserve), even below their own ceilings", () => {
-	const previous = globalThis.System
-	try {
-		setSearchReserve(0.5) // plafond du chef à 45 %, sous les 60 % de la carte et les 50 % de la zone visée
-		globalThis.System = { operations: 45, maxOperations: 100 }
-		const stopped = targetZoneScenario()
-		assert.deepEqual([stopped.danger.truncated, stopped.danger.size], [true, 0])
-		assert.equal(buildTargetZone(stopped.me, [stopped.input], 1).truncated, true)
-		globalThis.System.operations = 44
-		const open = targetZoneScenario()
-		assert.deepEqual([open.danger.truncated, open.danger.size], [false, 13])
-		assert.equal(buildTargetZone(open.me, [open.input], 1).truncated, false)
-		setSearchReserve(0)
-		globalThis.System.operations = 45
-		assert.equal(targetZoneScenario().danger.truncated, false, "no reserve: only the map's own 60 % ceiling applies")
-	} finally {
-		setSearchReserve(0)
 		globalThis.System = previous
 	}
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -15,7 +15,7 @@ import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  * numérique : pas de canal, chacun applique la règle locale de `TeamOrders.ts`. Pas de type de repli : `ATTACK` est une demande
  * d'attaque, que l'IA d'un allié d'un autre éleveur pourrait suivre.
  * Journal (contexte `TEAM_MESSAGE`) : `logTeamMessages` affiche les messages reçus au tour d'un poireau suiveur (un bulbe ne lit plus
- * ses messages depuis la fiche 304), `logBoardMessage` l'ordre qu'un bulbe lit sur le tableau (ou un plan, lu par `TeamPlans.ts`).
+ * ses messages depuis la fiche 304), `logBoardMessage` l'ordre lu sur le tableau du module.
  */
 export interface Received {
 	readonly author: number
