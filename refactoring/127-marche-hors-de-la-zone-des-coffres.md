@@ -10,7 +10,7 @@ depend_de: [307, 126]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 127 · La marche vers la zone de tir contourne la zone d'un coffre vivant
 

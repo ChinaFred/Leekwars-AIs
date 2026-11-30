@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 64
+// file version: 65
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
-import { chestDangerOf } from "../Context/ChestDanger.js"
+import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
@@ -434,8 +434,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
 	// danger SANS coffre, le terme de coffre est rajouté à toute case (zone du tour 1 ou case simulée) par `dangerAt`. Les parts par
-	// ennemi (`breakdownAt`, sans coffre) servent à retirer du danger un ennemi mort (`BeamEnv.partAt`).
-	const chestDanger = chestDangerOf(aliveChests(), me.maxLife)
+	// ennemi (`breakdownAt`, sans coffre) servent à retirer du danger un ennemi mort (`BeamEnv.partAt`). La même zone ferme la marche du
+	// progrès (`BeamEnv.chestZone`, fiche 127).
+	const chests = aliveChests()
+	const chestDanger = chestDangerOf(chests, me.maxLife)
+	const chestZone = chestZoneOf(chests)
 	const known = new Map<number, KnownDanger>()
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
@@ -695,7 +698,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies, ...(needy.length === 0 ? {} : { needy }), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
+		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), allyAidOnly: options.allyAid, cutOrigin,
+		focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}
 	if (needy.length > 0) {

@@ -5,6 +5,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 ## 2026-11
 
 - 2026-11-30 — Livre : aux tours simulés, l'ennemi avance de son avance nette observée (2 derniers tours, 0 à ses PM), plus de tous ses PM après une approche ni de recul simulé (fiche 214).
+- 2026-11-30 — Livre : la marche vers la zone de tir contourne la zone d'un coffre vivant ; 55129193 : Kassbi ne reste plus 64 tours sur la même case (fiche 127).
 - 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
 - 2026-11-30 — Camps lus par le jeu (`side`) : en battle royale, un autre ennemi n'est plus l'allié du tireur (items multipliés) ni du porteur d'un bouclier relancé (fiche 213).
 - 2026-11-30 — Carte de danger : un corps qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin ; 55121536 : 391,5 au lieu de 153,6 (fiche 212).
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
 - 2026-11-24 — Repli positionnel et soin opportuniste : repli selon la distance ; soin après les tirs, sauté si tirer rapporte plus de 2× le soin.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
-- 2026-11-24 — Journalisation des erreurs : rapport structuré (fichier, fonction, message, pile), erreur relancée après journalisation.
-- 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils ; `planAct`, `Kassbi_Class.ts` (`turn()`), modèle de danger.
+- 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils, `planAct`, `turn()`, modèle de danger ; erreurs journalisées (fichier, fonction, pile) puis relancées.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

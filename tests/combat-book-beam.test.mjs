@@ -34,11 +34,12 @@ const cure = (heal = 40) => chip(13, "cure", 4, 2, [feature(2, heal, heal)])
  * Grille ouverte 25 x 11 ; `danger(cell)` : carte de danger du jeu ; ennemis : `[x, y, life, extra]` ; `threats(cell)` : parts par ennemi
  * `[[id, dégâts], ...]` (`ThreatMap.breakdownAt`), ajoutées au danger de la case.
  */
-function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, threats = () => [], turn = 1, effects = [], walls = [] } = {}) {
+function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, threats = () => [], turn = 1, effects = [], walls = [],
+	width = 25, height = 11, chests = [] } = {}) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
-	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
+	for (let x = 0; x < width; x++) for (let y = 0; y < height; y++) cells.set(`${x},${y}`, { id: y * width + x, x, y, empty: true, obstacle: false, entity: null })
 	for (const [x, y] of walls) cells.get(`${x},${y}`).obstacle = true
 	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
 	const weapon = gun()
@@ -52,7 +53,14 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chi
 		enemy.cell.entity = enemy
 		return enemy
 	})
-	globalThis.Fight = { turn, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes, getAllies: () => [me] }
+	// Coffres `[x, y, life]` (classe `Chest`, hors des ennemis : `Targets.ts`) : vivants dans `getAliveEnemies` comme dans le jeu.
+	const irons = chests.map(([x, y, hp], i) => {
+		const chest = Object.assign(Object.create(Chest.prototype), { id: 50 + i, name: "iron_chest", life: hp, maxLife: hp, mp: 0, tp: 0, weapons: [], chips: [],
+			effects: [], launchedEffects: [], cell: cells.get(`${x},${y}`) })
+		chest.cell.entity = chest
+		return chest
+	})
+	globalThis.Fight = { turn, me, getAliveEnemies: () => [...foes, ...irons].filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes, getAllies: () => [me] }
 	const reachable = computeReachableCells(me, me.mp, turn)
 	const threat = new ThreatMap(me.id, turn, new Map([...reachable.entries()].map(({ cell, cost }) => {
 		const breakdown = threats(cell).map(([enemyId, damage]) => ({ enemyId, name: `#${enemyId}`, damage }))
@@ -60,7 +68,7 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, strength = 0, chi
 	})),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
 	const profile = new LeekProfile()
-	return { me, foes, profile, context: { reachable, threat }, cells }
+	return { me, foes, irons, profile, context: { reachable, threat }, cells }
 }
 const names = (run, step) => step.combo.items.map((i) => run.catalog.book.items[i].ref.name)
 
@@ -2735,9 +2743,9 @@ const supportWorld = ({ allyLife = 100, chips = [cure()], walls = [] } = {}) => 
 	return { ...w, ally }
 }
 const crow = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
-/** Pas de marche de chaque case de la grille (cases libres) à l'ensemble `goals` : parcours en largeur indépendant du livre. */
-const walkFrom = (w, goals) => {
-	const blocked = (cell) => cell.obstacle || (cell.entity !== null && cell.entity !== w.me)
+/** Pas de marche de chaque case de la grille (cases libres, hors `closed`) à l'ensemble `goals` : parcours en largeur indépendant du livre. */
+const walkFrom = (w, goals, closed = () => false) => {
+	const blocked = (cell) => cell.obstacle || (cell.entity !== null && cell.entity !== w.me) || closed(cell)
 	const dist = new Map()
 	const queue = []
 	for (const cell of goals) if (!blocked(cell) && !dist.has(cell.id)) { dist.set(cell.id, 0); queue.push(cell) }
@@ -2825,4 +2833,56 @@ test("support walk (fiche 126): the zone follows the launch pattern and the line
 	assert.equal(walk.get(w.me.cell.id), 5, "(6,5) to (6,0)")
 	for (const step of noShot(run)) assert.equal(step.outcome.progress, 5 - walk.get(step.finalCell.id), step.key)
 	assert.equal(run.result.best.steps[0].outcome.progress, 3)
+})
+
+// Fiche 127 : la route du progrès (marche vers la zone de tir ou de soutien) ne traverse aucune case sous le danger forfaitaire d'un coffre
+// vivant (`chestDangerOf`, portée `CHEST_REACH` = 7), et la zone n'en garde aucune. Monde inspiré du tour 14 du combat 55129193 (grille ouverte
+// 34 x 21) : moi en (13,10) à 5 PM, coffre en (20,9), à 8 cases (juste hors de sa portée), ennemi en (28,10). Chaque pas qui rapproche de la
+// zone de tir entre dans celle du coffre ; le détour par le sud la contourne. Avant : la route passait par le coffre, chaque pas du détour
+// avait un progrès nul ou négatif, et le meilleur tour restait sur (13,10) (note 0, aux profondeurs 1 et 3).
+const CHEST_STEPS = 7
+/** Plan du livre (profondeur 1) dans le monde du coffre ; `chest` null : sans coffre. La classe `Chest` du jeu n'existe que pendant le plan. */
+const chestRun = ({ chest = [20, 9], enemy = [28, 10] } = {}) => {
+	globalThis.Chest = class Chest {}
+	try {
+		const w = world({ me: [13, 10], mp: 5, enemies: [[...enemy, 1000]], width: 34, height: 21, chests: chest === null ? [] : [[...chest, 4848]] })
+		return { w, run: planBeam(w.me, w.context, w.profile, { depth: 1 }) }
+	} finally {
+		delete globalThis.Chest
+	}
+}
+const underChest = (w) => (cell) => w.irons.some((chest) => crow(cell, chest.cell) <= CHEST_STEPS)
+/** Progrès attendu de chaque case : pas de marche (hors `closed`) de ma case à la zone de tir (arme, portée 1 à 6) moins ceux de la case ; 0 sans route. */
+const walkProgress = (w, closed) => {
+	const walk = walkFrom(w, zoneOf(w, w.foes[0].cell, 1, 6), closed)
+	const start = walk.get(w.me.cell.id)
+	return { start, expected: (cell) => start === undefined || !walk.has(cell.id) ? 0 : start - walk.get(cell.id) }
+}
+
+test("chest walk (fiche 127): the walk toward the firing zone goes around the zone of a living chest; the chosen step has a positive progress", () => {
+	const { w, run } = chestRun()
+	assert.equal(crow(w.me.cell, w.irons[0].cell), 8, "just out of the chest reach")
+	const { start, expected } = walkProgress(w, underChest(w))
+	assert.equal(start, 23, "detour of 23 steps (straight: 9)")
+	for (const step of noShot(run)) assert.equal(step.outcome.progress, expected(step.finalCell), step.key)
+	const first = run.result.best.steps[0]
+	assert.equal(first.outcome.damage, 0)
+	assert.ok(first.outcome.progress > 0, `the chosen step walks the detour (before: it stays on its cell): ${first.key}`)
+	assert.ok(!underChest(w)(first.finalCell), `out of the chest reach: ${first.key}`)
+})
+
+test("chest walk (fiche 127), guard: without a chest the walk is unchanged (straight route, all cells open)", () => {
+	const { w, run } = chestRun({ chest: null })
+	const { start, expected } = walkProgress(w)
+	assert.equal(start, 9)
+	for (const step of noShot(run)) assert.equal(step.outcome.progress, expected(step.finalCell), step.key)
+	assert.equal(run.result.best.steps[0].outcome.progress, 5, "five steps east, straight")
+})
+
+test("chest walk (fiche 127): a firing zone entirely under the chest leaves no route, every progress is 0", () => {
+	// Coffre contre l'ennemi : toute case à 6 au plus de l'ennemi est à 7 au plus du coffre.
+	const { w, run } = chestRun({ chest: [27, 10] })
+	assert.ok(zoneOf(w, w.foes[0].cell, 1, 6).every(underChest(w)), "the whole firing zone is under the chest")
+	assert.ok(noShot(run).length > 0)
+	for (const step of noShot(run)) assert.equal(step.outcome.progress, 0, step.key)
 })

@@ -1,13 +1,14 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 
 /**
  * Grille de marche du faisceau (progrès, `TurnOutcome.progress`) : la case de chaque coordonnée (`Field.cellFromXY`), praticable ou non,
  * et les identifiants de ses voisines praticables (4-connexité, `MOVE_NEIGHBOR_OFFSETS`), lus au premier besoin et gardés pour
  * toute la recherche. Praticable comme pour `computeReachableCells` : ni obstacle, ni occupée par une autre entité que `selfId` (terrain du
- * tour réel, qui ne bouge pas pendant la planification). Une case n'est lue qu'une fois ; ses coordonnées sont gardées (ni `x` ni `y`
- * relus).
+ * tour réel, qui ne bouge pas pendant la planification), et hors de `closed` : zone d'un coffre vivant (`chestZoneOf`, fiche 127), que la
+ * route du progrès ne traverse pas et où la zone de tir ou de soutien ne garde aucune case. Une case n'est lue qu'une fois ; ses
+ * coordonnées sont gardées (ni `x` ni `y` relus).
  */
 export class WalkGrid {
 	/** Voisines praticables par identifiant de case (`neighbors`) ; absent : pas encore lues. */
@@ -17,7 +18,7 @@ export class WalkGrid {
 	private readonly ys: number[] = []
 	private readonly open: boolean[] = []
 
-	constructor(private readonly selfId: number) {}
+	constructor(private readonly selfId: number, private readonly closed: ((x: number, y: number) => boolean) | null = null) {}
 
 	/** Case de la carte aux coordonnées, ou null hors carte. */
 	cellAt(x: number, y: number): Cell | null {
@@ -31,7 +32,7 @@ export class WalkGrid {
 				const entity = cell.entity
 				this.xs[id] = x
 				this.ys[id] = y
-				this.open[id] = !cell.obstacle && (entity === null || entity.id === this.selfId)
+				this.open[id] = !cell.obstacle && (entity === null || entity.id === this.selfId) && (this.closed === null || !this.closed(x, y))
 			}
 		}
 		return cell
