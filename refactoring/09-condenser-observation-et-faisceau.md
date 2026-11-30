@@ -10,7 +10,7 @@ depend_de: [06]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 09 · Condenser `docs/observation-et-faisceau.md` pour redonner de la marge à son budget
 
