@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -15,9 +15,8 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, logTurnRam, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { armAllyPlansReserve } from "../Team/AllyPlanReserve.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
-import { followerPlanning, planForAllies } from "../Team/TeamPlans.js"
+import { followerPlanning } from "../Team/TeamPlans.js"
 import { issueOrders, publishOrders } from "../Team/TeamOrders.js"
 import { exchangeProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
@@ -44,9 +43,8 @@ function operations(): number {
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
  * propre soin : le score le compare aux tirs. Chaque poireau annonce ses poids à l'équipe et garde ceux annoncés par les autres
- * (`Team/TeamProfiles.ts`). En fin de tour, le chef calcule aussi un plan pour chacun de ses bulbes et le lui envoie
- * (`Team/TeamPlans.ts`). Un poireau suiveur ne reçoit ni ne lit de plan : il cherche le sien à chaque tour, sur l'état réel, avec
- * la cible désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
+ * (`Team/TeamProfiles.ts`). Le chef ne calcule de plan pour personne (fiche 304, voie A) : chaque bulbe (`Team/BulbTurn.ts`) et chaque
+ * poireau suiveur cherchent le leur à leur tour, sur l'état réel, avec la cible désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
@@ -56,11 +54,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
 		startTurnSpeech()
-		// Chef élu ce tour (règle déterministe sur l'état visible) : avant toute recherche, car s'il a un bulbe allié vivant sa recherche
-		// (carte de danger, boost de PM, livre, plan B) s'arrête à `SEARCH_GLOBAL` moins la réserve de ses plans d'alliés.
+		// Chef élu ce tour (règle déterministe sur l'état visible) : un suiveur lit son ordre de cible, le chef publie le sien en fin de tour.
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
 		const leading = leaderId === null || leaderId === me.id
-		guarded(FILE, "allyPlansReserve", () => armAllyPlansReserve(me, leading))
 		// Avant `observeTurn` : il ouvre le tour dans l'historique, `lastDealt` serait alors celui du tour qui commence (0).
 		const dealtLastTurn = actionHistory.lastDealt
 		observeTurn(me)
@@ -91,30 +87,24 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			bulbProfile
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : team?.plan ? "leader plan" : "found"}`, LOG_CONTEXT.OPERATIONS)
-		const searchEnd = operations()
 		// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours, avec le profil des bulbes.
 		if (plan !== null) executeTacticalPlan(me, plan, () => playBulbTurn(bulbProfile))
 		else planAct(me, leekProfile, context)
 		// L'invocation d'un bulbe est une action du plan du livre (`BookSummon.ts`) : jamais hors plan, ni au repli.
 		equipOpeningWeapon(me, plan, mpStart)
-		// Mon tour est clos AVANT les ordres et les plans d'alliés (qui vont jusqu'à `TEAM_PLANS`) : si la limite d'opérations du moteur
-		// tombe pendant un plan d'allié, mes PV de fin de tour, l'historique et les paroles sont déjà faits.
+		// Mon tour est clos (PV de fin de tour, historique, paroles) avant l'ordre de l'équipe.
 		recordMyTurnEnd(me)
 		actionHistory.end()
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés. La salutation passe la première (`say` coûte 1 PT).
 		guarded(FILE, "greeting", () => greetOnce(me))
 		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))
-		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message).
+		// Chef : la cible de son plan devient l'ordre de l'équipe (bulbes : tableau du module ; poireaux : message). Il ne calcule de plan pour
+		// aucun allié : chaque bulbe cherche le sien à son tour (`Team/BulbTurn.ts`).
 		if (leading) {
-			const issued = guarded(FILE, "publishOrders", () => {
+			guarded(FILE, "publishOrders", () => {
 				const { orders, source } = issueOrders(me, plan?.target ?? null)
 				publishOrders(orders, source)
-				return orders
 			})
-			// Chef : un plan pour chaque bulbe allié (profil des bulbes), envoyé (tableau et message), avec les opérations qui restent
-			// (`Team/TeamPlans.ts`) ; l'exécution de mon plan et la clôture du tour (depuis la fin de ma recherche) comptent dans la
-			// réserve du tour suivant.
-			guarded(FILE, "planForAllies", () => planForAllies(me, bulbProfile, issued?.focus ?? null, plan === null ? 0 : operations() - searchEnd))
 		}
 		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
 		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).

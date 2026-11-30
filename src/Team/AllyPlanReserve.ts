@@ -1,11 +1,15 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { searchGlobalCap, setSearchReserve } from "../Classes/Plannification/ExecutionBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { isAllySummon, isOurs } from "./TeamRoles.js"
 
 /**
+ * SANS APPELANT depuis la fiche 304 (voie A : le chef ne calcule plus de plan pour ses bulbes, `armAllyPlansReserve` n'est plus appelé ;
+ * la réserve reste à 0 et sa recherche à `SEARCH_GLOBAL`). Seule la levée (`releaseAllyPlansReserve`, sans effet) reste au tour d'un bulbe.
+ * Retrait : fiche 305, après validation en combat.
+ *
  * RÉSERVE DES PLANS D'ALLIÉS. Le chef calcule en fin de tour un plan pour chaque bulbe allié (`Team/TeamPlans.ts`, plafond `TEAM_PLANS`) ;
  * sa propre recherche, plafonnée à `SEARCH_GLOBAL` (0,95 du total), pouvait déjà tout prendre (combat 55085491 tour 1 : 2 831 302 ops de
  * planification, 96,7 % au total) : plan d'allié refusé ou coupé, l'allié joue sans plan du chef. Le chef qui a au moins un bulbe allié

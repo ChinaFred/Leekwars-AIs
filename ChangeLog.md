@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Bulbes : chaque bulbe cherche son plan à son tour, sur l'état réel ; le chef ne calcule plus leurs plans ni de réserve, sa recherche garde 95 % (fiche 304, voie A).
 - 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
 - 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
 - 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
@@ -182,8 +183,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Erreurs en rouge et zones sur le terrain : contexte `ERROR` en rouge ; zone accessible et zone de danger marquées avec pause (`Marker.ts`).
 - 2026-11-25 — Journalisation par contexte : fonction unique `log(texte, contexte)`, 16 contextes actifs par défaut, textes paresseux.
 - 2026-11-25 — Carte de danger (collecte seule) : dégâts potentiels des ennemis par case atteignable, plafond de 8 000 paires.
-- 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour.
-- 2026-11-25 — Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
+- 2026-11-25 — Log des opérations (`Operations: n/max (x %)` en fin de tour) ; cases atteignables (collecte seule) : parcours en largeur borné par les PM, 500 cases.
 - 2026-11-25 — Mémoire de l'adversaire (collecte seule) : items observés, cooldowns suivis, journal borné des coups.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
 - 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 % ; soin et repli préventifs quand l'ennemi est proche.

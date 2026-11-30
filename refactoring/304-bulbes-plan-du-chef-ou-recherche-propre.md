@@ -10,7 +10,7 @@ depend_de: [303, 01, 101, 106]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: oui
-etat: a-faire
+etat: fait
 ---
 # 304 · Bulbes : décider sur mesures entre le plan du chef et la recherche propre
 

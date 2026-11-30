@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -9,20 +9,20 @@ import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { releaseAllyPlansReserve } from "./AllyPlanReserve.js"
-import { followerTarget, receiveLeaderPlan } from "./TeamPlans.js"
+import { followerFocus } from "./TeamOrders.js"
 import { electLeader, isAllySummon, teamMembers } from "./TeamRoles.js"
 
 const FILE = "src/Team/BulbTurn.ts"
 
 /**
  * Tour du bulbe, fonction passée à `me.summon` (`BulbSummoning.ts`) avec le profil des bulbes : elle s'exécute dans le module de
- * l'invocateur. Même logique qu'un poireau suiveur : plan du chef d'abord (`TeamPlans.ts`, lu sur le tableau de l'invocateur ou
- * par message), exécuté s'il vaut encore, sinon sa cible guide son propre livre ; sans plan : ordre du chef (cible désignée, lue sur le tableau de l'invocateur,
- * `TeamOrders.ts`), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui frappe), qui choisit entre frapper, se
- * soigner et soigner un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du livre : plan B (`planAct`). Le bulbe
- * n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Observation légère (`observeForBulb`), faite seulement quand il cherche
- * lui-même (plan du chef absent ou périmé) : la mémoire est celle de l'invocateur. Il partage le module du chef, donc la réserve des
- * plans d'alliés (`AllyPlanReserve.ts`) : il ne planifie pour personne, elle est levée avant sa recherche. Son compteur ne repart pas
+ * l'invocateur. Comme un poireau suiveur, il cherche son plan à chaque tour, sur l'état réel de son tour (fiche 304, voie A : le chef ne
+ * calcule plus de plan pour lui, il n'en lit aucun) : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la
+ * mémoire de l'invocateur), cible désignée par le chef (`followerFocus` : ordre lu sur le tableau du module, sinon par message, sinon règle
+ * locale ; touchable ce tour, le livre ne vise qu'elle), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui
+ * frappe), qui choisit entre frapper, se soigner et soigner ou booster un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du
+ * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. La réserve des plans d'alliés
+ * (`AllyPlanReserve.ts`) n'est plus posée par le chef (retrait : fiche 305) ; elle est levée avant sa recherche. Son compteur ne repart pas
  * de zéro (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
  * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels.
  */
@@ -36,18 +36,11 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const me = Fight.me
 			// Le bulbe ne peut être chef, même si le jeu ne le marque pas comme invocation.
 			const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))
-			// Plan du chef d'abord : s'il se lie, il est exécuté sans observation (ni zone ni carte lues ; le compteur reporté au bulbe
-			// suivant de la manche en est allégé). Sinon seulement, observation puis cible, qui lit la zone atteignable.
-			const leader = leaderId === null ? null : guarded(FILE, "receiveLeaderPlan", () => receiveLeaderPlan(me, leaderId, true))
-			if (leader?.plan) {
-				log(() => `[Team] bulb #${me.id}: leader #${leaderId}, leader plan`, LOG_CONTEXT.STRATEGY)
-				executeTacticalPlan(me, leader.plan)
-				return
-			}
 			const max = typeof System === "undefined" ? Number.POSITIVE_INFINITY : System.maxOperations
 			const context = { ...observeForBulb(me, bulbThreatMapFraction(entry, max)), hitMe: teamTargetRule }
-			const focus = leader === null ? undefined
-				: guarded(FILE, "followerTarget", () => followerTarget(me, leaderId!, leader.intent, context.reachable, true)) ?? undefined
+			// Après l'observation : la cible désignée n'est imposée que si elle est touchable depuis la zone atteignable.
+			const focus = leaderId === null ? undefined
+				: guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable, true)) ?? undefined
 			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${focus ?? "free"}`, LOG_CONTEXT.STRATEGY)
 			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
 				...enemyModelOptions(), focus,
