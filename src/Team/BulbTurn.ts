@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -16,7 +16,7 @@ const FILE = "src/Team/BulbTurn.ts"
 /**
  * Tour du bulbe, fonction passée à `me.summon` (`BulbSummoning.ts`) avec le profil des bulbes : elle s'exécute dans le module de
  * l'invocateur. Même logique qu'un poireau suiveur : plan du chef d'abord (`TeamPlans.ts`, lu sur le tableau de l'invocateur ou
- * par message), exécuté s'il vaut encore, sinon son intention (cible, soutien d'allié) guide son propre livre ; sans plan : ordre du chef (cible désignée, lue sur le tableau de l'invocateur,
+ * par message), exécuté s'il vaut encore, sinon sa cible guide son propre livre ; sans plan : ordre du chef (cible désignée, lue sur le tableau de l'invocateur,
  * `TeamOrders.ts`), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui frappe), qui choisit entre frapper, se
  * soigner et soigner un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du livre : plan B (`planAct`). Le bulbe
  * n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Observation légère (`observeForBulb`) : la mémoire est celle de
@@ -43,7 +43,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 				return
 			}
 			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
-				...enemyModelOptions(), focus: team?.focus, allyAid: team?.allyAid,
+				...enemyModelOptions(), focus: team?.focus,
 				allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 			}))
 			if (plan !== null) executeTacticalPlan(me, plan)

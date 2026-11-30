@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
@@ -31,8 +31,8 @@ const FILE = "src/Team/TeamPlans.ts"
  *
  * À son tour, le bulbe (`followLeaderPlan`) EXÉCUTE le plan s'il vaut encore : même tour, allié sur la case prévue, ennemis aux
  * cases prévues et cible vivante, PT et PM suffisants, puces prêtes et armes connues (puces, armes, cible, alliés et cases sont
- * reliés à ses objets du tour par leur `id` et leurs coordonnées). Sinon il S'EN INSPIRE : son propre livre reprend l'INTENTION du
- * plan, même cible (si elle est touchable) et même soutien d'allié (soin ou boost du même poireau, seul soutien d'allié permis).
+ * reliés à ses objets du tour par leur `id` et leurs coordonnées). Sinon il S'EN INSPIRE : son propre livre reprend la CIBLE du
+ * plan (si elle est touchable) ; son soutien d'allié (soin ou boost) n'est pas imposé, le score le choisit sur les PV réels.
  * Hypothèses non vérifiées en combat : PT d'un allié hors de son tour (le plus grand `tp` vu), ordre de jeu, coût en opérations.
  */
 const TAG = "kassbi-plan-1"
@@ -79,7 +79,7 @@ export interface SentFollowUp {
 	readonly usefulDamage: number
 }
 
-/** Intention d'un plan : ce dont l'allié s'inspire quand il ne peut pas l'exécuter tel quel. */
+/** Intention d'un plan : ce dont l'allié s'inspire quand il ne peut pas l'exécuter tel quel. `aid` n'est plus lu (fiche 302). */
 export interface PlanIntent {
 	readonly target: number
 	readonly aid: { readonly allyId: number; readonly kind: AidKind } | null
@@ -393,19 +393,18 @@ export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): {
 		return { plan: bound.plan, intent: null, reason: "leader plan" }
 	}
 	const intent = intentOf(sent)
-	log(() => `[Team] leader plan for #${me.id}: ${bound.reason}, own plan inspired by it (target #${intent.target}` +
-		`${intent.aid === null ? "" : `, ally ${intent.aid.kind} #${intent.aid.allyId}`})`, LOG_CONTEXT.STRATEGY)
+	log(() => `[Team] leader plan for #${me.id}: ${bound.reason}, own plan inspired by it (target #${intent.target})`, LOG_CONTEXT.STRATEGY)
 	return { plan: null, intent, reason: bound.reason }
 }
 
 /**
  * Ce que le suiveur ou le bulbe donne à son tour : le plan du chef à exécuter (`plan`), sinon de quoi construire le sien, la cible
- * (intention du plan si elle est touchable, sinon l'ordre de cible, `followerFocus`) et le seul soutien d'allié permis (`allyAid`).
- * D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans effet sur le jeu.
- * `leaderPlan` faux (poireau suiveur) : aucun plan du chef n'est lu, seul l'ordre de cible ; `plan` est null, `allyAid` absent.
+ * (intention du plan si elle est touchable, sinon l'ordre de cible, `followerFocus`). Aucun soutien d'allié n'est imposé : le livre
+ * le choisit par le score, sur les PV réels. D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans
+ * effet sur le jeu. `leaderPlan` faux (poireau suiveur) : aucun plan du chef n'est lu, seul l'ordre de cible ; `plan` est null.
  */
 export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean, leaderPlan = true): {
-	readonly plan: TacticalPlan | null; readonly focus?: number; readonly allyAid?: { readonly allyId: number; readonly kind: AidKind }
+	readonly plan: TacticalPlan | null; readonly focus?: number
 } {
 	guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
 	if (!leaderPlan) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }
@@ -414,5 +413,5 @@ export function followerPlanning(me: Me, leaderId: number, reachable: ReachableC
 	if (leader.intent === null) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }
 	const target = aliveEnemies().find((enemy) => enemy.id === leader.intent!.target && enemy.life > 0)
 	const focus = target !== undefined && focusInReach(me, target, reachable) ? target.id : undefined
-	return { plan: null, focus, allyAid: leader.intent.aid ?? undefined }
+	return { plan: null, focus }
 }

@@ -180,6 +180,41 @@ test("bulb: a plan made stale by an enemy move inspires its own plan (same targe
 	assert.ok(actions.includes("shoot"))
 })
 
+// Fiche 302, commit 1. Plan reçu qui ne se lie pas (ennemi listé à une autre case) et dont le soutien prévu est un boost de Kassbi ;
+// Kassbi est blessé après son tour, le bulbe a une puce de soin prête (2 PT). Avant : le seul soutien permis était le boost prévu
+// (`allyAidOnly`), le bulbe tirait deux fois sans soigner. Son livre choisit sur les PV réels : soin (30 PV) puis deux tirs, 10 PT.
+test("bulb: a stale leader plan that planned a boost does not forbid healing the wounded leader; the book heals when it scores best", () => {
+	const { world, ally } = teamWorld()
+	const bandage = { id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
+		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] }
+	ally.chips = [bandage]
+	captureLines(kassbi.turn)
+	plans.resetTeamPlans()
+	world.me.life = 100
+	const sent = {
+		turn: 3, leader: world.me.id, ally: ally.id, origin: [5, 7], target: world.enemy.id, shot: [5, 7], destination: [5, 7], beforeMp: 0, afterMp: 0,
+		tpUsed: 8, segments: [[ally.weapon.id, 2]], chips: [], chipAims: [], protection: [], boosts: [], tpGain: 0, mpBoost: -1, mpGain: 0,
+		supports: [[301, world.me.id, "boost"]], enemies: [[world.enemy.id, 11, 5]], laserAllies: [], usefulDamage: 45, danger: 0, score: 45
+	}
+	const { lines, actions } = withNetwork({ inbox: () => [teamMessage(world.me.id, plans.encodePlan(sent))] }, () => playAs(world, ally, () => {
+		ally.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= ally.tp && ally.distance(target) >= chip.minRange &&
+			ally.distance(target) <= chip.maxRange
+		ally.useChip = (chip, target) => {
+			world.actions.push(`heal:${target.id}`)
+			ally.tp -= chip.cost
+			chip.currentCooldown = chip.cooldown
+			target.life = Math.min(target.maxLife, target.life + 30)
+			return 1
+		}
+		playBulb()
+	}))
+	assert.ok(lines.includes("[Team] leader plan for #9: enemies moved, own plan inspired by it (target #2)"), "planned boost not announced as followed\n" + teamLines(lines))
+	const chosen = lines.find((text) => text.startsWith("[Book] chosen")) ?? ""
+	assert.match(chosen, / ally heal:bandage>#1 /, chosen)
+	assert.deepEqual(actions.filter((action) => action !== "move"), ["heal:1", "shoot", "shoot"], `${teamLines(lines)}\n${chosen}`)
+	assert.equal(world.me.life, 130)
+})
+
 /** Plan du chef pour le poireau #9 tel qu'il voyageait par message : 1 PM vers (5,6), `shots` tirs sur l'ennemi #2 resté en (10,5). */
 const leekPlanMessage = (world, ally, shots) => teamMessage(world.me.id, plans.encodePlan({
 	turn: 3, leader: world.me.id, ally: ally.id, origin: [5, 7], target: world.enemy.id, shot: [5, 6], destination: [5, 6], beforeMp: 1, afterMp: 0,
