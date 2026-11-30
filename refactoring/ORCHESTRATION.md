@@ -95,6 +95,10 @@ suite, chaque agent `developpeur` dans son répertoire git). Arguments :
 
 ## Pièges rencontrés
 
+- **Ne pousser que la branche de session** (`ccr-0456101e-5seoxz`) et `Master` sur demande. Le 30 novembre, la branche
+  `refactoring/113-baisse-nette-en-attente` a été poussée par erreur ; sa suppression a été refusée (proxy, 403) : à supprimer à la
+  main sur GitHub. Son contenu est gardé dans `refactoring/outils/patches/113-baisse-nette.patch`.
+
 - **Avant tout déploiement**, vérifier `git log -1 --format=%B -- src` : Garden publie ce commit, il doit porter `Version:` et
   `Stratégie:`. Si c'est une fusion sans ces lignes, poser par-dessus un petit commit réel qui les porte (comme `f0b5f68` pour J1)
   et avancer `Master` dessus en avance rapide. Après un refus du hook pendant une fusion, vérifier `ls .git/MERGE_HEAD` avant
