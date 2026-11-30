@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : marge absolue de 100 000 opérations sous le maximum (plafond 0,90 à 1 M, 0,95 inchangé à 2 et 3 M) ; le repli gelé garde son plafond.
 - 2026-11-30 — Livre : un tour simulé n'est pas ouvert quand tous ses nœuds ont le même tour 1 (il ne changerait pas le tour joué) ; même tour joué, moins d'opérations.
 - 2026-11-30 — Livre : le 3e tour simulé n'est plus refusé au-delà de 30 % des opérations dépensées ; seul le budget le borne (garde par parent).
 - 2026-11-30 — Livre : garde par parent ; un tour simulé arrêté ou coupé en cours est gardé sur ses parents complets (au moins 2) au lieu d'être jeté ; marge du premier parent 0,55 → 1,0.

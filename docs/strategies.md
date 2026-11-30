@@ -65,7 +65,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 
 ### Profondeur et budget du faisceau
 - Niveau 1 toujours complet ; niveaux 2 et 3 **toujours tentés** (`worthDeepening`, seul `deepen: false` l'interdit), bornés par le seul budget (règle des 30 % retirée). Pas de niveau de plus si le meilleur tour 1 gagne (`skipped level 2: turn 1 wins the fight`) ou si tous les nœuds ont le même tour 1, un seul nœud compris (`unanimous turn 1`) : il ne changerait pas le tour joué.
-- Budget du faisceau depuis sa création : `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`), toujours borné par `searchGlobalCap()`. Valeurs : « Budgets d'opérations ». La coupure journalise `operations reserve (book fraction)` ou `(global cap)`. Politique de budget non mesurée en combat.
+- Budget du faisceau depuis sa création : `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`), toujours borné par `bookSearchCap()`. Valeurs : « Budgets d'opérations ». La coupure journalise `operations reserve (book fraction)` ou `(global cap)`. Politique de budget non mesurée en combat.
 - Garde par parent (`runBeam`) : un niveau suivant s'ouvre si le reste couvre le coût mesuré d'un nœud du niveau précédent × `NODE_COST_MARGIN` = 1,0, puis développe ses parents dans l'ordre tant que le reste couvre le plus cher déjà développé. Arrêté ou coupé en cours, il est gardé sur ses parents complets s'il en a au moins 2 ; sinon le niveau précédent reste.
 - **Duel** (`BookStandoff.ts`) : sur `STANDOFF_WINDOW` = 6 débuts de tour, mes PV n'ont pas baissé, j'ai infligé au moins `STANDOFF_MIN_NET_FRACTION` = 15 % des PV max adverses, et leurs PV ont pourtant baissé de moins de 15 %.
 - En duel : limite létale × (1 + `STANDOFF_ACCEPT_STEP` 0,25 par tour au-delà de la fenêtre), au plus `STANDOFF_ACCEPT_MAX` = 2,0 ; un danger ≥ `STANDOFF_NEVER_EXPOSED` = 2 × mes PV n'est jamais accepté ; poids du danger réduit de `PASSIVE_RISK_STEP` (0,5) par tour de duel. Duel ignoré sous `MIN_LIFE_RATIO_FOR_BOOST` = 50 % de PV.
@@ -114,7 +114,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 - Il l'écrit sur le tableau de son module (lu par ses bulbes) et, s'il a un allié vivant, l'envoie par `Network.sendAll` (`TeamChannel.ts`, `Message.Type.CUSTOM` = 13). Sans `Network`, `Message` ou `CUSTOM` : règle locale.
 - **Plans du chef** (`TeamPlans.ts`) : en fin de tour, le chef CALCULE un plan pour chaque allié (poireaux puis bulbes) et l'ENVOIE (tableau du module pour ses bulbes, `sendAll` pour les autres) ; il ne joue jamais à la place d'un autre.
 - Plafond des plans d'alliés : `TEAM_PLANS` (carte de danger de l'allié et son livre), jamais réduit par la réserve ; le premier allié du tour n'est jamais refusé pour son coût, un allié de plus seulement si le coût mesuré du plan précédent de CE tour y tient.
-- **Réserve de la recherche du chef** (`AllyPlanReserve.ts`) : un chef qui a un allié vivant arrête toute sa recherche (carte de danger, livre, plan B, plan conjoint, boost de PM, route de stagnation) à `searchGlobalCap()` = `SEARCH_GLOBAL` moins la réserve, levée quand les plans d'alliés commencent.
+- **Réserve de la recherche du chef** (`AllyPlanReserve.ts`) : un chef qui a un allié vivant arrête toute sa recherche (carte de danger, livre, plan B, plan conjoint, boost de PM, route de stagnation) à `searchGlobalCap()` = `SEARCH_GLOBAL` moins la réserve (livre : `bookSearchCap()` moins la réserve), levée quand les plans d'alliés commencent.
 - Réserve = coût mesuré de la fin de tour au dernier tour où des plans ont été calculés (exécution de mon plan + plus gros plan d'allié) ; amorce `ALLY_PLANS_RESERVE_PRIMER` sans mesure (tour 1) ; au plus `ALLY_PLANS_RESERVE_MAX_SHARE` × `SEARCH_GLOBAL`. Valeurs : « Budgets d'opérations ».
 - Réserve nulle hors chef, pour un bulbe, sans allié vivant et sans `System`. Un bulbe invoqué pendant le tour n'existe pas encore quand elle est posée : son plan reste opportuniste. Lignes `[Team] ops reserve for ally plans` (début du tour) et `[Team] ally plans cost`.
 - Plan d'un allié : PT et PM = `allyTp` / `allyMp` (`AllySupport.ts` : `maxTP` / `maxMP`, à défaut le plus grand `tp` vu et le `mp` actuel) ; profil ANNONCÉ par un poireau, profil des bulbes pour un bulbe ; cible désignée.
@@ -187,6 +187,7 @@ Parts de `System.maxOperations` (`OPS_BUDGET`, `src/Toolbox/Budgets.ts`, sauf me
 | Constante | Valeur | Rôle |
 |---|---|---|
 | `SEARCH_GLOBAL` (`SEARCH_GLOBAL_FRACTION`, `ExecutionBudget.ts`) | 0,95 | plafond absolu de toute recherche ; les recherches lisent `searchGlobalCap()` = 0,95 moins la réserve du chef |
+| `BOOK_END_MARGIN` (opérations) | 100 000 | livre seul (`bookSearchCap()`) : base min(0,95, 1 − 100 000 / max) dès 1 M (0,90 à 1 M ; 0,95 à 2 et 3 M), moins la réserve ; pire tour mesuré 61 958 de dépassement et fin de tour |
 | `BOOK_SEARCH_FRACTION` / `BOOK_DUEL_SEARCH_FRACTION` (`BookBudget.ts`) | 0,95 / 0,95 | faisceau, depuis sa création |
 | `THREAT_MAP` | 0,60 | arrêt de la carte de danger |
 | `TARGET_ZONE` | 0,50 | arrêt de la zone visée (journal seulement) |

@@ -245,7 +245,8 @@ les tours imaginés.
   profondeur 1). Son nœud n'a plus d'ennemi vivant, il n'accumule plus rien, et le rang de victoire le garde premier : les niveaux
   suivants ne changeraient pas le plan. Les autres nœuds gardent leur note du niveau 1 ; ils ne servent que si le contrôle du laser écarte le plan.
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour ;
-  aucune recherche ne dépasse `searchGlobalCap()` (`OPS_BUDGET.SEARCH_GLOBAL` moins la réserve du chef ; `ExecutionBudget.ts`).
+  le livre ne dépasse pas `bookSearchCap()` (`ExecutionBudget.ts`) : `OPS_BUDGET.SEARCH_GLOBAL`, ou 1 − 100 000 / maximum s'il est
+  plus petit (dès 1 M : 0,90 à 1 M, `BOOK_END_MARGIN`), moins la réserve du chef. Les autres recherches lisent `searchGlobalCap()`.
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
   (× `NODE_COST_MARGIN`, 1,0 ; avant 0,55, qui fixait d'avance le nombre de nœuds). Ses parents sont développés dans l'ordre
   du faisceau ; avant chacun, le niveau s'arrête si le reste ne couvre plus le plus cher déjà développé (ligne `SEARCH CUT …
@@ -332,7 +333,8 @@ Garde-fous :
   actions (PV 0) n'est pas compté comme ayant bougé.
 - L'exécution s'arrête quand il reste moins de 1 % des opérations (avant 3 %) plus deux fois le plus gros segment déjà observé ;
   la recherche (livre, plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (avant 80 %),
-  moins la réserve des plans d'alliés du chef (`searchGlobalCap()`, voir plus bas) quand il a un allié vivant.
+  le livre à 90 % pour un maximum de 1 M (marge de 100 000 opérations, `bookSearchCap()`), moins la réserve des plans d'alliés du chef
+  (`searchGlobalCap()`, voir plus bas) quand il a un allié vivant.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message), puis la réserve

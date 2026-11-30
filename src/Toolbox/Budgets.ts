@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 
 /**
- * Parts de `System.maxOperations`. Politiques, pas des mesures du moteur. Les limites de volume (cases, ennemis,
- * unités de travail) et les seuils de stratégie restent dans leurs fichiers.
+ * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN` (un nombre d'opérations). Politiques, pas des mesures du moteur. Les limites
+ * de volume (cases, ennemis, unités de travail) et les seuils de stratégie restent dans leurs fichiers.
  */
 export const OPS_BUDGET = {
 	/** Arrêt de la recherche tactique, depuis son entrée (0,30 → 0,60 ; le plafond global SEARCH_GLOBAL borne toujours le tour). */
@@ -33,6 +33,15 @@ export const OPS_BUDGET = {
 	 * tour 1 : 2 831 302 ops de planification, 96,7 % au total) et `TEAM_PLANS` n'avait plus rien.
 	 */
 	SEARCH_GLOBAL: 0.95,
+	/**
+	 * Marge ABSOLUE (opérations, pas une part) gardée sous le maximum par le livre seul (`bookSearchCap()` de `ExecutionBudget.ts`),
+	 * à partir d'un maximum de 1 000 000 : plafond de base min(`SEARCH_GLOBAL`, 1 − marge / maximum), soit 0,90 à 1 M, 0,95 à 2 M et 3 M.
+	 * Le dépassement à la détection d'une coupure et la fin de tour coûtent un nombre d'opérations à peu près fixe : pire tour mesuré
+	 * 61 958 (combat 55031486 : 29 685 de dépassement + 32 273 jusqu'à la ligne `Operations:`), plus la garde d'exécution à 1 M
+	 * (1 % + deux segments, environ 20 000), plus une marge. Paramètre de budget, pas une règle tactique. Décision de l'éleveur (fiche
+	 * 107) : le repli gelé, la carte de danger et le boost de PM gardent `searchGlobalCap()`.
+	 */
+	BOOK_END_MARGIN: 100000,
 	/**
 	 * Plans que le chef calcule pour ses alliés en FIN de tour, après toutes ses actions (`Team/TeamPlans.ts`) : plafond absolu de la
 	 * carte de danger de l'allié et de son livre. Rien ne reste à jouer ensuite que des écritures en mémoire et le journal. Avant :

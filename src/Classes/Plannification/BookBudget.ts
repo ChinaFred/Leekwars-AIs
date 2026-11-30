@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 10
-import { searchGlobalCap } from "./ExecutionBudget.js"
+// file version: 11
+import { bookSearchCap } from "./ExecutionBudget.js"
 
 /**
  * Part du total d'opérations que le faisceau peut consommer depuis sa création. 0,75 → 0,95 avec le plafond global (0,80 → 0,95) :
@@ -15,7 +15,7 @@ export class BookCut extends Error {}
 
 /**
  * Budget du faisceau : unités de travail (itérations élémentaires, pas des opérations du jeu), plafond optionnel pour les
- * tests, et garde sur `System.operations` (même plafond global que la recherche existante). Lève `BookCut` à la coupure.
+ * tests, et garde sur `System.operations` (plafond global du livre, `bookSearchCap()`). Lève `BookCut` à la coupure.
  * `link` rattache le compteur de travail d'un livre (construction des tables) aux unités du faisceau.
  */
 export class BookBudget {
@@ -26,10 +26,10 @@ export class BookBudget {
 	private readonly start = typeof System === "undefined" ? 0 : System.operations
 	readonly fraction: number
 	/**
-	 * `globalCap` : plafond absolu du tour, lu à la création (chef : `searchGlobalCap()`, `SEARCH_GLOBAL` 0,95 moins la réserve des
-	 * plans d'alliés ; plans d'alliés en fin de tour : `TEAM_PLANS`, 0,95, sans réserve).
+	 * `globalCap` : plafond absolu du tour, lu à la création (livre du poireau : `bookSearchCap()`, 0,95 ou 1 − 100 000 / maximum à
+	 * partir de 1 M, moins la réserve des plans d'alliés du chef ; plans d'alliés en fin de tour : `TEAM_PLANS`, 0,95, sans réserve).
 	 */
-	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION, private readonly globalCap: number = searchGlobalCap()) {
+	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION, private readonly globalCap: number = bookSearchCap()) {
 		this.fraction = fraction
 	}
 

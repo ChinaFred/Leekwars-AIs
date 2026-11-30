@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 51
+// file version: 52
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -40,7 +40,7 @@ export const DAMAGE_TAKEN_FRACTION = 0.5
  * dans ce niveau (garde par parent, `runBeam`). 0,55 → 1,0 avec cette garde : rapport niveau 3 / niveau 2 par nœud mesuré sur Kassbi
  * (51a215f à c7da0ca) de médiane 0,91, 9e décile 1,41, maximum 3,37. À 0,55 la marge fixait d'avance le nombre de parents, et un
  * niveau plus cher était coupé puis jeté (combat 55085491 tour 1 : 1,64 M ops perdues ; 5 nœuds ouverts à 0,55 comme à 1,0). Jamais
- * au-delà du plafond global : `searchGlobalCap()` et `BOOK_SEARCH_FRACTION` (0,95) bornent toujours la recherche.
+ * au-delà du plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95) bornent toujours la recherche.
  */
 export const NODE_COST_MARGIN = 1.0
 /**
