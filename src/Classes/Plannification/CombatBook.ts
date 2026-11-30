@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
-	MODIFIER_ON_CASTER, MODIFIER_STACKABLE, ShotItem, areaFactor, areaOffsets, chipUsesOf, isStrengthBoostType, maxUsesOf, selfHitRadius
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, ShotItem, areaFactor, areaOffsets, chipUsesOf, isStrengthBoostType, maxUsesOf, selfHitRadius
 } from "../Context/ShotPlan.js"
 
 /**
@@ -72,15 +72,21 @@ export interface BookItem {
 	readonly stat: ScaleStat
 	/**
 	 * Puce de poison pure (aucune feature DAMAGE : Venin) : chaque `hits` = poison TOTAL d'une feature (moyenne × tours),
-	 * proportionnel à la magie (`stat` = "magic") et que les boucliers ne réduisent pas. Les items mixtes dégâts + poison
-	 * restent comptés sur leurs seuls dégâts.
+	 * proportionnel à la magie (`stat` = "magic") et que les boucliers ne réduisent pas. Un item mixte dégâts + poison (double_gun) garde
+	 * ses dégâts dans `hits` (`stat` = "strength") et son poison dans `ticks`.
 	 */
 	readonly poison?: boolean
 	/**
-	 * Poison pur : valeur de base de chaque tick, `ticks[0]` au début du prochain tour de la cible, puis un par tour (moteur `EffectPoison`,
-	 * `Entity.startTurn` : rien au lancer) ; somme = somme de `hits`. Absent : aucun poison.
+	 * Valeur de base de chaque tick de poison d'un lancer, `ticks[0]` au début du prochain tour de la cible, puis un par tour (moteur
+	 * `EffectPoison`, `Entity.startTurn` : rien au lancer) ; × (1 + magie / 100), critique compris, sans bouclier. Poison pur : somme = somme de
+	 * `hits` ; item mixte : en plus de `hits`. Absent : aucun poison.
 	 */
 	readonly ticks?: readonly number[]
+	/**
+	 * Poison non cumulable (feature sans `STACKABLE`, ou `NOT_REPLACEABLE`) : un lancer suivant du même item dans le combo le remplace
+	 * (`Effect.createEffect`), il compte une fois par combo. Absent : cumulable, à chaque lancer.
+	 */
+	readonly poisonOnce?: boolean
 	/** Cooldown de base d'une puce en tours (0 : aucun) ; sert à la propagation des cooldowns, pas à la table. */
 	readonly cooldown?: number
 	/** Rayon d'auto-touche (`selfHitRadius`, puces de zone) : la table ne propose pas l'item à une distance ≤ rayon ; absent : 0. */
@@ -135,7 +141,8 @@ export const MAX_BOOK_ITEMS = 31
 
 /**
  * Item du jeu vers `BookItem`, ou null (aucun dégât, coût ou portée invalides, aucun lancer permis) : mêmes exclusions
- * que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength".
+ * que `toCandidate`. Tous les dégâts sont supposés proportionnels à la force (comme `meanDamage`) : `stat` = "strength" ; le poison
+ * (pur ou d'un item mixte) à la magie (`ticks`).
  * Arme : ses features de force « sur le lanceur » (`MODIFIER_ON_CASTER`, `isStrengthBoostType`) donnent `self`, `science` = celle du
  * lanceur ; plusieurs (aucune arme du jeu) : gains additionnés, durée la plus longue, cumulable si toutes le sont.
  */
@@ -145,6 +152,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 	const highs: number[] = []
 	const poisonHits: number[] = []
 	const ticks: number[] = []
+	let poisonOnce = false
 	let self = null as SelfBoost | null
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
@@ -155,6 +163,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 			const turns = Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
 			poisonHits.push(mean * turns)
 			for (let tick = 0; tick < turns; tick++) ticks[tick] = (ticks[tick] ?? 0) + mean
+			if (Number.isInteger(feature.modifiers) && ((feature.modifiers & MODIFIER_STACKABLE) === 0 || (feature.modifiers & MODIFIER_NOT_REPLACEABLE) !== 0)) poisonOnce = true
 		} else if (!isChip && mean > 0 && isStrengthBoostType(feature.type) && Number.isInteger(feature.modifiers) &&
 			(feature.modifiers & MODIFIER_ON_CASTER) !== 0) {
 			const amplified = feature.type === Effect.BUFF_STRENGTH
@@ -173,7 +182,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0): BookIt
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {
 		ref: item, isWeapon: !isChip, hits, lows, highs, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
-		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison, ticks } : {}),
+		needsLos: item.needsLos, launchType: item.launchType, uses, stat: poison ? "magic" : "strength", ...(poison ? { poison } : {}),
+		...(ticks.length > 0 ? { ticks } : {}), ...(poisonOnce && ticks.length > 0 ? { poisonOnce } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self })
 	}
@@ -221,10 +231,10 @@ export function shapeOf(dx: number, dy: number): number {
 export interface Combo {
 	/** Indices (dans `book.items`) un par lancer, dans l'ordre joué : les tirs de la 1re arme, ceux de la 2e (au plus 2 armes), puis les puces. */
 	readonly items: readonly number[]
-	/** Dégâts bruts (sans boucliers) par statistique ; `raw.magic` = poison pur (`BookItem.poison`, le seul item de statistique « magic »). */
+	/** Dégâts bruts (sans boucliers) par statistique ; `raw.magic` = poison (pur, `BookItem.poison`, et des items mixtes, `BookItem.ticks`). */
 	readonly raw: DamageByStat
 	/**
-	 * Ticks de mon poison pur à la statistique de la table (somme = `raw.magic`) : `poison[0]` tombe au début du prochain tour de la cible,
+	 * Ticks de mon poison (pur ou d'item mixte) à la statistique de la table (somme = `raw.magic`) : `poison[0]` tombe au début du prochain tour de la cible,
 	 * avant qu'elle joue ; absent sans poison. Les dégâts IMMÉDIATS du combo sont `total − raw.magic` (le poison passe les boucliers).
 	 */
 	readonly poison?: readonly number[]
@@ -305,11 +315,40 @@ function scaled(item: BookItem, stats: Stats): number {
 	return item.stat === "strength" ? 1 + stats.strength / 100 : item.stat === "magic" ? 1 + stats.magic / 100 : 1
 }
 
-/** Dégâts bruts d'un item à `stats` (somme des features × (1 + statistique / 100)), critiques espérés compris. */
+/** Dégâts bruts d'un item à `stats` (somme des features × (1 + statistique / 100)), critiques espérés compris ; sans le poison d'un item mixte. */
 function itemRaw(item: BookItem, stats: Stats): number {
 	let base = 0
 	for (const hit of item.hits) base += hit
 	return base * scaled(item, stats) * (1 + (CRITICAL_FACTOR - 1) * (stats.critical ?? 0))
+}
+
+/**
+ * Poison d'un lancer d'un item MIXTE (`ticks` hors poison pur, dont `hits` porte déjà le total) : somme des ticks × (1 + magie / 100),
+ * critiques espérés compris (moteur `EffectPoison`), sans bouclier ; 0 sans poison.
+ */
+function mixedPoison(item: BookItem, stats: Stats): number {
+	if (item.ticks === undefined || item.poison === true) return 0
+	let base = 0
+	for (const tick of item.ticks) base += tick
+	return base * (1 + stats.magic / 100) * (1 + (CRITICAL_FACTOR - 1) * (stats.critical ?? 0))
+}
+
+/**
+ * Un lancer de `item` dans la table : `net` (dégâts nets, poison cumulable compris), `direct` (brut de sa statistique, `item.stat`),
+ * `poison` (brut du poison cumulable d'un item mixte, magie) et `once` (poison non cumulable, `poisonOnce` : compté au premier lancer du
+ * combo seulement ; net = brut, magie).
+ */
+interface Cast { readonly net: number; readonly direct: number; readonly poison: number; readonly once: number }
+
+function castOf(item: BookItem, stats: Stats, shield: Shield): Cast {
+	if (item.poison === true) {
+		const raw = itemRaw(item, stats)
+		return item.poisonOnce === true ? { net: 0, direct: 0, poison: 0, once: raw } : { net: raw, direct: raw, poison: 0, once: 0 }
+	}
+	const direct = directNet(item, stats, shield)
+	const poison = mixedPoison(item, stats)
+	return item.poisonOnce === true ? { net: direct, direct: itemRaw(item, stats), poison: 0, once: poison }
+		: { net: direct + poison, direct: itemRaw(item, stats), poison, once: 0 }
 }
 
 /** Espérance de max(0, X − `shield`) pour X uniforme sur [`low`, `high`] (jet du moteur : `value1 + jet × value2`). */
@@ -324,10 +363,15 @@ export function floorMean(low: number, high: number, shield: number): number {
  * Dégâts nets espérés d'un item (moteur `EffectDamage`) : par feature, jet uniforme × statistique × critique (1,3, chance
  * `Stats.critical`), PUIS bouclier relatif (plafonné à 100) et absolu, plancher à 0 par coup : l'espérance du plancher est prise sur
  * le jet (`floorMean`), pas sur sa moyenne. Un bouclier négatif (la cible est vulnérable : `EffectVulnerability`,
- * `EffectAbsoluteVulnerability`) augmente chaque coup. Le poison pur passe les boucliers (`itemRaw`).
+ * `EffectAbsoluteVulnerability`) augmente chaque coup. Le poison (pur, `itemRaw`, ou d'un item mixte, `mixedPoison`) passe les boucliers.
  */
 function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
 	if (item.poison === true) return itemRaw(item, stats)
+	return directNet(item, stats, shield) + mixedPoison(item, stats)
+}
+
+/** Dégâts nets des seules features DAMAGE d'un lancer (`itemNet` sans le poison). */
+function directNet(item: BookItem, stats: Stats, shield: Shield): number {
 	const relative = Math.min(100, shield.relative || 0)
 	const absolute = shield.absolute || 0
 	const keep = scaled(item, stats) * (1 - relative / 100)
@@ -419,7 +463,7 @@ export class CombatBook {
 			item.launchType ?? "-", item.uses, item.stat, item.cooldown ?? 0, item.poison === true ? "P" : "", item.selfRadius ?? 0,
 			(item.splash === undefined ? "" : `S${item.splash.of}:${item.splash.distance}`) +
 			(item.self === undefined ? "" : `B${item.self.gain}/${item.self.low}/${item.self.turns}/${item.self.stacks ? 1 : 0}`) +
-			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}`)
+			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}${item.poisonOnce === true ? "O" : ""}`)
 		].join(",")).join(";")
 	}
 
@@ -501,14 +545,21 @@ export class CombatBook {
 		return { table: this.at(stats, shield), netFactor: factor, rawStrength: strength, rawMagic: magic, rebuilt: false }
 	}
 
-	/** Le classement des combos peut-il changer ? Oui si les items à dégâts n'ont pas tous le même facteur. */
+	/**
+	 * Le classement des combos peut-il changer ? Oui si les parts des items n'ont pas toutes le même facteur : dégâts (leur statistique) et
+	 * poison d'un item mixte (magie).
+	 */
 	rankingMayChange(stats: Stats, virtual: Stats): boolean {
+		const factorOf = (stat: ScaleStat): number => stat === "strength" ? boostFactor(stats.strength, virtual.strength - stats.strength) :
+			stat === "magic" ? boostFactor(stats.magic, virtual.magic - stats.magic) : 1
 		let factor: number | null = null
-		for (const item of this.items) {
-			const f = item.stat === "strength" ? boostFactor(stats.strength, virtual.strength - stats.strength) :
-				item.stat === "magic" ? boostFactor(stats.magic, virtual.magic - stats.magic) : 1
+		const differs = (f: number): boolean => {
 			if (factor === null) factor = f
-			else if (Math.abs(f - factor) > 1e-9) return true
+			return Math.abs(f - factor) > 1e-9
+		}
+		for (const item of this.items) {
+			if (differs(factorOf(item.stat))) return true
+			if (item.ticks !== undefined && item.poison !== true && differs(factorOf("magic"))) return true
 		}
 		return false
 	}
@@ -532,8 +583,7 @@ export class CombatBook {
 		for (const option of weapons) {
 			const weapon = items[option]!
 			const equip = option !== held ? 1 : 0
-			const damage = itemNet(weapon, stats, shield)
-			const raw = itemRaw(weapon, stats)
+			const cast = castOf(weapon, stats, shield)
 			const next: Array<State | undefined> = new Array(maxTp + 1)
 			for (let cost = 0; cost <= maxTp; cost++) {
 				const base = states[cost]
@@ -543,18 +593,21 @@ export class CombatBook {
 				const exact = weapon.self !== undefined || base.gained !== 0
 				let net = 0
 				let brut = 0
+				let poison = 0
 				for (let shots = 1; shots <= limit; shots++) {
 					this.work++
 					const at = cost + equip + shots * weapon.cost
 					if (exact) {
 						const force = { strength: stats.strength + base.gained + selfGain(weapon, shots - 1), magic: stats.magic }
-						net += itemNet(weapon, force, shield)
-						brut += itemRaw(weapon, force)
-						if (base.total + net > (next[at]?.total ?? -1)) {
-							next[at] = this.extend(base, weapon, net, brut, option, shots, true, equip, base.gained + selfGain(weapon, shots))
+						const shot = castOf(weapon, force, shield)
+						net += shot.net
+						brut += shot.direct
+						poison += shot.poison
+						if (base.total + net + shot.once > (next[at]?.total ?? -1)) {
+							next[at] = this.extend(base, weapon, net + shot.once, brut, option, shots, true, equip, base.gained + selfGain(weapon, shots), poison + shot.once)
 						}
-					} else if (base.total + damage * shots > (next[at]?.total ?? -1)) {
-						next[at] = this.extend(base, weapon, damage * shots, raw * shots, option, shots, true, equip)
+					} else if (base.total + cast.net * shots + cast.once > (next[at]?.total ?? -1)) {
+						next[at] = this.extend(base, weapon, cast.net * shots + cast.once, cast.direct * shots, option, shots, true, equip, base.gained, cast.poison * shots + cast.once)
 					}
 				}
 			}
@@ -563,8 +616,7 @@ export class CombatBook {
 		for (let i = 0; i < items.length; i++) {
 			const chip = items[i]!
 			if (chip.isWeapon || (usable & (1 << i)) === 0) continue
-			const damage = itemNet(chip, stats, shield)
-			const raw = itemRaw(chip, stats)
+			const one = castOf(chip, stats, shield)
 			const casts = Math.min(chip.uses, Math.floor(maxTp / chip.cost))
 			for (let cast = 0; cast < casts; cast++) {
 				const next = states.slice()
@@ -573,9 +625,11 @@ export class CombatBook {
 					this.work++
 					const state = states[cost]
 					if (state === undefined) continue
-					const total = state.total + damage
+					// Poison non cumulable : compté au premier lancer de la puce dans l'état seulement.
+					const once = one.once > 0 && !state.items.includes(i) ? one.once : 0
+					const total = state.total + one.net + once
 					if (total > (next[cost + chip.cost]?.total ?? -1)) {
-						next[cost + chip.cost] = this.extend(state, chip, damage, raw, i, 1, false)
+						next[cost + chip.cost] = this.extend(state, chip, one.net + once, one.direct, i, 1, false, 0, state.gained, one.poison + once)
 						improved = true
 					}
 				}
@@ -596,16 +650,19 @@ export class CombatBook {
 		return best
 	}
 
-	/** `base` suivi de `count` lancers de l'item : `damage` et `raw` sont leurs totaux (net et brut), `gained` la force posée après eux. */
+	/**
+	 * `base` suivi de `count` lancers de l'item : `damage` et `raw` sont leurs totaux (net, et brut de sa statistique), `gained` la force posée
+	 * après eux, `poison` le brut du poison de ses lancers hors `raw` (item mixte, poison non cumulable : magie).
+	 */
 	private extend(
-		base: State, item: BookItem, damage: number, raw: number, index: number, count: number, weapon = true, equip = 0, gained = base.gained
+		base: State, item: BookItem, damage: number, raw: number, index: number, count: number, weapon = true, equip = 0, gained = base.gained, poison = 0
 	): State {
 		const items = base.items.slice()
 		for (let n = 0; n < count; n++) items.push(index)
 		return {
 			total: base.total + damage,
 			strength: base.strength + (item.stat === "strength" ? raw : 0),
-			magic: base.magic + (item.stat === "magic" ? raw : 0),
+			magic: base.magic + (item.stat === "magic" ? raw : 0) + poison,
 			fixed: base.fixed + (item.stat === "fixed" ? raw : 0),
 			hitCount: base.hitCount + (item.poison === true ? 0 : item.hits.length) * count,
 			shots: base.shots + (weapon ? count : 0),
@@ -621,17 +678,19 @@ export class CombatBook {
 		let needsLos = false
 		let ticks: number[] | null = null
 		let base = 0
-		for (const index of state.items) {
+		for (let at = 0; at < state.items.length; at++) {
+			const index = state.items[at]!
 			const item = this.items[index]!
 			minRange = Math.max(minRange, item.minRange, item.selfRadius ? item.selfRadius + 1 : 0)
 			maxRange = Math.min(maxRange, item.maxRange)
 			needsLos ||= item.needsLos
-			if (item.ticks !== undefined) {
-				ticks ??= []
-				item.ticks.forEach((tick, i) => { ticks![i] = (ticks![i] ?? 0) + tick; base += tick })
+			// Poison non cumulable : les ticks du premier lancer de l'item seulement (comme la table).
+			if (item.ticks !== undefined && (item.poisonOnce !== true || state.items.indexOf(index) === at)) {
+				const into: number[] = ticks ??= []
+				item.ticks.forEach((tick, i) => { into[i] = (into[i] ?? 0) + tick; base += tick })
 			}
 		}
-		// Ticks à la magie de la table : même facteur que le total du poison (`raw.magic`).
+		// Ticks à la magie de la table : même facteur que le total du poison (`raw.magic`, poison pur et poison des items mixtes).
 		const poison = ticks === null || !(base > 0) ? null : ticks.map((tick) => tick * state.magic / base)
 		return {
 			items: state.items, raw: { strength: state.strength, magic: state.magic, fixed: state.fixed },
