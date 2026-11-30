@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : un ennemi que mon plan tue ne bouche plus le chemin ni la vue des autres, ma case finale est relue sans son corps (fiche 210).
 - 2026-11-30 — Carte de danger : un allié ou un bulbe qu'un item de l'ennemi tue d'abord (PT payés) ne bouche plus sa vue ni son chemin (fiche 210).
 - 2026-11-30 — Carte de danger : une puce de PM prête de l'ennemi (bottes) élargit ses cases de tir, son coût en PT payé (fiche 210).
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).

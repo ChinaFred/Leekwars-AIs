@@ -153,7 +153,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      avec la marge et qu'aucun autre ennemi ne reste hors des invocations des morts (`BeamEnv.summoners` ; invocateur inconnu : elle reste) ;
      mort lue sur ce qu'elle perd avant de jouer (`blowOf` : un poison pur ne compte que son 1er tick, les suivants dans `SimEnemy.poisoned`) ;
    - danger de la case finale = carte de danger moins la part de chaque ennemi mort de l'état simulé (`ThreatMap.breakdownAt`,
-     `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus. C'est le danger affiché
+     `BeamEnv.partAt`), la cible tuée sans gagner et ses invocations comprises : un mort ne frappe plus ; son corps ne bouche plus les
+     chemins ni la vue des survivants, dont la part est relue sans lui (`ThreatMap.withoutBodies`, `BeamEnv.freedAt`, mémoïsé par case
+     connue et morts ; repli, notation élaguée et poison à venir compris ; case d'invocation et bulbes non). C'est le danger affiché
      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
    - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,

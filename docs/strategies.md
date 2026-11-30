@@ -60,7 +60,7 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 | `progress` | progrès vers l'ennemi, sans dégâts seulement (`PROGRESS_WEIGHT`) | 1,25 | 1,25 | 1,25 |
 | `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) | 1 | 1 | 0 |
 
-- Part d'un ennemi mort (`defense`) : `ThreatMap.breakdownAt`, `BeamEnv.partAt` ; cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent, et ses invocations : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés.
+- Part d'un ennemi mort (`defense`, `BeamEnv.partAt`) : cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent, et ses invocations : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés ; son corps ne bouche plus le chemin ni la vue des survivants, relus sans lui (`ThreatMap.withoutBodies`).
 - Rangs du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : non mortel, puis gagnant (`wins` : `KILL_MARGIN`, plus d'ennemi hors invocations des morts) ; entre gagnants, `betterWin` : jet minimal tueur, moindre danger, marge moyenne, moins de PM. Tours 1 tous mortels : `survival` départage (0 : dégâts ; 1 : moins exposé). Létal : exposé ≥ PV + soin ; duel : « Profondeur et budget ».
 
 ### Profondeur et budget du faisceau

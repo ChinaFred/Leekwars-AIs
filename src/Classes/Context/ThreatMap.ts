@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 40
+// file version: 41
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -474,6 +474,8 @@ export class ThreatMap {
 	private cachedMin: number | null = null
 	/** Relecture d'un plan à PT réduits (`withFewerTp`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
 	private readonly replan: ((threat: EnemyThreat, less: number) => ShotPlan | null) | null
+	/** Relecture d'une case sans des corps (`withoutBodies`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
+	private readonly freed: ((cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null) | null
 
 	constructor(
 		entityId: number,
@@ -489,9 +491,11 @@ export class ThreatMap {
 			evaluatedCells?: number
 			operations?: number | null
 		},
-		replan?: (threat: EnemyThreat, less: number) => ShotPlan | null
+		replan?: (threat: EnemyThreat, less: number) => ShotPlan | null,
+		freed?: (cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null
 	) {
 		this.replan = replan ?? null
+		this.freed = freed ?? null
 		this.entityId = entityId
 		this.turn = turn
 		this.byKey = byKey
@@ -541,6 +545,21 @@ export class ThreatMap {
 	 */
 	withFewerTp(threat: EnemyThreat, less: number): ShotPlan | null {
 		return this.replan === null ? null : this.replan(threat, less)
+	}
+
+	/**
+	 * Parts des ennemis survivants sur la case quand les corps `gone` (ennemis que mon plan tue : livre, fiche 210) ne bouchent plus ni
+	 * leurs chemins ni leur vue : chaque option d'un survivant que l'un de ces corps peut gêner (à sa portée) est relue, zone refaite sans
+	 * eux s'ils la bordent, vue redemandée sans eux (`Shooter.removed`) ; sa part est la meilleure, jamais moins que celle de la carte. Les
+	 * ennemis de `gone` sont absents. Null : carte faite à la main, case inconnue, ou aucune part ne change.
+	 */
+	withoutBodies(cell: Cell, gone: readonly BodyRef[]): readonly EnemyThreat[] | null {
+		return this.freed === null || gone.length === 0 ? null : this.freed(cell, gone)
+	}
+
+	/** `withoutBodies` peut-elle relire une case (carte de `buildThreatMap`) ? Faux : carte faite à la main, elle rend toujours null. */
+	get rereadsBodies(): boolean {
+		return this.freed !== null
 	}
 
 	/** Plus grand danger de la carte (0 si vide). */
@@ -1545,6 +1564,8 @@ export function buildThreatMap(
 	let cause = ""
 	const cells = new Map<number, Cell | null>()
 	const known = options.known ?? null
+	// Options de chaque ennemi sans des corps (`withoutBodies`), par corps retirés puis par ennemi : bâties au premier besoin.
+	const freedOptions = new Map<string, Map<number, FreedOption[]>>()
 	evaluation:
 	for (const candidate of myReachable.entries()) {
 		// Case de la carte du tour : la part de chaque ennemi ne dépend que de la case (pas de ma zone) ; aucune paire de plus.
@@ -1593,7 +1614,73 @@ export function buildThreatMap(
 		const item = prepared.find((entry) => entry[0]!.enemy.id === threat.enemyId)
 			?.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1))
 		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
+	}, (cell, gone) => {
+		const entry = byKey.get(cellKey(cell))
+		if (entry === undefined) return null
+		const key = gone.map((body) => body.id).sort((a, b) => a - b).join(",")
+		let rebuilt = freedOptions.get(key)
+		if (rebuilt === undefined) freedOptions.set(key, rebuilt = new Map())
+		const extra = { pairs: 0, max: budget.max }
+		let changed = false
+		const parts: EnemyThreat[] = []
+		for (const options of prepared) {
+			const id = options[0]!.enemy.id
+			if (gone.some((body) => body.id === id)) continue
+			let best = entry.breakdown.find((threat) => threat.enemyId === id) ?? null
+			if (options.some((option) => option.top > (best?.damage ?? 0))) {
+				let freed = rebuilt.get(id)
+				if (freed === undefined) {
+					freed = []
+					for (const option of options) {
+						const without = withoutBodiesOption(option, gone, me.id)
+						if (without !== null) freed.push(without)
+					}
+					rebuilt.set(id, freed)
+				}
+				for (const { option, near, moved } of freed) {
+					const floor = best?.damage ?? 0
+					// Même zone : seule la vue change, et seulement si un corps retiré peut être entre une case de tir et la case (`sightMatters`).
+					if (option.top <= floor || (!moved && !sightMatters(option, near, cell))) continue
+					const threat = bestThreat(option, cell, provider, extra, cells, floor)
+					if (threat === "aborted") break
+					if (threat !== null) { best = threat; changed = true }
+				}
+			}
+			if (best !== null) parts.push(best)
+		}
+		return changed ? parts : null
 	})
+}
+
+/** Option relue sans des corps (`withoutBodiesOption`) : les corps retirés à sa portée (`near`), et si sa zone a changé (`moved`). */
+interface FreedOption { readonly option: PreparedEnemy; readonly near: readonly BodyRef[]; readonly moved: boolean }
+
+/**
+ * Option `option` sans les corps de `gone` qui peuvent la gêner (`ThreatMap.withoutBodies`) : ceux à sa portée (distance à son départ ≤
+ * PM + portée) sont retirés de ses chemins (zone refaite si l'un la borde) et de sa vue (`Shooter.removed`) ; configurations, items et
+ * plans mémoïsés sont ceux de l'option (ils ne dépendent pas des cases). Null : aucun corps de `gone` ne peut la gêner.
+ */
+function withoutBodiesOption(option: PreparedEnemy, gone: readonly BodyRef[], ownerId: number): FreedOption | null {
+	const { enemy, zone } = option
+	const start = zone.startCell
+	const near = gone.filter((body) => Math.abs(start.x - body.x) + Math.abs(start.y - body.y) <= zone.mp + option.maxRange)
+	if (near.length === 0) return null
+	const removed = [...option.removed, ...near]
+	const ignored = removed.map((body) => body.id)
+	const borders = near.some((body) => MOVE_NEIGHBOR_OFFSETS.some(([dx, dy]) => {
+		const cost = zone.costAt(body.x + dx, body.y + dy)
+		return cost !== null && cost < zone.mp
+	}))
+	const freed = borders
+		? computeReachableCells({ id: enemy.id, cell: start }, zone.mp, zone.turn, { ignoreEntityId: ownerId, ignoreEntityIds: ignored })
+		: zone
+	return {
+		near, moved: freed !== zone,
+		option: {
+			...option, removed, zone: freed, shotCells: freed === zone ? option.shotCells : [...freed.entries()].map((entry) => entry.cell),
+			shooter: { id: enemy.id, x: start.x, y: start.y, removed, key: `${enemy.id}:${ignored.join(",")}` }, buckets: [], distances: []
+		}
+	}
 }
 
 /**

@@ -10,6 +10,12 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4
 globalThis.Fight = { turn: 1 }
 
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
+const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+
+const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
 /** Grille sans obstacle ; ligne de vue du moteur (`helpers/engine-sight.mjs`) : une entité vivante bloque, sauf départ, arrivée, appelant. */
 function makeWorld(width = 21, height = 11) {
@@ -108,4 +114,38 @@ test("a body the enemy can kill no longer hides me: an ally bulb on the only lin
 	// Ses boucliers comptent, retirés de chaque coup : absolu 6, la flamme ne fait plus que 24 (< 25 PV) ; deux flammes (8 PT) le tuent,
 	// il ne reste plus de quoi tirer sur moi.
 	assert.equal(bulbOnTheLine(25, { absoluteShield: 6 }).danger, 0)
+})
+
+test("book: my shot that kills a body on the enemy's path frees it, the danger of my final cell is read without that body", () => {
+	// Couloir (combat 55109806 tour 7) : moi en (2,0) sans PM ; A (10 PV, sans arme) en (5,0) bouche le chemin de B (5 PM, contact 100,
+	// 5 PT) parti de (8,0). A vivant, B s'arrête en (6,0) : danger 0. A tué, B passe et vient au contact : deux coups, 200.
+	resetBookCache()
+	const world = makeWorld(21, 1)
+	const myGun = { id: 50, name: "gun", cost: 4, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 3, area: 1,
+		features: [{ type: 1, minValue: 20, maxValue: 20, turns: 0, targets: 31, modifiers: 0 }] }
+	const melee = { id: 51, name: "sword", cost: 5, minRange: 1, maxRange: 1, needsLos: false, launchType: 7, maxUses: -1,
+		features: [{ type: 1, minValue: 100, maxValue: 100 }] }
+	const me = world.place(makeEntity(1, 0, { life: 300, maxLife: 300, weapon: myGun, weapons: [myGun], magic: 0, agility: 0, wisdom: 0,
+		science: 0, resistance: 0, level: 25 }), 2, 0)
+	const blocker = world.place(makeEntity(2, 0, { life: 10, maxLife: 100 }), 5, 0)
+	const runner = world.place(makeEntity(3, 5, { life: 1000, maxLife: 1000, weapon: melee, weapons: [melee] }), 8, 0)
+	const enemies = [blocker, runner]
+	const memory = new EnemyMemory()
+	const map = myTurn(memory, me, [], enemies)
+	assert.equal(map.dangerAt(me.cell), 0)
+	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => enemies.filter((e) => e.life > 0), getNearestEnemy: () => blocker,
+		getEnemies: () => enemies, getAllies: () => [me] }
+	const run = planBeam(me, { reachable: memory.getReachable(me.id), threat: map }, new LeekProfile(), {})
+	const kills = run.trace.candidates.filter((step) => step.target?.enemy.id === blocker.id && step.outcome.kills)
+	assert.ok(kills.length > 0, "un tir qui tue A au tour joué")
+	for (const step of kills) {
+		assert.equal(step.danger, 200, "avant : 0, le corps de A bouchait encore le chemin de B")
+		assert.equal(step.outcome.exposed, 200)
+	}
+	// Tir sur B, A vivant : le chemin reste bouché.
+	const spared = run.trace.candidates.find((step) => step.target?.enemy.id === runner.id && step.follow === null)
+	assert.equal(spared.danger, 0)
+	// La carte elle-même : sans le corps de A, la part de B est relue (contact en (3,0), deux coups).
+	const [freed] = map.withoutBodies(me.cell, [{ id: blocker.id, x: 5, y: 0 }])
+	assert.deepEqual([freed.enemyId, freed.damage, freed.shotCell.x], [runner.id, 200, 3])
 })
