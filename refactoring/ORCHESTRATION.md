@@ -5,12 +5,13 @@ Dernière mise à jour : 30 novembre 2026, après l'intégration des fiches 104,
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. `Master` ne contient que le plan (`3607fa2`) et l'archive des combats.
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` = `f0b5f68`, tag `leek-20261130-0926` (30 novembre,
+15 IA mises à jour sur le site, publication enregistrée par Garden avec ses lignes `Version:` et `Stratégie:`).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
 | J0 | `942bb1b` | 02, 03, 04, 06, 07 (aucun changement de jeu) | Intégré, validé |
-| J1 | `f16127e` | 101, 102, 103, 201, 306, 401 | Intégré, validé |
+| J1 | `f0b5f68` | 101, 102, 103, 201, 306, 401 | **Déployé** (`leek-20261130-0926`) |
 | J2/J3 | voir `git log` | 05, 08, 104, 105, 106, 107, 202, puis 301 | Intégré, validé (1051 tests) |
 
 - **Prochaines fiches :** couloir EQP 302 puis 303 (débloquées par 301) ; couloir FSC 108 puis 109, ou 111 (n'attend que 107) ;
@@ -31,7 +32,8 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
    Intégrer 107, puis 301, puis relancer le couloir EQP (302, 303) ; juger sur un combat d'éleveur.
 2. ~~Fiche 112 ?~~ **Réponse : garder la fiche entière.** Principe : code exact pour tout item, pas de refactoring à chaque
    changement d'équipement (règle ajoutée au contrat). Les défauts autrefois différés sont dans la fiche 121.
-3. **Déployer J0 ou J1 ?** Le déploiement donne des combats avec les nouvelles lignes de journal, utiles aux fiches 303 et 304.
+3. ~~Déployer J0 ou J1 ?~~ **Réponse : déployer J1** (fait le 30 novembre, `leek-20261130-0926`). Prochain déploiement après une
+   vingtaine de combats de J1 : le reste de la branche, avec un combat d'éleveur pour juger la 301.
 4. **Fiche 102 :** faut-il une fiche pour reconnaître la victoire quand le dernier poireau ennemi meurt alors qu'un de ses
    bulbes est encore une cible vivante ?
 5. **Fiche 301, détail :** si `farmerID` ne se lit pas en combat, nos propres bulbes restent « à nous » (choix de l'agent ; la
@@ -72,11 +74,9 @@ suite, chaque agent `developpeur` dans son répertoire git). Arguments :
 ## Pièges rencontrés
 
 - **Avant tout déploiement**, vérifier `git log -1 --format=%B -- src` : Garden publie ce commit, il doit porter `Version:` et
-  `Stratégie:`. Le commit `1b83333` (fusion de la fiche 301) porte par erreur un message `docs(refactoring)` sans ces lignes : un
-  hook a refusé le message de fusion et le commit suivant l'a repris. La prochaine fusion qui touche `src/` le recouvre ; sinon,
-  faire un commit de fusion `Master` → branche qui porte les deux lignes (voir la mémoire du dépôt). Après un refus du hook
-  pendant une fusion, vérifier `ls .git/MERGE_HEAD` avant tout autre commit.
-
+  `Stratégie:`. Si c'est une fusion sans ces lignes, poser par-dessus un petit commit réel qui les porte (comme `f0b5f68` pour J1)
+  et avancer `Master` dessus en avance rapide. Après un refus du hook pendant une fusion, vérifier `ls .git/MERGE_HEAD` avant
+  tout autre commit.
 - Les hooks git sont lus dans le dépôt principal (chemin absolu) : dans son répertoire, un agent doit lancer lui-même
   `npm run docs:check` et `node scripts/sync-agents.mjs --check` avant chaque commit.
 - Les répertoires des agents sont sous `.claude/worktrees/`. Dans un conteneur neuf, les ignorer localement :

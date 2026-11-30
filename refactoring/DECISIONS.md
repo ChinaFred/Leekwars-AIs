@@ -50,7 +50,7 @@ recommandation (fiches 05, 302, 304 et 305).
 | Jalon | Commit | Contenu | Validation |
 |---|---|---|---|
 | J0 | `942bb1b` | Fiches 02, 03, 04, 06, 07 : aucun changement de jeu | Types, suite complète, 141 tests Python |
-| J1 | `f16127e` | Fiches 101, 102, 103, 201, 306, 401 | Types, suite complète ; banc : tour 1 changé dans 167 états validés sur 899 de la version `7ed890c` |
+| J1 | `f0b5f68` | Fiches 101, 102, 103, 201, 306, 401 | Types, suite complète ; banc : tour 1 changé dans 167 états sur 899. **Déployé le 30 novembre (`leek-20261130-0926`)** |
 
 Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalon.
 
