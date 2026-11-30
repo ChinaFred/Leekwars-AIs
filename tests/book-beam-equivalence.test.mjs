@@ -32,6 +32,11 @@
 // Meilleur enchaînement, tour 1, clés du faisceau, profondeurs, travail, candidats et groupes du tour 1 inchangés partout ; hachages des
 // étapes changés (PV et limite létale des tours simulés). Scores : + 1,44 aux rangs 2 et 3 de « shot in range », + 0,9 au rang 1 de
 // « several boost variants », + 0,84 aux rangs 4 et 5 de « two enemies, three levels » (soin d'un tour simulé : plus de PV manquants).
+// Fiche 123 (un bonus encore actif après le dernier tour d'un enchaînement y est crédité : `BeamNode.beyond`) : 9 cas relevés de nouveau.
+// Tour 1 changé dans 2 cas : « several boost variants » (protéine seule au tour 1, Motivation au tour 2, dont les +4 PT servent aux tours
+// 2 à 4 : 152,61 → 191,41) et « wide zone… (ties) » (même total 114,29 : Motivation n'est plus lancée au tour 1, loin de l'ennemi, mais
+// au tour 2). « active shield… » : tour 3 du meilleur changé. Ailleurs, scores des nœuds qui gardent un bonus actif (+ 2,6 à + 5,9) et
+// travail (+ 8 à + 74 unités : relectures de l'étape ; « distance 15 » et « wide zone » − 312 et − 371 : autres nœuds développés).
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -199,7 +204,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "out of range (distance 23): approach, three levels": {
   "depth": 3,
   "cut": null,
-  "work": 1925,
+  "work": 1933,
   "best": {
    "key": "/129:129:-::0:0/132:132:-::1:0/133:133:2:1x3:0:0",
    "score": 29.731200000000005,
@@ -213,7 +218,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/129:129:-::0:0/132:132:-::0:0/133:133:2:1x2:1:0",
-    "score": 21.820800000000006,
+    "score": 27.753600000000006,
     "steps": "5921a2074e6102e1"
    },
    {
@@ -241,7 +246,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "out of range (distance 15) with danger gradient": {
   "depth": 3,
   "cut": null,
-  "work": 6576,
+  "work": 6264,
   "best": {
    "key": "/131:131:-::1:0/131:133:2:0+1x2:0:0/131:131:2:0+1x2:0:0",
    "score": 66.6352,
@@ -283,37 +288,37 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "several boost variants": {
   "depth": 2,
   "cut": null,
-  "work": 2104,
+  "work": 2156,
   "best": {
-   "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
-   "score": 152.608,
-   "steps": "bb0bf8ebf94dc1ab"
+   "key": "/128:129:2:0+1:2:0/128:128:2:0x3:1:0",
+   "score": 191.40800000000002,
+   "steps": "d49f70383f2b6c39"
   },
   "beam": [
    {
-    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
-    "score": 152.608,
-    "steps": "bb0bf8ebf94dc1ab"
-   },
-   {
-    "key": "/128:129:2:0+1:2:0/128:128:2:0x3:0:0",
-    "score": 150.20800000000003,
-    "steps": "ca95b5114d1f674b"
-   },
-   {
     "key": "/128:129:2:0+1:2:0/128:128:2:0x3:1:0",
-    "score": 150.20800000000003,
+    "score": 191.40800000000002,
     "steps": "d49f70383f2b6c39"
    },
    {
-    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:0",
-    "score": 150.20800000000003,
-    "steps": "d5927bffb50eab15"
+    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
+    "score": 180.62400000000002,
+    "steps": "bb0bf8ebf94dc1ab"
    },
    {
     "key": "/128:129:2:0x2+1:1:0/128:128:2:0x3:1:0",
-    "score": 133.728,
+    "score": 176.57600000000002,
     "steps": "87ef1bcef5b4390b"
+   },
+   {
+    "key": "/128:129:2:0+1:2:0/128:128:2:0x2:1:8",
+    "score": 169.088,
+    "steps": "f61c2bc66ea2a00e"
+   },
+   {
+    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:0",
+    "score": 165.04,
+    "steps": "d5927bffb50eab15"
    }
   ],
   "candidates": {
@@ -367,37 +372,37 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "active shield and boost carried over": {
   "depth": 3,
   "cut": null,
-  "work": 2612,
+  "work": 2628,
   "best": {
-   "key": "/128:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0x2:0:0",
-   "score": 102.176,
-   "steps": "b10663f7a12897de"
+   "key": "/128:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0:1:0",
+   "score": 108.768,
+   "steps": "e36604e278192534"
   },
   "beam": [
+   {
+    "key": "/128:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0:1:0",
+    "score": 108.768,
+    "steps": "e36604e278192534"
+   },
+   {
+    "key": "/128:131:2:0x2:0:0/128:128:2:0:0:1/128:128:2:0:1:0",
+    "score": 104.7,
+    "steps": "b1cad70de1dec6ee"
+   },
    {
     "key": "/128:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0x2:0:0",
     "score": 102.176,
     "steps": "b10663f7a12897de"
    },
    {
+    "key": "/128:131:2:0:0:1/128:128:2:0x2:0:0/128:128:2:0:1:0",
+    "score": 101.988,
+    "steps": "97d659ec6f7143d1"
+   },
+   {
     "key": "/128:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0:0:1",
     "score": 101.936,
     "steps": "5ae65abab42e20a3"
-   },
-   {
-    "key": "/128:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0:1:0",
-    "score": 98.88,
-    "steps": "e36604e278192534"
-   },
-   {
-    "key": "/128:131:2:0x2:0:0/128:128:2:0:0:1/128:128:2:0x2:0:0",
-    "score": 98.108,
-    "steps": "6f4131b216b70f77"
-   },
-   {
-    "key": "/128:131:2:0:0:1/128:128:2:0x2:0:0/128:128:2:0x2:0:0",
-    "score": 95.396,
-    "steps": "4edd31bc912e6089"
    }
   ],
   "candidates": {
@@ -409,21 +414,21 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "two enemies, three levels, walls and sight": {
   "depth": 3,
   "cut": null,
-  "work": 3428,
+  "work": 3440,
   "best": {
    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
-   "score": 114.952,
+   "score": 114.95199999999998,
    "steps": "7a1fac45895c2d66"
   },
   "beam": [
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
-    "score": 114.952,
+    "score": 114.95199999999998,
     "steps": "7a1fac45895c2d66"
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0x2:0:0",
-    "score": 112.92,
+    "score": 112.91999999999999,
     "steps": "8daaedf4bb1fe019"
    },
    {
@@ -433,12 +438,12 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0:0:4",
-    "score": 108.95200000000001,
+    "score": 108.952,
     "steps": "36b14961bc1a994c"
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0:0:4",
-    "score": 108.95200000000001,
+    "score": 108.952,
     "steps": "a4f790da8a6c25c0"
    }
   ],
@@ -493,13 +498,18 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "wide zone (6 MP), far enemy, flat danger (ties)": {
   "depth": 3,
   "cut": null,
-  "work": 10676,
+  "work": 10305,
   "best": {
-   "key": "/133:133:-::1:0/139:139:2:0x3:1:0/139:139:2:0x3+1:0:0",
-   "score": 114.2904,
-   "steps": "558d4ada48fa0f15"
+   "key": "/133:133:-::0:0/139:139:2:0x2+1:3:0/139:139:2:0x3+1:0:0",
+   "score": 114.29040000000002,
+   "steps": "5db793d1b16d299a"
   },
   "beam": [
+   {
+    "key": "/133:133:-::0:0/139:139:2:0x2+1:3:0/139:139:2:0x3+1:0:0",
+    "score": 114.29040000000002,
+    "steps": "5db793d1b16d299a"
+   },
    {
     "key": "/133:133:-::1:0/139:139:2:0x3:1:0/139:139:2:0x3+1:0:0",
     "score": 114.2904,
@@ -511,19 +521,14 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "ba0d9cd4f44f5f09"
    },
    {
+    "key": "/133:133:-::0:0/139:139:2:0x2+1:3:0/116:116:2:1x5:0:0",
+    "score": 106.38000000000001,
+    "steps": "7ea82438066a62d4"
+   },
+   {
     "key": "/133:133:-::1:0/139:139:2:0x3:1:0/116:116:2:1x5:0:0",
     "score": 106.38000000000001,
     "steps": "8f330c5d6d173e11"
-   },
-   {
-    "key": "/133:133:-::3:0/139:139:2:0x3+1:0:0/116:116:2:1x5:0:0",
-    "score": 103.4136,
-    "steps": "ae5b312776573265"
-   },
-   {
-    "key": "/133:133:-::2:0/139:139:2:0x2+1x2:1:0/139:139:2:0x3+1:0:0",
-    "score": 100.4472,
-    "steps": "326e8e7fc1a611b7"
    }
   ],
   "candidates": {
@@ -535,7 +540,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "defensive enemy": {
   "depth": 3,
   "cut": null,
-  "work": 2057,
+  "work": 2065,
   "best": {
    "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
    "score": 87.48080000000002,
@@ -553,14 +558,14 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "dc0932101851367c"
    },
    {
+    "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x2:1:0",
+    "score": 78.58160000000001,
+    "steps": "643576bf7cf7ee8d"
+   },
+   {
     "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/134:134:-::0:0",
     "score": 73.64880000000001,
     "steps": "d9571eb5a218f8b4"
-   },
-   {
-    "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x2:1:0",
-    "score": 72.64880000000001,
-    "steps": "643576bf7cf7ee8d"
    },
    {
     "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
@@ -577,7 +582,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
   "depth": 3,
   "cut": null,
-  "work": 52001,
+  "work": 52075,
   "best": {
    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
    "score": 477.84000000000003,
@@ -596,7 +601,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:1:0",
-    "score": 470.54400000000004,
+    "score": 473.136,
     "steps": "09f7e65d95837536"
    },
    {
@@ -619,7 +624,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
   "depth": 3,
   "cut": null,
-  "work": 34713,
+  "work": 34780,
   "best": {
    "key": "/130:132:3:1+2x5:3:0/182:183:3:1+2x2:0:0>2:2x5/176:180:2:1+2x7:0:0",
    "score": 368.96400000000006,

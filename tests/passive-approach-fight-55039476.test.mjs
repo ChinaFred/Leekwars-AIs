@@ -60,11 +60,18 @@ test("turn(): from the old threshold on, the book still plays every turn and wal
 	}
 })
 
-test("turn(), boosts ready: on passive turns the walk carries a ready boost (the old forced walk spent no TP)", async () => {
+// Fiche 123 : « marche + casque » (Motivation et protéine au tour 2) et « marche + Motivation » valent autant (97,0 : l'enchaînement gagne au
+// tour 3, plus rien ne compte au-delà) ; l'ordre du tri, que le crédit des bonus au-delà des tours simulés déplace, prend le casque. La
+// marche porte une puce prête qui coûte des PT, et le boost prêt est dans l'enchaînement retenu.
+test("turn(), boosts ready: on passive turns the walk carries a ready chip and the chosen chain a ready boost (the old forced walk spent no TP)", async () => {
 	const played = await turns({ boosts: true, enemyLife: 189 })
-	const boosted = played.filter((m) => m.passive >= 3 && m.events.some((event) => event === "chip:motivation" || event === "chip:protein"))
-	assert.ok(boosted.length > 0, JSON.stringify(played.map(({ t, passive, events }) => ({ t, passive, events }))))
-	for (const m of boosted) assert.ok(m.walk.get(m.end) < m.walk.get(KASSBI_STUCK) && m.events[0].startsWith("move:"), JSON.stringify(m.events))
+	const carried = played.filter((m) => m.passive >= 3 && m.events.some((event) => event.startsWith("chip:")))
+	assert.ok(carried.length > 0, JSON.stringify(played.map(({ t, passive, events }) => ({ t, passive, events }))))
+	for (const m of carried) {
+		assert.ok(m.walk.get(m.end) < m.walk.get(KASSBI_STUCK) && m.events[0].startsWith("move:"), JSON.stringify(m.events))
+		const chain = m.lines.find((line) => line.startsWith("[Book] beam ")) ?? ""
+		assert.ok(/ boost:(motivation|protein)/.test(chain), `T${m.t}: ${chain}`)
+	}
 })
 
 test("lethal guard only: every closer cell lethal -> the book stays; a cell under my life but above 0.75 x my life is the score's call", () => {

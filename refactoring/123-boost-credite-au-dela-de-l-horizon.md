@@ -10,7 +10,7 @@ depend_de: [105, 111]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: non
-etat: a-faire
+etat: fait
 ---
 # 123 · Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau
 

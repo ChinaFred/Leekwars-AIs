@@ -125,6 +125,58 @@ test("boost on the horizon: the PT boost pays at once and its PT are spent", () 
 	assert.equal(step.tpUsed, 14, "boost 2 + 3 tirs de 4")
 })
 
+// --- fiche 123 : un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon -------------------------------------
+// Motivation de l'API (`chip/get-all`) : 4 PT, +2 PT pendant 3 tours (le tour du lancer compris), recharge 6. Caillou de 2 PT : chaque
+// paire de PT vaut 10 dégâts (arme de 4 PT x 20 comprise). PM 3 de chaque côté, portée 6 : depuis 18 cases, premier tir au tour 3.
+const apiMotivation = () => chip(12, "motivation", 4, 6, [feature(8, 2, 2, 3)])
+const pebbleChip = () => chip(14, "pebble", 2, 0, [feature(1, 10, 10)], { minRange: 1, maxRange: 6 })
+const boostsByTurn = (distance) => {
+	const w = world({ me: [2, 5], enemies: [[2 + distance, 5, 1000]], chips: [apiMotivation(), pebbleChip()] })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(run.result.depth, 3)
+	const castsOf = (node) => node.steps.map((step) => step.boosts.map((b) => b.chip.name).join("+"))
+	const scoreOf = (casts) => run.result.beam.find((node) => castsOf(node).join("/") === casts.join("/"))?.score ?? Number.NEGATIVE_INFINITY
+	return { run, casts: castsOf(run.result.best), scoreOf }
+}
+
+test("boost beyond the horizon (fiche 123): enemy at 18, contact on turn 3: Motivation is cast on turn 2, not on turn 1", () => {
+	// Lancée au tour 1, ses +2 PT ne servent qu'au tour 3 ; lancée au tour 2, au tour 3 et au tour 4, au-delà de l'horizon : ce tour 4
+	// est crédité au gain lu au tour 3 (10 dégâts) et au poids du tour 3 (0,4). Sans ce crédit, les deux enchaînements valaient autant
+	// (un seul tour utile chacun) : l'ordre du tri tranchait.
+	const { run, casts, scoreOf } = boostsByTurn(18)
+	assert.deepEqual(casts, ["", "motivation", ""], "best chain: wait, Motivation the day before contact, then shoot")
+	assert.ok(run.result.best.steps[2].outcome.damage > 0, "contact on turn 3")
+	const late = scoreOf(["", "motivation", ""])
+	const early = scoreOf(["motivation", "", ""])
+	assert.ok(late > early + 1, `Motivation on turn 2 (${late}) beats Motivation on turn 1 (${early}) by its turn 4`)
+	assert.ok(Math.abs(run.result.best.beyond - TURN_WEIGHTS[2] * 10) < 1e-9, `credit beyond the horizon ${run.result.best.beyond}`)
+})
+
+test("boost beyond the horizon (fiche 123), journal: the credit closes the beam line of a chain that keeps a bonus, none otherwise", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		const w = world({ me: [2, 5], enemies: [[20, 5, 1000]], chips: [apiMotivation(), pebbleChip()] })
+		const beam = captureLines(() => planWithBook(w.me, w.context, w.profile, { deepen: true, depth: 3 })).filter((line) => line.startsWith("[Book] beam "))
+		assert.match(beam[0], /^\[Book\] beam 34\.0: .* boost:motivation .*\] beyond 4\.0$/, beam.join("\n"))
+		assert.ok(beam.some((line) => line.endsWith("]")), "a chain without a bonus beyond its last turn has no credit")
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
+test("boost beyond the horizon (fiche 123): contact on turn 2: Motivation on turn 1 is kept", () => {
+	const { run, casts, scoreOf } = boostsByTurn(12)
+	assert.deepEqual(casts, ["motivation", "", ""], "the day before contact: its +2 PT serve turns 2 and 3")
+	assert.ok(scoreOf(["motivation", "", ""]) > scoreOf(["", "motivation", ""]), "cast on contact, it costs 2 PT of the shot")
+	assert.ok(run.result.best.steps[1].outcome.damage > 0, "contact on turn 2")
+	assert.equal(run.result.best.beyond ?? 0, 0, "the effect ends with turn 3: nothing beyond")
+})
+
 test("objectives: unit scores and different choices on the same state", () => {
 	const hurt = { damage: 0, heal: 30, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 	const hit = { ...hurt, heal: 0, damage: 30 }
@@ -682,7 +734,8 @@ test("idle boost: no credit when a non-lethal shot exists this turn, even a bad 
 	assert.equal(depth, 1)
 	assert.ok(beam.some((node) => node.steps[0].outcome.damage > 0 && !node.steps[0].lethal), "a non-lethal shot is in the beam")
 	assert.ok(beam.some((node) => node.steps[0].idleCredit > 0), "the credit exists but is not applied")
-	for (const node of beam) assert.equal(node.score, node.steps[0].score, "no idle credit added")
+	// Le crédit au-delà de l'horizon d'un boost qui tire (fiche 123, `beyond`) est à part : il n'est pas le crédit sans tir.
+	for (const node of beam) assert.equal(node.score, node.steps[0].score + (node.beyond ?? 0), "no idle credit added")
 })
 
 const archived = (id) => existsSync(new URL(`../LWGarden/Data/fights/${id}/fight.json`, import.meta.url))
@@ -1606,12 +1659,14 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 	const beam = run.result.beam.map((node) => `${node.key} ${node.score.toFixed(3)} bulbs ${node.state.bulbs.map((bulb) => at(bulb.cell)).join(" ")}`)
 	assert.deepEqual(summons, ["0,3>0,6", "0,2>0,5"], "final cell > summon cell")
 	// Clés à signature en chaîne (fiche 121) : « 2 » (deux lancers de l'item 0) s'écrit « 0x2 », le combo vide « ».
+	// Fiche 123 : la protéine que mon bulbe me pose après mon tour 2 couvre encore mon tour 3, au-delà de l'horizon : + 0,4 x 36 (+90 de
+	// force sur mes deux tirs du tour 2) quand ce tour tire deux fois, + 0,4 x 18 avec un seul tir (invocation) ; rangs 2 à 5 relevés de nouveau.
 	assert.deepEqual(beam, [
-		"/75:75:2:0x2:0:0/75:75:2:0x2:0:0 200.588 bulbs 0,3",
-		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 163.727 bulbs 0,5 0,3",
-		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 157.152 bulbs 0,6 0,3",
-		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 120.977 bulbs 0,5 0,3",
-		"/75:75:2:0x2:0:0/150:150:-::0:0 115.838 bulbs 0,3"
+		"/75:75:2:0x2:0:0/75:75:2:0x2:0:0 214.988 bulbs 0,3",
+		"/75:75:2:0:0:0:S0@150/75:75:2:0x2:0:0 171.552 bulbs 0,6 0,3",
+		"/75:75:2:0x2:0:0/75:75:2:0:0:0:S0@125 170.927 bulbs 0,5 0,3",
+		"/50:50:-::0:0:S0@125/50:50:2:0x2:0:0 122.052 bulbs 0,5 0,3",
+		"/75:75:2:0x2:0:0/150:150:-::0:0:S0@125 120.977 bulbs 0,5 0,3"
 	], "my bulb walks from (0,0) to (0,3) along x = 0")
 })
 
@@ -1976,9 +2031,11 @@ test("simulated turns start from the full TP: 1 TP spent before the plan, turn 2
 test("simulated turns start from the full TP: a TP boost cast on turn 1 adds its gain to the total, not to the rest", () => {
 	const w = fullTurnWorld({ chips: [big(), motivation()] })
 	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2 })
-	const best = run.result.best
-	assert.deepEqual(best.steps[0].boosts.map((b) => b.chip.name), ["motivation"])
-	assert.equal(best.steps[1].plan.state.tp, 14, "10 + 4, pas 9 + 4")
+	// Fiche 123 : le meilleur enchaînement la lance au tour 2, où ses +4 PT valent un « big » de plus sur ses trois tours (ses deux derniers
+	// au-delà de l'horizon), et non au tour 1 à 9 PT (+20). Le décompte se lit sur l'enchaînement qui la lance au tour 1.
+	const cast = run.result.beam.find((node) => node.steps[0].boosts.some((b) => b.chip.name === "motivation"))
+	assert.ok(cast !== undefined, "a chain of the beam casts Motivation on turn 1")
+	assert.equal(cast.steps[1].plan.state.tp, 14, "10 + 4, pas 9 + 4")
 })
 
 test("simulated turns start from the full TP: an active TP boost is subtracted once from the total", () => {
