@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -14,7 +14,7 @@ import type { BulbModel } from "./BookSummon.js"
  * - Horizon : `N_eff = Σ_{k=1..R} S(k−1)`, S = survie du bulbe après k tours de bulbe (`BULB_SURVIVAL`), R = `SUMMON_HORIZON`.
  * - Par tour de bulbe : un bandage (soin sur moi, au plus ce qui me manque), un caillou ; la protéine (+force, `cover` de mes tours) prend
  *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
- *   V̄ = max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
+ *   V̄ = leurre + max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
  *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour (somme des soins ≤ manquants + dégâts × N_eff) ;
  *   caillou P̂ = u_p × dégâts du caillou ; protéine (fiche 124) B̂ = max_{t < R} S(t) × Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur
  *   tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ; g_j = son gain relu sur l'étape de ce tour quand
@@ -22,12 +22,14 @@ import type { BulbModel } from "./BookSummon.js"
  *   u_b × D̂ × γ / (100 + force) à partir de mon premier tour de tir (`contact`), 0 avant (D̂ : mes dégâts par tour à PT pleins) ; w_j : poids
  *   de ce tour relatif à celui de l'invocation (`discount`). Avant : u_b × cover × D̂ × γ / (100 + force) même hors de portée (combat
  *   55102847, tour 1 : 39,0 de protéine sur 46,6, ennemi à 25 cases).
- * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants) et la protéine (ne s'empile pas) ne
- *   comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
+ * - Leurre (fiche 124) L̂ = `defense` × `DECOY_SHARE` × dégâts que j'encaisse par tour (perte attendue de ma case finale, au plus son danger :
+ *   je n'évite pas plus que ce que je subirais) : part des dégâts ennemis qu'un bulbe prend à ma place.
+ * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants), la protéine (ne s'empile pas) et le leurre
+ *   (mesuré avec au moins un bulbe vivant) ne comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
  * - PV ennemis : les dégâts du caillou et de la protéine sur l'horizon, en PV, ne dépassent pas ce que les ennemis vivants peuvent encore
  *   perdre après mon tour (`SummonFacts.enemyLife`) : s'ils les dépassent, les deux termes sont réduits d'un même facteur, sinon la
  *   valeur est inchangée ; à 0 PV, il reste le soin. Majorant : mes propres tirs des tours suivants prennent aussi ces PV.
- * - Pas comptés : le leurre (bulbe pris pour cible : dégâts évités, hypothèse non mesurable), l'invocation critique (× 1,2).
+ * - Pas comptée : l'invocation critique (× 1,2).
  *
  * Constantes MESURÉES sur l'archive (17 bulbes chétifs, 7 combats, tous posés par l'ancienne règle d'invocation de fin de tour : petits
  * effectifs et biais) : à recalibrer sur de nouveaux combats ; `SUMMON_HORIZON` est un choix de politique. Non vérifié en combat.
@@ -52,6 +54,16 @@ export const SUMMON_HORIZON = 4
  * Caillou : 0,13 (2,6 PV par tour de bulbe de soutien pour 20,98 par lancer).
  */
 export const BULB_BEHAVIOR = { heal: 0.48, boost: 0.33, pebble: 0.13 } as const
+
+/**
+ * Part des dégâts ennemis qui pouvaient tomber sur moi et qu'un bulbe prend à ma place (leurre), MESURÉE le 30 novembre 2026 sur 62 combats
+ * de Kassbi seul (7ed890c, f0b5f68, 37e41a9 ; 188 bulbes invoqués ; actions de `fight.json`, script hors dépôt) : sur 8 225 PV de coups
+ * ennemis directs sur nos bulbes, 1 776 venaient d'un tir dont l'auteur pouvait viser Kassbi avec le même item (portée, motif, ligne de vue)
+ * depuis une case à portée de ses PM de début de tour (607 depuis sa case de tir), 277 d'un coup qui touchait aussi Kassbi, le reste hors
+ * d'atteinte de Kassbi ; Kassbi a reçu 28 991 PV pendant qu'un de nos bulbes vivait. 1 776 / (1 776 + 28 991) = 5,8 % : MAJORANT (2,1 %
+ * sans déplacement de l'ennemi). Le poison sur nos bulbes (378 PV, lanceur non nommé) n'est pas compté.
+ */
+export const DECOY_SHARE = 0.058
 
 /** N_eff : tours de bulbe espérés sur `horizon` tours (somme des survies S(0) à S(horizon − 1)). */
 export function effectiveBulbTurns(horizon: number = SUMMON_HORIZON): number {
@@ -103,14 +115,22 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 	return { heal, boost, cover, cycle, pebble }
 }
 
-/** Poids de MON objectif (points par PV de dégâts, par PV de soin sur moi) : lus une fois par recherche (`valueWeights`). */
-export interface ValueWeights { readonly attack: number; readonly selfHeal: number }
+/**
+ * Poids de MON objectif (points par PV de dégâts, par PV de soin sur moi, par PV que je m'attends à perdre : `defense`, absent : 0) : lus une
+ * fois par recherche (`valueWeights`).
+ */
+export interface ValueWeights { readonly attack: number; readonly selfHeal: number; readonly defense?: number }
 
-/** Les poids d'un objectif, lus par deux évaluations unitaires (l'objectif ne les expose pas ; ses termes sont linéaires). */
+/**
+ * Les poids d'un objectif, lus par évaluations unitaires (l'objectif ne les expose pas ; ses termes sont linéaires) : `defense`, prix d'un
+ * PV de perte attendue, est le score d'une exposition de 1 divisé par sa perte attendue.
+ */
 export function valueWeights(objective: BookObjective): ValueWeights {
 	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+	const loss = objective.expectedLoss(1)
 	return {
-		attack: Math.max(0, objective.score({ ...none, damage: 1 })), selfHeal: Math.max(0, objective.score({ ...none, heal: 1 }))
+		attack: Math.max(0, objective.score({ ...none, damage: 1 })), selfHeal: Math.max(0, objective.score({ ...none, heal: 1 })),
+		defense: loss > 0 ? Math.max(0, -objective.score({ ...none, exposed: 1 }) / loss) : 0
 	}
 }
 
@@ -118,7 +138,10 @@ export function valueWeights(objective: BookObjective): ValueWeights {
 export interface SummonFacts {
 	/** Mes PV manquants une fois mon soin du tour passé. */
 	readonly missing: number
-	/** Dégâts que j'encaisse en moyenne par tour : perte attendue de l'exposition de ma case finale (`BookObjective.expectedLoss`). */
+	/**
+	 * Dégâts que j'encaisse en moyenne par tour : perte attendue de l'exposition de ma case finale (`BookObjective.expectedLoss`, au plus son
+	 * danger) ; soin et leurre les lisent.
+	 */
 	readonly taken: number
 	/** Ma force, boosts actifs et lancés ce tour compris. */
 	readonly force: number
@@ -148,7 +171,7 @@ export interface SummonFacts {
 }
 
 /** Valeur d'un bulbe invoqué, en points : composantes par tour de bulbe (avec mes poids, caillou et protéine déjà plafonnés par les PV
- * ennemis) et total `turns × perTurn`. */
+ * ennemis, leurre en dehors du cycle) et total `turns × perTurn`. */
 export interface SummonValue {
 	/** N_eff. */
 	readonly turns: number
@@ -158,6 +181,8 @@ export interface SummonValue {
 	/** Protéine, sur ses `cover` tours (non divisée par le cycle). */
 	readonly boost: number
 	readonly pebble: number
+	/** Leurre : dégâts que le bulbe prend à ma place, par tour de bulbe, au prix d'un PV perdu (`DECOY_SHARE`). */
+	readonly decoy: number
 	readonly total: number
 }
 
@@ -198,6 +223,7 @@ export function summonValue(
 	const pebble = weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * cap
 	const boost = weights.attack * lift * cap
 	const steady = heal + pebble
-	const perTurn = Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
-	return { turns, perTurn, heal, boost, pebble, total: turns * perTurn }
+	const decoy = first ? (weights.defense ?? 0) * DECOY_SHARE * Math.max(0, facts.taken) : 0
+	const perTurn = decoy + Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
+	return { turns, perTurn, heal, boost, pebble, decoy, total: turns * perTurn }
 }

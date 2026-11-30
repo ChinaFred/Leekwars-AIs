@@ -67,8 +67,10 @@ test("bulb worth: the protein cycle is at least its duration; a negative or unkn
 })
 
 test("my weights are read once from the objective by unit evaluations", () => {
-	assert.deepEqual(weights, { attack: 1, selfHeal: 0.5 })
-	assert.deepEqual(valueWeights(OBJECTIVES.heal), { attack: 0.2, selfHeal: 1 })
+	// Fiche 124 : le prix d'un PV de perte attendue (`defense`) est lu aussi, pour le leurre (avant : attaque et soin seulement).
+	assert.deepEqual(weights, { attack: 1, selfHeal: 0.5, defense: 1 })
+	assert.deepEqual(valueWeights(OBJECTIVES.heal), { attack: 0.2, selfHeal: 1, defense: 1 })
+	assert.equal(valueWeights(OBJECTIVES.survival).defense, 4)
 })
 
 test("value: N_eff x V̄, V̄ = max(((cycle - 1) x (heal + pebble) + protein) / cycle, heal + pebble), in points of my weights", () => {
@@ -117,6 +119,25 @@ test("protein (fiche 124): the turns the chain simulates give their gain, the ot
 	assert.equal(summonValue(worth, weights, { ...facts, planned: [27, 27], boosted: true }).boost, 0, "already boosted: no stacking")
 })
 
+// Fiche 124, commit 2 : le bulbe détourne de moi une part des dégâts ennemis (leurre). Mesuré sur 62 combats de Kassbi seul (7ed890c, J1,
+// J2) : 5,8 % des dégâts qui pouvaient tomber sur Kassbi sont allés à nos bulbes (majorant : l'ennemi pouvait le viser en bougeant). Par tour
+// de bulbe : `defense` × 0,058 × dégâts que j'encaisse par tour (perte attendue de ma case, au plus son danger) ; premier bulbe seulement.
+// Avant : 0 (« le leurre, hypothèse non mesurable »).
+test("decoy (fiche 124): a bulb diverts 5.8 % of the damage I take per turn, never more than the danger of my cell", () => {
+	const guarded = valueWeights(objectiveOf(DEFAULT_PLAN_WEIGHTS))
+	assert.equal(guarded.defense, 1, "my price of a HP I expect to lose")
+	const at = (extra) => summonValue(worth, guarded, { ...facts, ...extra })
+	// Danger de ma case 200 : perte attendue 0,5 × 200 = 100 par tour.
+	const exposed = at({ taken: 100 })
+	near(exposed.decoy, 0.058 * 100, "per bulb turn")
+	near(exposed.total - summonValue(worth, { attack: 1, selfHeal: 0.5 }, { ...facts, taken: 100 }).total, turns * 0.058 * 100,
+		"over the turns of the bulb, on top of the rest of its value")
+	assert.ok(exposed.decoy <= 200 && turns * exposed.decoy <= 200, "never more than the danger of my cell")
+	assert.equal(at({}).decoy, 0, "nothing exposed: nothing to divert")
+	assert.equal(at({ taken: 100, hasBulb: true }).decoy, 0, "a bulb already alive: it is already the decoy")
+	assert.equal(summonValue(worth, { attack: 1, selfHeal: 0.5 }, { ...facts, taken: 100 }).decoy, 0, "weights without a defense price: 0")
+})
+
 test("heal: never beyond what I miss (plus the damage I take): intact, the heal value is 0", () => {
 	assert.equal(summonValue(worth, weights, facts).heal, 0, "intact, nothing exposed")
 	const heal = (extra) => summonValue(worth, weights, { ...facts, ...extra }).heal
@@ -158,7 +179,9 @@ test("enemy HP left: the damage terms never exceed what the living enemies can s
 	const wounded = { missing: 120, taken: 20 }
 	const heals = [600, 30, 5, 0].map((life) => at(life, wounded).heal)
 	assert.ok(heals[0] > 0 && heals.every((heal) => heal === heals[0]), heals.join(" "))
-	near(at(0, wounded).total, turns * heals[0], "0 HP: the heal alone")
+	// Fiche 124 : le leurre n'est pas un dégât, il reste aussi (avant : le soin seul).
+	near(at(0, wounded).total, turns * (heals[0] + at(0, wounded).decoy), "0 HP: the heal and the decoy alone")
+	assert.ok(at(0, wounded).decoy > 0 && at(0, wounded).decoy === at(600, wounded).decoy, "the decoy does not read the enemy HP")
 	near(at(600, wounded).total, summonValue(worth, weights, { ...facts, ...wounded }).total)
 	// Jamais au-dessus de la valeur d'aujourd'hui, jamais croissante quand les PV ennemis baissent.
 	for (const extra of [{}, wounded, { boosted: true }, { hasBulb: true }]) {

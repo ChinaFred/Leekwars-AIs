@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 57
+// file version: 58
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -111,10 +111,10 @@ function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 }
 type Catalog = ReturnType<typeof catalogFor>
 
-/** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou par tour de bulbe, avec mes poids)`. */
+/** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou, leurre par tour de bulbe, avec mes poids)`. */
 function bulbValueText(value: SummonValue): string {
 	return `bulb ${value.total.toFixed(1)} (${value.turns.toFixed(2)} x ${value.perTurn.toFixed(1)}: heal ${value.heal.toFixed(1)}, ` +
-		`boost ${value.boost.toFixed(1)}, pebble ${value.pebble.toFixed(1)})`
+		`boost ${value.boost.toFixed(1)}, pebble ${value.pebble.toFixed(1)}, decoy ${value.decoy.toFixed(1)})`
 }
 
 /**

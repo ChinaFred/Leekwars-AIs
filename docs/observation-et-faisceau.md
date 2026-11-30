@@ -285,8 +285,9 @@ Lignes de journal (contexte `planning`, sauf mention) :
   nœud du faisceau ; `none` sinon.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la
   cible ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
-  `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa
-  valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle.
+  `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
+  l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
+  (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>` (juste après `[Book] chosen`) :
   part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`),
   danger retenu (morts retirés, coffres compris) et exposition. Relevé de la perte attendue : le subi par ennemi se lit dans `fight.json`

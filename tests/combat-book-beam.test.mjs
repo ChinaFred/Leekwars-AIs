@@ -1432,6 +1432,17 @@ test("summon in contact (fiche 124): the protein reads the shots the chain plans
 		TURN_WEIGHTS[0] * (credit.value.total - node.steps[0].summon.value.total), "the chain counts the corrected value")
 })
 
+// Fiche 124, commit 2 : au contact, danger de ma case 200 (perte attendue 0,5 × 200 = 100 par tour) : le bulbe en détourne 5,8 % par tour
+// de bulbe, au prix d'un PV perdu (`defense` 1), au plus le danger de ma case sur tout l'horizon. Avant : le leurre n'était pas compté.
+test("summon in contact, danger 200 on my cell (fiche 124): the decoy adds a value bounded by 200", () => {
+	const { run } = summonBeam(15, { danger: () => 200 })
+	const top = topSummon(run)
+	near(top.summon.value.decoy, 0.058 * 100, "per bulb turn")
+	assert.ok(top.summon.value.decoy * top.summon.value.turns <= 200, `over the horizon: ${top.summon.value.decoy * top.summon.value.turns}`)
+	near(top.summon.value.total, top.summon.value.turns * top.summon.value.perTurn)
+	assert.equal(topSummon(summonBeam(15).run).summon.value.decoy, 0, "nothing exposed: no decoy")
+})
+
 // (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.
 test("summon value: with a bulb already alive, the second candidate is worth less and counts no protein and no heal", () => {
 	const first = topSummon(summonBeam(15, { life: 200 }).run).summon.value
