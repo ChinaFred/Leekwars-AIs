@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 57
+// file version: 58
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -2031,7 +2031,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	const fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k)
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		const facts = factsOf(env, state)
-		const next = nextPoison(poison ?? [], fresh, [...facts.dead, ...finishedOf(step.plan, facts.alive)])
+		const next = nextPoison(poison ?? [], fresh, [...facts.dead, ...finishedOf(step.plan, facts)])
 		due = next.due
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
