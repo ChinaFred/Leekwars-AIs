@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-49 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+51 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -94,7 +94,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | à faire |
 | [111](111-seuil-de-pv-des-boosts-retire-du-livre.md) | Sous 50 % de PV, le livre examine de nouveau les boosts | P1 | Opus | `medium` | non | 107 | S | à faire |
 | [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | à faire (entière) |
-| [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | à faire |
+| [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | lecture (a) faite ; baisse nette en attente |
 | [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | à faire |
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P2 | Fable | `high` | non | 105, 107, 114 | M | à faire |
 | [116](116-perte-attendue-et-garde-letale.md) | Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats | P3 | Fable | `xhigh` | non | 115, 01, 04 | M | à faire |
@@ -103,9 +103,10 @@ P3 : à décider sur mesures, gain non démontré.
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | à faire |
-| [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | à faire |
+| [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
 | [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | à faire |
 | [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | à faire |
+| [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -114,10 +115,11 @@ P3 : à décider sur mesures, gain non démontré.
 | [201](201-recharge-exacte-des-puces-ennemies.md) | Lire la recharge exacte des puces ennemies | P1 | Opus | `high` | oui | 02, 06 | S | fait |
 | [202](202-perf-observation-memo-et-caches-d-items.md) | Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois | P1 | Opus | `high` | non | 02, 06 | M | fait |
 | [203](203-pt-pm-force-courants-de-l-ennemi.md) | PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent | P1 | Fable | `high` | non | 201 | M | fait |
-| [204](204-degats-ennemis-exacts-dans-la-carte.md) | Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative | P2 | Opus | `high` | non | 02, 06 | M | à faire |
+| [204](204-degats-ennemis-exacts-dans-la-carte.md) | Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative | P2 | Opus | `high` | non | 02, 06 | M | fait |
 | [205](205-laser-ennemi-en-ligne-et-corps-du-tireur.md) | Le laser ennemi traverse les entités ; le tireur ne se bloque plus lui-même | P2 | Opus | `high` | non | 02, 06 | M | à faire |
 | [206](206-petites-exactitudes-de-la-carte.md) | Quatre petites exactitudes de la carte de danger | P2 | Sonnet | `high` | non | 02, 06 | M | à faire |
 | [207](207-perf-carte-coordonnees-et-zones.md) | Économies d'opérations de la carte : coordonnées en champs, zones à la demande | P3 | Opus | `high` | non | 05, 104 | M | à faire |
+| [208](208-degats-ennemis-sur-pv-et-par-cibles.md) | Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles | P2 | Opus | `high` | non | 204 | S | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 

@@ -14,6 +14,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J1 | `f0b5f68` | 101, 102, 103, 201, 306, 401 | **Déployé** (`leek-20261130-0926`) |
 | J2/J3 | voir `git log` | 05, 08, 104, 105, 106, 107, 202, puis 301 | Intégré, validé (1051 tests) |
 | — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
+| — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
 
 - **Prochaines fiches :** FSC 122 (victoire avec bulbes ennemis), puis 110, 111, 112 ; ENN 204 ; EQP 306 est fait, 307 attend 115.
   **Analyse des 19 combats de J1 faite (30 novembre, agent `stratege`)** : rien ne montre que J1 ait fait régresser Kassbi
@@ -51,6 +52,19 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
 
 Toutes les questions sont répondues. Fiche 109 : la formule du contact de l'agent est gardée ; la protéine de l'invocation,
 le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : « valoriser le fait d'avoir un allié de plus »).
+
+## Questions en attente (à poser une à une)
+
+1. **Fiche 113, baisse nette.** La correction « terme attack = baisse nette des PV après le soin ennemi » est prête sur la branche
+   locale `refactoring/113-baisse-nette-en-attente` (4b5d135), non intégrée : sur le banc, les tours sans tir passent de 118 à 130
+   (J1) et de 268 à 284 (`7ed890c`). Cause supposée : le soin ne coûte aucun PT à l'ennemi dans le modèle. Options : intégrer ;
+   modéliser d'abord le coût du soin ennemi (couloir ENN) ; abandonner.
+2. **Fiche 204.** (a) Ticks de poison suivants retirés de mes PV simulés à 0,5 (comme le danger) ou en plein ? (b) Plan ennemi de la
+   carte choisi sur le 1er tick ou sur le total à l'horizon ?
+3. **Fiche 113.** La valeur moyenne d'un bulbe à invoquer doit-elle retirer le soin ennemi ? (à joindre à la fiche 124)
+
+Décidé sans question, par la règle « équipement générique » : une fiche pour mes propres tirs (dégâts sur le lanceur, cibles des
+effets, vulnérabilité posée par mes items) et pour LIFE_DAMAGE et MULTIPLIED_BY_TARGETS dans la carte (fiche 125).
 
 ## Lancer des fiches
 

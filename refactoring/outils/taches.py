@@ -773,3 +773,15 @@ _apres("08", id="09", slug="condenser-observation-et-faisceau", couloir="PREP", 
 _apres("123", id="124", slug="valeur-complete-de-l-invocation", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
 	titre="Valeur complète de l'invocation : protéine prévue, leurre et réinvocation",
 	par="Non : même couloir, une fiche à la fois.", dep=["109", "123"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+for _i in ("122", "204"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("113")["etat"] = "lecture (a) faite ; baisse nette en attente"
+
+
+# ---------------------------------------------------------------- fiches ouvertes après la fiche 204 (30/11), par la règle « équipement générique »
+_apres("124", id="125", slug="exactitude-de-mes-propres-tirs", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+	titre="Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose",
+	par="Non : même couloir, une fiche à la fois.", dep=["121"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("207", id="208", slug="degats-ennemis-sur-pv-et-par-cibles", couloir="ENN", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles",
+	par="Non : même couloir, une fiche à la fois.", dep=["204"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
