@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -157,10 +157,20 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			`${cutOperations()} repli=${cutFallback}`)
 		return null
 	}
-	if (enemies.length === 0 || !reachable || !threat || reachable.truncated ||
-		threat.truncated || threat.inputsTruncated || !reachable.isUpToDate(me.id, me.cell, me.mp, Fight.turn) ||
-		threat.entityId !== me.id || threat.turn !== Fight.turn || threat.candidateCells !== reachable.size ||
-		!hasExecutionRoom()) return null
+	// Retours nuls sans plan : la cause est écrite (`[Book] no beam: ...`), le repli (plan conjoint puis plan B) joue. Les données tronquées
+	// sont déjà refusées plus haut (ligne rouge) ; restent l'absence, la péremption et l'incohérence des données, et le budget.
+	const refuse = (cause: string): null => {
+		log(() => `[Book] no beam: ${cause}`, LOG_CONTEXT.PLANNING)
+		return null
+	}
+	if (enemies.length === 0) return refuse("no enemy to target")
+	if (!reachable) return refuse("reachable zone missing")
+	if (!threat) return refuse("threat map missing")
+	if (!reachable.isUpToDate(me.id, me.cell, me.mp, Fight.turn)) return refuse("reachable zone out of date (start cell, MP or turn changed)")
+	if (threat.entityId !== me.id) return refuse("threat map of another entity")
+	if (threat.turn !== Fight.turn) return refuse("threat map of another turn")
+	if (threat.candidateCells !== reachable.size) return refuse(`threat map cells (${threat.candidateCells}) differ from the reachable zone (${reachable.size})`)
+	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
 
 	const objective = options.objective ?? objectiveOf(profile.weights)
 	// Duel : actif dès que le compteur de duel (`BookStandoff.ts`) le constate.
@@ -199,7 +209,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const known = new Map<number, KnownDanger>()
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
-		if (danger === null || !Number.isFinite(danger) || danger < 0) return null
+		if (danger === null || !Number.isFinite(danger) || danger < 0) return refuse(`danger of a cell unknown, not finite or negative (${danger})`)
 		known.set(entry.cell.x * 4096 + entry.cell.y, {
 			cell: entry.cell, danger: Math.max(0, danger - chestDanger(entry.cell)), parts: threat.breakdownAt(entry.cell)
 		})

@@ -255,6 +255,8 @@ Lignes de journal (contexte `planning`) :
 - `[Book] profile ..., depth N, ... cut / skipped` : profondeur atteinte et raison d'un arrêt.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>` : ennemis de l'état dont le soin attendu est simulé (absente sans soigneur).
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
+- `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM, tour, entité), cases de la carte ≠ zone,
+  plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données tronquées : ligne rouge `SEARCH CUT`.
 - `[Book] ops: prepare ..., beam ..., levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...)` : opérations de la préparation et de la recherche, puis par niveau tenté `niveau:nœuds développés n/opérations` (`!` : niveau coupé, opérations jusqu'à la coupure).
   Sert à recalibrer `NODE_COST_MARGIN`.
   Entre parenthèses (`BeamMeter`), les opérations des sous-phases du niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés),
