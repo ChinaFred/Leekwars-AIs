@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -417,7 +417,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		const later = laterOf(catalog, node.steps)
 		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, focused, result.depth, result.cut, node.score, later, run.aimCell))
 		if (plan === null) { refused.add(first.key); continue }
-		if (rank === 0) log(() => unchosen(first, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
+		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
 		notePlannedDamage(me.id, later.planned)
 		return plan
@@ -456,11 +456,13 @@ function laserChecked(me: Me, plan: TacticalPlan): TacticalPlan | null {
 }
 
 /**
- * Diagnostic : le meilleur plan du tour 1 NON retenu qui inflige plus que le plan choisi, son danger final et pourquoi il
- * n'a pas été retenu (létal avec la limite appliquée, pas de case de repli moins dangereuse à portée de PM, groupe hors des
- * `REFINE_KEEP` meilleurs donc sans repli essayé, ou score inférieur).
+ * Diagnostic : le meilleur plan du tour 1 NON retenu qui inflige plus que le plan choisi (tour 1 du nœud `node`), son danger final et
+ * pourquoi il n'a pas été retenu : létal avec la limite appliquée (pas de case de repli moins dangereuse à portée de PM, groupe hors des
+ * `REFINE_KEEP` meilleurs donc sans repli essayé), ou les totaux d'enchaînement (le choix se fait sur eux, pas sur le score d'étape) :
+ * celui du meilleur nœud du faisceau que le plan écarté ouvre, sinon son score d'étape, plan non gardé au faisceau.
  */
-export function unchosen(chosen: TurnStep, trace: BeamTrace, items: Catalog["book"]["items"], mp: number): string {
+export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamTrace, items: Catalog["book"]["items"], mp: number): string {
+	const chosen = node.steps[0]!
 	let alt: TurnStep | null = null
 	for (const step of trace.candidates) {
 		if (step.key === chosen.key || !(step.outcome.damage > chosen.outcome.damage + 1e-9)) continue
@@ -468,12 +470,17 @@ export function unchosen(chosen: TurnStep, trace: BeamTrace, items: Catalog["boo
 	}
 	if (alt === null) return "[Book] unchosen with more damage: none"
 	const record = trace.groups.get(alt.group)
+	const key = alt.key
+	const opened = beam.find((other) => other.steps[0]?.key === key)
+	const total = node.score.toFixed(1)
 	const reason = alt.lethal
 		? `lethal (danger ${alt.danger.toFixed(1)} >= limit ${alt.limit.toFixed(1)})` + (record === undefined
 			? `; group outside the ${REFINE_KEEP} best: no retreat tried`
 			: !trace.retreat ? "; retreat disabled (no MP or hiding not allowed)"
 			: record.retreat === null ? `; no cell with a lower danger within ${mp} MP (farthest reached: ${record.reachedMp} MP)` : "")
-		: `lower score (${alt.score.toFixed(1)} < ${chosen.score.toFixed(1)})`
+		: (chosen.outcome.won ? "the chosen turn wins the fight; " : "") + (opened === undefined
+			? `not kept in the beam (step score ${alt.score.toFixed(1)}; chosen: step score ${chosen.score.toFixed(1)}, chain total ${total})`
+			: `chain total ${opened.score.toFixed(1)} ${opened.score < node.score ? "<" : "vs"} ${total}`)
 	return `[Book] unchosen with more damage: ${describe({ state: chosen.plan.state, score: alt.score, steps: [alt], key: "", group: "" }, items)} reason: ${reason}`
 }
 

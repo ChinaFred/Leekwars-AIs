@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -7,8 +7,16 @@
  * (`LETHAL_PENALTY`) quel que soit l'objectif.
  */
 export interface TurnOutcome {
-	/** Dégâts utiles infligés à la cible, et à celle de la suite s'il y en a une (net des boucliers, critiques espérés, chacun plafonné par ses PV). */
+	/**
+	 * Dégâts utiles infligés à la cible, et à celle de la suite s'il y en a une (net des boucliers, critiques espérés, chacun plafonné par ses
+	 * PV). Ce sont les PV retirés : le progrès (tour sans tir) et les PV de l'état suivant les lisent, soin ennemi compris.
+	 */
 	readonly damage: number
+	/**
+	 * Part de `damage` qui retire des PV regagnés par le soin simulé (`SimEnemy.regained`, retirés d'abord) : à retirer pour tuer, mais sans
+	 * crédit ; le terme attack vaut `damage − regained`. Absent : 0 (tour réel, ennemi sans soin simulé).
+	 */
+	readonly regained?: number
 	/** Soin crédité : au plus mes PV manquants. */
 	readonly heal: number
 	/** Soin crédité sur un poireau allié (tour 1) : au plus ses PV manquants ; sans effet sur mes PV simulés. Absent : 0. */
@@ -26,8 +34,8 @@ export interface TurnOutcome {
 	readonly progress: number
 	readonly kills: boolean
 	/**
-	 * Plan avec suite (`BookBeam.ts`, « achever puis entamer ») : dégâts utiles sur les seules cibles TUÉES, base de la prime de mise à
-	 * mort. Absent (une seule cible) : `damage` quand `kills`.
+	 * Base de la prime de mise à mort : dégâts utiles sur les seules cibles TUÉES (plan avec suite, `BookBeam.ts`, « achever puis entamer »),
+	 * sans leurs PV regagnés par le soin simulé (`SimEnemy.regained`). Absent (une seule cible, sans PV regagnés) : `damage` quand `kills`.
 	 */
 	readonly killed?: number
 	readonly won: boolean
@@ -49,7 +57,7 @@ export interface BookObjective {
  * `TurnOutcome` reçoit son poids ; un poids négatif ou non fini est ramené à la valeur par défaut. Non calibrés en combat.
  */
 export interface PlanWeights {
-	/** Attaque : dégâts utiles infligés. */
+	/** Attaque : dégâts utiles infligés, hors des PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`). */
 	readonly attack: number
 	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
 	readonly kill: number
@@ -63,7 +71,7 @@ export interface PlanWeights {
 	readonly allyHeal: number
 	/** Boost d'un poireau allié : gain de dégâts estimé de l'allié (force, PT, agilité) sur la durée du boost. */
 	readonly allyBoost: number
-	/** Progrès vers l'ennemi le plus proche, compté seulement quand le tour n'inflige aucun dégât. */
+	/** Progrès vers l'ennemi le plus proche, compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
 	readonly progress: number
 	/**
 	 * Survie : multiplicateur de la pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV). Il ne départage que
@@ -107,7 +115,7 @@ export function objectiveOf(weights: PlanWeights, name?: string): BookObjective 
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
-		score: (o) => w.attack * o.damage + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
+		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
 			w.defense * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress)
 	}
 }
