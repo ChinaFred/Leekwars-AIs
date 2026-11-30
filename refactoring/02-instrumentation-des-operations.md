@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: non
-etat: en-cours
+etat: fait
 ---
 # 02 · Journaliser le coût de l'observation, du tour de bulbe et des phases non comptées du faisceau
 
@@ -186,3 +186,7 @@ SONDE probe_bulb_entry.mjs (dist actuel, playBulbTurn avec un compteur d'entrée
 FightSummary prend pour chaque tour les lignes d'index start à end + 1 et garde la DERNIERE ligne `Operations: n/m (`. Or les lignes du premier bulbe tombent souvent sur l'index end + 1 du chef (55084891 T10 : fin du chef à l'action 194, lignes du bulbe #4 à l'index 195). Preuve par injection, sur une copie du combat dans le dossier temporaire refactoring/sondes/bulbes-compteur/ (script fs_inject non conservé) : une ligne `Operations: 111111/3000000 (3.7%)` ajoutée à l'index 195, puis `FightSummary.py --data <copie> --fight 55084891 --turns` : le tour 10 du chef passe de « ops 72 % » à « ops 4 % ». Le dépôt n'a pas été modifié.
 
 </details>
+
+## Suivi
+
+- 30 novembre 2026 : intégrée (commit `d9652f4`, fusion `792d4cf`). Écart accepté par l'orchestrateur : `BeamMeter` porte un seul champ `rest` au lieu de `setup` et `next`. Les séparer coûterait une lecture du compteur par nœud et casserait l'horloge de deux tests de `tests/team-plans.test.mjs`. Les fiches qui citent `setup` et `next` lisent `rest`.

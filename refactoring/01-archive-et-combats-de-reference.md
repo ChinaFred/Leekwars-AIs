@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: sans-objet
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 01 · Rattraper l'archive et jouer les combats de référence
 
@@ -191,3 +191,7 @@ Cadence : 41 entrées du ChangeLog datées du 2026-11-29 et 48 commits feat / fi
 Le skill profil-ops dit : « Sans chiffre, ne change rien » et « Moins de 20 combats par version : ne conclus pas ».
 
 </details>
+
+## Suivi
+
+- 30 novembre 2026 : partie A faite. Le workflow « Archive des combats » a archivé 77 combats de plus (520 au total), dont 74 sur la version publiée `7ed890c` : 61 victoires, 12 défaites, 1 nul, avec des combats à deux contre deux. Partie B (combats après le déploiement des fiches 02 et 03) : à la main de l'éleveur.
