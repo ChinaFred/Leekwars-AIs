@@ -31,7 +31,7 @@ code par un tiers : relire chaque emplacement cité.
 ## Mission
 
 Contre un soigneur, le livre crédite mes tirs de leurs dégâts bruts (faille 1 de l'analyse des combats de J1). La correction
-« baisse nette des PV après le soin ennemi » est prête sur la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`),
+« baisse nette des PV après le soin ennemi » est prête sur la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`, gardée aussi en patch : `refactoring/outils/patches/113-baisse-nette.patch`, à appliquer par `git am`),
 mais elle rend Kassbi attentiste : sur le banc, les tours sans tir passent de 118 à 130 (J1) et de 268 à 284 (`7ed890c`). Cause
 supposée : **le modèle donne le soin à l'ennemi gratuitement.** `expectedHealOf` (`EnemyMemory.ts`) le dit lui-même : « ni PT (le
 soin et l'attaque se disputent les PT) ». Dans le jeu, un ennemi qui se soigne dépense des PT et tire moins sur Kassbi.

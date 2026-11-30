@@ -56,7 +56,7 @@ le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : �
 ## Questions en attente (à poser une à une)
 
 1. ~~Fiche 113, baisse nette ?~~ **Réponse : modéliser d'abord le coût du soin ennemi** (fiche 209, couloir ENN, P1, après 206),
-   qui reprend ensuite la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`) et la mesure de nouveau.
+   qui reprend ensuite la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`, aussi gardée en patch : `refactoring/outils/patches/113-baisse-nette.patch`) et la mesure de nouveau.
 2. **Fiche 204.** (a) Ticks de poison suivants retirés de mes PV simulés à 0,5 (comme le danger) ou en plein ? (b) Plan ennemi de la
    carte choisi sur le 1er tick ou sur le total à l'horizon ?
 3. **Fiche 113.** La valeur moyenne d'un bulbe à invoquer doit-elle retirer le soin ennemi ? (à joindre à la fiche 124)
