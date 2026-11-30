@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -14,8 +14,8 @@ import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  * messages se reconnaissent à leur étiquette, pas au type. Sans `Network`, sans `Message` (hors du jeu) ou sans `Message.Type.CUSTOM`
  * numérique : pas de canal, chacun applique la règle locale de `TeamOrders.ts`. Pas de type de repli : `ATTACK` est une demande
  * d'attaque, que l'IA d'un allié d'un autre éleveur pourrait suivre.
- * Journal (contexte `TEAM_MESSAGE`) : `logTeamMessages` affiche les messages reçus au tour d'un suiveur ou d'un bulbe,
- * `logBoardMessage` l'ordre ou le plan qu'un bulbe lit sur le tableau.
+ * Journal (contexte `TEAM_MESSAGE`) : `logTeamMessages` affiche les messages reçus au tour d'un poireau suiveur (un bulbe ne lit plus
+ * ses messages depuis la fiche 304), `logBoardMessage` l'ordre qu'un bulbe lit sur le tableau (ou un plan, lu par `TeamPlans.ts`).
  */
 export interface Received {
 	readonly author: number
@@ -67,7 +67,7 @@ export function resetTeamMessages(): void {
 }
 
 /**
- * Tour d'un suiveur ou d'un bulbe : une ligne `[Team] message from #<auteur> type <type>: <paramètres JSON>` par message rendu
+ * Tour d'un poireau suiveur : une ligne `[Team] message from #<auteur> type <type>: <paramètres JSON>` par message rendu
  * par `Network.getMessages` (tous, pas seulement les nôtres), ou `[Team] messages: no message channel` sans canal ; rien si aucun
  * message. Une fois par entité et par tour. Contexte `TEAM_MESSAGE` coupé : ni lecture des messages, ni ligne.
  */

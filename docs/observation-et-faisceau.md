@@ -78,16 +78,16 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   valeurs brutes de `System.usedRAM` / `System.maxRAM`, pourcentage à une décimale ; `RAM: 0/0 (0.0%)` si `System` est absent ou incomplet.
 - `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %), leader ended at <X>` (contexte `operations`, `logBulbOperations`) : seule ligne
   d'opérations du tour d'un bulbe, écrite dans le `finally` de `playBulbTurn`, même si le tour lève. Le bulbe joue dans le module de son
-  invocateur : son compteur part du report hôte du poireau et des bulbes précédents de la manche. `E` : compteur à l'entrée (juste
-  après la levée de la réserve des plans d'alliés) ; `F` : à la fin ; `p` : `F` sur `max`, une décimale ; `X` : compteur lu à la fin du
+  invocateur : son compteur part du report hôte du poireau et des bulbes précédents de la manche. `E` : compteur à l'entrée (avant son
+  observation et son livre, fiche 304 : il cherche à chaque tour) ; `F` : à la fin ; `p` : `F` sur `max`, une décimale ; `X` : compteur lu à la fin du
   tour du poireau de ce module au même tour de combat (`noteLeekTurnEnd`, juste avant `Operations:`), `?` sinon. Début figé jusqu'à
   `(<p> %)` (lu par `FightSummary`) ; jamais `Operations:` ni `TURN END`, que `FightSummary` attribuerait au tour du poireau.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
-- `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un suiveur ou
-  d'un bulbe (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
+- `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
+  (`followerPlanning`, `logTeamMessages` de `Team/TeamChannel.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
-  rien si aucun message. Ordre ou plan lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>`.
-  Contexte coupé : les messages ne sont même pas lus.
+  rien si aucun message. Ordre lu sur le tableau du module (bulbe) : `[Team] message from #<chef> (board): <paramètres JSON>` ; un bulbe
+  ne lit plus ses messages (fiche 304 : ni plan du chef, ni ce journal). Contexte coupé : les messages ne sont même pas lus.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
@@ -232,7 +232,7 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   si le contrôle du laser écarte le plan.
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour ;
   le livre ne dépasse pas `bookSearchCap()` (`ExecutionBudget.ts`) : `OPS_BUDGET.SEARCH_GLOBAL`, ou 1 − `BOOK_END_MARGIN` / maximum s'il est
-  plus petit (dès 1 M : 0,90 à 1 M), moins la réserve du chef. Les autres recherches lisent `searchGlobalCap()`. Valeurs : « Budgets d'opérations ».
+  plus petit (dès 1 M : 0,90 à 1 M). Les autres recherches lisent `searchGlobalCap()`. Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
   (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
   `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
@@ -340,16 +340,13 @@ Garde-fous :
 - Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé (un ennemi mort pendant mes
   actions n'est pas compté comme ayant bougé).
 - L'exécution s'arrête quand il reste moins de 1 % des opérations plus deux fois le plus gros segment déjà observé ; la recherche (livre,
-  plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total, le livre à 90 % pour un maximum
-  de 1 M (`bookSearchCap()`), moins la réserve des plans d'alliés du chef (`searchGlobalCap()`) quand il a un bulbe allié vivant.
+  plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (`searchGlobalCap()`), le livre à
+  90 % pour un maximum de 1 M (`bookSearchCap()`) ; un bulbe allié vivant n'y retire plus rien (fiche 304).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux
-de notre éleveur, `isOurs` de `Team/TeamRoles.ts`), puis la réserve de sa recherche pour les plans d'alliés est posée
-(`armAllyPlansReserve`, `Team/AllyPlanReserve.ts` ; ligne `[Team] ops reserve for ally plans: <n> ops (<p> % of <max>, <primer | measured
-at the last turn with ally plans | measured <n> ops, capped at half of the global cap>), leader search cap <c> %`, contexte `strategy`) :
-0 hors chef, pour un bulbe, sans bulbe vivant de notre éleveur, sans `System` ; sinon la mesure du dernier tour où des plans ont été
-calculés, ou l'amorce 0,20, au plus la moitié de 95 % (« Équipe et bulbes »).
+de notre éleveur, `isOurs` de `Team/TeamRoles.ts`). Il ne pose plus de réserve pour des plans d'alliés (fiche 304 : `armAllyPlansReserve`,
+`Team/AllyPlanReserve.ts`, et sa ligne `[Team] ops reserve for ally plans` sans appelant, retrait à la fiche 305) : sa recherche garde 95 %.
 
 Profils d'équipe (`exchangeProfiles`, `Team/TeamProfiles.ts`, après l'observation et l'élection, chef comme suiveur, jamais un bulbe) :
 s'il reste un autre poireau vivant de notre éleveur et que le canal existe, lecture des messages reçus (une lecture `Network.getMessages`
@@ -360,27 +357,18 @@ Poireau suiveur (le chef élu est un autre poireau, `followerPlanning`) : journa
 Il ne lit aucun plan du chef : livre à chaque tour, sur l'état réel de son tour.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
-fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. La clôture passe AVANT les
-ordres et les plans d'alliés : si la limite d'opérations du moteur tombe pendant un plan d'allié (ils vont jusqu'à 95 %), elle est faite.
-Ensuite, si je suis le chef : ordre de l'équipe (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon règle locale ;
-tableau du module et, s'il reste un autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`), puis un plan calculé
-pour chaque bulbe allié de notre éleveur et envoyé, sans jamais jouer à sa place ; aucun pour un poireau allié (`planForAllies`,
-`Team/TeamPlans.ts`). Ligne `[Team] plan sent to #… (bulb) … , bulb weights attack 1, …` ; plafond `TEAM_PLANS` 95 % sans la réserve,
-levée à l'entrée de `planForAllies` ; premier allié du tour jamais refusé pour son coût, les suivants selon le coût du plan précédent ;
-ligne `[Team] ally plans cost: <c1> + <c2> ops after <e> ops of leader execution, reserve for the next turns <e + max(c)> ops` (mesure qui
-fixe la réserve du tour suivant) ; sans plan : `[Team] plan for #… : none` ou `skipped`, le bulbe cherche lui-même. Puis les lignes
-`Operations` et `RAM`.
+fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. Ensuite, si je suis le chef :
+ordre de l'équipe (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon règle locale ; tableau du module et, s'il reste un
+autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Il ne calcule de plan pour aucun allié (fiche 304, voie A :
+`planForAllies` et les lignes `[Team] plan sent`, `[Team] ally plans cost` sans appelant). Puis les lignes `Operations` et `RAM`.
 
-**Plan du chef reçu** (bulbe seulement, `followLeaderPlan`, `Team/TeamPlans.ts`) : la suite voyage en champ final optionnel du message
-`kassbi-plan-1` (un message sans elle reste valide ; sa cible doit être vivante). Exécuté tel quel, suite comprise, s'il vaut encore (ligne
-`[Team] leader plan for #… : executed as is`) ; sinon (`… : <raison>, own plan inspired by it (target #…)`) le livre de l'allié garde la
-même cible si elle est touchable, son soutien d'allié n'est pas imposé ; sans plan reçu : ordre de cible.
+**Plan du chef reçu** : plus lu depuis la fiche 304 (`followLeaderPlan`, message `kassbi-plan-1` : code gardé sans appelant jusqu'à la fiche 305).
 
-**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur) : plan du chef lu
-d'abord (tableau de l'invocateur ou message, `receiveLeaderPlan`) ; s'il se lie, exécuté sans observation. Sinon seulement, observation
-légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ; carte plafonnée
-par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel), cible
-(`followerTarget`), livre avec le profil des bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B.
+**Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur), à chaque tour, sur l'état
+réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
+carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
+cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), livre avec le profil des
+bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B. Ligne `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>`.
 
 ## 4. Lire un tour dans un journal
 

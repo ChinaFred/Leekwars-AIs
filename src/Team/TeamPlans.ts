@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
@@ -20,6 +20,10 @@ import { isAllySummon, isOurs } from "./TeamRoles.js"
 const FILE = "src/Team/TeamPlans.ts"
 
 /**
+ * SANS APPELANT depuis la fiche 304 (voie A, décision de l'éleveur) : le chef ne calcule plus de plan (`planForAllies`), le bulbe n'en lit
+ * plus (`followLeaderPlan`) ; chacun cherche le sien à son tour (`BulbTurn.ts`). Seuls `followerPlanning` (sans plan), `receiveLeaderPlan`
+ * (journal des messages) et `followerTarget` servent encore, au poireau suiveur. Retrait du reste : fiche 305, après validation en combat.
+ *
  * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque BULBE allié de notre éleveur
  * (`isOurs` ; le bulbe d'un autre éleveur n'en reçoit pas, son IA ne les lit pas) et le lui ENVOIE ; il ne
  * joue jamais à la place d'un autre. Un POIREAU allié ne reçoit aucun plan et n'en lit aucun : il cherche le sien à son tour, sur
@@ -398,9 +402,9 @@ export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): {
 }
 
 /**
- * Premier temps du tour d'un suiveur ou d'un bulbe, AVANT son observation : journal des messages reçus (`logTeamMessages`, contexte
- * `TEAM_MESSAGE`, sans effet sur le jeu), puis le plan du chef (`followLeaderPlan`). Ni zone ni carte lues : un bulbe dont le plan se
- * lie l'exécute sans observer (`BulbTurn.ts`). `leaderPlan` faux (poireau suiveur) : aucun plan lu, `plan` et `intent` null.
+ * Premier temps du tour d'un suiveur, AVANT son observation : journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`,
+ * sans effet sur le jeu), puis le plan du chef (`followLeaderPlan`). Ni zone ni carte lues. `leaderPlan` faux (poireau suiveur, seul cas
+ * appelé depuis la fiche 304) : aucun plan lu, `plan` et `intent` null.
  */
 export function receiveLeaderPlan(me: Me, leaderId: number, useBoard: boolean, leaderPlan = true): {
 	readonly plan: TacticalPlan | null; readonly intent: PlanIntent | null

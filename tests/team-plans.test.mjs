@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { engineLineOfSight } from "./helpers/engine-sight.mjs"
 import { captureLines, installGlobals, makeTurnWorld, teamMessage, withNetwork } from "./helpers/turn-world.mjs"
 
 installGlobals()
@@ -17,6 +18,7 @@ const { enemyMemory, observeForBulb } = await import("../dist/Brain/TurnObservat
 const { planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
+const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 
 const KAMIKAZE = { attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 }
 /** Poids de Kassbi et du subalterne (`Main/`), et ceux du soigneur Poireautecteur (soin perso et allié à 2). */
@@ -139,7 +141,8 @@ test("bulb: a leader plan with a follow-up is executed as is, follow-up included
 // Fiche 109 (journal 55084891, tour 28 : le plan du chef pour son bulbe retenait la protéine, s 82,5, contre le bandage, s 30,8, avec
 // `dmg 0.0` sur les trois tours de son enchaînement). Kassbi blessé (100/300, tirs de 50), ennemi à 25 cases : son livre ne prévoit aucun
 // tir aux tours suivants ; le bulbe (4 PT) n'a les PT que d'une puce. Avant : protéine (gain d'un tour, 90, x 1,5) contre 2 x 30.
-test("leader: the plan it computes for its bulb bandages it rather than boosting the damage it does not plan", () => {
+// Fiche 304 (réécrit) : le choix se fait au tour du bulbe, par son propre livre (poids des bulbes), et non plus dans le plan du chef.
+test("bulb: after the leader's turn, its own book bandages the leader rather than boosting the damage the leader does not plan", () => {
 	const { world, ally } = teamWorld()
 	world.me.life = 100
 	world.me.agility = 0
@@ -153,38 +156,16 @@ test("leader: the plan it computes for its bulb bandages it rather than boosting
 		{ id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: false, features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] },
 		{ id: 310, name: "protein", cost: 3, cooldown: 3, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false, features: [{ type: 6, minValue: 80, maxValue: 100, turns: 2 }] }
 	]
-	const lines = captureLines(kassbi.turn)
-	const sent = lines.find((text) => text.startsWith("[Team] plan sent to #9")) ?? ""
-	assert.ok(sent.includes("ally heal #1") && !sent.includes("ally boost"), teamLines(lines))
-	assert.ok(support.plannedDamageOf(world.me.id)?.every((turn) => turn.damage === 0), JSON.stringify(support.plannedDamageOf(world.me.id)))
-})
-
-test("leader: it computes a plan for its bulb and sends it; the bulb executes it as is, without a search of its own", () => {
-	const { world, ally } = teamWorld()
-	const leaderLines = captureLines(kassbi.turn)
-	assert.ok(leaderLines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb): target #2")), teamLines(leaderLines))
-	const { lines, actions } = playAs(world, ally, playBulb)
-	assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
-	assert.ok(actions.includes("shoot"), actions.join(","))
-	assert.ok(!lines.some((text) => text.startsWith("[Book] chosen")), "no search of its own")
-})
-
-// Fiche 303, test A. Le compteur d'un bulbe garde les opérations hôte du chef et des bulbes précédents : avant, le bulbe calculait sa zone
-// et sa carte de danger (une seconde fois : le chef l'a faite pour son plan) puis exécutait le plan du chef sans les lire (26 tours sur 49).
-test("bulb: a leader plan executed as is skips the bulb's observation: its danger map stays the one the leader computed", () => {
-	const { world, ally } = teamWorld()
 	captureLines(kassbi.turn)
-	const leaderMade = enemyMemory.getAllyThreatMap(ally.id)
-	assert.equal(leaderMade?.entityId, ally.id, "the leader computed the bulb's map for its plan")
-	const { lines, actions } = playAs(world, ally, playBulb)
-	assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
-	assert.ok(actions.includes("shoot"), actions.join(","))
-	assert.equal(enemyMemory.getAllyThreatMap(ally.id), leaderMade, "not rebuilt at the bulb's turn")
-	assert.ok(lines.includes("[Team] bulb #9: leader #1, leader plan"), teamLines(lines))
+	assert.ok(support.plannedDamageOf(world.me.id)?.every((turn) => turn.damage === 0), JSON.stringify(support.plannedDamageOf(world.me.id)))
+	const { lines } = playAs(world, ally, () => bulbTurn.playBulbTurn(new LeekProfile(BULB_WEIGHTS)))
+	const chosen = lines.find((text) => text.startsWith("[Book] chosen")) ?? ""
+	assert.ok(chosen.includes(" ally heal:bandage>#1 ") && !chosen.includes("ally boost"), `${chosen}\n${teamLines(lines)}`)
 })
 
-// Fiche 303, test B : sans plan exécutable, le bulbe observe (sa carte est refaite depuis les positions actuelles) et cherche le sien.
-test("bulb: a stale leader plan makes the bulb observe (its map is rebuilt) and play its own book", () => {
+// Fiche 303, test B (réécrit, fiche 304) : le bulbe observe à chaque tour (sa carte est refaite depuis les positions actuelles, ici après
+// un déplacement de l'ennemi) et cherche son plan ; le chef ne calcule plus sa carte en fin de tour.
+test("bulb: at its turn it observes (its map is rebuilt from the current positions) and plays its own book", () => {
 	const { world, ally } = teamWorld()
 	captureLines(kassbi.turn)
 	const leaderMade = enemyMemory.getAllyThreatMap(ally.id)
@@ -197,45 +178,11 @@ test("bulb: a stale leader plan makes the bulb observe (its map is rebuilt) and 
 	assert.ok(actions.includes("shoot"), actions.join(","))
 })
 
-// Fiche 301, test F. Les plans d'alliés vont jusqu'à 95 % des opérations : si la limite du moteur tombe pendant l'un d'eux, tout ce qui
-// le suit est perdu. Le tour du chef est donc clos AVANT (PV de fin de tour, historique, paroles) ; restent après : les lignes d'opérations.
-test("leader: its turn is closed (history line, speech) before the ally plans are computed", () => {
-	const said = []
-	const { world } = teamWorld()
-	world.me.say = (message) => { said.push(message); return true }
-	let saidBeforePlans = null
-	const lines = captureLines(() => {
-		const original = console.log
-		console.log = (...args) => {
-			if (saidBeforePlans === null && String(args[0]).startsWith("[Team] plan sent to")) saidBeforePlans = said.length
-			original(...args)
-		}
-		try { kassbi.turn() } finally { console.log = original }
-	})
-	const history = lines.findIndex((text) => text.startsWith("[History] T3 "))
-	const sent = lines.findIndex((text) => text.startsWith("[Team] plan sent to #9 (bulb)"))
-	const orders = lines.findIndex((text) => text.startsWith("[Team] orders"))
-	assert.ok(history >= 0 && sent >= 0 && orders >= 0, teamLines(lines))
-	assert.ok(history < orders && orders < sent, `history ${history}, orders ${orders}, plan sent ${sent}`)
-	assert.ok(said.length > 0 && saidBeforePlans === said.length, `speech before the ally plans: ${saidBeforePlans} of ${said.length}`)
-	assert.ok(sent < lines.findIndex((text) => text.includes("=== KASSBI BOOK TURN END ===")), "the end-of-turn lines stay last")
-})
-
-test("bulb: a plan made stale by an enemy move inspires its own plan (same target)", () => {
-	const { world, ally } = teamWorld()
-	captureLines(kassbi.turn)
-	const from = world.enemy.cell, to = world.cell(10, 6)
-	from.entity = null; from.empty = true; to.entity = world.enemy; to.empty = false; world.enemy.cell = to
-	const { lines, actions } = playAs(world, ally, playBulb)
-	assert.ok(lines.includes("[Team] leader plan for #9: enemies moved, own plan inspired by it (target #2)"), teamLines(lines))
-	assert.ok(lines.some((text) => text.startsWith("[Book] chosen")))
-	assert.ok(actions.includes("shoot"))
-})
-
-// Fiche 302, commit 1. Plan reçu qui ne se lie pas (ennemi listé à une autre case) et dont le soutien prévu est un boost de Kassbi ;
-// Kassbi est blessé après son tour, le bulbe a une puce de soin prête (2 PT). Avant : le seul soutien permis était le boost prévu
-// (`allyAidOnly`), le bulbe tirait deux fois sans soigner. Son livre choisit sur les PV réels : soin (30 PV) puis deux tirs, 10 PT.
-test("bulb: a stale leader plan that planned a boost does not forbid healing the wounded leader; the book heals when it scores best", () => {
+// Fiche 302, commit 1 (réécrit, fiche 304). Kassbi blessé après son tour ; le bulbe a une puce de soin prête (2 PT) et reçoit par message
+// un plan (périmé : ennemi listé à une autre case) qui prévoyait un boost de Kassbi. Avant la fiche 302 ce boost était le seul soutien
+// permis ; avant la fiche 304 le plan était lu (« own plan inspired by it »). Le bulbe ne lit plus aucun plan : son livre choisit sur les
+// PV réels, soin (30 PV) puis deux tirs, 10 PT.
+test("bulb: a leader plan in its messages is not read; its own book heals the wounded leader when the heal scores best", () => {
 	const { world, ally } = teamWorld()
 	const bandage = { id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
 		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] }
@@ -260,7 +207,7 @@ test("bulb: a stale leader plan that planned a boost does not forbid healing the
 		}
 		playBulb()
 	}))
-	assert.ok(lines.includes("[Team] leader plan for #9: enemies moved, own plan inspired by it (target #2)"), "planned boost not announced as followed\n" + teamLines(lines))
+	assert.ok(!lines.some((text) => text.startsWith("[Team] leader plan")), "no leader plan read\n" + teamLines(lines))
 	const chosen = lines.find((text) => text.startsWith("[Book] chosen")) ?? ""
 	assert.match(chosen, / ally heal:bandage>#1 /, chosen)
 	assert.deepEqual(actions.filter((action) => action !== "move"), ["heal:1", "shoot", "shoot"], `${teamLines(lines)}\n${chosen}`)
@@ -334,18 +281,18 @@ test("inspiration: the intended ally support is the only one the book may choose
 	assert.equal(supported({ allyId: b.id, kind: "boost" }), undefined, "no heal when the leader planned a boost")
 })
 
-// Le calcul fait pour un allié est rangé dans SON entrée de la mémoire du chef ; la zone et la carte du chef restent les siennes.
-test("memory: the zone and threat map computed for an ally are stored in the ally's entry, the leader keeps its own", () => {
+// La zone et la carte d'un bulbe sont rangées dans SON entrée de la mémoire de l'invocateur ; la zone et la carte du chef restent les
+// siennes. Fiche 304 (réécrit) : le bulbe les calcule lui-même à son tour (avant : le chef, pour le plan qu'il lui envoyait).
+test("memory: the zone and threat map a bulb computes at its turn are stored in its entry, the leader keeps its own", () => {
 	const { world, ally } = teamWorld()
 	captureLines(kassbi.turn)
 	const leaderMap = enemyMemory.getThreatMap()
 	assert.equal(leaderMap.entityId, world.me.id)
-	const allyMap = enemyMemory.getAllyThreatMap(ally.id)
-	assert.equal(allyMap.entityId, ally.id)
-	assert.ok(enemyMemory.getReachable(ally.id).isUpToDate(ally.id, ally.cell, ally.mp, 3), "ally zone of this turn, from its cell")
+	const start = ally.cell, mp = ally.mp
 	playAs(world, ally, playBulb)
-	assert.equal(enemyMemory.getThreatMap(), leaderMap, "the bulb's own turn does not replace the leader's map either")
+	assert.equal(enemyMemory.getThreatMap(), leaderMap, "the bulb's turn does not replace the leader's map")
 	assert.equal(enemyMemory.getAllyThreatMap(ally.id).entityId, ally.id)
+	assert.ok(enemyMemory.getReachable(ally.id).isUpToDate(ally.id, start, mp, 3), "its zone of this turn, from its cell")
 })
 
 // Combat 55084891 : à la fin du tour de Kassbi (60 à 70 % des opérations), la carte de danger d'un 2e allié était coupée par le
@@ -389,6 +336,134 @@ function withClock({ start = 0, step = () => 0 }, run) {
 		delete globalThis.System
 	}
 }
+
+// ---- Fiche 304, voie A (décision de l'éleveur, 30 novembre 2026) : le chef ne calcule plus de plan pour ses bulbes ni de réserve ; chaque
+// bulbe cherche le sien à son tour, sur l'état réel, avec la cible désignée par le chef (ordre lu sur le tableau du module). ----
+
+// Test 3. Avant : le chef qui avait un bulbe vivant posait une réserve (amorce 20 % : sa recherche s'arrêtait à 75 %), calculait le plan du
+// bulbe en fin de tour et l'envoyait (`[Team] plan sent`) ; le bulbe l'exécutait tel quel, sans recherche (aucune ligne `[Book] chosen`).
+test("leader with a living bulb: no plan sent, no reserve, its search reads the 95 % cap; the bulb searches its own plan", () => {
+	const { world, ally } = teamWorld()
+	const caps = new Set()
+	globalThis.System = { maxOperations: MAX_OPS, get operations() { caps.add(searchGlobalCap()); return 1000000 } }
+	try {
+		const leader = captureLines(kassbi.turn)
+		assert.ok(!leader.some((text) => /^\[Team\] (plan sent|plan for|ops reserve|ally plans cost)/.test(text)), teamLines(leader))
+		assert.deepEqual([...caps], [SEARCH_GLOBAL_FRACTION], "every check of the leader's search reads the base cap")
+		assert.ok(leader.includes("[Team] orders: focus #2 (leader plan), no message channel"), teamLines(leader))
+		const { lines, actions } = playAs(world, ally, playBulb)
+		assert.equal(lines.filter((text) => text.startsWith("[Book] chosen")).length, 1, teamLines(lines))
+		assert.ok(lines.includes("[Team] bulb #9: leader #1, focus #2"), `the designated target reaches the bulb\n${teamLines(lines)}`)
+		assert.ok(!lines.some((text) => text.startsWith("[Team] leader plan")), teamLines(lines))
+		assert.ok(actions.includes("shoot"), actions.join(","))
+	} finally {
+		delete globalThis.System
+	}
+})
+
+/** Kassbi (chef, `me` du monde) et les bulbes `bulbs` de notre éleveur (invocateur : Kassbi), `walls` : cases obstacles. */
+function bulbsWorld({ enemyAt = [10, 5], bulbs, walls = [] }) {
+	orders.resetTeamOrders()
+	plans.resetTeamPlans()
+	profiles.resetTeamProfiles()
+	support.resetAllyTp()
+	support.resetPlannedDamage()
+	reserve.resetAllyPlansReserve()
+	const world = makeTurnWorld({ turnNumber: 3, meName: "Kassbi", enemyAt })
+	for (const [x, y] of walls) Object.assign(world.cell(x, y), { obstacle: true, empty: false })
+	const made = bulbs.map(({ id, at, ...rest }) => {
+		const bulb = { id, name: "puny_bulb", level: 10, life: 100, maxLife: 100, mp: 3, maxMP: 3, tp: 10, maxTP: 10, strength: 0, agility: 0, wisdom: 0,
+			science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summoned: true, weapon: { ...world.me.weapon }, ...rest }
+		bulb.weapons ??= [bulb.weapon]
+		Object.defineProperty(bulb, "summoner", { get: () => world.me })
+		placeOn(bulb, world.cell(at[0], at[1]))
+		return bulb
+	})
+	globalThis.Fight.getAllies = () => [world.me, ...made]
+	return { world, bulbs: made }
+}
+
+/** Pose `entity` sur `cell` (sa case d'avant est libérée). */
+function placeOn(entity, cell) {
+	if (entity.cell !== undefined) Object.assign(entity.cell, { entity: null, empty: true })
+	Object.assign(cell, { entity, empty: false })
+	entity.cell = cell
+}
+
+// Test 2 (sonde `v3-collision-naturelle.mjs`). Deux bulbes à 3 PM : leur griffe (portée 1, 50 dégâts) ne touche l'ennemi que depuis (13,5)
+// (murs en (14,4), (14,6), (15,5)), leur pistolet (portée 1 à 6, 15 dégâts) de plus loin. Avant : le chef calculait les deux plans sur le
+// même état et envoyait les deux bulbes tirer depuis (13,5) ; le premier s'y posait, le second trouvait sa case prise (`shot cell blocked`)
+// et gardait ses 10 PT. Chacun cherche maintenant sur l'état réel de son tour : le second tire au pistolet depuis une autre case.
+test("bulbs: two bulbs whose best shot starts from the same cell both play: the second shoots from another cell", () => {
+	const arms = () => {
+		const claw = { id: 50, name: "claw", cost: 4, minRange: 1, maxRange: 1, needsLos: false, maxUses: -1, features: [{ type: 1, minValue: 50, maxValue: 50 }] }
+		return { weapon: claw, weapons: [claw, { id: 39, name: "pistol", cost: 4, minRange: 1, maxRange: 6, needsLos: false, maxUses: -1,
+			features: [{ type: 1, minValue: 15, maxValue: 15 }] }] }
+	}
+	const { world, bulbs: [first, second] } = bulbsWorld({ enemyAt: [14, 5], walls: [[14, 4], [14, 6], [15, 5]],
+		bulbs: [{ id: 8, at: [11, 4], ...arms() }, { id: 9, at: [11, 6], ...arms() }] })
+	captureLines(kassbi.turn)
+	const one = playAs(world, first, playBulb)
+	assert.deepEqual([one.actions.filter((action) => action === "shoot").length, first.cell.x, first.cell.y], [2, 13, 5], teamLines(one.lines))
+	const two = playAs(world, second, playBulb)
+	assert.ok(!two.lines.some((text) => text.includes("shot cell blocked")), teamLines(two.lines))
+	assert.deepEqual(two.actions.filter((action) => action === "shoot"), ["shoot", "shoot"], `${two.actions.join(",")}\n${teamLines(two.lines)}`)
+	assert.ok(second.cell.x !== 13 || second.cell.y !== 5)
+})
+
+// Test 1 (combat 55084891, manche 10, sonde `v5-combat-55084891-t10.mjs` : le bulbe #3 se pose en 391, sur la ligne du bulbe #2 (408) vers
+// le chef (321) ; le plan du chef, calculé avant, faisait lancer le bandage depuis 408 : refusé par le jeu, 4 PT perdus). Monde réduit, ligne
+// de vue du moteur (`engine-sight.mjs`) : Kassbi blessé en (5,5), immobile ; bulbe #9 en (7,5), 4 PT, un bandage (portée 0 à 2, ligne de
+// vue) ; ennemi hors de portée. Après le tour du chef, le bulbe #8 se pose en (6,5), entre les deux. Avant : plan du chef exécuté tel quel,
+// `chip unavailable: bandage`. Le bulbe cherche maintenant sur l'état réel : il soigne Kassbi depuis une case d'où il le voit.
+test("bulbs: when the first bulb lands on the line of the second toward the leader, the second still heals the leader from another cell", () => {
+	const bandage = { id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 2, needsLos: true,
+		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] }
+	const { world, bulbs: [lander, healer] } = bulbsWorld({ enemyAt: [25, 5],
+		bulbs: [{ id: 8, at: [3, 9] }, { id: 9, at: [7, 5], tp: 4, maxTP: 4, chips: [bandage] }] })
+	Object.assign(world.me, { life: 100, mp: 0 })
+	globalThis.Field.lineOfSight = engineLineOfSight((x, y) => world.cell(x, y), () => globalThis.Fight.me.cell)
+	captureLines(kassbi.turn)
+	placeOn(lander, world.cell(6, 5))
+	const { lines, actions } = playAs(world, healer, () => {
+		healer.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= healer.tp && healer.distance(target) >= chip.minRange &&
+			healer.distance(target) <= chip.maxRange && (!chip.needsLos || globalThis.Field.lineOfSight(healer.cell, target.cell))
+		healer.useChip = (chip, target) => {
+			world.actions.push(`heal:${target.id}`)
+			healer.tp -= chip.cost
+			target.life = Math.min(target.maxLife, target.life + 30)
+			return 1
+		}
+		playBulb()
+	})
+	assert.ok(!lines.some((text) => text.includes("chip unavailable")), teamLines(lines))
+	assert.deepEqual(actions.filter((action) => action.startsWith("heal")), ["heal:1"], `${actions.join(",")}\n${teamLines(lines)}`)
+	assert.equal(world.me.life, 130)
+})
+
+// Passe 1 de la fiche 304 (combat 55109809, tour 4) : protéine du bulbe prête, celle de Kassbi en recharge, Kassbi non boosté. Le jeu donne
+// la recharge d'une puce pour l'entité qui joue (`chip.currentCooldown`, objet puce partagé) : le livre que le chef calculait pour son bulbe
+// y lisait la recharge de Kassbi et ne proposait jamais la protéine (182 tours de J2). Le bulbe cherche à son tour avec les poids des
+// bulbes (`BULB_WEIGHTS`, ceux de `Kassbi_Book.ts`) : il la lance sur Kassbi, qui prévoit de tirer (2 tirs par tour, 45) :
+// 1,5 x (0,88 + 0,63) x 40,5 = 91,8, plus un tir (0,4 x 22,5), contre deux tirs (0,4 x 45).
+test("bulb: its protein is ready while the leader's cools down: at its own turn it casts it on the leader, who is not boosted", () => {
+	const { world, ally } = teamWorld()
+	const protein = { id: 310, name: "protein", cost: 3, cooldown: 3, minRange: 0, maxRange: 4, needsLos: false,
+		get currentCooldown() { return globalThis.Fight.me.id === world.me.id ? 2 : 0 }, features: [{ type: 6, minValue: 80, maxValue: 100, turns: 2 }] }
+	// Champs que le jeu donne toujours (son tir modélisé en dépend : PT maximaux, agilité des critiques).
+	Object.assign(world.me, { chips: [protein], maxTP: 10, agility: 0 })
+	ally.chips = [protein]
+	captureLines(kassbi.turn)
+	assert.ok(support.plannedDamageOf(world.me.id)?.some((turn) => turn.damage > 0), JSON.stringify(support.plannedDamageOf(world.me.id)))
+	assert.deepEqual(world.me.effects, [], "the leader is not boosted")
+	const { lines, actions } = playAs(world, ally, () => {
+		ally.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= ally.tp && ally.distance(target) >= chip.minRange &&
+			ally.distance(target) <= chip.maxRange
+		ally.useChip = (chip, target) => { world.actions.push(`${chip.name}:${target.id}`); ally.tp -= chip.cost; return 1 }
+		bulbTurn.playBulbTurn(new LeekProfile(BULB_WEIGHTS))
+	})
+	assert.ok(actions.includes("protein:1"), `${actions.join(",")}\n${teamLines(lines)}`)
+})
 
 test("ally plans reserve: the primer without a measure, then the measure, capped at half of the global cap", () => {
 	assert.deepEqual(reserve.allyPlansReserve(null, MAX_OPS), { fraction: 0.2, source: "primer" })
@@ -492,39 +567,39 @@ test("ally plans reserve: the measure replaces the primer, 0 or a missing measur
 	}
 })
 
-// Sans le correctif, la recherche du chef va jusqu'à 95 % (arrêt vers 2 850 000), `planForAllies` voit plus de 95 % et écrit `skipped` :
-// aucun plan pour l'allié. Horloge simulée : 15 000 ops par lecture pendant la recherche du chef, 1 000 ensuite (dès l'envoi des ordres,
-// qui précède les plans d'alliés), départ à 1 000 000 (observation faite). Le livre s'arrête à son plafond (75 %) : coupure `global cap`,
-// ou, depuis la fiche 107, garde par parent (`beam nodes bound`), juste avant le plafond qu'elle lit dans le reste.
-test("leader: its search stops at 95% minus the ally plans reserve, which leaves the ally plan to be computed and sent", () => {
+// Fiche 304 (réécrit ; avant : la recherche du chef qui avait un bulbe vivant s'arrêtait à 95 % moins la réserve de ses plans d'alliés,
+// amorce 20 % : vers 75 %, pour laisser la place au plan du bulbe). Il ne calcule plus de plan pour ses bulbes : sa recherche va jusqu'au
+// plafond de base. Horloge simulée : 15 000 ops par lecture, départ à 1 000 000 (observation faite). Avant, première coupure du livre vers
+// 2 245 000 (75 %) ; maintenant le niveau 2 va jusqu'au plafond de 95 % et la coupure (niveau 3 refusé) est écrite au-delà.
+test("leader with a living bulb: its search goes up to the base cap of 95 %, no reserve is kept for ally plans", () => {
 	teamWorld()
-	let step = 15000
-	const lines = withNetwork({ onSend: () => { step = 1000 } }, () => withClock({ start: 1000000, step: () => step }, () => captureLines(kassbi.turn)))
+	const lines = withNetwork({}, () => withClock({ start: 1000000, step: () => 15000 }, () => captureLines(kassbi.turn)))
 	const stops = lines.filter((text) => text.startsWith("SEARCH CUT [livre]")).map((text) => Number(/ops=(\d+)\//.exec(text)[1]))
 	assert.ok(stops.length > 0, `the leader's book search reaches its cap\n${lines.filter((t) => t.includes("SEARCH CUT")).join("\n")}`)
-	assert.ok(stops[0] >= MAX_OPS * 0.70 && stops[0] < MAX_OPS * 0.80, `first stop at ${stops[0]}: at the leader's cap (75 %), far before 95 %`)
-	assert.ok(lines.some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(lines))
-	// Le plan d'allié n'est pas sauté (`[Team] plan for #<id>: skipped`) ; le `skipped level 3` du livre du chef n'en est pas un.
-	assert.ok(!lines.some((text) => text.startsWith("[Team] plan for") && text.includes("skipped")), teamLines(lines))
-	assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION, "the reserve is lifted once the ally plans start")
-	assert.match(reserveLine(lines), /primer, no ally plan measured yet\), leader search cap 75\.0 %$/)
+	assert.ok(stops[0] >= MAX_OPS * 0.90, `first stop at ${stops[0]}: at the base cap (95 %), past the old 75 %`)
+	assert.equal(reserveLine(lines), "")
+	assert.ok(!lines.some((text) => text.startsWith("[Team] plan")), teamLines(lines))
 })
 
-test("leader: the cost measured at one turn (execution + biggest ally plan) is the reserve of the next turn, logged both times", () => {
+// Fiche 304 (réécrit) : le chef ne pose plus de réserve (`planForAllies` et `armAllyPlansReserve` sans appelant, retrait : fiche 305).
+// La chaîne reste vérifiée sur ces deux fonctions tant qu'elles existent : le coût noté par les plans d'un tour est la réserve du suivant.
+test("ally plans reserve: the cost measured by the ally plans of one turn is the reserve set at the next, logged both times", () => {
 	const { world } = teamWorld()
-	const turns = [1, 2].map((i) => {
-		Object.assign(globalThis.Fight, { turn: 2 + i })
-		Object.assign(world.me, { tp: 10, mp: 3 })
-		let step = 15000
-		return withNetwork({ onSend: () => { step = 1000 } }, () => withClock({ start: 1000000, step: () => step }, () => captureLines(kassbi.turn)))
-	})
-	const cost = turns[0].find((text) => text.startsWith("[Team] ally plans cost: ")) ?? ""
-	const measured = Number(/reserve for the next turns (\d+) ops$/.exec(cost)?.[1])
-	assert.ok(measured > 0, cost)
-	assert.match(cost, /^\[Team\] ally plans cost: \d+ ops after \d+ ops of leader execution, reserve for the next turns \d+ ops$/)
-	const second = reserveLine(turns[1])
-	assert.ok(second.startsWith(`[Team] ops reserve for ally plans: ${measured} ops (`) && second.includes("measured at the last turn with ally plans"), second)
-	assert.ok(turns[1].some((text) => text.startsWith("[Team] plan sent to #9 (bulb)")), teamLines(turns[1]))
+	captureLines(kassbi.turn)
+	let now = 1000000
+	globalThis.System = { maxOperations: MAX_OPS, get operations() { now += 1000; return now } }
+	try {
+		const first = captureLines(() => plans.planForAllies(world.me, new LeekProfile(KAMIKAZE), world.enemy.id, 5000))
+		const cost = first.find((text) => text.startsWith("[Team] ally plans cost: ")) ?? ""
+		const measured = Number(/reserve for the next turns (\d+) ops$/.exec(cost)?.[1])
+		assert.ok(measured > 5000, cost)
+		assert.match(cost, /^\[Team\] ally plans cost: \d+ ops after 5000 ops of leader execution, reserve for the next turns \d+ ops$/)
+		const second = reserveLine(captureLines(() => reserve.armAllyPlansReserve(world.me, true)))
+		assert.ok(second.startsWith(`[Team] ops reserve for ally plans: ${measured} ops (`) && second.includes("measured at the last turn with ally plans"), second)
+	} finally {
+		reserve.resetAllyPlansReserve()
+		delete globalThis.System
+	}
 })
 
 test("leader: the ally plans keep the 95% ceiling: the reserve is lifted when they start, for the danger map and the book", () => {
@@ -622,11 +697,13 @@ test("bulb: its turn lifts the leader's reserve, it shares the module and plans 
 	}
 })
 
-// Hors de son tour, `tp`/`mp` d'un allié sont ses restes (0 juste après une invocation) : le plan part de `maxTP`/`maxMP`.
-test("leader: the ally plan starts from the ally's maxTP and maxMP, not from what it has left outside its turn", () => {
-	const { ally } = teamWorld()
+// Hors de son tour, `tp`/`mp` d'un allié sont ses restes (0 juste après une invocation) : le plan part de `maxTP`/`maxMP`. Fiche 304
+// (réécrit) : `planForAllies` n'a plus d'appelant (retrait : fiche 305) ; la vue de l'allié reste vérifiée sur un appel direct.
+test("ally plan: it starts from the ally's maxTP and maxMP, not from what it has left outside its turn", () => {
+	const { world, ally } = teamWorld()
 	Object.assign(ally, { tp: 0, mp: 0, maxTP: 10, maxMP: 3 })
-	const lines = captureLines(kassbi.turn)
+	captureLines(kassbi.turn)
+	const lines = captureLines(() => plans.planForAllies(world.me, new LeekProfile(KAMIKAZE), world.enemy.id))
 	const sent = lines.find((text) => text.startsWith("[Team] plan sent to #9 (bulb)")) ?? ""
 	assert.match(sent, /target #2, ([1-9]\d*) TP/, teamLines(lines))
 })

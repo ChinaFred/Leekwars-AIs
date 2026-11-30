@@ -67,8 +67,11 @@ test("TEAM_MESSAGE off: no line and no extra read; the follower plays the same a
 	}
 })
 
-test("bulb: the order and the plan read on the board are logged as the message would have carried them", () => {
-	// Ordre seul sur le tableau (pas de plan) : `receiveOrders` le prend.
+// Fiche 304 (réécrit) : au tour d'un bulbe, seule reste la ligne de l'ordre lu sur le tableau. Le bulbe ne lit plus ses messages (ni plan
+// du chef, ni journal `logTeamMessages` : sans canal, la ligne « no message channel » disparaît). Le plan posé sur le tableau par
+// `planForAllies` (sans appelant depuis la fiche 304, retrait : fiche 305) reste journalisé quand `followerPlanning` le lit.
+test("bulb: the order read on the board is logged as the message would have carried it; a plan read on the board too", () => {
+	// Ordre seul sur le tableau : `receiveOrders` le prend.
 	orders.resetTeamOrders()
 	plans.resetTeamPlans()
 	channel.resetTeamMessages()
@@ -77,11 +80,8 @@ test("bulb: the order and the plan read on the board are logged as the message w
 	world.me.id = 9
 	orders.publishOrders({ turn: 2, leader: 0, focus: world.enemy.id }, "leader plan")
 	const lines = captureLines(() => bulbTurn.playBulbTurn(new LeekProfile({ defense: 0, selfHeal: 0, allyHeal: 1, survival: 0 })))
-	assert.deepEqual(messageLines(lines), [
-		"[Team] messages: no message channel",
-		`[Team] message from #0 (board): ["kassbi-orders-1",2,0,${world.enemy.id}]`
-	])
-	// Plan posé par le chef pour son bulbe : `receivePlan` le prend sur le tableau.
+	assert.deepEqual(messageLines(lines), [`[Team] message from #0 (board): ["kassbi-orders-1",2,0,${world.enemy.id}]`])
+	// Plan posé pour le bulbe par un appel direct de `planForAllies` : `receivePlan` le prend sur le tableau.
 	orders.resetTeamOrders()
 	plans.resetTeamPlans()
 	channel.resetTeamMessages()
@@ -91,6 +91,7 @@ test("bulb: the order and the plan read on the board are logged as the message w
 	bulb.weapon = { ...team.me.weapon }
 	bulb.weapons = [bulb.weapon]
 	captureLines(kassbi.turn)
+	captureLines(() => plans.planForAllies(team.me, new LeekProfile({ defense: 0, selfHeal: 0, allyHeal: 1, survival: 0 }), team.enemy.id))
 	const read = messageLines(captureLines(() => plans.followerPlanning(bulb, team.me.id, null, true)))
 	assert.equal(read.length, 2, read.join("\n"))
 	assert.equal(read[0], "[Team] messages: no message channel")
