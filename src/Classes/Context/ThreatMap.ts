@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -13,7 +13,6 @@ import {
 	infoOf,
 	ItemInfo,
 	planShots,
-	poisonCandidate,
 	ShotCandidate,
 	ShotItem,
 	ShotPlan,
@@ -208,8 +207,8 @@ export interface ThreatEnemy {
 	 */
 	readonly otherWeapons?: readonly Weapon[]
 	/**
-	 * Puces connues et PRÊTES (cooldown déjà filtré par l'appelant) ; seules celles avec dégâts, de poison pur (`poisonCandidate`) ou qui
-	 * posent une vulnérabilité (`threatCandidate`) comptent. Une puce sans cooldown de base compte autant de fois que ses PT et `maxUses` le
+	 * Puces connues et PRÊTES (cooldown déjà filtré par l'appelant) ; seules comptent celles qui me font des dégâts, m'empoisonnent ou
+	 * posent une vulnérabilité sur moi (`threatCandidate`). Une puce sans cooldown de base compte autant de fois que ses PT et `maxUses` le
 	 * permettent (`chipUsesOf`).
 	 */
 	readonly chips: readonly Chip[]
@@ -222,8 +221,10 @@ export interface ThreatEnemy {
 	readonly boosts?: readonly Chip[]
 	/** Science de l'ennemi (amplifie `BUFF_STRENGTH` et `BUFF_TP`) ; absente = 0. */
 	readonly science?: number
-	/** Magie de l'ennemi (amplifie le poison de ses puces de poison pur, `poisonCandidate`) ; absente = 0. */
+	/** Magie de l'ennemi (amplifie le poison de ses armes et puces, `threatCandidate`) ; absente = 0. */
 	readonly magic?: number
+	/** Puissance de l'ennemi à son prochain tour (× (1 + puissance / 100) sur ses dégâts et son poison, `threatCandidate`) ; absente = 0. */
+	readonly power?: number
 	/** Cases atteignables par l'ennemi EN IGNORANT mon entité comme obstacle. */
 	readonly reachable: ReachableCells
 }
@@ -518,10 +519,10 @@ const MASK_RADIX = 1073741824 // 2^30
 /** Armes d'une configuration dans la clé des plans : `MAX_THREAT_WEAPONS` × (1 + 4 niveaux d'éclaboussure au plus) + « aucune ». */
 const WEAPON_SLOTS = 32
 
-/** Dégâts d'une arme seule dans le budget de PT (changement d'arme déduit). */
+/** Dégâts d'une arme seule dans le budget de PT (changement d'arme déduit), poison non cumulable compris. */
 function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
 	const shots = Math.min(Math.floor((tp - entry.swapTp) / entry.candidate.cost), entry.candidate.uses)
-	return shots > 0 ? shots * entry.candidate.damage : 0
+	return shots > 0 ? shots * entry.candidate.damage + (entry.candidate.poisonOnce ?? 0) : 0
 }
 
 /**
@@ -539,10 +540,17 @@ function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
 		weaponOnlyDamage(a, tp) >= weaponOnlyDamage(b, tp)
 }
 
-/** Candidat aux dégâts × `factor` (niveau d'éclaboussure) ; sa vulnérabilité aussi (moteur : `aoe` multiplie la valeur de chaque effet). */
+/**
+ * Candidat aux dégâts × `factor` (niveau d'éclaboussure) ; sa vulnérabilité et son poison aussi (moteur : `aoe` multiplie la valeur de
+ * chaque effet).
+ */
 function scaled(candidate: ShotCandidate, factor: number): ShotCandidate {
 	const steps = candidate.steps?.map((step) => ({ ...step, value: step.value * factor }))
-	return { ...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor, ...(steps === undefined ? {} : { steps }) }
+	const { poison, poisonOnce } = candidate
+	return {
+		...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor, ...(steps === undefined ? {} : { steps }),
+		...(poison === undefined ? {} : { poison: poison * factor }), ...(poisonOnce === undefined ? {} : { poisonOnce: poisonOnce * factor })
+	}
 }
 
 /** Configuration complétée des niveaux d'éclaboussure de ses armes et puces de zone (après les directs, `MAX_MASK_CHIPS` puces en tout). */
@@ -624,9 +632,11 @@ function prepareVariant(
 ): PreparedVariant | null {
 	const tpLeft = Math.floor(tp - cost + tpGain)
 	const strength = enemy.strength + gain
+	const magic = enemy.magic ?? 0
+	const power = enemy.power ?? 0
 	const found: PreparedWeapon[] = []
 	if (enemy.weapon !== null) {
-		const candidate = threatCandidate(enemy.weapon, false, strength, summoned)
+		const candidate = threatCandidate(enemy.weapon, false, strength, summoned, magic, power)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			found.push({ candidate, swapTp: 0, index: 0 })
 		}
@@ -636,7 +646,7 @@ function prepareVariant(
 		if (other === enemy.weapon || (enemy.weapon !== null && other.id === enemy.weapon.id)) {
 			continue
 		}
-		const candidate = threatCandidate(other, false, strength, summoned)
+		const candidate = threatCandidate(other, false, strength, summoned, magic, power)
 		if (candidate !== null && candidate.cost + WEAPON_SWAP_TP <= tpLeft &&
 			!found.some((entry) => entry.candidate.item.id === other.id)) {
 			if (found.length >= MAX_THREAT_WEAPONS) {
@@ -654,7 +664,7 @@ function prepareVariant(
 		.map((entry) => ({ ...entry, index: indexOf(entry.candidate.item) }))
 	const chips: ShotCandidate[] = []
 	for (const chip of enemy.chips) {
-		const candidate = threatCandidate(chip, true, strength, summoned) ?? poisonCandidate(chip, enemy.magic ?? 0)
+		const candidate = threatCandidate(chip, true, strength, summoned, magic, power)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			chips.push(candidate)
 		}

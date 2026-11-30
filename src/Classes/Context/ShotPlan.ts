@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -67,15 +67,19 @@ export function baseMeanDamage(item: ShotItem): number {
 }
 
 /**
- * Dégâts moyens d'UN tir : dégâts de base × (1 + force / 100). Sans
- * critique (pas de × 1,3), sans tenir compte de mes boucliers ni de ma résistance : valeur brute. `strength`
+ * Dégâts moyens d'UN tir : dégâts de base × (1 + max(0, force) / 100) (moteur `EffectDamage` : une force négative ne réduit pas
+ * les dégâts). Sans critique (pas de × 1,3), sans tenir compte de mes boucliers ni de ma résistance : valeur brute. `strength`
  * absent ou non fini → 0. Ne tient compte ni du poison ni des dégâts sur la durée (seules les features DAMAGE
  * comptent), ni de la zone d'effet. Les dégâts de base sont mis en cache par instance d'item (les features
  * d'un item ne changent pas pendant le combat).
  */
 export function meanDamage(item: ShotItem, strength: number): number {
-	const force = Number.isFinite(strength) ? strength : 0
-	return baseMeanDamage(item) * (1 + force / 100)
+	return baseMeanDamage(item) * statFactor(strength)
+}
+
+/** Facteur d'une caractéristique qui amplifie un effet (force, magie) : 1 + max(0, valeur) / 100 ; non finie → 1. */
+function statFactor(value: number): number {
+	return 1 + (Number.isFinite(value) && value > 0 ? value : 0) / 100
 }
 
 /** Identifiant officiel de l'effet « force brute » (EFFECT_RAW_BUFF_STRENGTH = 38) si l'API ne le nomme pas. */
@@ -105,6 +109,14 @@ export function strengthBoostOf(chip: Chip, science: number): number {
 /** La feature est-elle un boost de force (`BUFF_STRENGTH` ou `RAW_BUFF_STRENGTH`) ? */
 export function isStrengthBoostType(type: number): boolean {
 	return type === Effect.BUFF_STRENGTH || type === (Effect.RAW_BUFF_STRENGTH ?? RAW_BUFF_STRENGTH_ID)
+}
+
+/** Identifiant officiel de l'effet « puissance brute » (TYPE_RAW_BUFF_POWER = 52, `Effect.java`) si l'API ne le nomme pas. */
+const RAW_BUFF_POWER_ID = 52
+
+/** La feature est-elle un boost de puissance (`RAW_BUFF_POWER` : × (1 + puissance / 100) sur dégâts et poison, `EffectDamage`) ? */
+export function isPowerBoostType(type: number): boolean {
+	return type === (Effect.RAW_BUFF_POWER ?? RAW_BUFF_POWER_ID)
 }
 
 /** Identifiant officiel de l'effet « PT bruts » (EFFECT_RAW_BUFF_TP = 32) si l'API ne le nomme pas. */
@@ -238,30 +250,6 @@ export function strengthBoostTurns(chip: Chip): number {
 	return turns
 }
 
-/**
- * Poison total d'un item SANS dégât direct (Venin) : Σ moyenne `POISON` × max(1, tours) ; 0 si l'item a une feature `DAMAGE` de
- * moyenne > 0 (item mixte : dégâts seuls) ou aucun poison. Même valeur de base que le livre (`CombatBook.bookItemOf`).
- */
-export function purePoisonOf(item: ShotItem): number {
-	let poison = 0
-	for (const feature of featuresOf(item)) {
-		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.DAMAGE && mean > 0) return 0
-		if (feature.type === Effect.POISON && mean > 0) poison += mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
-	}
-	return poison
-}
-
-/** L'item a-t-il au moins une feature DAMAGE de valeur maximale > 0 ? */
-export function hasDamage(item: ShotItem): boolean {
-	for (const feature of featuresOf(item)) {
-		if (feature.type === Effect.DAMAGE && feature.maxValue > 0) {
-			return true
-		}
-	}
-	return false
-}
-
 /** Identifiants officiels des vulnérabilités relative (TYPE_VULNERABILITY = 26) et absolue (27), `Effect.java`, si l'API ne les nomme pas. */
 const VULNERABILITY_ID = 26
 const ABSOLUTE_VULNERABILITY_ID = 27
@@ -287,17 +275,31 @@ export function reachesTarget(feature: Feature, summoned: boolean): boolean {
 	return (targets & TARGET_ENEMIES) !== 0 && (targets & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0
 }
 
+/**
+ * Un nouveau lancer du même item augmente-t-il l'effet déjà posé ? Moteur (`Effect.createEffect`, `Attack.applyOnCell`) : cumulable
+ * (`STACKABLE`) oui ; sinon il remplace celui du même item ; non remplaçable (`NOT_REPLACEABLE`) : il n'est pas reposé. Modificateurs
+ * illisibles (objets factices) : cumulable.
+ */
+function stacks(feature: Feature): boolean {
+	const modifiers = feature.modifiers
+	return !Number.isInteger(modifiers) || ((modifiers & MODIFIER_STACKABLE) !== 0 && (modifiers & MODIFIER_NOT_REPLACEABLE) === 0)
+}
+
 /** Type de vulnérabilité d'une feature : `STEP_ABSOLUTE`, `STEP_RELATIVE`, ou `STEP_HIT` (0) si elle n'en est pas une. */
 function vulnerabilityKind(type: number): number {
 	return type === (Effect.ABSOLUTE_VULNERABILITY ?? ABSOLUTE_VULNERABILITY_ID) ? STEP_ABSOLUTE
 		: type === (Effect.VULNERABILITY ?? VULNERABILITY_ID) ? STEP_RELATIVE : STEP_HIT
 }
 
-/** L'item pose-t-il une vulnérabilité (moyenne > 0) sur un ennemi du lanceur, invocation ou non (`reachesTarget`) ? */
-export function posesVulnerability(item: ShotItem): boolean {
+/**
+ * L'item menace-t-il un ennemi de son lanceur (invocation ou non, `reachesTarget`) : dégâts (`DAMAGE`, valeur max > 0), poison ou
+ * vulnérabilité (moyenne > 0) ? Filtre des armes et puces ennemies de la carte de danger (`EnemyMemory.enemyInputs`).
+ */
+export function threatens(item: ShotItem): boolean {
 	for (const feature of featuresOf(item)) {
-		if (vulnerabilityKind(feature.type) !== STEP_HIT && feature.minValue + feature.maxValue > 0 &&
-			(reachesTarget(feature, false) || reachesTarget(feature, true))) return true
+		const offensive = feature.type === Effect.DAMAGE ? feature.maxValue > 0
+			: (feature.type === Effect.POISON || vulnerabilityKind(feature.type) !== STEP_HIT) && feature.minValue + feature.maxValue > 0
+		if (offensive && (reachesTarget(feature, false) || reachesTarget(feature, true))) return true
 	}
 	return false
 }
@@ -420,6 +422,10 @@ export interface ShotCandidate {
 	readonly hits?: number
 	/** Étapes d'un lancer qui pose une vulnérabilité sur la cible (`threatCandidate`) ; absent : il n'en pose aucune. */
 	readonly steps?: readonly ShotStep[]
+	/** Part de `damage` qui est du poison cumulable (par lancer) : ni boucliers ni vulnérabilité ne la changent. Absent : 0. */
+	readonly poison?: number
+	/** Poison non cumulable (ou non remplaçable) : compté une fois par plan, au premier lancer (`stacks`). Absent : 0. */
+	readonly poisonOnce?: number
 }
 
 /**
@@ -432,46 +438,59 @@ export function toCandidate(item: ShotItem, isChip: boolean, strength: number): 
 }
 
 /**
- * Candidat d'un item ENNEMI dans la carte de danger : `toCandidate`, plus ses coups par lancer (`hits`) et, s'il pose une vulnérabilité
- * sur sa cible (`reachesTarget` : ni sur le seul lanceur, cibles qui incluent les ennemis et la sorte de la cible, bulbe ou non), ses
- * étapes (`steps`) : la vulnérabilité moyenne, sans caractéristique (moteur `EffectVulnerability`, `EffectAbsoluteVulnerability`). Un
- * item qui pose une vulnérabilité sans dégâts est un candidat (ses dégâts valent 0) : il rend les coups suivants plus forts.
+ * Candidat d'un item ENNEMI dans la carte de danger, lu feature par feature (moteur `Attack.applyOnCell`) ; seules comptent celles qui
+ * atteignent la cible (`reachesTarget` : ni au seul lanceur, cibles qui incluent les ennemis et la sorte de la cible, bulbe ou non) :
+ * - `DAMAGE` : moyenne × (1 + max(0, force) / 100) × (1 + puissance / 100) (`EffectDamage`), un coup chacune (`hits`) ;
+ * - `POISON` : moyenne × (1 + max(0, magie) / 100) × (1 + puissance / 100) × max(1, tours) (`EffectPoison`), ni boucliers ni
+ *   vulnérabilité ; cumulable : à chaque lancer (`poison`, compris dans `damage`), sinon une fois (`poisonOnce`) ;
+ * - vulnérabilités (`steps`) : moyenne, sans caractéristique (`EffectVulnerability`, `EffectAbsoluteVulnerability`).
+ * Un item qui ne fait que poser une vulnérabilité ou un poison non cumulable est un candidat (`damage` peut valoir 0).
+ * `strength`, `magic`, `power` non finis : 0.
  */
-export function threatCandidate(item: ShotItem, isChip: boolean, strength: number, summoned: boolean): ShotCandidate | null {
-	const force = Number.isFinite(strength) ? strength : 0
-	const factor = 1 + force / 100
+export function threatCandidate(
+	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0
+): ShotCandidate | null {
+	const amplified = 1 + (Number.isFinite(power) ? power : 0) / 100
+	const factor = statFactor(strength) * amplified
+	const poisonFactor = statFactor(magic) * amplified
 	const steps: ShotStep[] = []
 	let hits = 0
+	let direct = 0
+	let poison = 0
+	let poisonOnce = 0
 	let vulnerable = false
 	for (const feature of featuresOf(item)) {
+		if (!reachesTarget(feature, summoned)) continue
 		const mean = (feature.minValue + feature.maxValue) / 2
 		if (feature.type === Effect.DAMAGE) {
 			hits++
+			direct += mean * factor
 			steps.push({ kind: STEP_HIT, value: mean * factor, stacks: false })
 			continue
 		}
+		if (!(mean > 0)) continue
+		if (feature.type === Effect.POISON) {
+			const total = mean * poisonFactor * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			if (stacks(feature)) poison += total
+			else poisonOnce += total
+			continue
+		}
 		const kind = vulnerabilityKind(feature.type)
-		if (kind === STEP_HIT || !(mean > 0) || !reachesTarget(feature, summoned)) continue
-		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
-		steps.push({ kind, value: mean, stacks: (modifiers & MODIFIER_STACKABLE) !== 0 && (modifiers & MODIFIER_NOT_REPLACEABLE) === 0 })
+		if (kind === STEP_HIT) continue
+		steps.push({ kind, value: mean, stacks: stacks(feature) })
 		vulnerable = true
 	}
-	const candidate = candidateOf(item, isChip, meanDamage(item, strength), vulnerable)
-	return candidate === null ? null : vulnerable ? { ...candidate, hits, steps } : { ...candidate, hits }
+	const candidate = candidateOf(item, isChip, direct + poison, vulnerable || poisonOnce > 0)
+	if (candidate === null) return null
+	return {
+		...candidate, hits, ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {})
+	}
 }
 
-/**
- * Candidat d'une puce de poison pur (`purePoisonOf`) : poison × (1 + magie / 100), sans boucliers ni force, comme le livre ; null pour
- * une autre puce ou mêmes exclusions que `toCandidate`. `magic` non fini → 0. Sert aux puces ennemies de la carte de danger.
- */
-export function poisonCandidate(chip: Chip, magic: number): ShotCandidate | null {
-	return candidateOf(chip, true, purePoisonOf(chip) * (1 + (Number.isFinite(magic) ? magic : 0) / 100))
-}
-
-/** `vulnerable` : l'item pose une vulnérabilité, il reste candidat sans dégâts (jamais avec des dégâts négatifs ou non finis). */
-function candidateOf(item: ShotItem, isChip: boolean, damage: number, vulnerable = false): ShotCandidate | null {
+/** `allowZero` : l'item pose une vulnérabilité ou un poison non cumulable, il reste candidat sans dégâts par lancer (jamais négatifs). */
+function candidateOf(item: ShotItem, isChip: boolean, damage: number, allowZero = false): ShotCandidate | null {
 	const cost = infoOf(item).cost
-	if (!(damage > 0 || (vulnerable && damage >= 0)) || !Number.isFinite(cost) || cost <= 0) {
+	if (!(damage > 0 || (allowZero && damage >= 0)) || !Number.isFinite(cost) || cost <= 0) {
 		return null
 	}
 	const uses = isChip ? chipUsesOf(item as Chip) : maxUsesOf(item)
@@ -532,14 +551,17 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 	return plainPlan(budget, weapon, chips)
 }
 
-/** Sac à dos de `planShots` sans vulnérabilité : dégâts additifs, un lancer vaut `damage` quel que soit l'ordre. */
+/**
+ * Sac à dos de `planShots` sans vulnérabilité : dégâts additifs, un lancer vaut `damage` quel que soit l'ordre, plus `poisonOnce` une
+ * fois pour un item lancé au moins une fois (sac à dos par groupe : chaque item est traité une fois, tous ses nombres de lancers).
+ */
 function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[]): ShotPlan {
 	let states: Array<ShotState | undefined> = new Array(budget + 1)
 	states[0] = { damage: 0, shots: 0, chip: null, casts: 0, previous: null }
 	if (weapon !== null && Number.isInteger(weapon.cost)) {
 		const limit = Math.min(Math.floor(budget / weapon.cost), weapon.uses)
 		for (let shots = 1; shots <= limit; shots++) {
-			states[shots * weapon.cost] = { damage: shots * weapon.damage, shots, chip: null, casts: 0, previous: null }
+			states[shots * weapon.cost] = { damage: shots * weapon.damage + (weapon.poisonOnce ?? 0), shots, chip: null, casts: 0, previous: null }
 		}
 	}
 	for (const chip of chips) {
@@ -556,7 +578,7 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 				if (previous === undefined) {
 					continue
 				}
-				const damage = previous.damage + casts * chip.damage
+				const damage = previous.damage + casts * chip.damage + (chip.poisonOnce ?? 0)
 				if (best === undefined || damage > best.damage) {
 					best = { damage, shots: previous.shots, chip: chip.item as Chip, casts, previous }
 				}
@@ -627,10 +649,14 @@ function posingEntry(candidate: ShotCandidate, weapon: boolean, limit: number): 
 	return { candidate, weapon, limit, stackAbsolute, stackRelative, onceAbsolute, onceRelative }
 }
 
-/** Dégâts d'un lancer sans vulnérabilité propre sous une vulnérabilité absolue `absolute` et relative `relative` (%) déjà posées. */
+/**
+ * Dégâts d'un lancer sans vulnérabilité propre sous une vulnérabilité absolue `absolute` et relative `relative` (%) déjà posées : ses
+ * coups directs la gagnent, pas son poison (`EffectPoison` ne lit aucun bouclier).
+ */
 function exposedCandidate(candidate: ShotCandidate, absolute: number, relative: number): ShotCandidate {
 	if (absolute === 0 && relative === 0) return candidate
-	const damage = candidate.damage * (1 + relative / 100) + absolute * (candidate.hits ?? 1)
+	const poison = candidate.poison ?? 0
+	const damage = (candidate.damage - poison) * (1 + relative / 100) + absolute * (candidate.hits ?? 1) + poison
 	return { ...candidate, damage, ratio: damage / candidate.cost }
 }
 
@@ -638,7 +664,7 @@ function exposedCandidate(candidate: ShotCandidate, absolute: number, relative: 
  * Plan exact quand un candidat pose une vulnérabilité sur la cible. Moteur (`EffectDamage`, `EffectVulnerability`,
  * `EffectAbsoluteVulnerability`) : une vulnérabilité est un bouclier négatif, un coup vaut d × (1 + relative / 100) + absolue, avec
  * celle posée AVANT lui : l'ordre des lancers compte ; cumulable, chaque lancer l'augmente ; sinon un lancer suivant du même item la
- * remplace. Un lancer qui n'en pose pas gagne celle de tous les autres s'il vient après eux : il vient après (aucun plan n'y perd).
+ * remplace. Le poison ne la lit pas. Un lancer qui n'en pose pas gagne celle de tous les autres s'il vient après eux : il vient après.
  * Les lancers qui en posent sont ordonnés au mieux par programmation dynamique sur leurs nombres de lancers (la vulnérabilité avant un
  * lancer ne dépend que de ces nombres), puis, pour chaque vecteur de nombres, le sac à dos des autres (`plainPlan`) se fait aux
  * dégâts relevés par la vulnérabilité finale. Coût : Π (lancers permis + 1) vecteurs, un `plainPlan` chacun ; sans candidat qui
@@ -703,8 +729,9 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 				const entry = posing[j]!
 				let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
 				let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
+				// Poison du lancer : hors vulnérabilité ; non cumulable, compté au premier lancer seulement.
+				let damage = value[v - strides[j]!]! + (entry.candidate.poison ?? 0) + (counts[j] === 0 ? entry.candidate.poisonOnce ?? 0 : 0)
 				counts[j]!++
-				let damage = value[v - strides[j]!]!
 				for (const step of entry.candidate.steps!) {
 					if (step.kind === STEP_HIT) damage += step.value * (1 + relative / 100) + absolute
 					else if (step.kind === STEP_ABSOLUTE) {

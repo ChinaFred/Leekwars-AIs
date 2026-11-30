@@ -20,10 +20,10 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son total
    (`maxMP`, ou `mp` qui le vaut hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient m'y infliger au tour
-   suivant, avec les PT et la force de leur prochain tour (même règle que les PM). Elle est calculée à partir des cases atteignables des
+   suivant, avec les PT, la force et la puissance de leur prochain tour (même règle que les PM). Elle est calculée à partir des cases atteignables des
    ennemis, de leurs armes et puces connues prêtes à son prochain tour (recharge du moteur `currentCooldownOf` ≤ 1, sinon recharge suivie ≤
-   1) et de la ligne de vue. Une puce de poison pur (Venin) y vaut son poison total : moyenne × tours × (1 + magie / 100). Une vulnérabilité posée sur moi (bouclier négatif : fusil à pompe, neutrino, shuriken) relève chaque coup qui la suit, cumulée si l'effet est cumulable ; les lancers de l'ennemi sont pris dans leur meilleur ordre. Un item de zone
-   menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case, moteur `1 − 0,2 × distance`). Le danger des coffres y est
+   1) et de la ligne de vue. Seuls comptent les effets qui m'atteignent (ni au seul lanceur, ni hors de leurs cibles) : dégâts × (1 + force / 100) × (1 + puissance / 100), poison d'une arme ou d'une puce (Venin, double_gun) × tours × (1 + magie / 100) × (1 + puissance / 100), force et magie négatives comptées 0.
+   Une vulnérabilité posée sur moi (bouclier négatif : fusil à pompe, neutrino, shuriken) relève chaque coup qui la suit, cumulée si l'effet est cumulable ; les lancers de l'ennemi sont pris dans leur meilleur ordre. Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case, moteur `1 − 0,2 × distance`). Le danger des coffres y est
    ajouté. Dans le moteur, une entité vivante bloque la vue (sauf l'appelant) : la ligne de vue d'une paire (case de tir, case visée) n'est
    gardée en cache que tant que les entités vivantes autres que l'appelant restent sur leurs cases. Le cache sert ainsi aux cartes d'un
    même tour (carte du tour, zone à PM + gain, zone visée) et il est vidé au tour suivant, au tour d'un bulbe, ou quand une entité est

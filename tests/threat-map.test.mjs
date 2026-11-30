@@ -1166,7 +1166,7 @@ test("EnemyMemory.updateThreatMap: ready offensive chips are used, chips in cool
 	assert.deepEqual(scenario.memory.getThreatMap().breakdownAt(scenario.me.cell)[0].chips, [])
 })
 
-test("EnemyMemory.updateThreatMap: a ready pure poison chip (Venom) counts mean x turns x (1 + magic / 100); mixed items keep damage only", () => {
+test("EnemyMemory.updateThreatMap: a ready pure poison chip (Venom) counts mean x turns x (1 + magic / 100); a mixed item counts damage and poison", () => {
 	// Venin (API chip/get-all, modèle 61) : poison 15-20 sur 3 tours, 4 PT, portée 1-10, cooldown 1. Faboison (55084887) : magie 375.
 	const venom = chip({ id: 97, name: "venom", cost: 4, cooldown: 1, maxRange: 10, features: [{ type: 5, minValue: 15, maxValue: 20, turns: 3 }] })
 	const alone = memoryScenario({ enemyChips: [venom] })
@@ -1193,7 +1193,77 @@ test("EnemyMemory.updateThreatMap: a ready pure poison chip (Venom) counts mean 
 	const both = memoryScenario({ enemyChips: [mixed] })
 	both.enemy.magic = 375
 	run(both)
-	assert.equal(both.memory.getThreatMap().dangerAt(both.me.cell), 15, "item mixte : dégâts seuls, comme le livre")
+	assert.equal(both.memory.getThreatMap().dangerAt(both.me.cell), 15 + 17.5 * 3 * 4.75, "item mixte : dégâts et poison (fiche 204 ; avant : 15, dégâts seuls)")
+})
+
+// --- poison des items mixtes, puissance, force et magie négatives, cibles des effets (fiche 204) ---------------------
+// Moteur : `EffectDamage` d = base × (1 + max(0, force) / 100) × (1 + puissance / 100) ; `EffectPoison` p = base × (1 + max(0, magie) / 100)
+// × (1 + puissance / 100), ni boucliers ni vulnérabilité. Données officielles `weapon/get-all` (30 novembre 2026) ; POISON = 5 dans ce fichier.
+const doubleGun = () => weapon({ id: 60, name: "double_gun", cost: 4, maxUses: 3, minRange: 2, maxRange: 7, features: [
+	{ type: 1, minValue: 18, maxValue: 25, turns: 0, targets: 31, modifiers: 0 }, { type: 5, minValue: 9, maxValue: 12, turns: 2, targets: 31, modifiers: 1 }] })
+const memoryDanger = (options, setup = () => {}) => {
+	const scenario = memoryScenario(options)
+	setup(scenario.enemy)
+	run(scenario)
+	return scenario.memory.getThreatMap().dangerAt(scenario.me.cell)
+}
+
+test("mixed weapon: double_gun, magic 200, 12 TP: 3 x (21.5 + 10.5 x 2 turns x 3) = 253.5", () => {
+	assert.equal(memoryDanger({ enemyWeapon: doubleGun(), tp: 12 }, (enemy) => { enemy.magic = 200 }), 253.5, "avant : 64,5, dégâts seuls")
+})
+
+test("negative strength or magic does not lower the damage (engine: max(0, stat))", () => {
+	const gun = () => weapon({ id: 61, cost: 3, min: 10, max: 20 })
+	assert.equal(memoryDanger({ enemyWeapon: gun() }, (enemy) => { enemy.strength = -50 }), 45, "avant : 22,5")
+	const venom = chip({ id: 97, name: "venom", cost: 4, cooldown: 1, maxRange: 10, features: [{ type: 5, minValue: 15, maxValue: 20, turns: 3 }] })
+	assert.equal(memoryDanger({ enemyChips: [venom] }, (enemy) => { enemy.magic = -50 }), 17.5 * 3, "avant : la moitié")
+})
+
+test("power multiplies direct damage and poison by (1 + power / 100), read at the enemy's next turn", () => {
+	const gun = () => weapon({ id: 62, cost: 3, min: 10, max: 20 })
+	assert.equal(memoryDanger({ enemyWeapon: gun() }, (enemy) => { enemy.power = 50 }), 67.5, "avant : 45, puissance non lue")
+	assert.equal(memoryDanger({ enemyWeapon: doubleGun(), tp: 12 }, (enemy) => { enemy.magic = 200; enemy.power = 50 }), 253.5 * 1.5)
+	// Boost de puissance qu'il s'est lancé et qui tombe au début de son tour (`turns` = 1, type 52) : retiré, comme la force.
+	const expiring = (enemy) => { enemy.power = 50; enemy.effects = [{ type: 52, value: 50, caster: enemy, turns: 1, critical: false, item: null, target: 2, modifiers: 0 }] }
+	assert.equal(memoryDanger({ enemyWeapon: gun() }, expiring), 45)
+})
+
+test("effects read with their targets: damage on the caster (dark_katana) or outside the targets does not hit me", () => {
+	// dark_katana (weapon/get-all) : 99 sur la cible, vulnérabilité 15 % et 44 dégâts sur le LANCEUR (modificateurs 5 et 4).
+	const katana = weapon({ id: 63, name: "dark_katana", cost: 7, maxUses: 2, minRange: 1, maxRange: 8, features: [
+		{ type: 1, minValue: 99, maxValue: 99, turns: 0, targets: 31, modifiers: 0 }, { type: 26, minValue: 15, maxValue: 15, turns: 1, targets: 31, modifiers: 5 },
+		{ type: 1, minValue: 44, maxValue: 44, turns: 0, targets: 31, modifiers: 4 }] })
+	assert.equal(memoryDanger({ enemyWeapon: katana }), 99, "avant : 143")
+	// burning (chip/get-all) : dégâts et poison sur les ennemis INVOCATIONS seulement (cibles 17) ; repotting : dégâts sur les alliés (22).
+	const burning = chip({ id: 64, name: "burning", cost: 5, cooldown: 2, features: [
+		{ type: 1, minValue: 78, maxValue: 87, turns: 0, targets: 17, modifiers: 0 }, { type: 5, minValue: 78, maxValue: 87, turns: 1, targets: 17, modifiers: 1 }] })
+	const repotting = chip({ id: 65, name: "repotting", cost: 4, cooldown: 2, features: [{ type: 1, minValue: 18, maxValue: 20, turns: 0, targets: 22, modifiers: 0 }] })
+	const danger = (summoned) => {
+		const grid = makeGrid(21, 21)
+		const { me, myReach } = setupMe(grid, [10, 10])
+		me.summoned = summoned
+		const { input } = addEnemy(grid, me, 2, [7, 10], { chips: [burning, repotting] })
+		return buildThreatMap(me, myReach, [input], 1).dangerAt(me.cell)
+	}
+	assert.equal(danger(false), 0, "un poireau : avant 82,5 + 19")
+	assert.equal(danger(true), 82.5 + 82.5, "un bulbe : dégâts et poison de burning")
+})
+
+test("pure poison weapon (gazor) counts, also when not equipped; a poison that does not stack counts once", () => {
+	const gazor = weapon({ id: 66, name: "gazor", cost: 8, maxUses: 2, minRange: 2, maxRange: 7,
+		features: [{ type: 5, minValue: 27, maxValue: 32, turns: 3, targets: 31, modifiers: 1 }] })
+	assert.equal(memoryDanger({ enemyWeapon: gazor }), 29.5 * 3, "avant : 0")
+	assert.equal(memoryDanger({ enemyWeapons: [gazor] }), 29.5 * 3, "non équipée : 1 PT de changement, 9 PT ; avant : ennemi ignoré")
+	// Poison non cumulable (modificateurs 0) d'une puce sans recharge : le 2e lancer remplace celui du 1er.
+	const sting = chip({ id: 67, name: "sting", cost: 3, cooldown: 0, features: [
+		{ type: 1, minValue: 5, maxValue: 5, turns: 0, targets: 31, modifiers: 0 }, { type: 5, minValue: 10, maxValue: 10, turns: 2, targets: 31, modifiers: 0 }] })
+	assert.equal(memoryDanger({ enemyChips: [sting], tp: 9 }), 3 * 5 + 10 * 2, "cumulable : 75 ; avant : 15, dégâts seuls")
+})
+
+test("poison is not raised by a vulnerability: Venom cast after the shotgun shots keeps its value", () => {
+	const venom = chip({ id: 97, name: "venom", cost: 4, cooldown: 1, maxRange: 10, features: [{ type: 5, minValue: 15, maxValue: 20, turns: 3, targets: 31, modifiers: 1 }] })
+	const { breakdown } = dangerOf(makeGrid(21, 21), { weaponItem: shotgun(), chips: [venom], tp: 14 })
+	assert.equal(breakdown[0].damage, 101 + 17.5 * 3, "le poison ne lit aucun bouclier : pas de + 2 × 25")
 })
 
 /** Venin relancé à chaque tour (combat 55084887 tour 8 : danger annoncé 0, 249 PV subis) : magie 375, seule puce de l'ennemi. */

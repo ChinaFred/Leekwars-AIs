@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : poison des armes mixtes et des armes de poison, puissance de l'ennemi ; force et magie négatives à 0 ; seuls les effets qui m'atteignent comptent.
 - 2026-11-30 — Carte de danger : la vulnérabilité que pose l'ennemi (fusil à pompe, neutrino, shuriken) relève ses coups suivants, au meilleur ordre ; le livre lit un bouclier négatif de la cible.
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).
 - 2026-11-30 — Livre : cycle de la protéine d'un bulbe au moins sa durée ; recharge négative ou inconnue : une par horizon (jamais NaN).

@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import {
-	featuresOf, hasDamage, infoOf, isMpBoostType, isStrengthBoostType, isTpBoostType, posesVulnerability, purePoisonOf, strengthBoostOf, tpBoostOf
+	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, strengthBoostOf, threatens, tpBoostOf
 } from "./ShotPlan.js"
 import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
@@ -312,9 +312,10 @@ export class EnemyMemory {
 	 * `ThreatMap.ts`) et remplace la précédente. Le planificateur conjoint lit cette carte. Retourne null (et
 	 * efface la carte) si mes cases atteignables du tour sont absentes ou périmées.
 	 *
-	 * Par ennemi vivant : force et PT = ceux de son prochain tour (`nextTurnStats` : totaux courants moins ses boosts qui expirent) ;
-	 * armes = l'ÉQUIPÉE (sans coût) et les autres armes connues à dégâts (1 PT de changement, une seule arme par plan) ;
-	 * puces = connues, prêtes à son prochain tour (`readyNextTurn`), à dégâts ou de poison pur (`purePoisonOf`, × (1 + magie / 100)) ; cases de tir = cases atteignables avec ses PM
+	 * Par ennemi vivant : force, puissance et PT = ceux de son prochain tour (`nextTurnStats` : valeurs courantes moins ses boosts qui
+	 * expirent) ; magie courante ; armes = l'ÉQUIPÉE (sans coût) et les autres armes connues qui me menacent (`threatens` : dégâts,
+	 * poison ou vulnérabilité ; 1 PT de changement, une seule arme par plan) ; puces = connues, prêtes à son prochain tour
+	 * (`readyNextTurn`), qui me menacent ; leur valeur : `threatCandidate` (item mixte : dégâts ET poison) ; cases de tir = cases atteignables avec ses PM
 	 * du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
 	 * offensif, ≤ ~4 × 500 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
@@ -363,14 +364,12 @@ export class EnemyMemory {
 			seen.add(enemy.id)
 			const profile = this.identify(enemy, turn)
 			const weapon = enemy.weapon ?? null
-			const otherWeapons = profile.knownWeapons.filter((known) =>
-				(hasDamage(known) || posesVulnerability(known)) && known.id !== weapon?.id)
-			const chips = profile.knownChips.filter((chip) =>
-				(hasDamage(chip) || purePoisonOf(chip) > 0 || posesVulnerability(chip)) && readyNextTurn(chip, enemy, profile))
+			const otherWeapons = profile.knownWeapons.filter((known) => threatens(known) && known.id !== weapon?.id)
+			const chips = profile.knownChips.filter((chip) => threatens(chip) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
 			const boosts = profile.knownChips.filter((chip) =>
 				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
-			if ((weapon === null || !(hasDamage(weapon) || posesVulnerability(weapon))) && otherWeapons.length === 0 && chips.length === 0) {
+			if ((weapon === null || !threatens(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
 			const stats = nextTurnStats(enemy)
@@ -385,6 +384,7 @@ export class EnemyMemory {
 				boosts,
 				science,
 				magic: enemy.magic ?? 0,
+				power: stats.power,
 				reachable: computeReachableCells(enemy, stats.mp, turn, { ignoreEntityId: me.id })
 			})
 		}
@@ -701,11 +701,12 @@ function sightKeyOf(ignoredId: number, lists: readonly (readonly Occupant[] | nu
 	return [...cells].sort((a, b) => a - b).join(";")
 }
 
-/** PT, PM et force d'une entité au début de son prochain tour (`nextTurnStats`). */
+/** PT, PM, force et puissance d'une entité au début de son prochain tour (`nextTurnStats`). */
 export interface NextTurnStats {
 	readonly tp: number
 	readonly mp: number
 	readonly strength: number
+	readonly power: number
 }
 
 /**
@@ -724,23 +725,26 @@ function totalMp(entity: Entity): number {
 }
 
 /**
- * État d'une entité au début de son prochain tour, lue hors de son tour : PT et PM totaux (`totalTp`, `totalMp`) et force courante,
- * chacun diminué des boosts de la même caractéristique qu'elle s'est lancés et dont `turns` vaut 1 (moteur `Entity.startTurn` : un effet
- * non périodique perd un tour au début du tour de son lanceur et disparaît à 0). Un boost lancé par une autre entité, ou à `turns` > 1,
- * reste compté ; une entrave aussi. Une seule lecture de `effects` (25 opérations). Pour le tour qu'elle vient de jouer (`suspect`,
- * `isCompatible`), lire les totaux sans rien retrancher.
+ * État d'une entité au début de son prochain tour, lue hors de son tour : PT et PM totaux (`totalTp`, `totalMp`), force et puissance
+ * courantes (`power`, 15 opérations, absente des objets factices : 0), chacun diminué des boosts de la même caractéristique qu'elle s'est
+ * lancés et dont `turns` vaut 1 (moteur `Entity.startTurn` : un effet non périodique perd un tour au début du tour de son lanceur et
+ * disparaît à 0). Un boost lancé par une autre entité, ou à `turns` > 1, reste compté ; une entrave aussi. Une seule lecture de
+ * `effects` (25 opérations). Pour le tour qu'elle vient de jouer (`suspect`, `isCompatible`), lire les totaux sans rien retrancher.
  */
 export function nextTurnStats(entity: Entity): NextTurnStats {
 	let tp = totalTp(entity)
 	let mp = totalMp(entity)
 	let strength = entity.strength ?? 0
+	const read = entity.power
+	let power = typeof read === "number" && Number.isFinite(read) ? read : 0
 	for (const effect of entity.effects ?? []) {
 		if (effect.turns !== 1 || idOf(effect.caster) !== entity.id) continue
 		if (isTpBoostType(effect.type)) tp -= effect.value
 		else if (isMpBoostType(effect.type)) mp -= effect.value
 		else if (isStrengthBoostType(effect.type)) strength -= effect.value
+		else if (isPowerBoostType(effect.type)) power -= effect.value
 	}
-	return { tp: Math.max(0, tp), mp: Math.max(0, mp), strength }
+	return { tp: Math.max(0, tp), mp: Math.max(0, mp), strength, power }
 }
 
 /**
