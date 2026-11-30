@@ -73,6 +73,8 @@ Ne commence pas avant que les fiches 306, 115, 106 et 401 soient intégrées. Ce
 - 401 : le plan B tire sur les dégâts nets et ne tire plus à 0. C'est le premier temps du constat 1 : ne le refais pas ici.
 - 306 : le compteur de passivité ne compte plus les bulbes ennemis non ciblés.
 
+En attendant cette fiche, `docs/strategies.md` doit dire que `TacticalStagnation` et `PassiveApproach` sont sur le chemin principal : cette note d'attente est portée par la fiche 401, pas par celle-ci (voir l'étape 9 du commit 2).
+
 Deux commits, dans cet ordre. Pour chacun : écris le test d'abord, vois-le échouer, puis corrige. Incrémente `// file version: N` dans chaque `.ts` modifié.
 
 ### Commit 1 — `feat(livre): le progrès se mesure en distance de marche vers une case de tir`
@@ -113,7 +115,7 @@ Deux commits, dans cet ordre. Pour chacun : écris le test d'abord, vois-le éch
 - **Constat 1, coût.** Une recherche du livre (médiane 22 % du maximum d'opérations) remplace la route de marche (médiane 197 000 opérations). Le coût de la distance de marche dans le livre n'est pas mesuré ; la fiche 115 a écarté une variante voisine du progrès (voir « Hors périmètre ») en partie pour le coût d'un parcours inverse par cible et par tour. Mesure-le.
 - **Facteur de passivité, utilité.** La sonde montre que le livre traverse déjà la bande exposée sans ce facteur dès que le faisceau est assez large (44,9 à largeur 20). Mesure d'abord les deux combats de référence avec l'éclaireur de la fiche 115 et le commit 1 seuls, et rapporte ce que le facteur ajoute.
 - **Facteur de passivité, crochet.** `factsOf` éteint le duel sous 50 % de mes PV max (`BookBeam.ts:491`, `MIN_LIFE_RATIO_FOR_BOOST`) : passé par ce crochet, le facteur de passivité s'éteindrait aussi sous ce seuil. Dis ce que tu fais de ce cas, et pourquoi. La ligne `[Book] profile` affiche `duel +N` dès que le crochet est rempli (`BookPlanner.ts:324-326`) : distingue la passivité du duel dans le journal.
-- **Facteur de passivité, garde.** La règle retirée refusait toute case de danger ≥ 0,75 × mes PV. Dans le livre, à poids nul, il ne reste que la garde létale (danger exposé ≥ mes PV). L'écart est voulu par le constat, mais dis-le dans `Stratégie:`.
+- **Facteur de passivité, garde.** La règle retirée refusait toute case de danger ≥ 0,75 × mes PV. Dans le livre, à poids nul, il ne reste que la garde létale (danger exposé ≥ mes PV). C'est un changement de comportement : dis-le dans `Stratégie:`.
 - **Bulbes et plans d'allié.** Ils n'ont pas de compteur de passivité (`observeForBulb` et `contextForAlly`, `src/Brain/TurnObservation.ts`) : facteur 1 pour eux.
 - **Constat 2.** Aucun.
 - **Documents.** `docs/strategies.md` est à 250 lignes pour un budget de 250 : toute ligne ajoutée se compense en condensant.
