@@ -1,0 +1,1076 @@
+{
+ "98285": {
+  "1": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : ad5441b — Kassbi n'attend plus un ennemi qui avance puis recule, contourne la zone d'un coffre, n'invoque plus de bulbe loin de tout ennemi, et chaque bulbe écrit un journal bien plus court."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified AbabakarOctopuce (#1) lvl 61, 700 HP, 2 weapons, 10 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:35 (5 MP), enemy#1:18 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 35/35 cells, danger max 0.0 min 0.0, safest (-7,6), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1239, reachable 8248, threat 25964"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AbabakarOctopuce #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7431 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 47594, beam 1407326 (units are not ops), levels 1:1n/259701 (cand 167385, retreat 511, support 952, summon 21431, rest 69422, LoS 1) 2:5n/366206 (cand 248659, retreat 17392, support 3332, summon 28868, rest 67955, LoS 1) 3:5n/774122 (cand 416542, retreat 222870, support 11186, summon 2850, rest 120674, LoS 6), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 248.5: [372>372 - dmg 0.0 heal 0.0 danger 0 s 6.3] [391>391 - boost:motivation summon:puny_bulb@356 bulb 29.9 (3.14 x 9.5: heal 0.0, boost 26.3, pebble 1.1, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.7] [411>411 flash+stalactite boost:protein dmg 412.0 heal 0.0 danger 216.90000000000003 s 303.5] bulb now 26.6 (boost 23.2) beyond 91.9 next summon 10.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.1: [372>372 - summon:puny_bulb@321 bulb 16.9 (3.14 x 5.4: heal 0.0, boost 13.9, pebble 1.1, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 23.2] [391>391 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 3.8] [411>411 flash+stalactite boost:protein dmg 412.0 heal 0.0 danger 216.90000000000003 s 303.5] bulb now 12.8 (boost 10.0) beyond 91.9 next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 187.7: [372>372 - dmg 0.0 heal 0.0 danger 0 s 6.3] [391>391 - boost:motivation summon:puny_bulb@356 bulb 29.9 (3.14 x 9.5: heal 0.0, boost 26.3, pebble 1.1, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.7] [411>411 flash+spark+stalactite dmg 360.5 heal 0.0 danger 216.90000000000003 s 252.1] bulb now 86.9 (boost 80.8) beyond 15.6 next summon 10.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 183.3: [372>372 - summon:puny_bulb@321 bulb 16.9 (3.14 x 5.4: heal 0.0, boost 13.9, pebble 1.1, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 23.2] [391>391 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 3.8] [411>411 flash+spark+stalactite dmg 360.5 heal 0.0 danger 216.90000000000003 s 252.1] bulb now 47.0 (boost 42.6) beyond 15.6 next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 169.1: [372>372 - dmg 0.0 heal 0.0 danger 0 s 6.3] [391>391 - boost:motivation summon:puny_bulb@356 bulb 29.9 (3.14 x 9.5: heal 0.0, boost 26.3, pebble 1.1, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.7] [376>376 spark+stalactite boost:protein dmg 322.5 heal 0.0 danger 216.90000000000003 s 214.1] bulb now 26.6 (boost 23.2) beyond 48.3 next summon 10.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [372>372 - summon:puny_bulb@321 bulb 16.9 (3.14 x 5.4: heal 0.0, boost 13.9, pebble 1.1, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 23.2], in beam 2/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [372>372 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 372: none; danger 0.0, exposed 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1465316, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-11}},\"origin\":{\"x\":-7,\"y\":6},\"shotCell\":{\"x\":-2,\"y\":6},\"destination\":{\"x\":-2,\"y\":6},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":248.4942315212479,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":6},\"mpCost\":5}}"
+   ]
+  ],
+  "3": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 10 → 9, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [5..10] (distance 23, MP 5+4)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 1/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Soyez les bienvenus.\""
+   ]
+  ],
+  "4": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "5": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1534545/3000000 (51.2%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 14543248/96000000 (15.1%)"
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce observed: shield, helmet, wall, protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 4.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), enemy#1:26 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 278.7 min 0.0, safest (-2,6), 1 armed enemies, 14 pairs, 2 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2387, reachable 10343, threat 40540"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 391: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AbabakarOctopuce #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: AbabakarOctopuce #1 35/4 > 35/4 > 20/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 14096 work units, 6 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 18078, beam 2317611 (units are not ops), levels 1:1n/342841 (cand 171820, retreat 512, support 952, summon 19104, rest 150453, LoS 1) 2:6n/1198708 (cand 475428, retreat 360837, support 13804, summon 238552, rest 110087, LoS 22) 3:5n/767881 (cand 506387, retreat 141454, support 8070, summon 2002, rest 109968, LoS 40), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 263.5: [374>374 - boost:motivation summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7] [411>411 laser+stalactite dmg 293.3 heal 0.0 danger 271.6775 s 157.4] [411>411 laser+flash boost:protein dmg 311.6 heal 0.0 danger 271.6775 s 129.3] bulb now 68.2 (boost 61.3) beyond 30.9 next summon 13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 263.5: [374>374 - boost:motivation summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7] [411>411 laser+stalactite dmg 293.3 heal 0.0 danger 271.6775 s 157.4] [411>411 laser+laser dmg 291.3 heal 0.0 danger 271.6775 s 109.0] bulb now 107.2 (boost 98.6) next summon 13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 227.4: [374>374 - boost:motivation summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7] [411>411 flash+stalactite boost:protein dmg 325.5 heal 0.0 danger 271.6775 s 189.7] [411>411 laser+laser dmg 384.5 heal 0.0 danger 271.6775 s 202.1] bulb now 14.4 (boost 10.0) next summon 13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 196.3: [374>374 - boost:motivation summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7] [411>411 laser+stalactite dmg 293.3 heal 0.0 danger 271.6775 s 157.4] [393>393 double_gun+double_gun boost:protein dmg 181.6 heal 0.0 danger 271.6775 s -0.8] bulb now 68.2 (boost 61.3) beyond 15.7 next summon 13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 193.5: [374>374 - boost:motivation summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7] [411>411 laser+stalactite dmg 293.3 heal 0.0 danger 271.6775 s 157.4] [393>393 double_gun+double_gun+spark dmg 161.3 heal 0.0 danger 271.6775 s -21.1] bulb now 89.2 (boost 81.4) next summon 13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [374>374 - summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7], in beam 5/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [374>374 - boost:motivation summon:puny_bulb@339 bulb 24.7 (3.14 x 7.9: heal 0.0, boost 19.7, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 374: none; danger 0.0, exposed 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2347591, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-7}},\"origin\":{\"x\":-2,\"y\":6},\"shotCell\":{\"x\":0,\"y\":4},\"destination\":{\"x\":0,\"y\":4},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":2,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":-1,\"y\":3}},\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":263.52704315487995,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":4},\"mpCost\":4}}"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":0,\"y\":4},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "22": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":0,\"y\":4},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":-1,\"y\":3},\"tpCost\":6}}"
+   ]
+  ],
+  "24": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (-1,3) -> 1 SUCCESS, tp left 2"
+   ],
+   [
+    0,
+    1,
+    "[History] T2 TP 8/10 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-; motivation:1:-; puny_bulb:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2421404/3000000 (80.7%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 14739232/96000000 (15.4%)"
+   ]
+  ],
+  "28": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #free"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [339>339 - ally boost:protein>#0 115.7 dmg 0.0 heal 0.0 danger 0 s 173.5]"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 164831, end 728153/3000000 (24.3 %), leader ended at 2421386"
+   ]
+  ],
+  "38": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce observed: solidification"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:44 (5 MP), ally#2:21 (3 MP), enemy#1:27 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 44/44 cells, danger max 326.4 min 0.0, safest (-4,4), 1 armed enemies, 339 pairs, 252 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2208, reachable 13534, threat 294465"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 411: predicted 271.7, actual 326.4, error +54.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AbabakarOctopuce #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: AbabakarOctopuce #1 35/4 > 20/0 > 44.8/13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11496 work units, 10 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 23689, beam 1815053 (units are not ops), levels 1:1n/202521 (cand 120914, retreat 8581, support 952, summon 242, rest 71832, LoS 9) 2:5n/787068 (cand 450696, retreat 90894, support 3896, summon 969, rest 240613, LoS 127) 3:5n/818795 (cand 443058, retreat 123709, support 5919, summon 1452, rest 244657, LoS 138), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 452.3: [411>411 laser+stalactite dmg 384.1 heal 0.0 danger 326.40000000000003 s 220.9] [411>411 laser+laser dmg 362.4 heal 0.0 danger 216.8 s 365.5] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 302.6: [411>411 laser+stalactite dmg 384.1 heal 0.0 danger 326.40000000000003 s 220.9] [393>393 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 216.8 s 51.0] [410>410 laser+flash dmg 148.5 heal 0.0 danger 216.8 s -6.4] beyond 38.1 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 283.1: [411>411 laser+stalactite dmg 384.1 heal 0.0 danger 326.40000000000003 s 220.9] [393>393 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 216.8 s 51.0] [410>410 laser boost:protein dmg 139.3 heal 0.0 danger 216.8 s -15.6] beyond 16.2 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 281.6: [376>358 double_gun+stalactite dmg 290.4 heal 0.0 danger 293.76 s 143.5] [394>394 laser+flash dmg 303.1 heal 0.0 danger 216.8 s 148.2] [411>411 laser+flash dmg 148.5 heal 0.0 danger 216.8 s -6.4] beyond 36.2 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 274.7: [376>358 double_gun+stalactite dmg 290.4 heal 0.0 danger 293.76 s 143.5] [358>358 double_gun+double_gun+double_gun dmg 265.8 heal 0.0 danger 216.8 s 110.9] [375>375 laser+flash dmg 148.5 heal 0.0 danger 216.8 s -6.4] beyond 51.6 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [411>411 laser+stalactite dmg 384.1 heal 0.0 danger 326.40000000000003 s 220.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 411: AbabakarOctopuce #1 leek 326.4; danger 326.4, exposed 326.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1848278, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":-4}},\"origin\":{\"x\":0,\"y\":4},\"shotCell\":{\"x\":3,\"y\":3},\"destination\":{\"x\":3,\"y\":3},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":384.07039999999995,\"danger\":326.40000000000003,\"score\":452.25640745216,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":4},\"tp\":12,\"mp\":5,\"details\":{\"to\":{\"x\":3,\"y\":3},\"mpCost\":4}}"
+   ]
+  ],
+  "39": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":3},\"tp\":12,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "41": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":3},\"tp\":6,\"mp\":1,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "43": [
+   [
+    0,
+    1,
+    "[History] T3 TP 12/12 MP 4/5 dealt 437 taken 0 passive 0 | move:4:-; stalactite:1:218; laser:2:219"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2182339/3000000 (72.7%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15117528/96000000 (15.7%)"
+   ]
+  ],
+  "45": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #free"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [303>303 - dmg 0.0 heal 0.0 danger 153.60000000000002 s 0.0]"
+   ]
+  ],
+  "46": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 184196, end 1101476/3000000 (36.7 %), leader ended at 2182321"
+   ]
+  ],
+  "63": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce observed: magnum"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce stance mixed over 3 turns (attack 1, approach 2 / flee 1, heal 0, shield 1), advance 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:41 (5 MP), ally#2:22 (3 MP), enemy#1:31 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 41/41 cells, danger max 346.4 min 208.3, safest (1,1), 1 armed enemies, 486 pairs, 456 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2501, reachable 13561, threat 379194"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 411: predicted 216.8, actual 346.4, error +129.6 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AbabakarOctopuce #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: AbabakarOctopuce #1 20/0 > 44.8/13.3 > 103.8/13.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7503 work units, 12 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 23160, beam 1495156 (units are not ops), levels 1:1n/162303 (cand 84055, retreat 8707, support 726, summon 180, rest 68635, LoS 31) 2:5n/802796 (cand 468307, retreat 118582, support 8422, summon 2058, rest 205427, LoS 61) 3:5n/523946 (cand 268190, retreat 29948, support 1731, summon 91085, rest 132992, LoS 74), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 180.8: [359>341 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 208.27999999999997 s 101.8] [307>307 laser boost:protein dmg 103.6 heal 0.0 danger 240.9 s 85.6 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 171.6: [359>341 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 208.27999999999997 s 101.8] [307>307 laser+flash dmg 103.6 heal 0.0 danger 240.9 s 85.6 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 97.3: [359>341 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 208.27999999999997 s 101.8] [359>359 double_gun+spark boost:protein dmg 57.2 heal 0.0 danger 240.9 s -109.8] [359>359 double_gun+stalactite dmg 92.9 heal 0.0 danger 240.9 s 69.6 won] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 88.1: [359>341 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 208.27999999999997 s 101.8] [359>359 double_gun+double_gun dmg 74.2 heal 0.0 danger 240.9 s -92.7] [359>359 double_gun+stalactite dmg 75.9 heal 0.0 danger 240.9 s 44.1 won] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 51.7: [341>341 spark+spark+spark+spark dmg 114.9 heal 0.0 danger 208.27999999999997 s 10.7] [307>307 laser+flash dmg 148.5 heal 0.0 danger 240.9 s -18.5] [325>325 stalactite dmg 92.6 heal 0.0 danger 240.9 s 69.2 won] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [359>341 double_gun+double_gun+spark dmg 205.9 heal 0.0 danger 208.27999999999997 s 101.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 341: AbabakarOctopuce #1 leek 208.3; danger 208.3, exposed 208.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1526529, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-4}},\"origin\":{\"x\":3,\"y\":3},\"shotCell\":{\"x\":2,\"y\":1},\"destination\":{\"x\":1,\"y\":1},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":3,\"after\":1},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":2}],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":205.92999999999998,\"danger\":208.27999999999997,\"score\":180.75524799744002,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":3},\"tp\":12,\"mp\":5,\"details\":{\"to\":{\"x\":2,\"y\":1},\"mpCost\":3}}"
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":2,\"y\":1},\"tp\":12,\"mp\":2,\"details\":{\"weapon\":\"double_gun\",\"tpCost\":1}}"
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":1},\"tp\":11,\"mp\":2,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "67": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":2,\"y\":1},\"tp\":8,\"mp\":2,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "70": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":2,\"y\":1},\"tp\":4,\"mp\":2,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "73": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":2,\"y\":1},\"tp\":0,\"mp\":2,\"details\":{\"to\":{\"x\":1,\"y\":1},\"mpCost\":1}}"
+   ]
+  ],
+  "74": [
+   [
+    0,
+    1,
+    "[History] T4 TP 12/12 MP 4/5 dealt 133 taken 243 passive 0 | move:3:-; equip:true:-; spark:1:19; double_gun:1:52; double_gun:1:62; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1949537/3000000 (65.0%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15245360/96000000 (15.9%)"
+   ]
+  ],
+  "77": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #free"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [286>286 - ally heal:bandage>#0 30.6 dmg 0.0 heal 0.0 danger 153.60000000000002 s 61.2]"
+   ]
+  ],
+  "80": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 190499, end 1056650/3000000 (35.2 %), leader ended at 1949519"
+   ]
+  ],
+  "97": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce stance mixed over 4 turns (attack 2, approach 2 / flee 2, heal 0, shield 2), advance -3.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (5 MP), ally#2:19 (3 MP), enemy#1:29 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 410.0 min 193.0, safest (5,1), 1 armed enemies, 519 pairs, 437 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2688, reachable 13896, threat 442208"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 307: predicted 240.9, actual 410.0, error +169.1 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AbabakarOctopuce #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: AbabakarOctopuce #1 44/12 > 103.0/12 > 59.0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 5752 work units, 18 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 23927, beam 1057572 (units are not ops), levels 1:1n/307472 (cand 138165, retreat 17503, support 1493, summon 363, rest 149948, LoS 19) 2:5n/577618 (cand 298992, retreat 29636, support 3447, summon 130517, rest 115026, LoS 28) 3:5n/167625 (cand 73843, retreat 15411, support 1460, summon 46864, rest 30047, LoS 2), tables 6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 5.5: [304>304 spark+spark boost:protein dmg 7.5 heal 0.0 danger 192.95999999999998 s -89.0] [306>306 double_gun+stalactite dmg 131.0 heal 0.0 danger 302.50499999999994 s 126.8 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -8.1: [306>305 double_gun+double_gun dmg 77.5 heal 0.0 danger 252.45599999999996 s -48.7] [306>305 stalactite boost:protein dmg 61.0 heal 0.0 danger 204.21599999999998 s 21.7 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -8.1: [306>305 double_gun+double_gun dmg 77.5 heal 0.0 danger 252.45599999999996 s -48.7] [306>305 double_gun+stalactite dmg 61.0 heal 0.0 danger 204.21599999999998 s 21.7 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -9.8: [306>305 double_gun+spark boost:protein dmg 59.8 heal 0.0 danger 252.45599999999996 s -66.4] [306>305 double_gun+stalactite dmg 78.7 heal 0.0 danger 204.21599999999998 s 48.3 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -37.1: [306>305 double_gun+double_gun dmg 77.5 heal 0.0 danger 252.45599999999996 s -48.7] [304>304 - dmg 0.0 heal 0.0 danger 144.71999999999997 s -72.4] [306>306 stalactite boost:protein dmg 107.5 heal 0.0 danger 302.50499999999994 s 53.7 won] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [306>305 double_gun+double_gun dmg 77.5 heal 0.0 danger 252.45599999999996 s -48.7] reason: chain total -8.1 < 5.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [304>304 spark+spark boost:protein dmg 7.5 heal 0.0 danger 192.95999999999998 s -89.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 304: AbabakarOctopuce #1 leek 193.0; danger 193.0, exposed 193.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1090377, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-4}},\"origin\":{\"x\":1,\"y\":1},\"shotCell\":{\"x\":-2,\"y\":2},\"destination\":{\"x\":-2,\"y\":2},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":7.487089530956842,\"danger\":192.95999999999998,\"score\":5.490956950535691,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":1},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":2},\"mpCost\":4}}"
+   ]
+  ],
+  "98": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-2,\"y\":2},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "100": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":2},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "102": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":2},\"tp\":4,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "104": [
+   [
+    0,
+    1,
+    "[History] T5 TP 9/10 MP 4/5 dealt 0 taken 27 passive 0 | move:4:-; protein:1:-; spark:1:0; spark:1:0"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "105": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1576709/3000000 (52.6%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15358720/96000000 (16.0%)"
+   ]
+  ],
+  "107": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #free"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [286>286 - ally heal:bandage>#0 30.6 dmg 0.0 heal 0.0 danger 192.95999999999998 s 61.2]"
+   ]
+  ],
+  "109": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 174020, end 893561/3000000 (29.8 %), leader ended at 1576691"
+   ]
+  ],
+  "127": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] AbabakarOctopuce stance mixed over 5 turns (attack 2, approach 2 / flee 3, heal 0, shield 3), advance -4.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:42 (5 MP), enemy#1:23 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 42/42 cells, danger max 326.4 min 0.0, safest (2,2), 1 armed enemies, 348 pairs, 207 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1856, reachable 10175, threat 313899"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 306: predicted 302.5, actual 246.4, error -56.1 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: AbabakarOctopuce #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: AbabakarOctopuce #1 64/12 > 20/0 > 35.3/4.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 595 work units, 19 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 17999, beam 190593 (units are not ops), levels 1:1n/189599 (cand 96174, retreat 6856, support 727, summon 38893, rest 46949, LoS 8), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 181.2: [233>251 double_gun+stalactite dmg 92.0 heal 0.0 danger 246.4 s 138.0 won] next summon 43.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 47.4: [376>376 - summon:puny_bulb@360 bulb 29.1 (3.14 x 9.3: heal 7.3, boost 0.0, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.1] next summon 23.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -7.5: [269>269 spark summon:puny_bulb@233 bulb 45.9 (3.14 x 14.6: heal 7.3, boost 0.0, pebble 2.8, decoy 4.5) dmg 0.1 heal 0.0 danger 153.60000000000002 s -30.8] next summon 23.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -10.3: [233>251 double_gun summon:puny_bulb@198 bulb 54.4 (3.14 x 17.3: heal 7.3, boost 0.0, pebble 2.8, decoy 7.1) dmg 35.3 heal 0.0 danger 246.4 s -33.6] next summon 23.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -33.4: [269>269 spark+spark+spark dmg 0.2 heal 0.0 danger 153.60000000000002 s -76.6] next summon 43.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [376>376 - summon:puny_bulb@360 bulb 29.1 (3.14 x 9.3: heal 7.3, boost 0.0, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.1], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [233>251 double_gun+stalactite dmg 92.0 heal 0.0 danger 246.4 s 138.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 251: AbabakarOctopuce #1 leek 246.4; danger 246.4, exposed 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 215545, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-6,\"y\":-5}},\"origin\":{\"x\":-2,\"y\":2},\"shotCell\":{\"x\":-5,\"y\":1},\"destination\":{\"x\":-4,\"y\":1},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":1},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":92,\"danger\":246.4,\"score\":181.20640687032,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":2},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-5,\"y\":1},\"mpCost\":4}}"
+   ]
+  ],
+  "128": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":1},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "135": [
+   [
+    0,
+    1,
+    "[Tactical] execution: weapon/target unavailable"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-5,\"y\":1},\"tp\":4,\"mp\":1,\"details\":{\"to\":{\"x\":-4,\"y\":1},\"mpCost\":1}}"
+   ]
+  ],
+  "136": [
+   [
+    0,
+    1,
+    "[History] T6 TP 6/10 MP 5/5 dealt 92 taken 0 passive 1 | move:4:-; stalactite:1:92; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a arraché du sol, mais jamais du combat.\""
+   ]
+  ],
+  "137": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je n'ai pas grandi pour finir dans une soupe.\""
+   ]
+  ],
+  "138": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 562744/3000000 (18.8%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15358720/96000000 (16.0%)"
+   ]
+  ]
+ }
+}
