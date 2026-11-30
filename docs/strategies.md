@@ -163,7 +163,7 @@ Fichiers : `EnemyMemory.ts`, `EnemyProfile.ts`, `EnemyBehavior.ts`. Mise à jour
 - Posture `unknown` sous `MIN_TURNS_FOR_STANCE` = 2 tours ou sans point (un ennemi immobile 5 tours de suite redevient `unknown`). `approaching` : rapproché à son dernier tour observé (vrai sans observation) ; `retreating` : fui à ce tour (faux sans observation). Le livre ne lit que ces deux drapeaux et `defensive`.
 
 ### Cases atteignables
-`ReachableCells.ts` : parcours en largeur (4-connexité) depuis la case de l'entité, borné par ses PM ; obstacles et entités bloquent. Plafond `MAX_REACHABLE_CELLS` = 500 (au-delà, `truncated`). Mes PM : ceux du tour. Autre entité : ceux de son prochain tour (`nextTurnStats`, qui donne aussi PT, force et puissance à la carte) : total (`maxMP`, sinon `mp`) moins ses boosts auto-lancés à `turns` = 1.
+`ReachableCells.ts` : parcours en largeur (4-connexité) depuis la case de l'entité, borné par ses PM ; obstacles et entités bloquent. `MAX_REACHABLE_CELLS` = 613 (la carte ; au-delà, `truncated`). Mes PM : ceux du tour. Autre entité : ceux de son prochain tour (`nextTurnStats`, aussi PT, force, puissance) : total (`maxMP`, sinon `mp`) moins ses boosts auto-lancés à `turns` = 1.
 
 ## Carte de danger
 
@@ -222,7 +222,7 @@ Source : `https://leekwars.com/api/function/get-all`, champ `operations` (relu l
 - Origine `livre` : `BookBeam.ts` (`work limit`, `operations reserve (global cap|book fraction)`, `remaining ops < node cost`, `beam nodes bound` : garde par parent, niveau arrêté sans coupure) ; `BookPlanner.ts` (`enemies bound` : ennemis visés au tour réel, la cible désignée seule ; `truncated data`).
 - Origines `tactique`, `boost PM` (seconde recherche ; `cells bound` de la zone boostée) et `tour suivant` : `search bound`, `operations reserve (global cap|search fraction)` (`TacticalTypes.ts`) ; `cells`, `PT`, `enemies`, `weapons`, `attack chips`, `protections`, `native cells` `bound`, `truncated data (zone atteignable|carte de danger|données de la carte de danger)`.
 - Autres origines : `carte de danger` et `zone visée` (`pairs cap`, `operations ceiling`, `threat weapons bound`, `threat boosts bound`) ; `stagnation` (`walking route allowance`, `walking route cells bound` à 613 cases, `native cells bound`) ; `plan B` (`search margin reached`, `operations reserve (global cap)`, `hard operations reserve`, `candidate bound`, `native cells bound`).
-- Non couvert par `SEARCH CUT` : portée infinie de `buildTargetZone` (`TRUNCATED` seul), coupure de la zone atteignable à `MAX_REACHABLE_CELLS` = 500 cases (vue par `truncated data`), bornes BFS du plan B (500 cases), largeur et profondeur du faisceau (`BEAM_WIDTH`, `BEAM_DEPTH`, `REFINE_KEEP` : tri, pas des plafonds).
+- Non couvert par `SEARCH CUT` : portée infinie de `buildTargetZone` (`TRUNCATED` seul), coupure de la zone atteignable à `MAX_REACHABLE_CELLS` = 613 cases (vue par `truncated data`), bornes BFS du plan B (500 cases), largeur et profondeur du faisceau (`BEAM_WIDTH`, `BEAM_DEPTH`, `REFINE_KEEP` : tri, pas des plafonds).
 - Fin de tour (`StagnationTracker.ts`, `COMBAT`, 8 tours gardés, tout plan) : `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<retour natif>:<dégâts>; …` (`move`, `equip` ; `?` sans retour, `-` non mesurable).
 
 ## Limites connues

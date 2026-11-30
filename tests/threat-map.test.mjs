@@ -898,7 +898,7 @@ test("EnemyMemory.updateThreatMap: a ready TP boost chip raises the danger, one 
 test("truncated reachable inputs are flagged", () => {
 	const grid = makeGrid(41, 41)
 	const { me, myReach } = setupMe(grid, [20, 20])
-	const { input } = addEnemy(grid, me, 2, [20, 30], { mp: 16, weaponItem: weapon({ minRange: 1, maxRange: 20 }) })
+	const { input } = addEnemy(grid, me, 2, [20, 30], { mp: 18, weaponItem: weapon({ minRange: 1, maxRange: 20 }) })
 	assert.equal(input.reachable.truncated, true)
 	const map = buildThreatMap(me, myReach, [input], 1)
 	assert.equal(map.inputsTruncated, true)

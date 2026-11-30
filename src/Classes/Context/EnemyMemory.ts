@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -319,7 +319,7 @@ export class EnemyMemory {
 	 * poison ou vulnérabilité ; 1 PT de changement, une seule arme par plan) ; puces = connues, prêtes à son prochain tour
 	 * (`readyNextTurn`), qui me menacent ; leur valeur : `threatCandidate` (item mixte : dégâts ET poison) ; cases de tir = cases atteignables avec ses PM
 	 * du prochain tour (`nextTurnStats`) EN IGNORANT mon entité, recalculées ici (un parcours en largeur de plus par ennemi
-	 * offensif, ≤ ~4 × 500 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
+	 * offensif, ≤ ~4 × 613 appels à `Field.cellFromXY`, non stocké). Un ennemi sans item offensif
 	 * n'est pas parcouru du tout. `chests` : coffres vivants, JAMAIS des ennemis : seul un danger forfaitaire est ajouté aux
 	 * cases à leur portée (`ChestDanger.ts`). `allies` : alliés et invocations du jeu (`Fight.getAllies`, moi compris), avec
 	 * `enemies` et `chests` pour la clé du cache de ligne de vue (`sightProvider`).

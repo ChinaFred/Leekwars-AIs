@@ -184,25 +184,35 @@ test("the safety cap truncates the search, keeping the nearest cells first and f
 	grid.calls.length = 0
 	const reachable = computeReachableCells(entity, 1000, 1)
 
-	assert.equal(MAX_REACHABLE_CELLS, 500)
+	assert.equal(MAX_REACHABLE_CELLS, 613)
 	assert.equal(reachable.size, MAX_REACHABLE_CELLS)
 	assert.equal(reachable.truncated, true)
 	assert.ok(grid.calls.length <= 4 * MAX_REACHABLE_CELLS)
 
 	let previous = 0
-	let withinFifteen = 0
+	let withinSeventeen = 0
 	let maxCost = 0
 	for (const { cost } of reachable.entries()) {
 		assert.ok(cost >= previous, "costs are non-decreasing")
 		previous = cost
 		maxCost = Math.max(maxCost, cost)
-		if (cost <= 15) {
-			withinFifteen++
+		if (cost <= 17) {
+			withinSeventeen++
 		}
 	}
-	// diamond(15) = 481 <= 500 < diamond(16) : tout jusqu'au coût 15 est présent, le reste est du coût 16
-	assert.equal(withinFifteen, diamond(15))
-	assert.equal(maxCost, 16)
+	// diamond(17) = 613 = MAX_REACHABLE_CELLS < diamond(18) : tout jusqu'au coût 17 est présent, la coupure tombe sur la couronne 18
+	assert.equal(withinSeventeen, diamond(17))
+	assert.equal(maxCost, 17)
+})
+
+test("a zone covering the whole game map (613 cells, diamond of radius 17) is complete, not truncated", () => {
+	const grid = makeGrid(80, 80)
+	const inMap = globalThis.Field.cellFromXY
+	globalThis.Field.cellFromXY = (x, y) => Math.abs(x - 40) + Math.abs(y - 40) <= 17 ? inMap(x, y) : null
+	const entity = grid.place(makeEntity(1, 60), 40, 40)
+	const reachable = computeReachableCells(entity, 60, 1)
+	assert.equal(reachable.size, 613)
+	assert.equal(reachable.truncated, false)
 })
 
 test("a full search that exactly fits is not flagged as truncated", () => {

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Zone atteignable : plafond porté à 613 cases (la carte entière) ; un ennemi à très gros PM ne force plus le repli.
 - 2026-11-30 — Carte de danger : le nombre d'ennemis de la carte est celui des vivants, armés ou non ; le repli gelé garde son plan conjoint.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa propre ligne de vue (recul dans un couloir).
 - 2026-11-30 — Carte de danger : le laser ennemi touche toute sa ligne, à travers les corps (bulbe, allié) ; seul un obstacle l'arrête.

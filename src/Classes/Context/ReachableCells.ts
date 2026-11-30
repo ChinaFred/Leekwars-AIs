@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 
 /**
  * Hypothèse (non vérifiée en combat réel) : un déplacement de 1 PM va vers un voisin orthogonal,
@@ -10,11 +10,13 @@ export const MOVE_NEIGHBOR_OFFSETS: ReadonlyArray<readonly [number, number]> = [
 
 /**
  * Plafond de sécurité sur le nombre de cases atteignables retenues (donc de cases développées) par calcul.
- * La carte de combat compte 613 cases au plus (losange de rayon 17) ; 500 couvre un losange complet
- * jusqu'à 15 PM (481 cases). Au-delà, le résultat est tronqué (`truncated` = true) : il contient alors
- * toutes les cases de coût < c et seulement une partie de celles de coût c (parcours en largeur).
+ * La carte de combat compte 613 cases au plus (35 × 18 − 17, losange de rayon 17) : une zone qui couvre toute la carte est
+ * complète, la coupure n'a lieu qu'à l'ajout d'une 614e case, qui n'existe pas en combat. Au-delà, le résultat est tronqué
+ * (`truncated` = true) : il contient alors toutes les cases de coût < c et seulement une partie de celles de coût c (parcours en
+ * largeur). Un ennemi à plus de 500 cases de tir coûte cher à la carte de danger (les paires sont proportionnelles aux cases de
+ * tir) : c'est alors le plafond d'opérations de la carte qui coupe, avec le même repli.
  */
-export const MAX_REACHABLE_CELLS = 500
+export const MAX_REACHABLE_CELLS = 613
 
 /** Clé numérique d'une case : x * 4096 + y (unique tant que |y| < 2048 ; la carte va de -17 à 17). */
 const KEY_STRIDE = 4096
