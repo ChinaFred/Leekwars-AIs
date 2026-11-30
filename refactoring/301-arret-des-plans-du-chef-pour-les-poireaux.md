@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 301 · Le chef ne calcule plus de plan complet pour un poireau allié
 
