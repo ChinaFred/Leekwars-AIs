@@ -967,5 +967,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "37e41a9",
+  "account": "Kassbi",
+  "published_at": 1796040989,
+  "published_at_iso": "2026-11-30T12:16:29Z",
+  "commit": "37e41a99b2cfabab153cfd12dd0111e399aedfd3",
+  "committed_at": 1796040924,
+  "subject": "docs(tour): en-tête du tour remis en forme, version J2 à déployer",
+  "message": "docs(tour): en-tête du tour remis en forme, version J2 à déployer\n\nPourquoi : jalon J2 du plan de bataille (refactoring/). Le dernier commit de src/ de la branche est une fusion dont les lignes\nVersion et Stratégie ne décrivent que ses deux fiches : ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication J1 (f0b5f68). Changement propre : l'en-tête de playBookTurn est remis en forme et cite la ligne [Observe] ops.\nVersion: Kassbi joue son meilleur plan même quand il attend, lit l'ennemi sur son prochain tour, compte chaque item exactement, et chaque poireau allié calcule son propre plan.\nStratégie: depuis J1 : livre : plan vide du meilleur enchaînement exécuté sans repli gelé (106) ; garde par parent, niveau partiel gardé, règle des 30 % retirée, marge absolue de 100 000 opérations pour le livre (107) ; tours simulés aux PT et PM pleins (105) ; invocation plafonnée par les PV ennemis (108) ; boost d'allié valorisé sur les dégâts prévus du bénéficiaire (109) ; suite d'une mise à mort avec les items non épuisés (110) ; boosts examinés sous 50 % de PV, le score juge (111) ; bonus de force d'une arme sur son lanceur lu dans ses effets, mon bouclier n'est plus consommé (112) ; PV regagnés par le soin ennemi sans crédit (113) ; victoire quand le dernier poireau ennemi meurt avec ses bulbes (122) ; économies d'opérations exactes (104, 202). Ennemi : PT, PM et force du prochain tour au lieu du maximum vu, Kassbi moins prudent (203) ; vulnérabilité, poison des armes mixtes, puissance, poison compté à son tick (204) ; laser ennemi en ligne, case du tireur (205) ; ennemis vivants, 613 cases, filtre de dominance retiré (206). Équipe : plus de plan du chef pour un poireau allié, réserve, plans et élection limités à notre éleveur (301) ; soutien d'allié non imposé à un bulbe (302) ; observation du bulbe à la demande, plafond de sa carte relatif à son compteur (303). Banc de rejeu : tour 1 changé dans 131 des 346 états de J1 (17 sur 109 à mémoire fidèle).\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 32,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
