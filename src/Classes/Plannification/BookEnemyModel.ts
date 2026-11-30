@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 
@@ -88,8 +88,11 @@ export interface KnownDanger {
 	readonly x: number
 	readonly y: number
 	readonly danger: number
-	/** Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement) ; absentes : aucune part connue. */
-	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number }>
+	/**
+	 * Parts par ennemi (`ThreatMap.breakdownAt` : dégâts > 0 seulement), avec les ticks de poison de son plan qui tombent après mon
+	 * prochain tour (`EnemyThreat.later`) ; absentes : aucune part connue.
+	 */
+	readonly parts?: ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly later?: readonly number[] }>
 }
 
 /**
@@ -125,4 +128,14 @@ export function partOf(entry: KnownDanger | null, enemyId: number): number {
 	if (entry === null || entry.parts === undefined) return 0
 	for (const part of entry.parts) if (part.enemyId === enemyId) return part.damage
 	return 0
+}
+
+const NO_POISON: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> = []
+
+/** Ticks de poison à venir de chaque ennemi sur cette case connue (parts avec `later`) ; vide sans case ou sans poison. */
+export function poisonOf(entry: KnownDanger | null): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> {
+	if (entry === null || entry.parts === undefined) return NO_POISON
+	let found: Array<{ readonly enemyId: number; readonly later: readonly number[] }> | null = null
+	for (const part of entry.parts) if (part.later !== undefined && part.later.length > 0) (found ??= []).push({ enemyId: part.enemyId, later: part.later })
+	return found ?? NO_POISON
 }

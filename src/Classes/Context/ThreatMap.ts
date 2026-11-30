@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -221,7 +221,7 @@ export interface ThreatEnemy {
 	readonly boosts?: readonly Chip[]
 	/** Science de l'ennemi (amplifie `BUFF_STRENGTH` et `BUFF_TP`) ; absente = 0. */
 	readonly science?: number
-	/** Magie de l'ennemi (amplifie le poison de ses armes et puces, `threatCandidate`) ; absente = 0. */
+	/** Magie de l'ennemi (amplifie le poison de ses armes et puces, `threatCandidate` : le 1er tick dans le danger, les suivants à part) ; absente = 0. */
 	readonly magic?: number
 	/** Puissance de l'ennemi à son prochain tour (× (1 + puissance / 100) sur ses dégâts et son poison, `threatCandidate`) ; absente = 0. */
 	readonly power?: number
@@ -258,6 +258,11 @@ export interface EnemyThreat {
 	readonly strengthGain: number
 	/** PT gagnés par ces boosts (0 : aucun boost de PT). */
 	readonly tpGain: number
+	/**
+	 * Ticks de poison du plan qui tombent APRÈS mon prochain tour, hors `damage` (qui n'en compte que le 1er) : [au début de mon 2e tour
+	 * suivant, 3e…] (`ShotPlan.later`) ; absent : aucun. Le faisceau les retire de mes PV simulés (`BookBeam.nextState`).
+	 */
+	readonly later?: readonly number[]
 }
 
 /** Une case que je peux atteindre, avec son danger. */
@@ -546,10 +551,12 @@ function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
  */
 function scaled(candidate: ShotCandidate, factor: number): ShotCandidate {
 	const steps = candidate.steps?.map((step) => ({ ...step, value: step.value * factor }))
-	const { poison, poisonOnce } = candidate
+	const { poison, poisonOnce, later, laterOnce } = candidate
 	return {
 		...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor, ...(steps === undefined ? {} : { steps }),
-		...(poison === undefined ? {} : { poison: poison * factor }), ...(poisonOnce === undefined ? {} : { poisonOnce: poisonOnce * factor })
+		...(poison === undefined ? {} : { poison: poison * factor }), ...(poisonOnce === undefined ? {} : { poisonOnce: poisonOnce * factor }),
+		...(later === undefined ? {} : { later: later.map((tick) => tick * factor) }),
+		...(laterOnce === undefined ? {} : { laterOnce: laterOnce.map((tick) => tick * factor) })
 	}
 }
 
@@ -1117,7 +1124,8 @@ function bestThreat(
 		swapTp: best.weapon === null ? 0 : bestSwap,
 		boostTp: variants[bestVariant]!.boostTp,
 		strengthGain: variants[bestVariant]!.strengthGain,
-		tpGain: variants[bestVariant]!.tpGain
+		tpGain: variants[bestVariant]!.tpGain,
+		...(best.later === undefined ? {} : { later: best.later })
 	}
 }
 
@@ -1472,7 +1480,8 @@ function zoneThreat(
 		swapTp: outcome.plan.weapon === null ? 0 : outcome.swap,
 		boostTp: variant.boostTp,
 		strengthGain: variant.strengthGain,
-		tpGain: variant.tpGain
+		tpGain: variant.tpGain,
+		...(outcome.plan.later === undefined ? {} : { later: outcome.plan.later })
 	}
 }
 

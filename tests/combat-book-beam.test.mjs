@@ -6,7 +6,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, REL
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, selectTop } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, penalizeFleeNoShot, expandTurn, nextPoison, selectTop } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -1492,6 +1492,28 @@ test("winning steps tie-break, replay of 55082496 T12: the combo whose minimal r
 	w = replayWorld()
 	const plan = planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true })
 	assert.deepEqual([plan.weaponShots, plan.boost?.chips?.length ?? 0], [2, 0], "two shots, no boost")
+})
+
+// Fiche 204 (ajout du 30 novembre) : la carte ne compte d'un poison que le tick qui tombe avant mon prochain tour ; ses ticks suivants
+// (`EnemyThreat.later`) sont retirés de mes PV simulés au tour où ils tombent, × `DAMAGE_TAKEN_FRACTION` comme le danger exposé.
+test("poison ticks after the first one are taken from my simulated life at the turn they fall", () => {
+	const lifeAfter = (later) => {
+		const w = world({ enemies: [[10, 5, 1000]], threats: () => [[2, 40]] })
+		if (later !== null) for (const entry of w.context.threat.entries()) for (const part of entry.breakdown) part.later = later
+		return planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true }).result.best.state.life
+	}
+	assert.equal(lifeAfter(null), 300 - 20 - 20, "deux phases adverses à 0,5 × 40")
+	assert.equal(lifeAfter([30]), 300 - 20 - 20 - 15, "2e tick du poison de la 1re phase, au début de mon 3e tour : 0,5 × 30")
+	assert.equal(lifeAfter([30, 30]), 300 - 20 - 20 - 15, "3e tick : au-delà des tours simulés")
+})
+
+test("nextPoison: one tick per turn; the poison of a dead caster, or of one killed by my turn, stops (engine Entity.die)", () => {
+	const fresh = [{ enemyId: 2, later: [30, 20] }, { enemyId: 3, later: [5] }]
+	const first = nextPoison([], fresh, [])
+	assert.deepEqual(first, { due: 0, pending: [{ enemyId: 2, ticks: [30, 20] }, { enemyId: 3, ticks: [5] }] }, "1er tick déjà dans le danger")
+	assert.deepEqual(nextPoison(first.pending, [], []), { due: 35, pending: [{ enemyId: 2, ticks: [20] }] })
+	assert.deepEqual(nextPoison(first.pending, [], [2]), { due: 5, pending: [] }, "lanceur #2 tué par mon tour : son poison est retiré")
+	assert.deepEqual(nextPoison([], fresh, [3]), { due: 0, pending: [{ enemyId: 2, ticks: [30, 20] }] }, "#3 tué avant sa phase : il ne frappe pas")
 })
 
 // Même monde, cible vulnérable (bouclier absolu −25, fiche 204) : le jet minimal de « magnum + protéine » gagne 25 par coup,

@@ -22,7 +22,7 @@ pas toutes été calibrées en combat. Les seuils et la stratégie en vigueur so
 4. **Carte de danger** : pour chaque case que je peux atteindre, une estimation des dégâts que les ennemis pourraient m'y infliger au tour
    suivant, avec les PT, la force et la puissance de leur prochain tour (même règle que les PM). Elle est calculée à partir des cases atteignables des
    ennemis, de leurs armes et puces connues prêtes à son prochain tour (recharge du moteur `currentCooldownOf` ≤ 1, sinon recharge suivie ≤
-   1) et de la ligne de vue. Seuls comptent les effets qui m'atteignent (ni au seul lanceur, ni hors de leurs cibles) : dégâts × (1 + force / 100) × (1 + puissance / 100), poison d'une arme ou d'une puce (Venin, double_gun) × tours × (1 + magie / 100) × (1 + puissance / 100), force et magie négatives comptées 0.
+   1) et de la ligne de vue. Seuls comptent les effets qui m'atteignent (ni au seul lanceur, ni hors de leurs cibles) : dégâts × (1 + force / 100) × (1 + puissance / 100), poison d'une arme ou d'une puce (Venin, double_gun) pour son seul 1er tick, avant mon prochain tour : × (1 + magie / 100) × (1 + puissance / 100), les suivants à part (`later`) ; force et magie négatives comptées 0.
    Une vulnérabilité posée sur moi (bouclier négatif : fusil à pompe, neutrino, shuriken) relève chaque coup qui la suit, cumulée si l'effet est cumulable ; les lancers de l'ennemi sont pris dans leur meilleur ordre. Un item de zone menace aussi une case par sa case visée voisine (Éclair : × 0,8 à 1 case, moteur `1 − 0,2 × distance`). Le danger des coffres y est
    ajouté. Dans le moteur, une entité vivante bloque la vue (sauf l'appelant) : la ligne de vue d'une paire (case de tir, case visée) n'est
    gardée en cache que tant que les entités vivantes autres que l'appelant restent sur leurs cases. Le cache sert ainsi aux cartes d'un
@@ -216,7 +216,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 ### Passage au tour simulé suivant
 
-Pour chaque candidat gardé, on calcule l'état suivant (PT et PM du tour = `maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan : un PT déjà dépensé ne compte pas ; sans `maxTP`, `tp`, et le livre est dimensionné de même) : ma case finale, mes PV (− 50 % du danger exposé + soin), les
+Pour chaque candidat gardé, on calcule l'état suivant (PT et PM du tour = `maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan : un PT déjà dépensé ne compte pas ; sans `maxTP`, `tp`, et le livre est dimensionné de même) : ma case finale, mes PV (− 50 % du danger exposé et du poison qui tombe à ce tour, `nextPoison`, + soin), les
 temps de recharge (puces de la suite comprises), les bonus restants, les PV de la cible (et de la cible de la suite), l'arme en main
 (la dernière tirée, suite comprise), et la nouvelle case des ennemis. Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les ennemis,
 juste après moi (le dernier invoqué d'abord, comme le moteur), un tour léger de leur livre avec LEURS poids (`playSimBulb`) : cible
