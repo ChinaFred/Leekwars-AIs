@@ -75,7 +75,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [05](05-banc-de-cout-en-operations.md) | Mesurer le coût en opérations hors ligne et retirer les aides de mesure mortes | P2 | Opus | `high` | non | 04, 02 | M | fait |
 | [06](06-strategies-md-lisible-et-a-jour.md) | Rendre `docs/strategies.md` lisible, à jour, et modifiable par plusieurs fiches à la fois | P1 | Opus | `high` | oui | — | L | fait |
 | [07](07-tests-des-constantes-non-figees.md) | Figer par des tests les seize constantes que rien ne protège | P2 | Sonnet | `medium` | oui | — | S | fait |
-| [08](08-retrait-de-debugpause.md) | Retirer `debugPause`, qui n'a plus d'appelant | P2 | Sonnet | `medium` | oui | 05 | S | en cours |
+| [08](08-retrait-de-debugpause.md) | Retirer `debugPause`, qui n'a plus d'appelant | P2 | Sonnet | `medium` | oui | 05 | S | fait |
 | [09](09-condenser-observation-et-faisceau.md) | Condenser `docs/observation-et-faisceau.md` pour redonner de la marge à son budget | P1 | Sonnet | `high` | non | 06 | S | fait |
 
 ### Couloir FSC — livre et faisceau
@@ -87,8 +87,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [103](103-departage-des-etapes-gagnantes.md) | Entre deux étapes gagnantes, garder celle dont le jet minimal tue | P1 | Opus | `high` | non | 102 | S | fait |
 | [104](104-perf-du-livre-trois-economies-exactes.md) | Trois économies d'opérations exactes dans le livre | P1 | Opus | `high` | non | 02, 06 | M | fait |
 | [105](105-pt-pm-de-base-des-tours-simules.md) | Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste | P2 | Sonnet | `high` | non | 02, 06 | S | fait |
-| [106](106-plan-vide-execute-sans-repli.md) | Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé | P1 | Fable | `high` | non | 102, 04 | M | à relancer |
-| [107](107-budget-du-faisceau-garde-par-parent.md) | Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 % | P1 | Fable | `high` | non | 02, 06 | L | à relancer |
+| [106](106-plan-vide-execute-sans-repli.md) | Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé | P1 | Fable | `high` | non | 102, 04 | M | fait |
+| [107](107-budget-du-faisceau-garde-par-parent.md) | Budget du faisceau : garde par parent, niveau partiel gardé, fin de la règle des 30 % | P1 | Fable | `high` | non | 02, 06 | L | fait |
 | [108](108-invocation-plafonnee-par-les-pv-ennemis.md) | La valeur d'une invocation dépend des PV qu'il reste aux ennemis | P1 | Opus | `high` | non | 102 | S | fait |
 | [109](109-valeur-de-la-proteine-du-bulbe.md) | La protéine d'un bulbe vaut les dégâts que le chef prévoit vraiment | P1 | Fable | `high` | non | 108, 301 | L | fait |
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | à faire |
@@ -126,7 +126,7 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | développée, non intégrée |
+| [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | 1er commit fait (cible gardée jusqu'à 308) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
 | [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | à faire |
