@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 06, budgets : répondu.** Garder les budgets (250, 260 et 400 lignes) ; une passe de condensation unique de
+  `docs/observation-et-faisceau.md` (fiche 09) redonne de la marge.
+
 - **Fiche 03, combat à deux poireaux : répondu.** Garder la ligne à part « Kassbi + Poireautecteur » (chaque combat compté une
   fois) et afficher le bilan par poireau même quand une version n'a qu'un poireau.
 

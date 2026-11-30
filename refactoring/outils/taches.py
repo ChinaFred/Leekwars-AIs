@@ -761,3 +761,9 @@ _apres("122", id="123", slug="boost-credite-au-dela-de-l-horizon", couloir="FSC"
 	par="Non : même couloir, une fiche à la fois.", dep=["105", "111"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("113")["prio"] = "P1"
 _fiche("113")["titre"] = "Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts"
+
+
+# ---------------------------------------------------------------- décision de l'éleveur (30/11, question 8) : budgets des documents
+_apres("08", id="09", slug="condenser-observation-et-faisceau", couloir="PREP", prio="P1", moteur="sonnet", effort="high", taille="S",
+	titre="Condenser `docs/observation-et-faisceau.md` pour redonner de la marge à son budget",
+	par="Non : à lancer quand aucune autre fiche en cours ne modifie ce document.", dep=["06"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

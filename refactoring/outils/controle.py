@@ -31,7 +31,7 @@ SECTIONS = ["## Mission", "## Constats vérifiés", "## Travail demandé", "## T
 	"## Fichiers concernés", "## Commits attendus", "## Hors périmètre", "## Critères de fin"]
 
 for t in taches.T:
-	if t.get('etat') == 'ébauche' or t['id'] in ('08', '122', '123'):
+	if t.get('etat') == 'ébauche' or t['id'] in ('08', '09', '122', '123'):
 		continue
 	path = f"{OUT}/{t['id']}-{t['slug']}.md"
 	nom = os.path.basename(path)
