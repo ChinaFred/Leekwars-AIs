@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 50
+// file version: 51
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1890,7 +1890,8 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 
 /**
  * Lance le faisceau : `depth` tours au plus. Le tour 1 est complet avant tout autre niveau ; un niveau de plus n'est ouvert
- * que s'il en vaut la peine (`worthDeepening`) et que le reste couvre le coût MESURÉ d'un nœud du niveau précédent
+ * que s'il en vaut la peine (`worthDeepening`), que ses nœuds n'ont pas tous le même tour 1 (il ne changerait pas le tour joué) et
+ * que le reste couvre le coût MESURÉ d'un nœud du niveau précédent
  * (`NODE_COST_MARGIN`). Ses parents sont développés dans l'ordre du faisceau tant que le reste couvre le plus cher déjà développé
  * (garde par parent). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
  * moins 2 ; sinon le niveau précédent reste.
@@ -1920,6 +1921,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// Tour 1 gagnant en tête : le rang de victoire le garde premier quoi qu'ajoutent les niveaux suivants, ils ne sont pas ouverts.
 			if (beam[0]?.steps[0]?.outcome.won === true) { skipped = `level ${k + 1}: turn 1 wins the fight`; break }
 			if (!worthDeepening(env, beam)) { skipped = `level ${k + 1}: deepen disabled`; break }
+			// Seul le tour 1 du meilleur est joué et tout nœud du niveau descend du faisceau : s'ils partagent tous le même tour 1 (un seul
+			// nœud compris), le niveau ne peut pas changer le tour joué. Il n'est pas ouvert ; ses opérations restent libres.
+			if (beam.every((node) => node.steps[0]?.key === beam[0]?.steps[0]?.key)) { skipped = `level ${k + 1}: unanimous turn 1`; break }
 			// Premier parent : le reste couvre-t-il le coût mesuré d'un nœud du niveau précédent ? Les suivants : garde par parent, plus bas.
 			if (env.budget.remainingOps() < Math.max(1, nodeOps * NODE_COST_MARGIN)) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`

@@ -239,6 +239,8 @@ les tours imaginés.
 
 - Le niveau 1 est toujours complet. Les niveaux 2 et 3 sont toujours tentés ; seul le budget les borne (garde par parent,
   ci-dessous). La règle des 30 % (pas de niveau 3 au-delà de 30 % des opérations consommées, sauf boost en jeu) est retirée.
+  Un niveau dont tous les nœuds à développer ont le même tour 1 (un seul nœud compris) n'est pas ouvert (`skipped level N: unanimous
+  turn 1`) : seul le tour 1 est joué, et tout nœud du niveau descend de ce faisceau. Plan et score journalisé viennent alors du niveau précédent.
 - Exception : si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche s'arrête là (`skipped level 2: turn 1 wins the fight`,
   profondeur 1). Son nœud n'a plus d'ennemi vivant, il n'accumule plus rien, et le rang de victoire le garde premier : les niveaux
   suivants ne changeraient pas le plan. Les autres nœuds gardent leur note du niveau 1 ; ils ne servent que si le contrôle du laser écarte le plan.

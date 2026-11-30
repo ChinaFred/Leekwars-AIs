@@ -897,6 +897,31 @@ test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers it
 	} finally { delete globalThis.System }
 })
 
+// Fiche 107 : seul le tour 1 du meilleur enchaînement est joué, et les nœuds d'un niveau descendent tous du faisceau précédent. Quand
+// tous ceux à développer ont le même tour 1, un niveau de plus ne peut pas changer le tour joué : il n'est pas ouvert. Monde unanime :
+// une seule case sans danger à portée d'un PM. Tour 1 relevé avant le changement, profondeur 3 ouverte : `131:131:2:17:0:0`.
+test("levels: a level whose nodes all share turn 1 is not opened (unanimous turn 1); the turn played is the one depth 3 chose", () => {
+	let w = world({ mp: 1, chips: [rock()], danger: (c) => (c.x === 6 && c.y === 5 ? 0 : 120) })
+	const unanimous = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.deepEqual(unanimous.result.levels.map((level) => level.nodes), [1, 5])
+	assert.equal(new Set(unanimous.result.beam.map((node) => node.steps[0].key)).size, 1, "the 5 nodes after level 2 share turn 1")
+	assert.equal(unanimous.result.depth, 2)
+	assert.equal(unanimous.result.skipped, "level 3: unanimous turn 1")
+	assert.equal(unanimous.result.best.steps[0].key, "131:131:2:17:0:0")
+	// Un seul nœud au tour 1 (aucun PM à ce tour) : le niveau 2 non plus n'est pas ouvert.
+	w = world({ mp: 0, chips: [rock()] })
+	w.me.maxMP = 3
+	const lone = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(lone.result.depth, 1)
+	assert.equal(lone.result.skipped, "level 2: unanimous turn 1")
+	assert.equal(lone.result.best.steps[0].key, "131:131:2:17:0:0")
+	// Monde non unanime : les trois niveaux, comme avant.
+	w = levelWorld()
+	const open = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	assert.equal(open.result.depth, 3)
+	assert.equal(open.result.skipped, null)
+})
+
 test("levels: a single complete parent at the cut keeps level 2 (a level opened on one parent never changes turn 1)", async () => {
 	const { level3, two } = parentEnds()
 	const budget = await cappedBudget((level3[0] + 10) * 250, (work) => work * 250, () => Infinity)
