@@ -28,6 +28,10 @@
 // s'écarte de l'ennemi ne compte plus que ses pas hors de la zone de tir (0 s'il y reste, -1 au lieu de -3 pour 3 cases de recul dont une
 // hors de portée). Travail : « active shield… » 2 418 → 2 612, « hard: … four
 // boosts » 51 944 → 52 001, « hard: … duel » 35 069 → 34 713 (autres nœuds développés ; la marche ne compte pas d'unité de travail).
+// Fiche 214 (l'ennemi simulé avance de son avance nette observée ; plus de recul simulé) : « defensive enemy » (posture `defensive`, a
+// fui au dernier tour : il reculait de 3 cases par tour simulé) devient « enemy that fled (net advance -3) » : il tient sa case. Seul ce
+// cas est relevé de nouveau : candidats et groupes du tour 1 inchangés ; tour 1 retenu 129 → 130, total 87,48 → 99,69, travail 2 065 →
+// 2 473. Les 12 autres cas, sans modèle d'ennemi (il avance de tous ses PM), sont identiques.
 // Fiche 116 (mes PV au tour simulé suivant perdent 0,8 de l'exposition, perte s'il tire, au lieu de 0,5) : 8 cas relevés de nouveau.
 // Meilleur enchaînement, tour 1, clés du faisceau, profondeurs, travail, candidats et groupes du tour 1 inchangés partout ; hachages des
 // étapes changés (PV et limite létale des tours simulés). Scores : + 1,44 aux rangs 2 et 3 de « shot in range », + 0,9 au rang 1 de
@@ -137,7 +141,7 @@ const CASES = {
 		walls: [[8, 4], [8, 5], [8, 6]], sight: (from, to) => !(Math.min(from.x, to.x) < 8 && Math.max(from.x, to.x) > 8 && from.y >= 4 && from.y <= 6) }), { deepen: true, depth: 3 }],
 	"duel (accept 2, risk 0.5)": () => [world({ life: 200, chips: [rock(), cure(), shield(2, 20)], danger: ring(10, 5, 12) }), { deepen: true, depth: 2, standoff: duel }],
 	"wide zone (6 MP), far enemy, flat danger (ties)": () => [world({ me: [2, 5], mp: 6, tp: 12, enemies: [[22, 4, 1000]], chips: [protein(2), motivation(), spark(), cure()] }), { deepen: true, depth: 3 }],
-	"defensive enemy": () => [world({ me: [3, 5], enemies: [[14, 5, 500]], chips: [protein(2), spark()], danger: ring(14, 5, 5) }), { deepen: true, depth: 3, stanceOf: () => "defensive", retreating: () => true }],
+	"enemy that fled (net advance -3)": () => [world({ me: [3, 5], enemies: [[14, 5, 500]], chips: [protein(2), spark()], danger: ring(14, 5, 5) }), { deepen: true, depth: 3, advanceOf: () => -3 }],
 	// Cas durs (relevés avant le regroupement des candidats par classe aux tours simulés) : 2 ennemis, 6-7 PM, puces à ligne de vue,
 	// 3-4 boosts (PM aux tours simulés), murs et `sight`, profondeur 3.
 	"hard: two enemies, 7 MP, sight chips, four boosts, walls": () => {
@@ -537,40 +541,40 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   },
   "groups": "b167eef0f7386c92"
  },
- "defensive enemy": {
+ "enemy that fled (net advance -3)": {
   "depth": 3,
   "cut": null,
-  "work": 2065,
+  "work": 2473,
   "best": {
-   "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
-   "score": 87.48080000000002,
-   "steps": "a1372574bb1357c6"
+   "key": "/130:130:2:1x2:1:0/133:133:2:0+1x2:0:0/130:133:2:0+1x2:0:0",
+   "score": 99.6872,
+   "steps": "777151480be3114a"
   },
   "beam": [
    {
-    "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
-    "score": 87.48080000000002,
-    "steps": "a1372574bb1357c6"
+    "key": "/130:130:2:1x2:1:0/133:133:2:0+1x2:0:0/130:133:2:0+1x2:0:0",
+    "score": 99.6872,
+    "steps": "777151480be3114a"
    },
    {
-    "key": "/129:129:2:1x3:0:0/132:132:2:1x2:1:0/135:135:2:1x3:0:0",
-    "score": 82.04240000000001,
-    "steps": "dc0932101851367c"
+    "key": "/130:130:2:1x2:1:0/133:133:2:0+1x2:0:0/130:130:2:1x3:0:0",
+    "score": 96.39120000000001,
+    "steps": "cd1e3db604ff705b"
    },
    {
-    "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x2:1:0",
-    "score": 78.58160000000001,
-    "steps": "643576bf7cf7ee8d"
+    "key": "/129:129:2:1x2:1:0/129:129:2:1x3:0:0/129:129:2:1x3:0:0",
+    "score": 89.98080000000002,
+    "steps": "f330ab8e2f3fd83b"
    },
    {
-    "key": "/129:129:2:1x2:1:0/132:132:2:1x3:0:0/134:134:-::0:0",
-    "score": 73.64880000000001,
-    "steps": "d9571eb5a218f8b4"
+    "key": "/129:129:2:1x3:0:0/129:129:2:1x2:1:0/129:129:2:1x3:0:0",
+    "score": 84.54240000000001,
+    "steps": "e230ff4338408cd2"
    },
    {
-    "key": "/129:129:2:1x3:0:0/132:132:2:1x3:0:0/135:135:2:1x3:0:0",
-    "score": 71.66000000000001,
-    "steps": "f50f0e4b5a2118b5"
+    "key": "/129:129:2:1x3:0:0/129:129:2:1x3:0:0/129:129:2:1x2:1:0",
+    "score": 81.08160000000001,
+    "steps": "6d15256aeaff9c2a"
    }
   ],
   "candidates": {

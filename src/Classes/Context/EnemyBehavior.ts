@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { featuresOf } from "./ShotPlan.js"
 
 /** Nombre maximal de tours adverses conservés par ennemi (mémoire bornée). */
@@ -7,6 +7,14 @@ export const MAX_TURN_LOG = 8
 
 /** Tours les plus récents pris en compte pour juger la posture. */
 export const STANCE_WINDOW = 5
+
+/**
+ * Derniers tours observés dont l'avance nette moyenne fait avancer l'ennemi aux tours simulés (`EnemyStanceReport.advance`, fiche 214).
+ * Mesuré sur l'archive (620 combats, 8 359 tours adverses hors contact vus par Kassbi) : erreur moyenne sur sa distance après son tour
+ * 1,36 case, contre 1,58 pour l'ancienne règle (tous ses PM s'il s'est rapproché à son dernier tour, sinon rien) ; fenêtres de 1 à 8 tours :
+ * 1,34 (4 tours) à 1,42 (1 tour).
+ */
+export const ADVANCE_WINDOW = 2
 
 /** Nombre minimal de tours observés avant de conclure autre chose que « unknown ». */
 export const MIN_TURNS_FOR_STANCE = 2
@@ -63,10 +71,12 @@ export interface EnemyStanceReport {
 	approached: number
 	/** (agressif − défensif) / total, dans [−1 ; 1] ; 0 sans point. */
 	score: number
-	/** Il s'est rapproché à son dernier tour observé (vrai sans observation) : sinon le faisceau ne le simule plus en marche vers moi. */
-	approaching: boolean
-	/** Il a fui à son dernier tour observé (faux sans observation) : seul cas où le faisceau simule un ennemi `defensive` en recul. */
-	retreating: boolean
+	/**
+	 * Avance nette moyenne sur ses `ADVANCE_WINDOW` derniers tours observés : cases dont il s'est rapproché de ma case de fin de tour
+	 * (−`distanceDelta`), négative s'il s'est éloigné ; null sans observation. Le faisceau le fait avancer d'autant à chaque tour simulé
+	 * (`BookEnemyModel.advanceSteps`).
+	 */
+	advance: number | null
 }
 
 type FeatureHolder = { readonly features: readonly { readonly type: number }[] }
@@ -134,8 +144,7 @@ export function assessStance(records: readonly EnemyTurnRecord[]): EnemyStanceRe
 	} else if (score <= -STANCE_MARGIN) {
 		stance = "defensive"
 	}
-	const last = recent.length === 0 ? null : recent[recent.length - 1]!
-	const approaching = last === null || last.approached
-	const retreating = last !== null && last.fled
-	return { stance, turns: recent.length, fled, healed, shielded, attacked, approached, score, approaching, retreating }
+	const moves = records.slice(-ADVANCE_WINDOW)
+	const advance = moves.length === 0 ? null : moves.reduce((sum, record) => sum - record.distanceDelta, 0) / moves.length
+	return { stance, turns: recent.length, fled, healed, shielded, attacked, approached, score, advance }
 }

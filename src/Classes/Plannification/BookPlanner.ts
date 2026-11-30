@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 63
+// file version: 64
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -26,12 +26,11 @@ import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { CRITICAL_FACTOR, MAX_BOOK_ITEMS, Shield, criticalChanceOf } from "./CombatBook.js"
-import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import type { BodyRef } from "../Context/ThreatMap.js"
 import {
 	EnemyMover, HealingPart, KnownDanger, MovedEnemy, ShieldCast, ShieldEffect, ShieldPart, ShieldReading, advanceToward, advanceTowardMe,
-	followedDangerOf, followedFreedOf, healingPartOf, moverByStance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt
+	advanceSteps, followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt
 } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
@@ -50,12 +49,11 @@ export interface BookOptions {
 	readonly depth?: number
 	/** Hypothèse de déplacement de l'ennemi aux tours simulés (`BookEnemyModel.ts`). */
 	readonly mover?: EnemyMover
-	/** Posture de l'ennemi (`EnemyMemory.stanceOf`) : sans `mover`, un ennemi `defensive` qui vient de fuir (`retreating`) recule aux tours simulés. */
-	readonly stanceOf?: (enemyId: number) => EnemyStance
-	/** Il s'est rapproché à son dernier tour (`EnemyStanceReport.approaching`) ; faux : il reste en place aux tours simulés. Défaut : vrai. */
-	readonly approaching?: (enemyId: number) => boolean
-	/** Il a fui à son dernier tour (`EnemyStanceReport.retreating`) ; vrai et `defensive` : il recule aux tours simulés. Défaut : faux. */
-	readonly retreating?: (enemyId: number) => boolean
+	/**
+	 * Avance nette moyenne observée de l'ennemi (`EnemyStanceReport.advance`, null sans tour observé) : sans `mover`, il avance d'autant à
+	 * chaque tour simulé (`BookEnemyModel.moverByAdvance`). Absente : tous ses PM.
+	 */
+	readonly advanceOf?: (enemyId: number) => number | null
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
 	/**
@@ -667,9 +665,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
 	// Zone de soutien de ma marche (fiche 126) : seulement si mon profil note le soin d'allié et que j'ai une puce de soin ou de bouclier.
 	const needy = profile.weights.allyHeal > 0 && catalog.supports.length > 0 ? needyAllies(allies, living, threat) : []
+	const advanceOf = options.advanceOf
 	const env: BeamEnv = {
-		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain, mover: options.mover ?? (options.stanceOf === undefined && options.approaching === undefined ? advanceTowardMe
-			: moverByStance(options.stanceOf ?? (() => "unknown"), options.approaching, options.retreating)), allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon,
+		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
+		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
+		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
+		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
+		allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp

@@ -63,7 +63,7 @@ Lignes écrites pendant l'observation :
 |---|---|---|
 | `[EnemyMemory] Identified <nom> (#id) lvl, PV, armes, puces` | memory | première apparition |
 | `[EnemyMemory] <nom> observed: ...` | memory | arme ou puce vue pour la première fois |
-| `[EnemyMemory] <nom> stance <posture> over <n> turns (attack, approach / flee, heal, shield)` | memory | comptes par type d'action |
+| `[EnemyMemory] <nom> stance <posture> over <n> turns (attack, approach / flee, heal, shield), advance <a>` | memory | comptes par type d'action ; avance nette des 2 derniers tours (`-` : aucun) |
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
 | `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | cases atteignables par entité ; `+` après `<n>` : tronquée |
@@ -203,7 +203,7 @@ actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâ
 `HIT_LOSS_FRACTION`, mesurée sur J2 ; + soin),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
-sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
+sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiche 214) et regagne son soin attendu
 (`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non

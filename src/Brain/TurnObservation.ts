@@ -1,6 +1,5 @@
 // @version:5.8
-// file version: 21
-import type { EnemyStance } from "../Classes/Context/EnemyBehavior.js"
+// file version: 22
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -139,7 +138,7 @@ function observeEnemies(me: Me, living: EntityList): void {
 				log(
 					() => `[EnemyMemory] ${enemy.name} stance ${stance.stance} over ${stance.turns} turns ` +
 						`(attack ${stance.attacked}, approach ${stance.approached} / flee ${stance.fled}, ` +
-						`heal ${stance.healed}, shield ${stance.shielded})`,
+						`heal ${stance.healed}, shield ${stance.shielded}), advance ${stance.advance === null ? "-" : stance.advance.toFixed(1)}`,
 					LOG_CONTEXT.MEMORY
 				)
 			}
@@ -358,16 +357,14 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 
 /**
  * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour, les plans que je calcule pour mes alliés et le
- * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), posture, approche, fuite, soin attendu et ses PT.
+ * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin attendu et ses PT.
  */
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
-	stanceOf: (id: number) => EnemyStance; approaching: (id: number) => boolean; retreating: (id: number) => boolean; healOf: (id: number) => number
-	healSpentOf: (id: number) => readonly HealTp[]
+	advanceOf: (id: number) => number | null; healOf: (id: number) => number; healSpentOf: (id: number) => readonly HealTp[]
 } {
 	return {
-		stanceOf: (id) => enemyMemory.stanceOf(id)?.stance ?? "unknown", approaching: (id) => enemyMemory.stanceOf(id)?.approaching ?? true,
-		retreating: (id) => enemyMemory.stanceOf(id)?.retreating ?? false, healOf: (id) => enemyMemory.expectedHeal(id),
+		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
 		healSpentOf: (id) => enemyMemory.healSpent(id)
 	}
 }
