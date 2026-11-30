@@ -87,6 +87,32 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J5.1 (30 novembre, agent `stratege`)
+
+27 combats (20 seul, 7 d'éleveur ; archive `924bbe7`) ; J5 : 18 combats (15 de Poireautecteur seul). Kassbi seul 20 V pour 20,0
+attendues (adversaires bien plus faibles, écart médian −446) : **aucun effet de version démontré** ; Kassbi passe au niveau 61-62.
+- **214** : contact fantôme 34 → 23 % (Kassbi seul 29 → 12 %, p ≈ 0,04) ; tours 1 à 10 sans action payante 16 → 10 % ; protéine sans
+  effet 30 → 17 % ; contacts imprévus 41 → 23 %. **127** : 2 combats avec coffre, Kassbi frappe dès le tour 3 ou 4. **309** : 4 bulbes
+  vivants au plus (J4 : 8), aucun `too_much_ops`, 194 caractères par tour de bulbe (J4 : 3 124), fin `[Bulb]` médiane 25 %, max 43 %.
+  **118** : boucliers du tour 2 justes à ±1 dans 79 %. Coupures : Kassbi seul 0 %, éleveur 11,6 %, Poireautecteur 57 %.
+- **Constat A de l'éleveur (bulbes qui se boostent)** : 10 lancers sur soi en 289 tours (30 PT, 2,6 %) ; écarts de 0,3 à 5,6 points
+  (du bruit). Vraie cause : le rang « non mortel d'abord » (`betterStep`, `betterPlayedStep`, `selectNodes`, `BookBeam.ts`) vaut pour
+  les bulbes malgré `BULB_WEIGHTS.survival` = 0 : un bulbe de 100 PV refuse toute case d'où il atteint Kassbi au contact. 13 tours où un
+  bandage ou une protéine sur Kassbi (61 à 121 points) est écarté : environ 330 PV de soin perdus. Un objectif du chef n'aurait changé
+  aucun des cas mesurés (le livre du bulbe classait déjà le soutien devant) ; seuls apports possibles : pas de doublon, protéine que
+  Kassbi comptait lancer lui-même. Incohérence : le faisceau de Kassbi simule ses bulbes immortels.
+- **Constat B (Poireautecteur inactif)** : 74 tours à 0 PT sur 124 (55133602 : 0 PT du tour 2 au tour 31). Causes : zone de soutien
+  (126) avec un allié « exposé » indemne alors qu'aucune action ne le note (pas de bouclier d'allié au tour 1) ; boucle « entrer dans le
+  danger puis se soigner » (soin de soi crédité sur les PV perdus simulés : 10 tours, 261 PV perdus). Aucun tir contre un soigneur :
+  soin ennemi retiré à chaque allié séparément (hypothèse).
+- Défaite 55133599 : rapport de force (même paire qu'en J4).
+
+Failles : (1) **boosts sur Poireautecteur** évalués sur un tir qui ne vient pas (1 sur 31 suivi d'un dégât ; `allyBoostValue`,
+`AllySupport.ts`, modèle de contact × 0,33) ; alternative : ses dégâts prévus dans son annonce de profil (`TeamProfiles.ts`). (2)
+**Rang mortel des bulbes** ; alternative exacte : un coût = probabilité d'être visé × valeur restante du bulbe (10 % des coups ennemis
+visent nos bulbes en J5.1). (3) **Zone de soutien sans action et boucle du soin de soi** ; alternative : zone des seuls couples
+puce-allié que le tour 1 note, soin de soi crédité sur les PV manquants du tour réel.
+
 ## Analyse des combats de J4 (30 novembre, agent `stratege`)
 
 27 combats (23 seul, 4 d'éleveur ; archive `8768ec9`). Kassbi seul 19 V, 3 D, 1 N, adversaires plus faibles (écart de talent médian
