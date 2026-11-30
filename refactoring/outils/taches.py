@@ -848,3 +848,7 @@ _apres("126", id="127", slug="marche-hors-de-la-zone-des-coffres", couloir="FSC"
 _apres("308", id="309", slug="bulbes-sans-contact-et-journal", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="M",
 	titre="Un bulbe ne vaut ses dégâts qu'au contact ; un journal de bulbe plus court",
 	par="Non : même couloir, une fiche à la fois.", dep=["124", "304"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- J5.1 (failles de J4 : 214, 127, 309 ; nettoyage 305)
+for _i in ("214", "127", "309", "305"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("309")["etat"] = "fait (commit 2, budget d'un tour de bulbe : cause non trouvée)"

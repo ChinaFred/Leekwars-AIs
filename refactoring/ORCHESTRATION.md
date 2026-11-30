@@ -19,18 +19,20 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5 est déployé** : `Master` 
 | J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
 | J4 | `8423fa7` | Tout depuis J3 : 114, 123, 124, 208, 207, 304 voie A, 125 | **Déployé le 30 novembre** (`leek-20261130-2006`) ; combats à jouer |
 | J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; combats suspendus : les failles 1 à 3 de J4 y sont aussi |
+| J5.1 | `52b16bc` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **à proposer à l'éleveur** |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
-- **Vague en cours (depuis `56e35c4`) :** ENN 214 (contact fantôme) et FSC 127 (coffre) en parallèle ; EQP 309 (bulbes sans
-  contact), puis 305 (code mort de la voie A seulement : le commit 2 de la 302 n'est pas fait). Puis J5.1, à proposer à l'éleveur.
-  Ensuite J6 : 308, 302 commit 2, 116 passe 2 (question 6).
+- **Vague en cours :** aucune ; J5.1 intégrée (`52b16bc`). Ensuite J6 : 308, 302 commit 2, 116 passe 2 (question 6).
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
   boucliers ennemis relancés bornés par ses PT (118 Q2) ; item multiplié visé sur une case voisine, table par paire (125 Q2) ;
   vulnérabilité que je pose lue par mes bulbes (125 Q3) ; marche d'un soigneur : progrès pondéré par zone, tir et soutien (126 Q1) ;
   bouclier d'allié (helmet) au soutien du tour 1 (126 Q4) ; entité enracinée ou plante gardée comme écran, état ROOTED (212 Q2) ;
-  boucle « entrer dans le danger puis se soigner » : un PV perdu vaut moins qu'un PV soigné (126 Q5, 55109808 tour 4, à faire juger).
+  boucle « entrer dans le danger puis se soigner » : un PV perdu vaut moins qu'un PV soigné (126 Q5, 55109808 tour 4, à faire juger) ;
+  deux mondes pesés « il avance », « il reste » (214 Q1, taille L) ; contact des bulbes sur l'avance observée (214 Q3, 309 Q1) ;
+  caillou recalé sur la mesure (309 Q2 : 0,075 contre 0,13) ; progrès des bulbes simulés sur la grille de marche (127 Q3) ;
+  cause du `too_much_ops` d'un bulbe (309 commit 2 non fait ; une ligne de diagnostic au tour d'un bulbe, 309 Q4).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -180,6 +182,11 @@ générique) et Q2 (5 à 6 bulbes vers 80 % : à juger sur les combats de J4, au
 m'inflige au prix plein d'un PV : perte sûre) ; 118 Q1 (puce de bouclier jamais employée non relancée : 133 fausses alertes contre
 1 357 pour la même justesse), Q3 (bouclier de chaque tour au-delà de l'horizon : effet faible) et Q4 (lignes du banc : petit
 changement d'outil, à faire).
+
+Décidé sans question, J5.1 : 214 Q2 (fenêtre de 2 tours, même banc qu'à 4) et Q4 (posture gardée pour le journal) ; 127 Q1 (zone
+de tir toute sous le coffre : progrès 0, la route ne la traverse pas) et Q2 (pas d'exception au bord de la zone) ; 309 Q3 (première
+invocation au tour 2 quand le score le dit) ; 305 Q2 (commit 2 de la 302 : J6) et Q3 (commentaire du repli gelé laissé). 305 Q1
+(Probe_Team encore sur le site : déploiement avec suppression, geste de l'éleveur) : à lui dire.
 
 Décidé sans question, J5 : 213 Q1 (camp lu par `side`, getSide 5 opérations : c'est ce que le moteur compare ; `getTeamID` est
 l'équipe Leek Wars de l'éleveur, la fiche se trompait), Q2 (ennemis qui se tirent dessus en battle royale : stratégie propre à ce mode,
