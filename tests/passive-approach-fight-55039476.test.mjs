@@ -36,14 +36,16 @@ const walkOf = (enemy) => walkDistances(firingZone(enemy), [enemy])
 /** `turn()` de Kassbi aux tours 11 à 18, Kassbi en 187 au début de chaque tour, ennemi qui alterne ; journal et actions de chaque tour. */
 async function turns(options = {}) {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
-	const { stagnation } = await import("../dist/Brain/TurnObservation.js")
+	const { stagnation, enemyMemory } = await import("../dist/Brain/TurnObservation.js")
 	const played = []
 	for (let t = 11; t <= 18; t++) {
 		const e = t % 2 === 0 ? ENEMY_CORNER : OTHER
 		const w = world({ turn: t, k: KASSBI_STUCK, e, enemyLife: 60, ...options })
 		const lines = [], original = console.log
 		try { console.log = (message) => lines.push(String(message)); turn() } finally { console.log = original }
-		played.push({ t, passive: stagnation.passiveTurns, events: [...w.me.events], lines, walk: walkOf(e), end: w.me.cell.id })
+		// `advance` : avance nette de l'ennemi que le livre de ce tour a lue (fiche 214 ; null : aucun tour observé).
+		played.push({ t, passive: stagnation.passiveTurns, events: [...w.me.events], lines, walk: walkOf(e), end: w.me.cell.id,
+			advance: enemyMemory.stanceOf(w.enemy.id)?.advance ?? null })
 	}
 	return played
 }
@@ -62,15 +64,23 @@ test("turn(): from the old threshold on, the book still plays every turn and wal
 
 // Fiche 123 : « marche + casque » (Motivation et protéine au tour 2) et « marche + Motivation » valent autant (97,0 : l'enchaînement gagne au
 // tour 3, plus rien ne compte au-delà) ; l'ordre du tri, que le crédit des bonus au-delà des tours simulés déplace, prend le casque. La
-// marche porte une puce prête qui coûte des PT, et le boost prêt est dans l'enchaînement retenu.
-test("turn(), boosts ready: on passive turns the walk carries a ready chip and the chosen chain a ready boost (the old forced walk spent no TP)", async () => {
+// marche porte une puce prête qui coûte des PT, et le boost prêt est dans l'enchaînement retenu, quand dv3 vient (modèle par défaut).
+// Fiche 214 : l'ennemi de `turn()` alterne deux cases voisines ; observé, son avance nette est nulle et il tient sa distance aux tours
+// simulés. Avant, il était simulé en marche de ses 4 PM un tour sur deux : la marche portait le casque (danger 0 sur sa case) et
+// l'enchaînement des boosts pour un contact qui ne venait pas. Après : la marche vers la zone de tir ne dépense aucun PT en puce.
+test("turn(), boosts ready: the walk carries a ready chip and the chain a ready boost when the enemy comes; none against the fight's enemy that holds (fiche 214)", async () => {
+	const coming = world({ turn: 11, k: KASSBI_STUCK, e: OTHER, enemyLife: 189, boosts: true })
+	const [walk, ...later] = quiet(() => planBeam(coming.me, coming.context, KASSBI, {})).result.best.steps
+	assert.ok(walkOf(OTHER).get(walk.finalCell.id) < walkOf(OTHER).get(KASSBI_STUCK) && walk.supports.length + walk.boosts.length > 0,
+		`turn 1: a walk carrying a ready chip (${walk.key})`)
+	assert.ok(later.some((step) => step.boosts.length > 0), "a ready boost in the chain")
 	const played = await turns({ boosts: true, enemyLife: 189 })
-	const carried = played.filter((m) => m.passive >= 3 && m.events.some((event) => event.startsWith("chip:")))
-	assert.ok(carried.length > 0, JSON.stringify(played.map(({ t, passive, events }) => ({ t, passive, events }))))
-	for (const m of carried) {
+	const observed = played.filter((m) => m.passive >= 3 && m.advance !== null)
+	assert.ok(observed.length >= 4, JSON.stringify(played.map(({ t, passive, advance, events }) => ({ t, passive, advance, events }))))
+	for (const m of observed) {
+		assert.ok(m.advance <= 0, `T${m.t}: net advance ${m.advance}`)
 		assert.ok(m.walk.get(m.end) < m.walk.get(KASSBI_STUCK) && m.events[0].startsWith("move:"), JSON.stringify(m.events))
-		const chain = m.lines.find((line) => line.startsWith("[Book] beam ")) ?? ""
-		assert.ok(/ boost:(motivation|protein)/.test(chain), `T${m.t}: ${chain}`)
+		assert.ok(!m.events.some((event) => event.startsWith("chip:")), `T${m.t}: no TP on a chip no shot follows: ${JSON.stringify(m.events)}`)
 	}
 })
 

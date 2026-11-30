@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 84
+// file version: 85
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -292,6 +292,11 @@ export interface BeamEnv {
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
 	readonly rootMpGain: number
 	readonly mover: EnemyMover
+	/**
+	 * PM dont l'ennemi avance vers moi à chaque tour simulé, même hypothèse que `mover` (`BookEnemyModel.advanceSteps`, fiche 214) : le
+	 * contact du crédit d'un boost sans tir (`idleBoostCredit`) le lit. Absent : tous ses PM.
+	 */
+	readonly stepsOf?: (enemy: Entity) => number
 	/** Cases atteignables avec `mp` PM au tour simulé `k` (0 = tour courant) depuis la case de l'état ; `cost` = PM du trajet. */
 	zone(state: SimState, k: number, mp: number): Zone
 	/**
@@ -2853,8 +2858,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 
 /**
  * Crédit d'un boost de force posé sans tir. Un boost compte pour de vrai quand le tour suivant est simulé ; sinon (niveau 2
- * non ouvert) un plan « boost seul » vaudrait le plan vide. Contact estimé : l'ennemi avance de ses PM et moi des miens, le
- * premier tir est possible au tour `s` = max(1, ⌈(distance − mes PM − portée max) / (mes PM + ses PM)⌉) ; le boost de durée `d`
+ * non ouvert) un plan « boost seul » vaudrait le plan vide. Contact estimé : l'ennemi avance de ses pas des tours simulés (`stepsOf`, ses
+ * PM sans modèle) et moi de mes PM, le premier tir est possible au tour `s` = max(1, ⌈(distance − mes PM − portée max) / (mes PM + ses
+ * pas)⌉) (1 si l'écart est nul ; jamais si personne n'avance) ; le boost de durée `d`
  * (le tour du lancer compte pour 1) couvre `d − s` tours de tir. Crédit = `IDLE_BOOST_SHOT_WEIGHT` × `d − s` × gain de dégâts
  * du meilleur tour de tir avec ce boost (au meilleur éloignement, tous mes PT, plafonné aux PV de la cible). 0 si `d − s` ≤ 0.
  */
@@ -2865,7 +2871,9 @@ function idleBoostCredit(
 	enemyIdx: number, mask: number, held: number
 ): number {
 	const book = env.catalog.book
-	const contact = Math.max(1, Math.ceil((distance - mp - book.maxDistance) / (mp + target.enemy.mp)))
+	const gap = distance - mp - book.maxDistance
+	const speed = mp + (env.stepsOf === undefined ? target.enemy.mp : env.stepsOf(target.enemy))
+	const contact = gap <= 0 ? 1 : speed > 0 ? Math.ceil(gap / speed) : Number.POSITIVE_INFINITY
 	const covered = duration - contact
 	if (covered <= 0) return 0
 	let gain = 0

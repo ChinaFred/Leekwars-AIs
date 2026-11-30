@@ -10,7 +10,7 @@ depend_de: [114, 123]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 214 · L'ennemi simulé avance selon ses approches observées, pas selon son seul dernier tour
 

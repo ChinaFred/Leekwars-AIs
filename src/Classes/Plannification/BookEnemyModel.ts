@@ -1,7 +1,6 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 
-import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
@@ -111,9 +110,9 @@ export type EnemyMover = (enemy: { cell: Cell; mp: number; id?: number }, me: Ce
 export const stayStill: EnemyMover = (enemy) => enemy.cell
 
 /**
- * Hypothèse par défaut : il avance vers moi de ses PM, un pas à la fois sur l'axe de plus grand écart (puis l'autre),
- * sans entrer dans un obstacle ni une case occupée, et s'arrête au contact. Non vérifiée en combat. Mêmes pas pour les cases
- * candidates du bulbe simulé (`BookSummon.ts`, vers sa cible ou vers moi), avec un cache de cases (`cellAt`).
+ * Il avance vers moi de ses PM, un pas à la fois sur l'axe de plus grand écart (puis l'autre), sans entrer dans un obstacle ni une case
+ * occupée, et s'arrête au contact. Hypothèse d'un ennemi sans tour observé (`moverByAdvance`) et sans modèle d'ennemi (tests). Mêmes pas
+ * pour les cases candidates du bulbe simulé (`BookSummon.ts`, vers sa cible ou vers moi), avec un cache de cases (`cellAt`).
  */
 export const advanceTowardMe: EnemyMover = (enemy, me) => advanceToward(enemy, me, (x, y) => Field.cellFromXY(x, y))
 
@@ -137,42 +136,24 @@ export function advanceToward(enemy: { cell: Cell; mp: number }, me: Cell, cellA
 }
 
 /**
- * Hypothèse d'un ennemi à posture défensive qui vient de fuir (`EnemyBehavior.ts`) : il recule de ses PM, un pas à la fois sur l'axe de plus
- * grand écart (puis l'autre), uniquement si le pas l'éloigne de moi ; il s'arrête contre un obstacle, une entité ou le bord.
- * Ni soin ni bouclier dans ce déplacement (ils sont simulés à part : `EnemyMemory.expectedHeal`, `shieldAt`). Non vérifiée en combat.
+ * PM dont l'ennemi avance vers moi à chaque tour simulé (fiche 214) : son avance nette moyenne observée (`EnemyStanceReport.advance`,
+ * `ADVANCE_WINDOW` derniers tours) arrondie à la case, entre 0 et ses PM ; tous ses PM sans tour observé. Un ennemi qui s'est éloigné
+ * reste sur sa case : sur l'archive, simuler son recul (ancienne règle d'un ennemi `defensive` qui vient de fuir) se trompait de
+ * 4,7 cases en moyenne sur sa distance au tour suivant, contre 2,1 (304 tours ; ensuite il s'approche 40 fois sur 100).
  */
-export const retreatFromMe: EnemyMover = (enemy, me) => {
-	let cell = enemy.cell
-	for (let step = 0; step < enemy.mp; step++) {
-		const dx = cell.x - me.x
-		const dy = cell.y - me.y
-		const away = (delta: number): number => delta === 0 ? 1 : Math.sign(delta)
-		const axes: Array<[number, number]> = Math.abs(dx) >= Math.abs(dy)
-			? [[away(dx), 0], [0, away(dy)]] : [[0, away(dy)], [away(dx), 0]]
-		let moved = false
-		for (const [sx, sy] of axes) {
-			const next = Field.cellFromXY(cell.x + sx, cell.y + sy)
-			if (next !== null && !next.obstacle && next.entity === null) { cell = next; moved = true; break }
-		}
-		if (!moved) break
-	}
-	return cell
+export function advanceSteps(advance: number | null, mp: number): number {
+	return advance === null ? mp : Math.min(mp, Math.max(0, Math.round(advance)))
 }
 
 /**
- * Hypothèse choisie par ennemi : recul s'il est `defensive` ET a fui à son dernier tour observé (`retreating`) ; sinon avance
- * vers moi, SAUF s'il ne s'est pas rapproché à son dernier tour observé (`approaching` faux : il tient sa distance) : il reste
- * alors là. La posture compte soin et armure comme défensifs : un soigneur immobile n'est plus imaginé en fuite (combat 55082502,
- * 59 tours `defensive` pour 0 fuite). Sans cela le faisceau attend un ennemi qui ne vient pas et reporte son tir de tour en tour
- * (combat 55039476, tours 9 à 64). Défauts : sans observation, il avance et ne recule pas.
+ * Hypothèse des tours simulés : chaque ennemi avance vers moi de `advanceSteps` (mêmes pas que `advanceTowardMe`). Un ennemi qui alterne
+ * approche et recul n'est plus simulé en marche de tous ses PM après chaque approche (contact fantôme, combats de J4 : 35 % des tirs
+ * prévus aux tours 2 et 3 sans dégât réel) ; un ennemi qui tient sa distance reste là (combat 55039476, tours 9 à 64) ; un soigneur
+ * immobile n'est pas imaginé en fuite (combat 55082502).
  */
-export function moverByStance(stanceOf: (enemyId: number) => EnemyStance, approaching: (enemyId: number) => boolean = () => true,
-	retreating: (enemyId: number) => boolean = () => false): EnemyMover {
-	return (enemy, me) => {
-		if (enemy.id === undefined) return advanceTowardMe(enemy, me)
-		if (stanceOf(enemy.id) === "defensive" && retreating(enemy.id)) return retreatFromMe(enemy, me)
-		return approaching(enemy.id) ? advanceTowardMe(enemy, me) : stayStill(enemy, me)
-	}
+export function moverByAdvance(advanceOf: (enemyId: number) => number | null): EnemyMover {
+	return (enemy, me) => enemy.id === undefined ? advanceTowardMe(enemy, me)
+		: advanceToward({ cell: enemy.cell, mp: advanceSteps(advanceOf(enemy.id), enemy.mp) }, me, (x, y) => Field.cellFromXY(x, y))
 }
 
 /**

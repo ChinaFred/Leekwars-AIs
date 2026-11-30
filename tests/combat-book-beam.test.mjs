@@ -568,7 +568,7 @@ test("simulated danger follows the enemy (fiche 114): all-zero map, the enemy ad
 
 test("simulated danger follows the enemy (fiche 114): an enemy that stays on its cell keeps the danger of the map, even within its reach", () => {
 	const w = frozenWorld()
-	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, approaching: () => false })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, advanceOf: () => 0 })
 	assert.equal(run.result.depth, 3)
 	let reachable = 0
 	for (const node of run.result.beam) {
@@ -941,44 +941,45 @@ test("flee penalty: a retreat that heals an ally is not penalized, a plain retre
 		"a plain retreat is penalized")
 })
 
-test("a defensive enemy that fled last turn retreats at the simulated turns, the others advance", async () => {
-	const { retreatFromMe, moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+// Fiche 214 : plus de recul simulé. Sur l'archive, un ennemi `defensive` qui vient de fuir s'approche au tour suivant 40 fois sur 100 ;
+// simuler son recul de tous ses PM se trompait de 4,7 cases en moyenne sur sa distance, contre 2,1 pour son avance nette (304 tours).
+test("an enemy that fled (negative net advance) holds its cell at the simulated turns; partial advance rounded, capped by its MP (fiche 214)", async () => {
+	const { moverByAdvance, advanceSteps } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
-	assert.equal(retreatFromMe(enemy, w.me.cell).x, 13)
-	assert.equal(retreatFromMe({ cell: w.cells.get("24,5"), mp: 3 }, w.me.cell).x, 24, "bord : reste")
-	assert.equal(moverByStance(() => "defensive", undefined, () => true)(enemy, w.me.cell).x, 13)
-	for (const stance of ["aggressive", "mixed", "unknown"]) assert.equal(moverByStance(() => stance, undefined, () => true)(enemy, w.me.cell).x, 7, stance)
-	const second = (stanceOf) => {
+	assert.equal(moverByAdvance(() => -3)(enemy, w.me.cell).x, 10, "il a fui : il reste, ne recule pas")
+	assert.equal(moverByAdvance(() => 1.5)(enemy, w.me.cell).x, 8, "avance nette 1,5 : 2 pas")
+	assert.equal(moverByAdvance(() => 1.4)(enemy, w.me.cell).x, 9, "avance nette 1,4 : 1 pas")
+	assert.equal(moverByAdvance(() => 6)(enemy, w.me.cell).x, 7, "jamais plus que ses PM")
+	assert.equal(moverByAdvance(() => null)(enemy, w.me.cell).x, 7, "sans tour observé : tous ses PM")
+	assert.deepEqual([advanceSteps(null, 4), advanceSteps(-2, 4), advanceSteps(2.5, 4), advanceSteps(9, 4)], [4, 0, 3, 4])
+	const second = (advance) => {
 		const w2 = world({ enemies: [[10, 5, 1000]] })
-		const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf, retreating: () => true })
-		const step = run.result.best.steps[1]
-		return step.plan.state.enemies[0].cell.x - run.result.best.steps[0].finalCell.x
+		const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, advanceOf: () => advance })
+		return run.result.best.steps[1].plan.state.enemies[0].cell.x
 	}
-	assert.ok(second(() => "defensive") > second(() => "aggressive"), "l'ennemi défensif est plus loin au tour 2")
+	assert.equal(second(-3), 10, "tour simulé 2 : sur sa case")
+	assert.ok(second(3) < 10, "il s'approchait : il avance")
 })
 
 test("a defensive enemy that did not flee (healer holding its cell) is simulated in place, not retreating (fight 55082502, turn 14)", async () => {
-	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+	const { moverByAdvance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
-	assert.equal(moverByStance(() => "defensive", () => false, () => false)(enemy, w.me.cell).x, 10, "soigneur immobile : reste en place")
-	assert.equal(moverByStance(() => "defensive", () => false, () => true)(enemy, w.me.cell).x, 13, "a fui au dernier tour : recule")
-	assert.equal(moverByStance(() => "defensive")(enemy, w.me.cell).x, 7, "sans observation : avance, ne recule pas")
+	assert.equal(moverByAdvance(() => 0)(enemy, w.me.cell).x, 10, "soigneur immobile : reste en place")
+	assert.equal(moverByAdvance(() => null)(enemy, w.me.cell).x, 7, "sans observation : avance, ne recule pas")
 	const record = (delta, healed = false) => ({ turn: 1, distanceDelta: delta, fled: delta >= 1, approached: delta <= -1, damage: 0, attacked: false,
 		healedLife: healed ? 30 : 0, healed, shielded: false })
 	const healer = assessStance([record(0, true), record(0, true), record(0, true)])
-	assert.deepEqual([healer.stance, healer.approaching, healer.retreating], ["defensive", false, false])
-	assert.equal(assessStance([]).retreating, false)
-	assert.equal(assessStance([record(0), record(2)]).retreating, true)
-	assert.equal(assessStance([record(2), record(0)]).retreating, false)
+	assert.deepEqual([healer.stance, healer.advance], ["defensive", 0])
+	assert.equal(assessStance([]).advance, null)
+	assert.equal(assessStance([record(0), record(2)]).advance, -1, "il s'est éloigné : avance négative, simulé sur sa case")
 	// Cible immobile à 6 cases (arme portée 6, spark portée 10), cases plus proches létales. En recul imaginé, la cible sort de la portée
 	// de l'arme au tour simulé : spark x3 (36). En place : arme + 2 sparks (44), comme au tour réel.
 	const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
 	const w2 = world({ me: [6, 5], chips: [spark], enemies: [[12, 5, 1000]], danger: (c) => (c.x >= 7 ? 400 : 0) })
-	const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, stanceOf: () => "defensive", approaching: () => false,
-		retreating: () => false, healOf: () => 30 })
+	const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, advanceOf: () => 0, healOf: () => 30 })
 	const [first, second] = run.result.best.steps
 	assert.equal(first.outcome.damage, 44)
 	assert.equal(second.plan.state.enemies[0].cell.x, 12, "la cible reste à 6 cases au tour simulé")
@@ -1008,7 +1009,7 @@ test("laser: a best plan whose line hits a chest is dropped and the NEXT beam pl
 test("wait then shoot: a best sequence that does nothing this turn is returned as an empty plan, not left to planAct (fight 55085117, turn 4)", () => {
 	// Ennemi qui approche à 12 cases, cases proches dangereuses, aucun boost : le meilleur enchaînement attend sur place et tire au tour 2.
 	const w = world({ me: [4, 5], mp: 3, enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
-	const options = { deepen: true, depth: 2, approaching: () => true }
+	const options = { deepen: true, depth: 2, advanceOf: () => 3 }
 	const [first, second] = planBeam(w.me, w.context, w.profile, options).result.best.steps
 	assert.equal(first.combo.items.length, 0, "tour 1 : aucun tir ni puce")
 	assert.equal(first.finalCell, w.me.cell, "tour 1 : sur place")
@@ -1036,27 +1037,65 @@ test("level 2 always opened: a lone best plan (no boost, no duel, nothing better
 })
 
 test("an enemy that did not close in last turn is simulated holding: the beam stops waiting for it (fight 55039476, turns 9-64)", async () => {
-	const { moverByStance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
+	const { moverByAdvance } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const { assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
 	// Ennemi à 12 cases, cases proches dangereuses : s'il avance, boost sur place puis tir promis au tour 2 ; s'il tient sa distance, rien
 	// n'est promis : pas de boost dépensé pour un tir qui ne vient pas. Le plan vide est le verdict du score, il est rendu tel quel.
-	const plan = (approaching) => {
+	const plan = (advance) => {
 		const w = world({ me: [4, 5], mp: 3, chips: [protein(2)], enemies: [[16, 5, 1000]], danger: (c) => (c.x >= 5 ? 60 : 0) })
-		return planWithBook(w.me, w.context, w.profile, { deepen: true, depth: 2, approaching })
+		return planWithBook(w.me, w.context, w.profile, { deepen: true, depth: 2, advanceOf: () => advance })
 	}
-	assert.ok(plan(() => true)?.boost !== undefined, "il avance : boost maintenant, tir au tour suivant")
-	const holding = plan(() => false)
+	assert.ok(plan(3)?.boost !== undefined, "il avance : boost maintenant, tir au tour suivant")
+	const holding = plan(0)
 	assert.ok(holding !== null, "il tient sa distance : le plan du livre est rendu, pas de repli")
 	assert.equal(holding.boost, undefined, "il tient sa distance : pas de boost reporté")
 	assert.equal(holding.tpUsed, 0)
 	const w = world({ enemies: [[10, 5, 1000]] })
 	const enemy = { cell: w.foes[0].cell, mp: 3, id: 2 }
-	assert.equal(moverByStance(() => "mixed", () => false)(enemy, w.me.cell).x, 10)
-	assert.equal(moverByStance(() => "defensive", () => false, () => true)(enemy, w.me.cell).x, 13, "défensif qui vient de fuir : recule")
+	assert.equal(moverByAdvance(() => 0)(enemy, w.me.cell).x, 10)
 	const record = (approached) => ({ turn: 1, distanceDelta: approached ? -3 : 0, fled: false, approached, damage: 0, attacked: false, healedLife: 0, healed: false, shielded: false })
-	assert.equal(assessStance([]).approaching, true)
-	assert.equal(assessStance([record(true), record(false)]).approaching, false)
-	assert.equal(assessStance([record(false), record(true)]).approaching, true)
+	assert.equal(assessStance([]).advance, null)
+	assert.equal(assessStance([record(false), record(false), record(false)]).advance, 0, "il tient sa distance depuis deux tours : 0")
+	assert.equal(assessStance([record(true), record(false)]).advance, 1.5, "moyenne des deux derniers tours, pas le dernier seul")
+	assert.equal(assessStance([record(true), record(false), record(true)]).advance, 1.5)
+})
+
+// Fiche 214 : l'ennemi simulé avance selon ses approches observées. Historique écrit dans la mémoire du module (`enemyMemory`) et lu par
+// les options du livre de la production (`enemyModelOptions`), comme au tour joué. `xs` : cases x de l'ennemi à la fin de mes tours
+// successifs (ma case : la mienne, fixe) ; un tour adverse par paire.
+async function observedOptions(w, id, xs) {
+	const { enemyMemory, enemyModelOptions } = await import("../dist/Brain/TurnObservation.js")
+	const enemy = (x) => ({ ...w.foes[0], id, cell: { x, y: w.foes[0].cell.y }, effects: [], launchedEffects: [] })
+	enemyMemory.identify(enemy(xs[0]), 1)
+	for (let i = 1; i < xs.length; i++) {
+		enemyMemory.endMyTurn(w.me, i, [enemy(xs[i - 1])])
+		enemyMemory.update(enemy(xs[i]), w.me, i + 1, 1)
+	}
+	return enemyModelOptions()
+}
+// Ennemi à 16 cases (3 PM), cases à x >= 5 dangereuses, étincelle de portée 10 : s'il marchait vers moi de ses 3 PM à chaque tour, il
+// serait à 10 cases au tour 3 et l'étincelle le toucherait de ma case (attente sur place, tir promis au tour 3).
+const sparkTen = () => chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
+const alternatingWorld = (id) => world({ me: [4, 5], mp: 3, chips: [sparkTen()], enemies: [[20, 5, 1000, { id }]], danger: (c) => (c.x >= 5 ? 60 : 0) })
+
+test("an enemy that alternates approach and retreat (last turn: approach) is simulated at its net advance: no shot at turn 3 from my cell (fiche 214)", async () => {
+	const w = alternatingWorld(40)
+	// Approche, recul, approche : avance nette des deux derniers tours (+3 puis -3) nulle.
+	const options = await observedOptions(w, 40, [23, 20, 23, 20])
+	const best = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, ...options }).result.best
+	assert.equal(best.steps.length, 3)
+	assert.equal(best.steps[1].plan.state.enemies[0].cell.x, 20, "tour simulé 2 : il tient sa distance (avant : 17, 3 PM vers moi)")
+	const third = best.steps[2]
+	assert.ok(!(third.outcome.damage > 0 && third.shotCell.id === w.me.cell.id), `tour 3 : pas de tir promis depuis ma case (${best.key})`)
+})
+
+test("an enemy that closes in at each turn stays anticipated: the shot at contact is planned (fiche 214, guard)", async () => {
+	const w = alternatingWorld(41)
+	const options = await observedOptions(w, 41, [26, 23, 20])
+	const best = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, ...options }).result.best
+	assert.deepEqual(best.steps.slice(1).map((step) => step.plan.state.enemies[0].cell.x), [17, 14], "3 PM vers moi à chaque tour simulé")
+	assert.equal(best.steps[0].finalCell.id, w.me.cell.id, "tour 1 : il vient, j'attends hors du danger")
+	assert.ok(best.steps.some((step) => step.plan.k > 0 && step.outcome.damage > 0), "tir prévu au contact")
 })
 
 test("levels: each level tried reports its nodes and its ops (measure for NODE_COST_MARGIN); a cut level is flagged", async () => {
@@ -1782,7 +1821,7 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 const winSpark = () => chip(31, "spark", 3, 0, [feature(1, 20, 20)], { minRange: 0, maxRange: 10 })
 const healerWorld = () => world({ me: [2, 5], chips: [winSpark()], enemies: [[14, 5, 13, { maxLife: 200 }]],
 	danger: (cell) => Math.abs(cell.x - 14) + Math.abs(cell.y - 5) <= 10 ? 108 : 0 })
-const healerOptions = { depth: 3, deepen: true, healOf: () => 31.5, stanceOf: () => "defensive", approaching: () => false, retreating: () => false }
+const healerOptions = { depth: 3, deepen: true, healOf: () => 31.5, advanceOf: () => 0 }
 
 test("victory rank (a), enemy healer: the sure kill of the last enemy is played now, not delayed for a bigger kill at a simulated turn", () => {
 	let w = healerWorld()
@@ -2171,7 +2210,7 @@ test("without maxTP / maxMP the simulated turns fall back on the TP and MP left"
 // Fiche 113 : soin ennemi simulé. Les PV que l'ennemi regagne aux phases adverses simulées sont gardés à part (`SimEnemy.regained`) :
 // les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort (`TurnOutcome.regained`, `killed`). Avant : ils étaient
 // crédités comme les autres ; plus l'ennemi se soignait, plus attendre valait.
-const holding = { stanceOf: () => "defensive", approaching: () => false, retreating: () => false }
+const holding = { advanceOf: () => 0 }
 
 // (a) Mise à mort sans la marge face à un soigneur : ennemi à 60 PV (300 max), soin simulé 111, deux étincelles de 31 (62 : tuent, pas
 // avec 10 % de marge), protéine prête, 8 PT. Avant : « protéine + étincelle (49,6), puis deux étincelles boostées (99,2) », crédité sur
@@ -2477,7 +2516,7 @@ test("broadsword minimal roll: the 2nd shot's minimum reads the minimal bonus of
 // (portée 6). Relevé avant le changement (73006e9) : les 5 étapes gardées du tour 1 sont des cases sûres à 1 case de progrès au plus,
 // total 1,25, aucun tir en 3 tours ; (5,5), à 3 cases de progrès dans le danger, n'était jamais développée.
 const approachWorld = () => world({ me: [2, 5], chips: [rock()], enemies: [[14, 5, 1000]], threats: (c) => manhattan(c, { x: 14, y: 5 }) <= 10 ? [[2, 40]] : [] })
-const approachOptions = { deepen: true, depth: 3, approaching: () => false }
+const approachOptions = { deepen: true, depth: 3, advanceOf: () => 0 }
 
 test("scout (fiche 115): no shot this turn, the approach through the danger is kept at turn 1 and shoots at turn 2", () => {
 	const w = approachWorld()

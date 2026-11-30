@@ -6,7 +6,7 @@ globalThis.Debug = { log() {}, pause() {} }
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4, POISON: 5, BUFF_STRENGTH: 6 }
 
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
-const { MAX_TURN_LOG, STANCE_WINDOW, assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
+const { ADVANCE_WINDOW, MAX_TURN_LOG, STANCE_WINDOW, assessStance } = await import("../dist/Classes/Context/EnemyBehavior.js")
 
 const pistol = { id: 37, name: "pistol", cost: 3, minRange: 1, maxRange: 7, features: [{ type: 1, minValue: 15, maxValue: 20 }] }
 const shield = { id: 20, name: "shield", cost: 3, cooldown: 4, currentCooldown: 0, features: [{ type: 3, minValue: 10, maxValue: 10 }] }
@@ -48,6 +48,25 @@ test("movement is measured against my end-of-turn cell: flee and approach", () =
 	assert.deepEqual([fled.distanceDelta, fled.fled, fled.approached], [4, true, false])
 	assert.deepEqual([approached.distanceDelta, approached.fled, approached.approached], [-3, false, true])
 	assert.deepEqual([still.distanceDelta, still.fled, still.approached], [0, false, false])
+})
+
+// Fiche 214 : avance nette moyenne de ses `ADVANCE_WINDOW` derniers tours (cases gagnées vers ma case de fin de tour), lue par le livre
+// pour le faire avancer aux tours simulés ; null avant tout tour observé.
+test("net advance: mean of the last ADVANCE_WINDOW turns toward my end-of-turn cell, negative when it moved away, null before any turn", () => {
+	const memory = new EnemyMemory()
+	memory.identify(enemy(20), 1)
+	assert.equal(memory.stanceOf(2).advance, null)
+	enemyTurn(memory, 2, { from: 20, to: 17 })
+	assert.equal(memory.stanceOf(2).advance, 3)
+	enemyTurn(memory, 3, { from: 17, to: 20 })
+	assert.equal(ADVANCE_WINDOW, 2)
+	assert.equal(memory.stanceOf(2).advance, 0, "approche puis recul de 3 : rien")
+	enemyTurn(memory, 4, { from: 20, to: 17 })
+	assert.equal(memory.stanceOf(2).advance, 0, "recul puis approche : rien, quel que soit le dernier tour")
+	enemyTurn(memory, 5, { from: 17, to: 17 })
+	assert.equal(memory.stanceOf(2).advance, 1.5)
+	enemyTurn(memory, 6, { from: 17, to: 19 })
+	assert.equal(memory.stanceOf(2).advance, -1)
 })
 
 test("an enemy that retreats, heals and shields is defensive", () => {
