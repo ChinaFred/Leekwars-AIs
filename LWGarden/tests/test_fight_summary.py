@@ -38,6 +38,63 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("pic maximal 85 % (combat 2), médiane des pics 48 %", text)
         self.assertIn("- 2 : 9 tours · vs Rival · pic ops 85 %", text)
 
+    def _archive_fight(self, data, fight_id, winner, mine, farmer=7, logs=None, leeks_side=1):
+        """Archive one fight of `farmer` (side 1) with the names of its leeks in `mine`."""
+        folder = os.path.join(data, "fights", str(fight_id))
+        FightArchive._write_json(os.path.join(folder, "fight.json"), {
+            "id": fight_id, "date": 200, "winner": winner, "report": {"duration": 9},
+            "farmers1": {str(farmer): {}}, "farmers2": {"8": {}},
+            "leeks1": [{"name": name} for name in mine], "leeks2": [{"name": "Rival"}]})
+        FightArchive._write_json(os.path.join(folder, "logs.json"), logs if logs is not None else [])
+        FightArchive._write_json(os.path.join(folder, "meta.json"), {
+            "fight_id": fight_id, "date": 200, "account": "me", "farmer_id": farmer,
+            "logs_status": "ok"})
+
+    def _publish(self, data):
+        FightArchive.record_publication(
+            data, "me",
+            {"commit": "a" * 40, "committed_at": 1, "subject": "feat: x",
+             "message": "feat: x", "dirty": False, "dirty_files": []},
+            "ab" * 20, {"updated": 1}, now=100)
+
+    def _summary(self, data):
+        with open(FightSummary.write_summary(data), encoding="utf-8") as infile:
+            return infile.read()
+
+    def test_summary_gives_a_record_for_each_leek_of_the_version(self):
+        with tempfile.TemporaryDirectory() as data:
+            self._publish(data)
+            self._archive_fight(data, 1, 2, ["Kassbi"])
+            self._archive_fight(data, 2, 1, ["Poireautecteur"])
+            text = self._summary(data)
+
+        self.assertIn("Combats : 2 — 1 victoires, 1 défaites, 0 nuls (50 % de victoires)", text)
+        self.assertIn("- Kassbi : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires)", text)
+        self.assertIn("- Poireautecteur : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires)",
+                      text)
+
+    def test_a_fight_with_two_of_our_leeks_is_filed_under_both_names(self):
+        with tempfile.TemporaryDirectory() as data:
+            self._publish(data)
+            self._archive_fight(data, 1, 1, ["Kassbi", "Poireautecteur"])
+            self._archive_fight(data, 2, 2, ["Poireautecteur", "Kassbi"])
+            self._archive_fight(data, 3, 1, ["Kassbi"])
+            text = self._summary(data)
+
+        self.assertIn("Combats : 3 — 2 victoires, 1 défaites", text)
+        self.assertIn("- Kassbi + Poireautecteur : 2 combats — 1 victoires, 1 défaites", text)
+        self.assertIn("- Kassbi : 1 combats — 1 victoires, 0 défaites", text)
+
+    def test_peak_counts_the_end_of_a_bulb_turn_that_the_engine_limits(self):
+        with tempfile.TemporaryDirectory() as data:
+            self._publish(data)
+            self._archive_fight(data, 1, 1, ["Kassbi"], logs=[
+                "Operations: 600000/3000000 (20.0%)",
+                "[Bulb] #4 ops: entry 1400000, end 2700000/3000000 (90.0 %), leader ended at 1500000"])
+            text = self._summary(data)
+
+        self.assertIn("pic maximal 90 % (combat 1)", text)
+
 
 class TimelineTests(unittest.TestCase):
     def test_turns_report_distance_unused_resources_and_questionable_retreat(self):
@@ -92,6 +149,77 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual(second["distance_start"], near, "bulb summoned")
         self.assertEqual(second["distance_end"], far, "dead bulb")
         self.assertEqual((second["taken"], second["dealt"]), (48, 91))
+
+
+    # Fight of a leader (id 0) who summons a bulb (id 2) ; the bulb plays right after its summoner.
+    # Log lines are filed under the index of the last action pushed when they were written.
+    BULB_LEEKS = [{"id": 0, "farmer": 7, "team": 1, "name": "Kassbi", "cellPos": 35},
+                  {"id": 1, "farmer": 8, "team": 2, "name": "Rival", "cellPos": 125},
+                  {"id": 2, "farmer": 7, "team": 1, "name": "puny_bulb", "cellPos": 40,
+                   "summon": True, "owner": 0}]
+    BULB_ACTIONS = [[0],
+                    [7, 0], [9, 0, 2, 40, 1], [8, 0, 10, 5],  # leader: start 1, end 3
+                    [7, 2], [10, 2, 41, [41]], [8, 2, 10, 3],  # bulb: start 4, end 6
+                    [7, 1], [8, 1, 10, 4]]
+    BULB_LINE = "[Bulb] #2 ops: entry 1400000, end 2082103/3000000 (69.4 %), leader ended at 2160000"
+
+    def _bulb_fight(self, bulb_lines, leader_extra=(), actions=None):
+        fight = {"data": {"leeks": self.BULB_LEEKS, "actions": actions or self.BULB_ACTIONS}}
+        logs = {"7": {"2": [[0, 1, "=== KASSBI TURN END ==="], [0, 1, "Operations: 2160000/3000000 (72.0%)"]],
+                      "4": [[0, 1, text] for text in list(leader_extra) + list(bulb_lines)]}}
+        return fight, logs
+
+    def test_a_bulb_turn_reads_its_own_operations_and_keeps_the_leader_turn_apart(self):
+        fight, logs = self._bulb_fight(["[Team] bulb #2: leader #0, leader plan", self.BULB_LINE])
+
+        leader, bulb = FightSummary.timeline(fight, logs, 7)
+
+        self.assertAlmostEqual(leader["operations"], 72.0, places=1)
+        self.assertAlmostEqual(bulb["operations"], 69.4, delta=0.1)
+        self.assertFalse(any("bulb" in line or "Bulb" in line for line in leader["logs"]))
+        self.assertEqual(len(bulb["logs"]), 2)
+        self.assertNotIn("tour interrompu ou erreur d'IA", bulb["flags"])
+        self.assertNotIn("tour interrompu ou erreur d'IA", leader["flags"])
+
+    def test_a_line_written_right_after_the_leader_end_is_not_the_leader_operations(self):
+        fight, logs = self._bulb_fight([self.BULB_LINE], leader_extra=["Operations: 111111/3000000 (3.7%)"])
+
+        leader, bulb = FightSummary.timeline(fight, logs, 7)
+
+        self.assertAlmostEqual(leader["operations"], 72.0, places=1)
+        self.assertAlmostEqual(bulb["operations"], 69.4, delta=0.1)
+
+    def test_a_bulb_turn_archived_before_the_bulb_line_has_no_operations_and_no_flag(self):
+        fight, logs = self._bulb_fight(["[Team] bulb #2: leader #0, leader plan"])
+
+        _, bulb = FightSummary.timeline(fight, logs, 7)
+
+        self.assertIsNone(bulb["operations"])
+        self.assertNotIn("tour interrompu ou erreur d'IA", bulb["flags"])
+
+    def test_a_bulb_turn_with_an_ai_error_keeps_the_interrupted_flag(self):
+        actions = [list(action) for action in self.BULB_ACTIONS]
+        actions.insert(5, [1002, 2])
+        fight, logs = self._bulb_fight(["[Team] bulb #2: leader #0, leader plan"], actions=actions)
+
+        _, bulb = FightSummary.timeline(fight, logs, 7)
+
+        self.assertIn("tour interrompu ou erreur d'IA", bulb["flags"])
+
+    def test_a_leek_turn_without_turn_end_keeps_the_interrupted_flag(self):
+        fight, logs = self._bulb_fight([self.BULB_LINE])
+        logs["7"]["2"] = [[0, 1, "[Team] role: leader"]]
+
+        leader, _ = FightSummary.timeline(fight, logs, 7)
+
+        self.assertIn("tour interrompu ou erreur d'IA", leader["flags"])
+
+    def test_waste_does_not_count_a_bulb_turn_without_error_as_broken(self):
+        fight, logs = self._bulb_fight(["[Team] bulb #2: leader #0, leader plan", self.BULB_LINE])
+
+        totals = FightSummary.waste(FightSummary.timeline(fight, logs, 7))
+
+        self.assertEqual((totals["turns"], totals["broken"]), (2, 0))
 
 
 if __name__ == "__main__":
