@@ -10,7 +10,7 @@ depend_de: [02, 06]
 parallele_avec_precedente: non
 autres_couloirs: [FSC, REP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 204 · Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative
 

@@ -10,6 +10,11 @@ interface Entity {
 	readonly mp: number
 	readonly weapon: Weapon | null
 	readonly strength: number
+	/**
+	 * Puissance (doc officielle `leekwars.d.ts` : `power`, getPower ; pont `objects.js`, 15 opérations) : × (1 + puissance / 100) sur
+	 * dégâts et poison (moteur `EffectDamage`, `EffectPoison`). Optionnel : absent des objets factices.
+	 */
+	readonly power?: number
 	readonly agility: number
 	readonly absoluteShield: number
 	readonly relativeShield: number
@@ -291,4 +296,12 @@ declare const Effect: {
 	readonly RAW_BUFF_RESISTANCE: number
 	/** `EFFECT_RAW_BUFF_WISDOM` = 44 (types et constantes officiels). */
 	readonly RAW_BUFF_WISDOM: number
+	/**
+	 * Vulnérabilité relative (`Effect.VULNERABILITY`, 26) et absolue (`Effect.ABSOLUTE_VULNERABILITY`, 27) : `leekwars.d.ts` du client
+	 * (« retire du bouclier relatif / absolu à une entité ») et moteur `Effect.java`. Optionnels : absents des objets factices des tests.
+	 */
+	readonly VULNERABILITY?: number
+	readonly ABSOLUTE_VULNERABILITY?: number
+	/** `Effect.RAW_BUFF_POWER` (52 : `leekwars.d.ts` du client, moteur `Effect.java`). Optionnel : absent des objets factices des tests. */
+	readonly RAW_BUFF_POWER?: number
 }

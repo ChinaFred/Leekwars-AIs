@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -21,7 +21,7 @@ import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
-import { EnemyMover, KnownDanger, advanceToward, advanceTowardMe, moverByStance, nearestKnownOf, partOf } from "./BookEnemyModel.js"
+import { EnemyMover, KnownDanger, advanceToward, advanceTowardMe, moverByStance, nearestKnownOf, partOf, poisonOf } from "./BookEnemyModel.js"
 import { BookObjective, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
@@ -341,6 +341,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		},
 		dangerAt: (cell) => (nearestKnown(cell)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId) => partOf(nearestKnown(cell), enemyId),
+		poisonAt: (cell) => poisonOf(nearestKnown(cell)),
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),

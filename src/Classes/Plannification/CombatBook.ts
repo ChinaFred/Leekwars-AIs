@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius } from "../Context/ShotPlan.js"
 
@@ -15,7 +15,7 @@ import { ShotItem, areaFactor, areaOffsets, chipUsesOf, maxUsesOf, selfHitRadius
 
 export type ScaleStat = "strength" | "magic" | "fixed"
 
-/** Boucliers de la cible : relatif en % (0 à 100), absolu en points, appliqués par feature. */
+/** Boucliers de la cible : relatif en % (au plus 100), absolu en points, appliqués par feature ; négatifs : la cible est vulnérable. */
 export interface Shield { readonly relative: number; readonly absolute: number }
 export const NO_SHIELD: Shield = { relative: 0, absolute: 0 }
 
@@ -216,12 +216,15 @@ function itemRaw(item: BookItem, stats: Stats): number {
 	return base * scaled(item, stats)
 }
 
-/** Dégâts nets d'un item : par feature, bouclier relatif puis absolu, plancher à 0 (comme `netDamage`). */
+/**
+ * Dégâts nets d'un item : par feature, bouclier relatif (plafonné à 100) puis absolu, plancher à 0 par coup. Un bouclier négatif (la
+ * cible est vulnérable : moteur `EffectVulnerability`, `EffectAbsoluteVulnerability`) augmente chaque coup (`EffectDamage`).
+ */
 function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
 	const factor = scaled(item, stats)
 	if (item.poison === true) return itemRaw(item, stats)
-	const relative = Math.max(0, Math.min(100, shield.relative || 0))
-	const absolute = Math.max(0, shield.absolute || 0)
+	const relative = Math.min(100, shield.relative || 0)
+	const absolute = shield.absolute || 0
 	let net = 0
 	for (const hit of item.hits) net += Math.max(0, hit * factor * (1 - relative / 100) - absolute)
 	return net
@@ -365,8 +368,8 @@ export class CombatBook {
 		if (virtual.strength === stats.strength && virtual.magic === stats.magic) {
 			return { table: this.at(stats, shield), netFactor: 1, rawStrength: 1, rawMagic: 1, rebuilt: false }
 		}
-		// Bouclier absolu : le net n'est plus proportionnel à la statistique, le facteur seul serait faux.
-		if (shield.absolute > 0 || this.rankingMayChange(stats, virtual)) {
+		// Bouclier absolu, positif ou négatif (vulnérabilité) : le net n'est plus proportionnel à la statistique, le facteur seul serait faux.
+		if (shield.absolute !== 0 || this.rankingMayChange(stats, virtual)) {
 			return { table: this.at(virtual, shield), netFactor: 1, rawStrength: 1, rawMagic: 1, rebuilt: true }
 		}
 		const strength = boostFactor(stats.strength, virtual.strength - stats.strength)

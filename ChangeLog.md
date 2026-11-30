@@ -4,6 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : un poison ne compte que son tick d'avant mon prochain tour ; le livre retire les ticks suivants de mes PV simulés, sauf si leur lanceur est tué.
+- 2026-11-30 — Carte de danger : poison des armes mixtes et des armes de poison, puissance de l'ennemi ; force et magie négatives à 0 ; seuls les effets qui m'atteignent comptent.
+- 2026-11-30 — Carte de danger : la vulnérabilité que pose l'ennemi (fusil à pompe, neutrino, shuriken) relève ses coups suivants, au meilleur ordre ; le livre lit un bouclier négatif de la cible.
 - 2026-11-30 — Livre : les PV qu'un ennemi regagne par soin simulé sont retirés d'abord, sans crédit ni prime de mise à mort ; journal `unchosen` sur les totaux.
 - 2026-11-30 — Livre : tuer le dernier poireau ennemi gagne même si un de ses bulbes est ciblé ; ses bulbes meurent avec lui (danger, tours simulés).
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 56
+// file version: 57
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -97,6 +97,32 @@ export interface SimState {
 	 * sans puce d'invocation.
 	 */
 	readonly bulbs: readonly SimBulb[]
+	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
+	readonly poison?: readonly PendingPoison[]
+}
+
+/** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */
+export interface PendingPoison { readonly enemyId: number; readonly ticks: readonly number[] }
+
+/**
+ * Passage d'un tour simulé au suivant pour le poison (moteur : un tick au début de chaque tour de la cible, `Entity.startTurn` ; les
+ * effets d'un lanceur mort sont retirés, `Entity.die`). `pending` : poison à venir de l'état ; `fresh` : ticks suivants du plan de
+ * chaque ennemi sur ma case finale (`EnemyThreat.later`, son 1er tick est dans le danger) ; `gone` : ennemis morts de l'état ou tués
+ * par mon tour, dont le poison ne tombe plus. Rend le poison qui tombe au début de mon prochain tour et celui qui reste à venir.
+ */
+export function nextPoison(
+	pending: readonly PendingPoison[], fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>,
+	gone: readonly number[]
+): { due: number; pending: readonly PendingPoison[] } {
+	let due = 0
+	const left: PendingPoison[] = []
+	for (const entry of pending) {
+		if (gone.includes(entry.enemyId)) continue
+		due += entry.ticks[0] ?? 0
+		if (entry.ticks.length > 1) left.push({ enemyId: entry.enemyId, ticks: entry.ticks.slice(1) })
+	}
+	for (const part of fresh) if (!gone.includes(part.enemyId) && part.later.length > 0) left.push({ enemyId: part.enemyId, ticks: part.later })
+	return { due, pending: left }
 }
 
 export interface ZoneCell { readonly cell: Cell; readonly cost: number }
@@ -181,6 +207,11 @@ export interface BeamEnv {
 	 * ennemi mort de l'état simulé et pour la cible que l'étape tue sans gagner (un mort ne frappe plus). Absente : 0, un mort menace encore.
 	 */
 	partAt?(cell: Cell, enemyId: number, k: number): number
+	/**
+	 * Ticks de poison du plan de chaque ennemi sur la case qui tombent APRÈS mon prochain tour (`EnemyThreat.later`, même case connue
+	 * que le danger, qui n'en compte que le 1er) : retirés de mes PV au tour simulé où ils tombent (`nextPoison`). Absent : aucun.
+	 */
+	poisonAt?(cell: Cell, k: number): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
 	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
@@ -794,13 +825,14 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 /**
  * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
  * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
- * coup (relatif puis absolu, plancher 0), arrondi. Un poison pur n'inflige rien ce tour : 0.
+ * coup (relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison pur n'inflige
+ * rien ce tour : 0.
  */
 function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
 	const items = env.catalog.book.items
 	const factor = 1 + Math.max(0, force) / 100
-	const relative = Math.max(0, Math.min(100, target.enemy.relativeShield || 0))
-	const absolute = Math.max(0, target.enemy.absoluteShield || 0)
+	const relative = Math.min(100, target.enemy.relativeShield || 0)
+	const absolute = target.enemy.absoluteShield || 0
 	let total = 0
 	for (const index of combo.items) {
 		for (const low of items[index]!.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
@@ -1991,13 +2023,25 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	let held = state.held
 	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
 	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
+	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
+	// (`DAMAGE_TAKEN_FRACTION`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque ennemi sur
+	// ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
+	let due = 0
+	let poison = step.outcome.won ? undefined : state.poison
+	const fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k)
+	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
+		const facts = factsOf(env, state)
+		const next = nextPoison(poison ?? [], fresh, [...facts.dead, ...finishedOf(step.plan, facts.alive)])
+		due = next.due
+		poison = next.pending.length > 0 ? next.pending : undefined
+	}
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - step.outcome.exposed * DAMAGE_TAKEN_FRACTION)),
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal + round.heal - (step.outcome.exposed + due) * DAMAGE_TAKEN_FRACTION)),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-			cooldowns, buffs, shields, enemies, held, bulbs
+			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })
 		},
 		allies
 	}

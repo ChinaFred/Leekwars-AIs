@@ -136,6 +136,28 @@ test("shields: net per hit with a floor at 0, ranking on the net, boosts with an
 	assert.deepEqual([...boosted.combo.items].sort(), [0, 1])
 })
 
+// Moteur (`EffectDamage`) : d −= d × relatif / 100 + absolu, sans plancher sur les boucliers : une vulnérabilité (bouclier négatif) augmente
+// chaque coup. Avant (fiche 204) : un bouclier négatif de la cible était ramené à 0.
+test("negative shields (vulnerable target): each hit gains, the ranking reads it, a strength boost rebuilds the table", () => {
+	const book = new CombatBook([
+		item(false, [12], 3, 0, 6, { uses: 3, needsLos: false }), // spark
+		item(false, [38], 5, 0, 6, { uses: 1, needsLos: false }) // rock
+	], 9)
+	const query = { distance: 2, los: true, shape: SHAPE.LINE, tp: 9, mask: book.maskOf(() => true), held: -1 }
+	const absolute = { relative: 0, absolute: -25 }
+	const vulnerable = book.read(STATS, query, absolute)
+	assert.equal(vulnerable.total, 3 * 37, "3 sparks à 12 + 25 (111) battent rock + spark (63 + 37) ; avant : 50")
+	assert.deepEqual([...vulnerable.items], [0, 0, 0])
+	assert.equal(book.read(STATS, query, { relative: -50, absolute: 0 }).total, 1.5 * 50, "relatif −50 % : rock + spark × 1,5 ; avant : 50")
+	// Boost de force : un bouclier absolu négatif rend aussi le net non proportionnel à la force (avant : table actuelle × facteur, 222).
+	const boosted = book.readBoosted(STATS, [{ stat: "strength", value: 100, turns: 1 }], query, 0, absolute)
+	const virtual = book.read({ strength: 100, magic: 0 }, query, absolute)
+	assert.equal(boosted.rebuilt, true)
+	assert.equal(boosted.net, virtual.total)
+	assert.equal(boosted.net, 76 + 25 + 24 + 25, "rock + spark à force 200 % : 150")
+	assert.deepEqual([...boosted.combo.items].sort(), [0, 1])
+})
+
 // --- cohérence avec une énumération exhaustive (oracle de test uniquement, jamais dans la table) -------------------
 
 function rng(seed) {
