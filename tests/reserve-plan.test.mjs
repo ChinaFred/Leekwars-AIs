@@ -365,6 +365,41 @@ test("plan B casts an offensive chip without base cooldown as often as TP allow,
 	}
 })
 
+test("plan B never fires a salvo the target's shield absorbs entirely (fights 55055291, 55084891: 87 PT without effect)", () => {
+	const spark = { name: "spark", cost: 3, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1,
+		features: [{ type: 1, minValue: 20, maxValue: 20 }] }
+	const play = (absoluteShield) => {
+		const w = world({ chips: [spark] })
+		w.enemies[0].absoluteShield = absoluteShield
+		w.me.canUseChip = (chip, target) => target !== w.me && target.life > 0
+		w.me.useChip = (chip, target) => { w.events.push("spark"); w.me.tp -= chip.cost; target.life -= 20; return 1 }
+		w.run()
+		return w
+	}
+	const open = play(0)
+	assert.equal(open.events.filter(event => event === "spark").length, 3, "sans bouclier : les trois lancers restent")
+	// Bouclier de 90 : l'Étincelle (20) et le pistolet (30) sont absorbés. Le plan B ne tire plus ; il marche (progression).
+	const shielded = play(90)
+	assert.ok(!shielded.events.includes("spark") && !shielded.events.includes("shoot"), "aucun tir absorbé")
+	assert.equal(shielded.enemies[0].life, 153)
+	assert.equal(shielded.me.tp, 10, "aucun PT dépensé en attaque")
+})
+
+test("plan B chooses between two items on their net damage: absorbed spark loses to flash (fight 55055291 turn 6)", () => {
+	const spark = { name: "spark", cost: 3, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1,
+		features: [{ type: 1, minValue: 8, maxValue: 16 }] }
+	const flash = { name: "flash", cost: 3, cooldown: 1, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1, area: 3,
+		features: [{ type: 1, minValue: 32, maxValue: 35, targets: 31 }] }
+	const w = world({ chips: [spark, flash] })
+	w.me.strength = 160 // étincelle 12 × 2,6 = 31 brut, flash 33,5 × 2,6 = 87 brut
+	w.enemies[0].absoluteShield = 70
+	w.me.canUseChip = (chip, target) => target !== w.me && target.life > 0
+	w.me.useChip = (chip, target) => { w.events.push(chip.name); w.me.tp -= chip.cost; return 1 }
+	w.run()
+	// Brut : étincelle 3 lancers (93) battait flash (87). Net : étincelle 0, flash 17.
+	assert.deepEqual(w.events.filter(event => event === "spark" || event === "flash"), ["flash"])
+})
+
 test("plan B never casts an area chip from inside its zone: flash refused at distance 1, cast at distance 2 (fight 55080670 turn 9)", () => {
 	const casts = (x) => {
 		const flash = { name: "flash", cost: 3, cooldown: 1, currentCooldown: 0, minRange: 1, maxRange: 10, maxUses: -1, area: 3,
