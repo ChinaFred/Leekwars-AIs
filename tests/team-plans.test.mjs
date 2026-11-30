@@ -330,6 +330,33 @@ test("ally plans reserve: an allied leek alone sets no reserve (it gets no plan)
 	}
 })
 
+// Fiche 301, test D. Avant : tout bulbe allié vivant, même celui d'un autre éleveur, armait la réserve (plafond 75 %) et recevait un plan
+// calculé et diffusé ; `sendAll` écrit dans la boîte de toutes les IA de l'équipe (100 opérations par message à la charge du lecteur).
+test("leader: allies of another farmer (a leek and its bulb) set no reserve, get no plan and no message", () => {
+	teamWorld()
+	const stranger = { id: 9, name: "Zombizou", farmerID: 512, level: 300, life: 3000, maxLife: 3000, mp: 6, tp: 20, strength: 0, agility: 0, wisdom: 0,
+		science: 0, magic: 0, resistance: 0, weapon: null, weapons: [], chips: [], effects: [], launchedEffects: [], summoned: false }
+	const world = makeTurnWorld({ turnNumber: 3, meName: "Kassbi", ally: stranger, allyAt: [5, 7] })
+	const bulb = { id: 10, name: "puny_bulb", level: 10, life: 100, maxLife: 100, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0, science: 0, magic: 0,
+		resistance: 0, weapon: { ...world.me.weapon }, chips: [], effects: [], launchedEffects: [], summoned: true, summoner: stranger }
+	bulb.weapons = [bulb.weapon]
+	const at = world.cell(5, 8)
+	at.entity = bulb; at.empty = false; bulb.cell = at
+	globalThis.Fight.getAllies = () => [world.me, stranger, bulb]
+	const caps = new Set()
+	let sends = 0
+	globalThis.System = { maxOperations: MAX_OPS, get operations() { caps.add(searchGlobalCap()); return 1000000 } }
+	try {
+		const lines = withNetwork({ onSend: () => { sends++ } }, () => captureLines(kassbi.turn))
+		assert.deepEqual([...caps], [SEARCH_GLOBAL_FRACTION], "the leader's search keeps its 95 %")
+		assert.ok(!lines.some((text) => text.startsWith("[Team] ops reserve") || text.startsWith("[Team] plan sent") || text.startsWith("[Team] plan for")), teamLines(lines))
+		assert.equal(sends, 0, "no sendAll: nobody of ours would read it")
+		assert.ok(lines.some((text) => text.startsWith("[Book] chosen")), "the leader still plays its book")
+	} finally {
+		delete globalThis.System
+	}
+})
+
 test("ally plans reserve: the measure replaces the primer, 0 or a missing measure falls back on the primer, and the reset forgets it", () => {
 	const { world } = teamWorld()
 	globalThis.System = { operations: 0, maxOperations: MAX_OPS }

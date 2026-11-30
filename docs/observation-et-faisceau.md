@@ -314,15 +314,16 @@ Garde-fous :
   moins la réserve des plans d'alliés du chef (`searchGlobalCap()`, voir plus bas) quand il a un bulbe allié vivant.
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
-Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message), puis la réserve
+Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux
+de notre éleveur, `isOurs` de `Team/TeamRoles.ts` : même poireau propriétaire, sinon même `farmerID` lu ; seul des nôtres, je suis mon chef), puis la réserve
 de sa recherche pour les plans d'alliés est posée (`armAllyPlansReserve`, `Team/AllyPlanReserve.ts` ; ligne `[Team] ops reserve for ally plans:
 <n> ops (<p> % of <max>, <primer | measured at the last turn with ally plans | measured <n> ops, capped at half of the global cap>), leader search
-cap <c> %`, contexte `strategy`) : 0 hors chef, pour un bulbe, sans bulbe allié vivant (un poireau allié ne reçoit pas de plan : seul, il n'arme
-rien), sans `System` ; sinon la mesure du dernier tour où des plans ont été calculés, ou l'amorce 0,20, au plus la moitié de 95 %. Le plafond
+cap <c> %`, contexte `strategy`) : 0 hors chef, pour un bulbe, sans bulbe vivant de notre éleveur (un poireau allié ne reçoit pas de plan, le bulbe
+d'un autre éleveur non plus : ils n'arment rien), sans `System` ; sinon la mesure du dernier tour où des plans ont été calculés, ou l'amorce 0,20, au plus la moitié de 95 %. Le plafond
 effectif de toute recherche du chef est alors 95 % moins cette réserve.
 
 Profils d'équipe, en début de tour après l'observation et l'élection du chef (`exchangeProfiles`, `Team/TeamProfiles.ts`, chef comme suiveur, jamais un bulbe) : s'il
-reste un poireau allié vivant et que le canal existe, le poireau lit les messages reçus (une lecture `Network.getMessages` de plus,
+reste un autre poireau vivant de notre éleveur et que le canal existe, le poireau lit les messages reçus (une lecture `Network.getMessages` de plus,
 indépendante du contexte `team_message`), garde dans son module la dernière annonce de chaque auteur (les siennes ignorées ;
 étiquette `kassbi-profile-1` puis les 9 poids dans l'ordre de `DEFAULT_PLAN_WEIGHTS`, sinon ignorée ; un `LeekProfile` construit
 une fois par annonce nouvelle, sans réinstaller la journalisation), puis envoie ses propres poids (`sendAll`, 40 opérations). Le jeu
@@ -334,8 +335,8 @@ cible (`followerFocus`). Il ne lit aucun plan du chef : approche passive puis li
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan (ni avec les PT restants,
 ni au repli `planAct`) ; ordre de l'équipe si je suis le chef (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon
-règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant, message `Network.sendAll` si le canal existe et
-ligne `[Team] orders`), puis un plan calculé pour chaque bulbe allié et envoyé, sans jamais jouer à sa place ; aucun pour un poireau allié
+règle locale ; tableau du module lu par mes bulbes ; s'il reste un autre allié vivant de notre éleveur, message `Network.sendAll` si le canal existe et
+ligne `[Team] orders`), puis un plan calculé pour chaque bulbe allié de notre éleveur et envoyé, sans jamais jouer à sa place ; aucun pour un poireau allié
 (`planForAllies`, `Team/TeamPlans.ts`, ligne `[Team] plan sent to #… (bulb) … , bulb weights attack 1, …` : profil des bulbes ;
 zone et carte de l'allié rangées dans son entrée de ma mémoire ;
 plafond `TEAM_PLANS` 95 % sans la réserve, qui est levée à l'entrée de `planForAllies` (et par le tour d'un bulbe, qui partage le module du chef),

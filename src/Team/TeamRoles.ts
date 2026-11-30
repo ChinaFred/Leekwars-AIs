@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isSummon } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
@@ -9,8 +9,9 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  * aboutissent au même chef sans message (`Network`, `TeamChannel.ts`) ni `Registers` (non confirmé en TypeScript, `Main/Probe_Team.ts`).
  * La succession est donc automatique : un chef mort disparaît des vivants, le suivant dans la règle prend la relève.
  *
- * Règle : parmi les alliés vivants qui ne sont pas des invocations, le poireau nommé `LEADER_NAME` (Kassbi) si présent,
- * sinon le plus petit `id` (les poireaux d'origine ont les plus petits identifiants, les invocations viennent après).
+ * Règle : parmi les alliés vivants DE NOTRE ÉLEVEUR (`isOurs`) qui ne sont pas des invocations, le poireau nommé `LEADER_NAME`
+ * (Kassbi) si présent, sinon le plus petit `id` (les poireaux d'origine ont les plus petits identifiants, les invocations viennent
+ * après). Le poireau d'un autre éleveur n'est jamais chef : son IA n'envoie rien. Sans autre poireau à nous, je suis mon propre chef.
  * Un bulbe ne devient jamais chef : `entity.summoned` (doc officielle `leekwars.d.ts`), ou `instanceof Bulb` (classe de la doc
  * JavaScript_and_TypeScript) ; l'ordre par `id` les écarte aussi.
  */
@@ -24,6 +25,8 @@ export interface TeamMember {
 	readonly name: string
 	readonly alive: boolean
 	readonly summon: boolean
+	/** De notre éleveur (`isOurs`) : seul un poireau à nous peut être élu chef. */
+	readonly ours: boolean
 }
 
 /** Invocation alliée : `Entity.summoned` (doc officielle), ou classe `Bulb`. */
@@ -31,8 +34,27 @@ export function isAllySummon(entity: Entity): boolean {
 	return entity.summoned === true || isSummon(entity)
 }
 
+/** Poireau propriétaire d'une entité : elle-même, ou son invocateur pour un bulbe (null s'il est inconnu). */
+function ownerOf(entity: Entity): Entity | null {
+	return isAllySummon(entity) ? entity.summoner ?? null : entity
+}
+
+/**
+ * Entité de notre éleveur : même poireau propriétaire que moi (moi, mes bulbes, mon invocateur et ses bulbes), sinon même `farmerID`
+ * LU des deux côtés (15 opérations la lecture). Un bulbe est à nous si son invocateur l'est. `farmerID` absent ou null (combat anonyme :
+ * le moteur rend null pour un autre éleveur, la vraie valeur pour le nôtre), invocateur inconnu : pas à nous, chacun joue son livre.
+ */
+export function isOurs(entity: Entity): boolean {
+	const mine = ownerOf(Fight.me)
+	const theirs = ownerOf(entity)
+	if (mine === null || theirs === null) return false
+	if (mine.id === theirs.id) return true
+	const farmer = mine.farmerID
+	return typeof farmer === "number" && theirs.farmerID === farmer
+}
+
 export function memberOf(entity: Entity): TeamMember {
-	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: isAllySummon(entity) }
+	return { id: entity.id, name: entity.name, alive: entity.life > 0, summon: isAllySummon(entity), ours: isOurs(entity) }
 }
 
 /** Alliés du combat, moi compris (ajouté si le jeu ne le liste pas). */
@@ -43,11 +65,11 @@ export function teamMembers(): TeamMember[] {
 	return members
 }
 
-/** Identifiant du chef élu, ou null s'il ne reste aucun poireau vivant. */
+/** Identifiant du chef élu, ou null s'il ne reste aucun poireau vivant de notre éleveur. */
 export function electLeader(members: readonly TeamMember[], leaderName: string = LEADER_NAME): number | null {
 	let best: TeamMember | null = null
 	for (const member of members) {
-		if (!member.alive || member.summon) continue
+		if (!member.alive || member.summon || !member.ours) continue
 		if (best === null) { best = member; continue }
 		const named = member.name === leaderName
 		const bestNamed = best.name === leaderName

@@ -83,3 +83,33 @@ test("Poireautecteur heals himself or a wounded allied leek where Kassbi, same w
 		}
 	}
 })
+
+// Fiche 301, test E (sonde `v4-election.mjs`). Poireautecteur seul des nôtres, avec un poireau d'un autre éleveur d'`id` inférieur (#0).
+// A (300 PV, bouclier absolu 30 : chaque tir de 20 à 25 y fait 0) est l'ennemi le plus proche de l'étranger ; B (40 PV) est tuable.
+// Avant : l'étranger était élu chef, `follow leader #0: focus #2 (local rule), in reach: book targets it only`, 0 dégât. Maintenant :
+// le chef est élu parmi nos poireaux, Poireautecteur est son propre chef et son livre choisit librement.
+test("Poireautecteur alone of ours with a leek of another farmer: no stranger leads him, his book kills the weak enemy", () => {
+	orders.resetTeamOrders()
+	const stranger = { id: 0, name: "Zombizou", farmerID: 512, level: 300, life: 3000, maxLife: 3000, mp: 6, tp: 20, strength: 0, agility: 0, wisdom: 0,
+		science: 0, magic: 0, resistance: 0, chips: [], effects: [], launchedEffects: [], summoned: false, weapons: [], weapon: null }
+	const world = makeTurnWorld({ turnNumber: 3, meName: "Poireautecteur", ally: stranger, allyAt: [9, 2], enemyAt: [10, 3], enemyName: "A" })
+	const b = { id: 3, name: "B", level: 10, life: 40, maxLife: 300, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0, resistance: 0, science: 0, magic: 0,
+		weapon: world.enemy.weapon, weapons: [], chips: [], effects: [], launchedEffects: [] }
+	const at = world.cell(8, 7)
+	at.entity = b; at.empty = false; b.cell = at
+	Object.assign(world.enemy, { absoluteShield: 30, effects: [{ type: 3, value: 30, turns: 3 }] })
+	const foes = [world.enemy, b]
+	Object.assign(globalThis.Fight, { getAliveEnemies: () => foes.filter((e) => e.life > 0), getEnemies: () => foes })
+	world.me.useWeapon = function (target) {
+		this.tp -= this.weapon.cost
+		target.life -= Math.max(0, 22 - (target.absoluteShield ?? 0))
+		world.actions.push(`shoot:${target.name}`)
+		return 1
+	}
+	const lines = captureLines(poireautecteur.turn)
+	const team = lines.filter((text) => text.startsWith("[Team]")).join("\n")
+	assert.ok(lines.includes("[Team] role: leader (#1), leader #1"), team)
+	assert.ok(!lines.some((text) => text.startsWith("[Team] follow leader")), team)
+	assert.ok(b.life <= 0, `B killed: ${world.actions.join(",")}\n${team}`)
+	assert.equal(world.enemy.life, 300, "no shot wasted on the shielded enemy")
+})

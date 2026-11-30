@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isCellInLaunchPattern } from "../Classes/Context/LaunchPattern.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { logBoardMessage, teamChannel } from "./TeamChannel.js"
+import { isOurs } from "./TeamRoles.js"
 
 /**
  * Ordres du chef : la CIBLE DÉSIGNÉE de l'équipe (`focus`). Le chef (`TeamRoles.ts`) la fixe en fin de tour : la cible du plan
@@ -80,12 +81,12 @@ export function issueOrders(leader: Entity, planTarget: Entity | null): { orders
 }
 
 /**
- * Publie l'ordre : tableau du module (bulbes), puis, s'il reste un autre allié vivant (poireau ou bulbe), message à l'équipe
- * si le canal existe et ligne `[Team] orders`. Seul, rien n'est envoyé ni journalisé.
+ * Publie l'ordre : tableau du module (bulbes), puis, s'il reste un autre allié vivant de notre éleveur (poireau ou bulbe, `isOurs`),
+ * message à l'équipe si le canal existe et ligne `[Team] orders`. Seul des nôtres, rien n'est envoyé ni journalisé.
  */
 export function publishOrders(orders: TeamOrders, from: FocusSource): void {
 	board = orders
-	if (!Fight.getAllies().some((ally) => ally.id !== orders.leader && ally.life > 0)) return
+	if (!Fight.getAllies().some((ally) => ally.id !== orders.leader && ally.life > 0 && isOurs(ally))) return
 	const channel = teamChannel()
 	channel?.sendAll(encodeOrders(orders))
 	log(() => `[Team] orders: focus #${orders.focus ?? "none"} (${from}), ${channel === null ? "no message channel" : `sent (${channel.where})`}`,

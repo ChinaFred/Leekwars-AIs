@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
@@ -15,12 +15,13 @@ import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { logBoardMessage, logTeamMessages, teamChannel } from "./TeamChannel.js"
 import { announcedProfile, weightsText } from "./TeamProfiles.js"
 import { focusInReach, followerFocus } from "./TeamOrders.js"
-import { isAllySummon } from "./TeamRoles.js"
+import { isAllySummon, isOurs } from "./TeamRoles.js"
 
 const FILE = "src/Team/TeamPlans.ts"
 
 /**
- * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque BULBE allié et le lui ENVOIE ; il ne
+ * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque BULBE allié de notre éleveur
+ * (`isOurs` ; le bulbe d'un autre éleveur n'en reçoit pas, son IA ne les lit pas) et le lui ENVOIE ; il ne
  * joue jamais à la place d'un autre. Un POIREAU allié ne reçoit aucun plan et n'en lit aucun : il cherche le sien à son tour, sur
  * l'état réel (un ennemi joue toujours entre deux poireaux d'une équipe : le plan du chef était lu sur un état qui avait changé).
  * Calcul : le livre vu depuis le bulbe (sa case, ses PT et PM, son équipement, sa carte de danger d'après les ennemis observés par le
@@ -207,8 +208,9 @@ function operations(): number {
 export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: number | null, executionOps = 0): void {
 	releaseAllyPlansReserve()
 	const costs: number[] = []
-	// Bulbes seulement : un poireau allié cherche son plan à son tour, sur l'état réel.
-	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0 && isAllySummon(ally))
+	// Bulbes de notre éleveur seulement : un poireau allié cherche son plan à son tour, sur l'état réel ; l'IA d'un autre
+	// éleveur ne lit pas nos plans.
+	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0 && isAllySummon(ally) && isOurs(ally))
 	allies.sort((a, b) => Number(isAllySummon(a)) - Number(isAllySummon(b)) || a.id - b.id)
 	for (const ally of allies) {
 		const bulb = isAllySummon(ally)

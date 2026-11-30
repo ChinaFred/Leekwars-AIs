@@ -1,16 +1,16 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { searchGlobalCap, setSearchReserve } from "../Classes/Plannification/ExecutionBudget.js"
 import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { isAllySummon } from "./TeamRoles.js"
+import { isAllySummon, isOurs } from "./TeamRoles.js"
 
 /**
  * RÉSERVE DES PLANS D'ALLIÉS. Le chef calcule en fin de tour un plan pour chaque bulbe allié (`Team/TeamPlans.ts`, plafond `TEAM_PLANS`) ;
  * sa propre recherche, plafonnée à `SEARCH_GLOBAL` (0,95 du total), pouvait déjà tout prendre (combat 55085491 tour 1 : 2 831 302 ops de
  * planification, 96,7 % au total) : plan d'allié refusé ou coupé, l'allié joue sans plan du chef. Le chef qui a au moins un bulbe allié
  * vivant s'arrête donc à `SEARCH_GLOBAL` moins cette réserve (`searchGlobalCap()`, lue par toutes ses recherches). Un poireau allié ne
- * reçoit pas de plan : seul, il n'arme rien et le chef garde ses 0,95. Les plans d'alliés gardent `TEAM_PLANS` : la réserve est levée
+ * reçoit pas de plan, le bulbe d'un autre éleveur non plus : ils n'arment rien et le chef garde ses 0,95. Les plans d'alliés gardent `TEAM_PLANS` : la réserve est levée
  * (`releaseAllyPlansReserve`) quand ils commencent.
  *
  * Valeur : ce que la fin de tour a coûté au dernier tour où des plans ont été calculés, exécution du plan du chef comprise (elle
@@ -49,8 +49,8 @@ export function allyPlansReserve(measured: number | null, maximum: number): { re
 export function armAllyPlansReserve(me: Entity, leading: boolean): void {
 	setSearchReserve(0)
 	if (!leading || isAllySummon(me) || typeof System === "undefined" || !Number.isFinite(System.maxOperations) || !(System.maxOperations > 0)) return
-	// Seul un allié qui recevra un plan arme la réserve : un bulbe (`planForAllies`).
-	if (!Fight.getAllies().some((ally) => ally.id !== me.id && ally.life > 0 && isAllySummon(ally))) return
+	// Seul un allié qui recevra un plan arme la réserve : un bulbe de notre éleveur (`planForAllies`).
+	if (!Fight.getAllies().some((ally) => ally.id !== me.id && ally.life > 0 && isAllySummon(ally) && isOurs(ally))) return
 	const maximum = System.maxOperations
 	const { fraction, source } = allyPlansReserve(measuredOps, maximum)
 	setSearchReserve(fraction)
