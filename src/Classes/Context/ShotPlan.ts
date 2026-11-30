@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -258,12 +258,50 @@ const ABSOLUTE_VULNERABILITY_ID = 27
  * là). Les deux premiers servent aussi au bonus qu'une arme pose sur son lanceur (`CombatBook.bookItemOf`).
  */
 export const MODIFIER_STACKABLE = 1
+/** Effet multiplié par le nombre de cibles de la zone (`Attack.applyOnCell` : `targetCount`, lu par `EffectDamage` seul). */
+export const MODIFIER_MULTIPLIED_BY_TARGETS = 2
 export const MODIFIER_ON_CASTER = 4
 export const MODIFIER_NOT_REPLACEABLE = 8
-/** Cibles d'une feature (`Effect.java`, filtre `Attack.filterTarget`) : ennemis du lanceur, non-invocations, invocations. */
-const TARGET_ENEMIES = 1
-const TARGET_NON_SUMMONS = 8
-const TARGET_SUMMONS = 16
+/** Cibles d'une feature (`Effect.java`, filtre `Attack.filterTarget`) : ennemis et alliés du lanceur, lanceur, non-invocations, invocations. */
+export const TARGET_ENEMIES = 1
+export const TARGET_ALLIES = 2
+export const TARGET_NON_SUMMONS = 8
+export const TARGET_SUMMONS = 16
+/** Identifiant officiel des dégâts selon les PV du lanceur (TYPE_LIFE_DAMAGE = 28, `Effect.java`) si l'API ne le nomme pas. */
+const LIFE_DAMAGE_ID = 28
+
+/** La feature fait-elle des dégâts directs : `DAMAGE` ou `LIFE_DAMAGE` (dégâts selon les PV du lanceur) ? */
+function isHitType(type: number): boolean {
+	return type === Effect.DAMAGE || type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID)
+}
+
+const multipliedCache = new WeakMap<object, boolean>()
+
+/** L'item a-t-il une feature `DAMAGE` multipliée par le nombre de cibles (`MULTIPLIED_BY_TARGETS`) ? Mémorisé par instance. */
+export function multipliesTargets(item: ShotItem): boolean {
+	let found = multipliedCache.get(item)
+	if (found === undefined) {
+		found = featuresOf(item).some((feature) => feature.type === Effect.DAMAGE && Number.isInteger(feature.modifiers) &&
+			(feature.modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) !== 0)
+		multipliedCache.set(item, found)
+	}
+	return found
+}
+
+/**
+ * Cibles (`targets`) des features `DAMAGE` multipliées par le nombre de cibles (`MULTIPLIED_BY_TARGETS`) qui atteignent une cible de la
+ * sorte `summoned` (`reachesTarget`) ; vide : l'item n'en a aucune. `targets` illisible : -1 (toute entité compte). Moteur
+ * (`Attack.applyOnCell`, `EffectDamage`) : seul `EffectDamage` lit `targetCount` (ni poison, ni vulnérabilité, ni `LIFE_DAMAGE`).
+ */
+export function multipliedTargets(item: ShotItem, summoned: boolean): number[] {
+	if (!multipliesTargets(item)) return []
+	const masks: number[] = []
+	for (const feature of featuresOf(item)) {
+		if (feature.type !== Effect.DAMAGE || !Number.isInteger(feature.modifiers) || (feature.modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) === 0) continue
+		if (reachesTarget(feature, summoned)) masks.push(Number.isInteger(feature.targets) ? feature.targets : -1)
+	}
+	return masks
+}
 
 /**
  * La feature d'un item ennemi atteint-elle sa cible (moteur `Attack.applyOnCell`) ? Non si elle ne s'applique qu'au lanceur (`ON_CASTER`),
@@ -295,13 +333,15 @@ function vulnerabilityKind(type: number): number {
 }
 
 /**
- * L'item menace-t-il un ennemi de son lanceur (invocation ou non, `reachesTarget`) : dégâts (`DAMAGE`, valeur max > 0), poison ou
- * vulnérabilité (moyenne > 0) ? Filtre des armes et puces ennemies de la carte de danger (`EnemyMemory.enemyInputs`).
+ * L'item menace-t-il un ennemi de son lanceur (invocation ou non, `reachesTarget`) : dégâts (`DAMAGE`, valeur max > 0), poison,
+ * dégâts selon ses PV (`LIFE_DAMAGE`) ou vulnérabilité (moyenne > 0) ? Filtre des armes et puces ennemies de la carte de danger
+ * (`EnemyMemory.enemyInputs`).
  */
 export function threatens(item: ShotItem): boolean {
 	for (const feature of featuresOf(item)) {
 		const offensive = feature.type === Effect.DAMAGE ? feature.maxValue > 0
-			: (feature.type === Effect.POISON || vulnerabilityKind(feature.type) !== STEP_HIT) && feature.minValue + feature.maxValue > 0
+			: (feature.type === Effect.POISON || isHitType(feature.type) || vulnerabilityKind(feature.type) !== STEP_HIT) &&
+				feature.minValue + feature.maxValue > 0
 		if (offensive && (reachesTarget(feature, false) || reachesTarget(feature, true))) return true
 	}
 	return false
@@ -361,7 +401,7 @@ export function areaFactor(distance: number): number {
  * Kassbi pour 50 sur la cible). `targets` illisible : lanceur supposé touché. Non vérifié en combat : valeurs de `area` et `targets`
  * lues par l'API TypeScript.
  */
-const TARGET_CASTER = 4
+export const TARGET_CASTER = 4
 export function selfHitRadius(chip: Chip): number {
 	const offsets = areaOffsets(infoOf(chip).area)
 	const last = offsets[offsets.length - 1]
@@ -469,17 +509,20 @@ export function toCandidate(item: ShotItem, isChip: boolean, strength: number): 
 /**
  * Candidat d'un item ENNEMI dans la carte de danger, lu feature par feature (moteur `Attack.applyOnCell`) ; seules comptent celles qui
  * atteignent la cible (`reachesTarget` : ni au seul lanceur, cibles qui incluent les ennemis et la sorte de la cible, bulbe ou non) :
- * - `DAMAGE` : moyenne × (1 + max(0, force) / 100) × (1 + puissance / 100) (`EffectDamage`), un coup chacune (`hits`) ;
+ * - `DAMAGE` : moyenne × (1 + max(0, force) / 100) × (1 + puissance / 100) (`EffectDamage`), un coup chacune (`hits`) ; multipliée par
+ *   le nombre de cibles (`MULTIPLIED_BY_TARGETS`) : × `targets` (entités de la zone que ses cibles comptent, moi compris : l'appelant) ;
+ * - `LIFE_DAMAGE` : moyenne / 100 × PV du lanceur (`life`) × (1 + puissance / 100), sans force (`EffectLifeDamage`), un coup que les
+ *   boucliers et la vulnérabilité réduisent ou relèvent comme `DAMAGE` ;
  * - `POISON` : un tick = moyenne × (1 + max(0, magie) / 100) × (1 + puissance / 100) (`EffectPoison`), ni boucliers ni vulnérabilité,
  *   au début de chaque tour de la cible pendant max(1, tours) tours (`Entity.startTurn`) : le 1er tick, avant mon prochain tour, compte
  *   dans les dégâts du plan ; les suivants vont dans `later`. Cumulable : à chaque lancer (`poison`, compris dans `damage`), sinon une
  *   fois (`poisonOnce`, `laterOnce`) ;
  * - vulnérabilités (`steps`) : moyenne, sans caractéristique (`EffectVulnerability`, `EffectAbsoluteVulnerability`).
  * Un item qui ne fait que poser une vulnérabilité ou un poison non cumulable est un candidat (`damage` peut valoir 0).
- * `strength`, `magic`, `power` non finis : 0.
+ * `strength`, `magic`, `power`, `life` non finis : 0 ; `targets` ≤ 1 : 1 (entier fini, `targetCount`).
  */
 export function threatCandidate(
-	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0
+	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0, life = 0, targets = 1
 ): ShotCandidate | null {
 	const amplified = 1 + (Number.isFinite(power) ? power : 0) / 100
 	const factor = statFactor(strength) * amplified
@@ -496,11 +539,15 @@ export function threatCandidate(
 	for (const feature of featuresOf(item)) {
 		if (!reachesTarget(feature, summoned)) continue
 		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.DAMAGE) {
+		// Coup direct : `DAMAGE` (modificateurs illisibles des objets factices : `undefined & 2` vaut 0, non multipliée), `LIFE_DAMAGE` ; NaN sinon.
+		const value = feature.type === Effect.DAMAGE
+			? (targets > 1 && (feature.modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) !== 0 ? mean * factor * targets : mean * factor)
+			: feature.type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID) ? mean / 100 * (Number.isFinite(life) && life > 0 ? life : 0) * amplified : Number.NaN
+		if (value === value) {
 			hits++
-			direct += mean * factor
-			amounts.push(mean * factor)
-			steps.push({ kind: STEP_HIT, value: mean * factor, stacks: false })
+			direct += value
+			amounts.push(value)
+			steps.push({ kind: STEP_HIT, value, stacks: false })
 			continue
 		}
 		if (!(mean > 0)) continue

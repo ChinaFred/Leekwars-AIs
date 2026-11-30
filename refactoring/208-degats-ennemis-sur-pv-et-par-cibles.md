@@ -10,7 +10,7 @@ depend_de: [204]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 208 · Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles
 

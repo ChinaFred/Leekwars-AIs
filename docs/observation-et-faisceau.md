@@ -19,17 +19,18 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
 4. **Carte de danger** : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
-   puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur
-   `currentCooldownOf` ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours
-   en largeur de plus) ; le danger des coffres s'y ajoute (« Carte de danger »). Un laser
-   ennemi touche toute sa ligne : seul un obstacle l'arrête, jamais un corps, et il ne demande aucune ligne de vue au jeu. La ligne
-   de vue d'une paire (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la
-   vue) restent sur leurs cases : le cache sert aux cartes d'un même tour et est vidé au tour suivant, au tour d'un bulbe, ou quand une
-   entité est déplacée, invoquée ou tuée. Une paire bloquée que la case actuelle du tireur peut couper est redemandée sans son corps
-   (`Field.lineOfSight` à tableau d'ids : il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. Un corps de mon
-   camp qu'un item de l'ennemi tue d'abord (lancers payés en PT) ne bouche plus ni sa vue ni ses chemins (`bodyOption`). La carte qu'un
-   chef calcule pour un allié est vue depuis l'allié : les zones ennemies et la ligne de vue ignorent son corps, pas celui du chef (ni
-   celui du tireur : le tableau ignorerait aussi le chef) ; elle repart des ennemis de ma carte du tour, moins ceux que je viens de tuer.
+   puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur `currentCooldownOf`
+   ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours en largeur de plus) ; le
+   danger des coffres s'y ajoute (« Carte de danger »). Un item multiplié par le nombre de cibles lit les entités et coffres à leur case
+   (`ThreatMapOptions.others`, lus seulement si un ennemi en porte un). Un laser ennemi touche toute sa ligne : un obstacle l'arrête,
+   jamais un corps, sans ligne de vue au jeu ; de portée min 0, aussi sa colonne vers +y (visée sur sa case). La ligne de vue d'une paire
+   (case de tir, case visée) est mémorisée tant que les entités vivantes autres que l'appelant (elles bloquent la vue) restent sur leurs
+   cases : le cache sert aux cartes d'un même tour, vidé au tour suivant, au tour d'un bulbe, ou quand une entité est déplacée, invoquée ou
+   tuée. Une paire bloquée que la case actuelle du tireur peut couper est redemandée sans son corps (`Field.lineOfSight` à tableau d'ids :
+   il a quitté sa case), dans un cache propre à cet ennemi, vidé avec l'autre. Un corps de mon camp qu'un item de l'ennemi tue d'abord
+   (lancers payés en PT) ne bouche plus ni sa vue ni ses chemins (`bodyOption`). La carte qu'un chef calcule pour un allié est vue depuis
+   l'allié : les zones ennemies et la ligne de vue ignorent son corps, pas celui du chef (ni celui du tireur : le tableau ignorerait aussi
+   le chef) ; elle repart des ennemis de ma carte du tour, moins ceux que je viens de tuer.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
    cibles (`targetEnemies`), les positions ceux de tous les vivants.
@@ -205,13 +206,12 @@ ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playS
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
 (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
 
-**Danger des tours simulés** (fiche 114, hypothèse non vérifiée en combat) : un ennemi vivant que l'état a déplacé (case simulée ≠ case du
-tour réel) menace ma case par sa **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items
-à portée touchaient, distances de tir de max(1, d − PM) à d + PM, options de PM comprises ; majorant : ni obstacle, ni chemin, ni ligne de
-vue) ; un ennemi resté sur sa case garde sa part de la carte, ligne de vue comprise, lue sur la case connue la plus proche pour une case hors
-de la carte réelle (`nearestKnownOf`). Une entrée par (état, case) (`followedDangerOf`) : danger, part des morts, coups sous mes boucliers,
-poison à venir, relecture sans les corps (la capacité ignore déjà chemins et vue, `followedFreedOf`) et à PT réduits d'un soigneur
-(`withFewerTp`, même signature d'items) la lisent toutes. Tour 1 : la carte. Carte faite à la main (tests) : la carte, sans capacité.
+**Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa
+**capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d
+− PM) à d + PM, options de PM comprises, item multiplié à 1 cible ; majorant : ni obstacle, ni chemin, ni vue) ; un ennemi resté sur sa case
+garde sa part de la carte, lue sur la case connue la plus proche hors de la carte réelle (`nearestKnownOf`). Une entrée par (état, case)
+(`followedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) et à PT
+réduits d'un soigneur (`withFewerTp`) la lisent toutes. Tour 1, ou carte faite à la main : la carte.
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) : le tour réel compte plus que
 les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,

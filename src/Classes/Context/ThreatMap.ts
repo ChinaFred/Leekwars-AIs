@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 45
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -14,6 +14,8 @@ import {
 	infoOf,
 	ItemInfo,
 	mpBoostOf,
+	multipliedTargets,
+	multipliesTargets,
 	planShots,
 	ShotHit,
 	ShotCandidate,
@@ -21,6 +23,11 @@ import {
 	ShotPlan,
 	sortByRatio,
 	strengthBoostOf,
+	TARGET_ALLIES,
+	TARGET_CASTER,
+	TARGET_ENEMIES,
+	TARGET_NON_SUMMONS,
+	TARGET_SUMMONS,
 	threatCandidate,
 	tpBoostOf
 } from "./ShotPlan.js"
@@ -249,13 +256,16 @@ export class GeometricShotCells implements ShotCellsProvider {
 		return signature
 	}
 
-	/** Laser (`isLaser(info)`) tiré de `from` sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`. */
+	/**
+	 * Laser (`isLaser(info)`) tiré de `from` sur la case au décalage (dx, dy) : alignement, portée, motif, puis `laserReaches`. Portée min
+	 * ≤ 0 (`laserOwnCell`) : la colonne vers +y est touchée quel que soit le motif.
+	 */
 	laser(from: Cell, dx: number, dy: number, info: ItemInfo): boolean {
 		const distance = Math.abs(dx) + Math.abs(dy)
 		if ((dx !== 0 && dy !== 0) || distance < info.minRange || distance > info.maxRange) {
 			return false
 		}
-		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy)) {
+		if (info.launchType !== LAUNCH_TYPE.CIRCLE && !isCellInLaunchPattern(info.launchType, dx, dy) && !laserOwnCell(info, dx, dy)) {
 			return false
 		}
 		return laserReaches(from.x, from.y, dx, dy, info.needsLos, this.lineState)
@@ -311,6 +321,15 @@ export class GeometricShotCells implements ShotCellsProvider {
 	}
 }
 
+/**
+ * Un laser de portée min ≤ 0 visé sur la case du tireur touche-t-il le décalage (dx, dy) hors de son motif ? Moteur : `Map.verifyRange`
+ * permet la case du lanceur quel que soit le motif (ligne de vue : la case elle-même) ; `AreaLaserLine.getArea` tire alors vers +y (même
+ * case : dy = 1), de la portée min à la portée max. Oui pour dx = 0 et dy > 0 ; portée max et obstacles : `GeometricShotCells.laser`.
+ */
+function laserOwnCell(info: ItemInfo, dx: number, dy: number): boolean {
+	return info.minRange <= 0 && dx === 0 && dy > 0
+}
+
 /** Ce qu'un ennemi sait faire, fourni à `buildThreatMap` (préparé par `EnemyMemory.updateThreatMap`). */
 export interface ThreatEnemy {
 	readonly id: number
@@ -346,8 +365,28 @@ export interface ThreatEnemy {
 	readonly magic?: number
 	/** Puissance de l'ennemi à son prochain tour (× (1 + puissance / 100) sur ses dégâts et son poison, `threatCandidate`) ; absente = 0. */
 	readonly power?: number
+	/**
+	 * PV courants de l'ennemi : ses dégâts selon les PV (`LIFE_DAMAGE`, `threatCandidate`) en dépendent ; absents = 0. Majorant tant qu'il
+	 * ne se soigne pas avant de tirer (ses poisons et ses dégâts sur lui-même ne font que les baisser).
+	 */
+	readonly life?: number
+	/** L'ennemi est une invocation (ses cibles le comptent-elles, `targetCount`) ; absent : non. */
+	readonly summoned?: boolean
 	/** Cases atteignables par l'ennemi EN IGNORANT mon entité comme obstacle. */
 	readonly reachable: ReachableCells
+}
+
+/**
+ * Entité du combat qu'un effet multiplié par le nombre de cibles peut compter (`MULTIPLIED_BY_TARGETS`, `ThreatMapOptions.others`) : sa
+ * case actuelle, invocation ou non, et son camp vu des ennemis de la carte.
+ */
+export interface CountedEntity {
+	readonly id: number
+	readonly x: number
+	readonly y: number
+	readonly summoned: boolean
+	/** Du camp des ennemis de la carte (alliée du tireur) ; faux : de mon camp, ou coffre (ennemie du tireur). */
+	readonly enemy: boolean
 }
 
 /** Coût en PT d'un changement d'arme (règle du jeu : `setWeapon` coûte 1 PT). */
@@ -400,13 +439,15 @@ export interface EnemyThreat {
 	 * par coup (`BookBeam.ts`) ; absent : coups inconnus (borne d'une déduction).
 	 */
 	readonly hits?: readonly ShotHit[]
+	/** Nombres de cibles des items multipliés de l'ennemi sur cette case (`targetCount`, clé de ses options) ; absent : 1 chacun. */
+	readonly countKey?: string
 }
 
 /**
  * Ce que le livre lit d'une part d'un ennemi (`KnownDanger.parts`) : une part de la carte (`EnemyThreat`), ou sa capacité contre une case
  * à une distance donnée (`ThreatMap.reachOf`), sans case de tir. `hit`, `mpGain` et `killed` la font relire à PT réduits (`withFewerTp`).
  */
-export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits">
+export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey">
 
 /** Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`) ; null : aucun dégât. */
 export type EnemyReach = (distance: number) => EnemyPart | null
@@ -446,6 +487,11 @@ export interface ThreatMapOptions {
 	 * aucun. La zone visée ne les lit pas.
 	 */
 	readonly bodies?: readonly ThreatBody[]
+	/**
+	 * Entités vivantes du combat à leur case actuelle, l'entité de la carte comprise (`CountedEntity`) : celles que compte un item multiplié
+	 * par le nombre de cibles (`targetCount`). Absent : aucune autre que moi. Lue seulement si un ennemi porte un tel item.
+	 */
+	readonly others?: readonly CountedEntity[]
 }
 
 export type TargetZoneOptions = ThreatMapOptions
@@ -684,6 +730,8 @@ interface PreparedEnemy {
 	readonly shooter: Shooter
 	/** PM gagnés par les configurations de l'option (toutes le même gain) ; 0 : option de base. */
 	readonly mpGain: number
+	/** Nombres de cibles de ses items multipliés lus par ses candidats (`targetCount`, `EnemyThreat.countKey`) ; "" : 1 chacun. */
+	readonly countKey: string
 	/**
 	 * Zone dont viennent les cases de tir (`shotCells`) : `enemy.reachable`, ou sa zone à PM + `mpGain`, sans les corps `removed` ; une option
 	 * de PM couverte par l'option de base (`covers`) ne garde que ses cases hors de la zone de base.
@@ -848,18 +896,25 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Boost
 		(rival.gain > variant.gain || rival.tpGain > variant.tpGain || rival.mpGain > variant.mpGain || rival.cost < variant.cost || other < index)))
 }
 
-/** `summoned` : la cible de la carte est un bulbe (cibles des features, `threatCandidate`). */
+/**
+ * `summoned` : la cible de la carte est un bulbe (cibles des features, `threatCandidate`). `counts` : nombre de cibles de chaque item
+ * multiplié (`targetCount`) ; absent : 1.
+ */
 function prepareVariant(
 	enemy: ThreatEnemy, { cost, gain, tpGain, mpGain }: BoostConfig, tp: number, indexOf: (item: ShotItem) => number, cuts: PrepareCuts,
-	summoned: boolean
+	summoned: boolean, counts: ReadonlyMap<ShotItem, number>
 ): PreparedVariant | null {
 	const tpLeft = Math.floor(tp - cost + tpGain)
 	const strength = enemy.strength + gain
 	const magic = enemy.magic ?? 0
 	const power = enemy.power ?? 0
+	const life = enemy.life ?? 0
+	const counted = counts.size > 0
+	const candidateOf = (item: ShotItem, isChip: boolean): ShotCandidate | null =>
+		threatCandidate(item, isChip, strength, summoned, magic, power, life, counted ? counts.get(item) ?? 1 : 1)
 	const found: PreparedWeapon[] = []
 	if (enemy.weapon !== null) {
-		const candidate = threatCandidate(enemy.weapon, false, strength, summoned, magic, power)
+		const candidate = candidateOf(enemy.weapon, false)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			found.push({ candidate, swapTp: 0, index: 0 })
 		}
@@ -869,7 +924,7 @@ function prepareVariant(
 		if (other === enemy.weapon || (enemy.weapon !== null && other.id === enemy.weapon.id)) {
 			continue
 		}
-		const candidate = threatCandidate(other, false, strength, summoned, magic, power)
+		const candidate = candidateOf(other, false)
 		if (candidate !== null && candidate.cost + WEAPON_SWAP_TP <= tpLeft &&
 			!found.some((entry) => entry.candidate.item.id === other.id)) {
 			if (found.length >= MAX_THREAT_WEAPONS) {
@@ -883,7 +938,7 @@ function prepareVariant(
 	const weapons = found.map((entry) => ({ ...entry, index: indexOf(entry.candidate.item) }))
 	const chips: ShotCandidate[] = []
 	for (const chip of enemy.chips) {
-		const candidate = threatCandidate(chip, true, strength, summoned, magic, power)
+		const candidate = candidateOf(chip, true)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			chips.push(candidate)
 		}
@@ -912,6 +967,92 @@ function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${MAX_THREAT_BOOSTS})`, `${cutOperations()} repli=puces en trop ignorées`)
 }
 
+/** Nombres de cibles d'une option (`targetCount`) : par item multiplié, leur clé, et les entités comptées (corps tués d'abord, `bodyOption`). */
+interface TargetCounts {
+	readonly counts: ReadonlyMap<ShotItem, number>
+	readonly key: string
+	readonly others: readonly CountedEntity[]
+}
+
+const NO_COUNTS: TargetCounts = { counts: new Map(), key: "", others: [] }
+
+/** Tireur vu par `targetCount` : id, case de départ, PM (gains compris), invocation ou non. */
+interface Caster { readonly id: number; readonly x: number; readonly y: number; readonly mp: number; readonly summoned: boolean }
+
+/** Décalages de la zone d'effet, centre compris, par clé `(dx + 64) * 128 + dy + 64`, par type de zone (`areaOffsets`). */
+const areaKeys = new Map<number, ReadonlySet<number>>()
+const offsetKey = (dx: number, dy: number): number => (dx + 64) * 128 + dy + 64
+
+function areaKeysOf(area: number, offsets: readonly AreaOffset[]): ReadonlySet<number> {
+	let keys = areaKeys.get(area)
+	if (keys === undefined) {
+		keys = new Set([offsetKey(0, 0), ...offsets.map(([dx, dy]) => offsetKey(dx, dy))])
+		areaKeys.set(area, keys)
+	}
+	return keys
+}
+
+/** Zones sans case autour de la case visée qui ne touchent qu'une entité : case seule (1), premier en ligne (13), absente. */
+const SINGLE_TARGET_AREAS: ReadonlySet<number | undefined> = new Set([undefined, 1, 13])
+
+/**
+ * Nombre de cibles d'un lancer de `item` qui atteint l'entité de (x, y) (`MULTIPLIED_BY_TARGETS`, moteur `Attack.applyOnCell` : entités
+ * vivantes de la zone que les cibles de la feature retiennent, elle comprise ; `EffectDamage` multiplie ses dégâts par ce nombre).
+ * Majorant, la plus grande valeur sur les cases visées T dont la zone contient (x, y) et que le tireur peut viser d'une case de sa zone
+ * (distance de T à son départ ≤ PM + portée max) : 1, plus les entités de `others` (hors `skip` et le tireur) dans la zone de T que ses
+ * cibles retiennent (alliées du tireur : `TARGET_ALLIES` ; les autres : `TARGET_ENEMIES` ; invocation ou non), plus le tireur si ses
+ * cibles le comptent (alliés et lanceur) et qu'une case de sa zone peut être dans celle de T (distance ≤ PM + rayon de la zone). Laser : les
+ * entités de la ligne ou de la colonne de (x, y) à moins de (portée max − portée min), le tireur si la portée min est 0. Zones « ennemis »
+ * et « alliés » (14, 15) ou inconnues : toutes les entités retenues. Case seule, premier en ligne : 1. Majorant aussi parce que les autres
+ * entités sont lues à leur case actuelle et qu'un effet non remplaçable déjà posé (que le moteur saute) n'est pas lu. Plusieurs features
+ * multipliées : la plus grande. `targets` illisible : toute entité compte. 1 sans feature multipliée qui atteint l'entité.
+ */
+export function targetCount(
+	item: ShotItem, summoned: boolean, x: number, y: number, caster: Caster, others: readonly CountedEntity[], skip: number
+): number {
+	const masks = multipliedTargets(item, summoned)
+	if (masks.length === 0) return 1
+	const info = infoOf(item)
+	const offsets = areaOffsets(info.area)
+	const laser = isLaser(info)
+	if (!laser && offsets.length === 0 && SINGLE_TARGET_AREAS.has(info.area)) return 1
+	const keys = offsets.length > 0 ? areaKeysOf(info.area!, offsets) : null
+	const radius = offsets.length > 0 ? Math.abs(offsets[offsets.length - 1]![0]) + Math.abs(offsets[offsets.length - 1]![1]) : 0
+	const maxRange = Number.isFinite(info.maxRange) ? info.maxRange : 0
+	const span = maxRange - Math.max(0, info.minRange)
+	let best = 1
+	for (const mask of masks) {
+		const keeps = (enemy: boolean, kind: boolean): boolean => mask < 0 ||
+			((mask & (enemy ? TARGET_ALLIES : TARGET_ENEMIES)) !== 0 && (mask & (kind ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0)
+		const self = keeps(true, caster.summoned) && (mask < 0 || (mask & TARGET_CASTER) !== 0)
+		const kept = others.filter((entity) => entity.id !== skip && entity.id !== caster.id && keeps(entity.enemy, entity.summoned))
+		let count = 0
+		if (laser) {
+			let row = 0
+			let column = 0
+			for (const entity of kept) {
+				if (entity.y === y && Math.abs(entity.x - x) <= span) row++
+				if (entity.x === x && Math.abs(entity.y - y) <= span) column++
+			}
+			count = Math.max(row, column) + (self && info.minRange <= 0 ? 1 : 0)
+		} else if (keys === null) {
+			count = kept.length + (self ? 1 : 0)
+		} else {
+			for (const [ox, oy] of [[0, 0] as AreaOffset, ...offsets]) {
+				const tx = x - ox
+				const ty = y - oy
+				const away = Math.abs(tx - caster.x) + Math.abs(ty - caster.y)
+				if (away > caster.mp + maxRange) continue
+				let inside = self && away <= caster.mp + radius ? 1 : 0
+				for (const entity of kept) if (keys.has(offsetKey(entity.x - tx, entity.y - ty))) inside++
+				count = Math.max(count, inside)
+			}
+		}
+		best = Math.max(best, 1 + count)
+	}
+	return best
+}
+
 /**
  * Options d'un ennemi (`PreparedEnemy`), une par gain de PM de ses configurations, par gain croissant : sans puce de PM, ses cases de tir
  * sont `enemy.reachable` ; avec un gain g, sa zone à PM + g, parcourue depuis sa case en ignorant l'entité de la carte (`ownerId`), comme
@@ -921,7 +1062,7 @@ function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
  */
 function prepareOptions(
 	enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, ownerId: number, withSplashLevels = true, bodies: readonly ThreatBody[] = [],
-	provider: ShotCellsProvider | null = null
+	provider: ShotCellsProvider | null = null, targets: TargetCounts = NO_COUNTS
 ): PreparedEnemy[] {
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const items: ShotItem[] = []
@@ -935,7 +1076,7 @@ function prepareOptions(
 	}
 	const variants: PreparedVariant[] = []
 	for (const config of boostVariants(enemy, tp, cuts)) {
-		const variant = prepareVariant(enemy, config, tp, indexOf, cuts, summoned)
+		const variant = prepareVariant(enemy, config, tp, indexOf, cuts, summoned, targets.counts)
 		if (variant !== null) {
 			variants.push(variant)
 		}
@@ -989,7 +1130,7 @@ function prepareOptions(
 		const ring = known !== null && prepared.every((variant) => known.variants.some((rival) => covers(rival, variant)))
 		const cells = [...zone.entries()].map((entry) => entry.cell)
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain, zone, killed: null, removed: NO_BODIES, moved: false, top: 0, variants: prepared, items, infos,
+			enemy, shooter, mpGain, countKey: targets.key, zone, killed: null, removed: NO_BODIES, moved: false, top: 0, variants: prepared, items, infos,
 			splash, minRange, maxRange, shotCells: ring ? cells.filter((cell) => known.zone.costAt(cell.x, cell.y) === null) : cells,
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -1002,7 +1143,7 @@ function prepareOptions(
 	const killing: PreparedEnemy[] = []
 	for (const option of options) {
 		for (const body of bodies) {
-			const found = bodyOption(option, body, provider, ownerId)
+			const found = bodyOption(option, body, provider, ownerId, targets.others)
 			if (found !== null) killing.push(found)
 		}
 	}
@@ -1019,13 +1160,21 @@ function prepareOptions(
  * ligne de vue redemandée sans lui (`Shooter.removed`). Majorant : le déplacement pour viser le corps n'est pas retiré de ses PM. Non
  * modélisés : un corps tué par deux items, ou par l'éclaboussure d'un item de zone ; le coup qui tue le corps et me touche aussi (laser).
  * Null : corps hors d'atteinte (distance au départ de l'ennemi > PM + portée), aucun item ne le tue, ou plus aucun tir sur moi.
+ * Item multiplié par le nombre de cibles : celui de la case du corps (`targetCount`, entités de `others` à leur case actuelle, moi compris).
  */
-function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCellsProvider, ownerId: number): PreparedEnemy | null {
+function bodyOption(
+	option: PreparedEnemy, body: ThreatBody, provider: ShotCellsProvider, ownerId: number, others: readonly CountedEntity[]
+): PreparedEnemy | null {
 	const { enemy, zone, items } = option
 	const start = zone.startCell
 	if (Math.abs(start.x - body.x) + Math.abs(start.y - body.y) > zone.mp + option.maxRange) return null
 	const magic = enemy.magic ?? 0
 	const power = enemy.power ?? 0
+	const life = enemy.life ?? 0
+	// Nombre de cibles de chaque item sur la case du corps (1 sans feature multipliée), par position dans `items` ; null : aucune entité lue.
+	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: start.x, y: start.y, mp: zone.mp, summoned: enemy.summoned === true }
+	const counts = caster === null ? null
+		: items.map((item) => multipliesTargets(item) ? targetCount(item, body.summoned, body.x, body.y, caster, others, body.id) : 1)
 	const relative = Math.min(100, Number.isFinite(body.relativeShield) ? body.relativeShield : 0)
 	const absolute = Number.isFinite(body.absoluteShield) ? body.absoluteShield : 0
 	// Toutes les cases de sa zone : celles d'une option de PM réduite à ses cases en plus (`prepareOptions`) comprises.
@@ -1044,9 +1193,9 @@ function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCells
 	for (const variant of option.variants) {
 		const strength = enemy.strength + variant.strengthGain
 		// Lancers qui tuent le corps avec des PT de reste (0 : aucun dans ses `uses` et ses PT) ; la géométrie n'est lue qu'ensuite.
-		const castsToKill = (item: ShotItem, isChip: boolean, uses: number, swap: number): number => {
+		const castsToKill = (item: ShotItem, index: number, isChip: boolean, uses: number, swap: number): number => {
 			let perCast = 0
-			for (const amount of threatCandidate(item, isChip, strength, body.summoned, magic, power)?.amounts ?? []) {
+			for (const amount of threatCandidate(item, isChip, strength, body.summoned, magic, power, life, counts?.[index] ?? 1)?.amounts ?? []) {
 				perCast += Math.max(0, amount * (1 - relative / 100) - absolute)
 			}
 			if (!(perCast > 0)) return 0
@@ -1056,14 +1205,14 @@ function bodyOption(option: PreparedEnemy, body: ThreatBody, provider: ShotCells
 		for (const weapon of variant.weapons) {
 			if (weapon.index >= items.length) continue // niveau d'éclaboussure : la même arme
 			const item = weapon.candidate.item
-			const casts = castsToKill(item, false, weapon.candidate.uses, weapon.swapTp)
+			const casts = castsToKill(item, weapon.index, false, weapon.candidate.uses, weapon.swapTp)
 			const killed = casts > 0 ? killVariant(variant, item, casts, weapon.swapTp, true) : null
 			if (killed !== null) variants.push(killed)
 		}
 		for (const chip of variant.chips) {
 			if (chip.index >= items.length) continue
 			const item = chip.candidate.item
-			const casts = castsToKill(item, true, chip.candidate.uses, 0)
+			const casts = castsToKill(item, chip.index, true, chip.candidate.uses, 0)
 			const killed = casts > 0 ? killVariant(variant, item, casts, 0, false) : null
 			if (killed !== null) variants.push(killed)
 		}
@@ -1626,9 +1775,54 @@ function bestThreat(
 		...(prepared.killed === null ? {} : { killed: prepared.killed.id, killTp: variants[bestVariant]!.killTp }),
 		...(best.later === undefined ? {} : { later: best.later }),
 		hit: bestHit,
-		...(best.hits === undefined ? {} : { hits: best.hits })
+		...(best.hits === undefined ? {} : { hits: best.hits }),
+		...(prepared.countKey === "" ? {} : { countKey: prepared.countKey })
 	}
 }
+
+/**
+ * Options d'un ennemi par case (`buildThreatMap`) : celles de base, ou, s'il porte un item multiplié par le nombre de cibles, celles des
+ * nombres de cibles de la case (`targetCount`, une option par clé de nombres, bâtie au premier besoin). `optionsAt` : options de la case.
+ */
+interface EnemyOptions {
+	readonly base: readonly PreparedEnemy[]
+	at(cell: Cell): readonly PreparedEnemy[]
+	/** Options d'une clé de nombres (`EnemyThreat.countKey`) ; "" : celles de base. */
+	of(key: string): readonly PreparedEnemy[]
+}
+
+function enemyOptions(
+	base: PreparedEnemy[], me: Entity, provider: ShotCellsProvider, bodies: readonly ThreatBody[], others: readonly CountedEntity[]
+): EnemyOptions {
+	const summoned = me.summoned === true
+	const counted = base[0]!.items.filter((item) => multiplierOf(item, summoned))
+	if (counted.length === 0) return { base, at: () => base, of: () => base }
+	const enemy = base[0]!.enemy
+	let mp = enemy.reachable.mp
+	for (const option of base) mp = Math.max(mp, option.zone.mp)
+	const start = enemy.reachable.startCell
+	const caster: Caster = { id: enemy.id, x: start.x, y: start.y, mp, summoned: enemy.summoned === true }
+	const byKey = new Map<string, PreparedEnemy[]>([["", base]])
+	const of = (key: string): readonly PreparedEnemy[] => {
+		let found = byKey.get(key)
+		if (found === undefined) {
+			const values = key.split(",").map(Number)
+			const counts = new Map(counted.map((item, i) => [item, values[i] ?? 1]))
+			found = prepareOptions(enemy, { weapons: 0, boosts: 0 }, summoned, me.id, true, bodies, provider, { counts, key, others })
+			byKey.set(key, found)
+		}
+		return found
+	}
+	return {
+		base, of,
+		at: (cell) => {
+			const values = counted.map((item) => targetCount(item, summoned, cell.x, cell.y, caster, others, me.id))
+			return of(values.every((value) => value === 1) ? "" : values.join(","))
+		}
+	}
+}
+
+const multiplierOf = (item: ShotItem, summoned: boolean): boolean => multipliesTargets(item) && multipliedTargets(item, summoned).length > 0
 
 /**
  * Carte de danger de `me` : pour chaque case que je peux atteindre (`myReachable`, case actuelle incluse),
@@ -1650,14 +1844,16 @@ export function buildThreatMap(
 ): ThreatMap {
 	const provider = options.provider ?? new GeometricShotCells()
 	const budget = { pairs: 0, max: options.maxPairs ?? MAX_THREAT_PAIRS }
-	const prepared: PreparedEnemy[][] = []
+	const prepared: EnemyOptions[] = []
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	let inputsTruncated = myReachable.truncated
+	const bodies = options.bodies ?? []
+	const others = options.others ?? []
 	for (const enemy of enemies) {
-		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, true, options.bodies ?? [], provider)
+		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, true, bodies, provider, { ...NO_COUNTS, others })
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
 		if (item.length > 0) {
-			prepared.push(item)
+			prepared.push(enemyOptions(item, me, provider, bodies, others))
 		}
 	}
 	const label = options.label ?? "carte de danger"
@@ -1670,7 +1866,7 @@ export function buildThreatMap(
 	const cells = new Map<number, Cell | null>()
 	const known = options.known ?? null
 	// Options de chaque ennemi sans des corps (`withoutBodies`), par corps retirés puis par ennemi : bâties au premier besoin.
-	const freedOptions = new Map<string, Map<number, FreedOption[]>>()
+	const freedOptions = new Map<string, Map<string, FreedOption[]>>()
 	evaluation:
 	for (const candidate of myReachable.entries()) {
 		// Case de la carte du tour : la part de chaque ennemi ne dépend que de la case (pas de ma zone) ; aucune paire de plus.
@@ -1690,7 +1886,7 @@ export function buildThreatMap(
 		let danger = 0
 		const breakdown: EnemyThreat[] = []
 		for (const item of prepared) {
-			const threat = optionsThreat(item, candidate.cell, provider, budget, cells)
+			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, provider, budget, cells)
 			if (threat === "aborted") {
 				truncated = true
 				cause = "pairs cap"
@@ -1718,8 +1914,8 @@ export function buildThreatMap(
 		lineOfSightCalls: provider.lineOfSightCalls ?? 0,
 		candidateCells: myReachable.size
 	}, (threat, less) => {
-		const item = prepared.find((entry) => entry[0]!.enemy.id === threat.enemyId)
-			?.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1))
+		const item = prepared.find((entry) => entry.base[0]!.enemy.id === threat.enemyId)?.of(threat.countKey ?? "")
+			.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1))
 		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
 	}, (cell, gone) => {
 		const entry = byKey.get(cellKey(cell))
@@ -1730,19 +1926,22 @@ export function buildThreatMap(
 		const extra = { pairs: 0, max: budget.max }
 		let changed = false
 		const parts: EnemyThreat[] = []
-		for (const options of prepared) {
-			const id = options[0]!.enemy.id
+		for (const enemy of prepared) {
+			const id = enemy.base[0]!.enemy.id
 			if (gone.some((body) => body.id === id)) continue
+			// Nombres de cibles de la case (les corps de `gone` y restent comptés : majorant).
+			const options = enemy.at(cell)
+			const optionsKey = `${id}:${options[0]?.countKey ?? ""}`
 			let best = entry.breakdown.find((threat) => threat.enemyId === id) ?? null
 			if (options.some((option) => option.top > (best?.damage ?? 0))) {
-				let freed = rebuilt.get(id)
+				let freed = rebuilt.get(optionsKey)
 				if (freed === undefined) {
 					freed = []
 					for (const option of options) {
 						const without = withoutBodiesOption(option, gone, me.id)
 						if (without !== null) freed.push(without)
 					}
-					rebuilt.set(id, freed)
+					rebuilt.set(optionsKey, freed)
 				}
 				for (const { option, near, moved } of freed) {
 					const floor = best?.damage ?? 0
@@ -1759,7 +1958,8 @@ export function buildThreatMap(
 	}, (enemyId) => {
 		let found = reaches.get(enemyId)
 		if (found === undefined) {
-			const options = prepared.find((entry) => entry[0]!.enemy.id === enemyId)?.filter((option) => option.killed === null) ?? []
+			// Options de base (fiche 208) : un item multiplié par le nombre de cibles y compte 1 cible, la case simulée n'en dit pas plus.
+			const options = prepared.find((entry) => entry.base[0]!.enemy.id === enemyId)?.base.filter((option) => option.killed === null) ?? []
 			reaches.set(enemyId, found = options.length === 0 ? null : reachOfOptions(options))
 		}
 		return found
@@ -1896,8 +2096,9 @@ function prepareZone(prepared: PreparedEnemy, patterns: boolean): ZoneEnemy {
 			if (exists) {
 				for (let i = 0; i < infos.length; i++) {
 					const info = infos[i]!
-					const hit = distance >= info.minRange && distance <= info.maxRange &&
-						(!patterns || isCellInLaunchPattern(info.launchType, dx, dy))
+					// Laser de portée min 0 : sa colonne vers +y est dans la classe des lignes quel que soit son motif (`laserOwnCell`).
+					const hit = distance >= info.minRange && distance <= info.maxRange && (!patterns ||
+						isCellInLaunchPattern(info.launchType, dx, dy) || (offset === OFFSET_LINE && isLaser(info) && laserOwnCell(info, 0, distance)))
 					hits[i] = hit
 					if (hit) {
 						signature += weights[i]!

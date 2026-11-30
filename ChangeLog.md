@@ -4,13 +4,13 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
 - 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
 - 2026-11-30 — Livre : au-delà du dernier tour simulé, la prochaine invocation compte au tour où la puce est prête : invoquer tôt la libère plus tôt (fiche 124).
 - 2026-11-30 — Livre : un bulbe invoqué vaut aussi les dégâts qu'il prend à ma place, 5,8 % de ma perte attendue par tour (leurre mesuré, fiche 124).
 - 2026-11-30 — Livre : la protéine du bulbe invoqué vaut les dégâts que je prévois quand le bulbe la lance : 4,5 au lieu de 17,8 à 25 cases (fiche 124).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
-- 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance, fiche 114).
-- 2026-11-30 — Journal : au tour suivant, le danger prévu pour la case du tour 2 simulé est relu sur la carte réelle (fiche 114).
+- 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).
 - 2026-11-30 — Livre : le soin attendu d'un ennemi tient dans ses PT (meilleur soin par PT d'abord) ; un soigneur garde de quoi tirer (fiche 211).
 - 2026-11-30 — Livre : un ennemi que mon plan tue ne bouche plus le chemin ni la vue des autres, ma case finale est relue sans son corps (fiche 210).
 - 2026-11-30 — Carte de danger : un allié ou un bulbe qu'un item de l'ennemi tue d'abord (PT payés) ne bouche plus sa vue ni son chemin (fiche 210).
