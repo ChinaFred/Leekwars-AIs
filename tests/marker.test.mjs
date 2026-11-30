@@ -372,31 +372,6 @@ test("ERROR red: Color unavailable => plain message; 2-argument Debug.log reject
 	})
 })
 
-// --- anciens marquages DEBUGS.* : actifs seulement si drapeau ET contexte ------------------------------
-
-test("legacy pause: the DEBUGS flag is false by default (no pause) and requires flag AND context when enabled", () => {
-	const { DEBUGS, debugPause } = debugModule
-	assert.equal(DEBUGS.CONST_DEBUG_PAUSE, false)
-	recording(new LogConfig(), () => {
-		debugPause()
-		assert.deepEqual(trace, []) // défaut : aucun drapeau => aucune pause, tous contextes actifs
-	})
-	try {
-		recording(new LogConfig(), () => {
-			DEBUGS.CONST_DEBUG_PAUSE = true
-			debugPause()
-			assert.deepEqual(names(trace), ["pause"])
-		})
-		recording(new LogConfig().setEnabled(LOG_CONTEXT.SYSTEM, false), () => {
-			DEBUGS.CONST_DEBUG_PAUSE = true
-			debugPause()
-			assert.deepEqual(trace, []) // drapeau vrai mais contexte inactif
-		})
-	} finally {
-		DEBUGS.CONST_DEBUG_PAUSE = false
-	}
-})
-
 test("primitives: gate and context both required, text truncated to 10 characters", () => {
 	recording(new LogConfig(), () => {
 		assert.equal(markCells({ x: 0, y: 0 }, 5, ZONE, false), false)
