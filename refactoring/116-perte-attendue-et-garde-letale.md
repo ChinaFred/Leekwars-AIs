@@ -10,7 +10,7 @@ depend_de: [04, 01]
 parallele_avec_precedente: non
 autres_couloirs: [ENN, EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 116 · Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats
 

@@ -29,7 +29,7 @@ function passive(idle) {
 }
 const east = at(cells[ENEMY_CORNER].x + 1, cells[ENEMY_CORNER].y)
 const OTHER = east && !east.obstacle ? east.id : at(cells[ENEMY_CORNER].x, cells[ENEMY_CORNER].y + 1).id
-const KASSBI = new LeekProfile({ attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 })
+const KASSBI = new LeekProfile({ attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 })
 /** Distance de marche à la zone de tir de Kassbi (machine_gun, neutrino, ice, rock), aides du monde : BFS indépendant du livre. */
 const walkOf = (enemy) => walkDistances(firingZone(enemy), [enemy])
 

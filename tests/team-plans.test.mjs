@@ -20,7 +20,7 @@ const { executeTacticalPlan } = await import("../dist/Classes/Plannification/Tac
 
 const KAMIKAZE = { attack: 1, kill: 0.5, defense: 0, shield: 0, selfHeal: 0, allyHeal: 1, allyBoost: 1, progress: 1.25, survival: 0 }
 /** Poids de Kassbi et du subalterne (`Main/`), et ceux du soigneur Poireautecteur (soin perso et allié à 2). */
-const KASSBI = { attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 }
+const KASSBI = { attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 }
 const HEALER = { ...KASSBI, selfHeal: 2, allyHeal: 2 }
 /** Annonce de profil telle qu'elle voyage (`TeamProfiles.ts`) : étiquette puis les 9 poids, dans l'ordre de `DEFAULT_PLAN_WEIGHTS`. */
 const announcement = (w) => ["kassbi-profile-1", w.attack, w.kill, w.defense, w.shield, w.selfHeal, w.allyHeal, w.allyBoost, w.progress, w.survival]
@@ -709,7 +709,7 @@ test("leader: an announced profile is kept from one turn to the next once its me
 		assert.deepEqual(profiles.announcedProfile(ally.id)?.weights, new LeekProfile(HEALER).weights, `turn ${3 + i}\n${teamLines(lines)}`)
 		const logged = lines.filter((text) => text.startsWith("[Team] profile of #9 announced: "))
 		assert.deepEqual(logged, i === 0 ? ["[Team] profile of #9 announced: " +
-			"attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"] : [], `turn ${3 + i}`)
+			"attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"] : [], `turn ${3 + i}`)
 	})
 })
 

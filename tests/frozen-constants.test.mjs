@@ -21,7 +21,7 @@ const profileLine = (entry) => {
 	// La ligne porte ensuite « : depth …, work units … » (variable) : on ne compare que les poids.
 	return lines.find((text) => text.startsWith("[Book] profile weights"))?.split(": ")[0]
 }
-const KASSBI_PROFILE = "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+const KASSBI_PROFILE = "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
 
 test("profile weights: Kassbi and its subordinate share the same literal profile", () => {
 	assert.equal(profileLine(kassbi), KASSBI_PROFILE)

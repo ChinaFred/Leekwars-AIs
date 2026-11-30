@@ -2,12 +2,12 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
-import { DEFAULT_PLAN_WEIGHTS, OBJECTIVES, objectiveOf } from "../dist/Classes/Plannification/BookObjective.js"
+import { DAMAGE_TAKEN_FRACTION, DEFAULT_PLAN_WEIGHTS, OBJECTIVES, objectiveOf } from "../dist/Classes/Plannification/BookObjective.js"
 import { MIN_SAFE_DISTANCE, shouldHeal, shouldHealWithThreat, shouldHide, shouldShield } from "../dist/Classes/Plannification/TacticalScore.js"
 
 test("profile: plan weights replace the aggression; missing, negative or non-finite weights take the default", () => {
 	assert.deepEqual(new LeekProfile().weights, DEFAULT_PLAN_WEIGHTS)
-	assert.deepEqual(DEFAULT_PLAN_WEIGHTS, { attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 })
+	assert.deepEqual(DEFAULT_PLAN_WEIGHTS, { attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 })
 	const custom = new LeekProfile({ attack: 2, selfHeal: 0, defense: -1, allyHeal: Number.NaN })
 	assert.deepEqual(custom.weights, { ...DEFAULT_PLAN_WEIGHTS, attack: 2, selfHeal: 0 })
 	assert.equal("aggression" in custom, false)
@@ -46,7 +46,9 @@ test("book objective: each outcome term is scaled by its weight; the default wei
 	const only = (key) => objectiveOf({ attack: 0, kill: 0, defense: 0, shield: 0, selfHeal: 0, allyHeal: 0, allyBoost: 0, progress: 0, survival: 1, [key]: 2 })
 	assert.equal(only("attack").score(turn({ damage: 10, kills: true })), 20)
 	assert.equal(only("kill").score(turn({ damage: 10, kills: true })), 20)
-	assert.equal(only("defense").score(turn({ exposed: 10 })), -20)
+	// Défense : prix d'un PV que je m'attends à perdre (perte attendue = fraction × exposition, fiche 116).
+	assert.equal(only("defense").score(turn({ exposed: 10 })), -2 * DAMAGE_TAKEN_FRACTION * 10)
+	assert.equal(objectiveOf(DEFAULT_PLAN_WEIGHTS).expectedLoss(10), DAMAGE_TAKEN_FRACTION * 10)
 	assert.equal(only("shield").score(turn({ shield: 10 })), 20)
 	assert.equal(only("selfHeal").score(turn({ heal: 10, allyHeal: 7 })), 20)
 	assert.equal(only("allyHeal").score(turn({ heal: 10, allyHeal: 7 })), 14)

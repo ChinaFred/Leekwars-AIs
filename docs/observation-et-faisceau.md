@@ -155,8 +155,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après
      tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est jamais létal.
 3. **Score d'un tour** (poids de Kassbi) :
-   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 0,5 × danger exposé + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
-   seulement si le tour n'inflige aucun dégât ; dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
+   `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
+   seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), 0,5 × danger exposé
+   (`DAMAGE_TAKEN_FRACTION`) ; ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il
+   tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
    **Progrès** : pas de MARCHE gagnés vers la zone de tir (`walkOf`, `BookWalk.ts`), cases d'où un item du livre (recharges et PT
    ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure).
@@ -184,7 +186,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 ### Passage au tour simulé suivant
 
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore
-actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 50 % du danger exposé et du poison qui tombe à ce tour, + soin),
+actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire,
+`HIT_LOSS_FRACTION`, mesurée sur J2 ; + soin),
 les recharges, les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
@@ -265,6 +268,10 @@ Lignes de journal (contexte `planning`, sauf mention) :
   cible ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>)` : invocation de l'étape et sa
   valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle.
+- `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>` (juste après `[Book] chosen`) :
+  part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`),
+  danger retenu (morts retirés, coffres compris) et exposition. Relevé de la perte attendue : le subi par ennemi se lit dans `fight.json`
+  (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
   (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).
@@ -353,6 +360,7 @@ Exemple : combat 55029810, tour 2 (lignes abrégées).
 [Book] profile weights attack 1, ...: depth 1, 5 plans    faisceau, une seule profondeur
 [Book] beam 79.5: [340>340 flame+flash+spark dmg 204.1 heal 0.0 danger 249.3 s 79.5]
 [Book] chosen: [340>340 flame+flash+spark ...]           plan retenu
+[Book] danger by enemy at 340: ... #1 leek 249.3; ...    part de chaque ennemi sur la case finale
 [Tactical] phase before action {"phase":"approach",...}  déplacement
 [Tactical] phase before action {"phase":"offensive chip","chip":"flame",...}
 [History] T2 TP 10/10 MP 4/5 dealt 186 taken 0 ...       ce qui s'est vraiment passé
