@@ -16,7 +16,10 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
 
 - **Prochaines fiches :** FSC 122 (victoire avec bulbes ennemis), puis 110, 111, 112 ; ENN 204 ; EQP 306 est fait, 307 attend 115.
-  **Attente :** l'analyse des 19 combats de J1 (47 % de victoires contre 70 % avant), avant tout nouveau déploiement.
+  **Analyse des 19 combats de J1 faite (30 novembre, agent `stratege`)** : rien ne montre que J1 ait fait régresser Kassbi
+  (Fisher p = 0,20 ; adversaires de talent 453 contre 413 ; décisions identiques à `7ed890c` dans 88 % des tours rejoués ; aucune
+  défaite due à J1). Trois failles anciennes inscrites : 113 élargie (soigneur, passée en P1), 204 élargie (poison tick par tick),
+  nouvelle fiche 123 (boost au-delà de l'horizon).
 - **Questions des agents à poser :** fiche 109 (formule du contact pour un boost d'allié ; quelle fiche corrige le terme protéine
   de `summonValue`) ; fiche 203 (Kassbi moins prudent : regarder d'abord les dégâts subis).
 - **Bloquées :** 304 (attend des combats avec `[Bulb] ops`), 305 (attend 304), 307 (attend 115).

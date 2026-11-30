@@ -753,3 +753,11 @@ _apres("121", id="122", slug="victoire-avec-bulbes-ennemis", couloir="FSC", prio
 for _i in ("108", "109", "203", "303"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("302")["etat"] = "1er commit fait (cible gardée jusqu'à 308)"
+
+
+# ---------------------------------------------------------------- fiche ouverte après l'analyse des combats de J1 (30/11)
+_apres("122", id="123", slug="boost-credite-au-dela-de-l-horizon", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+	titre="Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau",
+	par="Non : même couloir, une fiche à la fois.", dep=["105", "111"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("113")["prio"] = "P1"
+_fiche("113")["titre"] = "Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts"

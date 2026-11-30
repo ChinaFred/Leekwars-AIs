@@ -32,6 +32,24 @@ Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes l
 
 La carte de danger ignore quatre termes des dégâts ennemis du moteur. Le plus lourd : la vulnérabilité posée par le fusil à pompe adverse (combat 55085491 tour 3 : 386 PV subis pour un danger annoncé de 379,6), qui fait que le danger n'est plus un majorant.
 
+
+## Ajout du 30 novembre 2026 : le poison est mal placé dans le temps
+
+L'analyse des 19 combats de J1 ajoute un écart à cette fiche, de la même famille que le poison des armes mixtes.
+
+- **Mesuré** (55102850 contre Mandarinne2, magie 200, Venin, tour 6) : danger maximal 209,1 avec J1, 77,4 avec `7ed890c`. J1
+  compte 2 tirs de double_gun (51,6) plus le Venin entier (17,5 × 3 tours × 3 = 157,5) ; `7ed890c` comptait 3 tirs de double_gun
+  et oubliait le Venin (recharge). Subi réellement au tour ennemi suivant : 154 (48 directs, 47 du 1er tick de Venin, 59 du poison des
+  balles de double_gun).
+- **Cause** : `purePoisonOf` (`ShotPlan.ts`) somme le poison sur tous ses tours et vaut 0 pour une arme qui a aussi des dégâts
+  directs ; ce total sert à la limite létale du tour et au terme defense.
+- **Correction** : un poison, de puce ou d'arme, compte dans la carte pour le seul tick qui tombe avant mon prochain tour ; les ticks
+  suivants sont retirés de mes PV simulés aux tours 2 et 3. Monde de test : magie 200, force 20, 12 PT, Venin + double_gun : une case
+  à portée vaut 167,1.
+- **Risque** : danger plus bas face au Venin (209 devient 167), plus haut face aux armes à poison (77 devient 167).
+- **Indicateur** : rapport entre le danger de la case finale et les PV perdus au tour suivant, face aux ennemis à poison
+  (aujourd'hui 1,36 ; viser 0,9 à 1,1).
+
 ## Constats vérifiés
 
 Chaque constat a été établi par l'étude du 29 novembre 2026 (commit `791ed05`), puis vérifié de façon contradictoire. Les numéros de ligne valent pour ce commit : les relire avant de modifier.

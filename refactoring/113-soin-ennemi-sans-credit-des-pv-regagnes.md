@@ -2,7 +2,7 @@
 id: "113"
 titre: "Le soin simulé de l'ennemi ne rend plus l'attente rentable"
 couloir: FSC
-priorite: P2
+priorite: P1
 moteur: fable
 reflexion: high
 taille: M
@@ -31,6 +31,27 @@ Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes l
 ## Mission
 
 Les PV que l'ennemi regagne par soin simulé sont crédités de nouveau comme dégâts utiles aux tours suivants : plus l'ennemi se soigne, plus attendre vaut. Ne créditer que les PV que l'ennemi avait au tour réel.
+
+
+## Ajout du 30 novembre 2026 : ce que les combats de J1 montrent
+
+L'analyse des 19 combats de J1 (agent `stratege`) élargit cette fiche. Contre un soigneur, le score compte les dégâts **bruts** :
+le terme attack vaut `w.attack * o.damage` (`BookObjective.ts`), et le soin ennemi simulé ne sert qu'aux PV simulés, donc à la
+mise à mort. Une pique de 94 contre un soin de 79 est créditée 94 à chaque tour, alors qu'elle n'avance que de 15 PV.
+
+- **Mesuré.** 55102661 (nul en 64 tours contre Arcasaur) : 5 366 dégâts infligés, 4 941 soignés (92 %) ; du tour 3 au tour 49,
+  `[Book] chosen: [460>460 spark+spark+spark dmg 93.9 … danger 100.8 s 68.7]` avec `enemy heal per simulated turn: Arcasaur #1 79.0`,
+  312 PM inutilisés sur 320. 55102869 (nul) : 2 056 contre 1 952. 55102865 (défaite) : 1 752 contre 1 060. Même chose sous `7ed890c`
+  (55098052 : 2 318 contre 2 202). J1 n'est pas en cause.
+- **Correction à faire avec celle de la mission** : le terme attack d'un tour vaut la baisse nette des PV de la cible après sa
+  phase de soin simulée (dégâts utiles moins PV regagnés, plafonnés aux PV manquants : `nextState` calcule déjà ce nombre). Une
+  correction du modèle lu par le score, sans seuil.
+- **Test de régression attendu** : cible de 447 PV, soin simulé de 79, pique sans ligne de vue de 94 depuis une case sûre, salve de
+  257 possible au tour suivant après un déplacement. Aujourd'hui la pique ; après, le placement puis la salve.
+- **Risque** : un soin attendu surestimé rend tout tir nul et Kassbi attend ; un nul de 64 tours peut devenir une défaite. Mesurer
+  sur le banc de rejeu avant de livrer.
+- **Indicateurs en combat** : nombre de nuls et de combats de 40 tours ou plus (2 sur 19 avec J1) ; part des dégâts reprise par le
+  soin adverse.
 
 ## Constats vérifiés
 
