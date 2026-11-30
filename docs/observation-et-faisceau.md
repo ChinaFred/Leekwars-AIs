@@ -32,6 +32,8 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    (rang `turnOrder` lu une fois par entité, ordre cyclique ; fiche 212) aura bougé : ni ses chemins ni sa vue ne passent par sa case
    (corps parti, `departureOf`). Un corps de mon camp qui joue après lui et qu'un de ses items tue d'abord (lancers payés en PT) ne bouche
    plus ni sa vue ni ses chemins (`bodyOption`). Carte d'un bulbe, à son tour : même règle, depuis lui (seule carte d'allié depuis la fiche 305).
+   Collatéral (fiche 215) : la carte rend à la demande (`ThreatMap.collateralAt`, calculé pour la case lue) les PV que les coups ennemis qui me
+   visent ôtent à mes entités amies (zone d'une case visée, ligne du laser), hors du danger ; une entité qui joue entre moi et le tireur n'y est pas comptée.
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
    cibles (`targetEnemies`), les positions ceux de tous les vivants.
