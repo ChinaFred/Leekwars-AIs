@@ -744,3 +744,9 @@ _apres("120", id="121", slug="exactitude-generique-des-items", couloir="FSC", pr
 		"Pour le constat sur mes boucliers, faire les étapes 2 et 3 (crédit coup par coup) ; l'étape 1 est faite par la fiche 112.",
 		"Pour la seconde carte du boost de PM, la reprise des cases connues est faite sans condition sur l'équipement (la variante « seulement si une puce de PM revient » est écartée)."])
 _fiche("112")["etat"] = "à faire (entière)"
+
+
+# ---------------------------------------------------------------- fiche ouverte à la demande de l'éleveur (30/11, question 4)
+_apres("121", id="122", slug="victoire-avec-bulbes-ennemis", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent",
+	par="Non : même couloir. À faire après la 109, avant la 110.", dep=["102"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

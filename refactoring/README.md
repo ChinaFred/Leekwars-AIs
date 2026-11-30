@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-45 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+46 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -102,6 +102,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | à faire |
+| [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 

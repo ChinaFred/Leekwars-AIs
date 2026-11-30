@@ -67,8 +67,8 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
   qui rend une recherche coupée moins coûteuse, puis juger sur un combat d'éleveur.
 - **Fiche 05.** `debugPause` et `DEBUGS.CONST_DEBUG_PAUSE` n'ont plus aucun appelant dans `src/` ; ils sont gardés faute de
   réponse. Les retirer, ou vous en servez-vous à la main ?
-- **Fiche 102.** Faut-il une fiche pour que la victoire soit aussi reconnue quand le dernier poireau ennemi meurt alors qu'un de
-  ses bulbes est encore une cible vivante ?
+- **Fiche 102 : répondu.** Une fiche est ouverte (122) : tuer le dernier poireau ennemi gagne le combat, ses bulbes meurent avec
+  lui (moteur : `Entity.die()`, bloc « Kill summons »).
 - **Fiche 03.** Un combat à deux de nos poireaux est rangé sous « Kassbi + Poireautecteur », sans être crédité à chacun.
 - **Fiche 06.** Budgets choisis par l'agent : 260 lignes pour `docs/repli-gele.md`, 400 pour `docs/observation-et-faisceau.md`.
 

@@ -34,8 +34,7 @@ Il l'a demandé le 30 novembre. Poser la suivante seulement après la réponse �
    changement d'équipement (règle ajoutée au contrat). Les défauts autrefois différés sont dans la fiche 121.
 3. ~~Déployer J0 ou J1 ?~~ **Réponse : déployer J1** (fait le 30 novembre, `leek-20261130-0926`). Prochain déploiement après une
    vingtaine de combats de J1 : le reste de la branche, avec un combat d'éleveur pour juger la 301.
-4. **Fiche 102 :** faut-il une fiche pour reconnaître la victoire quand le dernier poireau ennemi meurt alors qu'un de ses
-   bulbes est encore une cible vivante ?
+4. ~~Fiche 102 : une fiche pour la victoire avec bulbes ennemis vivants ?~~ **Réponse : oui**, fiche 122 (couloir FSC, après la 109).
 5. **Fiche 301, détail :** si `farmerID` ne se lit pas en combat, nos propres bulbes restent « à nous » (choix de l'agent ; la
    fiche prévoyait « rien n'est à nous »). Convient-il ?
 6. **Fiche 04 :** le banc rejoue le vrai `turn()` et valide aussi la ligne `[History]` (plus strict que la fiche). Garder ?
