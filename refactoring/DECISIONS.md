@@ -45,6 +45,27 @@ recommandation (fiches 05, 302, 304 et 305).
 | [307](307-approche-passive-jugee-par-le-score.md) | Le facteur de passivité (poids du danger plein jusqu'à 2 tours passifs, moitié au 3e, nul au 4e) entre-t-il dans le score du livre comme hypothèse de modèle documentée, ou est-ce un seuil de trop ? La sonde montre que le livre traverse déjà la zone exposée sans lui quand le faisceau est assez large (44,9 à largeur 20). À poids nul, seule la garde létale (danger ≥ mes PV) remplace l'ancienne garde à 0,75 × mes PV. | Commencer sans le facteur de passivité : mesurer sur le banc le livre avec l'éclaireur (fiche 115) et le progrès en distance de marche, et n'ajouter le facteur que si le livre reste passif. |
 | [401](401-repli-gele-deux-correctifs.md) | `TacticalStagnation.ts` reste-t-il gelé, comme le dit le contrat, ou sort-il du gel comme le propose le constat 3 (il est appelé par l'approche passive avant le livre) ? | Il reste gelé ; la fiche 307 retire son appel du chemin principal. |
 
+## Jalons atteints sur la branche d'intégration
+
+| Jalon | Commit | Contenu | Validation |
+|---|---|---|---|
+| J0 | `942bb1b` | Fiches 02, 03, 04, 06, 07 : aucun changement de jeu | Types, suite complète, 141 tests Python |
+| J1 | `f16127e` | Fiches 101, 102, 103, 201, 306, 401 | Types, suite complète ; banc : tour 1 changé dans 167 états validés sur 899 de la version `7ed890c` |
+
+Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalon.
+
+## Questions nées de l'exécution
+
+- **Fiche 301 (développée, non intégrée).** Les 21 combats à deux poireaux de la version `7ed890c` nuancent l'étude, qui ne
+  disposait que d'un combat : 97 plans du chef sur 167 lus par Poireautecteur ont été exécutés tels quels (58 %), et ces tours ne
+  lui coûtent que 13 % de ses opérations en médiane. Quand il cherche seul (1 M d'opérations), sa recherche est coupée dans 64
+  tours sur 112. En face, le plan d'un poireau coûte à Kassbi 0,62 M en médiane (24 % de ses opérations) et 69 plans de bulbe
+  sont sautés faute de place. La branche `refactoring/301-…` applique la décision du 30 novembre ; elle attend une confirmation.
+- **Fiche 102.** Faut-il une fiche pour que la victoire soit aussi reconnue quand le dernier poireau ennemi meurt alors qu'un de
+  ses bulbes est encore une cible vivante ?
+- **Fiche 03.** Un combat à deux de nos poireaux est rangé sous « Kassbi + Poireautecteur », sans être crédité à chacun.
+- **Fiche 06.** Budgets choisis par l'agent : 260 lignes pour `docs/repli-gele.md`, 400 pour `docs/observation-et-faisceau.md`.
+
 ## Sans fiche : à décider aussi
 
 - **Pénalité de fuite sans tir** (`penalizeFleeNoShot`). La fiche 101 corrige son bug ; aucune fiche ne la supprime. C'est une règle posée à côté du score. Recommandation : la décider avec la fiche 307, quand l'approche est portée par le score.

@@ -78,9 +78,9 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [101](101-correctifs-surs-du-livre.md) | Quatre correctifs sûrs du livre (plan de soutien jeté, coupure avec bulbe, nom de groupe, pénalité de fuite) | P1 | Sonnet | `high` | oui | 02, 06 | S | à faire |
-| [102](102-rang-de-victoire-au-tour-joue.md) | Une mise à mort certaine du dernier ennemi passe devant toute autre étape | P1 | Fable | `high` | non | 101 | S | à faire |
-| [103](103-departage-des-etapes-gagnantes.md) | Entre deux étapes gagnantes, garder celle dont le jet minimal tue | P1 | Opus | `high` | non | 102 | S | à faire |
+| [101](101-correctifs-surs-du-livre.md) | Quatre correctifs sûrs du livre (plan de soutien jeté, coupure avec bulbe, nom de groupe, pénalité de fuite) | P1 | Sonnet | `high` | oui | 02, 06 | S | fait |
+| [102](102-rang-de-victoire-au-tour-joue.md) | Une mise à mort certaine du dernier ennemi passe devant toute autre étape | P1 | Fable | `high` | non | 101 | S | fait |
+| [103](103-departage-des-etapes-gagnantes.md) | Entre deux étapes gagnantes, garder celle dont le jet minimal tue | P1 | Opus | `high` | non | 102 | S | fait |
 | [104](104-perf-du-livre-trois-economies-exactes.md) | Trois économies d'opérations exactes dans le livre | P1 | Opus | `high` | non | 02, 06 | M | à faire |
 | [105](105-pt-pm-de-base-des-tours-simules.md) | Les tours simulés partent des PT et PM pleins, pas de ce qu'il me reste | P2 | Sonnet | `high` | non | 02, 06 | S | à faire |
 | [106](106-plan-vide-execute-sans-repli.md) | Quand le meilleur enchaînement commence par attendre, exécuter ce choix au lieu d'appeler le repli gelé | P1 | Fable | `high` | non | 102, 04 | M | à faire |
@@ -103,7 +103,7 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [201](201-recharge-exacte-des-puces-ennemies.md) | Lire la recharge exacte des puces ennemies | P1 | Opus | `high` | oui | 02, 06 | S | à faire |
+| [201](201-recharge-exacte-des-puces-ennemies.md) | Lire la recharge exacte des puces ennemies | P1 | Opus | `high` | oui | 02, 06 | S | fait |
 | [202](202-perf-observation-memo-et-caches-d-items.md) | Deux économies exactes : soin attendu de l'ennemi mémorisé, caractéristiques d'items lues une fois | P1 | Opus | `high` | non | 02, 06 | M | à faire |
 | [203](203-pt-pm-force-courants-de-l-ennemi.md) | PT, PM et force de l'ennemi : la valeur courante moins les boosts qui expirent | P1 | Fable | `high` | non | 201 | M | à faire |
 | [204](204-degats-ennemis-exacts-dans-la-carte.md) | Carte de danger : vulnérabilité, poison des armes mixtes, puissance, force négative | P2 | Opus | `high` | non | 02, 06 | M | à faire |
@@ -115,12 +115,12 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | à faire |
+| [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | développée, non intégrée |
 | [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | à faire |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | à faire |
 | [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | à faire |
 | [305](305-nettoyage-du-code-d-equipe.md) | Supprimer le code d'équipe que plus rien n'appelle | P2 | Opus | `high` | non | 304, 302 | M | à faire |
-| [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | à faire |
+| [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | fait |
 | [307](307-approche-passive-jugee-par-le-score.md) | L'approche passive n'écarte plus le livre : le score décide d'avancer | P2 | Fable | `xhigh` | non | 306, 115, 106, 401, 04 | L | à faire |
 | [308](308-coordination-legere-du-chef.md) | Coordination légère du chef : une intention d'équipe (attaquer, soigner, booster) | P2 | Fable | `xhigh` | non | 301, 302, 109 | M | ébauche |
 
@@ -128,7 +128,7 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [401](401-repli-gele-deux-correctifs.md) | Repli gelé : ne plus tirer des salves absorbées, et arrêter plus tôt le parcours de progression | P1 | Sonnet | `high` | oui | 06 | S | à faire |
+| [401](401-repli-gele-deux-correctifs.md) | Repli gelé : ne plus tirer des salves absorbées, et arrêter plus tôt le parcours de progression | P1 | Sonnet | `high` | oui | 06 | S | fait |
 
 ## Jalons de validation en combat
 
