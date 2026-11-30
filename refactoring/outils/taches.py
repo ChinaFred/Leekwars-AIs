@@ -786,3 +786,9 @@ _apres("207", id="208", slug="degats-ennemis-sur-pv-et-par-cibles", couloir="ENN
 	titre="Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles",
 	par="Non : même couloir, une fiche à la fois.", dep=["204"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("09")["etat"] = "fait"
+
+
+# ---------------------------------------------------------------- fiche ouverte à la demande de l'éleveur (30/11, question 12)
+_apres("208", id="209", slug="cout-du-soin-ennemi", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le soin simulé d'un ennemi lui coûte des PT, donc des tirs",
+	par="Non : même couloir, une fiche à la fois. Passe avant 207 et 208.", dep=["204", "113"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

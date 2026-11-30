@@ -56,6 +56,9 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 113, baisse nette : répondu.** Modéliser d'abord que le soin d'un ennemi lui coûte des PT, donc des tirs (fiche 209),
+  puis intégrer la baisse nette et la mesurer de nouveau sur le banc.
+
 - **Fiche 109 : répondu.** La formule du contact de l'agent est gardée. La valeur de l'invocation (protéine prévue, rôle de
   leurre, réinvocation) est corrigée par une nouvelle fiche, la 124, ouverte à la remarque de l'éleveur.
 

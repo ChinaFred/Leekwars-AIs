@@ -55,10 +55,8 @@ le leurre et la réinvocation vont dans la fiche 124 (question de l'éleveur : �
 
 ## Questions en attente (à poser une à une)
 
-1. **Fiche 113, baisse nette.** La correction « terme attack = baisse nette des PV après le soin ennemi » est prête sur la branche
-   locale `refactoring/113-baisse-nette-en-attente` (4b5d135), non intégrée : sur le banc, les tours sans tir passent de 118 à 130
-   (J1) et de 268 à 284 (`7ed890c`). Cause supposée : le soin ne coûte aucun PT à l'ennemi dans le modèle. Options : intégrer ;
-   modéliser d'abord le coût du soin ennemi (couloir ENN) ; abandonner.
+1. ~~Fiche 113, baisse nette ?~~ **Réponse : modéliser d'abord le coût du soin ennemi** (fiche 209, couloir ENN, P1, après 206),
+   qui reprend ensuite la branche locale `refactoring/113-baisse-nette-en-attente` (`4b5d135`) et la mesure de nouveau.
 2. **Fiche 204.** (a) Ticks de poison suivants retirés de mes PV simulés à 0,5 (comme le danger) ou en plein ? (b) Plan ennemi de la
    carte choisi sur le 1er tick ou sur le total à l'horizon ?
 3. **Fiche 113.** La valeur moyenne d'un bulbe à invoquer doit-elle retirer le soin ennemi ? (à joindre à la fiche 124)

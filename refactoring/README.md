@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-51 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+52 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -120,6 +120,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [206](206-petites-exactitudes-de-la-carte.md) | Quatre petites exactitudes de la carte de danger | P2 | Sonnet | `high` | non | 02, 06 | M | à faire |
 | [207](207-perf-carte-coordonnees-et-zones.md) | Économies d'opérations de la carte : coordonnées en champs, zones à la demande | P3 | Opus | `high` | non | 05, 104 | M | à faire |
 | [208](208-degats-ennemis-sur-pv-et-par-cibles.md) | Carte de danger : dégâts selon les PV (LIFE_DAMAGE) et multipliés par le nombre de cibles | P2 | Opus | `high` | non | 204 | S | à faire |
+| [209](209-cout-du-soin-ennemi.md) | Le soin simulé d'un ennemi lui coûte des PT, donc des tirs | P1 | Opus | `xhigh` | non | 204, 113 | M | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
