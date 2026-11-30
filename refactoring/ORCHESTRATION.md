@@ -180,8 +180,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 4. ~~Déployer J3 ?~~ **Fait** (`f877e74`, `leek-20261130-1724`).
 5. **Coût de la vague** : mesuré en combat (coupures, analyse de J3), il passe par la question 9 (réserve des plans de bulbe). Reste
    pour Poireautecteur : éclaireur réservé aux tours sans tir non létal (115 : environ 2/3 de son coût), marche bornée (307).
-6. **Fiche 116** : fraction du score constante à 0,5 ou apprise par ennemi ; calage par modèle de bulbe, par item ou appris ; quantile
-   haut pour la garde du tour joué (fiche ENN à ouvrir ?).
+6. ~~Fiche 116 : fraction constante ou apprise par ennemi ?~~ **Réponse : (b), apprise par ennemi pendant le combat** (30 novembre),
+   a priori tiré de l'archive ; type d'entité non exigé ; garde du tour joué (quantile haut) plus tard. 116 passe 2 en J6.
 7. **Fiche 307** : facteur de passivité maintenant ou après les combats de J3 (recommandé : après) ; zone de tir sans les recharges.
 8. **Fiche 210** : un corps tué par deux items différents (recherche combinatoire plus chère) ; carte du chef pour un allié : seuls les
    chemins libérés (l'API ne retire pas un corps de la vue sans retirer le chef).

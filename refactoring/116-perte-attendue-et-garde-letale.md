@@ -196,6 +196,16 @@ Un commit par changement, au format du dépôt (`Version:`, `Stratégie:`, `Test
 - `src/Main/Kassbi_Book.ts`, `src/Main/Kassbi_Subordinate.ts` et `src/Main/Poireautecteur_Book.ts` ne sont dans aucun couloir, mais les fiches 302 et 305 (couloir EQP) les modifient : ne pas intégrer le commit 1 pendant qu'elles sont en cours d'intégration.
 - `src/Brain/TurnObservation.ts` appartient au couloir ENN : s'il est modifié (commit 2), ne pas intégrer pendant qu'une fiche ENN est en cours d'intégration.
 
+## Décision de l'éleveur (30 novembre 2026, question 6) : perte attendue apprise par ennemi
+
+**Réponse (b)** : la fraction de la perte attendue (`DAMAGE_TAKEN_FRACTION`, 0,5 aujourd'hui pour tous) devient une valeur **apprise
+par ennemi pendant le combat**. Elle part de la valeur mesurée sur l'archive (a priori, dit comme tel), puis se corrige avec ce que
+cet ennemi fait vraiment : part de ses tours où il tire, et part du danger annoncé qu'il prend quand il tire (ligne
+`[Book] danger by enemy` contre PV perdus pendant son tour). Une seule fonction de perte attendue reste le lieu du calcul ; le poids
+`defense` reste le prix d'un PV. Aucun seuil. Le type d'entité (poireau, invocation) ne se sépare pas sur l'archive (invocations : 4
+parts sur 148 en J3) : il n'est pas exigé. Mesures de départ (stratège) : part du danger annoncé perdue, tous tours, J5.1 0,35 (seul)
+et 0,30 (éleveur) ; quand l'ennemi tire, J2 0,80, J3 0,70. La garde du tour joué (quantile haut) reste hors de cette passe.
+
 ## À trancher par l'éleveur
 
 Après le commit 2 (journal), déploie-t-on pour récolter 20 combats puis relance-t-on la fiche pour le calage, ou coupe-t-on la fiche en deux ? Et si l'essai ne départage pas les deux gardes des tours simulés, laquelle veut-on ?
