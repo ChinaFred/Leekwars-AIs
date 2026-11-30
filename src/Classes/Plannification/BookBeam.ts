@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -54,8 +54,9 @@ export const NODE_COST_MARGIN = 0.55
  */
 export const IDLE_BOOST_SHOT_WEIGHT = 0.75
 /**
- * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (progrès < 0) et ne soigne ni ne protège
- * perd ce poids × les dégâts de la meilleure étape NON létale du même tour qui tire (`penalizeFleeNoShot`). Combat 55028419,
+ * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (progrès < 0) et ne lance ni soin ou bouclier,
+ * ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure étape NON létale du même tour qui tire
+ * (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419,
  * tour 8 : recul de 5 cases + protein (0 dégât) retenu à 158,4 contre un tir non létal de 93,9 dégâts écarté à 77,2 (danger
  * exposé 0,5 × 185,76). Valeur non calibrée.
  */
@@ -1798,7 +1799,8 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 
 /**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
- * dégâts, en recul, sans soin, bouclier ni invocation (une action, comme le soin). Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
+ * dégâts, en recul, qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle juge l'action
+ * lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée : rien n'est changé.
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
 export function penalizeFleeNoShot(sink: TurnStep[]): void {
@@ -1807,9 +1809,9 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 	const penalty = FLEE_NO_SHOT_WEIGHT * lost
 	if (penalty <= 0) return
 	for (let i = 0; i < sink.length; i++) {
-		const { outcome } = sink[i]!
-		if (outcome.damage === 0 && outcome.progress < 0 && outcome.heal === 0 && outcome.shield === 0 && !sink[i]!.summon) {
-			sink[i] = { ...sink[i]!, score: sink[i]!.score - penalty, fleePenalty: penalty }
+		const step = sink[i]!
+		if (step.outcome.damage === 0 && step.outcome.progress < 0 && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
+			sink[i] = { ...step, score: step.score - penalty, fleePenalty: penalty }
 		}
 	}
 }

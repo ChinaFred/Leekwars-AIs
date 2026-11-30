@@ -485,17 +485,55 @@ test("flee without a shot loses against a non-lethal shot, wins when every shot 
 	assert.ok(flee.outcome.progress < 0 && flee.fleePenalty === 0, "fuite justifiée : aucune pénalité")
 })
 
-test("flee penalty: only a retreat without damage, heal or shield at turn 1", () => {
-	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, lethal: false, score: 10, fleePenalty: 0, ...extra })
+// L'exemption vaut pour une ACTION lancée ce tour (soin, bouclier, soutien d'allié, invocation), pas pour un reste de bouclier déjà actif
+// (`outcome.shield` crédite tous les boucliers actifs) : la pénalité lit `supports`, `allyAid` et `summon` de l'étape.
+test("flee penalty: only a retreat without damage or protective action at turn 1", () => {
+	const step = (o, extra = {}) => ({ outcome: { damage: 0, heal: 0, shield: 0, progress: 0, ...o }, lethal: false, score: 10, fleePenalty: 0,
+		supports: [], allyAid: null, summon: null, ...extra })
 	const shooter = step({ damage: 40 }, { score: 5 })
-	const sink = [step({ progress: -3 }), step({ progress: 2 }), step({ progress: 0 }), step({ progress: -3, heal: 20 }), step({ progress: -3, shield: 8 }),
+	const sink = [step({ progress: -3 }), step({ progress: 2 }), step({ progress: 0 }),
+		step({ progress: -3, heal: 20 }, { supports: [{}] }), step({ progress: -3, shield: 8 }, { supports: [{}] }),
+		step({ progress: -3 }, { allyAid: {} }), step({ progress: -3 }, { summon: {} }),
+		step({ progress: -3, shield: 8 }),
 		step({ progress: -3, damage: 5 }), shooter, step({ progress: -3 }, { lethal: true })]
 	penalizeFleeNoShot(sink)
-	assert.deepEqual(sink.map((s) => s.fleePenalty), [40, 0, 0, 0, 0, 0, 0, 40])
+	assert.deepEqual(sink.map((s) => s.fleePenalty), [40, 0, 0, 0, 0, 0, 0, 40, 0, 0, 40],
+		"un reste de bouclier sans action lancée n'exempte plus ; un soin, un bouclier, un soutien d'allié ou une invocation lancés exemptent")
 	assert.equal(sink[0].score, 10 - 40 * FLEE_NO_SHOT_WEIGHT)
 	const lethalOnly = [step({ progress: -3 }), step({ damage: 40 }, { lethal: true })]
 	penalizeFleeNoShot(lethalOnly)
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
+})
+
+// Reste de bouclier actif : il ne lève pas la pénalité de fuite, le tir reste retenu comme sans bouclier (aux profondeurs 1 et 3).
+test("flee penalty: an active shield left on me does not lift it, the shot is still chosen", () => {
+	for (const depth of [1, 3]) {
+		const pick = (effects) => {
+			const w = world({ me: [4, 5], chips: [], enemies: [[10, 5, 1000]], danger: (cell) => cell.x <= 3 ? 10 : 150, effects })
+			w.profile.allowHiding = false
+			return planBeam(w.me, w.context, w.profile, { deepen: depth > 1, depth }).result.best.steps[0]
+		}
+		const bare = pick([])
+		assert.ok(bare.outcome.damage > 0 && bare.finalCell.x === 4, `depth ${depth}: without shield the shot from (4,5) wins`)
+		const shielded = pick([{ type: Effect.ABSOLUTE_SHIELD, value: 5, turns: 2 }])
+		assert.ok(shielded.outcome.damage > 0 && shielded.finalCell.x === 4, `depth ${depth}: the shield left on me does not make the flight win`)
+		assert.equal(shielded.fleePenalty, 0)
+	}
+})
+
+// Une étape qui recule en soignant un allié lance une action : pas de pénalité (`allyHeal` n'était pas lu).
+test("flee penalty: a retreat that heals an ally is not penalized, a plain retreat is", () => {
+	const w = world({ me: [4, 5], chips: [cure()], enemies: [[10, 5, 1000]], danger: (cell) => cell.x <= 3 ? 10 : 150 })
+	w.profile.allowHiding = false
+	const ally = { id: 7, name: "ally", life: 100, maxLife: 300, effects: [], launchedEffects: [], cell: w.cells.get("2,7") }
+	ally.cell.entity = ally
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [ally] })
+	const retreats = run.trace.candidates.filter((step) => step.outcome.damage === 0 && step.outcome.progress < 0)
+	const healing = retreats.filter((step) => step.allyAid !== null)
+	assert.ok(healing.length > 0, "a retreat heals the ally")
+	assert.ok(healing.every((step) => step.fleePenalty === 0), healing.map((step) => step.fleePenalty).join(","))
+	assert.ok(retreats.some((step) => step.allyAid === null && step.supports.length === 0 && step.summon === null && step.fleePenalty > 0),
+		"a plain retreat is penalized")
 })
 
 test("a defensive enemy that fled last turn retreats at the simulated turns, the others advance", async () => {
