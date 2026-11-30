@@ -201,8 +201,15 @@ comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers 
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playSimBulb`) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
-(« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Le danger d'une case
-hors de la carte réelle est celui de la case connue la plus proche (`nearestKnownOf`, mémoïsé par case).
+(« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
+
+**Danger des tours simulés** (fiche 114, hypothèse non vérifiée en combat) : un ennemi vivant que l'état a déplacé (case simulée ≠ case du
+tour réel) menace ma case par sa **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items
+à portée touchaient, distances de tir de max(1, d − PM) à d + PM, options de PM comprises ; majorant : ni obstacle, ni chemin, ni ligne de
+vue) ; un ennemi resté sur sa case garde sa part de la carte, ligne de vue comprise, lue sur la case connue la plus proche pour une case hors
+de la carte réelle (`nearestKnownOf`). Une entrée par (état, case) (`followedDangerOf`) : danger, part des morts, coups sous mes boucliers,
+poison à venir, relecture sans les corps (la capacité ignore déjà chemins et vue, `followedFreedOf`) et à PT réduits d'un soigneur
+(`withFewerTp`, même signature d'items) la lisent toutes. Tour 1 : la carte. Carte faite à la main (tests) : la carte, sans capacité.
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) : le tour réel compte plus que
 les tours imaginés.
