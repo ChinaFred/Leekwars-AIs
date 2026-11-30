@@ -56,6 +56,8 @@ Fusion dans `Master` et déploiement : sur demande de l'éleveur, jalon par jalo
 
 ## Questions nées de l'exécution
 
+- **Fiche 04, écarts du banc : répondu.** Garder les deux : le banc rejoue le vrai `turn()` et vérifie aussi la ligne `[History]`.
+
 - **Fiche 301, `farmerID` illisible : répondu.** Garder le choix de l'agent : sans éleveur lisible, nos bulbes restent « à nous »
   (reconnus par `summoner`) et gardent le plan de leur invocateur.
 
