@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -112,8 +112,8 @@ export interface Shooter {
 	readonly x: number
 	readonly y: number
 	/**
-	 * Corps qui ne bouchent plus sa vue (fiche 210 : corps qu'il tue avant de tirer, `ThreatBody`) : une paire bloquée est redemandée sans
-	 * ceux qui sont dans la boîte des deux cases ; absent : aucun.
+	 * Corps qui ne bouchent plus sa vue (corps partis, `ThreatEnemy.departed`, fiche 212 ; corps qu'il tue avant de tirer, `ThreatBody`,
+	 * fiche 210) : une paire bloquée est redemandée sans ceux qui sont dans la boîte des deux cases ; absent : aucun.
 	 */
 	readonly removed?: readonly BodyRef[]
 	/** Clé du cache des réponses redemandées (le tireur et ses corps retirés) ; absente : son id. */
@@ -381,7 +381,13 @@ export interface ThreatEnemy {
 	readonly life?: number
 	/** L'ennemi est une invocation (ses cibles le comptent-elles, `targetCount`) ; absent : non. */
 	readonly summoned?: boolean
-	/** Cases atteignables par l'ennemi EN IGNORANT mon entité comme obstacle. */
+	/**
+	 * Corps partis (fiche 212, `EnemyMemory.departureOf`) : entités qui jouent entre l'entité de la carte et lui ; quand il tire, elles ont
+	 * quitté ces cases : absents de sa vue (`Shooter.removed`) et de ses chemins (`reachable` et ses zones à PM + gain les ignorent), jamais
+	 * tués d'abord (`bodyOption`). Absent : aucun.
+	 */
+	readonly departed?: readonly BodyRef[]
+	/** Cases atteignables par l'ennemi EN IGNORANT mon entité et ses corps partis (`departed`) comme obstacles. */
 	readonly reachable: ReachableCells
 }
 
@@ -492,8 +498,8 @@ export interface ThreatMapOptions {
 	 */
 	readonly known?: ThreatMap | null
 	/**
-	 * Corps de mon camp autres que l'entité de la carte (alliés, bulbes) qu'un ennemi peut tuer avant de tirer (`bodyOption`) ; absent :
-	 * aucun. La zone visée ne les lit pas.
+	 * Corps de mon camp autres que l'entité de la carte (alliés, bulbes) qu'un ennemi peut tuer avant de tirer (`bodyOption`), sauf ses corps
+	 * partis (`ThreatEnemy.departed`) ; absent : aucun. La zone visée ne les lit pas.
 	 */
 	readonly bodies?: readonly ThreatBody[]
 	/**
@@ -1087,9 +1093,10 @@ function shotsOf(
 
 /**
  * Options d'un ennemi (`PreparedEnemy`), une par gain de PM de ses configurations, par gain croissant : sans puce de PM, ses cases de tir
- * sont `enemy.reachable` ; avec un gain g, sa zone à PM + g, parcourue depuis sa case en ignorant l'entité de la carte (`ownerId`), comme
- * `reachable`. Puis, pour chacune et chaque corps de `bodies` qu'il peut tuer avant de tirer, l'option « corps tué d'abord »
- * (`bodyOption`, lignes de vue demandées à `provider`). Items, éclaboussure et portées sont communs. Vide : aucun item offensif utilisable.
+ * sont `enemy.reachable` ; avec un gain g, sa zone à PM + g, parcourue depuis sa case en ignorant l'entité de la carte (`ownerId`) et ses
+ * corps partis, comme `reachable`. Ses corps partis (`enemy.departed`, fiche 212) sont retirés de chaque option (`removed`, vue redemandée
+ * sans eux). Puis, pour chacune et chaque corps de `bodies` (hors corps partis) qu'il peut tuer avant de tirer, l'option « corps tué
+ * d'abord » (`bodyOption`, lignes de vue demandées à `provider`). Items, éclaboussure et portées sont communs. Vide : aucun item offensif utilisable.
  * `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe.
  */
 function prepareOptions(
@@ -1148,12 +1155,16 @@ function prepareOptions(
 		else if (info.launchType !== LAUNCH_TYPE.CIRCLE) shaped.push(i)
 	})
 	const start = enemy.reachable.startCell
-	const shooter: Shooter = { id: enemy.id, x: start.x, y: start.y }
+	const departed = enemy.departed ?? NO_BODIES
+	const gone = departed.map((body) => body.id)
+	const shooter: Shooter = departed.length === 0 ? { id: enemy.id, x: start.x, y: start.y }
+		: { id: enemy.id, x: start.x, y: start.y, removed: departed, key: `${enemy.id}:${gone.join(",")}` }
 	const gains = [...new Set(variants.map((variant) => variant.mpGain))].sort((a, b) => a - b)
 	let base: PreparedEnemy | null = null
 	const options = gains.map((mpGain) => {
 		const zone = mpGain === 0 ? enemy.reachable
-			: computeReachableCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn, { ignoreEntityId: ownerId })
+			: computeReachableCells({ id: enemy.id, cell: start }, enemy.reachable.mp + mpGain, enemy.reachable.turn,
+				gone.length === 0 ? { ignoreEntityId: ownerId } : { ignoreEntityId: ownerId, ignoreEntityIds: gone })
 		const own = variants.filter((variant) => variant.mpGain === mpGain)
 		const prepared = splash.length === 0 ? own : own.map((variant) => withSplash(variant, splash))
 		// Option de PM dont chaque configuration est couverte par une de l'option de base (`covers`) : depuis une case de la zone de base,
@@ -1161,7 +1172,7 @@ function prepareOptions(
 		const known = base
 		const ring = known !== null && prepared.every((variant) => known.variants.some((rival) => covers(rival, variant)))
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain, countKey: targets.key, zone, killed: null, removed: NO_BODIES, moved: false, top: 0, variants: prepared, items, infos,
+			enemy, shooter, mpGain, countKey: targets.key, zone, killed: null, removed: departed, moved: false, top: 0, variants: prepared, items, infos,
 			splash, minRange, maxRange, ...shotsOf(zone, ring ? (entry) => known.zone.costAt(entry.x, entry.y) === null : null),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -1174,6 +1185,7 @@ function prepareOptions(
 	const killing: PreparedEnemy[] = []
 	for (const option of options) {
 		for (const body of bodies) {
+			if (gone.includes(body.id)) continue
 			const found = bodyOption(option, body, provider, ownerId, targets.others)
 			if (found !== null) killing.push(found)
 		}
@@ -2020,14 +2032,16 @@ interface FreedOption { readonly option: PreparedEnemy; readonly near: readonly 
 
 /**
  * Option `option` sans les corps de `gone` qui peuvent la gêner (`ThreatMap.withoutBodies`) : ceux à sa portée (distance à son départ ≤
- * PM + portée) sont retirés de ses chemins (zone refaite si l'un la borde) et de sa vue (`Shooter.removed`) ; configurations, items et
- * plans mémoïsés sont ceux de l'option (ils ne dépendent pas des cases). Null : aucun corps de `gone` ne peut la gêner.
+ * PM + portée) et pas déjà retirés (corps partis, corps tué d'abord) sont retirés de ses chemins (zone refaite si l'un la borde) et de sa
+ * vue (`Shooter.removed`) ; configurations, items et plans mémoïsés sont ceux de l'option (ils ne dépendent pas des cases). Null : aucun
+ * corps de `gone` ne peut la gêner.
  */
 function withoutBodiesOption(option: PreparedEnemy, gone: readonly BodyRef[], ownerId: number): FreedOption | null {
 	const { enemy, zone } = option
 	const start = zone.startCell
 	const { x: ox, y: oy } = option.shooter
-	const near = gone.filter((body) => Math.abs(ox - body.x) + Math.abs(oy - body.y) <= zone.mp + option.maxRange)
+	const near = gone.filter((body) => Math.abs(ox - body.x) + Math.abs(oy - body.y) <= zone.mp + option.maxRange &&
+		!option.removed.some((removed) => removed.id === body.id))
 	if (near.length === 0) return null
 	const removed = [...option.removed, ...near]
 	const ignored = removed.map((body) => body.id)

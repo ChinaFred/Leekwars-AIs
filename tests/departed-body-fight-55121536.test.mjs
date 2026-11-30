@@ -35,3 +35,22 @@ test("replayed game API: turn order of the engine, a bulb right after its summon
 	const fifth = worldAt(KASSBI, 5)
 	assert.deepEqual(fifth.play(() => orderOf([KASSBI, BULB, KRAZYKLICK, POIREAUTECTEUR, KRAZYKEEL])), [1, 2, 3, null, 4])
 })
+
+test("fight 55121536, turn 2 of Poireautecteur: Kassbi, who plays before KrazyKlick, no longer hides cell 127 from 234", async () => {
+	// Combat : Poireautecteur finit en 127, danger annoncé 153,6 (4 étincelles depuis 305, sans ligne de vue). Kassbi, en 145 sur la ligne
+	// de 234 à 127, joue avant KrazyKlick (145 → 197 → 214) ; KrazyKlick va en 234, lance protéine, flamme (107) et stalactite (264) :
+	// 371 PV, Poireautecteur meurt au tour 4. Carte du même état (observation réelle du tour, vrai `observeTurn`) avec le build testé.
+	const second = worldAt(POIREAUTECTEUR, 2)
+	const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
+	const { observeTurn, enemyMemory } = await import("../dist/Brain/TurnObservation.js")
+	initLeekLogging(new LogConfig().setAll(false))
+	const part = second.play(() => {
+		assert.equal(Fight.getAllies().find((ally) => ally.id === KASSBI).cell.id, 145, "Kassbi on the line 234 → 127")
+		observeTurn(Fight.me)
+		const entry = [...enemyMemory.getThreatMap().entries()].find((cell) => cell.cell.id === 127)
+		const threat = entry.breakdown.find((threat) => threat.enemyId === KRAZYKLICK)
+		return { damage: Math.round(threat.damage * 10) / 10, from: threat.shotCell.id, chips: threat.chips.map((chip) => chip.name), boost: threat.boostTp }
+	})
+	assert.deepEqual(part, { damage: 391.5, from: 234, chips: ["stalactite", "flame"], boost: 3 },
+		"avant : 153,6 depuis 305 (4 étincelles), le corps de Kassbi bouchait la vue de 234")
+})
