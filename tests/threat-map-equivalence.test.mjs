@@ -442,6 +442,38 @@ test("target zone (fixed seeds): per cell and per enemy, the same damage as the 
 	assert.ok(zonePairs * 4 < exhaustivePairs, `pairs ${zonePairs} vs ${exhaustivePairs}`)
 })
 
+// Fiche 121 (constat 5) : la carte d'une zone à PM + gain (boost de PM) reprend les cases de la carte du tour (`known`) : même danger,
+// mêmes parts, même coût en PM case par case, coffre de la carte du tour compris (il n'est pas repris), et moins de paires.
+test("known cells (fixed seeds): the boosted-zone map that reuses the turn map equals the one computed from scratch, with fewer pairs", () => {
+	let reusedCells = 0
+	let withPairs = 0
+	let withoutPairs = 0
+	for (let seed = 3000; seed < 3120; seed++) {
+		const sc = randomScenario(seed)
+		const inputs = sc.enemies.map((e) => ({ ...e.input, reachable: reach(e.ent, e.mp, sc.me.id) }))
+		const chest = sc.me.cell
+		const extraDanger = (cell) => Math.abs(cell.x - chest.x) + Math.abs(cell.y - chest.y) <= 2 ? 50 : 0
+		const turn = buildThreatMap(sc.me, reach(sc.me, sc.myMp), inputs, 1, { extraDanger, maxPairs: Number.POSITIVE_INFINITY })
+		const boosted = reach(sc.me, sc.myMp + 2)
+		const scratch = buildThreatMap(sc.me, boosted, inputs, 1, { maxPairs: Number.POSITIVE_INFINITY })
+		const reused = buildThreatMap(sc.me, boosted, inputs, 1, { maxPairs: Number.POSITIVE_INFINITY, known: turn })
+		assert.equal(reused.size, scratch.size, `seed ${seed}`)
+		for (const entry of scratch.entries()) {
+			const where = `seed ${seed} cell ${entry.cell.x},${entry.cell.y}`
+			const other = reused.entryAt(entry.cell)
+			assert.equal(other.danger, entry.danger, where)
+			assert.equal(other.mpCost, entry.mpCost, where)
+			assert.deepEqual(other.breakdown.map((threat) => [threat.enemyId, threat.damage, threat.weaponShots]),
+				entry.breakdown.map((threat) => [threat.enemyId, threat.damage, threat.weaponShots]), where)
+			if (turn.has(entry.cell)) reusedCells++
+		}
+		withPairs += reused.pairsEvaluated
+		withoutPairs += scratch.pairsEvaluated
+	}
+	assert.ok(reusedCells > 500, `reused ${reusedCells}`)
+	assert.ok(withPairs < withoutPairs, `pairs ${withPairs} vs ${withoutPairs}`)
+})
+
 test("without any boost the optimised map equals the naive one, shot cell and plan included", () => {
 	for (let seed = 1000; seed < 1060; seed++) {
 		const sc = randomScenario(seed)

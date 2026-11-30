@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -381,15 +381,15 @@ export interface ThreatMapOptions {
 	readonly label?: string
 	/** Ennemis vivants de la carte, armés ou non ; absent : le nombre d'entrées `enemies` (les seules armées, voir `EnemyMemory`). */
 	readonly enemyCount?: number
-}
-
-export interface TargetZoneOptions extends ThreatMapOptions {
 	/**
-	 * Carte de danger construite avec les MÊMES `enemies` : ses cases sont reprises telles quelles (même valeur),
-	 * sans paire ni ligne de vue de plus.
+	 * Carte de danger du même tour construite avec les MÊMES `enemies` : ses cases sont reprises sans paire ni ligne de vue de plus.
+	 * `buildThreatMap` : la part de chaque ennemi telle quelle, le danger refait de leur somme (sans le terme de coffre de `known`) plus
+	 * `extraDanger` de cette carte, et le coût en PM de cette zone. `buildTargetZone` : la case de `known` telle quelle.
 	 */
 	readonly known?: ThreatMap | null
 }
+
+export type TargetZoneOptions = ThreatMapOptions
 
 function cellKey(cell: Cell): number {
 	return cell.x * 4096 + cell.y
@@ -1248,8 +1248,18 @@ export function buildThreatMap(
 	let truncated = false
 	let cause = ""
 	const cells = new Map<number, Cell | null>()
+	const known = options.known ?? null
 	evaluation:
 	for (const candidate of myReachable.entries()) {
+		// Case de la carte du tour : la part de chaque ennemi ne dépend que de la case (pas de ma zone) ; aucune paire de plus.
+		const reused = known === null ? null : known.entryAt(candidate.cell)
+		if (reused !== null) {
+			let danger = 0
+			for (const threat of reused.breakdown) danger += threat.damage
+			if (options.extraDanger) danger += options.extraDanger(candidate.cell)
+			byKey.set(cellKey(candidate.cell), { cell: candidate.cell, mpCost: candidate.cost, danger, breakdown: reused.breakdown })
+			continue
+		}
 		if (overCeiling(ceiling)) {
 			truncated = true
 			cause = "operations ceiling"
