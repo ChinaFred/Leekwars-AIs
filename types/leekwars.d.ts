@@ -40,6 +40,18 @@ interface Entity {
 	 * en combat anonyme pour l'entité d'un autre éleveur). Optionnel : jamais lu en combat par cette IA, absent des mocks.
 	 */
 	readonly farmerID?: number | null
+	/**
+	 * Rang dans l'ordre de jeu, de 1 à n (doc officielle `leekwars.d.ts` : `turnOrder`, getEntityTurnOrder, 30 opérations ; n = entités en
+	 * jeu). Moteur `Order.getEntityTurnOrder` : place dans la liste des vivants (`indexOf + 1`), invocations comprises, insérées juste
+	 * après leur invocateur et jouant dans la manche en cours (`Order.addSummon`, `State.createSummon`) ; une entité morte en sort et
+	 * rend null (`FightClass.getEntityTurnOrder`). Optionnel : absent des mocks.
+	 */
+	readonly turnOrder?: number | null
+	/**
+	 * Entité statique (doc officielle : `isStatic`, 15 opérations ; « ne peut pas se déplacer ou être déplacée », tourelle, coffre) :
+	 * moteur `EntityClass.isStatic`, état `STATIC` (permanent pour une tourelle, `Turret.applyPermanentStates`). Optionnel : absent des mocks.
+	 */
+	readonly isStatic?: boolean
 	distance(target: Entity): number
 }
 
