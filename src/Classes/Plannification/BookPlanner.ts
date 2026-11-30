@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 43
+// file version: 44
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -113,6 +113,20 @@ function bookTargets(context: TacticalContext, options: BookOptions): { living: 
 	const { living, targets: eligible } = livingTargets(context.hitMe)
 	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
 	return { living, eligible, focused }
+}
+
+/**
+ * Invocateur connu de chaque ennemi de l'état (`Entity.summoner`, `getSummoner` : 15 opérations par lecture ; null ou absent : inconnu,
+ * pas d'entrée) : le faisceau tue une invocation avec son invocateur (`BeamEnv.summoners`). Rien à lire avec un seul ennemi.
+ */
+function summonersOf(enemies: readonly Entity[]): Map<number, number> {
+	const summoners = new Map<number, number>()
+	if (enemies.length < 2) return summoners
+	for (const enemy of enemies) {
+		const summoner = enemy.summoner
+		if (summoner !== undefined && summoner !== null) summoners.set(enemy.id, summoner.id)
+	}
+	return summoners
 }
 
 /** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
@@ -331,7 +345,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id
+		allies: alliesOf(me, options.allies, profile.allowHealing), allyAidOnly: options.allyAid, cutOrigin, focus: focused === null ? null : focused.id,
+		summoners: summonersOf(enemies)
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {

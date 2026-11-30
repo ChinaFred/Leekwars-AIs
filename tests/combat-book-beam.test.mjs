@@ -1382,6 +1382,57 @@ test("victory rank (b), heal valued 2: the turn played wins instead of healing f
 	assert.equal(planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true }).usefulDamage, 10)
 })
 
+// Bulbes ennemis (fiche 122). Le moteur tue les invocations d'une entité qui meurt (`Entity.die`, « Kill summons ») : tuer le dernier
+// poireau ennemi gagne, même si un de ses bulbes est une cible vivante de l'état. Monde du soin valorisé à 2 (ci-dessus) : poireau à 13 PV
+// (un tir de 20 >= 1,1 x 13), bulbe de 90 PV à côté de lui. Avant : `won` voulait la mort de TOUS les vivants de l'état, bulbe compris.
+const bulbWorld = (summonerOf) => {
+	const bandage = () => chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { maxRange: 6 })
+	const w = world({ life: 120, chips: [bandage()], enemies: [[10, 5, 13, { maxLife: 300 }], [11, 5, 90, { maxLife: 90, summoned: true }]] })
+	w.me.maxLife = 218
+	w.profile = new LeekProfile({ attack: 1, kill: 0.5, defense: 0.5, shield: 0, selfHeal: 2, allyHeal: 2, allyBoost: 0.5, progress: 1.25, survival: 1 })
+	w.foes[1].summoner = summonerOf(w.foes[0])
+	return w
+}
+
+test("enemy bulbs: killing the last enemy leek wins, its bulb dies with it; the shot is played", () => {
+	let w = bulbWorld((leek) => leek)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	const first = run.result.best.steps[0]
+	assert.equal(first.outcome.won, true)
+	assert.equal(first.target.enemy.id, 2)
+	assert.equal(run.result.skipped, "level 2: turn 1 wins the fight")
+	w = bulbWorld((leek) => leek)
+	const plan = planWithBook(w.me, w.context, w.profile, { depth: 3, deepen: true })
+	assert.deepEqual([plan.target.id, plan.usefulDamage], [2, 13])
+})
+
+test("enemy bulbs, guard: a bulb of another living summoner, or of an unknown one, keeps the fight going", () => {
+	const other = { id: 9, name: "other", life: 500, summoned: false }
+	for (const [label, summonerOf] of [["another summoner", () => other], ["unknown summoner", () => null], ["no summoner field", () => undefined]]) {
+		const w = bulbWorld(summonerOf)
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		assert.ok(run.trace.candidates.some((step) => step.target?.enemy.id === 2 && step.outcome.kills), `${label}: the leek can be killed`)
+		assert.ok(run.trace.candidates.every((step) => !step.outcome.won), `${label}: no winning step`)
+	}
+})
+
+test("enemy bulbs: the bulb of a leek killed without winning leaves the danger of the cell and the next simulated state", () => {
+	// A (#2, 13 PV) et son bulbe (#3, 90 PV, part 50 sur toute case), B (#4, 1000 PV, part 10). Tuer A sans gagner retire aussi la part de
+	// son bulbe ; au tour simulé suivant, le bulbe est mort. Suites (arme sur A, rock sur l'autre) : aucune ne vise le bulbe d'A après sa mort.
+	const w = world({ tp: 12, chips: [rock()], enemies: [[10, 5, 13, { maxLife: 300 }], [11, 5, 90, { maxLife: 90, summoned: true }], [10, 7, 1000]],
+		threats: () => [[2, 30], [3, 50], [4, 10]] })
+	w.foes[1].summoner = w.foes[0]
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true })
+	const killsA = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && step.outcome.kills && step.follow === null)
+	assert.ok(killsA.length > 0)
+	for (const step of killsA) assert.equal(step.danger, 10, step.key)
+	assert.ok(run.trace.candidates.some((step) => step.target?.enemy.id === 2 && step.follow?.target.enemy.id === 4), "A then B is a candidate")
+	assert.ok(run.trace.candidates.every((step) => !(step.target?.enemy.id === 2 && step.follow?.target.enemy.id === 3)), "no follow-up on A's bulb")
+	const node = run.result.beam.find((n) => n.steps[0].target?.enemy.id === 2 && n.steps[0].outcome.kills)
+	assert.ok(node !== undefined)
+	assert.deepEqual(node.state.enemies.map((enemy) => [enemy.enemy.id, enemy.life > 0]), [[2, false], [3, false], [4, true]])
+})
+
 // Prudence : le rang lit `won` (dégâts moyens >= 1,1 x PV), jamais `kills`. Ennemi à 61 PV pour 61 de dégâts moyens (3 tirs de 20 et une
 // puce de 1, portée 3) : mise à mort SANS la marge. Elle reste jugée par le score seul : retenue quand elle est le meilleur plan, écartée
 // quand sa case expose trop (danger 250 à 4 cases ou moins, sans repli après tir : 91,5 − 125 contre 60 pour trois tirs à l'abri). Passe

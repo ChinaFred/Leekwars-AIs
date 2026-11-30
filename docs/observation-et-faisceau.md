@@ -171,12 +171,12 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo, avec critiques espérés, plafonnés par les PV de la cible ; avec une suite, dégâts sur A + dégâts
      sur B, chacun plafonné par ses PV (`TurnOutcome.killed` : la part des cibles tuées, seule base de la prime de mise à mort) ; tour
-     gagné si A et B étaient les deux derniers vivants et meurent avec la marge ;
+     gagné (`wins`) si la cible (et B) meurt avec la marge et qu'aucun autre ennemi ne reste hors des invocations des morts (tuées avec leur invocateur, `BeamEnv.summoners` ; invocateur inconnu : elle reste) ; pas de suite sur une invocation de A ;
    - danger de la case finale = carte de danger (somme des ennemis vivants au tour réel, coffres compris) moins la part de chaque
      ennemi mort de l'état simulé (`ThreatMap.breakdownAt`, `BeamEnv.partAt`) ; si le tir tue sa cible sans gagner (avec la même marge
-     de 10 % que la victoire), sa part est retirée aussi, comme celle de la cible de la suite tuée avec la marge : un mort ne frappe plus. C'est le danger affiché (`TurnStep.danger`, plan,
-     messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort (leur combo, relu à PT réduits,
-     peut ne plus tuer) ;
+     de 10 % que la victoire), sa part et celle de ses invocations (mortes au tour simulé suivant) sont retirées aussi, comme pour la
+     cible de la suite : un mort ne frappe plus. C'est le danger affiché (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et
+     invocation ajoutés relisent celui d'avant la mise à mort (leur combo, relu à PT réduits, peut ne plus tuer) ;
    - danger exposé = ce danger, moins les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, durée et consommation simulées) ; 0 si le tir tue le dernier ennemi
      (avec 10 % de marge) ;
    - le candidat est **létal** si le danger exposé atteint mes PV (soin compris) ; il reçoit alors une pénalité de
@@ -206,7 +206,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque
    groupe d'actions. Cela évite qu'un plan qui investit (un boost par exemple) soit éliminé avant d'avoir payé.
    Au **tour joué** seulement (`betterPlayedStep`, niveau 1 complet ou coupé par le budget), deux rangs passent avant le score : étape
-   non mortelle d'abord, puis étape qui **gagne le combat** (`outcome.won` : le dernier ennemi meurt avec la marge de 10 %). Le combat
+   non mortelle d'abord, puis étape qui **gagne le combat** (`outcome.won`, `wins` ci-dessus, marge de 10 %). Le combat
    s'arrête dès qu'une seule équipe vit : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après.
    Une mise à mort sans la marge n'est pas promue, et les tours simulés gardent l'ordre du score (`betterStep`).
    Entre deux étapes gagnantes (`betterWin`) : d'abord celle dont le **jet minimal** tue (`TurnStep.certain` : par lancer, chaque feature à

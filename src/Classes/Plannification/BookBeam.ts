@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 54
+// file version: 55
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -190,6 +190,12 @@ export interface BeamEnv {
 	 * restriction. Les autres ennemis restent dans l'état (victoire, danger, déplacement, soin).
 	 */
 	readonly focus?: number | null
+	/**
+	 * Invocateur connu de chaque ennemi de l'état (identifiant → identifiant, `Entity.summoner`) : le moteur tue les invocations d'une
+	 * entité qui meurt (`Entity.die`, « Kill summons »), donc avec elle au faisceau (`StateFacts.summons`). Absent, ou ennemi sans entrée
+	 * (invocateur inconnu) : l'ennemi ne meurt qu'à ses propres PV.
+	 */
+	readonly summoners?: ReadonlyMap<number, number>
 	/** Origine des lignes de coupure (plan d'un chef pour un allié) ; absente : « livre ». */
 	readonly cutOrigin?: string
 	/** Retraite après tir permise (`allowHiding`). */
@@ -483,6 +489,8 @@ interface StateFacts {
 	readonly alive: number
 	/** Identifiants des ennemis morts de l'état (PV <= 0) : leur part est retirée du danger des cases (`stateDanger`). */
 	readonly dead: readonly number[]
+	/** Invocations vivantes de chaque ennemi (identifiant → identifiants, les leurs comprises, `BeamEnv.summoners`) : elles meurent avec lui. */
+	readonly summons: ReadonlyMap<number, readonly number[]>
 	/** Cible désignée (`env.focus`) si elle vit dans l'état : seule cible des tirs principaux et du progrès ; null : ciblage libre. */
 	readonly focus: SimEnemy | null
 	/** Duel appliqué à cet état (`env.duel`, sauf sous le seuil de PV des boosts). */
@@ -490,6 +498,7 @@ interface StateFacts {
 }
 
 const NO_DEAD: readonly number[] = []
+const NO_SUMMONS: ReadonlyMap<number, readonly number[]> = new Map()
 
 function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let absolute = 0
@@ -498,15 +507,75 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let alive = 0
 	let dead: number[] | null = null
 	let focus: SimEnemy | null = null
+	let summons: Map<number, number[]> | null = null
+	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
 	for (const enemy of state.enemies) {
 		if (enemy.life > 0) {
 			alive++
 			if (enemy.enemy.id === env.focus) focus = enemy
+			// Chaque invocateur connu, et le sien (borné par le nombre d'ennemis contre une boucle) : l'invocation meurt avec chacun.
+			if (summoners !== null) {
+				let id = enemy.enemy.id
+				for (let up = summoners.get(id), n = 0; up !== undefined && n < state.enemies.length; up = summoners.get(id), n++) {
+					summons ??= new Map()
+					const list = summons.get(up)
+					if (list === undefined) summons.set(up, [enemy.enemy.id]); else list.push(enemy.enemy.id)
+					id = up
+				}
+			}
 		} else (dead ??= []).push(enemy.enemy.id)
 	}
 	return {
-		absolute, relative, alive, dead: dead ?? NO_DEAD, focus,
+		absolute, relative, alive, dead: dead ?? NO_DEAD, focus, summons: summons ?? NO_SUMMONS,
 		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null
+	}
+}
+
+/**
+ * Le tour gagne-t-il si `a` meurt (et `b`, cible de la suite) ? Seule règle de victoire du faisceau : aucun ennemi vivant de l'état ne
+ * reste, hors des invocations des morts (`StateFacts.summons` : le moteur les tue avec leur invocateur, et le combat s'arrête dès qu'une
+ * seule équipe vit). Une invocation d'un vivant, ou d'invocateur inconnu, reste.
+ */
+function wins(facts: StateFacts, a: SimEnemy, b?: SimEnemy): boolean {
+	const ofA = facts.summons.get(a.enemy.id)
+	if (b === undefined) return 1 + (ofA?.length ?? 0) === facts.alive
+	const ofB = facts.summons.get(b.enemy.id)
+	if (ofB?.includes(a.enemy.id)) return 1 + ofB.length === facts.alive
+	if (ofA?.includes(b.enemy.id)) return 1 + ofA.length === facts.alive
+	return 2 + (ofA?.length ?? 0) + (ofB?.length ?? 0) === facts.alive
+}
+
+/**
+ * `danger` sans la part de `enemy` tué ni celle de ses invocations (`StateFacts.summons`) ; `before` : cible déjà tuée dans le même tour
+ * (suite), dont la part et celle de ses invocations sont déjà retirées.
+ */
+function withoutFallen(env: BeamEnv, facts: StateFacts, danger: number, cell: Cell, k: number, enemy: SimEnemy, before?: SimEnemy): number {
+	const id = enemy.enemy.id
+	const prior = before === undefined ? undefined : facts.summons.get(before.enemy.id)
+	if (prior?.includes(id)) return danger
+	danger = withoutPart(env, danger, cell, id, k)
+	const summons = facts.summons.get(id)
+	if (summons !== undefined) {
+		for (const summon of summons) if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k)
+	}
+	return danger
+}
+
+/**
+ * Le moteur tue les invocations d'une entité qui meurt (`Entity.die`) : PV à 0 dans `lives` (même rang que `enemies`) pour chaque ennemi
+ * vivant dont un invocateur connu de l'état est mort. Rien sans invocateur connu (`BeamEnv.summoners`).
+ */
+function killSummonsOfDead(env: BeamEnv, enemies: readonly SimEnemy[], lives: number[]): void {
+	const summoners = env.summoners
+	if (summoners === undefined || summoners.size === 0) return
+	for (let i = 0; i < enemies.length; i++) {
+		if (!(lives[i]! > 0)) continue
+		let id = enemies[i]!.enemy.id
+		for (let up = summoners.get(id), n = 0; up !== undefined && n < enemies.length; up = summoners.get(id), n++) {
+			const j = enemies.findIndex((enemy) => enemy.enemy.id === up)
+			if (j >= 0 && !(lives[j]! > 0)) { lives[i] = 0; break }
+			id = up
+		}
 	}
 }
 
@@ -525,19 +594,21 @@ function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): nu
 
 /**
  * Cibles tuées SANS gagner : mise à mort sûre (marge `KILL_MARGIN`, la même que pour la victoire) de la cible quand elle n'est pas le
- * dernier vivant, et de la cible de la suite (`Plan.follow`). Rend leurs identifiants (leur part du danger de ma case finale est
- * retirée : un mort ne frappe plus) ; aucun si le tour gagne (tous les vivants tués avec la marge) ou ne tue personne. Même règle
- * que `stepOf`.
+ * dernier vivant, et de la cible de la suite (`Plan.follow`), avec leurs invocations. Rend leurs identifiants (leur part du danger de ma
+ * case finale est retirée : un mort ne frappe plus) ; aucun si le tour gagne (`wins`) ou ne tue personne. Même règle que `stepOf`.
  */
-function finishedOf(p: Plan, alive: number): readonly number[] {
+function finishedOf(p: Plan, facts: StateFacts): readonly number[] {
 	if (p.target === null) return NO_DEAD
 	const sure = p.net * p.critical >= p.target.life * KILL_MARGIN
 	const follow = p.follow
 	const followSure = follow !== undefined && follow.net * p.critical >= follow.target.life * KILL_MARGIN
-	if (sure && (follow === undefined ? alive === 1 : followSure && alive === 2)) return NO_DEAD
+	if (sure && (follow === undefined ? wins(facts, p.target) : followSure && wins(facts, p.target, follow.target))) return NO_DEAD
 	const ids: number[] = []
-	if (sure && alive !== 1) ids.push(p.target.enemy.id)
-	if (followSure) ids.push(follow!.target.enemy.id)
+	const fall = (enemy: SimEnemy): void => {
+		for (const id of [enemy.enemy.id, ...facts.summons.get(enemy.enemy.id) ?? NO_DEAD]) if (!ids.includes(id)) ids.push(id)
+	}
+	if (sure) fall(p.target)
+	if (followSure) fall(follow!.target)
 	return ids.length === 0 ? NO_DEAD : ids
 }
 
@@ -561,14 +632,14 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const followDealt = follow === undefined ? 0 : follow.net * p.critical
 	const sure = p.target !== null && dealt >= p.target.life * KILL_MARGIN
 	const followSure = follow !== undefined && followDealt >= follow.target.life * KILL_MARGIN
-	// Tour gagné : tous les vivants meurent avec la marge (la cible seule, ou la cible et celle de la suite).
-	const won = sure && (follow === undefined ? facts.alive === 1 : followSure && facts.alive === 2)
-	// Cible (et cible de la suite) tuée sans gagner : sa part quitte le danger de ma case finale (exposition, boucliers, létalité, PV du
-	// tour suivant). Même règle que `finishedOf`.
+	// Tour gagné : la cible (et celle de la suite) meurt avec la marge et aucun autre vivant ne reste, hors de leurs invocations (`wins`).
+	const won = sure && (follow === undefined ? wins(facts, p.target!) : followSure && wins(facts, p.target!, follow.target))
+	// Cible (et cible de la suite) tuée sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
+	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `finishedOf`.
 	let danger = cellDanger
 	if (!won) {
-		if (sure && facts.alive !== 1) danger = withoutPart(env, danger, p.finalCell, p.target!.enemy.id, p.k)
-		if (followSure) danger = withoutPart(env, danger, p.finalCell, follow!.target.enemy.id, p.k)
+		if (sure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, p.target!)
+		if (followSure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, follow!.target, sure ? p.target! : undefined)
 	}
 	let heal = 0
 	let allyHeal = 0
@@ -1314,7 +1385,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const dealt = net * pv.critical
 		const damage = Math.min(target.life, dealt)
 		const sure = dealt >= target.life * KILL_MARGIN
-		return { combo, net, group, damage, won: facts.alive === 1 && sure, kills: damage >= target.life, finishes: facts.alive !== 1 && sure }
+		const won = sure && wins(facts, target)
+		return { combo, net, group, damage, won, kills: damage >= target.life, finishes: sure && !won }
 	}
 	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp): Plan => ({
 		state, k, target: combo.items.length > 0 ? alive[enemyIdx]! : null, enemyIdx, variantIdx: pv.variantIdx, shotCell: entry.cell,
@@ -1385,12 +1457,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	/**
 	 * Suite de `read` (variante `pv`, cible `a` achevée) sur l'ennemi `b` depuis la case courante : lecture de la table de `b` à sa classe
 	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a`, son arme en main et sans ses items.
-	 * Mémoïsée par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée ou si rien ne le touche.
+	 * Mémoïsée par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
 	 */
 	const followOf = (read: ClassRead, pv: PreparedVariant, a: number, b: number, cell: Cell, cellIdx: number,
 		aDistance: number, aLos: boolean, aShape: number, aSplash: number): ClassRead | null => {
 		const distance = distances[b]!
-		if (distance > book.maxDistance) return null
+		// `b` invocation de `a` : il meurt avec lui (`StateFacts.summons`), pas de suite sur lui.
+		if (distance > book.maxDistance || facts.summons.get(alive[a]!.enemy.id)?.includes(alive[b]!.enemy.id)) return null
 		geometry(b, cell, cellIdx, distance)
 		const los = sights[b]!
 		const shape = shapes[b]!
@@ -1412,7 +1485,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const target = alive[a]!
 			const other = alive[b]!
 			const net = combo.total * resolved.netFactor
-			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, victoire si les deux étaient les derniers.
+			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, victoire si rien d'autre ne reste (`wins`).
 			const first = Math.min(target.life, finisher.net * pv.critical)
 			const dealt = net * pv.critical
 			const second = Math.min(other.life, dealt)
@@ -1421,7 +1494,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			let group = shotGroups.get(name)
 			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
 			found = {
-				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: facts.alive === 2 && followSure, kills: true, finishes: true,
+				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
 				killed: first + (second >= other.life ? second : 0), followSure, follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
 			}
 		}
@@ -1580,7 +1653,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const tpUsed = read.combo.tp + pv.variant.cost
 						const finishes = read.finishes
 						if (finishes && killDanger < 0) {
-							killDanger = withoutPart(env, danger, cell, enemy.enemy.id, k)
+							killDanger = withoutFallen(env, facts, danger, cell, k, enemy)
 							killCredit = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
 							killExposed = killDanger - killCredit
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? killExposed * facts.duel.riskScale : killExposed
@@ -1635,7 +1708,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						// marge, celle de la cible de la suite ; tour gagné : aucune part retirée, rien d'exposé.
 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
 						const won = followRead.won
-						const rankDanger = won ? danger : followRead.followSure ? withoutPart(env, killDanger, cell, follow.target.enemy.id, k) : killDanger
+						const rankDanger = won ? danger : followRead.followSure ? withoutFallen(env, facts, killDanger, cell, k, follow.target, enemy) : killDanger
 						const shield = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
 						const bare = won ? 0 : rankDanger - shield
 						const atLethal = !won && (bare >= limit || (facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life))
@@ -1707,7 +1780,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts.alive), reached)
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), reached)
 			if (found !== null) {
 				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
 				const combo = group.combos[found.origin]!
@@ -1807,7 +1880,10 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
 		const turn = playSimBulb(env.summon!.world, bulb, scene)
 		allies += bulbValue(env, turn, scene)
-		if (turn.target >= 0) lives[turn.target] = Math.max(0, lives[turn.target]! - turn.damage)
+		if (turn.target >= 0) {
+			lives[turn.target] = Math.max(0, lives[turn.target]! - turn.damage)
+			if (lives[turn.target] === 0) killSummonsOfDead(env, state.enemies, lives)
+		}
 		for (const cast of turn.casts) {
 			if (cast.ally > 0) { const id = scene.allies[cast.ally]!.id; healed.set(id, (healed.get(id) ?? 0) + cast.heal); continue }
 			heal += cast.heal
@@ -1836,6 +1912,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	const first = follow === null || step.target === null ? step.outcome.damage : Math.min(step.target.life, step.net * step.plan.critical)
 	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - first)
 		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - follow.damage) : enemy.life)
+	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
 	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants.
