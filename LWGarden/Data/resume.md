@@ -2,6 +2,38 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 7ed890c — feat(bulbes): profil de soutien qui frappe quand il peut
+Compte Kassbi, publié le 2026-11-29T17:46:00Z.
+Stratégie : poids des bulbes attack 1→0,4, kill 0,5→0,2, allyHeal 1→2, allyBoost 1→1,5 ; profil unique BULB_WEIGHTS.
+Combats : 74 — 61 victoires, 12 défaites, 1 nuls (82 % de victoires), 0 sans logs.
+Ops : pic maximal 99 % (combat 55095575), médiane des pics 68 %.
+Ressources : 1905 tours joués, 837 sans aucune action payante (44 %), 31 % des PM inutilisés, 657 tours interrompus ou en erreur.
+PT (ligne [History]) : 50 % inutilisés sur 10715 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55095576 (54/80, victoire), 55095579 (38/58, victoire), 55098053 (35/54, défaite), 55098048 (172/266, victoire), 55095572 (20/32, victoire).
+
+Défaites :
+- 55094982 : 25 tours · vs EnSahWolf · pic ops 63 %
+- 55095561 : 13 tours · vs BernardLeSuperPoireau, PoireauP4 · pic ops 99 %
+- 55095575 : 16 tours · vs BernardLeSuperPoireau, PoireauP4 · pic ops 99 %
+- 55095586 : 10 tours · vs ZDFNOIEZFV, IFuckedUpTheNameOfMyFirstLeek · pic ops 93 %
+- 55095590 : 11 tours · vs Lamesort, TastyWeapon · pic ops 95 %
+- 55095591 : 19 tours · vs BernardLeSuperPoireau, PoireauP4 · pic ops 98 %
+- 55098042 : 3 tours · vs PelouseMoka · pic ops 62 %
+- 55098049 : 14 tours · vs Lamesort · pic ops 95 %
+- 55098050 : 26 tours · vs PAX52 · pic ops 93 %
+- 55098051 : 11 tours · vs Bien · pic ops 81 %
+- 55098052 : 34 tours · vs BabyTangLad · pic ops 96 %
+- 55098053 : 18 tours · vs Guirum · pic ops 84 %
+
+## b0d7f62 — fix(livre): la cible désignée ne réduit plus l'état simulé à elle seule
+Compte Kassbi, publié le 2026-11-29T16:48:36Z.
+Stratégie : l'état simulé contient tous les ennemis éligibles (victoire, danger, déplacement et soin simulés) ; tirs principaux, candidat sans tir et progrès ne visent que la cible désignée tant qu'elle vit dans l'état (BeamEnv.focus), puis ciblage libre (suite « achever puis entamer » comprise) ; borne enemies bound sur les ennemis visés (1 avec cible désignée). Monde de régression (A désignée 81 PV, B 400 PV, mes 300 PV, 1 PM) : avant, A tuée sur X (B y fait 320) comptée victoire, 121,5, pas de tour 2 ; après, X létale (-1058,5), retenu Y sans danger : flame+spark sur A puis magnum sur B, 196,5, tour 2 sur B (profondeur 2 : 286,5). Sans cible désignée : inchangé. Coût (unités) inchangé tant que la cible survit sur l'horizon ; plus de tours et de suites quand elle meurt (109 -> 685, 571 -> 3036) ; déplacements simulés +41 à +72 % ; ops réelles non mesurées. Le plan du chef pour un allié est rejeté (« enemies moved ») dès qu'un ennemi éligible a bougé, comme sans cible désignée.
+Combats : 3 — 3 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Ops : pic maximal 97 % (combat 55087642), médiane des pics 61 %.
+Ressources : 22 tours joués, 6 sans aucune action payante (27 %), 26 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 43 % inutilisés sur 221 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55087091 (4/9, victoire), 55087055 (2/7, victoire), 55087642 (0/6, victoire).
+
 ## 2f97ffa — Merge origin/Master into claude/kind-bell-vpdmed
 Compte Kassbi, publié le 2026-11-29T15:15:39Z.
 Stratégie : profil de Poireautecteur selfHeal et allyHeal 0.5 -> 2, autres poids inchangés (sans puce de soin, jeu inchangé) ; chaque poireau envoie ses 9 poids à chaque tour (Network.sendAll, étiquette kassbi-profile-1, 40 ops) et garde le dernier profil reçu par allié (Team/TeamProfiles.ts) ; planForAllies utilise le profil annoncé par un poireau allié (avant : celui du chef), bulbProfile pour un bulbe ; sans annonce reçue (tour 1 si le chef joue avant l'allié) : aucun plan, l'allié cherche avec ses poids ; Kassbi seul : jeu inchangé. Résume 490be4e et 308461f.

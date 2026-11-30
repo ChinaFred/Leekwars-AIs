@@ -1,0 +1,887 @@
+{
+ "98285": {
+  "5": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : b0d7f62 — Un poireau qui suit la cible du chef sait que les autres ennemis le menacent encore après l'avoir tuée."
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Soyez les bienvenus.\""
+   ]
+  ],
+  "6": [
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified iceglass (#1) lvl 51, 610 HP, 2 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] iceglass observed: laser"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:37 (5 MP), enemy#1:25 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 37/37 cells, danger max 153.6 min 0.0, safest (2,13), 1 armed enemies, 18 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: iceglass #1 86.7"
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (global cap) ops=2889133/3000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 9813 work units, 1 tables, cut: operations reserve (global cap)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 44477, beam 2782117 (units are not ops), levels 1:1n/269080 (cand 61900, retreat 511, support 724, summon 149792, LoS 19) 2:5n/1352584 (cand 154933, retreat 109773, support 7240, summon 1012631, LoS 58) 3:5n/1157020! (cand 106615, retreat 29483, support 1448, summon 510025, LoS 87)"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 109.3: [582>582 - boost:motivation+protein dmg 0.0 heal 0.0 danger 0 s 3.8] [567>567 flame+flame+spark dmg 252.8 heal 0.0 danger 153.60000000000002 s 176.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 94.6: [582>582 - boost:motivation+protein dmg 0.0 heal 0.0 danger 0 s 3.8] [566>566 magnum+magnum dmg 228.2 heal 0.0 danger 153.60000000000002 s 151.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 84.0: [582>582 - boost:protein dmg 0.0 heal 0.0 danger 0 s 3.8] [567>567 flame+flame dmg 210.6 heal 0.0 danger 153.60000000000002 s 133.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 84.0: [582>582 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 3.8] [567>567 flame+flame boost:protein dmg 210.6 heal 0.0 danger 153.60000000000002 s 133.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 84.0: [582>582 - summon:puny_bulb@528 bulb 0.0 protein>me dmg 0.0 heal 0.0 danger 0 s 3.8] [567>567 flame+flame dmg 210.6 heal 0.0 danger 153.60000000000002 s 133.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [582>582 - summon:puny_bulb@528 bulb 0.0 protein>me dmg 0.0 heal 0.0 danger 0 s 3.8], in beam 1/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [582>582 - boost:motivation+protein dmg 0.0 heal 0.0 danger 0 s 3.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2834876, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":10,\"y\":4}},\"origin\":{\"x\":2,\"y\":13},\"shotCell\":{\"x\":4,\"y\":12},\"destination\":{\"x\":4,\"y\":12},\"tp\":{\"available\":9,\"planned\":7,\"gainedFromBoost\":2,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4},{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":109.32359999999996,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (global cap)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":13},\"tp\":9,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":12},\"mpCost\":3}}"
+   ]
+  ],
+  "7": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":12},\"tp\":9,\"mp\":2,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "9": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":12},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: magnum (1 TP, 4 → 3, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [6..11] (distance 14, MP 5+3)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 6/9 MP 3/5 dealt 0 taken 0 passive 0 | move:3:-; motivation:1:-; protein:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2917330/3000000 (97.2%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 12911496/96000000 (13.4%)"
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] iceglass stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:31 (5 MP), enemy#1:18 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 31/31 cells, danger max 332.8 min 0.0, safest (1,12), 1 armed enemies, 133 pairs, 98 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: iceglass #1 86.7"
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=deepen fraction ops=1320939/3000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 4198 work units, 1 tables, skipped level 3: budget"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 26608, beam 1184202 (units are not ops), levels 1:1n/229980 (cand 28948, retreat 8726, support 724, summon 176845, LoS 22) 2:5n/951114 (cand 147337, retreat 74620, support 3258, summon 624154, LoS 183)"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 247.2: [566>583 magnum+magnum dmg 222.3 heal 0.0 danger 153.60000000000002 s 145.5] [547>493 magnum+magnum dmg 169.5 heal 0.0 danger 0 s 169.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 245.5: [567>567 flame+flame+flame dmg 307.8 heal 0.0 danger 332.8 s 141.4] [585>513 magnum+flame+flash dmg 250.3 heal 0.0 danger 153.60000000000002 s 173.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 240.3: [566>583 magnum+magnum dmg 222.3 heal 0.0 danger 153.60000000000002 s 145.5] [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 239.3: [600>528 spark+spark+spark+spark dmg 164.2 heal 0.0 danger 0 s 164.2] [546>528 spark+spark+spark+spark dmg 125.2 heal 0.0 danger 0 s 125.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 220.6: [566>583 magnum+magnum dmg 222.3 heal 0.0 danger 153.60000000000002 s 145.5] [511>493 spark+spark+spark+spark dmg 125.2 heal 0.0 danger 0 s 125.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [600>528 spark+spark summon:puny_bulb@476 bulb 0.0 dmg 82.1 heal 0.0 danger 0 s 82.1], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [567>567 flame+flame+flame dmg 307.8 heal 0.0 danger 332.8 s 141.4] reason: lower score (141.4 < 145.5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [566>583 magnum+magnum dmg 222.3 heal 0.0 danger 153.60000000000002 s 145.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1217831, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":9,\"y\":6}},\"origin\":{\"x\":4,\"y\":12},\"shotCell\":{\"x\":5,\"y\":10},\"destination\":{\"x\":5,\"y\":11},\"tp\":{\"available\":12,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":3,\"after\":1},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":222.31494999999998,\"danger\":153.60000000000002,\"score\":247.21914999999996,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":12},\"tp\":12,\"mp\":5,\"details\":{\"to\":{\"x\":5,\"y\":10},\"mpCost\":3}}"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":5,\"y\":10},\"tp\":12,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "22": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":5,\"y\":10},\"tp\":7,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "24": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":5,\"y\":10},\"tp\":2,\"mp\":2,\"details\":{\"to\":{\"x\":5,\"y\":11},\"mpCost\":1}}"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[History] T2 TP 10/12 MP 4/5 dealt 224 taken 0 passive 0 | move:3:-; magnum:1:129; magnum:1:95; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "27": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1348076/3000000 (44.9%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 12956696/96000000 (13.5%)"
+   ]
+  ],
+  "45": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] iceglass stance aggressive over 2 turns (attack 1, approach 2 / flee 0, heal 1, shield 0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:29 (5 MP), enemy#1:14 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 29/29 cells, danger max 372.8 min 153.6, safest (5,11), 1 armed enemies, 198 pairs, 181 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: iceglass #1 86.7"
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=deepen fraction ops=1971827/3000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 6596 work units, 1 tables, skipped level 3: budget"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 26345, beam 1801717 (units are not ops), levels 1:1n/301135 (cand 28833, retreat 15186, support 905, summon 243146, LoS 90) 2:5n/1497816 (cand 169901, retreat 138790, support 5611, summon 1106506, LoS 111)"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 245.6: [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9] [531>514 flame+flash boost:protein dmg 222.9 heal 0.0 danger 153.60000000000002 s 146.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 230.0: [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9] [531>514 flame+flash+spark dmg 196.9 heal 0.0 danger 153.60000000000002 s 120.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 213.5: [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9] [565>583 magnum+magnum dmg 169.5 heal 0.0 danger 153.60000000000002 s 92.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 200.3: [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9] [565>583 flame+spark boost:protein dmg 147.4 heal 0.0 danger 153.60000000000002 s 70.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 196.1: [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9] [549>583 broadsword boost:protein dmg 140.4 heal 0.0 danger 153.60000000000002 s 63.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [548>583 magnum summon:puny_bulb@530 bulb 0.0 protein>me lethal dmg 84.8 heal 0.0 danger 153.60000000000002 s 8.0], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [548>583 flame+flame+flame dmg 234.7 heal 0.0 danger 153.60000000000002 s 157.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1834915, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":8,\"y\":8}},\"origin\":{\"x\":5,\"y\":11},\"shotCell\":{\"x\":4,\"y\":10},\"destination\":{\"x\":5,\"y\":11},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":2,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"flame\",\"cost\":4},{\"name\":\"flame\",\"cost\":4},{\"name\":\"flame\",\"cost\":4}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":234.70199999999997,\"danger\":153.60000000000002,\"score\":245.57204999999993,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":11},\"tp\":12,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":10},\"mpCost\":2}}"
+   ]
+  ],
+  "46": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":10},\"tp\":12,\"mp\":3,\"details\":{\"chip\":\"flame\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":10},\"tp\":8,\"mp\":3,\"details\":{\"chip\":\"flame\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "50": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":10},\"tp\":4,\"mp\":3,\"details\":{\"chip\":\"flame\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":4,\"y\":10},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":5,\"y\":11},\"mpCost\":2}}"
+   ]
+  ],
+  "53": [
+   [
+    0,
+    1,
+    "[History] T3 TP 12/12 MP 4/5 dealt 235 taken 161 passive 0 | move:2:-; flame:1:78; flame:1:80; flame:1:77; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2002358/3000000 (66.7%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 13007168/96000000 (13.5%)"
+   ]
+  ],
+  "71": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] iceglass stance aggressive over 3 turns (attack 2, approach 3 / flee 0, heal 2, shield 0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:24 (5 MP), enemy#1:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 24/24 cells, danger max 372.8 min 332.8, safest (6,11), 1 armed enemies, 195 pairs, 195 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: iceglass #1 86.7"
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=deepen fraction ops=1230661/3000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 3684 work units, 1 tables, skipped level 3: budget"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 25740, beam 1063672 (units are not ops), levels 1:1n/385642 (cand 38083, retreat 27677, support 1448, summon 292471, LoS 83) 2:5n/674934 (cand 86559, retreat 79147, support 2896, summon 453297, LoS 27)"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1665.4: [531>566 flame+flash boost:protein dmg 222.9 heal 0.0 danger 332.8 s -994.3] [583>566 flame+flash+spark dmg 265.0 heal 0.0 danger 332.8 s -1118.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1687.5: [531>566 flame+flash boost:protein dmg 222.9 heal 0.0 danger 332.8 s -994.3] [566>566 magnum+magnum dmg 228.2 heal 0.0 danger 332.8 s -1155.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1732.3: [531>566 flame+flash+spark dmg 196.9 heal 0.0 danger 332.8 s -1020.3] [583>566 flame+flash+spark dmg 196.9 heal 0.0 danger 332.8 s -1186.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1732.4: [531>566 flame+flash boost:protein dmg 222.9 heal 0.0 danger 332.8 s -994.3] [583>566 flash summon:puny_bulb@531 bulb 21.0 bandage>me 29.6 lethal dmg 117.6 heal 0.0 danger 332.8 s -1230.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1738.4: [549>566 broadsword boost:protein dmg 140.4 heal 0.0 danger 332.8 s -1076.8] [566>566 broadsword+broadsword dmg 280.8 heal 0.0 danger 332.8 s -1102.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [531>566 flash summon:puny_bulb@513 bulb 0.0 protein>me lethal dmg 87.4 heal 0.0 danger 332.8 s -1129.8], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [531>566 flame+flash boost:protein dmg 222.9 heal 0.0 danger 332.8 s -994.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1096567, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":6,\"y\":9}},\"origin\":{\"x\":5,\"y\":11},\"shotCell\":{\"x\":4,\"y\":9},\"destination\":{\"x\":5,\"y\":10},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"flame\",\"cost\":4},{\"name\":\"flash\",\"cost\":3}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":222.91674999999998,\"danger\":332.8,\"score\":-1665.4176,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":9},\"mpCost\":3}}"
+   ]
+  ],
+  "72": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":9},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "74": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":9},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"flame\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "76": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":9},\"tp\":3,\"mp\":2,\"details\":{\"chip\":\"flash\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "78": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":4,\"y\":9},\"tp\":0,\"mp\":2,\"details\":{\"to\":{\"x\":5,\"y\":10},\"mpCost\":2}}"
+   ]
+  ],
+  "79": [
+   [
+    0,
+    1,
+    "[History] T4 TP 10/10 MP 5/5 dealt 226 taken 124 passive 0 | move:3:-; protein:1:-; flame:1:107; flash:1:119; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1262329/3000000 (42.1%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 13021016/96000000 (13.6%)"
+   ]
+  ],
+  "93": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] iceglass stance aggressive over 4 turns (attack 3, approach 4 / flee 0, heal 3, shield 0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:20 (5 MP), enemy#1:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 20/20 cells, danger max 372.8 min 372.8, safest (5,10), 1 armed enemies, 148 pairs, 148 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: iceglass #1 86.7"
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=deepen fraction ops=1183850/3000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 3543 work units, 1 tables, skipped level 3: budget"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 25320, beam 1035458 (units are not ops), levels 1:1n/201983 (cand 20901, retreat 10248, support 543, summon 157751, LoS 66) 2:5n/830289 (cand 90188, retreat 64905, support 2715, summon 578791, LoS 69)"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1022.7: [583>583 flame+flash+spark dmg 270.3 heal 0.0 danger 372.80000000000007 s -1123.9] [583>583 flame+flash+spark dmg 112.4 heal 0.0 danger 372.80000000000007 s 168.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1022.7: [583>583 flame+flash+spark dmg 270.3 heal 0.0 danger 372.80000000000007 s -1123.9] [565>565 magnum+magnum dmg 112.4 heal 0.0 danger 372.80000000000007 s 168.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1026.5: [566>566 magnum+magnum dmg 232.7 heal 0.0 danger 372.80000000000007 s -1161.5] [566>566 magnum+magnum dmg 150.0 heal 0.0 danger 372.80000000000007 s 224.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1026.5: [566>566 magnum+magnum dmg 232.7 heal 0.0 danger 372.80000000000007 s -1161.5] [583>583 flame+flash+spark dmg 150.0 heal 0.0 danger 372.80000000000007 s 224.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -2002.4: [583>583 flame+flash+spark dmg 270.3 heal 0.0 danger 372.80000000000007 s -1123.9] [601>601 spark+spark+spark dmg 93.9 heal 0.0 danger 372.80000000000007 s -1464.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [583>583 flash summon:puny_bulb@531 bulb 21.0 bandage>me 29.6 lethal dmg 120.0 heal 0.0 danger 372.80000000000007 s -1238.5], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [583>583 flame+flash+spark dmg 270.3 heal 0.0 danger 372.80000000000007 s -1123.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1067367, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":5,\"y\":9}},\"origin\":{\"x\":5,\"y\":10},\"shotCell\":{\"x\":5,\"y\":11},\"destination\":{\"x\":5,\"y\":11},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"flame\",\"cost\":4},{\"name\":\"flash\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":270.3436049999999,\"danger\":372.80000000000007,\"score\":-1022.7356395000002,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":10},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":5,\"y\":11},\"mpCost\":1}}"
+   ]
+  ],
+  "94": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":5,\"y\":11},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"flame\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "96": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":5,\"y\":11},\"tp\":6,\"mp\":4,\"details\":{\"chip\":\"flash\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "98": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":5,\"y\":11},\"tp\":3,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "100": [
+   [
+    0,
+    1,
+    "[History] T5 TP 10/10 MP 1/5 dealt 269 taken 117 passive 0 | move:1:-; flame:1:104; flash:1:122; spark:1:43"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1210263/3000000 (40.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 13014472/96000000 (13.6%)"
+   ]
+  ],
+  "115": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] iceglass stance aggressive over 5 turns (attack 4, approach 5 / flee 0, heal 4, shield 0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:24 (5 MP), enemy#1:12 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 24/24 cells, danger max 372.8 min 332.8, safest (2,13), 1 armed enemies, 144 pairs, 144 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: iceglass #1 86.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 1341 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 25723, beam 298123 (units are not ops), levels 1:1n/154778 (cand 23717, retreat 9073, support 362, summon 113558, LoS 46) 2:5n/141029 (cand 67262, retreat 36164, support 1086, summon 360, LoS 40) 3:5n/81 (cand 0, retreat 0, support 0, summon 0, LoS 0)"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 211.5: [563>563 magnum+magnum dmg 141.0 heal 0.0 danger 332.8 s 211.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 211.5: [600>563 flame+flash+spark dmg 141.0 heal 0.0 danger 332.8 s 211.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1231.7: [600>563 flash summon:puny_bulb@511 bulb 0.0 protein>me lethal dmg 87.4 heal 0.0 danger 332.8 s -1366.8] [563>563 magnum+magnum dmg 140.3 heal 0.0 danger 332.8 s 210.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1231.7: [600>563 flash summon:puny_bulb@511 bulb 0.0 protein>me lethal dmg 87.4 heal 0.0 danger 332.8 s -1366.8] [581>563 flame+flash+spark dmg 140.3 heal 0.0 danger 332.8 s 210.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1232.6: [563>563 flame summon:puny_bulb@511 bulb 0.0 protein>me lethal dmg 78.2 heal 0.0 danger 332.8 s -1376.0] [563>563 magnum+magnum dmg 149.5 heal 0.0 danger 332.8 s 224.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [600>563 flash summon:puny_bulb@511 bulb 0.0 protein>me lethal dmg 87.4 heal 0.0 danger 332.8 s -1366.8], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [563>563 magnum+magnum dmg 141.0 heal 0.0 danger 332.8 s 211.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 330105, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":5,\"y\":10}},\"origin\":{\"x\":5,\"y\":11},\"shotCell\":{\"x\":2,\"y\":13},\"destination\":{\"x\":2,\"y\":13},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":141,\"danger\":332.8,\"score\":211.5,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":2,\"y\":13},\"mpCost\":5}}"
+   ]
+  ],
+  "116": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":2,\"y\":13},\"tp\":10,\"mp\":0,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "118": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":2,\"y\":13},\"tp\":5,\"mp\":0,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "121": [
+   [
+    0,
+    1,
+    "[History] T6 TP 10/10 MP 5/5 dealt 141 taken 120 passive 0 | move:5:-; magnum:1:92; magnum:1:49"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 474353/3000000 (15.8%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 13014472/96000000 (13.6%)"
+   ]
+  ]
+ }
+}
