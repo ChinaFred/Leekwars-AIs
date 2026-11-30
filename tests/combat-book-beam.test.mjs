@@ -1494,6 +1494,17 @@ test("winning steps tie-break, replay of 55082496 T12: the combo whose minimal r
 	assert.deepEqual([plan.weaponShots, plan.boost?.chips?.length ?? 0], [2, 0], "two shots, no boost")
 })
 
+// Même monde, cible vulnérable (bouclier absolu −25, fiche 204) : le jet minimal de « magnum + protéine » gagne 25 par coup,
+// 25 x 3,5 + 25 = 112,5, soit 113 >= 100 PV : certain. Avant : bouclier négatif ramené à 0, jet minimal 88, non certain.
+test("minimal roll reads a negative shield of the target: each hit gains it", () => {
+	const w = replayWorld()
+	w.foes[0].absoluteShield = -25
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const boosted = run.trace.candidates.find((step) => step.outcome.won && step.boosts.length === 1 && step.combo.items.length === 1)
+	assert.ok(boosted !== undefined, "magnum + protein wins on average")
+	assert.equal(boosted.certain, true, "minimal roll 113 >= 100 PV")
+})
+
 // Même monde, puce de soin à 2 PT et 27 PV manquants : « magnum + protéine + soin » (10 PT) gagne aussi en moyenne, à une note plus haute
 // (160 contre 150, crédit du soin) ; magnum + magnum reste retenu, au tri des étapes comme au classement des nœuds (`selectNodes`).
 test("winning steps tie-break, with a heal: magnum + magnum stays ahead of magnum + protein + heal at a higher note", () => {

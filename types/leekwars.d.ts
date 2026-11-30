@@ -291,4 +291,10 @@ declare const Effect: {
 	readonly RAW_BUFF_RESISTANCE: number
 	/** `EFFECT_RAW_BUFF_WISDOM` = 44 (types et constantes officiels). */
 	readonly RAW_BUFF_WISDOM: number
+	/**
+	 * Vulnérabilité relative (`Effect.VULNERABILITY`, 26) et absolue (`Effect.ABSOLUTE_VULNERABILITY`, 27) : `leekwars.d.ts` du client
+	 * (« retire du bouclier relatif / absolu à une entité ») et moteur `Effect.java`. Optionnels : absents des objets factices des tests.
+	 */
+	readonly VULNERABILITY?: number
+	readonly ABSOLUTE_VULNERABILITY?: number
 }

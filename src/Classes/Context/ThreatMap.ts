@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
@@ -19,7 +19,7 @@ import {
 	ShotPlan,
 	sortByRatio,
 	strengthBoostOf,
-	toCandidate,
+	threatCandidate,
 	tpBoostOf
 } from "./ShotPlan.js"
 
@@ -208,8 +208,9 @@ export interface ThreatEnemy {
 	 */
 	readonly otherWeapons?: readonly Weapon[]
 	/**
-	 * Puces connues et PRÊTES (cooldown déjà filtré par l'appelant) ; seules celles avec dégâts ou de poison pur (`poisonCandidate`)
-	 * comptent. Une puce sans cooldown de base compte autant de fois que ses PT et `maxUses` le permettent (`chipUsesOf`).
+	 * Puces connues et PRÊTES (cooldown déjà filtré par l'appelant) ; seules celles avec dégâts, de poison pur (`poisonCandidate`) ou qui
+	 * posent une vulnérabilité (`threatCandidate`) comptent. Une puce sans cooldown de base compte autant de fois que ses PT et `maxUses` le
+	 * permettent (`chipUsesOf`).
 	 */
 	readonly chips: readonly Chip[]
 	/**
@@ -526,20 +527,22 @@ function weaponOnlyDamage(entry: PreparedWeapon, tp: number): number {
 /**
  * `a` rend `b` inutile : portées incluses, même motif, pas plus exigeante en ligne de vue, même zone d'effet si `b` en a une
  * (sinon `b` touche par éclaboussure là où `a` ne touche pas), et au moins autant de dégâts seule. Évite des appels `canHit`
- * pour une arme qui ne peut jamais faire mieux.
+ * pour une arme qui ne peut jamais faire mieux. Une arme qui pose une vulnérabilité (`steps`) n'est jamais écartée : elle vaut plus
+ * que ses dégâts seuls (les coups suivants gagnent sa vulnérabilité).
  */
 function dominates(a: PreparedWeapon, b: PreparedWeapon, tp: number): boolean {
 	const x = infoOf(a.candidate.item)
 	const y = infoOf(b.candidate.item)
-	return x.minRange <= y.minRange && x.maxRange >= y.maxRange &&
+	return b.candidate.steps === undefined && x.minRange <= y.minRange && x.maxRange >= y.maxRange &&
 		x.launchType === y.launchType && (!x.needsLos || y.needsLos) &&
 		(areaOffsets(y.area).length === 0 || x.area === y.area) &&
 		weaponOnlyDamage(a, tp) >= weaponOnlyDamage(b, tp)
 }
 
-/** Candidat aux dégâts × `factor` (niveau d'éclaboussure). */
+/** Candidat aux dégâts × `factor` (niveau d'éclaboussure) ; sa vulnérabilité aussi (moteur : `aoe` multiplie la valeur de chaque effet). */
 function scaled(candidate: ShotCandidate, factor: number): ShotCandidate {
-	return { ...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor }
+	const steps = candidate.steps?.map((step) => ({ ...step, value: step.value * factor }))
+	return { ...candidate, damage: candidate.damage * factor, ratio: candidate.ratio * factor, ...(steps === undefined ? {} : { steps }) }
 }
 
 /** Configuration complétée des niveaux d'éclaboussure de ses armes et puces de zone (après les directs, `MAX_MASK_CHIPS` puces en tout). */
@@ -614,14 +617,16 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Array
 		(rival.gain > variant.gain || rival.tpGain > variant.tpGain || rival.cost < variant.cost || other < index)))
 }
 
+/** `summoned` : la cible de la carte est un bulbe (cibles des features, `threatCandidate`). */
 function prepareVariant(
-	enemy: ThreatEnemy, cost: number, gain: number, tpGain: number, tp: number, indexOf: (item: ShotItem) => number, cuts: PrepareCuts
+	enemy: ThreatEnemy, cost: number, gain: number, tpGain: number, tp: number, indexOf: (item: ShotItem) => number, cuts: PrepareCuts,
+	summoned: boolean
 ): PreparedVariant | null {
 	const tpLeft = Math.floor(tp - cost + tpGain)
 	const strength = enemy.strength + gain
 	const found: PreparedWeapon[] = []
 	if (enemy.weapon !== null) {
-		const candidate = toCandidate(enemy.weapon, false, strength)
+		const candidate = threatCandidate(enemy.weapon, false, strength, summoned)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			found.push({ candidate, swapTp: 0, index: 0 })
 		}
@@ -631,7 +636,7 @@ function prepareVariant(
 		if (other === enemy.weapon || (enemy.weapon !== null && other.id === enemy.weapon.id)) {
 			continue
 		}
-		const candidate = toCandidate(other, false, strength)
+		const candidate = threatCandidate(other, false, strength, summoned)
 		if (candidate !== null && candidate.cost + WEAPON_SWAP_TP <= tpLeft &&
 			!found.some((entry) => entry.candidate.item.id === other.id)) {
 			if (found.length >= MAX_THREAT_WEAPONS) {
@@ -649,7 +654,7 @@ function prepareVariant(
 		.map((entry) => ({ ...entry, index: indexOf(entry.candidate.item) }))
 	const chips: ShotCandidate[] = []
 	for (const chip of enemy.chips) {
-		const candidate = toCandidate(chip, true, strength) ?? poisonCandidate(chip, enemy.magic ?? 0)
+		const candidate = threatCandidate(chip, true, strength, summoned) ?? poisonCandidate(chip, enemy.magic ?? 0)
 		if (candidate !== null && candidate.cost <= tpLeft) {
 			chips.push(candidate)
 		}
@@ -676,8 +681,8 @@ function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${MAX_THREAT_BOOSTS})`, `${cutOperations()} repli=puces en trop ignorées`)
 }
 
-/** `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. */
-function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, withSplashLevels = true): PreparedEnemy | null {
+/** `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe. */
+function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, withSplashLevels = true): PreparedEnemy | null {
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const items: ShotItem[] = []
 	const indexOf = (item: ShotItem): number => {
@@ -690,7 +695,7 @@ function prepare(enemy: ThreatEnemy, cuts: PrepareCuts, withSplashLevels = true)
 	}
 	const variants: PreparedVariant[] = []
 	for (const { cost, gain, tpGain } of boostVariants(enemy, tp, cuts)) {
-		const variant = prepareVariant(enemy, cost, gain, tpGain, tp, indexOf, cuts)
+		const variant = prepareVariant(enemy, cost, gain, tpGain, tp, indexOf, cuts, summoned)
 		if (variant !== null) {
 			variants.push(variant)
 		}
@@ -1130,7 +1135,7 @@ export function buildThreatMap(
 	let inputsTruncated = myReachable.truncated
 	for (const enemy of enemies) {
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated
-		const item = prepare(enemy, cuts)
+		const item = prepare(enemy, cuts, me.summoned === true)
 		if (item !== null) {
 			prepared.push(item)
 		}
@@ -1478,7 +1483,7 @@ function zoneThreat(
  * (cases non évaluées absentes). `candidateCells` compte les candidates, `evaluatedCells` celles évaluées.
  */
 export function buildTargetZone(
-	me: Pick<Entity, "id" | "cell">,
+	me: Pick<Entity, "id" | "cell"> & { readonly summoned?: boolean },
 	enemies: readonly ThreatEnemy[],
 	turn: number,
 	options: TargetZoneOptions = {}
@@ -1497,7 +1502,7 @@ export function buildTargetZone(
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	for (const enemy of enemies) {
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated
-		const item = prepare(enemy, cuts, false)
+		const item = prepare(enemy, cuts, me.summoned === true, false)
 		if (item === null) {
 			continue
 		}

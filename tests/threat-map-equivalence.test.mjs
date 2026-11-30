@@ -8,7 +8,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4
 globalThis.Fight = { turn: 1 }
 
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
-const { areaFactor, areaOffsets, planShots, toCandidate, sortByRatio, strengthBoostOf, tpBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
+const { areaFactor, areaOffsets, planShots, threatCandidate, toCandidate, sortByRatio, strengthBoostOf, tpBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
 const {
 	buildTargetZone, buildThreatMap, GeometricShotCells, MAX_SIGHT_CACHE, MAX_THREAT_BOOSTS, MAX_THREAT_WEAPONS
 } = await import("../dist/Classes/Context/ThreatMap.js")
@@ -781,4 +781,77 @@ test("EnemyMemory keeps the sight cache for the whole fight, bounded by MAX_SIGH
 		assert.equal(update.lineOfSightCalls, 0)
 	}
 	assert.equal(scenario.grid.stats.lineOfSight, first)
+})
+
+// --- vulnérabilité : maximum exact de `planShots` (fiche 204) ------------------------------------------------------
+// Oracle sans `planShots` : toutes les SUITES de lancers dans les PT (ordre compris), simulées comme le moteur à partir des features
+// (`Attack.applyOnCell` : features dans l'ordre ; `EffectDamage` : coup = d × (1 + relative / 100) + absolue ; vulnérabilité cumulable
+// ajoutée à chaque lancer, sinon le lancer suivant du même item la remplace ; types 26 relative, 27 absolue).
+function bestSequence(tp, entries, strength) {
+	let best = 0
+	const left = entries.map((entry) => entry.uses)
+	const once = entries.map(() => [0, 0])
+	const visit = (remaining, absolute, relative, total) => {
+		best = Math.max(best, total)
+		entries.forEach((entry, i) => {
+			if (left[i] <= 0 || entry.item.cost > remaining) return
+			left[i]--
+			const saved = once[i]
+			once[i] = [...saved]
+			let a = absolute, r = relative, t = total
+			for (const f of entry.item.features) {
+				const mean = (f.minValue + f.maxValue) / 2
+				if (f.type === 1) t += mean * (1 + strength / 100) * (1 + r / 100) + a
+				else if (f.type === 26 || f.type === 27) {
+					const k = f.type === 27 ? 0 : 1
+					const stacks = (f.modifiers & 1) !== 0 && (f.modifiers & 8) === 0
+					const delta = stacks ? mean : mean - once[i][k]
+					if (!stacks) once[i][k] = mean
+					if (k === 0) a += delta
+					else r += delta
+				}
+			}
+			visit(remaining - entry.item.cost, a, r, t)
+			once[i] = saved
+			left[i]++
+		})
+	}
+	visit(Math.floor(tp), 0, 0, 0)
+	return best
+}
+
+test("planShots with vulnerabilities is the exact maximum over casts AND their order (random small cases, fixed seed)", () => {
+	const r = seeded(204)
+	const int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1))
+	const vulnerabilityOf = () => ({ type: r() < 0.5 ? 26 : 27, minValue: int(5, 40), maxValue: 40, turns: 1, targets: 31, modifiers: [0, 1, 1, 9][int(0, 3)] })
+	const damageOf = () => ({ type: 1, minValue: int(5, 30), maxValue: 40, turns: 0, targets: 31, modifiers: 0 })
+	let withVulnerability = 0
+	let raised = 0
+	for (let round = 0; round < 200; round++) {
+		const layout = int(0, 3)
+		const features = layout === 0 ? [damageOf(), vulnerabilityOf()] : layout === 1 ? [vulnerabilityOf(), damageOf()] : layout === 2 ? [vulnerabilityOf()] : [damageOf()]
+		const weaponItem = { id: nextId++, name: "w", cost: int(2, 5), minRange: 1, maxRange: 8, needsLos: false, maxUses: int(1, 3), features }
+		const chips = []
+		for (let n = int(0, 3); n > 0; n--) {
+			chips.push({ id: nextId++, name: "c", cost: int(2, 5), minRange: 1, maxRange: 8, needsLos: false, cooldown: r() < 0.5 ? 0 : 1, maxUses: -1,
+				features: r() < 0.5 ? [damageOf(), vulnerabilityOf()] : [damageOf()] })
+		}
+		const strength = int(0, 100)
+		const tp = int(0, 12)
+		const weapon = threatCandidate(weaponItem, false, strength, false)
+		const candidates = chips.map((chip) => threatCandidate(chip, true, strength, false)).filter((candidate) => candidate !== null)
+		const plan = planShots(tp, weapon, candidates)
+		const entries = [{ item: weaponItem, uses: weaponItem.maxUses }, ...chips.map((chip) => ({ item: chip, uses: chip.cooldown === 0 ? Infinity : 1 }))]
+		const expected = bestSequence(tp, entries, strength)
+		assert.ok(Math.abs(plan.damage - expected) < 1e-6, `round ${round}: planShots ${plan.damage} vs exhaustive ${expected}`)
+		assert.ok(plan.tpUsed <= tp && plan.weaponShots <= weaponItem.maxUses, `round ${round}`)
+		const spent = plan.weaponShots * weaponItem.cost + plan.chips.reduce((sum, chip) => sum + chip.cost, 0)
+		assert.equal(spent, plan.tpUsed, `round ${round}: PT du plan`)
+		if ([weapon, ...candidates].some((candidate) => candidate?.steps !== undefined)) withVulnerability++
+		// La vulnérabilité relève le maximum : sans elle (features 26 et 27 retirées), l'oracle donne moins.
+		const bare = entries.map((entry) => ({ ...entry, item: { ...entry.item, features: entry.item.features.filter((f) => f.type === 1) } }))
+		if (expected > bestSequence(tp, bare, strength) + 1e-6) raised++
+	}
+	assert.ok(withVulnerability > 120, `withVulnerability ${withVulnerability}`)
+	assert.ok(raised > 60, `raised ${raised}`)
 })

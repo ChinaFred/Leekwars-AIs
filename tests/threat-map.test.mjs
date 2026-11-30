@@ -963,6 +963,94 @@ test("the cell I leave is free for the enemy; the enemy never shoots from the ce
 	assert.equal(memory2.getThreatMap().maxDanger, 0)
 })
 
+// --- vulnérabilité posée par l'ennemi (fiche 204) ----------------------------------
+// Moteur : une vulnérabilité est un bouclier négatif (`EffectVulnerability` : relatif −v %, `EffectAbsoluteVulnerability` : absolu −v) ;
+// `EffectDamage` fait d −= d × relatif / 100 + absolu : chaque coup SUIVANT gagne +v, ou +v %. Types 26 (relative) et 27 (absolue)
+// donnés par leur numéro : ce fichier ne les nomme pas dans `Effect`. Données officielles `weapon/get-all` (30 novembre 2026).
+const vulnerability = (type, value, modifiers = 1, targets = 31, turns = 1) => ({ type, minValue: value, maxValue: value, turns, targets, modifiers })
+const shotgun = () => weapon({ id: 41, name: "shotgun", cost: 5, maxUses: 2, maxRange: 5,
+	features: [{ type: 1, minValue: 33, maxValue: 43, turns: 0, targets: 31, modifiers: 0 }, vulnerability(27, 25)] })
+const spark = () => chip({ id: 18, name: "spark", cost: 3, min: 8, max: 16, cooldown: 0, maxUses: -1, maxRange: 10 })
+
+test("vulnerability: shotgun, 10 TP, strength 0: 38 + (38 + 25) = 101 (combat 55085491 T3: 386 HP taken for a danger of 379.6)", () => {
+	const { breakdown } = dangerOf(makeGrid(21, 21), { weaponItem: shotgun(), tp: 10 })
+	assert.equal(breakdown[0].damage, 101, "avant : 76, la vulnérabilité du 1er tir était ignorée")
+	assert.equal(breakdown[0].weaponShots, 2)
+})
+
+test("vulnerability: a chip cast after the shotgun shots gains 25 per shot already fired: 101 + 12 + 50 = 163", () => {
+	const { breakdown } = dangerOf(makeGrid(21, 21), { weaponItem: shotgun(), chips: [spark()], tp: 13 })
+	assert.equal(breakdown[0].damage, 163, "avant : 88")
+	assert.deepEqual([breakdown[0].weaponShots, breakdown[0].chips.map((c) => c.name)], [2, ["spark"]])
+})
+
+test("vulnerability: neutrino (relative 8 %, stackable), 12 TP: 27.5 x (1 + 1.08 + 1.16) = 89.1", () => {
+	const neutrino = weapon({ id: 42, name: "neutrino", cost: 4, maxUses: 3, minRange: 2, maxRange: 6,
+		features: [{ type: 1, minValue: 25, maxValue: 30, turns: 0, targets: 31, modifiers: 0 }, vulnerability(26, 8, 1, 31, 2)] })
+	const { breakdown } = dangerOf(makeGrid(21, 21), { weaponItem: neutrino, tp: 12 })
+	assert.ok(Math.abs(breakdown[0].damage - 89.1) < 1e-9, `${breakdown[0].damage} ; avant : 82,5`)
+})
+
+test("vulnerability read from the features: only on me (not on the caster, targets), stacked only if stackable", () => {
+	const gun = (extra, cost = 3) => weapon({ id: 43, cost, maxUses: 3, features: [{ type: 1, minValue: 20, maxValue: 20 }, extra] })
+	const danger = (item, tp = 9, summoned = false) => {
+		const grid = makeGrid(21, 21)
+		const { me, myReach } = setupMe(grid, [10, 10])
+		me.summoned = summoned
+		const { input } = addEnemy(grid, me, 2, [7, 10], { weaponItem: item, tp })
+		return buildThreatMap(me, myReach, [input], 1).dangerAt(me.cell)
+	}
+	assert.equal(danger(gun(vulnerability(26, 50))), 20 + 30 + 40, "cumulable : +50 % puis +100 %")
+	assert.equal(danger(gun(vulnerability(26, 50, 0))), 20 + 30 + 30, "non cumulable : le 2e lancer remplace la vulnérabilité du 1er")
+	assert.equal(danger(gun(vulnerability(26, 50, 1 | 8))), 20 + 30 + 30, "non remplaçable : posée une fois")
+	assert.equal(danger(gun(vulnerability(26, 50, 1 | 4))), 60, "sur le lanceur (dark_katana : modificateurs 5) : rien sur moi")
+	assert.equal(danger(gun(vulnerability(26, 50, 1, 2 | 4 | 8 | 16))), 60, "cibles sans les ennemis : rien sur moi")
+	assert.equal(danger(gun(vulnerability(26, 50, 1, 1 | 8)), 9, true), 60, "cibles sans les invocations : rien sur un bulbe")
+	assert.equal(danger(gun(vulnerability(26, 50, 1, 1 | 8)), 9, false), 90, "… mais sur un poireau")
+	// Vulnérabilité AVANT les dégâts dans l'ordre des features : elle compte dès le 1er coup.
+	const first = weapon({ id: 44, cost: 3, maxUses: 3, features: [vulnerability(27, 10), { type: 1, minValue: 20, maxValue: 20 }] })
+	assert.equal(danger(first), 30 + 40 + 50)
+})
+
+test("vulnerability: a weapon that poses one is never dropped by the dominance filter (worth more than its damage alone)", () => {
+	// Même géométrie, l'arme équipée fait plus seule (2 × 40 contre 2 × 30) mais le fusil rend l'étincelle plus forte.
+	const plain = weapon({ id: 47, name: "plain", cost: 5, min: 40, max: 40, maxUses: 2, maxRange: 5 })
+	const pump = weapon({ id: 48, name: "pump", cost: 5, maxUses: 2, maxRange: 5,
+		features: [{ type: 1, minValue: 30, maxValue: 30, turns: 0, targets: 31, modifiers: 0 }, vulnerability(27, 25)] })
+	const { breakdown } = dangerOf(makeGrid(21, 21), { weaponItem: plain, otherWeapons: [pump], chips: [spark()], tp: 14 })
+	assert.equal(breakdown[0].damage, 30 + 55 + 12 + 50, "changement (1 PT), 2 tirs, étincelle ; avant : 92, fusil écarté")
+	assert.deepEqual([breakdown[0].weapon, breakdown[0].swapTp], [pump, 1])
+})
+
+test("vulnerability by splash: the area factor applies to the vulnerability too (engine: aoe multiplies each effect)", () => {
+	// Portée 4 exactement, ennemi à 5 cases : seule la case voisine de la mienne est visée, × 0,8 (cercle 1).
+	const zone = chip({ id: 49, name: "zone", cost: 3, cooldown: 0, minRange: 4, maxRange: 4, area: 3,
+		features: [{ type: 1, minValue: 20, maxValue: 20, turns: 0, targets: 31, modifiers: 0 }, vulnerability(27, 10)] })
+	const { breakdown } = dangerOf(makeGrid(21, 21), { chips: [zone], tp: 6 }, [10, 10], [5, 10])
+	assert.ok(Math.abs(breakdown[0].damage - (16 + 16 + 8)) < 1e-9, `${breakdown[0].damage} : 2e lancer + 0,8 × 10`)
+})
+
+test("vulnerability of a chip: the shuriken (relative 30 %, not stackable) is cast before the weapon shots", () => {
+	const shuriken = chip({ id: 19, name: "shuriken", cost: 6, cooldown: 1, maxRange: 10,
+		features: [{ type: 1, minValue: 50, maxValue: 60, turns: 0, targets: 31, modifiers: 0 }, vulnerability(26, 30, 0, 31, 2)] })
+	const gun = weapon({ id: 45, name: "gun", cost: 3, min: 20, max: 20, maxUses: 4 })
+	const { breakdown } = dangerOf(makeGrid(21, 21), { weaponItem: gun, chips: [shuriken], tp: 12 })
+	assert.equal(breakdown[0].damage, 55 + 2 * 26, "avant : 95, shuriken puis 2 tirs sans la vulnérabilité")
+	assert.deepEqual([breakdown[0].weaponShots, breakdown[0].chips], [2, [shuriken]])
+})
+
+test("vulnerability without damage (j_laser): an item that only makes the next hits stronger is a candidate, also when not equipped", () => {
+	// j_laser (weapon/get-all) : vulnérabilité absolue 25, cumulable, 2 tours, 5 PT, 4 tirs ; aucun dégât.
+	const jLaser = weapon({ id: 46, name: "j_laser", cost: 5, maxUses: 4, maxRange: 11, features: [vulnerability(27, 25, 1, 31, 2)] })
+	const equipped = dangerOf(makeGrid(21, 21), { weaponItem: jLaser, chips: [spark()], tp: 11 }).breakdown[0]
+	assert.equal(equipped.damage, 2 * (12 + 25), "1 tir puis 2 étincelles (11 PT) ; avant : 3 étincelles, 36")
+	// Arme connue non équipée : la mémoire la garde (filtre des armes « offensives »), 1 PT de changement.
+	const scenario = memoryScenario({ enemyWeapons: [jLaser], enemyChips: [spark()], tp: 12 })
+	scenario.memory.updateReachable(scenario.me, [], [scenario.enemy], 1)
+	scenario.memory.updateThreatMap(scenario.me, [scenario.enemy], 1)
+	assert.equal(scenario.memory.getThreatMap().dangerAt(scenario.me.cell), 2 * (12 + 25), "avant : 4 étincelles, 48")
+})
+
 // --- EnemyMemory ----------------------------------------------------------------
 
 function memoryScenario({ enemyChips = [], enemyWeapon = null, enemyWeapons, tp = 10, mp = 0, meAt = [10, 10], enemyAt = [7, 10] } = {}) {

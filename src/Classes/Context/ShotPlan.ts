@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -262,6 +262,46 @@ export function hasDamage(item: ShotItem): boolean {
 	return false
 }
 
+/** Identifiants officiels des vulnérabilités relative (TYPE_VULNERABILITY = 26) et absolue (27), `Effect.java`, si l'API ne les nomme pas. */
+const VULNERABILITY_ID = 26
+const ABSOLUTE_VULNERABILITY_ID = 27
+/** Modificateurs d'une feature (`Effect.java`) : cumulable, appliquée au seul lanceur, non remplaçable (ignorée si l'effet de l'item est déjà là). */
+const MODIFIER_STACKABLE = 1
+const MODIFIER_ON_CASTER = 4
+const MODIFIER_NOT_REPLACEABLE = 8
+/** Cibles d'une feature (`Effect.java`, filtre `Attack.filterTarget`) : ennemis du lanceur, non-invocations, invocations. */
+const TARGET_ENEMIES = 1
+const TARGET_NON_SUMMONS = 8
+const TARGET_SUMMONS = 16
+
+/**
+ * La feature d'un item ennemi atteint-elle sa cible (moteur `Attack.applyOnCell`) ? Non si elle ne s'applique qu'au lanceur (`ON_CASTER`),
+ * ou si ses cibles excluent les ennemis du lanceur, ou les invocations (`summoned` : la cible est un bulbe), ou les non-invocations.
+ * `targets` ou `modifiers` illisibles (objets factices des tests) : elle l'atteint.
+ */
+export function reachesTarget(feature: Feature, summoned: boolean): boolean {
+	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+	if ((modifiers & MODIFIER_ON_CASTER) !== 0) return false
+	const targets = feature.targets
+	if (!Number.isInteger(targets)) return true
+	return (targets & TARGET_ENEMIES) !== 0 && (targets & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0
+}
+
+/** Type de vulnérabilité d'une feature : `STEP_ABSOLUTE`, `STEP_RELATIVE`, ou `STEP_HIT` (0) si elle n'en est pas une. */
+function vulnerabilityKind(type: number): number {
+	return type === (Effect.ABSOLUTE_VULNERABILITY ?? ABSOLUTE_VULNERABILITY_ID) ? STEP_ABSOLUTE
+		: type === (Effect.VULNERABILITY ?? VULNERABILITY_ID) ? STEP_RELATIVE : STEP_HIT
+}
+
+/** L'item pose-t-il une vulnérabilité (moyenne > 0) sur un ennemi du lanceur, invocation ou non (`reachesTarget`) ? */
+export function posesVulnerability(item: ShotItem): boolean {
+	for (const feature of featuresOf(item)) {
+		if (vulnerabilityKind(feature.type) !== STEP_HIT && feature.minValue + feature.maxValue > 0 &&
+			(reachesTarget(feature, false) || reachesTarget(feature, true))) return true
+	}
+	return false
+}
+
 /** Décalage (dx, dy) d'une case de la zone d'effet par rapport à la case visée. */
 export type AreaOffset = readonly [number, number]
 
@@ -348,6 +388,22 @@ export function chipUsesOf(chip: Chip): number {
 	return infoOf(chip).cooldown === 0 ? limit : Math.min(1, limit)
 }
 
+/** Étape d'un lancer (`ShotStep.kind`) : coup de dégâts, vulnérabilité absolue (points par coup), relative (% par coup). */
+export const STEP_HIT = 0
+export const STEP_ABSOLUTE = 1
+export const STEP_RELATIVE = 2
+
+/**
+ * Étape d'un lancer, dans l'ordre des features de l'item (moteur `Attack.applyOnCell`) : un coup de dégâts moyens (`value`, avant la
+ * vulnérabilité), ou une vulnérabilité posée sur la cible (moteur : bouclier négatif, `value` sans caractéristique : `EffectVulnerability`).
+ */
+export interface ShotStep {
+	readonly kind: number
+	readonly value: number
+	/** Vulnérabilité : cumulable à chaque lancer ; faux (non cumulable ou non remplaçable) : un lancer suivant ne l'augmente pas. */
+	readonly stacks: boolean
+}
+
 /** Un item offensif prêt à être planifié (valeurs déjà calculées une fois par ennemi). */
 export interface ShotCandidate {
 	readonly item: ShotItem
@@ -360,6 +416,10 @@ export interface ShotCandidate {
 	readonly uses: number
 	/** Dégâts par PT. */
 	readonly ratio: number
+	/** Coups de dégâts d'un lancer (features DAMAGE : chacun gagne la vulnérabilité absolue) ; absent : 1. Carte de danger. */
+	readonly hits?: number
+	/** Étapes d'un lancer qui pose une vulnérabilité sur la cible (`threatCandidate`) ; absent : il n'en pose aucune. */
+	readonly steps?: readonly ShotStep[]
 }
 
 /**
@@ -372,6 +432,35 @@ export function toCandidate(item: ShotItem, isChip: boolean, strength: number): 
 }
 
 /**
+ * Candidat d'un item ENNEMI dans la carte de danger : `toCandidate`, plus ses coups par lancer (`hits`) et, s'il pose une vulnérabilité
+ * sur sa cible (`reachesTarget` : ni sur le seul lanceur, cibles qui incluent les ennemis et la sorte de la cible, bulbe ou non), ses
+ * étapes (`steps`) : la vulnérabilité moyenne, sans caractéristique (moteur `EffectVulnerability`, `EffectAbsoluteVulnerability`). Un
+ * item qui pose une vulnérabilité sans dégâts est un candidat (ses dégâts valent 0) : il rend les coups suivants plus forts.
+ */
+export function threatCandidate(item: ShotItem, isChip: boolean, strength: number, summoned: boolean): ShotCandidate | null {
+	const force = Number.isFinite(strength) ? strength : 0
+	const factor = 1 + force / 100
+	const steps: ShotStep[] = []
+	let hits = 0
+	let vulnerable = false
+	for (const feature of featuresOf(item)) {
+		const mean = (feature.minValue + feature.maxValue) / 2
+		if (feature.type === Effect.DAMAGE) {
+			hits++
+			steps.push({ kind: STEP_HIT, value: mean * factor, stacks: false })
+			continue
+		}
+		const kind = vulnerabilityKind(feature.type)
+		if (kind === STEP_HIT || !(mean > 0) || !reachesTarget(feature, summoned)) continue
+		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+		steps.push({ kind, value: mean, stacks: (modifiers & MODIFIER_STACKABLE) !== 0 && (modifiers & MODIFIER_NOT_REPLACEABLE) === 0 })
+		vulnerable = true
+	}
+	const candidate = candidateOf(item, isChip, meanDamage(item, strength), vulnerable)
+	return candidate === null ? null : vulnerable ? { ...candidate, hits, steps } : { ...candidate, hits }
+}
+
+/**
  * Candidat d'une puce de poison pur (`purePoisonOf`) : poison × (1 + magie / 100), sans boucliers ni force, comme le livre ; null pour
  * une autre puce ou mêmes exclusions que `toCandidate`. `magic` non fini → 0. Sert aux puces ennemies de la carte de danger.
  */
@@ -379,9 +468,10 @@ export function poisonCandidate(chip: Chip, magic: number): ShotCandidate | null
 	return candidateOf(chip, true, purePoisonOf(chip) * (1 + (Number.isFinite(magic) ? magic : 0) / 100))
 }
 
-function candidateOf(item: ShotItem, isChip: boolean, damage: number): ShotCandidate | null {
+/** `vulnerable` : l'item pose une vulnérabilité, il reste candidat sans dégâts (jamais avec des dégâts négatifs ou non finis). */
+function candidateOf(item: ShotItem, isChip: boolean, damage: number, vulnerable = false): ShotCandidate | null {
 	const cost = infoOf(item).cost
-	if (!(damage > 0) || !Number.isFinite(cost) || cost <= 0) {
+	if (!(damage > 0 || (vulnerable && damage >= 0)) || !Number.isFinite(cost) || cost <= 0) {
 		return null
 	}
 	const uses = isChip ? chipUsesOf(item as Chip) : maxUsesOf(item)
@@ -432,9 +522,18 @@ interface ShotState {
  * lancers de chaque puce ≤ `uses` (1 avec un cooldown de base, voir `chipUsesOf`). Jamais moins que l'arme seule
  * ni qu'une puce de chaque. À dégâts égaux : le moins de PT, puis l'arme et les premières puces de la liste.
  * Un item au coût non entier est ignoré (les coûts du jeu sont entiers). Coût : Σ puces PT × lancers possibles.
+ * Un candidat qui pose une vulnérabilité (`steps`) : maximum exact sur les lancers ET leur ordre (`vulnerablePlan`).
  */
 export function planShots(tp: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[]): ShotPlan {
 	const budget = Number.isFinite(tp) && tp > 0 ? Math.floor(tp) : 0
+	if (weapon?.steps !== undefined || chips.some((chip) => chip.steps !== undefined)) {
+		return vulnerablePlan(budget, weapon, chips)
+	}
+	return plainPlan(budget, weapon, chips)
+}
+
+/** Sac à dos de `planShots` sans vulnérabilité : dégâts additifs, un lancer vaut `damage` quel que soit l'ordre. */
+function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[]): ShotPlan {
 	let states: Array<ShotState | undefined> = new Array(budget + 1)
 	states[0] = { damage: 0, shots: 0, chip: null, casts: 0, previous: null }
 	if (weapon !== null && Number.isInteger(weapon.cost)) {
@@ -495,6 +594,160 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 		weaponShots: best.shots,
 		chips: picked,
 		tpUsed
+	}
+}
+
+/** Item de `vulnerablePlan` qui pose une vulnérabilité : candidat, arme ou puce, lancers permis dans le budget. */
+interface PosingEntry {
+	readonly candidate: ShotCandidate
+	readonly weapon: boolean
+	readonly limit: number
+	/** Vulnérabilité cumulable posée par un lancer : absolue, relative. */
+	readonly stackAbsolute: number
+	readonly stackRelative: number
+	/** Vulnérabilité non cumulable en place après un lancer (la dernière posée) : absolue, relative. */
+	readonly onceAbsolute: number
+	readonly onceRelative: number
+}
+
+function posingEntry(candidate: ShotCandidate, weapon: boolean, limit: number): PosingEntry {
+	let stackAbsolute = 0
+	let stackRelative = 0
+	let onceAbsolute = 0
+	let onceRelative = 0
+	for (const step of candidate.steps!) {
+		if (step.kind === STEP_ABSOLUTE) {
+			if (step.stacks) stackAbsolute += step.value
+			else onceAbsolute = step.value
+		} else if (step.kind === STEP_RELATIVE) {
+			if (step.stacks) stackRelative += step.value
+			else onceRelative = step.value
+		}
+	}
+	return { candidate, weapon, limit, stackAbsolute, stackRelative, onceAbsolute, onceRelative }
+}
+
+/** Dégâts d'un lancer sans vulnérabilité propre sous une vulnérabilité absolue `absolute` et relative `relative` (%) déjà posées. */
+function exposedCandidate(candidate: ShotCandidate, absolute: number, relative: number): ShotCandidate {
+	if (absolute === 0 && relative === 0) return candidate
+	const damage = candidate.damage * (1 + relative / 100) + absolute * (candidate.hits ?? 1)
+	return { ...candidate, damage, ratio: damage / candidate.cost }
+}
+
+/**
+ * Plan exact quand un candidat pose une vulnérabilité sur la cible. Moteur (`EffectDamage`, `EffectVulnerability`,
+ * `EffectAbsoluteVulnerability`) : une vulnérabilité est un bouclier négatif, un coup vaut d × (1 + relative / 100) + absolue, avec
+ * celle posée AVANT lui : l'ordre des lancers compte ; cumulable, chaque lancer l'augmente ; sinon un lancer suivant du même item la
+ * remplace. Un lancer qui n'en pose pas gagne celle de tous les autres s'il vient après eux : il vient après (aucun plan n'y perd).
+ * Les lancers qui en posent sont ordonnés au mieux par programmation dynamique sur leurs nombres de lancers (la vulnérabilité avant un
+ * lancer ne dépend que de ces nombres), puis, pour chaque vecteur de nombres, le sac à dos des autres (`plainPlan`) se fait aux
+ * dégâts relevés par la vulnérabilité finale. Coût : Π (lancers permis + 1) vecteurs, un `plainPlan` chacun ; sans candidat qui
+ * en pose une, `planShots` n'y passe pas. À dégâts égaux : le moins de PT, puis le premier vecteur (le moins de lancers qui en posent).
+ */
+function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: readonly ShotCandidate[]): ShotPlan {
+	const posing: PosingEntry[] = []
+	let plainWeapon: ShotCandidate | null = null
+	const plainChips: ShotCandidate[] = []
+	const limitOf = (candidate: ShotCandidate): number => Math.min(Math.floor(budget / candidate.cost), candidate.uses)
+	if (weapon !== null && Number.isInteger(weapon.cost)) {
+		if (weapon.steps === undefined) plainWeapon = weapon
+		else if (limitOf(weapon) > 0) posing.push(posingEntry(weapon, true, limitOf(weapon)))
+	}
+	for (const chip of chips) {
+		if (!Number.isInteger(chip.cost) || chip.cost > budget) continue
+		if (chip.steps === undefined) plainChips.push(chip)
+		else if (limitOf(chip) > 0) posing.push(posingEntry(chip, false, limitOf(chip)))
+	}
+	const strides: number[] = []
+	let size = 1
+	for (const entry of posing) {
+		strides.push(size)
+		size *= entry.limit + 1
+	}
+	// Vecteur v (base mixte, chiffre j = lancers de posing[j]) : PT dépensés (NaN au-delà du budget), meilleurs dégâts de ces lancers
+	// dans le meilleur ordre, dernier lancer de ce meilleur ordre.
+	const spent: number[] = new Array(size).fill(Number.NaN)
+	const value: number[] = new Array(size).fill(Number.NaN)
+	const last: number[] = new Array(size).fill(-1)
+	const counts: number[] = posing.map(() => 0)
+	const exposure = (absolute: boolean): number => {
+		let total = 0
+		posing.forEach((entry, j) => {
+			const n = counts[j]!
+			total += absolute ? entry.stackAbsolute * n + (n > 0 ? entry.onceAbsolute : 0) : entry.stackRelative * n + (n > 0 ? entry.onceRelative : 0)
+		})
+		return total
+	}
+	let bestTotal = 0
+	let bestTp = 0
+	let bestVector = -1
+	let bestRest: ShotPlan = EMPTY_PLAN
+	for (let v = 0; v < size; v++) {
+		if (v > 0) {
+			// Compteur en base mixte : counts = chiffres de v.
+			for (let j = 0; j < posing.length; j++) {
+				if (counts[j]! < posing[j]!.limit) { counts[j]!++; break }
+				counts[j] = 0
+			}
+			const first = counts.findIndex((n) => n > 0)
+			const previousSpent = spent[v - strides[first]!]!
+			const cost = previousSpent + posing[first]!.candidate.cost
+			if (!(cost <= budget)) continue
+			spent[v] = cost
+			for (let j = 0; j < posing.length; j++) {
+				if (counts[j] === 0 || Number.isNaN(value[v - strides[j]!]!)) continue
+				// Lancer j joué en dernier : vulnérabilité posée par les autres (vecteur sans ce lancer), puis ses étapes dans l'ordre.
+				counts[j]!--
+				let absolute = exposure(true)
+				let relative = exposure(false)
+				const entry = posing[j]!
+				let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
+				let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
+				counts[j]!++
+				let damage = value[v - strides[j]!]!
+				for (const step of entry.candidate.steps!) {
+					if (step.kind === STEP_HIT) damage += step.value * (1 + relative / 100) + absolute
+					else if (step.kind === STEP_ABSOLUTE) {
+						if (step.stacks) absolute += step.value
+						else { absolute += step.value - onceAbsolute; onceAbsolute = step.value }
+					} else if (step.stacks) relative += step.value
+					else { relative += step.value - onceRelative; onceRelative = step.value }
+				}
+				if (Number.isNaN(value[v]!) || damage > value[v]!) { value[v] = damage; last[v] = j }
+			}
+		} else {
+			spent[0] = 0
+			value[0] = 0
+		}
+		if (Number.isNaN(value[v]!)) continue
+		const absolute = exposure(true)
+		const relative = exposure(false)
+		const rest = plainWeapon === null && plainChips.length === 0 ? EMPTY_PLAN : plainPlan(budget - spent[v]!,
+			plainWeapon === null ? null : exposedCandidate(plainWeapon, absolute, relative),
+			plainChips.map((chip) => exposedCandidate(chip, absolute, relative)))
+		const total = value[v]! + rest.damage
+		const tp = spent[v]! + rest.tpUsed
+		if (total > bestTotal || (total === bestTotal && bestVector >= 0 && tp < bestTp)) {
+			bestTotal = total
+			bestTp = tp
+			bestVector = v
+			bestRest = rest
+		}
+	}
+	if (!(bestTotal > 0) || bestVector < 0) {
+		return EMPTY_PLAN
+	}
+	const order: PosingEntry[] = []
+	for (let v = bestVector; v > 0; v -= strides[last[v]!]!) order.push(posing[last[v]!]!)
+	order.reverse()
+	const posed = order.filter((entry) => !entry.weapon).map((entry) => entry.candidate.item as Chip)
+	const shots = order.length - posed.length + bestRest.weaponShots
+	return {
+		damage: bestTotal,
+		weapon: shots > 0 && weapon !== null ? (weapon.item as Weapon) : null,
+		weaponShots: shots,
+		chips: [...posed, ...bestRest.chips],
+		tpUsed: bestTp
 	}
 }
 

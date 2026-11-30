@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import {
-	featuresOf, hasDamage, infoOf, isMpBoostType, isStrengthBoostType, isTpBoostType, purePoisonOf, strengthBoostOf, tpBoostOf
+	featuresOf, hasDamage, infoOf, isMpBoostType, isStrengthBoostType, isTpBoostType, posesVulnerability, purePoisonOf, strengthBoostOf, tpBoostOf
 } from "./ShotPlan.js"
 import { buildTargetZone, buildThreatMap, GeometricShotCells, ThreatEnemy, ThreatMap, ThreatMapOptions } from "./ThreatMap.js"
 
@@ -364,12 +364,13 @@ export class EnemyMemory {
 			const profile = this.identify(enemy, turn)
 			const weapon = enemy.weapon ?? null
 			const otherWeapons = profile.knownWeapons.filter((known) =>
-				hasDamage(known) && known.id !== weapon?.id)
-			const chips = profile.knownChips.filter((chip) => (hasDamage(chip) || purePoisonOf(chip) > 0) && readyNextTurn(chip, enemy, profile))
+				(hasDamage(known) || posesVulnerability(known)) && known.id !== weapon?.id)
+			const chips = profile.knownChips.filter((chip) =>
+				(hasDamage(chip) || purePoisonOf(chip) > 0 || posesVulnerability(chip)) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
 			const boosts = profile.knownChips.filter((chip) =>
 				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
-			if ((weapon === null || !hasDamage(weapon)) && otherWeapons.length === 0 && chips.length === 0) {
+			if ((weapon === null || !(hasDamage(weapon) || posesVulnerability(weapon))) && otherWeapons.length === 0 && chips.length === 0) {
 				continue
 			}
 			const stats = nextTurnStats(enemy)
@@ -442,7 +443,7 @@ export class EnemyMemory {
 	 * planificateur ; reprend les cases de la carte de danger (telles quelles, case de tir comprise) et partage son
 	 * cache de ligne de vue. Null sans carte de danger du tour.
 	 */
-	computeTargetZone(me: Pick<Entity, "id" | "cell">): ThreatMap | null {
+	computeTargetZone(me: Pick<Entity, "id" | "cell"> & { readonly summoned?: boolean }): ThreatMap | null {
 		const known = this.threatMap
 		if (known === null || this.threatInputs === null) {
 			return null

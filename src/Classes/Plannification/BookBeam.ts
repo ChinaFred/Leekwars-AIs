@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 54
+// file version: 55
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -690,13 +690,14 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 /**
  * Plus petit jet d'un combo sur `target` (moteur, `EffectDamage`) : par lancer, chaque feature DAMAGE à sa valeur minimale
  * (`BookItem.lows`, facteur d'éclaboussure compris) × (1 + max(0, force) / 100), sans critique, boucliers de la cible retirés à chaque
- * coup (relatif puis absolu, plancher 0), arrondi. Un poison pur n'inflige rien ce tour : 0.
+ * coup (relatif plafonné à 100 puis absolu, plancher 0 ; négatifs : vulnérabilité, chaque coup gagne), arrondi. Un poison pur n'inflige
+ * rien ce tour : 0.
  */
 function minRollOf(env: BeamEnv, combo: Combo, target: SimEnemy, force: number): number {
 	const items = env.catalog.book.items
 	const factor = 1 + Math.max(0, force) / 100
-	const relative = Math.max(0, Math.min(100, target.enemy.relativeShield || 0))
-	const absolute = Math.max(0, target.enemy.absoluteShield || 0)
+	const relative = Math.min(100, target.enemy.relativeShield || 0)
+	const absolute = target.enemy.absoluteShield || 0
 	let total = 0
 	for (const index of combo.items) {
 		for (const low of items[index]!.lows) total += Math.round(Math.max(0, low * factor * (1 - relative / 100) - absolute))
