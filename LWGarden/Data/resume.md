@@ -2,6 +2,24 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 8423fa7 — docs(budget): réserve des plans d'alliés à 0, version J4 à déployer
+Compte Kassbi, publié le 2026-11-30T20:06:47Z.
+Stratégie : depuis J3 : bulbes : chaque bulbe cherche son plan à son tour sur l'état réel, le chef ne calcule plus leurs plans ni de réserve (plafond de recherche 95 % au lieu de 95 % moins 16 à 22 %), la cible désignée est lue sur le tableau du module (304, voie A). Livre : aux tours simulés, un ennemi déplacé menace ma case depuis sa case simulée (114) ; un boost encore actif après le dernier tour simulé est crédité sur ses tours restants (123) ; invocation : protéine relue sur mes dégâts prévus, leurre 5,8 % de ma perte attendue, prochaine invocation créditée, caillou net du soin ennemi (124) ; mes tirs exacts : poison du double_gun (2 ticks de 10,5 par tir), puce une fois par combat, effets sur moi, cibles des effets, vulnérabilité posée (125). Danger : LIFE_DAMAGE, MULTIPLIED_BY_TARGETS, laser de portée min 0 (208) ; coordonnées lues une fois par case (207). Banc de rejeu, fiche par fiche (non cumulables) : 114 : tour 1 changé dans 28 des 412 états de J2 ; 125 : 13 sur 228 de J3 (poison, vers double_gun) ; 207, 208, 304 : 0. Coût modélisé : chef -24,7 % d'opérations dans les tours avec bulbe, recherches du chef coupées 5,7 % -> 0,6 % (Kassbi seul) et 31 % -> 12,5 % (combats d'éleveur) ; 114 +2 %, 125 +1,1 %, 207 -3,8 % en médiane par tour.
+Combats : 27 — 22 victoires, 4 défaites, 1 nuls (81 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 23 combats — 19 victoires, 3 défaites, 1 nuls (83 % de victoires).
+- Kassbi + Poireautecteur : 4 combats — 3 victoires, 1 défaites, 0 nuls (75 % de victoires).
+Ops : pic maximal 96 % (combat 55129209), médiane des pics 77 %.
+Ressources : 1003 tours joués, 540 sans aucune action payante (54 %), 50 % des PM inutilisés, 2 tours interrompus ou en erreur.
+PT (ligne [History]) : 48 % inutilisés sur 3432 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55129193 (299/390, nul), 55129215 (54/82, victoire), 55129142 (6/12, victoire), 55129105 (43/87, défaite), 55129113 (18/40, défaite).
+
+Défaites :
+- 55129105 : 29 tours · vs Klod · pic ops 95 %
+- 55129113 : 13 tours · vs Miroboss · pic ops 92 %
+- 55129125 : 10 tours · vs Saffist3r · pic ops 91 %
+- 55129219 : 19 tours · vs BulbiwanKenobi, YodAil · pic ops 93 %
+
 ## f877e74 — docs(cibles): en-tête sans l'approche passive, version J3 à déployer
 Compte Kassbi, publié le 2026-11-30T17:25:08Z.
 Stratégie : depuis J2 : livre : poison pur à son tick, critique avant bouclier, plancher sur le jet, vol de vie crédité comme soin, mes boucliers retirés coup par coup, signatures exactes au-delà de 13 items, bouclier relancé qui remplace (121, six commits sur sept) ; aux tours simulés, un soigneur ennemi blessé tire avec ses PT moins ceux du soin (209) ; éclaireur d'approche ajouté aux 5 étapes du tour 1 (115) ; approche passive retirée, le livre joue chaque tour, progrès d'un tour sans tir en pas de marche vers la zone de tir, plus de garde à 0,75 × PV, seule reste la garde létale (307) ; une seule fonction de perte attendue, PV du tour simulé suivant : 0,8 × le danger quand l'ennemi tire au lieu de 0,5, ligne [Book] danger by enemy (116, première passe). Danger : puces de PM prêtes de l'ennemi comptées, un allié ou bulbe tuable ne protège plus, un ennemi que mon plan tue ne bouche plus la vue (210) ; soin ennemi borné par ses PT du prochain tour (211). Banc de rejeu sur J2, fiche par fiche (non cumulables) : 42 tours 1 changés sur 412 (209 et 121), 1,9 % (115), 54 approches passives remplacées (307), 1,2 % (116), 54 sur 412 (210), 0 (211). Coût modélisé de la vague 115 à 211 : opérations ×1,20 (Kassbi) et ×1,39 (Poireautecteur), pics inchangés (2,88 M et 0,94 M), recherches coupées plus souvent.
