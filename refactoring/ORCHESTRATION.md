@@ -16,12 +16,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | — | `106eae9` | 302 (1er commit), 303, 108, 109, 203 | Intégré, validé |
 | — | voir `git log` | 122, 113 (lecture a), 204 | Intégré, validé ; un conflit sémantique 122 × 204 corrigé (`finishedOf`) |
 | J2 | `37e41a9` | Tout depuis J1 : 05, 08, 09, 104 à 113 (113 en partie), 122, 202 à 206, 301 à 303 | **Déployé le 30 novembre** ; banc : tour 1 changé dans 131 des 346 états de J1 |
-| J3 (candidat) | `fd23d37` | 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | Intégré, validé ; déploiement à proposer à l'éleveur |
+| J3 | `f877e74` | Tout depuis J2 : 209, 121 (6 commits sur 7), 115, 307, 116 (1re passe), 210, 211 | **Déployé le 30 novembre** (`leek-20261130-1724`) ; 25 combats analysés |
 
 - **Vague en cours (lancée après `fd23d37`) :** FSC 114, puis 123, puis 124 ; ENN 208, puis 207 (perf de la carte) ; EQP 304,
   passe 1 faite (voie A recommandée, question 9).
-- **Restent ensuite :** 116 passe 2 (calage par type, attend les combats de J3), 121 étape 3, 125, 117 à 120, 302 commit 2 et 308
-  (attendent un combat d'éleveur sur J3), 305 (après 304), 01 partie B.
+- **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 125, 117 à 120, 302 commit 2 et 308
+  (4 combats d'éleveur de J3 archivés), 305 (après 304), 01 partie B ; failles 1 et 3 de l'analyse de J3 (fiches à écrire).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -70,9 +70,27 @@ coupent. Tours au-delà de 85 % du maximum : Kassbi 77 → 155, Poireautecteur 5
 L'éleveur lance les combats lui-même et a demandé qu'on lui dise quand (30 novembre). Le lui dire à chaque déploiement : combien de
 combats, de quel type (Kassbi seul, combat d'éleveur Kassbi + Poireautecteur), et ce qu'on regardera. Puis lancer l'archive.
 
-Prochain moment : J3 (`fd23d37`), à proposer. Demander alors 20 combats de Kassbi seul et 3 combats d'éleveur Kassbi +
-Poireautecteur. À regarder : tours sans tir et PT employés (307), série « passive N » sans fin (facteur de passivité, question
-307 1), ligne `[Book] danger by enemy` (calage de la 116 passe 2), subi / prévu, coupures `SEARCH CUT` et pics d'opérations.
+J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 novembre (`2311522`). Prochain moment : J4, à proposer
+quand la vague en cours et la voie de la fiche 304 seront intégrées.
+
+## Analyse des combats de J3 (30 novembre, agent `stratege`)
+
+Talent d'avant combat : `report.leeksN[].talent` de `fight.json` (`leeksN[].talent` est celui de l'archivage). Kassbi seul :
+15 V, 5 D, 1 N contre des adversaires bien plus faibles qu'en J2 (écart de talent médian −204 contre −2) ; attendu 17,4 par un
+modèle logistique calé sur 438 combats, observé 15,5 (p ≈ 0,12) : aucun effet de version démontré. Kassbi 688 PV (niveau 57).
+- **307 tient** : tours 1 à 10 sans action payante 10 % (J2 27 %) ; une seule série passive de 4 tours ou plus (J2 : 6).
+- **Régression mesurée : coupures.** Recherche coupée faute d'opérations : Kassbi seul 6,1 % des tours planifiés (J2 1,0 %), Kassbi en
+  combat d'éleveur 30 %, Poireautecteur 87 % (profondeur 3 atteinte 25 % contre 90 %). Plans de bulbe du chef ×1,49 en médiane ;
+  la réserve (`AllyPlanReserve.ts`, jusqu'à la moitié de `SEARCH_GLOBAL`) coupe le chef ; un bulbe n'emploie que 11 % de son budget.
+- **116, données** : quand l'ennemi touche, PV perdus / danger annoncé : agrégé 0,70, médiane 0,56 (J2 0,84 et 0,85) ; aucun tour à
+  danger nul avec perte (J2 : 7 tours, 661 PV) ; type d'ennemi non séparable (invocations : 4 parts sur 148).
+- **Tour « interrompu » de 55121519** : quota du journal (~448 000 caractères), pas une erreur ; journal de 55121534 partiel.
+- Aucune défaite ne vient de 121, 209 ou 211 ; 55121515 (course perdue de 164 PV) a été décidée sur une recherche coupée.
+
+Failles : (1) le corps d'un allié qui joue avant l'ennemi compte comme écran (55121536 tour 2 : 153,6 annoncés, 371 subis ;
+`bodiesOf`, `EnemyMemory.ts` ; option « corps parti » à 0 PT, question 8 de la 210) ; (2) la réserve des plans de bulbe (voie A de
+la 304) ; (3) la marche du suiveur ne vise que les ennemis, jamais la portée de ses soins (`walkOf`, `BookBeam.ts` ; 55121533 :
+Poireautecteur sans PT du tour 3 au tour 8, Kassbi mort sans soin).
 
 ## Analyse des combats de J2 (30 novembre, agent `stratege`)
 
@@ -94,9 +112,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
    carte choisi sur le 1er tick ou sur le total à l'horizon ?
 3. **Fiche 113.** La valeur moyenne d'un bulbe à invoquer doit-elle retirer le soin ennemi ? (à joindre à la fiche 124)
 
-4. **Déployer J3 ?** (`fd23d37`) À poser en premier.
-5. **Coût de la vague** (×1,20 Kassbi, ×1,39 Poireautecteur) : accepter, avec la fiche 207 déjà lancée ? Pistes des agents : éclaireur
-   réservé aux tours sans tir non létal (115 : environ 2/3 de son coût, aucun tour 1 changé), marche bornée (307).
+4. ~~Déployer J3 ?~~ **Fait** (`f877e74`, `leek-20261130-1724`).
+5. **Coût de la vague** : mesuré en combat (coupures, analyse de J3), il passe par la question 9 (réserve des plans de bulbe). Reste
+   pour Poireautecteur : éclaireur réservé aux tours sans tir non létal (115 : environ 2/3 de son coût), marche bornée (307).
 6. **Fiche 116** : fraction du score constante à 0,5 ou apprise par ennemi ; calage par modèle de bulbe, par item ou appris ; quantile
    haut pour la garde du tour joué (fiche ENN à ouvrir ?).
 7. **Fiche 307** : facteur de passivité maintenant ou après les combats de J3 (recommandé : après) ; zone de tir sans les recharges.
