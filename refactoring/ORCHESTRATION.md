@@ -22,6 +22,8 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.1 est déployé** : `Master
 | J5.1 | `ad5441b` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **Déployé le 30 novembre** (`leek-20261130-2205`, 26 IA mises à jour) ; combats à jouer |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
+- **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
+  J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
 - **Vague en cours :** ENN 215 et FSC 128. Ensuite (J6) : EQP 310 (niveaux nommés) puis 308 (ordres combinés au profil) ; FSC 129
   (rang mortel selon `survival`) puis 130 (Poireautecteur). Puis 302 commit 2 (poireaux) et 116 passe 2 (question 6).
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
