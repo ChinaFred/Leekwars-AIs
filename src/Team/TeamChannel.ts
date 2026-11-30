@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 7
 import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -7,15 +7,20 @@ import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  * partage le module de son invocateur et lit ses ordres sans message, `TeamOrders.ts`).
  *
  * API officielle (`leekwars.d.ts` du client, github.com/leek-wars/leek-wars `public/leekwars.d.ts`, copie partielle dans
- * `types/leekwars.d.ts`) : `Network.sendAll(type, params)` envoie à toutes les entités alliées, `Network.getMessages()` rend mes
- * messages, des objets `Message` (`author` : l'entité, `type`, `params`). Doc LeekScript : `sendAll` coûte 40 opérations (`sendTo`,
- * vers un seul allié, 15) ; un message est effacé à la fin du tour de son destinataire (le suiveur lit donc ceux reçus depuis son
- * tour précédent) ; 200 messages alliés au plus entre deux tours. Type envoyé : `Message.Type.CUSTOM` (paramètres libres) ; nos
- * messages se reconnaissent à leur étiquette, pas au type. Sans `Network`, sans `Message` (hors du jeu) ou sans `Message.Type.CUSTOM`
- * numérique : pas de canal, chacun applique la règle locale de `TeamOrders.ts`. Pas de type de repli : `ATTACK` est une demande
- * d'attaque, que l'IA d'un allié d'un autre éleveur pourrait suivre.
+ * `types/leekwars.d.ts`) : `Network.sendAll(type, params)`, `Network.sendTo(entité, type, params)`, `Network.getMessages()` (mes
+ * messages, des objets `Message` : `author` l'entité, `type`, `params`). Moteur (`NetworkClass`, `StartOrder`, `FightConstants`) :
+ * - `sendAll` (40 opérations) écrit dans la boîte de chaque entité de mon camp qui a une IA, moi exclu ; `sendTo` (15) dans celle de
+ *   N'IMPORTE QUELLE entité, sans contrôle de camp : un ennemi peut écrire dans ma boîte, l'auteur d'un message n'est pas forcément un
+ *   allié (nos lecteurs filtrent sur l'étiquette, et sur l'auteur attendu pour les ordres : `TeamOrders.receiveOrders`) ;
+ * - `getMessages` coûte au LECTEUR 100 opérations plus 100 par message de sa boîte ; un message est effacé à la fin du tour de son
+ *   destinataire (le suiveur lit donc ceux reçus depuis son tour précédent) ; doc LeekScript : 200 messages alliés au plus entre deux tours ;
+ * - ordre de jeu : équipes alternées, triées par fréquence décroissante ; un bulbe joue juste après son invocateur ; en N contre N, un
+ *   ennemi joue entre deux de mes poireaux (un ordre est lu après le tour d'au moins un ennemi, sur un état qui a changé) ;
+ * - `Message.Type.CUSTOM` = 13 (`MESSAGE_CUSTOM`), paramètres libres : type envoyé ; nos messages se reconnaissent à leur étiquette.
+ * Sans `Network`, sans `Message` (hors du jeu) ou sans `Message.Type.CUSTOM` numérique : pas de canal, chacun applique la règle locale
+ * de `TeamOrders.ts`. Pas de type de repli : `ATTACK` est une demande d'attaque, que l'IA d'un allié d'un autre éleveur pourrait suivre.
  * Journal (contexte `TEAM_MESSAGE`) : `logTeamMessages` affiche les messages reçus au tour d'un poireau suiveur (un bulbe ne lit plus
- * ses messages depuis la fiche 304), `logBoardMessage` l'ordre qu'un bulbe lit sur le tableau (ou un plan, lu par `TeamPlans.ts`).
+ * ses messages depuis la fiche 304), `logBoardMessage` l'ordre lu sur le tableau du module.
  */
 export interface Received {
 	readonly author: number

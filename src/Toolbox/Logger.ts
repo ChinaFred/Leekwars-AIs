@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -15,6 +15,7 @@
 //   n'est documenté (la doc officielle ne donne que la forme LeekScript) ; la forme à 2 arguments
 //   `Debug.log(valeur, couleur)` n'est pas non plus confirmée par la doc TypeScript (voir `emit`).
 // - `log` ne lève jamais (configuration absente, texte non chaîne, console indisponible, texte paresseux qui lève).
+// - Tour d'un bulbe (`setBulbTurnLogging`, fiche 309) : seules sortent les erreurs et les lignes `essential`.
 
 /** Ensemble fermé des contextes de log. Les valeurs sont stables (utilisables comme clés de configuration). */
 export const LOG_CONTEXT = {
@@ -80,6 +81,20 @@ export interface LogOptions {
 	color?: number
 	/** Canal de sortie : « console » (défaut) ou « debug » (`Debug.log`, utilisé par les rapports d'erreur). */
 	sink?: "console" | "debug"
+	/** Ligne gardée au tour d'un bulbe (`setBulbTurnLogging`) : `[Book] chosen`, `[Bulb] … ops`, `[Team] bulb #…`. */
+	essential?: boolean
+}
+
+/**
+ * Tour d'un bulbe en cours (`BulbTurn.ts`, fiche 309) : seules sortent les erreurs (contexte `ERROR`) et les lignes `essential` ; tout
+ * autre contexte est inactif, `isLogEnabled` compris (aucun texte paresseux évalué). Remis à faux au début du tour du poireau
+ * (`BookTurn.ts`) : un tour de bulbe interrompu par le moteur ne coupe pas le journal du suivant.
+ */
+let bulbTurn = false
+
+/** Ouvre (vrai) ou ferme (faux) le journal réduit du tour d'un bulbe. */
+export function setBulbTurnLogging(enabled: boolean): void {
+	bulbTurn = enabled === true
 }
 
 /** Configuration de journalisation d'un poireau : un drapeau par contexte, tous actifs par défaut. */
@@ -170,7 +185,7 @@ export function getLogConfig(): LogConfig {
 /** Vrai si le contexte est actif ; permet d'éviter une boucle ou un calcul coûteux avant `log`. Ne lève jamais. */
 export function isLogEnabled(context: LogContext): boolean {
 	try {
-		return currentConfig.isEnabled(context)
+		return (!bulbTurn || context === LOG_CONTEXT.ERROR) && currentConfig.isEnabled(context)
 	} catch (_error) {
 		return false
 	}
@@ -247,7 +262,7 @@ export function cutOperations(): string {
  */
 export function log(text: LogText, context: LogContext, options?: LogOptions): void {
 	try {
-		if (!currentConfig.isEnabled(context)) {
+		if (!currentConfig.isEnabled(context) || (bulbTurn && context !== LOG_CONTEXT.ERROR && options?.essential !== true)) {
 			return
 		}
 		let effective = options

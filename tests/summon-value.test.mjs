@@ -147,6 +147,29 @@ test("pebble net of the enemy heal (fiche 124): the regained HP left after my tu
 	assert.equal(pebbleOf(30), 0, "more regained HP than the pebble: nothing")
 })
 
+// Fiche 309 : le caillou ne compte qu'à partir du premier tour de bulbe où un ennemi est à sa portée (`bulbContact`, 0 : dès l'invocation).
+// 7 bulbes vivants (seul le caillou compte), ennemi hors d'atteinte pendant tout l'horizon (4 tours de bulbe) : 0. Avant : 0,13 × 20,98 =
+// 2,73 par tour de bulbe, 8,6 sur l'horizon (combat 55129193 : 8 bulbes, aucun ennemi à portée de toute leur vie, 8,8 chacun).
+test("pebble (fiche 309): it counts from the first bulb turn with an enemy in reach; out of reach over the horizon, 0", () => {
+	const crowd = { ...facts, hasBulb: true }
+	const pebbleOf = (bulbContact) => summonValue(worth, weights, { ...crowd, ...(bulbContact === undefined ? {} : { bulbContact }) })
+	const full = BULB_BEHAVIOR.pebble * worth.pebble
+	for (const far of [4, 5, Number.POSITIVE_INFINITY]) {
+		const value = pebbleOf(far)
+		assert.deepEqual([value.pebble, value.total], [0, 0], `first enemy in reach on bulb turn ${far}: nothing within the horizon`)
+	}
+	near(pebbleOf(3).total, BULB_SURVIVAL[3] * full, "in reach on its 4th turn only: one turn of pebble, at its survival")
+	near(pebbleOf(1).total, (BULB_SURVIVAL[1] + BULB_SURVIVAL[2] + BULB_SURVIVAL[3]) * full, "from its 2nd turn")
+	// Au contact dès l'invocation : la valeur d'avant (garde).
+	near(pebbleOf(0).total, turns * full, "in reach at once: unchanged")
+	near(pebbleOf(undefined).total, turns * full, "no contact given: unchanged")
+	// Les autres termes gardent leur modèle : soin (PV manquants), protéine (contact de mes tirs), leurre (exposition).
+	const alone = { ...facts, missing: 120, taken: 20 }
+	const [near0, far0] = [0, Number.POSITIVE_INFINITY].map((bulbContact) => summonValue(worth, weights, { ...alone, bulbContact }))
+	assert.deepEqual([far0.heal, far0.boost, far0.decoy], [near0.heal, near0.boost, near0.decoy], "heal, protein and decoy do not read it")
+	assert.equal(far0.pebble, 0)
+})
+
 test("heal: never beyond what I miss (plus the damage I take): intact, the heal value is 0", () => {
 	assert.equal(summonValue(worth, weights, facts).heal, 0, "intact, nothing exposed")
 	const heal = (extra) => summonValue(worth, weights, { ...facts, ...extra }).heal

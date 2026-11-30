@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
 
 /**
@@ -129,7 +129,7 @@ export function logBulbOperations(entry: number): void {
 		const end = readOperations()
 		const max = typeof System === "undefined" ? 0 : System.maxOperations
 		const leaderEnd = leekTurnEnd !== null && leekTurnEnd.turn === Fight.turn ? leekTurnEnd.operations : null
-		log(() => formatBulbOperationsLine(Fight.me.id, entry, end, max, leaderEnd), LOG_CONTEXT.OPERATIONS)
+		log(() => formatBulbOperationsLine(Fight.me.id, entry, end, max, leaderEnd), LOG_CONTEXT.OPERATIONS, { essential: true })
 	} catch (_error) {
 		// Un log de diagnostic ne doit jamais interrompre le tour.
 	}

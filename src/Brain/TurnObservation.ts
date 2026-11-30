@@ -1,10 +1,9 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
-import { OPS_BUDGET } from "../Toolbox/Budgets.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
 import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
@@ -356,8 +355,8 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 }
 
 /**
- * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour, les plans que je calcule pour mes alliés et le
- * tour d'un bulbe : `hitMe` (invocations qui ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin attendu et ses PT.
+ * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour et le tour d'un bulbe : `hitMe` (invocations qui
+ * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin attendu et ses PT.
  */
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
@@ -367,22 +366,6 @@ export function enemyModelOptions(): {
 		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
 		healSpentOf: (id) => enemyMemory.healSpent(id)
 	}
-}
-
-/**
- * Zone atteignable et carte de danger d'un ALLIÉ pour qui le chef calcule un plan (fin de son tour, `Team/TeamPlans.ts`) : la
- * carte part des ennemis observés au début de mon tour ; les deux sont rangées dans l'entrée de l'allié (`updateAllyContext`),
- * ma zone et ma carte du tour restent les miennes.
- */
-export function contextForAlly(ally: Me): TacticalContext {
-	let context: TacticalContext = { reachable: null, threat: null }
-	guarded("contextForAlly", () => {
-		// Fin de mon tour : la carte de l'allié n'a plus à laisser sa place à ma recherche ; plafond des plans d'alliés (`TEAM_PLANS`).
-		// Positions actuelles (après mes actions) : clé du cache de ligne de vue.
-		context = enemyMemory.updateAllyContext(ally, Fight.turn, null, aliveChests(),
-			{ ceilingFraction: OPS_BUDGET.TEAM_PLANS, label: `carte de danger de l'allié #${ally.id}` }, [...Fight.getAllies(), ...aliveEnemies()])
-	})
-	return context
 }
 
 /** Mémorise mes PV de fin de tour (attribution des dégâts subis au tour suivant). */

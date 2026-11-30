@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { bookSearchCap } from "./ExecutionBudget.js"
 
 /**
@@ -25,11 +25,10 @@ export class BookBudget {
 	private sourceSeen = 0
 	private readonly start = typeof System === "undefined" ? 0 : System.operations
 	readonly fraction: number
-	/**
-	 * `globalCap` : plafond absolu du tour, lu à la création (livre du poireau : `bookSearchCap()`, 0,95 ou 1 − 100 000 / maximum à
-	 * partir de 1 M, moins la réserve des plans d'alliés du chef ; plans d'alliés en fin de tour : `TEAM_PLANS`, 0,95, sans réserve).
-	 */
-	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION, private readonly globalCap: number = bookSearchCap()) {
+	/** Plafond absolu du tour, lu à la création : `bookSearchCap()`, 0,95, ou 1 − 100 000 / maximum à partir de 1 M. */
+	private readonly globalCap: number = bookSearchCap()
+
+	constructor(private readonly workLimit = Infinity, fraction = BOOK_SEARCH_FRACTION) {
 		this.fraction = fraction
 	}
 

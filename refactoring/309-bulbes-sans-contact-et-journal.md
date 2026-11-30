@@ -10,7 +10,7 @@ depend_de: [124, 304]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 309 · Un bulbe ne vaut ses dégâts qu'au contact ; un journal de bulbe plus court
 

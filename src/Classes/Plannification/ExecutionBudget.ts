@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
@@ -11,43 +11,30 @@ const TAIL_FRACTION = OPS_BUDGET.EXECUTION_TAIL
  * Part du total au-delà de laquelle ni la recherche tactique ni celle du plan B ne démarrent ni ne continuent
  * (`OPS_BUDGET.SEARCH_GLOBAL`, 0,95). Source unique : les deux plafonds ne dérivent pas l'un de l'autre, ce qui supprime la
  * fenêtre où la recherche tactique s'arrêterait alors que le plan B, plus strict, serait déjà dégradé.
- * Les actions n'y sont pas soumises (voir `room`). Plafond DE BASE : les recherches lisent `searchGlobalCap()`.
+ * Les actions n'y sont pas soumises (voir `room`). Les recherches lisent `searchGlobalCap()`.
  */
 export const SEARCH_GLOBAL_FRACTION = OPS_BUDGET.SEARCH_GLOBAL
 
 /**
- * Part du total retirée au plafond de recherche du chef pour ses plans d'alliés (0 : aucune ; posée par `Team/AllyPlanReserve.ts`).
- * Reste à 0 depuis la fiche 304 (voie A) : plus aucun plan d'allié n'arme la réserve ; retrait du code mort : fiche 305.
- */
-let searchReserve = 0
-
-/** Pose la réserve (part de `System.maxOperations`) ; une valeur négative ou non finie vaut 0. */
-export function setSearchReserve(fraction: number): void {
-	searchReserve = Number.isFinite(fraction) && fraction > 0 ? fraction : 0
-}
-
-/**
- * Plafond EFFECTIF de la recherche (plan conjoint, plan B, carte de danger, boost de PM, route de stagnation ; le livre lit
- * `bookSearchCap()`) : `SEARCH_GLOBAL_FRACTION` moins la réserve des plans d'alliés du chef. Lu à chaque contrôle, jamais mémorisé
- * d'un tour à l'autre.
+ * Plafond de la recherche (plan conjoint, plan B, carte de danger, boost de PM, route de stagnation ; le livre lit `bookSearchCap()`) :
+ * `SEARCH_GLOBAL_FRACTION`. Fonction gardée (lue par le repli gelé) ; la réserve des plans d'alliés qui s'en retirait est supprimée
+ * (fiche 305, aucun plan d'allié depuis la fiche 304).
  */
 export function searchGlobalCap(): number {
-	return SEARCH_GLOBAL_FRACTION - searchReserve
+	return SEARCH_GLOBAL_FRACTION
 }
 
 /** Plus petit maximum réel (un cœur) : en dessous (tests à 100 ou 1 000 opérations), la marge absolue mangerait tout le tour. */
 const BOOK_END_MARGIN_FROM = 1000000
 
 /**
- * Plafond EFFECTIF du livre du poireau (`BookBudget`, hors plans d'alliés en fin de tour) : base min(`SEARCH_GLOBAL_FRACTION`,
- * 1 − `OPS_BUDGET.BOOK_END_MARGIN` / maximum) à partir de 1 000 000 d'opérations (0,90 à 1 M ; 0,95 à 2 M et 3 M), sinon, hors jeu
- * ou maximum non fini, `SEARCH_GLOBAL_FRACTION` ; moins la réserve des plans d'alliés du chef, comme `searchGlobalCap()`.
+ * Plafond du livre (`BookBudget`, poireau comme bulbe) : min(`SEARCH_GLOBAL_FRACTION`, 1 − `OPS_BUDGET.BOOK_END_MARGIN` / maximum) à
+ * partir de 1 000 000 d'opérations (0,90 à 1 M ; 0,95 à 2 M et 3 M), sinon, hors jeu ou maximum non fini, `SEARCH_GLOBAL_FRACTION`.
  */
 export function bookSearchCap(): number {
 	const maximum = typeof System === "undefined" ? Number.NaN : System.maxOperations
-	const base = Number.isFinite(maximum) && maximum >= BOOK_END_MARGIN_FROM
+	return Number.isFinite(maximum) && maximum >= BOOK_END_MARGIN_FROM
 		? Math.min(SEARCH_GLOBAL_FRACTION, 1 - OPS_BUDGET.BOOK_END_MARGIN / maximum) : SEARCH_GLOBAL_FRACTION
-	return base - searchReserve
 }
 export const EXECUTION_BUDGET_POLICY =
 	"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed"

@@ -117,62 +117,6 @@ test("enemy count of a bulb's map: the living enemies, armed or not, the dead an
 	assert.equal(view.threat.enemyCount, 2)
 })
 
-/**
- * Chef en fin de tour : sa carte du tour (début de tour), puis la carte qu'il calcule pour l'allié (`updateAllyContext` sans ennemis,
- * comme `contextForAlly` : alliés et ennemis du jeu). Puis l'allié à son tour, avec sa propre mémoire (poireau allié) : même danger.
- */
-function chiefAndAllyViews(world, leader, ally, enemy, cells) {
-	const memory = new EnemyMemory()
-	myTurn(memory, 1, leader, [ally], enemy)
-	const planned = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, enemy]).threat
-	const own = new EnemyMemory()
-	myTurn(own, 1, ally, [leader], enemy)
-	return cells.map((cell) => [planned.dangerAt(cell), own.getThreatMap().dangerAt(cell)])
-}
-
-test("ally map planned by the chief: the ally's own body neither hides a cell behind it nor walls the enemy; the chief's still does", () => {
-	// Ligne de vue : X = (8,5) derrière l'allié vu de l'ennemi ; Y = (6,7) derrière le chef, qui reste sur sa case.
-	const world = makeWorld()
-	const enemy = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 2, 5)
-	const ally = world.place(makeEntity(3, 2), 6, 5)
-	const leader = world.place(makeEntity(1, 0), 4, 6) // sur le segment (2,5) → (6,7)
-	const [behindAlly, behindLeader] = chiefAndAllyViews(world, leader, ally, enemy, [world.cell(8, 5), world.cell(6, 7)])
-	assert.deepEqual(behindAlly, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié cachait sa case d'arrivée")
-	assert.deepEqual(behindLeader, [0, 0], "avant : 45 dans la carte du chef, dont la case était ignorée")
-
-	// Déplacement (couloir) : l'ennemi au contact passe par la case que l'allié quitte pour frapper X = (7,0).
-	const corridor = makeWorld(21, 1)
-	const melee = { ...gun, id: 41, minRange: 1, maxRange: 1, needsLos: false }
-	const runner = corridor.place(makeEntity(2, 6, { weapon: melee, weapons: [melee] }), 2, 0)
-	const blocker = corridor.place(makeEntity(3, 1), 6, 0)
-	const chief = corridor.place(makeEntity(1, 0), 12, 0)
-	const [step] = chiefAndAllyViews(corridor, chief, blocker, runner, [corridor.cell(7, 0)])
-	assert.deepEqual(step, [SHOTS, SHOTS], "avant : 0 dans la carte du chef, l'allié bouchait le couloir")
-})
-
-test("ally map planned by the chief: an enemy killed during the chief's turn leaves the map, the survivor stays", () => {
-	const world = makeWorld()
-	const ally = world.place(makeEntity(3, 0), 10, 10)
-	const leader = world.place(makeEntity(1, 0), 10, 5)
-	const killed = world.place(makeEntity(2, 0, { weapon: gun, weapons: [gun] }), 7, 10)
-	const survivor = world.place(makeEntity(4, 0, { weapon: gun, weapons: [gun] }), 13, 10)
-	const memory = new EnemyMemory()
-	myTurn(memory, 1, leader, [ally], [killed, survivor])
-
-	const before = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, killed, survivor]).threat
-	assert.deepEqual(before.breakdownAt(ally.cell).map((part) => part.enemyId).sort(), [2, 4])
-
-	// Le chef tue l'ennemi 2 : il n'est plus dans les entités vivantes du jeu.
-	killed.life = 0
-	const after = memory.updateAllyContext(ally, 1, null, [], {}, [leader, ally, survivor]).threat
-	assert.deepEqual(after.breakdownAt(ally.cell).map((part) => part.enemyId), [4], "avant : la part de l'ennemi tué restait")
-	assert.equal(after.dangerAt(ally.cell), SHOTS)
-
-	// Sans liste d'entités (paramètre par défaut), la carte garde tous les ennemis de ma carte : jamais de danger 0 par défaut.
-	const blind = memory.updateAllyContext(ally, 1, null).threat
-	assert.deepEqual(blind.breakdownAt(ally.cell).map((part) => part.enemyId).sort(), [2, 4])
-})
-
 // Laser du jeu (moteur `AreaLaserLine.getArea`) : la ligne touche toutes ses cases de la portée min à la portée max, seul un obstacle
 // l'arrête ; le tireur vise le premier corps de la ligne ou une case vide avant lui. 2 tirs de 51 (12 PT, coût 6, 2 usages).
 const laser = {

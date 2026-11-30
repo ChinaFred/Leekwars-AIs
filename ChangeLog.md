@@ -4,6 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
+- 2026-11-30 — Journal : le tour d'un bulbe n'écrit plus que sa cible, son choix, ses opérations et ses erreurs ; J4 : 3 476 caractères par tour de bulbe, 251 après (fiche 309).
+- 2026-11-30 — Livre : le caillou d'un bulbe invoqué ne compte qu'à partir de son premier tour au contact d'un ennemi ; 8e bulbe à 15 cases : 3,5 au lieu de 8,8 (fiche 309).
 - 2026-11-30 — Livre : aux tours simulés, l'ennemi avance de son avance nette observée (2 derniers tours, 0 à ses PM), plus de tous ses PM après une approche ni de recul simulé (fiche 214).
 - 2026-11-30 — Livre : la marche vers la zone de tir contourne la zone d'un coffre vivant ; 55129193 : Kassbi ne reste plus 64 tours sur la même case (fiche 127).
 - 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
@@ -175,19 +178,16 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.
 - 2026-11-25 — Diagnostic des logs refusés : l'archive garde âge, erreur et mode d'authentification ; un combat de moins de 10 min est marqué « logs pas encore disponibles ».
 - 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
-- 2026-11-25 — Plafond global de recherche à 80 % : recherche tactique et plan B partagent 800 000 opérations sur 1 000 000 (70 % avant).
+- 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
 - 2026-11-25 — Client API Garden résilient au 401 (ré-authentification, disjoncteurs, arrêt après 3 refus) ; agents Copilot simplifiés, tests en tableaux de cas.
-- 2026-11-25 — Plafond de recherche tactique à 30 % : le repli sûr du tour 5 du combat 54939649 n'est plus perdu (15 % avant).
 - 2026-11-25 — Anticipation tactique : futurs tirs et replis préparés, boucliers et boosts adverses estimés ; puce de PT avant celle de force, la carte compte celles de l'ennemi.
 - 2026-11-25 — Boost de force : puce lancée en contact si PV ≥ 50 % et gain net positif, ou avec les PT restants (combats 54932471/491/503).
-- 2026-11-25 — Carte de danger plus rapide : précalculs et caches de lignes de vue, boosts de force adverses pris en compte.
+- 2026-11-25 — Carte de danger plus rapide (précalculs, caches de lignes de vue, boosts de force adverses) ; arme du tour 1 équipée avec 1 PT restant ; coffres hors des ennemis.
 - 2026-11-25 — Danger multi-armes et survie : jusqu'à 4 armes ennemies avec 1 PT de changement ; pénalité létale de 1000 (combat 54932503).
-- 2026-11-25 — Arme du tour 1 et coffres : meilleure arme équipée au tour 1 avec 1 PT restant ; les coffres ne sont plus des ennemis.
 - 2026-11-25 — Archives Garden et messages de commit : combats et versions publiées archivés ; modèle et contrôle des messages de commit.
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
-- 2026-11-25 — Erreurs en rouge et zones sur le terrain : contexte `ERROR` en rouge ; zone accessible et zone de danger marquées avec pause (`Marker.ts`).
-- 2026-11-25 — Journalisation par contexte : fonction unique `log(texte, contexte)`, 16 contextes actifs par défaut, textes paresseux.
+- 2026-11-25 — Journalisation par contexte : `log(texte, contexte)`, 16 contextes actifs, textes paresseux ; `ERROR` en rouge ; zones accessible et de danger marquées (`Marker.ts`).
 - 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
 - 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.

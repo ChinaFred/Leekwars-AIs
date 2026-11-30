@@ -10,7 +10,7 @@ depend_de: [304, 302]
 parallele_avec_precedente: non
 autres_couloirs: [ENN, FSC]
 decision_eleveur: oui
-etat: a-faire
+etat: fait
 ---
 # 305 · Supprimer le code d'équipe que plus rien n'appelle
 

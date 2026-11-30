@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 86
+// file version: 87
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -8,7 +8,7 @@ import { EnemyMover, HealingPart } from "./BookEnemyModel.js"
 import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
-	BulbAid, BulbAlly, BulbFoe, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
+	BulbAid, BulbAlly, BulbFoe, BulbModel, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
 import {
@@ -369,7 +369,7 @@ export interface BeamEnv {
 	 * progrès ne la traverse pas et la zone de tir ou de soutien n'en garde aucune case (`walkOf`, fiche 127). Absente : aucun coffre.
 	 */
 	readonly chestZone?: (x: number, y: number) => boolean
-	/** Seul soutien d'allié permis (intention d'un plan du chef) ; absent : tous. */
+	/** Seul soutien d'allié permis (`BookOptions.allyAid`) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
 	 * Cible désignée par le chef (`BookOptions.focus`) : tant qu'elle vit dans l'état simulé, tirs principaux, candidat sans tir et progrès
@@ -383,8 +383,6 @@ export interface BeamEnv {
 	 * (invocateur inconnu) : l'ennemi ne meurt qu'à ses propres PV.
 	 */
 	readonly summoners?: ReadonlyMap<number, number>
-	/** Origine des lignes de coupure (plan d'un chef pour un allié) ; absente : « livre ». */
-	readonly cutOrigin?: string
 	/** Retraite après tir permise (`allowHiding`). */
 	readonly allowRetreat: boolean
 	/** Invocation et bulbes simulés ; null sans puce d'invocation (faisceau inchangé). */
@@ -1908,6 +1906,8 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
  * (`contactOf` depuis ma case finale, la cible désignée `focus` seule si elle vit), mes tours suivants pondérés comme dans le faisceau
  * relativement à ce tour (`TURN_WEIGHTS`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
+ * Caillou (fiche 309) : compté à partir du premier tour du bulbe où un ennemi vivant est à sa portée depuis la case d'invocation
+ * (`bulbContactOf`).
  */
 function summonOf(
 	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number, focus: SimEnemy | null
@@ -1959,7 +1959,7 @@ function summonOf(
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
 		contact: contactOf(env, state.enemies, lives, from, focused), discount, hasBulb: state.bulbs.length > 0, enemyLife,
-		...(regained > 0 ? { regained } : {})
+		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {})
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
 	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life }, value, facts }
@@ -1990,6 +1990,26 @@ function contactOf(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly n
 		const gap = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y) - reach
 		const speed = mp + (Number.isFinite(enemy.enemy.mp) ? Math.max(0, enemy.enemy.mp) : 0)
 		first = Math.min(first, gap <= 0 ? 1 : speed > 0 ? Math.max(1, Math.ceil(gap / speed)) : Number.POSITIVE_INFINITY)
+	})
+	return first
+}
+
+/**
+ * Premier tour du bulbe `model` (0 : celui de l'invocation, il joue juste après moi) où un ennemi vivant (`lives`) est à portée de ses puces
+ * à dégâts depuis `from` (fiche 309), même modèle de contact que `contactOf` : l'écart (distance − portée max de ses puces à dégâts − ses
+ * PM, `closer` en moins) se ferme de ses PM et des PM de l'ennemi à chaque tour suivant ; le plus tôt sur les ennemis vivants (il vise la
+ * cible désignée seulement s'il l'atteint ce tour). `closer` : portée de la puce d'invocation quand la case n'est pas encore choisie
+ * (invocation future, `laterSummonValues`). Infini sans ennemi qui puisse être rejoint.
+ */
+function bulbContactOf(model: BulbModel, from: Cell, enemies: readonly SimEnemy[], lives: readonly number[], closer: number): number {
+	const mp = Math.max(0, model.mp)
+	const reach = model.book.maxDistance + mp + Math.max(0, closer)
+	let first = Number.POSITIVE_INFINITY
+	enemies.forEach((enemy, i) => {
+		if (!(lives[i]! > 0)) return
+		const gap = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y) - reach
+		const speed = mp + (Number.isFinite(enemy.enemy.mp) ? Math.max(0, enemy.enemy.mp) : 0)
+		first = Math.min(first, gap <= 0 ? 0 : speed > 0 ? Math.ceil(gap / speed) : Number.POSITIVE_INFINITY)
 	})
 	return first
 }
@@ -3306,7 +3326,8 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
 /**
  * Valeur d'une invocation future de chaque puce d'invocation (`env.summon.options`, même rang), pour le crédit au-delà de l'horizon
  * (`nextSummonCredit`, fiche 124) : la valeur moyenne d'un bulbe (`summonValue`) sur l'état du tour réel, mes bonus tombés (force de base,
- * non boostée), dégâts encaissés lus sur ma case, contact depuis elle. La même pour tout enchaînement. Vide sans puce d'invocation ni place
+ * non boostée), dégâts encaissés lus sur ma case, contact depuis elle (caillou : `bulbContactOf`, la case d'invocation à la portée de la
+ * puce). La même pour tout enchaînement. Vide sans puce d'invocation ni place
  * d'équipe.
  */
 function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
@@ -3322,7 +3343,10 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell, focus), hasBulb: root.bulbs.length > 0,
 		enemyLife
 	}
-	return summon.options.map((option) => summonValue(option.worth, summon.weights, facts).total)
+	// Contact du caillou (fiche 309) depuis ma case, la case d'invocation au plus à la portée de la puce plus près.
+	return summon.options.map((option) => summonValue(option.worth, summon.weights, {
+		...facts, bulbContact: bulbContactOf(option.model, root.cell, root.enemies, lives, option.chip.maxRange)
+	}).total)
 }
 
 /**
@@ -3429,7 +3453,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// Premier parent : le reste couvre-t-il le coût mesuré d'un nœud du niveau précédent ? Les suivants : garde par parent, plus bas.
 			if (env.budget.remainingOps() < Math.max(1, nodeOps * NODE_COST_MARGIN)) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`
-				logSearchCut(env.cutOrigin ?? "livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+				logSearchCut("livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 				break
 			}
 		}
@@ -3467,7 +3491,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
 			levels.push(levelOf(complete + 1, startOps, startMeter, true))
-			logSearchCut(env.cutOrigin ?? "livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures. Pas de `nextState` : il jouerait le tour de mes
 			// bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état suivant ne sert pas, et la
 			// part des bulbes est omise pour toutes les étapes. Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
@@ -3480,7 +3504,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			break
 		}
 		levels.push(levelOf(complete, startOps, startMeter, false))
-		if (stopped) logSearchCut(env.cutOrigin ?? "livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
+		if (stopped) logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
 		if (next.length === 0 || (stopped && complete < 2)) break
 		beam = selectNodes(next, width)

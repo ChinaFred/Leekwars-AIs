@@ -13,7 +13,6 @@ const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
 const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const orders = await import("../dist/Team/TeamOrders.js")
-const plans = await import("../dist/Team/TeamPlans.js")
 const profiles = await import("../dist/Team/TeamProfiles.js")
 const channel = await import("../dist/Team/TeamChannel.js")
 const { electLeader, teamMembers } = await import("../dist/Team/TeamRoles.js")
@@ -97,7 +96,6 @@ test("battle royale: a shield cast on an enemy by an enemy of another side is no
 
 function resetTeam() {
 	orders.resetTeamOrders()
-	plans.resetTeamPlans()
 	profiles.resetTeamProfiles()
 	channel.resetTeamMessages()
 }

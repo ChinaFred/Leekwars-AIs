@@ -1560,6 +1560,25 @@ test("summon value: with a bulb already alive, the second candidate is worth les
 	assert.equal(chained.state.bulbs.length, 2)
 })
 
+// Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
+// caillou à 5) ne l'atteint qu'à son 5e tour, au-delà de l'horizon : le candidat « invoquer » vaut 0 (avant : 3,1 × 2,73 = 8,6, combat
+// 55129193 : un 8e bulbe à 15 cases valait 8,8, plus que rester). Au contact (monde par défaut, ennemi à 4 cases) : test (d), inchangé.
+test("summon value (fiche 309): with a bulb alive and the enemy out of the bulb's reach over the horizon, the candidate is worth 0", () => {
+	const { run } = summonBeam(15, { me: [0, 0], enemies: [[24, 0, 1000, { mp: 0 }]], bulbs: [[20, [0, 1]]], depth: 1 })
+	const top = topSummon(run)
+	assert.ok(top !== undefined, "the summon is a candidate of turn 1")
+	assert.deepEqual([top.summon.value.heal, top.summon.value.boost, top.summon.value.pebble, top.summon.value.total], [0, 0, 0, 0])
+	const gap = (step) => Math.abs(24 - step.summon.cell.x) + Math.abs(0 - step.summon.cell.y) - 5 - 3
+	assert.equal(top.summon.facts.bulbContact, Math.ceil(gap(top) / 3), `gap ${gap(top)} at 3 MP a turn`)
+	assert.ok(top.summon.facts.bulbContact >= 4, "beyond the horizon of 4 bulb turns")
+	// Ennemi qui avance de 3 PM : l'écart se ferme de 6 par tour, le caillou compte à partir de ce tour (survies S(k) au-delà).
+	const closer = topSummon(summonBeam(15, { me: [0, 0], enemies: [[24, 0, 1000]], bulbs: [[20, [0, 1]]], depth: 1 }).run)
+	const contact = Math.ceil(gap(closer) / 6)
+	assert.equal(closer.summon.facts.bulbContact, contact, `gap ${gap(closer)} at 3 + 3 MP a turn`)
+	assert.ok(contact > 0 && contact < 4, `${contact}`)
+	near(closer.summon.value.total, BULB_SURVIVAL.slice(contact, 4).reduce((sum, s) => sum + s, 0) * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048)
+})
+
 // (b) Protéine d'un bulbe sur moi : elle couvre 2 de mes tours (le moteur la fait tomber au début du tour du bulbe T + 2 : mes tours T + 1
 // et T + 2 ; combats 55084891, 55084979). Avant : durée − 1 = 1 tour. Un bulbe mort ou absent ne donne rien.
 // Fiche 109 : mes tirs de 40 (au lieu de 15) pour que le bulbe simulé choisisse encore la protéine : sur moi, pendant ma propre recherche,

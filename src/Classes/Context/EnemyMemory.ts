@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
@@ -160,10 +160,8 @@ export class EnemyMemory {
 	private threatBodies: readonly ThreatBody[] = []
 	/** Entités comptées par un item multiplié de `threatMap` (`ThreatMapOptions.others`), reprises par `threatMapFor` ; absentes : aucun. */
 	private threatOthers: readonly CountedEntity[] | undefined = undefined
-	/** Ennemis de `threatMap` (ids) : leur camp, pour les entités comptées d'une carte d'allié (`updateAllyContext`). */
-	private threatEnemyIds: ReadonlySet<number> = new Set()
 	/**
-	 * Cartes de danger de mes ALLIÉS, par id (`updateAllyContext` : plan que le chef calcule pour eux, tour d'un bulbe) : rangées dans
+	 * Cartes de danger de mes ALLIÉS, par id (`updateAllyContext` : tour d'un bulbe dans le module de son invocateur) : rangées dans
 	 * leur entrée, jamais à la place de la mienne ; retirées à leur mort.
 	 */
 	private readonly allyThreatMaps = new Map<number, ThreatMap>()
@@ -422,7 +420,6 @@ export class EnemyMemory {
 		this.threatInputs = inputs
 		this.threatBodies = bodies
 		this.threatOthers = others
-		this.threatEnemyIds = enemyIds
 		return {
 			size: map.size,
 			candidateCells: map.candidateCells,
@@ -491,44 +488,31 @@ export class EnemyMemory {
 	}
 
 	/**
-	 * Zone atteignable et carte de danger d'un ALLIÉ, rangées DANS SON ENTRÉE (zone : son profil ami, lue par `getReachable` ; carte :
-	 * `getAllyThreatMap`), jamais à la place des miennes. Carte vue depuis l'allié : zones ennemies et ligne de vue ignorent SON corps
-	 * (il quitte sa case), jamais celui du chef. `enemies` : entrées ennemies recalculées aux positions actuelles (tour d'un bulbe,
-	 * l'allié est l'appelant) ; null : celles de ma carte du tour (plan que le chef calcule en fin de son tour ; pas de carte sans carte
-	 * du tour), zones ennemies recalculées en ignorant l'allié (un parcours en largeur par ennemi armé) et ligne de vue à entité ignorée
-	 * (`GeometricShotCells.ignoredEntity` : le chef appelant bloque, l'allié non). `field` : autres entités du combat aux positions
-	 * actuelles (alliés, et ennemis si `enemies` est null : un ennemi de ma carte absent de `field` est mort, il sort de la carte ; `field` vide : aucun
-	 * filtre), avec `enemies` et `chests` pour la clé du cache de ligne de vue. Tour d'un bulbe : corps partis vus depuis lui (`departureOf`,
-	 * fiche 212) ; carte du chef pour un allié : aucun (ceux de ma carte, vus depuis moi, sont retirés de ses entrées).
+	 * Zone atteignable et carte de danger d'un ALLIÉ qui joue (tour d'un bulbe, dans le module de son invocateur), rangées DANS SON ENTRÉE
+	 * (zone : son profil ami, lue par `getReachable` ; carte : `getAllyThreatMap`), jamais à la place des miennes. `enemies` : entrées
+	 * ennemies recalculées aux positions actuelles ; zones ennemies et ligne de vue ignorent SON corps (il quitte sa case). `field` :
+	 * autres entités du combat aux positions actuelles (alliés du jeu : corps qu'un ennemi peut tuer avant de tirer, fiche 210 ; corps
+	 * partis vus depuis lui, `departureOf`, fiche 212), avec `enemies` et `chests` pour la clé du cache de ligne de vue.
 	 */
 	updateAllyContext(
-		ally: Entity, turn: number, enemies: readonly Entity[] | null, chests: readonly ChestView[] = [],
-		limits: Pick<ThreatMapOptions, "ceilingFraction" | "label"> = {}, field: readonly Entity[] = []
-	): { reachable: ReachableCells; threat: ThreatMap | null } {
+		ally: Entity, turn: number, enemies: readonly Entity[], chests: readonly ChestView[] = [],
+		limits: Pick<ThreatMapOptions, "ceilingFraction"> = {}, field: readonly Entity[] = []
+	): { reachable: ReachableCells; threat: ThreatMap } {
 		const profile = this.friendlyProfileOf(ally, turn)
 		const reachable = computeReachableCells(ally, ally.mp, turn)
 		profile.setReachable(reachable)
-		// Carte du chef : un ennemi tué depuis le début de mon tour n'est plus dans `field` et sort de la carte ; `field` vide (non fourni) : tous restent.
-		const alive = new Set(field.filter((entity) => entity.life > 0).map((entity) => entity.id))
-		const inputs = enemies !== null ? this.enemyInputs(ally, enemies, turn, departureOf(ally, [...field, ...enemies])) : this.threatInputs
-			?.filter((input) => field.length === 0 || alive.has(input.id))
-			.map(({ departed: _, ...input }) => ({
-				...input,
-				reachable: computeReachableCells({ id: input.id, cell: input.reachable.startCell }, input.reachable.mp, turn, { ignoreEntityId: ally.id })
-			})) ?? null
-		// Corps des autres entités de son camp (tour d'un bulbe : `field` = alliés du jeu) ; aucun pour la carte qu'un chef calcule pour un
-		// allié : la ligne de vue sans un corps ignorerait aussi le chef, qui bloque pour l'allié (`GeometricShotCells.ignoredEntity`).
-		const bodies = enemies === null ? [] : bodiesOf(ally.id, field, new Set(enemies.map((enemy) => enemy.id)))
-		// Entités comptées par un item multiplié : `field`, `enemies`, l'allié ; camp ennemi = `enemies`, ou ceux de ma carte du tour.
-		const others = inputs === null ? undefined : countedOf(inputs, [ally, ...field, ...enemies ?? []],
-			enemies === null ? this.threatEnemyIds : new Set(enemies.map((enemy) => enemy.id)), chests)
-		const threat = inputs === null ? null : buildThreatMap(ally, reachable, inputs, turn, {
-			provider: this.sightProvider(sightKeyOf(ally.id, [field, enemies, chests]), enemies === null ? ally.id : null),
+		const inputs = this.enemyInputs(ally, enemies, turn, departureOf(ally, [...field, ...enemies]))
+		const enemyIds = new Set(enemies.map((enemy) => enemy.id))
+		// Corps des autres entités de son camp (`field` = alliés du jeu).
+		const bodies = bodiesOf(ally.id, field, enemyIds)
+		// Entités comptées par un item multiplié : `field`, `enemies`, l'allié ; camp ennemi = `enemies`.
+		const others = countedOf(inputs, [ally, ...field, ...enemies], enemyIds, chests)
+		const threat = buildThreatMap(ally, reachable, inputs, turn, {
+			provider: this.sightProvider(sightKeyOf(ally.id, [field, enemies, chests])),
 			extraDanger: chests.length > 0 ? chestDangerOf(chests, ally.maxLife) : undefined,
-			enemyCount: enemies !== null ? livingCount(enemies) : undefined, bodies, others, ...limits
+			enemyCount: livingCount(enemies), bodies, others, ...limits
 		})
-		if (threat === null) this.allyThreatMaps.delete(ally.id)
-		else this.allyThreatMaps.set(ally.id, threat)
+		this.allyThreatMaps.set(ally.id, threat)
 		return { reachable, threat }
 	}
 
@@ -570,19 +554,18 @@ export class EnemyMemory {
 	/**
 	 * Fournisseur de ligne de vue des cartes. `Field.lineOfSight` dépend des entités (moteur `Map.verifyLoS` : une entité vivante
 	 * bloque, sauf aux cases de départ et d'arrivée et à celle de l'appelant `Fight.me`) ; les obstacles sont fixes. Le cache est
-	 * donc partagé tant que la clé `sightKeyOf` (cases occupées par les entités vivantes autres que celle dont la case est ignorée :
-	 * l'appelant, ou `ignoredEntity`) ne change pas (cartes d'un même tour : carte du tour, zone à PM + gain, zone visée) et vidé sinon :
-	 * autre tour, autre appelant (tour d'un bulbe), carte d'un allié, entité déplacée, invoquée ou tuée (combat 55084891 tour 16 : paire
+	 * donc partagé tant que la clé `sightKeyOf` (cases occupées par les entités vivantes autres que l'appelant) ne change pas (cartes
+	 * d'un même tour : carte du tour, zone à PM + gain, zone visée) et vidé sinon : autre tour, autre appelant (tour d'un bulbe), entité déplacée, invoquée ou tuée (combat 55084891 tour 16 : paire
 	 * 338 → 212 bloquée par Kassbi au tour d'un bulbe, gardée en cache, Flash de 129 sur une case notée à danger 0). Les caches
 	 * propres à chaque tireur (réponses sans son corps) suivent la même règle.
 	 */
-	private sightProvider(key: string, ignoredEntity: number | null = null): GeometricShotCells {
+	private sightProvider(key: string): GeometricShotCells {
 		if (key !== this.sightKey) {
 			this.sightCache.clear()
 			this.shooterSightCache.clear()
 			this.sightKey = key
 		}
-		return new GeometricShotCells(this.sightCache, ignoredEntity, this.shooterSightCache)
+		return new GeometricShotCells(this.sightCache, this.shooterSightCache)
 	}
 
 	private friendlyProfileOf(entity: Entity, turn: number): EntityProfile {

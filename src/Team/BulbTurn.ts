@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 16
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -7,8 +7,7 @@ import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
-import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { releaseAllyPlansReserve } from "./AllyPlanReserve.js"
+import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { followerFocus } from "./TeamOrders.js"
 import { electLeader, isAllySummon, teamMembers } from "./TeamRoles.js"
 
@@ -21,15 +20,15 @@ const FILE = "src/Team/BulbTurn.ts"
  * mémoire de l'invocateur), cible désignée par le chef (`followerFocus` : ordre lu sur le tableau du module, sinon par message, sinon règle
  * locale ; touchable ce tour, le livre ne vise qu'elle), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui
  * frappe), qui choisit entre frapper, se soigner et soigner ou booster un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du
- * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. La réserve des plans d'alliés
- * (`AllyPlanReserve.ts`) n'est plus posée par le chef (retrait : fiche 305) ; elle est levée avant sa recherche. Son compteur ne repart pas
- * de zéro (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
+ * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Son compteur ne repart pas de zéro
+ * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
  * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels.
+ * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Book] chosen`, `[Bulb] … ops` et les erreurs.
  */
 export function playBulbTurn(profile: LeekProfile): void {
-	releaseAllyPlansReserve()
-	// Compteur à l'entrée : le report hôte de l'invocateur et des bulbes précédents (instructions remises à zéro), lu après la levée de la
-	// réserve (une affectation) pour que toute lecture du tour voie le plafond de base ; ligne `[Bulb] … ops` écrite même si le tour lève.
+	setBulbTurnLogging(true)
+	// Compteur à l'entrée : le report hôte de l'invocateur et des bulbes précédents (instructions remises à zéro) ; ligne `[Bulb] … ops`
+	// écrite même si le tour lève.
 	const entry = readOperations()
 	try {
 		guarded(FILE, "playBulbTurn", () => {
@@ -41,7 +40,7 @@ export function playBulbTurn(profile: LeekProfile): void {
 			// Après l'observation : la cible désignée n'est imposée que si elle est touchable depuis la zone atteignable.
 			const focus = leaderId === null ? undefined
 				: guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable, true)) ?? undefined
-			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${focus ?? "free"}`, LOG_CONTEXT.STRATEGY)
+			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${focus ?? "free"}`, LOG_CONTEXT.STRATEGY, { essential: true })
 			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
 				...enemyModelOptions(), focus,
 				allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
@@ -51,5 +50,6 @@ export function playBulbTurn(profile: LeekProfile): void {
 		})
 	} finally {
 		logBulbOperations(entry)
+		setBulbTurnLogging(false)
 	}
 }
