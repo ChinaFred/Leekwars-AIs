@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { getRandomMessage, type LeekStory, SPEECH } from "../Toolbox/Speeches.js"
 
@@ -19,7 +19,8 @@ export function say(me: Me, message: string): void {
 	saysThisTurn++
 }
 
-/** Salutation, une seule fois par combat, s'il reste au moins 1 PT (`say` en coûte 1) : sans PT elle est reportée au tour suivant. Retourne vrai si elle vient d'être dite. */
+/** Salutation, une seule fois par combat, s'il reste au moins 1 PT (`say` en coûte 1) : sans PT elle est reportée au tour suivant. Retourne vrai si elle vient d'être tentée :
+ * marquée faite avant `say`, pour qu'un `say` qui lève ne soit pas rejoué à chaque tour. */
 export function greetOnce(me: Me): boolean {
 	if (greeted || me.tp < 1) return false
 	greeted = true
