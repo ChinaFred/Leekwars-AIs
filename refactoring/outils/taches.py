@@ -838,3 +838,13 @@ for _i in ("304", "125", "118"):
 # ---------------------------------------------------------------- J5 (118, 212, 213, 126)
 for _i in ("212", "213", "126"):
 	_fiche(_i)["etat"] = "fait"
+# ---------------------------------------------------------------- failles de J4 (question 13 : ouvertes avant les combats de J5)
+_apres("213", id="214", slug="deplacement-ennemi-selon-ses-approches", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="L'ennemi simulé avance selon ses approches observées, pas selon son seul dernier tour",
+	par="Non : même couloir, une fiche à la fois.", dep=["114", "123"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("126", id="127", slug="marche-hors-de-la-zone-des-coffres", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="La marche vers la zone de tir contourne la zone d'un coffre vivant",
+	par="Non : même couloir, une fiche à la fois.", dep=["307", "126"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("308", id="309", slug="bulbes-sans-contact-et-journal", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Un bulbe ne vaut ses dégâts qu'au contact ; un journal de bulbe plus court",
+	par="Non : même couloir, une fiche à la fois.", dep=["124", "304"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

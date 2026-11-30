@@ -21,7 +21,9 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5 est déployé** : `Master` 
 | J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; combats suspendus : les failles 1 à 3 de J4 y sont aussi |
 | J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
 
-- **Vague en cours :** aucune ; prochaine : J6 (308, 302 commit 2, 116 passe 2 après la question 6), 305 si l'analyse de J4 le permet.
+- **Vague en cours (depuis `56e35c4`) :** ENN 214 (contact fantôme) et FSC 127 (coffre) en parallèle ; EQP 309 (bulbes sans
+  contact), puis 305 (code mort de la voie A seulement : le commit 2 de la 302 n'est pas fait). Puis J5.1, à proposer à l'éleveur.
+  Ensuite J6 : 308, 302 commit 2, 116 passe 2 (question 6).
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
@@ -156,6 +158,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+13. ~~Failles 1 à 3 de J4 avant les combats de J5 ?~~ **Réponse : oui** (30 novembre) : fiches 214 (ENN), 127 (FSC), 309 (EQP),
+    et 305 lancée ; combats de J5 suspendus jusqu'à la version corrigée.
 12. ~~Fiche 208 : battle royale ?~~ **Réponse : l'éleveur pourra en jouer ; règle : tout poireau est un ennemi.** `getTeamID` existe
     (l'agent 208 se trompait) : fiche 213 (ENN, après 212).
 

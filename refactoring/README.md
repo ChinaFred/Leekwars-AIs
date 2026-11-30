@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-57 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+60 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -108,6 +108,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [124](124-valeur-complete-de-l-invocation.md) | Valeur complète de l'invocation : protéine prévue, leurre et réinvocation | P2 | Opus | `xhigh` | non | 109, 123 | M | fait |
 | [125](125-exactitude-de-mes-propres-tirs.md) | Exactitude de mes propres tirs : effets sur le lanceur, cibles des effets, vulnérabilité que je pose | P2 | Opus | `xhigh` | non | 121 | M | fait |
 | [126](126-marche-vers-la-portee-de-soin.md) | La marche d'un poireau qui soigne vise aussi la portée de ses soins | P1 | Fable | `high` | non | 307 | M | fait |
+| [127](127-marche-hors-de-la-zone-des-coffres.md) | La marche vers la zone de tir contourne la zone d'un coffre vivant | P1 | Opus | `high` | non | 307, 126 | S | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -126,6 +127,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [211](211-soin-ennemi-borne-par-ses-pt.md) | Le soin attendu d'un ennemi est borné par ses PT | P2 | Opus | `high` | non | 209 | S | fait |
 | [212](212-corps-qui-joue-avant-le-tireur.md) | Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue | P1 | Opus | `xhigh` | non | 210 | M | fait |
 | [213](213-camp-des-entites-et-battle-royale.md) | Le camp de chaque entité lu par le jeu, battle royale comprise | P2 | Opus | `high` | non | 208, 212 | M | fait |
+| [214](214-deplacement-ennemi-selon-ses-approches.md) | L'ennemi simulé avance selon ses approches observées, pas selon son seul dernier tour | P1 | Opus | `xhigh` | non | 114, 123 | M | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
@@ -139,6 +141,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [306](306-regles-du-tour-hors-score.md) | Trois règles du tour à remettre à leur place : salutation, fuite du coffre, compteurs de passivité et de duel | P1 | Sonnet | `high` | oui | 02, 06 | M | fait |
 | [307](307-approche-passive-jugee-par-le-score.md) | L'approche passive n'écarte plus le livre : le score décide d'avancer | P1 | Fable | `xhigh` | non | 306, 115, 106, 401, 04 | L | fait |
 | [308](308-coordination-legere-du-chef.md) | Coordination légère du chef : une intention d'équipe (attaquer, soigner, booster) | P2 | Fable | `xhigh` | non | 301, 302, 109 | M | ébauche |
+| [309](309-bulbes-sans-contact-et-journal.md) | Un bulbe ne vaut ses dégâts qu'au contact ; un journal de bulbe plus court | P1 | Opus | `high` | non | 124, 304 | M | à faire |
 
 ### Couloir REP — repli gelé
 
