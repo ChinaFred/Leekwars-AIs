@@ -1,0 +1,84 @@
+// @version:5.8
+// file version: 1
+
+/**
+ * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
+ * `survival: 0` (demande de l'éleveur, fiche 310). Un groupe par poids, en majuscules ; un niveau par valeur employée, nommé en
+ * français par ce qu'il fait en combat. Le nom qualifie le poids (« poids important »). Chaque poids a sa propre échelle : 2 pour un
+ * soin et 1,5 pour un boost peuvent être tous deux « prioritaire ». Le score d'une étape est Σ poids × terme du tour (`objectiveOf`) ;
+ * un point de score vaut un point de dégât au poids `ATTACK.principal`. Un nombre reste accepté par `LeekProfile` (tests, réglage fin).
+ * Valeurs non calibrées en combat.
+ */
+
+/** Attaque (`attack`) : prix d'un point de dégât utile infligé. */
+export const ATTACK = {
+	/** Frapper est le but : un point de dégât vaut un point de score. */
+	principal: 1,
+	/** Frappe d'appoint : un tir vaut moins qu'un soin ou un boost d'allié utile, mais passe devant l'attente. */
+	appoint: 0.4
+} as const
+
+/** Mise à mort (`kill`) : prime en part des dégâts du tour sur les cibles qu'il tue (un mort ne frappe plus). */
+export const KILL = {
+	/** Un coup qui tue vaut 1,5 fois ses dégâts. */
+	normal: 0.5,
+	/** Un coup qui tue vaut 1,2 fois ses dégâts. */
+	faible: 0.2
+} as const
+
+/** Défense (`defense`) : prix d'un PV que je m'attends à perdre sur ma case finale, et d'un PV que mes propres tirs m'ôtent. */
+export const DEFENSE = {
+	/** Un PV perdu vaut un point de dégât : je ne m'expose que si le tir le paie. */
+	normal: 1,
+	/** Mon danger ne compte pas : je me place pour frapper ou soutenir, sans me cacher (un tour mortel reste écarté s'il existe un autre plan). */
+	indifferent: 0
+} as const
+
+/** Bouclier (`shield`) : crédit du danger que mes boucliers retirent. */
+export const SHIELD = {
+	/** Pas de crédit propre : le bouclier vaut déjà par la baisse du danger exposé, payée au poids `DEFENSE`. */
+	inclus: 0
+} as const
+
+/** Soin personnel (`selfHeal`) : prix d'un PV que je regagne (au plus mes PV manquants). */
+export const SELF_HEAL = {
+	/** Un PV soigné vaut deux points de dégât : me soigner passe devant un tir. */
+	prioritaire: 2,
+	/** Un PV soigné vaut un demi-point de dégât : je me soigne quand je n'ai rien de mieux à faire de mes PT. */
+	accessoire: 0.5,
+	/** Mon soin ne compte pas. */
+	indifferent: 0
+} as const
+
+/** Soin d'un poireau allié (`allyHeal`) : prix d'un PV que je lui rends (au plus ses PV manquants). */
+export const ALLY_HEAL = {
+	/** Un PV rendu vaut deux points de dégât : soigner un allié blessé passe devant un tir. */
+	prioritaire: 2,
+	/** Un PV rendu vaut un demi-point de dégât : je soigne un allié quand je n'ai rien de mieux à faire de mes PT. */
+	accessoire: 0.5
+} as const
+
+/** Boost d'un poireau allié (`allyBoost`) : prix d'un point de dégât que l'allié gagne sur la durée du boost (estimé). */
+export const ALLY_BOOST = {
+	/** Un point gagné par l'allié vaut 1,5 point de dégât : un boost utile passe devant un tir. */
+	prioritaire: 1.5,
+	/** Un point gagné par l'allié vaut un demi-point de dégât : je booste quand je n'ai rien de mieux à faire de mes PT. */
+	accessoire: 0.5
+} as const
+
+/** Progrès (`progress`) : prix d'un pas de marche gagné vers la zone de tir ou de soutien, compté seulement les tours sans dégâts. */
+export const PROGRESS = {
+	/** Un pas vaut 1,25 point (comme `a` du plan conjoint) : sans tir possible, j'avance plutôt que d'attendre. */
+	normal: 1.25
+} as const
+
+/**
+ * Survie (`survival`) : multiplicateur de la pénalité d'un tour mortel. Il ne départage que des plans tous mortels : un tour mortel n'est
+ * jamais choisi s'il existe un plan qui ne l'est pas (`BookBeam.ts`).
+ */
+export const SURVIVAL = {
+	/** Entre plans tous mortels, la mort certaine ne coûte rien : le plus de dégâts l'emporte. */
+	kamikaze: 0,
+	/** Entre plans tous mortels, le moins exposé l'emporte. */
+	important: 1
+} as const

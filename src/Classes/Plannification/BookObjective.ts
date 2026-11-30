@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 19
+// file version: 20
+import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
@@ -92,7 +93,8 @@ export const DAMAGE_TAKEN_FRACTION = 0.5
 
 /**
  * Poids du choix des plans : c'est la configuration d'une IA (`LeekProfile`, déclarée dans `Main/`). Chaque terme du
- * `TurnOutcome` reçoit son poids ; un poids négatif ou non fini est ramené à la valeur par défaut. Non calibrés en combat.
+ * `TurnOutcome` reçoit son poids ; un poids négatif ou non fini est ramené à la valeur par défaut. Un profil les écrit par des niveaux nommés
+ * (`WeightLevels.ts` : `SURVIVAL.kamikaze`, `ALLY_HEAL.prioritaire`…). Non calibrés en combat.
  */
 export interface PlanWeights {
 	/** Attaque : dégâts utiles infligés, hors des PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`). */
@@ -122,12 +124,20 @@ export interface PlanWeights {
 	readonly survival: number
 }
 
-/** Poids du progrès sans tir (comme `a` du plan conjoint) : seulement quand le tour n'inflige rien. Non calibré. */
-export const PROGRESS_WEIGHT = 1.25
-
-/** Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`). `defense` 1 : un PV perdu vaut un point de dégât. */
+/**
+ * Poids par défaut : ceux de Kassbi (anciennement l'agressivité 50, objectif `damage`), en niveaux nommés (`WeightLevels.ts`). L'ordre des
+ * clés est celui de l'annonce de profil (`TeamProfiles.ts`) et du journal.
+ */
 export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
-	attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: PROGRESS_WEIGHT, survival: 1
+	attack: ATTACK.principal,
+	kill: KILL.normal,
+	defense: DEFENSE.normal,
+	shield: SHIELD.inclus,
+	selfHeal: SELF_HEAL.accessoire,
+	allyHeal: ALLY_HEAL.accessoire,
+	allyBoost: ALLY_BOOST.accessoire,
+	progress: PROGRESS.normal,
+	survival: SURVIVAL.important
 }
 
 /**
@@ -136,7 +146,15 @@ export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
  * tir, allié intact le tir l'emporte (un soin crédité vaut 0 sans PV manquants). Ni danger ni soin personnel ni survie. Non calibrés.
  */
 export const BULB_WEIGHTS: PlanWeights = {
-	attack: 0.4, kill: 0.2, defense: 0, shield: 0, selfHeal: 0, allyHeal: 2, allyBoost: 1.5, progress: PROGRESS_WEIGHT, survival: 0
+	attack: ATTACK.appoint,
+	kill: KILL.faible,
+	defense: DEFENSE.indifferent,
+	shield: SHIELD.inclus,
+	selfHeal: SELF_HEAL.indifferent,
+	allyHeal: ALLY_HEAL.prioritaire,
+	allyBoost: ALLY_BOOST.prioritaire,
+	progress: PROGRESS.normal,
+	survival: SURVIVAL.kamikaze
 }
 
 /** Poids complets : les absents, négatifs ou non finis prennent la valeur par défaut. */

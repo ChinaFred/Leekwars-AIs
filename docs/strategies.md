@@ -44,20 +44,20 @@ modifie la ligne de sa section et ajoute un test de régression. Le repli gelé 
 
 ### Score et poids
 `new LeekProfile(poids, agressivité du repli = 50)` configure une IA. Déclarations dans `Main/` : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts` et `Poireautecteur_Book.ts` déclarent chacun deux profils, `leekProfile` (le poireau) et `bulbProfile` (ses bulbes, `BULB_WEIGHTS`). Le premier profil construit installe la journalisation.
-- Chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`, `BookObjective.ts`) ; un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi). Le livre ne lit pas `fallbackAggression`.
+- Chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`, `BookObjective.ts`) ; un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi). Le livre ne lit pas `fallbackAggression`. Les profils écrivent des niveaux nommés (`WeightLevels.ts`, fiche 310) : `survival: SURVIVAL.kamikaze` ; table : niveau puis valeur.
 - Soin et bouclier ne sont pas filtrés par des seuils de vie : permis si le profil l'autorise (`allowHealing`, `allowShielding`, vrais ; mon soin seulement s'il manque des PV), le score tranche. Score d'une étape = Σ poids × terme ; score d'un enchaînement = Σ `TURN_WEIGHTS[t]` × score de l'étape du tour t. Poids non calibrés :
 
 | Poids | Terme du tour | Kassbi | Poireautecteur | Bulbe |
 |---|---|---|---|---|
-| `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | 1 | 1 | 0,4 |
-| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés | 0,5 | 0,5 | 0,2 |
-| `defense` | prix d'un PV perdu : perte attendue du danger exposé de la case finale (« Tours simulés »), retranchée, sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi | 1 | 1 | 0 |
-| `shield` | danger évité par mes boucliers | 0 | 0 | 0 |
-| `selfHeal` | mon soin | 0,5 | 2 | 0 |
-| `allyHeal` | soin d'un poireau allié | 0,5 | 2 | 2 |
-| `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | 0,5 | 0,5 | 1,5 |
-| `progress` | pas de marche gagnés vers la zone la plus proche, hors zone d'un coffre vivant (fiche 127) : de tir (d'où un item du livre touche l'ennemi visé, à sa case simulée aux tours simulés) ou, si `allyHeal` > 0, de soutien (d'où une puce de soin ou de bouclier atteint un allié blessé ou exposé, fiche 126) ; sans dégâts seulement | 1,25 | 1,25 | 1,25 |
-| `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) | 1 | 1 | 0 |
+| `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | principal 1 | principal 1 | appoint 0,4 |
+| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés | normal 0,5 | normal 0,5 | faible 0,2 |
+| `defense` | prix d'un PV perdu : perte attendue du danger exposé de la case finale (« Tours simulés »), retranchée, sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi | normal 1 | normal 1 | indifferent 0 |
+| `shield` | danger évité par mes boucliers | inclus 0 | inclus 0 | inclus 0 |
+| `selfHeal` | mon soin | accessoire 0,5 | prioritaire 2 | indifferent 0 |
+| `allyHeal` | soin d'un poireau allié | accessoire 0,5 | prioritaire 2 | prioritaire 2 |
+| `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | accessoire 0,5 | accessoire 0,5 | prioritaire 1,5 |
+| `progress` | pas de marche gagnés vers la zone la plus proche, hors zone d'un coffre vivant (fiche 127) : de tir (d'où un item du livre touche l'ennemi visé, à sa case simulée aux tours simulés) ou, si `allyHeal` > 0, de soutien (d'où une puce de soin ou de bouclier atteint un allié blessé ou exposé, fiche 126) ; sans dégâts seulement | normal 1,25 | normal 1,25 | normal 1,25 |
+| `survival` | × pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV) | important 1 | important 1 | kamikaze 0 |
 
 - Part d'un ennemi mort (`defense`, `BeamEnv.partAt`) : cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent, et ses invocations : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés ; son corps ne bouche plus le chemin ni la vue des survivants, relus sans lui (`ThreatMap.withoutBodies`).
 - Rangs du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : non mortel, puis gagnant (`wins` : `KILL_MARGIN`, plus d'ennemi hors invocations des morts) ; entre gagnants, `betterWin` : jet minimal tueur, moindre danger, marge moyenne, moins de PM. Tours 1 tous mortels : `survival` départage (0 : dégâts ; 1 : moins exposé). Létal : exposé ≥ PV + soin ; duel : « Profondeur et budget ».

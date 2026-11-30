@@ -10,7 +10,7 @@ depend_de: [305]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 310 · Les poids du profil s'écrivent par des niveaux nommés, lisibles par l'éleveur
 
