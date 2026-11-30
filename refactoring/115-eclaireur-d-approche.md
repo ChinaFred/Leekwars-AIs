@@ -2,7 +2,7 @@
 id: "115"
 titre: "Un candidat d'approche dans le faisceau quand aucun tir n'existe"
 couloir: FSC
-priorite: P2
+priorite: P1
 moteur: fable
 reflexion: high
 taille: M

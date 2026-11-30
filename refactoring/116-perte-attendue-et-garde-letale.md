@@ -2,11 +2,11 @@
 id: "116"
 titre: "Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats"
 couloir: FSC
-priorite: P3
+priorite: P1
 moteur: fable
 reflexion: xhigh
 taille: M
-depend_de: [115, 01, 04]
+depend_de: [04, 01]
 parallele_avec_precedente: non
 autres_couloirs: [ENN, EQP]
 decision_eleveur: prise
@@ -31,6 +31,26 @@ Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes l
 ## Mission
 
 Le danger d'une case est un quasi-majorant lu de trois façons (100 % pour la garde létale, 0,5 dans le score, 50 % pour les PV du tour suivant) et jamais calé sur ce que l'ennemi fait (réalisé : 0,38 en moyenne, 0,50 en duel, 0,18 avec invocations). Séparer les deux notions dans le code, journaliser prévu et subi par ennemi, puis caler.
+
+## Ajout du 30 novembre 2026 : depuis la fiche 203, le danger est presque une moyenne
+
+L'analyse des combats de J2 (`37e41a9`) rend cette fiche urgente et donne de nouvelles mesures.
+
+- **Mesuré** : quand l'ennemi tire, il fait perdre 0,80 du danger prévu (médiane 0,84) en J2, contre 0,48 en J1 ; 26 % des tours
+  touchés dépassent le prévu (14 % en J1, p = 0,04) ; 6 tours dépassent le prévu de plus de 10 % des PV (1 138 PV de trop), 0 en J1.
+- **Mesuré** (55109796, tour 3) : enchaînement retenu [408 double_gun + stalactite, danger 500,24], puis [423, danger 230,88]. Le tour
+  simulé suivant part de 682 − 0,5 × 500 ≈ 432 PV (`DAMAGE_TAKEN_FRACTION`) ; en réalité Kassbi perd 501 PV et en garde 181, moins que
+  les 230,88 du tour suivant. Au tour 4, tous les enchaînements valent −1 129 ou moins ; il meurt au tour 6.
+- **Déduit** : en moyenne 0,5 reste juste (0,46 mesuré) parce que l'ennemi ne tire pas dans 46 % des tours ; mais le test létal du tour
+  simulé suivant lit cette moyenne, alors qu'un ennemi qui tire fait perdre 0,8 à 1 fois le danger.
+- **Correction précisée** : une seule fonction de perte attendue pour le score (probabilité qu'il tire × perte s'il tire, apprise
+  par ennemi pendant le combat) ; le test létal du tour simulé suivant lit les PV « s'il tire », pas la moyenne ; la garde du tour joué
+  lit la queue de la distribution (jets uniformes par item, critique agilité / 1000 × 1,3), pas la moyenne.
+- **Test** : monde 55109796 tour 3 : les PV simulés du tour suivant valent PV − perte s'il tire (environ 282 avec 0,8, au lieu de 432).
+  Le banc dira si le choix change.
+- **Risque** : retour vers la prudence de J1 (moins de dégâts infligés). Indicateurs : rapport subi / prévu quand l'ennemi tire, PV
+  subis sur les 3 tours après le contact (J2 : 40,8 %), dégâts infligés sur la même fenêtre (J2 : 58 %).
+- Le calage peut se faire tout de suite sur les combats de J2 : 21 combats de Kassbi seul de la version courante sont archivés.
 
 ## Constats vérifiés
 

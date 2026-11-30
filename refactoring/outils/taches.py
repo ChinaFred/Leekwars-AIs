@@ -796,3 +796,12 @@ for _i in ("106", "107", "08", "301"):
 	_fiche(_i)["etat"] = "fait"
 for _i in ("110", "111", "112", "205", "206"):
 	_fiche(_i)["etat"] = "fait"
+
+
+# ---------------------------------------------------------------- après l'analyse des combats de J2 (30/11)
+for _i in ("115", "116", "307"):
+	_fiche(_i)["prio"] = "P1"
+_fiche("116")["dep"] = ["04", "01"]
+_apres("209", id="210", slug="corps-bloquants-et-pm-ennemis", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Carte de danger : un corps que l'ennemi peut tuer ne protège pas, et ses puces de PM comptent",
+	par="Non : même couloir, une fiche à la fois.", dep=["205"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

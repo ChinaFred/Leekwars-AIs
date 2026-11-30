@@ -63,6 +63,15 @@ Prochain moment prévu : après l'intégration de la vague 110, 111, 112, 205, 2
 J2 réunit plusieurs changements larges (106, 203, 301) : le banc de rejeu séparera leurs effets, les combats jugeront l'ensemble.
 Demander : 20 combats de Kassbi seul, et 2 combats d'éleveur Kassbi + Poireautecteur (fiche 301 ; ligne `[Team] role:`).
 
+## Analyse des combats de J2 (30 novembre, agent `stratege`)
+
+Corrigé par le talent, J2 fait comme J1 et `7ed890c` (régression logistique : aucun effet de version ; Fisher J2 contre J1 p = 1,0).
+Aucune défaite due à une décision propre au code de J2. Kassbi a changé de caractéristiques entre J1 et J2 (682 PV, force 180) :
+facteur de confusion. Trois failles inscrites : 307 passée en P1 (l'approche passive pilote le suiveur depuis la fiche 301 ;
+défaite 55109807), 116 passée en P1 et recalée (danger devenu presque une moyenne depuis la fiche 203), nouvelle fiche 210 (corps
+qu'un ennemi peut tuer, puces de PM ennemies ; 909 PV sous-estimés dans 4 combats). 115 passée en P1 (préalable de 307).
+Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
+
 ## Questions en attente (à poser une à une)
 
 0. ~~Fiche 111, coût ?~~ **Réponse : accepté** (médiane ×1,05, pire tour ×2,02, limite du test de duel 3 200).

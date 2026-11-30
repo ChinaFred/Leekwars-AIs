@@ -2,7 +2,7 @@
 id: "307"
 titre: "L'approche passive n'écarte plus le livre : le score décide d'avancer"
 couloir: EQP
-priorite: P2
+priorite: P1
 moteur: fable
 reflexion: xhigh
 taille: L
@@ -31,6 +31,26 @@ Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes l
 ## Mission
 
 Après 3 tours passifs, une règle à seuil joue une marche à la place du livre, sans employer un PT, puis confie le tir au repli gelé (43 tours dans 11 combats ; 208 PT inemployés sur 20 marches). Retirer ce court-circuit et faire porter l'avance par le score. À ne faire qu'après l'éclaireur d'approche (fiche 115) : retirée trop tôt, la règle laisse un livre qui n'avance pas.
+
+## Ajout du 30 novembre 2026 : depuis la fiche 301, l'approche passive pilote le suiveur
+
+L'analyse des combats de J2 (`37e41a9`, agent `stratege`) fait de cette fiche une priorité.
+
+- **Mesuré** (55109807, défaite en combat d'éleveur) : au tour 8, le livre de Poireautecteur joue un bandage à danger 0. Au tour 9,
+  `[Tactical] passive approach: 3 turns without damage (threshold 3); book search skipped` : il marche vers une case de danger 229,6,
+  acceptée parce qu'elle reste sous la garde de 0,75 × 324 PV = 243 ; au tour 10, nouvelle marche (danger 173,9). Aucun PT dépensé
+  (0/12 puis 0/10), 56 puis 180 PV perdus, mort au tour 12. Ses trois tours « passifs » étaient des soins sur Kassbi : le compteur ne
+  repart à zéro que sur un dégât infligé (`StagnationTracker.ts`). Même règle dans 55109808 (tours 7-8) et 55109809 (tours 10-12).
+- **Mesuré** : 7 marches forcées sur 38 tours de Poireautecteur en J2, contre 13 sur 245 en `7ed890c` (p = 0,009). En `7ed890c`, le plan
+  du chef court-circuitait la règle ; depuis la fiche 301, `team.plan` reste nul pour un suiveur (`BookTurn.ts`,
+  `team?.plan ? null : passiveApproach(...)`).
+- **Mesuré** : toutes marches forcées confondues, 47 en J2 suivies de 1 701 PV perdus (36 par marche), contre 23 en J1 et 15 en
+  `7ed890c` (p = 0,18) ; 29 % des PT utilisés sur ces tours.
+- **Déduit** : la garde de 0,75 × PV était sûre tant que la carte gonflait le danger ; depuis la fiche 203, le subi vaut 0,27 du prévu
+  sur ces marches (0,18 en J1) : la même garde laisse marcher plus loin dans le danger.
+- **Test de régression attendu** : monde de 55109807 tour 9 (Poireautecteur à 324 PV, compteur passif à 3, plan du livre = bandage à
+  danger 0) : aujourd'hui la marche est jouée sans recherche ; après, le plan du livre est joué, sauf si le score préfère la marche.
+- **Indicateurs** : PV perdus par marche (36 en J2), tour de mort du suiveur en combat d'équipe, nuls et combats de 40 tours ou plus.
 
 ## Constats vérifiés
 
