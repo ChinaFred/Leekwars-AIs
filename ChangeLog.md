@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Livre : le caillou d'un bulbe invoqué ne compte qu'à partir de son premier tour au contact d'un ennemi ; 8e bulbe à 15 cases : 3,5 au lieu de 8,8 (fiche 309).
 - 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
 - 2026-11-30 — Camps lus par le jeu (`side`) : en battle royale, un autre ennemi n'est plus l'allié du tireur (items multipliés) ni du porteur d'un bouclier relancé (fiche 213).
 - 2026-11-30 — Carte de danger : un corps qui joue entre moi et le tireur (allié, bulbe, autre ennemi) ne lui bouche plus la vue ni le chemin ; 55121536 : 391,5 au lieu de 153,6 (fiche 212).
@@ -173,9 +174,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.
 - 2026-11-25 — Diagnostic des logs refusés : l'archive garde âge, erreur et mode d'authentification ; un combat de moins de 10 min est marqué « logs pas encore disponibles ».
 - 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
-- 2026-11-25 — Plafond global de recherche à 80 % : recherche tactique et plan B partagent 800 000 opérations sur 1 000 000 (70 % avant).
+- 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
 - 2026-11-25 — Client API Garden résilient au 401 (ré-authentification, disjoncteurs, arrêt après 3 refus) ; agents Copilot simplifiés, tests en tableaux de cas.
-- 2026-11-25 — Plafond de recherche tactique à 30 % : le repli sûr du tour 5 du combat 54939649 n'est plus perdu (15 % avant).
 - 2026-11-25 — Anticipation tactique : futurs tirs et replis préparés, boucliers et boosts adverses estimés ; puce de PT avant celle de force, la carte compte celles de l'ennemi.
 - 2026-11-25 — Boost de force : puce lancée en contact si PV ≥ 50 % et gain net positif, ou avec les PT restants (combats 54932471/491/503).
 - 2026-11-25 — Carte de danger plus rapide : précalculs et caches de lignes de vue, boosts de force adverses pris en compte.
