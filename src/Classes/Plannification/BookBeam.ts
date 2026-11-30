@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1200,7 +1200,7 @@ function insertTop(list: Pending[], item: Pending, width: number): void {
  * candidats sans tir, tour 1 coupé gardé).
  *
  * Tours simulés (`k` > 0, `keep` = largeur du faisceau) : chaque candidat est noté en scalaires (même calcul que `stepOf` sans soin
- * ni bouclier lancé ; sans tir, une note par case, car l'objectif ne lit ni `tpSpent` ni `boostsCast`) et seuls ceux que `selectTop`
+ * ni bouclier lancé ; sans tir, une note par case, car l'objectif ne lit ni `tpSpent` ni `boostsCast`, laissés à 0) et seuls ceux que `selectTop`
  * ou le raffinement peuvent lire sont construits, à leur rang d'arrivée dans `sink` : les `keep` meilleurs (la 2e passe de
  * `selectTop` ne prend que les premiers), le meilleur des `keep` meilleurs groupes (la 1re passe ne prend qu'un meilleur de groupe)
  * et le meilleur des groupes raffinés. Les candidats ont des clés distinctes : le résultat de `selectTop` est identique (tri stable).
@@ -1585,8 +1585,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.kills = read.kills
 							scratch.won = read.won
 							scratch.progress = progress
-							scratch.tpSpent = tpUsed
-							scratch.boostsCast = pv.variant.boosts.length
 							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + (finishes ? killExposed : exposed) - limit) : 0)
 							if (!shot) idleScore = score
 						} else score = idleScore
@@ -1636,8 +1634,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? bare * facts.duel.riskScale : bare
 						followScratch.won = won
 						followScratch.progress = progress
-						followScratch.tpSpent = tpUsed
-						followScratch.boostsCast = pv.variant.boosts.length
 						followScratch.killed = followRead.killed!
 						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - limit) : 0)
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
