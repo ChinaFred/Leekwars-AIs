@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 
 /** Un coffre n'est pas un adversaire : suivi à part, jamais ciblé ni compté dans le danger. */
 export function isChest(entity: Entity): boolean {
@@ -27,8 +27,9 @@ export function targetEnemies(enemies: readonly Entity[], hitMe: (enemyId: numbe
 }
 
 /**
- * Une seule règle de cibles pour le livre, le plan conjoint, le plan B et l'approche passive : `living` (vivants hors coffres) sert
- * au danger, aux positions et au contrôle `ThreatMap.enemyCount` ; `targets` (`targetEnemies`) aux tirs, au progrès et à la victoire.
+ * Une seule règle de cibles pour le livre, le plan conjoint et le plan B (l'approche passive est retirée, fiche 307) : `living`
+ * (vivants hors coffres) sert au danger, aux positions et au contrôle `ThreatMap.enemyCount` ; `targets` (`targetEnemies`) aux
+ * tirs, au progrès et à la victoire.
  * `hitMe` absent : aucun dégât attribué (combats 55082497, 55082504, 55082494 : 623 dégâts du repli sur des bulbes inoffensifs).
  */
 export function livingTargets(hitMe: (enemyId: number) => boolean = () => false): { living: Entity[]; targets: Entity[] } {
