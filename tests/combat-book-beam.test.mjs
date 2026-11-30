@@ -1117,8 +1117,11 @@ test("summon value: with a bulb already alive, the second candidate is worth les
 
 // (b) Protéine d'un bulbe sur moi : elle couvre 2 de mes tours (le moteur la fait tomber au début du tour du bulbe T + 2 : mes tours T + 1
 // et T + 2 ; combats 55084891, 55084979). Avant : durée − 1 = 1 tour. Un bulbe mort ou absent ne donne rien.
+// Fiche 109 : mes tirs de 40 (au lieu de 15) pour que le bulbe simulé choisisse encore la protéine : sur moi, pendant ma propre recherche,
+// elle vaut le modèle de contact (0,33 × (0,88 + 0,63) × mon gain d'un tour) : 13,5 à 15 de dégâts par tir, 35,9 à 40, contre 21 pour
+// son caillou (avant : le gain d'un tour, 27 à 15).
 test("a bulb on the field: its protein on me lasts 2 of my turns (not 1); a dead bulb, or none, gives nothing", () => {
-	const boostsAfterTurn = (bulbs) => summonBeam(15, { depth: 1, bulbs }).run.result.beam.map((node) => node.state.buffs.filter((buff) => buff.stat === "strength"))
+	const boostsAfterTurn = (bulbs) => summonBeam(40, { depth: 1, bulbs }).run.result.beam.map((node) => node.state.buffs.filter((buff) => buff.stat === "strength"))
 	const alive = boostsAfterTurn([[20, [5, 4]]])
 	assert.ok(alive.every((buffs) => buffs.length === 1 && buffs[0].value === 90 && buffs[0].turns === 2), JSON.stringify(alive))
 	assert.deepEqual(boostsAfterTurn([[20, [5, 4], 0]]).flat(), [], "dead bulb")

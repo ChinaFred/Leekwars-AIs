@@ -160,8 +160,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    tir du groupe et relit le danger que la boucle a calculé pour chaque case (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1, de chaque case d'où une puce prête atteint
    un poireau allié (portée, forme de lancer, ligne de vue), le candidat « soin de cet allié » (puce de soin pur, allié blessé) ou
    « boost de cet allié » (puce de boost de force, PT ou agilité non lancée sur moi par la variante, valeur > 0) est construit aussi
-   (combo relu avec les PT restants), dans son propre groupe d'actions. Valeur d'un boost (`AllySupport.ts`) : gain de dégâts moyens
-   d'un tour de l'allié (meilleur item répété dans ses PT, le plus grand `tp` vu) × (durée − 1) ; 0 si la caractéristique est déjà boostée.
+   (combo relu avec les PT restants), dans son propre groupe d'actions. Valeur d'un boost (`AllySupport.ts`), sur `durée` tours de l'allié (l'effet tombe au début du tour du lanceur ; lanceur bulbe : tour t × survie S(t)), 0 si la caractéristique est déjà boostée : tour t = dégâts prévus de son t-ième tour simulé × gain / (100 + force de ce tour), si le livre a rendu son plan
+   dans ce module ce tour (`notePlannedDamage`, depuis `TacticalPlan.later.planned` : le chef pour ses bulbes) ; sinon (autre poireau, plan hors livre, au-delà des tours simulés, recherche du chef) contact : tours t ≥ s = max(1, ⌈(distance − portée) / (ses PM + PM ennemi)⌉), × 0,33 × gain d'un tour (meilleur item répété dans ses PT, le plus grand `tp` vu).
    **Achever puis entamer** (`FollowUp`, à tous les tours simulés, notation élaguée comprise) : quand un tir tue sa cible A avec la marge
    de 10 % sans gagner, chaque autre ennemi vivant B que la même case touche donne un candidat de plus : le combo le moins cher qui
    achève A (plus petit nombre de PT de la même ligne de table, recherche dichotomique), puis le meilleur combo sur B avec les PT qui

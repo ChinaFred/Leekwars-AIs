@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -16,7 +16,7 @@ import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulb
 import { SummonValue, bulbWorthOf, valueWeights } from "./BookSummonValue.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import { allyBoostGain, allyBoostValue, allyTurnDamage } from "./AllySupport.js"
+import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { catalogFor } from "./BookCatalog.js"
@@ -277,6 +277,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const bulbMoves = new Map<number, Cell>()
 	// Boost d'une puce de bulbe sur moi (hors « déjà boosté », jugé sur l'état simulé) ou sur un poireau allié : une fois par puce et allié.
+	const BULB_CASTER = { bulb: true }
 	const leaderBoosts = new Map<Chip, number>()
 	const allyBoosts = new Map<string, number>()
 	// Mes dégâts par tour à PT pleins (D̂ de la valeur moyenne d'un bulbe invoqué, `BookSummonValue.ts`) : une fois par force.
@@ -297,15 +298,16 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 				return cell
 			}
 		},
+		// Lanceur : un bulbe. Sur moi, mes dégâts prévus ne sont pas encore connus (c'est cette recherche qui les donne) : modèle de contact.
 		leaderBoost: (aid: BulbAid) => {
 			let value = leaderBoosts.get(aid.chip)
-			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts)) }
+			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts, BULB_CASTER)) }
 			return value
 		},
 		allyBoost: (ally: AllyTarget, aid: BulbAid) => {
 			const id = `${ally.entity.id}:${aid.chip.id}`
 			let value = allyBoosts.get(id)
-			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts)) }
+			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts, BULB_CASTER)) }
 			return value
 		}
 	}
@@ -382,6 +384,8 @@ function summonLine(
 /**
  * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si tous ses plans sont écartés par le
  * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
+ * Le plan rendu laisse les dégâts prévus de ses tours simulés suivants (`notePlannedDamage`) : la valeur d'un boost lancé sur moi ce tour
+ * par mes bulbes les lit (`AllySupport.ts`).
  */
 export function planWithBook(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): TacticalPlan | null {
 	const run = planBeam(me, context, profile, options)
@@ -395,10 +399,12 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	for (const [rank, node] of result.beam.entries()) {
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, focused, result.depth, result.cut, node.score, laterOf(catalog, node.steps), run.aimCell))
+		const later = laterOf(catalog, node.steps)
+		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, focused, result.depth, result.cut, node.score, later, run.aimCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(first, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING)
+		notePlannedDamage(me.id, later.planned)
 		return plan
 	}
 	return null
@@ -456,14 +462,23 @@ export function unchosen(chosen: TurnStep, trace: BeamTrace, items: Catalog["boo
 	return `[Book] unchosen with more damage: ${describe({ state: chosen.plan.state, score: alt.score, steps: [alt], key: "", group: "" }, items)} reason: ${reason}`
 }
 
-/** Tours simulés après le tour 1 du meilleur enchaînement et première arme qu'ils utilisent, suite comprise (`TacticalPlan.later`). */
+/**
+ * Tours simulés après le tour 1 du meilleur enchaînement : leur nombre, la première arme qu'ils utilisent (suite comprise) et, pour
+ * chacun, ses dégâts prévus (suite comprise) et sa force (base, boosts actifs dont ceux de mes bulbes simulés, boosts lancés) : `TacticalPlan.later`.
+ */
 function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<TacticalPlan["later"]> {
 	const items = catalog.book.items
+	const planned = steps.slice(1).map((step) => {
+		let strength = catalog.base.strength
+		for (const buff of step.plan.state.buffs) if (buff.stat === "strength") strength += buff.value
+		for (const buff of step.plan.variant.buffs) if (buff.stat === "strength") strength += buff.value
+		return { damage: step.outcome.damage, strength }
+	})
 	for (const step of steps.slice(1)) {
 		const index = [...step.combo.items, ...(step.follow?.combo.items ?? [])].find((i) => items[i]!.isWeapon)
-		if (index !== undefined) return { turns: steps.length - 1, weapon: items[index]!.ref as Weapon }
+		if (index !== undefined) return { turns: steps.length - 1, weapon: items[index]!.ref as Weapon, planned }
 	}
-	return { turns: steps.length - 1, weapon: null }
+	return { turns: steps.length - 1, weapon: null, planned }
 }
 
 /** Segments d'arme d'un combo : les indices d'arme consécutifs (l'ordre du combo est l'ordre joué). */
