@@ -20,8 +20,9 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J1 est déployé** : `Master` 
 | J4 (en cours) | `b345e32` | 114, 123, 124, 208, 207 ; puis 304 voie A (et 125 si elle est prête) | Intégré, validé ; 304 lancée |
 
 - **Vague en cours (lancée après `b345e32`) :** EQP 304 passe 2, voie A (décision de l'éleveur, 30 novembre) ; FSC 125, puis 118.
+  Ensuite : ENN 212 dès qu'un agent se libère, FSC 126 après 118.
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
-  (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire : failles 1 et 3 de J3,
+  (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE.
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
@@ -122,8 +123,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 8. **Fiche 210** : un corps tué par deux items différents (recherche combinatoire plus chère) ; carte du chef pour un allié : seuls les
    chemins libérés (l'API ne retire pas un corps de la vue sans retirer le chef).
 9. ~~Fiche 304, voie A ou B ?~~ **Réponse : voie A** (30 novembre), avec la cible désignée par le chef (`followerFocus`) gardée.
-10. **Failles 1 et 3 de J3** : ouvrir une fiche ENN (corps d'un allié qui joue avant l'ennemi : option « corps parti ») et une fiche
-    FSC (marche du suiveur vers la portée de ses soins) ? Recommandé : oui.
+10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. **Fiche 124** : leurre à 5,8 % (majorant, l'ennemi bouge) ou 2,1 % (depuis sa case de tir) ? Baisse nette (113) : abandonner,
     puisqu'elle reste plus attentiste avec un bulbe net du soin (+12 tours sans tir sur J2) ?
 12. **Fiche 208** : un combat « battle royale » existe-t-il pour nos poireaux (les autres ennemis y sont traités comme alliés du
