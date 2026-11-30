@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { allyMp, allyTp } from "../Classes/Plannification/AllySupport.js"
 import { noteAllyPlansCost, releaseAllyPlansReserve } from "./AllyPlanReserve.js"
 import { BOOK_SEARCH_FRACTION, BookBudget } from "../Classes/Plannification/BookBudget.js"
@@ -20,14 +20,15 @@ import { isAllySummon } from "./TeamRoles.js"
 const FILE = "src/Team/TeamPlans.ts"
 
 /**
- * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque allié (poireaux d'abord, puis
- * bulbes) et le lui ENVOIE ; il ne joue jamais à la place d'un autre. Calcul : le livre vu depuis l'allié (sa case, ses PT et PM,
- * son équipement, sa carte de danger d'après les ennemis observés par le chef, rangées dans l'entrée de l'allié, `contextForAlly`), avec le profil de l'allié (pour
- * un poireau, celui qu'il a annoncé, `TeamProfiles.ts` : sans annonce reçue, aucun plan, il cherche lui-même ; celui des bulbes pour
- * un bulbe) et la cible désignée. Envoi : sur le tableau du module (lu par les bulbes que le chef a invoqués, qui partagent ce
- * module) et par message (`TeamChannel.ts`, lu par le subalterne et ses bulbes).
+ * PLANS DU CHEF : en fin de tour, s'il reste des opérations, le chef CALCULE un plan pour chaque BULBE allié et le lui ENVOIE ; il ne
+ * joue jamais à la place d'un autre. Un POIREAU allié ne reçoit aucun plan et n'en lit aucun : il cherche le sien à son tour, sur
+ * l'état réel (un ennemi joue toujours entre deux poireaux d'une équipe : le plan du chef était lu sur un état qui avait changé).
+ * Calcul : le livre vu depuis le bulbe (sa case, ses PT et PM, son équipement, sa carte de danger d'après les ennemis observés par le
+ * chef, rangées dans l'entrée de l'allié, `contextForAlly`), avec le profil des bulbes et la cible désignée. Envoi : sur le tableau du
+ * module (lu par les bulbes que le chef a invoqués, qui partagent ce module) et par message (`TeamChannel.ts`). Le code du plan d'un
+ * poireau (profil annoncé `announcedProfile`, plan lu par message) reste en place sans appelant : son retrait attend la fiche 305.
  *
- * À son tour, l'allié (`followLeaderPlan`) EXÉCUTE le plan s'il vaut encore : même tour, allié sur la case prévue, ennemis aux
+ * À son tour, le bulbe (`followLeaderPlan`) EXÉCUTE le plan s'il vaut encore : même tour, allié sur la case prévue, ennemis aux
  * cases prévues et cible vivante, PT et PM suffisants, puces prêtes et armes connues (puces, armes, cible, alliés et cases sont
  * reliés à ses objets du tour par leur `id` et leurs coordonnées). Sinon il S'EN INSPIRE : son propre livre reprend l'INTENTION du
  * plan, même cible (si elle est touchable) et même soutien d'allié (soin ou boost du même poireau, seul soutien d'allié permis).
@@ -195,9 +196,8 @@ function operations(): number {
 }
 
 /**
- * Chef, fin de tour : un plan pour chaque allié vivant (poireaux d'abord, puis bulbes), posé sur le tableau et envoyé par message.
- * Profil : celui qu'un poireau allié a annoncé (`announcedProfile`), `bulbProfile` pour un bulbe ; poireau sans annonce reçue
- * (tour 1 si le chef joue avant lui) : aucun plan, il cherche lui-même avec ses poids. Plafond `TEAM_PLANS` (0,95 du total : il ne
+ * Chef, fin de tour : un plan pour chaque bulbe allié vivant (profil `bulbProfile`), posé sur le tableau et envoyé par message ;
+ * aucun pour un poireau allié, qui cherche lui-même à son tour avec ses poids. Plafond `TEAM_PLANS` (0,95 du total : il ne
  * reste rien à jouer) pour la carte de danger de l'allié et son livre, SANS la réserve de la recherche du chef (levée ici, voir
  * `AllyPlanReserve.ts`) ; le premier allié du tour n'est jamais refusé pour son coût (la réserve lui a gardé sa place), un allié de
  * plus seulement si le coût mesuré du plan précédent de ce tour y tient. Les plans mesurés fixent la réserve du tour suivant :
@@ -207,7 +207,8 @@ function operations(): number {
 export function planForAllies(leader: Me, bulbProfile: LeekProfile, focus: number | null, executionOps = 0): void {
 	releaseAllyPlansReserve()
 	const costs: number[] = []
-	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0)
+	// Bulbes seulement : un poireau allié cherche son plan à son tour, sur l'état réel.
+	const allies = Fight.getAllies().filter((ally) => ally.id !== leader.id && ally.life > 0 && isAllySummon(ally))
 	allies.sort((a, b) => Number(isAllySummon(a)) - Number(isAllySummon(b)) || a.id - b.id)
 	for (const ally of allies) {
 		const bulb = isAllySummon(ally)
@@ -399,11 +400,13 @@ export function followLeaderPlan(me: Me, leaderId: number, useBoard: boolean): {
  * Ce que le suiveur ou le bulbe donne à son tour : le plan du chef à exécuter (`plan`), sinon de quoi construire le sien, la cible
  * (intention du plan si elle est touchable, sinon l'ordre de cible, `followerFocus`) et le seul soutien d'allié permis (`allyAid`).
  * D'abord, journal des messages reçus (`logTeamMessages`, contexte `TEAM_MESSAGE`), sans effet sur le jeu.
+ * `leaderPlan` faux (poireau suiveur) : aucun plan du chef n'est lu, seul l'ordre de cible ; `plan` est null, `allyAid` absent.
  */
-export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean): {
+export function followerPlanning(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard: boolean, leaderPlan = true): {
 	readonly plan: TacticalPlan | null; readonly focus?: number; readonly allyAid?: { readonly allyId: number; readonly kind: AidKind }
 } {
 	guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
+	if (!leaderPlan) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }
 	const leader = followLeaderPlan(me, leaderId, useBoard)
 	if (leader.plan !== null) return { plan: leader.plan }
 	if (leader.intent === null) return { plan: null, focus: followerFocus(me, leaderId, reachable, useBoard) }

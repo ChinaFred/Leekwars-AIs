@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -42,9 +42,9 @@ function operations(): number {
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
  * propre soin : le score le compare aux tirs. Chaque poireau annonce ses poids à l'équipe et garde ceux annoncés par les autres
- * (`Team/TeamProfiles.ts`). En fin de tour, le chef calcule aussi un plan pour chaque allié, avec le profil que l'allié a annoncé,
- * et le lui envoie (`Team/TeamPlans.ts`) ; un suiveur exécute le plan reçu s'il vaut encore, sinon construit le sien avec la même
- * cible et le même soutien d'allié. Seul, Kassbi n'a pas d'allié : jeu inchangé.
+ * (`Team/TeamProfiles.ts`). En fin de tour, le chef calcule aussi un plan pour chacun de ses bulbes et le lui envoie
+ * (`Team/TeamPlans.ts`). Un poireau suiveur ne reçoit ni ne lit de plan : il cherche le sien à chaque tour, sur l'état réel, avec
+ * la cible désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	withErrorReporting(FILE, "turn", () => {
@@ -54,7 +54,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
 		startTurnSpeech()
-		// Chef élu ce tour (règle déterministe sur l'état visible) : avant toute recherche, car s'il a un allié vivant sa recherche
+		// Chef élu ce tour (règle déterministe sur l'état visible) : avant toute recherche, car s'il a un bulbe allié vivant sa recherche
 		// (carte de danger, boost de PM, livre, plan B) s'arrête à `SEARCH_GLOBAL` moins la réserve de ses plans d'alliés.
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
 		const leading = leaderId === null || leaderId === me.id
@@ -75,10 +75,10 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		}
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
-		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; un suiveur lit le plan du chef (exécuté s'il vaut
-		// encore), sinon son intention ou l'ordre de cible.
+		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; un suiveur lit l'ordre de cible, jamais un plan du
+		// chef (`team.plan` reste null : approche passive puis livre à chaque tour, sur l'état réel).
 		guarded(FILE, "exchangeProfiles", () => exchangeProfiles(me, leekProfile))
-		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false))
+		const team = leading ? null : guarded(FILE, "followerPlanning", () => followerPlanning(me, leaderId, context.reachable, false, false))
 		const before = operations()
 		// Cycle sans action (`PASSIVE_APPROACH_TURNS` tours passifs) : approche d'abord, sans recherche du livre.
 		const approach: TacticalPlan | null = team?.plan ? null : guarded(FILE, "passiveApproach", () => passiveApproach(me, context))
@@ -110,9 +110,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				publishOrders(orders, source)
 				return orders
 			})
-			// Chef : un plan pour chaque allié (profil qu'il a annoncé, celui des bulbes pour un bulbe), envoyé (tableau et message), avec
-			// les opérations qui restent (`Team/TeamPlans.ts`) ; l'exécution de mon plan (depuis la fin de ma recherche) compte dans la
-			// réserve du tour suivant.
+			// Chef : un plan pour chaque bulbe allié (profil des bulbes), envoyé (tableau et message), avec les opérations qui restent
+			// (`Team/TeamPlans.ts`) ; l'exécution de mon plan (depuis la fin de ma recherche) compte dans la réserve du tour suivant.
 			guarded(FILE, "planForAllies", () => planForAllies(me, bulbProfile, issued?.focus ?? null, plan === null ? 0 : operations() - searchEnd))
 		}
 		recordMyTurnEnd(me)

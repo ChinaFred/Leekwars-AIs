@@ -156,19 +156,54 @@ test("bulb: a plan made stale by an enemy move inspires its own plan (same targe
 	assert.ok(actions.includes("shoot"))
 })
 
-test("subordinate: the leader sends its plan by message; the subordinate executes it as is", () => {
+/** Plan du chef pour le poireau #9 tel qu'il voyageait par message : 1 PM vers (5,6), `shots` tirs sur l'ennemi #2 resté en (10,5). */
+const leekPlanMessage = (world, ally, shots) => teamMessage(world.me.id, plans.encodePlan({
+	turn: 3, leader: world.me.id, ally: ally.id, origin: [5, 7], target: world.enemy.id, shot: [5, 6], destination: [5, 6], beforeMp: 1, afterMp: 0,
+	tpUsed: 4 * shots, segments: [[ally.weapon.id, shots]], chips: [], chipAims: [], protection: [], boosts: [], tpGain: 0, mpBoost: -1, mpGain: 0,
+	supports: [], enemies: [[world.enemy.id, 10, 5]], laserAllies: [], usefulDamage: 22.5 * shots, danger: 0, score: 22.5 * shots
+}))
+
+// Fiche 301, test A. Avant : le chef calculait un plan pour chaque poireau allié (0,5 à 1,2 M d'opérations par plan, 21 combats à deux
+// poireaux de la version 7ed890c) et l'envoyait ; un ennemi joue entre les deux, le plan était lu sur un état qui avait changé.
+test("leader: no plan is computed or sent for an allied leek, whether it announced its profile or not", () => {
+	for (const announced of [true, false]) {
+		const { ally } = teamWorld({ bulb: false })
+		const { lines, sent } = leaderTurn(announced ? [teamMessage(ally.id, announcement(KASSBI))] : [])
+		assert.deepEqual(sent, [], `announced ${announced}: no kassbi-plan-1 message`)
+		assert.ok(!lines.some((text) => text.startsWith("[Team] plan sent to #9") || text.startsWith("[Team] plan for #9")), teamLines(lines))
+		assert.equal(profiles.announcedProfile(ally.id) !== null, announced, "the announcement is still read and kept")
+	}
+})
+
+// Fiche 301, test B : le plan reçu ne fait qu'UN tir ; exécuté tel quel (avant) le suiveur tirait une fois, son livre en tire deux.
+test("subordinate: a leader plan received by message is not read; it searches its own plan on the real state", () => {
 	const { world, ally } = teamWorld({ bulb: false })
-	// Le subalterne a annoncé son profil (son tour précédent) : sans annonce, le chef ne lui calcule pas de plan.
-	const inbox = [teamMessage(ally.id, announcement(KASSBI))]
-	withNetwork({ inbox: () => inbox, onSend: (type, params) => { inbox.push(teamMessage(world.me.id, params, type)) } }, () => {
-		const leaderLines = captureLines(kassbi.turn)
-		assert.ok(leaderLines.some((text) => text.startsWith("[Team] plan sent to #9 (leek): target #2") && text.includes("board + message (Network)")),
-			teamLines(leaderLines))
-		const { lines, actions } = playAs(world, ally, subordinate.turn)
-		assert.ok(lines.includes("[Team] leader plan for #9: executed as is (target #2)"), teamLines(lines))
-		assert.ok(lines.some((text) => text.includes("[Book] planning ops") && text.includes("plan leader plan")))
-		assert.ok(actions.includes("shoot"), actions.join(","))
-	})
+	const inbox = [leekPlanMessage(world, ally, 1)]
+	const { lines, actions } = withNetwork({ inbox: () => inbox }, () => playAs(world, ally, subordinate.turn))
+	assert.ok(!lines.some((text) => text.startsWith("[Team] leader plan for #9")), teamLines(lines))
+	assert.ok(lines.some((text) => text.startsWith("[Book] chosen")), "its own search")
+	const planning = lines.find((text) => text.includes("[Book] planning ops")) ?? ""
+	assert.match(planning, /plan found$/)
+	assert.deepEqual(actions.filter((action) => action === "shoot"), ["shoot", "shoot"], actions.join(","))
+})
+
+// Fiche 301, plan périmé (sonde `v2-plan-perime.mjs`, cas 1) : le chef a prévu 2 tirs sur A ; A joue SANS bouger et pose un bouclier absolu
+// de 30 (chaque tir de 20 à 25 y fait 0) ; `bindPlan` ne voit ni PV ni boucliers : avant, « executed as is », 8 PT pour 0 dégât. Le gain
+// complet (frapper B, non protégé) demande la fiche 302 : la cible désignée A, touchable, restreint encore le livre du suiveur.
+test("subordinate: a leader plan made stale by an enemy that shielded itself without moving is not executed as is", () => {
+	const { world, ally } = teamWorld({ bulb: false })
+	const other = { id: 3, name: "B", level: 10, life: 300, maxLife: 300, mp: 3, tp: 10, strength: 0, agility: 0, wisdom: 0, resistance: 0, science: 0,
+		magic: 0, weapon: world.enemy.weapon, weapons: [], chips: [], effects: [], launchedEffects: [], absoluteShield: 0, relativeShield: 0 }
+	const at = world.cell(9, 8)
+	at.entity = other; at.empty = false; other.cell = at
+	const foes = [world.enemy, other]
+	Object.assign(globalThis.Fight, { getAliveEnemies: () => foes.filter((e) => e.life > 0), getEnemies: () => foes })
+	const inbox = [leekPlanMessage(world, ally, 2)]
+	Object.assign(world.enemy, { absoluteShield: 30, effects: [{ type: 3, value: 30, turns: 3 }] })
+	const { lines } = withNetwork({ inbox: () => inbox }, () => playAs(world, ally, subordinate.turn))
+	assert.ok(!lines.some((text) => text.includes("executed as is")), teamLines(lines))
+	const planning = lines.find((text) => text.includes("[Book] planning ops")) ?? ""
+	assert.ok(planning !== "" && !planning.endsWith("plan leader plan"), `its own book runs: ${planning}`)
 })
 
 // Intention d'un plan non exécutable : le seul soutien d'allié permis est celui que le chef avait prévu.
@@ -277,6 +312,22 @@ test("ally plans reserve: set at the start of the leader's turn with a living al
 	const outside = captureLines(() => reserve.armAllyPlansReserve(world.me, true))
 	assert.equal(searchGlobalCap(), SEARCH_GLOBAL_FRACTION, "no System: no reserve")
 	assert.equal(reserveLine(outside), "")
+})
+
+// Fiche 301, test C : la réserve garde la place d'un plan d'allié ; un poireau allié n'en reçoit plus, il n'arme donc rien. Avant : tout
+// allié vivant posait l'amorce de 20 % à chaque tour, la recherche du chef s'arrêtait à 75 % pour un plan qui n'était plus calculé.
+test("ally plans reserve: an allied leek alone sets no reserve (it gets no plan), a living bulb still does", () => {
+	const arm = (me) => { const lines = captureLines(() => reserve.armAllyPlansReserve(me, true)); return { cap: searchGlobalCap(), line: reserveLine(lines) } }
+	globalThis.System = { operations: 0, maxOperations: MAX_OPS }
+	try {
+		const leek = teamWorld({ bulb: false })
+		assert.deepEqual(arm(leek.world.me), { cap: SEARCH_GLOBAL_FRACTION, line: "" }, "allied leek only: the leader keeps its 95 %")
+		const bulb = teamWorld()
+		assert.ok(near(arm(bulb.world.me).cap, 0.75), "a living bulb gets a plan: reserve set")
+	} finally {
+		reserve.resetAllyPlansReserve()
+		delete globalThis.System
+	}
 })
 
 test("ally plans reserve: the measure replaces the primer, 0 or a missing measure falls back on the primer, and the reset forgets it", () => {
@@ -415,32 +466,36 @@ function leaderTurn(inbox) {
 	return { lines, sent: sent.map((params) => plans.decodePlan(params)).filter((plan) => plan !== null) }
 }
 
-const shotsOf = (plan) => plan.segments.reduce((sum, [, shots]) => sum + shots, 0)
-
-// Le chef cherche le plan d'un poireau allié avec les poids que celui-ci a annoncés, pas avec les siens (avant : profil du chef, un
-// soigneur suivait les poids 0,5 de Kassbi). Allié à 100/300 PV, 10 PT : deux tirs (2 x 22,5 = 45) ou le soin (30 PV) + un tir ;
-// poids 0,5 : 15 + 22,5 = 37,5 < 45, deux tirs ; poids 2 : 60 + 22,5 = 82,5, soin puis tir (bascule au-dessus de 0,75).
-test("leader: the plan for an allied leek uses the weights it announced: a healer gets a heal where Kassbi's weights fire twice", () => {
-	const runs = [[KASSBI, false], [HEALER, true]].map(([weights, heals]) => {
-		const { ally } = woundedLeekWorld()
-		const { lines, sent } = leaderTurn([teamMessage(ally.id, announcement(weights))])
-		return { weights, heals, lines, plan: sent.find((entry) => entry.ally === ally.id) }
+/** Le poireau #9 reçoit de quoi lancer sa puce de soin (30 PV rendus, action `heal:#id`), comme dans `poireautecteur-entry.test.mjs`. */
+function playWoundedLeek(world, ally, entry) {
+	return playAs(world, ally, () => {
+		const distance = (other) => Math.abs(ally.cell.x - other.cell.x) + Math.abs(ally.cell.y - other.cell.y)
+		ally.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= ally.tp && distance(target) >= chip.minRange && distance(target) <= chip.maxRange
+		ally.useChip = (chip, target) => {
+			world.actions.push(`heal:${target.id}`)
+			ally.tp -= chip.cost
+			chip.currentCooldown = chip.cooldown
+			target.life = Math.min(target.maxLife, target.life + 30)
+			return 1
+		}
+		entry.turn()
 	})
-	for (const { weights, heals, lines, plan } of runs) {
-		assert.ok(plan !== undefined, teamLines(lines))
-		assert.deepEqual([plan.protection.includes(300), shotsOf(plan)], heals ? [true, 1] : [false, 2], `selfHeal ${weights.selfHeal}\n${teamLines(lines)}`)
-	}
-	for (const { weights, lines } of runs) {
-		const line = `, announced weights attack 1, kill 0.5, defense 0.5, shield 0, selfHeal ${weights.selfHeal}, allyHeal ${weights.allyHeal}, `
-		assert.ok(lines.some((text) => text.startsWith("[Team] plan sent to #9 (leek)") && text.includes(line)), teamLines(lines))
-	}
-})
+}
 
-test("leader: an allied leek that has not announced its profile gets no plan: it searches itself with its own weights", () => {
-	woundedLeekWorld()
-	const { lines, sent } = leaderTurn([])
-	assert.deepEqual(sent, [])
-	assert.ok(lines.includes("[Team] plan for #9: none (profile not yet announced): it searches itself"), teamLines(lines))
+// Les poids d'un poireau décident de SON plan (avant la fiche 301 : le chef cherchait le plan du poireau allié avec les poids annoncés).
+// Suiveur à 100/300 PV, 10 PT, chef Kassbi vivant : deux tirs (2 x 22,5 = 45) ou le soin (30 PV) + un tir ; poids 0,5 : 15 + 22,5 = 37,5 < 45,
+// deux tirs ; poids 2 : 60 + 22,5 = 82,5, soin puis tir (bascule au-dessus de 0,75). Le chef n'envoie de plan ni à l'un ni à l'autre.
+test("follower: an allied leek plans with its own weights: a healer heals itself where Kassbi's weights fire twice, no leader plan", () => {
+	for (const [weights, entry, expected] of [[KASSBI, subordinate, ["shoot", "shoot"]], [HEALER, poireautecteur, ["heal:9", "shoot"]]]) {
+		const { world, ally } = woundedLeekWorld()
+		const inbox = [teamMessage(ally.id, announcement(weights))]
+		const fromLeader = []
+		withNetwork({ inbox: () => inbox, onSend: (type, params) => { fromLeader.push(teamMessage(world.me.id, params, type)) } }, () => captureLines(kassbi.turn))
+		assert.deepEqual(fromLeader.map((message) => plans.decodePlan(message.params)).filter((plan) => plan !== null), [], "no plan sent")
+		const { lines, actions } = withNetwork({ inbox: () => fromLeader }, () => playWoundedLeek(world, ally, entry))
+		assert.ok(!lines.some((text) => text.startsWith("[Team] leader plan for")), teamLines(lines))
+		assert.deepEqual(actions.filter((action) => action !== "move"), expected, `selfHeal ${weights.selfHeal}\n${teamLines(lines)}`)
+	}
 })
 
 test("profile encoding: the 9 weights survive the round trip; a foreign or malformed announcement is ignored", () => {
@@ -456,7 +511,7 @@ test("profile encoding: the 9 weights survive the round trip; a foreign or malfo
 	woundedLeekWorld()
 	const { lines, sent } = leaderTurn([teamMessage(9, [good[0], 1, 0.5]), teamMessage(9, ["kassbi-orders-1", 3, 9, 2])])
 	assert.deepEqual(sent, [])
-	assert.ok(lines.includes("[Team] plan for #9: none (profile not yet announced): it searches itself"), teamLines(lines))
+	assert.equal(profiles.announcedProfile(9), null, "nothing kept from a malformed or foreign message")
 	assert.ok(!lines.some((text) => text.startsWith("[Team] profile of")), teamLines(lines))
 })
 
@@ -467,9 +522,8 @@ test("leader: an announced profile is kept from one turn to the next once its me
 	turns.forEach((inbox, i) => {
 		Object.assign(globalThis.Fight, { turn: 3 + i })
 		Object.assign(world.me, { tp: 10, mp: 3 })
-		const { lines, sent } = leaderTurn(inbox)
-		const plan = sent.find((entry) => entry.ally === ally.id)
-		assert.ok(plan !== undefined && plan.protection.includes(300), `turn ${3 + i}\n${teamLines(lines)}`)
+		const { lines } = leaderTurn(inbox)
+		assert.deepEqual(profiles.announcedProfile(ally.id)?.weights, new LeekProfile(HEALER).weights, `turn ${3 + i}\n${teamLines(lines)}`)
 		const logged = lines.filter((text) => text.startsWith("[Team] profile of #9 announced: "))
 		assert.deepEqual(logged, i === 0 ? ["[Team] profile of #9 announced: " +
 			"attack 1, kill 0.5, defense 0.5, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"] : [], `turn ${3 + i}`)

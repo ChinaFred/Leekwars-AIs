@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
 - 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).
 - 2026-11-30 — Paroles : la salutation se dit en fin de tour avec un PT non utilisé (reportée sinon) ; le plan du tour 1 dispose de 10 PT (avant 9).

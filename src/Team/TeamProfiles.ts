@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { DEFAULT_PLAN_WEIGHTS, planWeights, type PlanWeights } from "../Classes/Plannification/BookObjective.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
@@ -10,8 +10,9 @@ import { isAllySummon } from "./TeamRoles.js"
  * PROFILS ANNONCÉS : chaque poireau (chef ou suiveur ; pas un bulbe, qui partage le module de son invocateur) envoie à chaque tour
  * ses poids (`PlanWeights`, déclarés dans son fichier `Main/`) à l'équipe par message (`TeamChannel.ts`, `sendAll`, 40 opérations),
  * et garde dans son module le dernier profil reçu de chaque poireau allié (par `id` d'auteur ; le jeu efface un message à la fin du
- * tour de son destinataire). Le chef calcule le plan d'un poireau allié avec le profil que celui-ci a annoncé (`TeamPlans.ts`) ;
- * un nouveau chef (Kassbi mort) connaît déjà ceux des autres. Seul (aucun poireau allié vivant) ou sans canal : ni envoi ni lecture.
+ * tour de son destinataire). Ces profils ne servent plus à aucun plan : le chef ne calcule plus le plan d'un poireau allié
+ * (`TeamPlans.ts`), chacun cherche le sien avec ses poids. L'échange reste en place et journalisé ; un nouveau chef (Kassbi mort)
+ * connaît déjà ceux des autres. Seul (aucun poireau allié vivant) ou sans canal : ni envoi ni lecture.
  * Message : étiquette puis les 9 poids dans l'ordre des clés de `DEFAULT_PLAN_WEIGHTS` ; décodage strict (sinon ignoré).
  */
 const TAG = "kassbi-profile-1"
