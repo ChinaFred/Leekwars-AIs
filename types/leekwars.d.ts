@@ -52,6 +52,14 @@ interface Entity {
 	 * moteur `EntityClass.isStatic`, état `STATIC` (permanent pour une tourelle, `Turret.applyPermanentStates`). Optionnel : absent des mocks.
 	 */
 	readonly isStatic?: boolean
+	/**
+	 * Camp de l'entité dans le combat (doc officielle `leekwars.d.ts` : `side`, getSide, 5 opérations). Moteur leek-wars-generator :
+	 * `EntityClass.getSide` rend `Entity.getTeam()`, l'équipe du combat ; `State.addEntity` en donne une à chaque entité en battle royale
+	 * (`TYPE_BATTLE_ROYALE`), `State.createSummon` donne à une invocation celle de son invocateur ; `isAlly`, `getAllies`, `getEnemies` et
+	 * `Network.sendAll` comparent ces équipes. Ce n'est pas `teamID` (getTeamID : id de l'équipe Leek Wars de l'éleveur, la même pour deux
+	 * ennemis d'une même équipe en battle royale). Optionnel : absent des mocks.
+	 */
+	readonly side?: number | null
 	distance(target: Entity): number
 }
 

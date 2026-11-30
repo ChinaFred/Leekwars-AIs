@@ -159,6 +159,8 @@ export function installWorld(replay, onLog, meter = null) {
 		get turnOrder() { const at = state().order.indexOf(this.id); return record(this.id).alive && at >= 0 ? at + 1 : null }
 		// Doc officielle d'`isStatic` : tourelle (2), coffre (3).
 		get isStatic() { const type = record(this.id).type; return type === 2 || type === 3 }
+		// Camp (`EntityClass.getSide`) : l'équipe du combat archivée (`leeks[].team`, celle de l'invocateur pour une invocation).
+		get side() { return record(this.id).team }
 		distance(target) { return distance(this.cell, cellOf(target)) }
 	}
 	bill(Entity.prototype, {
@@ -167,7 +169,7 @@ export function installWorld(replay, onLog, meter = null) {
 		science: "getScience", magic: "getMagic", absoluteShield: "getAbsoluteShield", relativeShield: "getRelativeShield",
 		frequency: "getFrequency", cores: "getCores", ram: "getRAM", cell: "getCell", weapon: "getWeapon", weapons: "getWeapons",
 		chips: "getChips", effects: "getEffects", launchedEffects: "getLaunchedEffects", summoned: "isSummon", summoner: "getSummoner",
-		alive: "isAlive", dead: "isDead", birthTurn: "getBirthTurn", turnOrder: "getEntityTurnOrder", isStatic: "isStatic",
+		alive: "isAlive", dead: "isDead", birthTurn: "getBirthTurn", turnOrder: "getEntityTurnOrder", isStatic: "isStatic", side: "getSide",
 		distance: (target) => ["getCell", "getCellDistance", ...cellCost(target)]
 	}, true)
 	class Leek extends Entity {}

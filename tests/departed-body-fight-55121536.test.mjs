@@ -34,6 +34,9 @@ test("replayed game API: turn order of the engine, a bulb right after its summon
 	// Poireautecteur meurt au tour 4 de KrazyKlick : il sort de l'ordre, les suivants avancent d'un rang.
 	const fifth = worldAt(KASSBI, 5)
 	assert.deepEqual(fifth.play(() => orderOf([KASSBI, BULB, KRAZYKLICK, POIREAUTECTEUR, KRAZYKEEL])), [1, 2, 3, null, 4])
+	// Fiche 213 : camp (`side`, getSide) = équipe du combat ; le bulbe a celle de son invocateur.
+	const sideOf = (ids) => ids.map((id) => Fight.getAllies().concat(Fight.getEnemies()).find((entity) => entity.id === id).side)
+	assert.deepEqual(second.play(() => sideOf([KASSBI, BULB, POIREAUTECTEUR, KRAZYKLICK, KRAZYKEEL])), [1, 1, 1, 2, 2])
 })
 
 test("fight 55121536, turn 2 of Poireautecteur: Kassbi, who plays before KrazyKlick, no longer hides cell 127 from 234", async () => {
