@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { searchGlobalCap } from "./ExecutionBudget.js"
 
 /**
@@ -10,18 +10,6 @@ export const BOOK_SEARCH_FRACTION = 0.95
 
 /** Même part pendant un duel (AGGRESSIVE, voir `BookStandoff.ts`). 0,70 → 0,95, comme hors duel. Politique, non mesurée. */
 export const BOOK_DUEL_SEARCH_FRACTION = 0.95
-
-/**
- * Au-delà de cette part déjà consommée, la profondeur facultative (3e tour) n'est pas tentée. Mesure : à 0,08 (160 000 ops)
- * le niveau 3 ne s'ouvrait jamais, car le niveau 2 seul coûte 400-540 k ops (combat 55028419 tour 8 : 837 646/2 000 000,
- * 540 651 ops de planification) ; `profile aggression 50: depth 3` est absent des 77 combats archivés. À 0,30 il s'ouvre
- * sous 600 000 ops consommées. Risque (hypothèse non mesurée) : un niveau 3 coûte près d'un niveau 2, d'où des pics d'ops
- * vers 60-70 % sur les gros tours ; arrêté ou coupé en cours, il est gardé sur ses parents complets s'il en a au moins 2 (sinon le
- * niveau 2 reste). Protections : garde par parent (`runBeam` : premier parent au coût mesuré d'un nœud × NODE_COST_MARGIN, les
- * suivants au coût du plus cher déjà développé), BOOK_SEARCH_FRACTION (0,95), SEARCH_GLOBAL (0,95 moins la réserve des plans
- * d'alliés du chef).
- */
-export const BOOK_DEEPEN_FRACTION = 0.30
 
 export class BookCut extends Error {}
 
@@ -65,17 +53,10 @@ export class BookBudget {
 	/** `System.operations` (0 hors jeu) : pour mesurer une phase par différence. */
 	ops(): number { return typeof System === "undefined" ? 0 : System.operations }
 
-	/** Opérations consommées depuis la création, en fraction du total (0 hors jeu). */
-	spent(): number {
-		return typeof System === "undefined" || !(System.maxOperations > 0) ? 0 : (System.operations - this.start) / System.maxOperations
-	}
-
-	/** Opérations encore permises avant la coupure (Infinity hors jeu). */
+	/** Opérations encore permises avant la coupure (Infinity hors jeu) : lues par la garde par parent de `runBeam`, seule garde de profondeur. */
 	remainingOps(): number {
 		if (typeof System === "undefined" || !(System.maxOperations > 0)) return Infinity
 		return Math.min(System.maxOperations * this.fraction - (System.operations - this.start),
 			System.maxOperations * this.globalCap - System.operations)
 	}
-
-	deepenOk(): boolean { return this.spent() < BOOK_DEEPEN_FRACTION }
 }

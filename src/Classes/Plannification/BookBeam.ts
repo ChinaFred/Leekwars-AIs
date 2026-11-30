@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 49
+// file version: 50
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1861,21 +1861,9 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 }
 
 /**
- * Le meilleur plan du tour n'inflige rien (aucun tir possible : ses PT seraient perdus) et un plan non létal du faisceau lance un
- * boost ? Alors un boost ne coûte aucun tir et ne se juge que sur les tours suivants (PM : zone et cases de tir plus proches ; PT et
- * force : tirs ou dégâts en plus) : sans niveau de plus il ne serait jamais comparé à ne pas le lancer. Sinon un boost qui accompagne
- * un tir paie déjà dans le score du niveau 1 : la règle du plan qui inflige plus suffit.
- */
-function investsInBoost(beam: readonly BeamNode[]): boolean {
-	const best = beam[0]?.steps[0]
-	return best !== undefined && best.outcome.damage === 0 &&
-		beam.some((node) => node.steps.some((step) => !step.lethal && step.boosts.length > 0))
-}
-
-/**
  * Le niveau suivant est toujours ouvert : un plan qui se juge sur un seul tour peut se payer au tour d'après (combat 55029810,
- * tour 2 : danger 249 sur 450 PV accepté à profondeur 1, tour 3 létal partout). Seuls `env.deepen === false` (tests, réglage), le
- * budget (`affordable`, plafonds du faisceau) et `deepenOk` au 3e tour le limitent encore.
+ * tour 2 : danger 249 sur 450 PV accepté à profondeur 1, tour 3 létal partout). Seuls `env.deepen === false` (tests, réglage) et le
+ * budget (garde par parent de `runBeam`, plafonds du faisceau) le limitent encore ; le 3e tour aussi (plus de règle des 30 %).
  */
 export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolean {
 	return env.deepen !== false
@@ -1932,13 +1920,6 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// Tour 1 gagnant en tête : le rang de victoire le garde premier quoi qu'ajoutent les niveaux suivants, ils ne sont pas ouverts.
 			if (beam[0]?.steps[0]?.outcome.won === true) { skipped = `level ${k + 1}: turn 1 wins the fight`; break }
 			if (!worthDeepening(env, beam)) { skipped = `level ${k + 1}: deepen disabled`; break }
-			// Le 3e tour reste facultatif (`deepenOk`) sauf pour un tel boost, dont l'effet dure 2 à 3 tours : les plafonds du faisceau
-			// (`BOOK_SEARCH_FRACTION`, 0,95 global) et la garde par parent s'appliquent toujours.
-			if (k >= 2 && !investsInBoost(beam) && !env.budget.deepenOk()) {
-				skipped = `level ${k + 1}: budget`
-				logSearchCut(env.cutOrigin ?? "livre", "deepen fraction", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-				break
-			}
 			// Premier parent : le reste couvre-t-il le coût mesuré d'un nœud du niveau précédent ? Les suivants : garde par parent, plus bas.
 			if (env.budget.remainingOps() < Math.max(1, nodeOps * NODE_COST_MARGIN)) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`

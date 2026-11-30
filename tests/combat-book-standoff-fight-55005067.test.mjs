@@ -360,10 +360,9 @@ test("heavy turn: 4.0 x the level-1 cost remaining opens 3 of 5 nodes, one by on
 test("search cut: a deeper level refused or narrowed by the operations allowance is one red line; a roomy budget gives none", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
-	const budgetOf = (cap, deepen = true) => new class extends BookBudget {
+	const budgetOf = (cap) => new class extends BookBudget {
 		ops() { return this.work * 250 }
 		remainingOps() { return cap - this.work * 250 }
-		deepenOk() { return deepen }
 		guard() {}
 	}()
 	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
@@ -383,9 +382,10 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 		const poor = run({ depth: 2, budget: budgetOf(level1 * 1.5) })
 		assert.equal(poor.lines.length, 1, poor.lines.join("\n"))
 		assert.match(poor.lines[0], /^SEARCH CUT \[livre\] cause=remaining ops < node cost ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
-		const capped = run({ depth: 3, budget: budgetOf(level1 * 100, false) })
-		assert.equal(capped.lines.length, 1, capped.lines.join("\n"))
-		assert.match(capped.lines[0], /^SEARCH CUT \[livre\] cause=deepen fraction ops=\d+\/\? profondeur=3 niveau_atteint=2$/)
+		// Fiche 107 : plus de règle des 30 % (`deepen fraction`) ; un budget large ouvre le 3e tour simulé sans ligne rouge.
+		const deep = run({ depth: 3, budget: budgetOf(level1 * 100) })
+		assert.equal(deep.result.result.depth, 3)
+		assert.deepEqual(deep.lines, [])
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor

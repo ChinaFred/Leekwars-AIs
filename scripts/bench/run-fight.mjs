@@ -57,7 +57,9 @@ export async function replayLeek(job) {
 	const load = (path) => import(pathToFileURL(join(job.dist, path)).href)
 	// Hors du jeu, `BookBudget.deepenOk` répond toujours oui (pas de `System`) : le 3e tour simulé s'ouvrirait à chaque tour. En combat il
 	// dépend des opérations. Le banc le remplace par ce que le journal du combat dit de chaque recherche du tour : horizon égal.
-	// Un commit sans cette méthode garde son comportement : ses tours à horizon réduit ne seront pas validés.
+	// Un commit sans cette méthode garde son comportement : ses tours à horizon réduit ne seront pas validés. Depuis la fiche 107 (règle
+	// des 30 % retirée), le build n'a plus cette méthode : hors jeu il ouvre le 3e tour simulé à chaque recherche, avec le compteur
+	// modélisé (banc de coût) seule la garde par parent l'arrête. Un avant / après avec un build plus ancien n'est donc plus à horizon égal.
 	const budget = await load("Classes/Plannification/BookBudget.js").catch(() => null)
 	if (typeof budget?.BookBudget?.prototype?.deepenOk === "function") budget.BookBudget.prototype.deepenOk = () => depths[searches] !== false
 	// Première IA de `job.entries` présente dans ce build.

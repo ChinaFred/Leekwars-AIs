@@ -880,6 +880,23 @@ test("levels: a dearer level stops before the parent the rest no longer covers, 
 	assert.ok(fromParents(run.result.beam, two.slice(0, 3)), "built on the 3 parents developed")
 })
 
+// Fiche 107 : la règle des 30 % (`BOOK_DEEPEN_FRACTION`, `deepenOk`) refusait le 3e tour simulé dès 30 % du total dépensés par le
+// livre, préparation comprise, même quand le reste le payait. Compteur du jeu simulé : 250 opérations par unité de travail du livre.
+test("levels: the 3rd simulated turn opens at 45 % spent when the rest covers its 5 parents (no 30 % rule)", () => {
+	const { level2End } = parentEnds()
+	const w = levelWorld()
+	let budget
+	globalThis.System = { get operations() { return budget === undefined ? 0 : budget.work * 250 }, maxOperations: Math.round(level2End * 250 / 0.45) }
+	try {
+		budget = new BookBudget()
+		const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget })
+		assert.equal(run.result.cut, null)
+		assert.equal(run.result.skipped, null)
+		assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5, 5], "the rest (0.95 - 0.45 of the total) covers the 5 parents of level 3")
+		assert.equal(run.result.depth, 3)
+	} finally { delete globalThis.System }
+})
+
 test("levels: a single complete parent at the cut keeps level 2 (a level opened on one parent never changes turn 1)", async () => {
 	const { level3, two } = parentEnds()
 	const budget = await cappedBudget((level3[0] + 10) * 250, (work) => work * 250, () => Infinity)

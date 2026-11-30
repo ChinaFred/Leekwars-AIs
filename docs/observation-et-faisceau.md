@@ -237,8 +237,8 @@ les tours imaginés.
 
 ### Profondeur et budget
 
-- Le niveau 1 est toujours complet. Le niveau 2 est toujours ouvert. Le niveau 3 est ouvert tant que le livre a
-  consommé moins de 30 % des opérations, ou si un boost est en jeu.
+- Le niveau 1 est toujours complet. Les niveaux 2 et 3 sont toujours tentés ; seul le budget les borne (garde par parent,
+  ci-dessous). La règle des 30 % (pas de niveau 3 au-delà de 30 % des opérations consommées, sauf boost en jeu) est retirée.
 - Exception : si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche s'arrête là (`skipped level 2: turn 1 wins the fight`,
   profondeur 1). Son nœud n'a plus d'ennemi vivant, il n'accumule plus rien, et le rang de victoire le garde premier : les niveaux
   suivants ne changeraient pas le plan. Les autres nœuds gardent leur note du niveau 1 ; ils ne servent que si le contrôle du laser écarte le plan.

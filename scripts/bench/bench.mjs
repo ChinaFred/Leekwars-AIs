@@ -20,7 +20,7 @@
 // - les opérations. Hors du jeu `System` n'existe pas : aucune recherche n'est coupée. Le banc impose seulement, recherche par
 //   recherche, ce que le journal dit du 3e tour simulé (ouvert ou non) : les comparaisons se font à horizon égal. Un tour dont la
 //   recherche a été coupée en cours de niveau, ou ouverte avec moins de nœuds, n'est pas reproduit. Le banc ne dit rien du coût
-//   d'une variante.
+//   d'une variante. Un build sans `BookBudget.deepenOk` (depuis la fiche 107) ouvre toujours le 3e tour simulé hors jeu.
 // - les messages d'équipe (`Network`). À deux contre deux, chaque poireau est rejoué seul, sans message : un tour où le suiveur a
 //   exécuté le plan reçu du chef n'est pas reproduit, et le chef, qui lit par message le profil de ses alliés, ne redonne pas
 //   toujours les mêmes unités de travail.
