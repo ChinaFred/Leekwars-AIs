@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 78
+// file version: 79
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
-import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
+import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem, cooldownAfterCast } from "./BookCatalog.js"
 import { EnemyMover, HealingPart } from "./BookEnemyModel.js"
 import { BookObjective, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -2667,7 +2667,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	for (const support of step.supports) used.add(support.chip)
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	if (step.summon !== null) used.add(step.summon.chip)
-	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? Math.max(0, chip.cooldown - 1) : Math.max(0, state.cooldowns[i]! - 1))
+	// Une puce une fois par combat lancée ne revient pas (`cooldownAfterCast` : Infinity).
+	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? cooldownAfterCast(chip.cooldown) : Math.max(0, state.cooldowns[i]! - 1))
 	// PV après mon tour : la cible perd mes dégâts directs et, avec une suite, la cible de la suite les siens (mêmes calculs que `stepOf`) ;
 	// mon poison ne retire rien au lancer (`blowOf`).
 	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net)
@@ -2967,7 +2968,7 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
  * fiche 123) : pour chaque puce d'invocation, sa valeur future (`later`) au tour r où elle est prête (r = tours de `steps` + recharge restante
  * dans l'état `after`), au poids de ce tour (`TURN_WEIGHTS`, le 3e au-delà) × la probabilité que le combat dure encore r tours
  * (`FIGHT_ONGOING`). Tout enchaînement la reçoit, qu'il invoque ou non : invoquer tôt libère la puce plus tôt, ne pas invoquer la garde prête.
- * Aucun crédit sans place d'équipe, ni pour une puce une fois par combat (recharge négative) déjà lancée dans l'enchaînement.
+ * Aucun crédit sans place d'équipe, ni pour une puce une fois par combat déjà lancée (recharge infinie, `cooldownAfterCast`).
  */
 function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnStep[], later: readonly number[]): number {
 	const summon = env.summon
@@ -2976,8 +2977,9 @@ function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnSte
 	let credit = 0
 	summon.options.forEach((option, i) => {
 		const value = later[i] ?? 0
-		if (!(value > 0) || (option.chip.cooldown < 0 && steps.some((step) => step.summon?.chip === option.chip))) return
 		const turn = steps.length + (after.cooldowns[option.chipIdx] ?? 0)
+		// Puce une fois par combat déjà lancée (au tour réel ou dans l'enchaînement) : recharge infinie, elle ne revient pas.
+		if (!(value > 0) || !Number.isFinite(turn)) return
 		credit += (TURN_WEIGHTS[Math.min(turn, last)] ?? 0) * FIGHT_ONGOING[Math.min(turn, FIGHT_ONGOING.length - 1)]! * value
 	})
 	return credit

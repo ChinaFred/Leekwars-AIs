@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 59
+// file version: 60
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -20,7 +20,7 @@ import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
-import { catalogFor } from "./BookCatalog.js"
+import { catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./CombatBook.js"
 import type { EnemyStance } from "../Context/EnemyBehavior.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
@@ -261,7 +261,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell), source: threat })
 	}
 	const root: SimState = {
-		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map((chip) => chip.currentCooldown),
+		cell: me.cell, life: me.life, tp: me.tp, mp: me.mp, cooldowns: catalog.chips.map(currentCooldownOf),
 		buffs: catalog.buffs, shields: catalog.shields, enemies: enemies.map((enemy) => poisonedOf({ enemy, cell: enemy.cell, life: enemy.life })),
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs
 	}
@@ -548,7 +548,7 @@ function summonLine(
 	for (const { chip, chipIdx } of summon.options) {
 		const cooldown = root.cooldowns[chipIdx]!
 		let status: string
-		if (cooldown > 0) status = `cooldown ${cooldown}`
+		if (cooldown > 0) status = Number.isFinite(cooldown) ? `cooldown ${cooldown}` : "used (once per fight)"
 		else if (chip.cost > root.tp) status = `tp ${root.tp} < cost ${chip.cost}`
 		else if (summon.slots <= 0) status = `team summons at the limit (${limit})`
 		else {

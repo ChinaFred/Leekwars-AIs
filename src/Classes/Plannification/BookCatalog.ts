@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
@@ -131,6 +131,23 @@ export function bookFor(me: Me, tpGain = 0, science = Number.isFinite(me.science
 	const book = new CombatBook(withSplashItems(items.map((entry) => entry.item!)), bookTp(me, tpGain))
 	books.set(me.id, { items: new Set(refs), book, science: book.items.some((item) => item.self?.science === true) ? science : null })
 	return book
+}
+
+/**
+ * Recharge d'une puce au début du tour simulé qui suit son lancer (tours avant qu'elle soit relançable, 0 = prête). Moteur
+ * (`Entity.addCooldown`) : une recharge de base négative (une fois par combat) devient `MAX_TURNS + 2`, plus que le combat : la puce ne
+ * revient pas (Infinity). Sinon la recharge de base moins le tour qui commence, au moins 0.
+ */
+export function cooldownAfterCast(base: number): number {
+	return base < 0 ? Number.POSITIVE_INFINITY : Math.max(0, base - 1)
+}
+
+/**
+ * Recharge d'une puce au tour réel (`Chip.currentCooldown`) : une puce une fois par combat déjà lancée (recharge de base négative, recharge
+ * courante > 0) ne revient pas avant la fin du combat (Infinity, comme `cooldownAfterCast`).
+ */
+export function currentCooldownOf(chip: Chip): number {
+	return chip.cooldown < 0 && chip.currentCooldown > 0 ? Number.POSITIVE_INFINITY : chip.currentCooldown
 }
 
 /** Oublie les livres (tests ; un nouveau combat repart d'un module neuf). */

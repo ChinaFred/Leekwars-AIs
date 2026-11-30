@@ -102,6 +102,20 @@ test("cooldown is propagated: a chip of cooldown 3 cast on turn 1 is not availab
 	assert.ok(again.result.beam.some((node) => node.steps.every((step) => names(again, step).includes("rock"))), "rock (cooldown 1) relancé au tour 2")
 })
 
+// Fiche 125 : une puce « une fois par combat » (recharge de base négative ; moteur `Entity.addCooldown` : -1 devient MAX_TURNS + 2) lancée
+// au tour 1 ne revient pas. Avant : max(0, -1 - 1) = 0, prête dès le tour 2.
+test("cooldown: a chip usable once per fight (cooldown -1) cast on turn 1 is never available again in the simulated turns", () => {
+	const w = world({ chips: [rock(-1)] })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3 })
+	let castFirst = 0
+	for (const node of run.result.beam) {
+		const casts = node.steps.map((step) => names(run, step).includes("rock"))
+		assert.ok(casts.filter(Boolean).length <= 1, `rock cast once at most: ${node.key}`)
+		if (casts[0]) { castFirst++; assert.equal(node.state.cooldowns[0], Infinity, "still unavailable after the chain") }
+	}
+	assert.ok(castFirst > 0, "a sequence casts rock on turn 1")
+})
+
 test("boost on the horizon: worth it with two turns of profit, not with one", () => {
 	// 10 PT, arme 4 PT x 20 : sans boost 2 tirs = 40 ; boost 3 PT (force +60) : 1 tir à 32 ce tour, mais 2 tirs à 32 = 64 ensuite.
 	const first = (turns, depth) => {
@@ -1460,6 +1474,20 @@ test("resummon (fiche 124): summoning on turn 1 is worth more than on turn 2, al
 	near(late.nextSummon, TURN_WEIGHTS[2] * FIGHT_ONGOING[5] * value, "summoned on turn 2: ready one turn later")
 	near(none.nextSummon, TURN_WEIGHTS[2] * FIGHT_ONGOING[3] * value, "no summon: ready on the first turn after the chain")
 	assert.ok(early.nextSummon > late.nextSummon)
+})
+
+// Fiche 125 : une puce d'invocation « une fois par combat » déjà lancée au tour réel (recharge courante 65, moteur : MAX_TURNS + 2 moins
+// les tours écoulés) ne revient pas avant la fin du combat : aucun crédit de prochaine invocation. Avant : prête au tour 65 + 3, créditée au
+// poids du 3e tour × la dernière probabilité de durée (0,4 × 0,29). Lancée dans l'enchaînement : aucun crédit non plus.
+test("resummon (fiche 125): a once-per-fight summon chip already used, or used in the chain, gets no next-summon credit", () => {
+	const used = summonBeam(15, { chips: [{ ...punyBulb(bulbKit()), cooldown: -1, currentCooldown: 65 }], me: [0, 0], enemies: [[24, 1, 1000]], mover: stayStill })
+	assert.ok(used.run.result.beam.length > 0)
+	for (const node of used.run.result.beam) assert.equal(node.nextSummon ?? 0, 0, node.key)
+	const fresh = summonBeam(15, { chips: [{ ...punyBulb(bulbKit()), cooldown: -1 }], me: [0, 0], enemies: [[24, 1, 1000]], width: 30, mover: stayStill })
+	const summoned = fresh.run.result.beam.filter((node) => node.steps.some((step) => step.summon !== null))
+	assert.ok(summoned.length > 0, "a sequence summons")
+	for (const node of summoned) assert.equal(node.nextSummon ?? 0, 0, node.key)
+	assert.ok(fresh.run.result.beam.some((node) => (node.nextSummon ?? 0) > 0), "a sequence that keeps the chip is credited")
 })
 
 // (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.

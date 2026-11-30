@@ -195,7 +195,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore
 actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire,
 `HIT_LOSS_FRACTION`, mesurée sur J2 ; + soin),
-les recharges, les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
+les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Un ennemi avance vers moi de tous ses PM, sauf recul ou immobilité observés, et regagne son soin attendu
 (`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
@@ -220,7 +220,7 @@ avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafo
 aurait (0,4 au-delà du 3e), noté par mon objectif. Un enfant le remplace par son tour simulé et son propre crédit. Ni PM, ni résistance, ni
 sagesse, ni recharge ; aucun crédit sur un tour 1 coupé (pas d'état suivant). Avec une puce d'invocation et une place d'équipe, s'y ajoute
 la prochaine invocation (`BeamNode.nextSummon`, fiche 124, hypothèse de modèle) : la valeur moyenne d'un bulbe sur l'état du tour réel, la
-même pour tout enchaînement, au tour r où la puce est prête (tours simulés + recharge restante), au poids de ce tour × la probabilité
+même pour tout enchaînement, au tour r où la puce est prête (tours simulés + recharge restante ; jamais une fois par combat lancée), au poids de ce tour × la probabilité
 mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par chaque enfant comme le crédit des bonus.
 
 ### Profondeur et budget
@@ -305,7 +305,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   chef ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
 - `[Book] summon: <puce>: best candidate [...], in beam N/M; my bulbs N, team slots N` (puce d'invocation équipée) : meilleure
   invocation candidate du tour 1 et nombre d'enchaînements du faisceau qui l'ouvrent, ou pourquoi elle n'était pas candidate
-  (`cooldown N`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).
+  (`cooldown N`, `used (once per fight)`, `tp N < cost N`, `team summons at the limit (8)`, `not modeled`).
 
 ## 3. Exécution du plan
 
