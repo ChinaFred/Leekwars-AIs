@@ -822,3 +822,9 @@ _fiche("116")["etat"] = "première passe faite ; calage par type à faire"
 for _i in ("114", "123", "124", "208", "207"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("304")["etat"] = "passe 1 faite ; voie A décidée par l'éleveur, passe 2 en cours"
+_apres("125", id="126", slug="marche-vers-la-portee-de-soin", couloir="FSC", prio="P1", moteur="fable", effort="high", taille="M",
+	titre="La marche d'un poireau qui soigne vise aussi la portée de ses soins",
+	par="Non : même couloir, une fiche à la fois.", dep=["307"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("211", id="212", slug="corps-qui-joue-avant-le-tireur", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Carte de danger : un corps qui joue avant le tireur ne lui bouche plus la vue",
+	par="Non : même couloir, une fiche à la fois.", dep=["210"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
