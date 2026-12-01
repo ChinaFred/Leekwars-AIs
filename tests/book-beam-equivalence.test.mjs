@@ -41,6 +41,10 @@
 // 2 à 4 : 152,61 → 191,41) et « wide zone… (ties) » (même total 114,29 : Motivation n'est plus lancée au tour 1, loin de l'ennemi, mais
 // au tour 2). « active shield… » : tour 3 du meilleur changé. Ailleurs, scores des nœuds qui gardent un bonus actif (+ 2,6 à + 5,9) et
 // travail (+ 8 à + 74 unités : relectures de l'étape ; « distance 15 » et « wide zone » − 312 et − 371 : autres nœuds développés).
+// Fiche 129 (plus de rang « non mortel d'abord » ; à score égal, les nœuds se départagent par les PT du tour 1) : seul « several boost
+// variants » relevé de nouveau, rang 5 du faisceau : deux nœuds à 165,04, même tour 2 ; celui dont le tour 1 coûte le moins de PT
+// (protéine seule, 12 PT, au lieu de Motivation + protéine, 14 PT : la Motivation n'y rapporte rien) passe devant (clé et hachage).
+// Meilleur, profondeurs, travail, candidats et groupes inchangés partout.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -320,9 +324,9 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "f61c2bc66ea2a00e"
    },
    {
-    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:0",
+    "key": "/128:129:2:0+1:2:0/128:128:2:0x3:0:0",
     "score": 165.04,
-    "steps": "d5927bffb50eab15"
+    "steps": "ca95b5114d1f674b"
    }
   ],
   "candidates": {

@@ -792,18 +792,43 @@ test("profile weights pick the scenario: a profile that values healing heals fir
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)
 })
 
-// Règle demandée : un tour mortel n'est jamais choisi s'il existe un autre plan, quel que soit le poids de survie (avant : la seule
-// pénalité létale, que des poids kamikaze annulent, aurait envoyé le poireau tirer depuis une case mortelle).
-test("a lethal turn is never chosen while another plan exists, even with kamikaze weights (survival 0, defense 0)", () => {
+// Fiche 129 (décision de l'éleveur : le profil décide). Avant : un tour mortel n'était jamais choisi s'il existait un autre plan, quel que
+// soit le poids de survie (rang « non mortel d'abord »). Maintenant, aucun rang : son coût de mort (`deathCost`, survie × (1 000 + excès))
+// est retranché du score. Même monde : kamikaze (survie 0, défense 0), le tir depuis la case mortelle l'emporte ; survie 1, le plan sûr.
+test("a lethal turn pays its death in the score, weighed by survival: kamikaze strikes from the lethal cell, survival 1 keeps the safe plan", () => {
 	const reach = (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 6
-	const w = world({ me: [3, 5], danger: (cell) => reach(cell) ? 1000 : 0 })
-	w.profile = new LeekProfile({ defense: 0, survival: 0 })
+	const best = (weights) => {
+		const w = world({ me: [3, 5], danger: (cell) => reach(cell) ? 1000 : 0 })
+		w.profile = new LeekProfile(weights)
+		w.profile.allowHiding = false
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		assert.ok(run.result.beam.some((node) => node.steps[0].lethal && node.steps[0].outcome.damage > 0), "a lethal shot exists")
+		return run.result.best.steps[0]
+	}
+	const kamikaze = best({ defense: 0, survival: 0 })
+	assert.ok(kamikaze.lethal && kamikaze.outcome.damage > 0, "kamikaze: the lethal shot")
+	const careful = best({ defense: 0, survival: 1 })
+	assert.ok(!careful.lethal && careful.outcome.damage === 0, "survival 1: the safe plan, no shot")
+})
+
+// Fiche 129, garde de Kassbi (survie 1, ses poids) : à 100 PV, un tir mortel meilleur qu'un tir sûr (pierre courte de 100 + pistolet, 120,
+// sous un danger de 100 : 120 − 0,5 × 100 = 70, contre deux tirs de pistolet, 40, à danger nul) reste derrière lui, à profondeur 2 : son coût
+// de mort (1 000 + excès) passe l'écart, comme le rang d'avant. Le score de l'étape mortelle est celui de l'objectif moins ce coût.
+test("Kassbi (survival 1): a lethal shot a little better than a safe one stays behind it, its death cost in its score", () => {
+	const shortRock = chip(10, "rock", 5, 3, [feature(1, 100, 100)], { maxRange: 3 })
+	const w = world({ life: 100, mp: 3, chips: [shortRock], enemies: [[10, 5, 1000]],
+		danger: (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 3 ? 100 : 0 })
 	w.profile.allowHiding = false
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-	assert.ok(run.result.beam.some((node) => node.steps[0].lethal && node.steps[0].outcome.damage > 0), "a lethal shot exists")
-	const best = run.result.best.steps[0]
-	assert.equal(best.lethal, false)
-	assert.equal(best.outcome.damage, 0)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill })
+	const objective = objectiveOf(w.profile.weights)
+	const lethal = run.trace.candidates.filter((step) => step.lethal && step.outcome.damage > 0)
+	const safe = run.trace.candidates.filter((step) => !step.lethal && step.outcome.damage > 0)
+	assert.ok(lethal.length > 0 && safe.length > 0, "a lethal shot and a safe shot exist")
+	const raw = (step) => objective.score(step.outcome)
+	assert.ok(Math.max(...lethal.map(raw)) > Math.max(...safe.map(raw)), "before its death cost, the lethal shot scores more")
+	for (const step of lethal) assert.ok(Math.abs(step.score - (raw(step) - (1000 + step.outcome.exposed - step.limit))) < 1e-9, step.key)
+	const first = run.result.best.steps[0]
+	assert.ok(!first.lethal && first.outcome.damage > 0, "the safe shot is played")
 })
 
 // Tous les tours mortels : le poids de survie départage. Kamikaze : le tir ; survie 1 : le bouclier qui expose le moins.

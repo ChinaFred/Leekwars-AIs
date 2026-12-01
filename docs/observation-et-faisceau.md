@@ -166,7 +166,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
      `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
-     changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est létal que si mes tirs me tuent ;
+     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × (1000 + excès), sans rang à part (fiche 129 ; survie 0 des bulbes : rien). Un tour gagné n'est létal que si mes tirs me tuent ;
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
@@ -197,9 +197,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
-   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), deux
-   rangs passent avant le score : étape non mortelle, puis étape qui **gagne le combat** (`outcome.won`, marge de 10 % ; le combat
-   s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep`). Entre deux étapes gagnantes
+   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), un
+   rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, marge de 10 %, sans mourir de mes tirs ; le combat
+   s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep` : score, moindre danger, moins de PT, de PM). Entre deux étapes gagnantes
    (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus
    grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
 
@@ -215,7 +215,7 @@ sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant vienne
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
-ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playSimBulb`) : leurs dégâts retirent des PV aux ennemis, leur
+ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
 (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
 
@@ -256,8 +256,8 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 
 ### Choix du meilleur plan
 
-- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 non mortel, puis tour 1 gagnant (`betterWin` entre deux), puis le score
-  total, puis le danger du tour 1. Ni les PT ni les PM n'y entrent.
+- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
+  puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : la cible désignée, sinon l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),

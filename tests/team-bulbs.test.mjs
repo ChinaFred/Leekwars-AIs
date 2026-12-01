@@ -134,8 +134,10 @@ test("bulb model: the same object for the same chip and level, another for anoth
 })
 
 // Tour simulé du bulbe (`playSimBulb`) : SES poids (profil des bulbes) choisissent. Bulbe en (7,5), moi en (5,5), ennemi en (10,5) :
-// caillou à portée (20,98) ; protéine sur moi : 27 de gain estimé (ma valeur `boostValue`), bandage : 29,58 si je suis blessé.
-test("simulated bulb turn: its own weights pick protein on me, pebble, bandage + pebble, and never a lethal cell over a safe one", async () => {
+// caillou à portée (20,98) ; protéine sur moi : 27 de gain estimé (ma valeur `boostValue`), bandage : 29,58 si je suis blessé. Fiche 129 :
+// une case mortelle n'a plus de rang à part, son coût de mort (`deathCost`, survie de SON profil) est dans le score, comme dans son vrai
+// tour (avant : il restait sur sa case sûre quel que soit son profil).
+test("simulated bulb turn: its own weights pick protein on me, pebble, bandage + pebble; a lethal cell costs its death, weighed by its survival", async () => {
 	const { objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 	const { advanceToward } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 	const cells = new Map()
@@ -146,9 +148,10 @@ test("simulated bulb turn: its own weights pick protein on me, pebble, bandage +
 	}
 	const model = bookSummon.bulbModelOf(bulbChip(), 49)
 	const fresh = { model, id: -1, cell: at(7, 5), cooldowns: [0, 0, 0], life: model.life }
-	const play = ({ enemyAt = [10, 5], missing = 0, boost = 27, danger = () => 0 }) => {
+	const play = ({ enemyAt = [10, 5], missing = 0, boost = 27, danger = () => 0, survival }) => {
 		const foes = [{ enemy: { id: 2, relativeShield: 0, absoluteShield: 0 }, cell: at(...enemyAt), life: 300 }]
-		const turn = bookSummon.playSimBulb(world, fresh, { foes, focus: 0, danger, allies: [{ id: 1, cell: at(5, 5), missing, boostValue: () => boost }] })
+		const played = survival === undefined ? world : { ...world, objective: objectiveOf({ ...bulbProfile.weights, survival }) }
+		const turn = bookSummon.playSimBulb(played, fresh, { foes, focus: 0, danger, allies: [{ id: 1, cell: at(5, 5), missing, boostValue: () => boost }] })
 		return [`${turn.bulb.cell.x},${turn.bulb.cell.y}`, turn.damage.toFixed(2), turn.casts.map((cast) => `${cast.aid.chip.name}>${cast.ally}:${cast.heal.toFixed(2)}`).join(), turn.lethal]
 	}
 	assert.deepEqual(play({}), ["9,5", "0.00", "protein>0:0.00", false],
@@ -157,8 +160,11 @@ test("simulated bulb turn: its own weights pick protein on me, pebble, bandage +
 	assert.deepEqual(play({ missing: 100 }), ["7,5", "20.98", "bandage>0:29.58", false], "wounded: bandage (29.58) + pebble (20.98) beat the protein (27)")
 	const far = { enemyAt: [14, 5], boost: 0 }
 	assert.deepEqual(play(far), ["10,5", "20.98", "", false], "safe: it advances 3 MP and strikes")
-	assert.deepEqual(play({ ...far, danger: (cell) => cell.x >= 9 ? 200 : 0 }), ["7,5", "0.00", "", false],
-		"advancing ends on a lethal cell (200 >= 90 HP): it stays on its safe cell")
+	const lethal = (cell) => cell.x >= 9 ? 200 : 0
+	assert.deepEqual(play({ ...far, danger: lethal }), ["10,5", "20.98", "", true],
+		"survival 0 (bulb profile): advancing ends on a lethal cell (200 >= 90 HP), its death costs nothing: it advances and strikes")
+	assert.deepEqual(play({ ...far, danger: lethal, survival: 1 }), ["7,5", "0.00", "", false],
+		"survival 1: the strike (20.98) does not pay its death (1 000 + 110): it stays on its safe cell")
 })
 
 // Contrat du moteur (`ChipClass.summon`, leek-wars-generator ; doc officielle `summon(chip, cell, callback, name?)`) : sans fonction
@@ -306,6 +312,20 @@ test("bulb: approaches when the enemy is out of range", () => {
 	world.me.weapon = { ...world.me.weapon, minRange: 1, maxRange: 1 }
 	bulbTurn.playBulbTurn(bulbProfile)
 	assert.equal(world.actions[0], "move")
+})
+
+// Fiche 129, garde (départage) : rien d'utile à lancer (ennemi à 20 cases, Kassbi à PV pleins et sans arme : bandage et protéine valent 0 ;
+// casque sur lui, à poids nul pour un bulbe). À score égal, ne rien lancer l'emporte sur le casque : moins de PT, au tour joué comme dans
+// l'enchaînement (`betterStep`, `selectNodes`). J5.1 : 8 casques en 289 tours de bulbe, dont 5 par le rang « non mortel d'abord ».
+test("bulb with nothing useful to cast (enemy far, Kassbi unhurt and unarmed): it casts nothing, no helmet on itself", () => {
+	const world = bulbWorld({ enemyAt: [25, 5] })
+	world.ally.maxLife = 300
+	world.me.chips = [helmet, bandage, protein]
+	const lines = captureLines(() => bulbTurn.playBulbTurn(bulbProfile))
+	const chosen = lines.find((line) => line.startsWith("[Book] chosen"))
+	assert.ok(chosen !== undefined, lines.join("\n"))
+	assert.doesNotMatch(chosen, /support:|ally |boost:/, `nothing cast: ${chosen}`)
+	assert.ok(!world.actions.includes("chip"), `actions: ${world.actions.join(", ")}`)
 })
 
 test("bulb focus: the enemy closest to the leader, lowest id on a tie", () => {

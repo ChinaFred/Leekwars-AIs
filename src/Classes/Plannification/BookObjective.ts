@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 19
+// file version: 20
+import { LETHAL_PENALTY } from "./TacticalScore.js"
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
- * de la cible. Un objectif n'en fait qu'un nombre ; la survie n'est PAS un poids : `BookBeam.ts` ajoute la pénalité létale
- * (`LETHAL_PENALTY`) quel que soit l'objectif.
+ * de la cible. Un objectif n'en fait qu'un nombre ; le coût d'un tour mortel n'y est pas : `BookBeam.ts` et `playSimBulb` le
+ * retranchent à part (`deathCost`, pesé par `survival`).
  */
 export interface TurnOutcome {
 	/**
@@ -70,7 +71,7 @@ export interface BookObjective {
 	readonly name: string
 	/** Valeur d'un tour : plus grand = meilleur. */
 	score(outcome: TurnOutcome): number
-	/** Multiplicateur de la pénalité létale (`BookBeam.ts`) ; absent : 1. */
+	/** Poids du coût d'un tour mortel (`deathCost`) ; absent : 1. */
 	readonly survival?: number
 	/**
 	 * Perte attendue : PV que je m'attends à perdre d'ici mon prochain tour pour une exposition (`TurnOutcome.exposed`), fraction ×
@@ -115,11 +116,21 @@ export interface PlanWeights {
 	/** Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
 	readonly progress: number
 	/**
-	 * Survie : multiplicateur de la pénalité d'un tour mortel (`LETHAL_PENALTY` + excès du danger sur mes PV). Il ne départage que
-	 * des plans tous mortels : un tour 1 mortel n'est JAMAIS choisi s'il existe un plan qui ne l'est pas (`BookBeam.ts`). 0 : kamikaze,
-	 * la mort certaine ne coûte rien, le plus de dégâts l'emporte ; 1 : le moins exposé l'emporte.
+	 * Survie : poids du coût d'un tour mortel (`deathCost` : `LETHAL_PENALTY` + excès de l'exposition sur ma limite létale), retranché
+	 * de son score ; aucun rang ne classe les tours mortels à part (fiche 129). 0 : kamikaze, la mort ne coûte rien, le score seul
+	 * décide ; 1 : un tour mortel perd au moins 1 000 points, il ne passe devant un tour sûr que si son score le dépasse d'autant.
 	 */
 	readonly survival: number
+}
+
+/**
+ * Coût d'un tour mortel (exposition de la case finale ≥ ma limite létale), retranché de son score par le faisceau (`BookBeam.ts`) et par
+ * le tour simulé d'un bulbe (`playSimBulb`), même règle : poids de survie de l'objectif × (`LETHAL_PENALTY` + `excess`, ce que
+ * l'exposition dépasse la limite : entre deux tours mortels, le moins exposé coûte moins). Poids absent, négatif ou non fini : 1.
+ */
+export function deathCost(objective: BookObjective, excess: number): number {
+	const survival = objective.survival
+	return (survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival) * (LETHAL_PENALTY + excess)
 }
 
 /** Poids du progrès sans tir (comme `a` du plan conjoint) : seulement quand le tour n'inflige rien. Non calibré. */

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-12-01 — Livre : le risque de mourir est un coût du score pesé par la survie du profil, sans rang à part ; bulbes (survie 0) : soutien sous le danger, plus de casque sans valeur (fiche 129).
 - 2026-11-30 — Livre : mes coups de zone (éclair) comptent les PV qu'ils retirent à mes alliés et bulbes voisins de la cible, et le tir sans cet item est lu ; J5.1 : 1 éclair sur 31 (fiche 128).
 - 2026-11-30 — Danger : la carte rend à la demande les PV qu'un coup ennemi sur ma case ôte à mes entités amies voisines (collatéral), hors du danger ; aucune décision ne le lit encore (fiche 215).
 - 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
@@ -46,11 +47,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.
 - 2026-11-30 — Livre : un poison ne tue plus tout de suite ; la cible empoisonnée joue tant que ses ticks ne l'ont pas tuée ; un poison déjà posé est lu.
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins ; plan d'un allié : un ennemi tué par le chef ne pèse plus dans sa carte.
-- 2026-11-30 — Carte de danger : plus d'arme écartée au profit d'une autre ; le plan arme + puces de l'ennemi remplit tous ses PT.
+- 2026-11-30 — Livre : mon bouclier n'est plus consommé, il protège chaque tour simulé tant qu'il dure ; carte de danger : le plan arme + puces de l'ennemi remplit tous ses PT.
 - 2026-11-30 — Zone atteignable : plafond porté à 613 cases (la carte entière) ; un ennemi à très gros PM ne force plus le repli.
 - 2026-11-30 — Carte de danger : le nombre d'ennemis de la carte est celui des vivants, armés ou non ; le repli gelé garde son plan conjoint.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
-- 2026-11-30 — Livre : mon bouclier n'est plus consommé par le danger simulé ; il protège chaque tour simulé tant qu'il dure.
 - 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
 - 2026-11-30 — Livre : sous 50 % de PV, les boosts de force, PT, agilité et PM redeviennent candidats ; le score les juge, plus un seuil.

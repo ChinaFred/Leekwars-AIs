@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 88
+// file version: 89
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
 import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem, cooldownAfterCast } from "./BookCatalog.js"
 import { EnemyMover, HealingPart } from "./BookEnemyModel.js"
-import { BookObjective, TurnOutcome } from "./BookObjective.js"
+import { BookObjective, TurnOutcome, deathCost } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbFoe, BulbModel, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
@@ -21,7 +21,7 @@ import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { MODIFIER_ON_CASTER, STEP_RELATIVE, areaOffsets, countsEntity, featuresOf, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
-import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
+import { KILL_MARGIN } from "./TacticalScore.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 
 /**
@@ -1454,7 +1454,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-	let score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + bound - limit) : 0) + (summon?.value.total ?? 0)
+	let score = env.objective.score(judged) - (lethal ? deathCost(env.objective, bound - limit) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
 	if (friendly !== null) score -= friendly.loss
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
@@ -1712,34 +1712,38 @@ function dangerWithout(
 	}
 }
 
-/** Poids de survie de l'objectif (`PlanWeights.survival`) : multiplie la pénalité létale ; 1 si l'objectif n'en donne pas. */
-function survivalOf(env: BeamEnv): number {
-	const survival = env.objective.survival
-	return survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival
-}
-
-/** Ce que `betterStep` lit : une étape, ou un candidat sans tir pas encore construit en étape. */
+/**
+ * Ce que `betterStep` lit : une étape, ou un candidat sans tir pas encore construit en étape. Un tour mortel n'a pas de rang à part
+ * (fiche 129) : son coût de mort, pesé par le poids de survie du profil, est déjà retranché de `score` (`deathCost`).
+ */
 interface Rank {
 	readonly score: number; readonly danger: number; readonly tpUsed: number; readonly beforeMp: number; readonly afterMp: number
-	/** Tour mortel : classé après tout tour qui ne l'est pas, quel que soit le score. */
-	readonly lethal: boolean
-}
-
-function betterStep(a: Rank, b: Rank): number {
-	return Number(a.lethal) - Number(b.lethal) ||
-		b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
 }
 
 /**
- * Étapes du TOUR JOUÉ seulement : non mortelle d'abord, puis l'étape qui gagne le combat (`outcome.won` : le dernier ennemi meurt avec
- * la marge `KILL_MARGIN`), puis `betterStep`. Le combat s'arrête dès qu'une seule équipe vit (moteur : `State.isFinished`) : rien de ce
- * qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après. C'est un rang, comme « mortel en dernier », parce
- * qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire seulement imaginée ne
- * passe devant rien.
+ * Score, puis moindre danger de la case (avant mes boucliers), moins de PT (même score et même case : ne rien lancer l'emporte sur un lancer
+ * sans valeur, comme un casque sur un bulbe), moins de PM.
+ */
+function betterStep(a: Rank, b: Rank): number {
+	return b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+}
+
+/**
+ * L'étape gagne le combat : le dernier ennemi meurt avec la marge `KILL_MARGIN` (`outcome.won`) et je survis à mes propres tirs (une étape
+ * gagnante n'est mortelle que si `self` me tue : les deux camps meurent).
+ */
+function winsFight(step: TurnStep | undefined): boolean {
+	return step !== undefined && step.outcome.won && !step.lethal
+}
+
+/**
+ * Étapes du TOUR JOUÉ seulement : l'étape qui gagne le combat (`winsFight`) d'abord, puis `betterStep`. Le combat s'arrête dès qu'une seule
+ * équipe vit (moteur : `State.isFinished`) : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut
+ * après. C'est un rang parce qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire
+ * seulement imaginée ne passe devant rien.
  */
 function betterPlayedStep(a: TurnStep, b: TurnStep): number {
-	return Number(a.lethal) - Number(b.lethal) || Number(b.outcome.won) - Number(a.outcome.won) ||
-		(a.outcome.won ? betterWin(a, b) : betterStep(a, b))
+	return Number(winsFight(b)) - Number(winsFight(a)) || (winsFight(a) ? betterWin(a, b) : betterStep(a, b))
 }
 
 /** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
@@ -2593,19 +2597,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		damage: 0, heal: 0, shield: 0, exposed: 0, kills: false, won: false, progress: 0, tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined
 	}
 	const followScratch = { damage: 0, heal: 0, shield: 0, exposed: 0, kills: true, won: false, progress: 0, tpSpent: 0, boostsCast: 0, killed: 0, regained: 0 }
-	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0, lethal: false }
+	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0 }
 	const top: Pending[] = []
 	// Candidat noté par son étape (combo qui agit sur moi, `hurtsMe` : dégâts sûrs et vulnérabilité sur moi, que la notation par la case ne
 	// lit pas) : même rang que les autres, l'étape est gardée pour le raffinement.
 	const noteBuilt = (step: TurnStep, read: ClassRead, group: Group, entry: ZoneCell, enemyIdx: number, nearest: number, progress: number, danger: number): void => {
 		probe.score = step.score; probe.danger = step.danger; probe.tpUsed = step.tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-		probe.lethal = step.lethal
 		const leads = group.best === null || betterStep(probe, group.best) < 0
 		const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 		if (!leads && !ranks) return
 		const pending: Pending = {
 			score: step.score, danger: step.danger, cellDanger: danger, tpUsed: step.tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates,
-			lethal: step.lethal, entry, enemyIdx, read, nearest, progress, group, step: null, built: step
+			entry, enemyIdx, read, nearest, progress, group, step: null, built: step
 		}
 		if (leads) group.best = pending
 		if (ranks) insertTop(top, pending, keep!)
@@ -2791,16 +2794,15 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.won = read.won
 							scratch.progress = progress
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
-							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + cellExposed - (state.life + heal) * accept) : 0)
+							score = env.objective.score(scratch) - (atLethal ? deathCost(env.objective, cellExposed - (state.life + heal) * accept) : 0)
 							if (!shot) idleScore = score
 						} else score = idleScore
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-						probe.lethal = atLethal
 						const leads = group.best === null || betterStep(probe, group.best) < 0
 						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 						if (leads || ranks) {
 							const pending: Pending = {
-								score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
+								score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, entry, enemyIdx,
 								read, nearest, progress, group, step: null
 							}
 							if (leads) group.best = pending
@@ -2883,14 +2885,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!
 						if (facts.regaining) followScratch.regained = followRead.regained
-						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - (state.life + heal) * accept) : 0)
+						const score = env.objective.score(followScratch) - (atLethal ? deathCost(env.objective, bare - (state.life + heal) * accept) : 0)
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-						probe.lethal = atLethal
 						const leads = followGroup.best === null || betterStep(probe, followGroup.best) < 0
 						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 						if (!leads && !ranks) continue
 						const pending: Pending = {
-							score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
+							score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, entry, enemyIdx,
 							read: followRead, nearest, progress, group: followGroup, step: null
 						}
 						if (leads) followGroup.best = pending
@@ -3614,16 +3615,16 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 }
 
 /**
- * Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis ceux dont le
- * tour 1 gagne le combat (`betterPlayedStep` : même rang que les étapes du tour joué), puis le score, puis le danger du tour 1. Deux
- * tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score d'un soin inutile rendrait la tête au jet le plus faible).
+ * Nœuds classés : d'abord ceux dont le tour 1 gagne le combat (`winsFight`, même rang que les étapes du tour joué), puis le score (un tour 1
+ * mortel y porte son coût de mort, `deathCost` : aucun rang à part, fiche 129), puis le danger du tour 1, puis ses PT (à score égal, ne
+ * rien lancer l'emporte sur un lancer sans valeur). Deux tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score
+ * d'un soin inutile rendrait la tête au jet le plus faible).
  */
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
 	return selectTop(nodes, width, (a, b) => {
 		const first = a.steps[0]
 		const second = b.steps[0]
-		return Number(first?.lethal ?? false) - Number(second?.lethal ?? false) ||
-			Number(second?.outcome.won ?? false) - Number(first?.outcome.won ?? false) ||
-			(first?.outcome.won === true ? betterWin(first, second!) : b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0))
+		return Number(winsFight(second)) - Number(winsFight(first)) || (winsFight(first) ? betterWin(first!, second!)
+			: b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0) || (first?.tpUsed ?? 0) - (second?.tpUsed ?? 0))
 	})
 }
