@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 89
+// file version: 90
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -361,10 +361,10 @@ export interface BeamEnv {
 	 */
 	readonly allies?: readonly AllyTarget[]
 	/**
-	 * Alliés vers qui ma marche mène aussi (fiche 126, zone de soutien de `walkOf`) : blessés, ou exposés au tour réel, quand mon profil note
-	 * le soin d'allié et que j'ai une puce de soin ou de bouclier (`BookPlanner.ts`, `needyAllies`). Vide ou absent : la zone de tir seule.
+	 * Soutiens vers qui ma marche mène aussi (zone de soutien de `walkOf`, fiches 126 et 130) : les soins d'allié que le tour 1 sait noter
+	 * (`allyAidsOf`, recharges ignorées), si mon profil note le soin d'allié (`BookPlanner.ts`, `needyAids`). Vide ou absent : la zone de tir seule.
 	 */
-	readonly needy?: readonly AllyTarget[]
+	readonly needy?: readonly AllyAid[]
 	/**
 	 * Zone des coffres vivants (`chestZoneOf`, celle du danger forfaitaire que `dangerAt` compte), lue une fois par recherche : la route du
 	 * progrès ne la traverse pas et la zone de tir ou de soutien n'en garde aucune case (`walkOf`, fiche 127). Absente : aucun coffre.
@@ -701,21 +701,59 @@ function aidsAlly(chip: Chip, summoned: boolean): boolean {
 	})
 }
 
+/** Soutien d'allié permis : tous, ou le seul de `BeamEnv.allyAidOnly`. */
+export function aidPermitted(env: Pick<BeamEnv, "allyAidOnly">, ally: AllyTarget, kind: AllyAid["kind"]): boolean {
+	const only = env.allyAidOnly
+	return only === undefined || (only.allyId === ally.entity.id && only.kind === kind)
+}
+
 /**
- * Zone de soutien (fiche 126) : cases praticables (`WalkGrid`) d'où une puce de soin ou de bouclier du catalogue (`catalog.supports`) se
- * lance sur un allié à soutenir (`BeamEnv.needy`) : ses effets l'atteignent (`aidsAlly`), portée, motif de lancer et ligne de vue sur sa
- * case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni recharges, comme la zone de tir. L'allié reste à sa case du tour réel à
- * tous les tours simulés (son déplacement n'est pas modélisé).
+ * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur (ni bouclier) × poireau allié
+ * blessé que ses effets atteignent (`aidsAlly`), puis puce de boost × poireau allié de valeur positive (`allyBoostValue`, lanceur `caster`).
+ * Un bouclier d'allié n'est pas une option. `ready` : puce prête ; `permitted` : soutien permis (`BeamEnv.allyAidOnly`).
  */
-function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]): { cells: Cell[]; ids: number[] } {
+export function allyAidsOf(
+	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
+	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean
+): AllyAid[] {
+	const aids: AllyAid[] = []
+	for (const support of catalog.supports) {
+		if (!support.heals || support.shields || !ready(support.chip)) continue
+		for (const ally of allies) {
+			if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
+				aids.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+			}
+		}
+	}
+	const byChip = new Map<Chip, BoostItem[]>()
+	for (const boost of catalog.boosts) {
+		if (!ready(boost.chip)) continue
+		const items = byChip.get(boost.chip)
+		if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
+	}
+	for (const [chip, items] of byChip) {
+		for (const ally of allies) {
+			if (!permitted(ally, "boost")) continue
+			const value = allyBoostValue(ally.entity, items, caster)
+			if (value > 0) aids.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
+		}
+	}
+	return aids
+}
+
+/**
+ * Zone de soutien (fiches 126 et 130) : cases praticables (`WalkGrid`) d'où la puce d'un soutien que le tour 1 note (`BeamEnv.needy`) se
+ * lance sur son allié : portée, motif de lancer et ligne de vue sur sa case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni
+ * recharges, comme la zone de tir. L'allié reste à sa case du tour réel à tous les tours simulés (son déplacement n'est pas modélisé).
+ */
+function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyAid[]): { cells: Cell[]; ids: number[] } {
 	const sources: Cell[] = []
 	const ids: number[] = []
 	const taken = new Set<number>()
-	for (const ally of needy) {
-		const chips = env.catalog.supports.filter((support) => aidsAlly(support.chip, ally.entity.summoned === true)).map((support) => support.chip)
-		let reach = -1
-		for (const chip of chips) reach = Math.max(reach, infoOf(chip).maxRange)
-		const target = ally.cell
+	for (const aid of needy) {
+		const chip = aid.chip
+		const reach = infoOf(chip).maxRange
+		const target = aid.ally.cell
 		const tx = target.x
 		const ty = target.y
 		for (let dx = -reach; dx <= reach; dx++) {
@@ -724,7 +762,7 @@ function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]
 				const cell = grid.cellAt(tx + dx, ty + dy)
 				if (cell === null) continue
 				const id = cell.id
-				if (taken.has(id) || !grid.walkable(cell) || !chips.some((chip) => castsAt(env, chip, -dx, -dy, cell, target))) continue
+				if (taken.has(id) || !grid.walkable(cell) || !castsAt(env, chip, -dx, -dy, cell, target)) continue
 				taken.add(id)
 				sources.push(cell)
 				ids.push(id)
@@ -2553,39 +2591,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		finisher.follows.set(slot, found)
 		return found
 	}
-	// Tour 1 : soutiens d'allié possibles (puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau allié, valeur
-	// > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier
-	// comme les autres), le score tranche.
-	const allyOptions: AllyAid[] = []
-	if (k === 0 && env.allies !== undefined && env.allies.length > 0) {
-		const ready = (chip: Chip): boolean => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0
-		const only = env.allyAidOnly
-		const permitted = (ally: AllyTarget, kind: "heal" | "boost"): boolean => only === undefined || (only.allyId === ally.entity.id && only.kind === kind)
-		for (const support of env.catalog.supports) {
-			if (!support.heals || support.shields || !ready(support.chip)) continue
-			for (const ally of env.allies) {
-				// Même règle que la zone de soutien (`aidsAlly`) : le soin atteint cet allié.
-				if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
-					allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
-				}
-			}
-		}
-		const byChip = new Map<Chip, BoostItem[]>()
-		for (const boost of env.catalog.boosts) {
-			if (!ready(boost.chip)) continue
-			const items = byChip.get(boost.chip)
-			if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
-		}
-		// Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`).
-		const caster = { bulb: isAllySummon(env.me) }
-		for (const [chip, items] of byChip) {
-			for (const ally of env.allies) {
-				if (!permitted(ally, "boost")) continue
-				const value = allyBoostValue(ally.entity, items, caster)
-				if (value > 0) allyOptions.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
-			}
-		}
-	}
+	// Tour 1 : soutiens d'allié possibles (`allyAidsOf` : puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau
+	// allié, valeur > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et
+	// soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée
+	// par sa survie, `AllySupport.ts`).
+	const allyOptions: AllyAid[] = k === 0 && env.allies !== undefined && env.allies.length > 0
+		? allyAidsOf(env.catalog, env.allies, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
+			(ally, kind) => aidPermitted(env, ally, kind))
+		: []
 	const allyGroups = new Map<string, Group>()
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
 		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })

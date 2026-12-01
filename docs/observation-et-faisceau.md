@@ -176,9 +176,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
    **Progrès** : pas de MARCHE gagnés vers la zone la plus proche (`walkOf`, `BookWalk.ts`) : zone de tir, cases d'où un item du livre (recharges
    et PT ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure) ;
-   zone de soutien (fiche 126 ; profil à `allyHeal` > 0, puce de soin ou de bouclier), cases d'où une telle puce se lance sur un allié blessé ou
-   exposé (`BeamEnv.needy` : un ennemi vivant peut toucher sa case, `ThreatMap.reachOf`), cibles de ses effets, portée, motif et vue comme le
-   soutien du tour 1 (`castsAt`) ; l'allié reste à sa case réelle. Parcours en largeur depuis les deux zones, paresseux, sur le terrain du tour
+   zone de soutien (fiches 126 et 130 ; profil à `allyHeal` > 0), cases d'où la puce d'un soin que le tour 1 note (`BeamEnv.needy`, `allyAidsOf` :
+   soin pur sur un poireau allié blessé ; ni bouclier ni boost d'allié) se lance sur lui, portée, motif et vue comme le soutien du tour 1
+   (`castsAt`) ; l'allié reste à sa case réelle. Parcours en largeur depuis les deux zones, paresseux, sur le terrain du tour
    réel (obstacles, entités à leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127, ni route ni case de zone sous son
    danger forfaitaire ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case simulée (sa case réelle reste bloquée). Grille,
    zone de soutien et parcours mémoïsés pour le faisceau (par cases des cibles) ; comptés dans les opérations du livre, pas dans ses unités de
@@ -277,7 +277,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT
   moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
-- `[Book] support walk: <nom> #id <missing N|exposed>, …` (fiche 126) : alliés dont la zone de soutien entre dans le progrès ; absente sinon.
+- `[Book] support walk: <nom> #id missing N, …` (fiches 126 et 130) : alliés blessés dont la zone de soutien entre dans le progrès ; absente sinon.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : ligne rouge `SEARCH CUT`.

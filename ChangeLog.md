@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-12-01 — Livre : la zone de soutien de la marche ne garde que le soin d'un allié blessé (aide notée au tour 1) ; J5.1 rejoué : Poireautecteur « exposed » 63 tours sur 131, 0 après (fiche 130).
 - 2026-12-01 — Équipe : chaque poireau annonce les dégâts prévus de sa chaîne ; un boost sur lui vaut ces dégâts, 0 s'il ne tire pas ; J5.1 rejoué : 31 boosts sur Poireautecteur, 3 après (fiche 130).
 - 2026-12-01 — Livre : le risque de mourir est un coût du score pesé par la survie du profil, sans rang à part ; bulbes (survie 0) : soutien sous le danger, plus de casque sans valeur (fiche 129).
 - 2026-11-30 — Livre : mes coups de zone (éclair) comptent les PV qu'ils retirent à mes alliés et bulbes voisins de la cible, et le tir sans cet item est lu ; J5.1 : 1 éclair sur 31 (fiche 128).
@@ -189,8 +190,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
 - 2026-11-25 — Journalisation par contexte : `log(texte, contexte)`, 16 contextes actifs, textes paresseux ; `ERROR` en rouge ; zones accessible et de danger marquées (`Marker.ts`).
-- 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
-- 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
+- 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire de l'adversaire, cases atteignables (500 au plus) ; ligne `Operations: n/max (x %)` en fin de tour.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
 - 2026-11-24 — Défense, soin et repli : défense au contact mutuel sous 60 % de vie, soin et repli préventifs ; repli selon la distance, soin après les tirs sauf si tirer rapporte 2× plus.
 - 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.

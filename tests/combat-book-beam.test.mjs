@@ -2840,20 +2840,43 @@ test("support walk (fiche 126), guards: alone, an unhurt ally out of danger, or 
 	assert.deepEqual(progressByCell(planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })), reference, "a heal of the caster only")
 })
 
-test("support walk (fiche 126): an unhurt ally is supported when an enemy can reach its cell (capacity by distance, ThreatMap.reachOf)", () => {
-	const reached = (limit) => {
-		const w = supportWorld({ allyLife: 300 })
+// Fiche 130 (réécrit ; fiche 126 : un allié indemne qu'un ennemi peut atteindre entrait dans la zone, la marche allait vers lui). Le tour 1 ne
+// sait rien lui lancer (pas de soin sans PV manquants, aucun bouclier d'allié) : la zone ne garde que l'aide notée, il n'y entre plus, la marche
+// va vers la zone de tir. J5.1 : 63 tours de Poireautecteur sur 131 avec Kassbi « exposed » seulement, 55133602 immobile 20 tours.
+test("support walk (fiche 130): an unhurt ally that an enemy can reach is not in the zone, nothing turn 1 notes aids it", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const reached = (limit, allyLife = 300) => {
+		const w = supportWorld({ allyLife })
 		const known = w.context.threat
 		const threat = new ThreatMap(w.me.id, 1, new Map([...known.entries()].map((entry) => [entry.cell.x * 4096 + entry.cell.y, entry])),
 			{ candidateCells: known.candidateCells, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 },
 			undefined, undefined, (enemyId) => (distance) => distance <= limit ? { enemyId, name: "enemy0", damage: 40 } : null)
-		return planBeam(w.me, { ...w.context, threat }, w.profile, { depth: 1, allies: [w.ally] }).result.best.steps[0]
+		const lines = [], original = console.log, previous = getLogConfig()
+		console.log = (...args) => { lines.push(args.join(" ")) }
+		const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+		initLeekLogging(planning)
+		try { return { step: planBeam(w.me, { ...w.context, threat }, w.profile, { depth: 1, allies: [w.ally] }).result.best.steps[0], lines } }
+		finally { console.log = original; initLeekLogging(previous) }
 	}
-	// L'ennemi en (24,5) est à 29 de l'allié en (0,0).
+	// L'ennemi en (24,5) est à 29 de l'allié en (0,0) : il peut l'atteindre.
 	const exposed = reached(29)
-	assert.ok(exposed.outcome.progress === 3 && crow(exposed.finalCell, { x: 0, y: 0 }) === 8, `exposed: ${exposed.key}`)
-	const safe = reached(28)
-	assert.ok(safe.finalCell.x > 6, `out of its reach: toward the firing zone, ${safe.key}`)
+	assert.ok(exposed.step.finalCell.x > 6 && exposed.step.outcome.progress === 3, `toward the firing zone (before: toward the ally), ${exposed.step.key}`)
+	assert.ok(!exposed.lines.some((line) => line.startsWith("[Book] support walk")), exposed.lines.join("\n"))
+	const wounded = reached(29, 100)
+	assert.ok(crow(wounded.step.finalCell, { x: 0, y: 0 }) === 8, `wounded: toward the cure range, ${wounded.step.key}`)
+	assert.ok(wounded.lines.includes("[Book] support walk: ally #7 missing 200"), wounded.lines.join("\n"))
+})
+
+// Fiche 130 : seule l'aide que le tour 1 sait lancer trace la zone. Un casque (bouclier, cibles alliées) n'est jamais lancé sur un allié au
+// tour 1 : avec lui seul, un allié blessé n'ouvre aucune zone (avant : ses cases traçaient la zone sans qu'aucune action n'y rapporte).
+test("support walk (fiche 130): a shield chip alone traces no support zone, even for a wounded ally", () => {
+	const progressByCell = (run) => new Map(noShot(run).map((step) => [step.finalCell.id, step.outcome.progress]))
+	let w = supportWorld()
+	const reference = progressByCell(planBeam(w.me, w.context, w.profile, { depth: 1 }))
+	w = supportWorld({ chips: [chip(21, "helmet", 3, 3, [shieldFeature(6, 15, 15, 2, 30)])] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
+	assert.deepEqual(progressByCell(run), reference, "the walk of a leek alone")
+	assert.ok(run.result.best.steps[0].finalCell.x > w.me.cell.x, run.result.best.steps[0].key)
 })
 
 test("support walk (fiche 126): the zone follows the launch pattern and the line of sight of the chip", () => {
