@@ -950,3 +950,19 @@ _apres("139", id="140", slug="zone-de-tir-par-ennemi", couloir="FSC", prio="P1",
 	titre="Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas",
 	par="Non : même couloir, une fiche à la fois.", dep=["137", "138", "139", "314"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("140")["etat"] = "fait"
+# ---------------------------------------------------------------- Audit des effets (question 25) : fiches 141 à 145
+_apres("140", id="141", slug="lancer-legal-et-cibles-exactes", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Lancer légal et cibles exactes : un seul prédicat dit où un item se lance et quels effets atteignent quelle entité",
+	par="Non : même couloir, une fiche à la fois.", dep=["140"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("141", id="142", slug="soins-vie-et-protections-selon-le-moteur", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Soins, vie et protections selon les formules du moteur : un seul lecteur, pour moi, mes bulbes, mes alliés et l'ennemi",
+	par="Non : part de la branche de la 141.", dep=["141"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("142", id="143", slug="effets-de-caracteristique-sur-la-duree", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="L",
+	titre="Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus",
+	par="Non : part de la branche de la 142.", dep=["141", "142"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("143", id="144", slug="deplacements-par-effet", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+	titre="Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi",
+	par="Non : part de la branche de la 143.", dep=["141"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("144", id="145", slug="zone-multi-cibles-et-effets-rares", couloir="FSC", prio="P3", moteur="opus", effort="high", taille="M",
+	titre="Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs)",
+	par="Non : part de la branche de la 144.", dep=["141", "142"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

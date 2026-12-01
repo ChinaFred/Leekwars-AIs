@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-81 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+86 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -121,6 +121,11 @@ P3 : à décider sur mesures, gain non démontré.
 | [138](138-progres-sur-une-etape-qui-tire.md) | Le progrès compte aussi sur une étape qui tire : à score égal, Kassbi ne recule plus après ses tirs sans raison | P1 | Opus | `xhigh` | non | 137 | S | fait |
 | [139](139-cout-du-niveau-1-par-cible.md) | Le coût du niveau 1 quand des invocations presque mortes deviennent des cibles : mesurer par cible, puis réduire sans changer le choix | P1 | Opus | `xhigh` | oui | 135, 137 | M | fait |
 | [140](140-zone-de-tir-par-ennemi.md) | Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas | P1 | Opus | `xhigh` | non | 137, 138, 139, 314 | M | fait |
+| [141](141-lancer-legal-et-cibles-exactes.md) | Lancer légal et cibles exactes : un seul prédicat dit où un item se lance et quels effets atteignent quelle entité | P1 | Opus | `xhigh` | non | 140 | L | à faire |
+| [142](142-soins-vie-et-protections-selon-le-moteur.md) | Soins, vie et protections selon les formules du moteur : un seul lecteur, pour moi, mes bulbes, mes alliés et l'ennemi | P1 | Opus | `xhigh` | non | 141 | L | à faire |
+| [143](143-effets-de-caracteristique-sur-la-duree.md) | Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus | P2 | Opus | `xhigh` | non | 141, 142 | L | à faire |
+| [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | à faire |
+| [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
