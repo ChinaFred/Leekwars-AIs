@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Journal : sous le quota du moteur (500 000 caractères par éleveur), les lignes que lit l'analyse vont jusqu'au dernier tour ; J6 d'éleveur : journal fini au tour 43 (fiche 313).
 - 2026-12-01 — Budget : plus de ligne `RAM:` ; la lire fait parcourir le tas au moteur (~0,3 s pour 1 op), calcul non payé du budget de 15 s par combat qui neutralise Kassbi et ses bulbes (fiche 313).
 - 2026-12-01 — Bulbes : un tour mortel coûte ce que le bulbe vaut encore × 0,24 (risque mesuré), une fois par enchaînement ; J5.2 rejoué : fins vides sur case mortelle 32 -> 12 (fiche 132).
 - 2026-12-01 — Livre : ma perte attendue ne dépasse plus mes PV, la mort se paie à part ; 55154104 T10 : Kassbi tire double_gun ×3 au lieu de fuir sans tirer (fiche 131).
@@ -52,7 +53,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : les bottes prêtes de l'ennemi élargissent ses cases de tir ; un corps allié qu'il tue d'abord ne bouche plus sa vue ni son chemin (fiche 210).
 - 2026-11-30 — Livre : PV du tour simulé suivant moins 0,8 du danger exposé (J2 : 0,82) au lieu de 0,5 ; journal : part du danger de chaque ennemi sur la case retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).
-- 2026-11-30 — Tour : après 3 tours passifs, le livre joue toujours ; l'approche passive, qui marchait sans un PT à sa place, est retirée.
+- 2026-11-30 — Tour : après 3 tours passifs le livre joue toujours (approche passive retirée) ; Paroles : salutation en fin de tour avec un PT libre, le tour 1 garde ses 10 PT.
 - 2026-11-30 — Livre : le progrès d'un tour sans tir se compte en pas de marche vers la zone de tir, plus à vol d'oiseau vers l'ennemi (contourner un mur avance).
 - 2026-11-30 — Livre : au tour 1, un éclaireur (l'avance sans tir la plus longue) est développé en plus des 5 plans : une approche par le danger qui tire au tour 2 est jugée.
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).
@@ -99,7 +100,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Repli (plan B) : tire sur les dégâts nets du bouclier de la cible et ne lance plus une salve entièrement absorbée ; aucun changement contre une cible sans bouclier.
 - 2026-11-30 — Observation : passivité et duel comptent les cibles seules (un bulbe qui n'a jamais pu me toucher ne fixe plus la distance de passivité ni ne masque la baisse des PV du poireau).
 - 2026-11-30 — Coffre : plus de fuite avant le plan (le score choisit la case avec le forfait du coffre) ; `planBeam` écrit la cause de ses retours nuls (`[Book] no beam`).
-- 2026-11-30 — Paroles : la salutation se dit en fin de tour avec un PT non utilisé (reportée sinon) ; le plan du tour 1 dispose de 10 PT (avant 9).
 - 2026-11-30 — Carte de danger : une puce ennemie prête à son prochain tour (recharge du moteur ≤ 1, ex. Venin relancé) reste comptée.
 - 2026-11-30 — Livre : entre deux étapes gagnantes, celle dont le jet minimal tue passe devant (puis moindre danger, marge), non la moins chère en PT ; magnum + magnum devant magnum + protéine.
 - 2026-11-30 — Livre : au tour joué, l'étape qui tue le dernier ennemi avec la marge passe devant toute autre (soin, invocation, attente) ; recherche arrêtée au niveau 1 ; marqueur `won` au journal.

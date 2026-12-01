@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 12
-import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
+// file version: 13
+import { log, LOG_CONTEXT } from "./Logger.js"
 
 /**
  * Rapport d'erreur structuré (JSON) via le contexte ERROR, sur le canal `Debug.log` comme avant ; le contexte
@@ -81,12 +81,10 @@ export function formatOperationsLine(operations: number | null | undefined, maxO
  * Aucune ligne de RAM (fiche 313) : lire `System.usedRAM` fait parcourir au moteur tout le tas du contexte (`PolyglotEntityAI.getUsedRAM`,
  * « ~2 ms par Mo », 126 à 163 Mo en J6) pour 1 opération ; ce calcul que les opérations ne paient pas compte dans le budget de 15 s par
  * combat (`chargeUnexplainedTime`) dont l'épuisement neutralise l'IA et tous ses bulbes jusqu'à la fin du combat (`too_much_ops`).
+ * Ligne essentielle : elle sort jusqu'à la dernière manche même quand le journal du combat approche du quota (`openJournalTurn`).
  */
 export function logTurnOperations(): void {
-	try {
-		if (!isLogEnabled(LOG_CONTEXT.OPERATIONS)) {
-			return
-		}
+	log(() => {
 		let operations: number | undefined
 		let maxOperations: number | undefined
 		try {
@@ -95,10 +93,8 @@ export function logTurnOperations(): void {
 		} catch (_error) {
 			// System indisponible (hors jeu) : valeurs par défaut.
 		}
-		log(formatOperationsLine(operations, maxOperations), LOG_CONTEXT.OPERATIONS)
-	} catch (_error) {
-		// Un log de diagnostic ne doit jamais interrompre le tour.
-	}
+		return formatOperationsLine(operations, maxOperations)
+	}, LOG_CONTEXT.OPERATIONS, { essential: true })
 }
 
 /** Compteur d'opérations du jeu ; 0 hors jeu (`System` absent). */

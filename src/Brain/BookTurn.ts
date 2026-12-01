@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 41
+// file version: 42
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -14,7 +14,7 @@ import { livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
-import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
+import { log, LOG_CONTEXT, openJournalTurn, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { designatedOf, followerOrder } from "../Team/BulbObjectives.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
@@ -29,6 +29,15 @@ const FILE = "src/Brain/BookTurn.ts"
 
 function operations(): number {
 	return typeof System === "undefined" ? 0 : System.operations
+}
+
+/** Tours d'un combat si `Fight.MAX_TURNS` manque (tests, banc) : moteur leek-wars-generator, `State.MAX_TURNS` = 64. */
+const MAX_TURNS_FALLBACK = 64
+
+/** `Fight.MAX_TURNS` (entier > 0), sinon `MAX_TURNS_FALLBACK`. */
+function fightMaxTurns(): number {
+	const max: unknown = Fight.MAX_TURNS
+	return typeof max === "number" && Number.isInteger(max) && max > 0 ? max : MAX_TURNS_FALLBACK
 }
 
 /**
@@ -55,13 +64,18 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 	setBulbTurnLogging(false)
 	withErrorReporting(FILE, "turn", () => {
 		const me = Fight.me
+		// Alliés du tour, lus avant la première ligne du journal : budget du journal, puis chef élu.
+		const members = guarded(FILE, "teamMembers", () => teamMembers()) ?? []
+		// Budget du journal sur le combat (fiche 313) : manche du tour (mes bulbes y jouent ensuite) ; les poireaux de mon éleveur, chacun
+		// avec son IA, se partagent son quota.
+		openJournalTurn(Fight.turn, fightMaxTurns(), members.filter((member) => member.ours && !member.summon).length)
 		log(`\n=== KASSBI BOOK TURN START ===`, LOG_CONTEXT.SYSTEM)
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
 		startTurnSpeech()
 		// Chef élu ce tour (règle déterministe sur l'état visible) : un suiveur relaie son ordre à ses bulbes, le chef publie le sien en fin de tour.
-		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
+		const leaderId = guarded(FILE, "electLeader", () => electLeader(members))
 		const leading = leaderId === null || leaderId === me.id
 		// Avant `observeTurn` : il ouvre le tour dans l'historique, `lastDealt` serait alors celui du tour qui commence (0).
 		const dealtLastTurn = actionHistory.lastDealt
@@ -124,7 +138,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				publishOrders(orders, source)
 			})
 		}
-		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM)
+		// Ligne essentielle : `FightSummary` tient pour interrompu un tour du poireau qui a des lignes sans elle.
+		log(`=== KASSBI BOOK TURN END ===\n`, LOG_CONTEXT.SYSTEM, { essential: true })
 		// Fin de mon tour, lue par la ligne `[Bulb] … ops` de mes bulbes (`leader ended at`).
 		noteLeekTurnEnd()
 		logTurnOperations()

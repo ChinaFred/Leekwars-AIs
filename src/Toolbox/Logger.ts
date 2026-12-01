@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -16,6 +16,8 @@
 //   `Debug.log(valeur, couleur)` n'est pas non plus confirmée par la doc TypeScript (voir `emit`).
 // - `log` ne lève jamais (configuration absente, texte non chaîne, console indisponible, texte paresseux qui lève).
 // - Tour d'un bulbe (`setBulbTurnLogging`, fiche 309) : seules sortent les erreurs et les lignes `essential`.
+// - Budget du journal sur le combat (fiche 313, `openJournalTurn`) : une ligne ordinaire ne sort que si elle laisse la place des lignes
+//   essentielles de toutes les manches restantes ; erreurs et lignes `essential` sortent toujours.
 
 /** Ensemble fermé des contextes de log. Les valeurs sont stables (utilisables comme clés de configuration). */
 export const LOG_CONTEXT = {
@@ -81,7 +83,11 @@ export interface LogOptions {
 	color?: number
 	/** Canal de sortie : « console » (défaut) ou « debug » (`Debug.log`, utilisé par les rapports d'erreur). */
 	sink?: "console" | "debug"
-	/** Ligne gardée au tour d'un bulbe (`setBulbTurnLogging`) : `[Book] chosen`, `[Bulb] … ops`, `[Team] bulb #…`. */
+	/**
+	 * Ligne que lit l'analyse, gardée au tour d'un bulbe (`setBulbTurnLogging`) et jusqu'à la dernière manche quand le journal du combat
+	 * approche du quota (`openJournalTurn`) : `[Book] chosen`, `[Bulb] … ops`, `[Team] bulb #…`, `[Team] objective #…`, `[History]`,
+	 * `=== KASSBI BOOK TURN END ===`, `Operations:`.
+	 */
 	essential?: boolean
 }
 
@@ -95,6 +101,69 @@ let bulbTurn = false
 /** Ouvre (vrai) ou ferme (faux) le journal réduit du tour d'un bulbe. */
 export function setBulbTurnLogging(enabled: boolean): void {
 	bulbTurn = enabled === true
+}
+
+/**
+ * Quota du journal (moteur leek-wars-generator, `FarmerLog.MAX_LENGTH`) : 500 000 caractères par ÉLEVEUR et par combat ; au-delà, une
+ * marque `TOO_MUCH_DEBUG` et plus aucune ligne. L'API n'en donne pas la taille : ce module compte ce qu'il écrit (fiche 313).
+ */
+export const JOURNAL_QUOTA = 500000
+
+/** Caractères comptés par ligne en plus de son texte (`FarmerLog.addLog` : `addSize(20 + message.length())`). */
+export const JOURNAL_LINE_COST = 20
+
+/**
+ * Budget du journal de ce module sur le combat (fiche 313). Les poireaux d'un éleveur partagent son quota, chacun avec son IA, et aucun
+ * ne voit ce qu'écrivent les autres : ce module en prend une part égale (`journalShare`). Les bulbes jouent dans le module de leur
+ * invocateur : leurs lignes comptent ici. `written` : caractères écrits (comptés comme le moteur) ; `turn` : manche ouverte (`Fight.turn`) ;
+ * `turnsLeft` : manches restantes, celle-ci comprise ; `roundEssential` : lignes essentielles écrites dans cette manche ;
+ * `essentialPerRound` : la plus grosse manche essentielle finie ; `leeks` : 0 tant qu'aucune manche n'est ouverte (aucun budget).
+ */
+const journal = { leeks: 0, turn: 0, turnsLeft: 0, written: 0, roundEssential: 0, essentialPerRound: 0 }
+
+function resetJournal(): void {
+	journal.leeks = 0; journal.turn = 0; journal.turnsLeft = 0; journal.written = 0; journal.roundEssential = 0; journal.essentialPerRound = 0
+}
+
+/** Part du quota de l'éleveur pour ce module : `JOURNAL_QUOTA` / ses poireaux en combat (au moins un). */
+export function journalShare(leeks: number): number {
+	return JOURNAL_QUOTA / Math.max(1, leeks)
+}
+
+/** Place gardée aux lignes essentielles : manches restantes (celle-ci comprise) × la plus grosse manche essentielle vue. */
+export function journalReserve(turnsLeft: number, essentialPerRound: number): number {
+	return Math.max(0, turnsLeft) * essentialPerRound
+}
+
+/**
+ * Ouvre la manche `turn` du budget (début du tour du poireau, `BookTurn.ts`, une fois par manche ; ses bulbes jouent ensuite dans la
+ * même manche) : `maxTurns` (`Fight.MAX_TURNS`), `leeks` : poireaux de mon éleveur (le plus grand nombre vu reste : la part est fixée au
+ * premier tour). En combat, `Fight.turn` croît d'un tour du poireau au suivant : un tour qui ne dépasse pas la manche ouverte commence
+ * un autre combat (tests, banc de rejeu), compteurs remis à zéro.
+ */
+export function openJournalTurn(turn: number, maxTurns: number, leeks: number): void {
+	if (turn <= journal.turn) resetJournal()
+	journal.essentialPerRound = Math.max(journal.essentialPerRound, journal.roundEssential)
+	journal.roundEssential = 0
+	journal.turn = turn
+	journal.turnsLeft = Math.max(1, maxTurns - turn + 1)
+	journal.leeks = Math.max(journal.leeks, leeks, 1)
+}
+
+/** État du budget du journal (diagnostic, tests). */
+export function journalState(): { readonly written: number; readonly share: number; readonly reserve: number } {
+	return {
+		written: journal.written,
+		share: journalShare(journal.leeks),
+		reserve: journalReserve(journal.turnsLeft, Math.max(journal.essentialPerRound, journal.roundEssential))
+	}
+}
+
+/** Vrai si une ligne ordinaire de `size` caractères laisse la réserve des lignes essentielles ; toujours vrai sans manche ouverte. */
+function journalRoom(size: number): boolean {
+	if (journal.leeks === 0) return true
+	const reserve = journalReserve(journal.turnsLeft, Math.max(journal.essentialPerRound, journal.roundEssential))
+	return journal.written + size + reserve <= journalShare(journal.leeks)
 }
 
 /** Configuration de journalisation d'un poireau : un drapeau par contexte, tous actifs par défaut. */
@@ -160,6 +229,8 @@ export function isLeekLoggingInstalled(): boolean {
  */
 export function initLeekLogging(config?: LogConfig | LogFlags | null): LogConfig {
 	installed = true
+	// Installée au chargement du module, donc au début du combat : budget du journal neuf.
+	resetJournal()
 	if (config instanceof LogConfig) {
 		currentConfig = config
 	} else if (config !== null && config !== undefined && typeof config === "object") {
@@ -170,9 +241,10 @@ export function initLeekLogging(config?: LogConfig | LogFlags | null): LogConfig
 	return currentConfig
 }
 
-/** Réinitialise : nouvelle configuration par défaut, tous contextes actifs (utile aux tests). */
+/** Réinitialise : nouvelle configuration par défaut, tous contextes actifs, budget du journal neuf (utile aux tests). */
 export function resetLeekLogging(): LogConfig {
 	installed = false
+	resetJournal()
 	currentConfig = new LogConfig()
 	return currentConfig
 }
@@ -182,10 +254,13 @@ export function getLogConfig(): LogConfig {
 	return currentConfig
 }
 
-/** Vrai si le contexte est actif ; permet d'éviter une boucle ou un calcul coûteux avant `log`. Ne lève jamais. */
+/**
+ * Vrai si le contexte est actif ; permet d'éviter une boucle ou un calcul coûteux avant `log`. Faux, sauf pour `ERROR`, au tour d'un
+ * bulbe et quand le budget du journal ne laisse plus la place d'une ligne ordinaire. Ne lève jamais.
+ */
 export function isLogEnabled(context: LogContext): boolean {
 	try {
-		return (!bulbTurn || context === LOG_CONTEXT.ERROR) && currentConfig.isEnabled(context)
+		return (context === LOG_CONTEXT.ERROR || (!bulbTurn && journalRoom(JOURNAL_LINE_COST))) && currentConfig.isEnabled(context)
 	} catch (_error) {
 		return false
 	}
@@ -258,13 +333,23 @@ export function cutOperations(): string {
 
 /**
  * Fonction unique de sortie. Si `context` est actif, `text` (ou son évaluation, si c'est une fonction)
- * est émis sans modification ; sinon rien n'est affiché ni évalué. Ne lève jamais.
+ * est émis sans modification ; sinon rien n'est affiché ni évalué. Une ligne ordinaire (ni `ERROR` ni `essential`) ne sort que si
+ * le budget du journal lui laisse la place (`journalRoom`) ; sans la place d'une ligne vide, son texte n'est pas évalué. Ne lève jamais.
  */
 export function log(text: LogText, context: LogContext, options?: LogOptions): void {
 	try {
-		if (!currentConfig.isEnabled(context) || (bulbTurn && context !== LOG_CONTEXT.ERROR && options?.essential !== true)) {
+		const essential = context === LOG_CONTEXT.ERROR || options?.essential === true
+		if (!currentConfig.isEnabled(context) || (!essential && (bulbTurn || !journalRoom(JOURNAL_LINE_COST)))) {
 			return
 		}
+		const value = typeof text === "function" ? text() : text
+		// Taille comptée par le moteur : `console.log` lui passe `String(valeur)` (prélude `JS_CONSOLE_SETUP`), plus 20 par ligne.
+		const size = JOURNAL_LINE_COST + String(value).length
+		if (!essential && !journalRoom(size)) {
+			return
+		}
+		journal.written += size
+		if (essential) journal.roundEssential += size
 		let effective = options
 		const rgb = defaultColorOf(context)
 		if (rgb !== null && options?.color === undefined) {
@@ -274,7 +359,7 @@ export function log(text: LogText, context: LogContext, options?: LogOptions): v
 				effective = { ...options, color }
 			}
 		}
-		emit(typeof text === "function" ? text() : text, effective)
+		emit(value, effective)
 	} catch (_error) {
 		// Un log de diagnostic ne doit jamais interrompre le tour.
 	}
