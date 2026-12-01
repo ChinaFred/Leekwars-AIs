@@ -103,6 +103,26 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J6.1 (1er décembre, agent `stratege`)
+
+27 combats (23 seul : 19 V, 4 D dont 3 contre SpaceGame à 920-930 ; 4 d'éleveur : 3 V, 1 D). Corrigé par le talent : 19 pour 19,0 attendus.
+- **Dépassement de 55167566 T17** : limite de 3 M d'opérations du tour (pas le budget de temps ; l'IA rejoue au T18, mais son exécution y est
+  arrêtée à 99 %). Défaut ancien (J5.2 l'aurait eu) : le livre ne contrôle son plafond que toutes les 64 unités (`BookBudget.tick`), quatre
+  travaux ne comptent aucune unité (`selectTop`, `bulbsRound`/`playSimBulb`, `bestSummon`, `bestRetreat`/`withFreed` : jusqu'à 190 640
+  sans contrôle), et la fin de tour après une coupure n'est pas réservée (`BOOK_END_MARGIN` 100 000 sans effet à 3 M). Correction chiffrée :
+  contrôle à chaque unité, unités dans ces quatre travaux, marge max(100 000 ; maximum / 12).
+- Panne de temps : aucune en J6.1 (1 seul combat de plus de 50 tours, journal complet jusqu'au bout) ; aucune erreur de chargement.
+- Coupures en hausse (Kassbi seul 25 %, éleveur 45 %, Poireautecteur 71 %) : surtout les adversaires (carte de danger médiane 266 000 contre
+  180 000), pas le code (+0,4 % de J6 à J6.1 sur les mêmes états).
+- Bulbes : morts après un tour vide 1,7 % (4,1 %) ; 133 : invocations avec un bulbe vivant 56 % → 34 %, remplacées par des étincelles.
+- Poireautecteur : PT employés 22,9 % (14,8 %), soin sur Kassbi 9,6 PV par tour (16,8).
+
+Failles : (N1) **avancée exposée sans tir** contre un ennemi qui garde sa distance (sa réaction à mon approche n'est pas modélisée :
+`advanceSteps`, `moverByAdvance`) ; alternative : deux mondes au tour simulé 2, « il reste » et « il garde sa distance », pesés par sa part
+observée de reculs après mon approche. (N2) **Kassbi blessé quitte la portée de soin de Poireautecteur** (46 % des tours ; défaite 55167577 :
+un bandage le gardait en vie) : le faisceau ne simule que mes bulbes après mon tour ; alternative : simuler aussi le soin d'un poireau allié
+soigneur (sa portée, sa puce prête) dans `nextState`.
+
 ## Erreurs de chargement « does not provide an export named » (1er décembre, diagnostic)
 
 Moteur public (leek-wars-generator, commit 1d86fdf) : chaque `.ts` importé est transpilé sur le site au 1er tour (`ts.transpileModule`,
