@@ -906,3 +906,10 @@ _apres("132", id="133", slug="valeur-du-second-bulbe", couloir="FSC", prio="P2",
 # ---------------------------------------------------------------- J6.1 déployé (313, 133)
 for _i in ("313", "133"):
 	_fiche(_i)["etat"] = "fait"
+# ---------------------------------------------------------------- J7 : découpage des gros fichiers (décision de l'éleveur, pas de .js)
+_apres("133", id="134", slug="decoupage-des-gros-fichiers-du-livre", couloir="FSC", prio="P1", moteur="opus", effort="high", taille="L",
+	titre="Découper les gros fichiers du livre (BookBeam, BookPlanner, CombatBook) en modules de 50 Ko au plus",
+	par="Non : même couloir, une fiche à la fois.", dep=["133"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("215", id="216", slug="decoupage-des-gros-fichiers-de-la-carte", couloir="ENN", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus",
+	par="Non : même couloir, une fiche à la fois.", dep=["215"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-71 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+73 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -115,6 +115,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [131](131-tir-perdu-avec-la-perte-apprise.md) | Avec la perte attendue apprise, une chaîne qui tire ne perd plus devant une fuite sans tir | P1 | Opus | `xhigh` | non | 116 | S | fait |
 | [132](132-cout-de-mort-d-un-bulbe.md) | Un bulbe ne meurt plus pour rien : sa mort coûte ce qu'il vaut encore | P1 | Opus | `xhigh` | non | 129, 131 | M | fait |
 | [133](133-valeur-du-second-bulbe.md) | Un deuxième bulbe vaut aussi son soin selon le besoin restant, et son caillou après le bouclier de la cible | P2 | Opus | `xhigh` | non | 124, 309, 132 | S | fait |
+| [134](134-decoupage-des-gros-fichiers-du-livre.md) | Découper les gros fichiers du livre (BookBeam, BookPlanner, CombatBook) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 133 | L | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -135,6 +136,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [213](213-camp-des-entites-et-battle-royale.md) | Le camp de chaque entité lu par le jeu, battle royale comprise | P2 | Opus | `high` | non | 208, 212 | M | fait |
 | [214](214-deplacement-ennemi-selon-ses-approches.md) | L'ennemi simulé avance selon ses approches observées, pas selon son seul dernier tour | P1 | Opus | `xhigh` | non | 114, 123 | M | fait |
 | [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | fait |
+| [216](216-decoupage-des-gros-fichiers-de-la-carte.md) | Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 215 | M | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
