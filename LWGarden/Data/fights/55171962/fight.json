@@ -1,0 +1,604 @@
+{
+ "id": 55171962,
+ "date": 1796138754,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 69058,
+   "name": "PsyKeDiLeek",
+   "level": 7,
+   "talent": 105,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 79061,
+   "name": "leekixs",
+   "level": 7,
+   "talent": 71,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 74173,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "74173": {
+   "id": 74173,
+   "name": "zynhixs",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 5,
+  "win": 1,
+  "season": "christmas",
+  "leeks1": [
+   {
+    "id": 69058,
+    "name": "PsyKeDiLeek",
+    "dead": false,
+    "tb": 101,
+    "td": 4,
+    "resources": {
+     "193": 1
+    },
+    "talent": 89,
+    "talent_gain": 1,
+    "xp": 52,
+    "cur_xp": 1553,
+    "next_xp": 1929,
+    "prev_xp": 1507,
+    "level": 8,
+    "money": 228,
+    "appearance": 1,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 79061,
+    "name": "leekixs",
+    "dead": true,
+    "td": -13,
+    "resources": {},
+    "talent": 72,
+    "talent_gain": -1,
+    "xp": 12,
+    "cur_xp": 1415,
+    "next_xp": 1507,
+    "prev_xp": 1140,
+    "level": 7,
+    "money": 53,
+    "appearance": 1,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   11
+  ],
+  "flags2": [
+   1,
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 559207132,
+ "team1_name": "PsyKeDiLeek",
+ "team2_name": "leekixs",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 0,
+    "level": 7,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 118,
+    "strength": 20,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 20,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "PsyKeDiLeek",
+    "cellPos": 456,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [
+      1,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 1,
+    "level": 7,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 150,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 30,
+    "resistance": 94,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "leekixs",
+    "cellPos": 539,
+    "farmer": 74173,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [
+      3
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "0": 1,
+    "10": 1,
+    "19": 1,
+    "20": 2,
+    "22": 1,
+    "24": 2,
+    "53": 1,
+    "57": 1,
+    "67": 1,
+    "72": 1,
+    "74": 2,
+    "96": 2,
+    "98": 2,
+    "127": 2,
+    "130": 1,
+    "134": 2,
+    "150": 2,
+    "158": 1,
+    "177": 2,
+    "180": 2,
+    "183": 1,
+    "188": 2,
+    "196": 1,
+    "201": 1,
+    "213": 1,
+    "214": 2,
+    "219": 1,
+    "220": 1,
+    "224": 2,
+    "234": 1,
+    "238": 1,
+    "248": 1,
+    "251": 1,
+    "253": 2,
+    "278": 1,
+    "281": 1,
+    "283": 1,
+    "290": 2,
+    "292": 1,
+    "305": 1,
+    "313": 2,
+    "333": 2,
+    "336": 2,
+    "338": 2,
+    "345": 1,
+    "347": 2,
+    "352": 2,
+    "390": 2,
+    "392": 1,
+    "402": 1,
+    "416": 2,
+    "424": 1,
+    "428": 2,
+    "430": 1,
+    "441": 2,
+    "447": 1,
+    "460": 1,
+    "486": 1,
+    "513": 1,
+    "514": 1,
+    "518": 2,
+    "550": 1,
+    "556": 1,
+    "562": 2,
+    "564": 2,
+    "573": 1,
+    "596": 1,
+    "607": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    546,
+    [
+     474,
+     492,
+     510,
+     528,
+     546
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Hi!"
+   ],
+   [
+    203,
+    "Je suis né dans la terre, prêt à en découdre."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    601,
+    [
+     529,
+     547,
+     565,
+     583,
+     601
+    ]
+   ],
+   [
+    203,
+    "J'ai poussé à la dure, sous la pluie et le vent."
+   ],
+   [
+    203,
+    "Dès le potager, j'ai compris la loi du plus fort."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    551,
+    [
+     584,
+     567,
+     585,
+     568,
+     551
+    ]
+   ],
+   [
+    203,
+    "Mes racines ont appris à s'ancrer pour encaisser."
+   ],
+   [
+    203,
+    "On m'a arraché du sol, mais jamais du combat."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    501,
+    [
+     534,
+     517,
+     500,
+     483,
+     501
+    ]
+   ],
+   [
+    16,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    18,
+    1
+   ],
+   [
+    16,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    19,
+    1
+   ],
+   [
+    16,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    23,
+    1
+   ],
+   [
+    203,
+    "Je n'ai pas grandi pour finir dans une soupe."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    1002,
+    1
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    519,
+    [
+     519
+    ]
+   ],
+   [
+    12,
+    6,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    11,
+    1
+   ],
+   [
+    12,
+    12,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    40,
+    2
+   ],
+   [
+    16,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    23,
+    1
+   ],
+   [
+    16,
+    539,
+    1
+   ],
+   [
+    101,
+    1,
+    16,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    10,
+    0,
+    517,
+    [
+     501,
+     483,
+     500,
+     517
+    ]
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ]
+  ],
+  "dead": {
+   "69058": false,
+   "79061": true
+  },
+  "ops": {
+   "0": 3970342
+  }
+ }
+}
