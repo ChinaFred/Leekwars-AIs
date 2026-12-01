@@ -42,7 +42,8 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
 - **Fuite sans tir** (`penalizeFleeNoShot`) : au tour 1, une étape à 0 dégât qui recule (plus loin à vol d'oiseau de l'ennemi visé, `retreat`) sans soin, bouclier, soutien d'allié ni invocation (un reste de bouclier n'exempte pas) perd `FLEE_NO_SHOT_WEIGHT` = 1,0 × les dégâts du meilleur tir non létal (rien si tout tir est létal). Non calibré. Case visée des puces de zone : « Puces de zone ».
 
 ### Score et poids
-`new LeekProfile(poids, agressivité du repli = 50)` configure une IA. Déclarations dans `Main/` : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts` et `Poireautecteur_Book.ts` déclarent chacun deux profils, `leekProfile` (le poireau) et `bulbProfile` (ses bulbes, `BULB_WEIGHTS`). Le premier profil construit installe la journalisation.
+`new LeekProfile(poids, agressivité du repli = 50)` configure une IA. Chaque fichier de `Main/` déclare deux profils, `leekProfile` (le poireau) et `bulbProfile` (ses bulbes, `BULB_WEIGHTS`) ; le premier profil construit installe la journalisation.
+- Poids par fichier (table ci-dessous) : colonne Kassbi : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts`, `GrosPoivreau_Book.ts` (combattant) ; colonne Poireautecteur : `Poireautecteur_Book.ts`, `Alcoleek_Book.ts` (soigneur) ; `Psumykedeleek_Book.ts` (booster) : colonne Kassbi, sauf `attack` appoint 0,4 et `allyBoost` prioritaire 1,5 ; aucun bouclier sur un allié (le livre n'en lance pas, fiche 126).
 - Chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`, `BookObjective.ts`) ; un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi). Le livre ne lit pas `fallbackAggression`. Les profils écrivent des niveaux nommés (`WeightLevels.ts`, fiche 310) : `survival: SURVIVAL.kamikaze` ; table : niveau puis valeur.
 - Soin et bouclier ne sont pas filtrés par des seuils de vie : permis si le profil l'autorise (`allowHealing`, `allowShielding`, vrais ; mon soin seulement s'il manque des PV), le score tranche. Score d'une étape = Σ poids × terme ; score d'un enchaînement = Σ `TURN_WEIGHTS[t]` × score de l'étape du tour t. Poids non calibrés :
 
@@ -188,7 +189,6 @@ Fichiers : `EnemyMemory.ts` et ses modules (README), `EnemyProfile.ts`, `EnemyBe
 - Les tests vérifient les écarts **documentés** de la carte, jamais exacte à 100 % : au plus `MAX_THREAT_WEAPONS` armes, sélection bornée des boosts, élagage des configurations de boosts dominées (exact ; aucune arme écartée pour une autre) (`tests/threat-map-equivalence.test.mjs`).
 
 ## Budgets d'opérations
-
 Parts de `System.maxOperations` (`OPS_BUDGET`, `src/Toolbox/Budgets.ts`, sauf mention). Politiques, non calibrées.
 
 | Constante | Valeur | Rôle |

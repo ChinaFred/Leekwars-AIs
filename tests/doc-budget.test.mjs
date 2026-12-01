@@ -72,3 +72,11 @@ test("le tableau des poids correspond au code", () => {
 	assert.deepEqual(table.Kassbi, declaredWeights("src/Main/Kassbi_Book.ts", LEVELS))
 	assert.deepEqual(table.Poireautecteur, declaredWeights("src/Main/Poireautecteur_Book.ts", LEVELS))
 })
+
+test("les IA des autres poireaux déclarent les poids que dit la stratégie", () => {
+	const table = weightTable()
+	assert.deepEqual(declaredWeights("src/Main/Kassbi_Subordinate.ts", LEVELS), table.Kassbi)
+	assert.deepEqual(declaredWeights("src/Main/GrosPoivreau_Book.ts", LEVELS), table.Kassbi)
+	assert.deepEqual(declaredWeights("src/Main/Alcoleek_Book.ts", LEVELS), table.Poireautecteur)
+	assert.deepEqual(declaredWeights("src/Main/Psumykedeleek_Book.ts", LEVELS), { ...table.Kassbi, attack: LEVELS.ATTACK.appoint, allyBoost: LEVELS.ALLY_BOOST.prioritaire })
+})

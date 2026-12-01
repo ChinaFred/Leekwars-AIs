@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — IA : trois points d'entrée de plus, GrosPoivreau (combattant, poids de Kassbi), Alcoleek (soigneur, poids de Poireautecteur), Psumykedeleek (booster : boost d'allié 1,5, attaque 0,4).
 - 2026-12-01 — Équipe : le faisceau compte le soin d'un poireau allié soigneur (0,94 × son soin) quand ma case finale est à sa portée ; J6.1 rejoué : 4 tours de Kassbi changés sur 40 (fiche 136).
 - 2026-12-01 — Livre : un ennemi que Kassbi presse peut garder sa distance ; son tour 2 compte aussi ce monde, pesé par ses reculs (a priori 38 %) ; J6.1 : 6 tours sur 176 changés (fiche 217).
 - 2026-12-01 — Marche : chaque pas compte vers chaque zone (tir, soutien de chaque allié), pesé par ce qu'elle rapporte ; J5.2 sans ordre : Poireautecteur vers Kassbi blessé 12 fois, 0 loin (137).
@@ -31,8 +32,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : mes coups de zone (éclair) comptent les PV qu'ils retirent à mes alliés et bulbes voisins de la cible, et le tir sans cet item est lu ; J5.1 : 1 éclair sur 31 (fiche 128).
 - 2026-11-30 — Danger : la carte rend à la demande les PV qu'un coup ennemi sur ma case ôte à mes entités amies voisines (collatéral), hors du danger ; aucune décision ne le lit encore (fiche 215).
 - 2026-11-30 — Équipe : code des plans d'alliés et de la réserve du chef supprimé (sans appelant depuis la fiche 304) ; décisions inchangées, 0 tour changé au banc (fiche 305).
-- 2026-11-30 — Journal : le tour d'un bulbe n'écrit plus que sa cible, son choix, ses opérations et ses erreurs ; J4 : 3 476 caractères par tour de bulbe, 251 après (fiche 309).
-- 2026-11-30 — Livre : le caillou d'un bulbe invoqué ne compte qu'à partir de son premier tour au contact d'un ennemi ; 8e bulbe à 15 cases : 3,5 au lieu de 8,8 (fiche 309).
+- 2026-11-30 — Bulbes : caillou compté dès le premier tour au contact (8e bulbe à 15 cases : 3,5 au lieu de 8,8) ; journal du bulbe réduit à cible, choix, ops, erreurs (3 476 -> 251 car./tour) (309).
 - 2026-11-30 — Livre : aux tours simulés, l'ennemi avance de son avance nette observée (2 derniers tours, 0 à ses PM), plus de tous ses PM après une approche ni de recul simulé (fiche 214).
 - 2026-11-30 — Livre : la marche vers la zone de tir contourne la zone d'un coffre vivant ; 55129193 : Kassbi ne reste plus 64 tours sur la même case (fiche 127).
 - 2026-11-30 — Livre : la marche d'un soigneur vise aussi la portée de ses soins sur un allié blessé ou exposé, la zone la plus proche au même poids (fiche 126).
