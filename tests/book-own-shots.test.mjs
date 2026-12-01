@@ -10,7 +10,8 @@ globalThis.Effect = {
 }
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
-const { CombatBook, SHAPE, bookItemOf } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { CombatBook, SHAPE } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { bookItemOf } = await import("../dist/Classes/Plannification/BookItem.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")

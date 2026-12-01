@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
 	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
 	strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { BookItem, CombatBook, bookItemOf, inertOf, withSplashItems } from "./CombatBook.js"
+import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
+import { CombatBook } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
 /**

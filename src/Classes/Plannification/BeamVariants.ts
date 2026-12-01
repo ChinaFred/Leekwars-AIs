@@ -1,0 +1,214 @@
+// @version:5.8
+// file version: 2
+import type { BoostItem, Buff, Catalog, SupportItem } from "./BookCatalog.js"
+import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
+import { type CombatTable, SHAPE } from "./CombatBook.js"
+import { MODIFIER_ON_CASTER, countsEntity, featuresOf } from "../Context/ShotPlan.js"
+import { allyBoostValue } from "./AllySupport.js"
+import {
+	type AllyAid, type AllyTarget, type BeamEnv, IDLE_BOOST_SHOT_WEIGHT, type PreparedVariant, type SimEnemy, type SimState, type Variant
+} from "./BeamTypes.js"
+import { wisdomOf } from "./BeamFacts.js"
+
+/**
+ * Ce que le tour peut lancer en plus du tir : variantes de boost (`boostVariants`) préparées pour la lecture de la table
+ * (`prepareVariants`, crédit d'un boost sans tir `idleBoostCredit`), soins et boucliers sur moi (`supportSubsets`), soutiens d'allié
+ * (`allyAidsOf`).
+ */
+
+/**
+ * Effet d'une puce de soin ou de bouclier qui atteint un allié autre que moi (moteur `Attack.filterTarget` : bit des alliés, sorte de
+ * l'entité, `summoned` pour un bulbe ; `ON_CASTER` : le lanceur seul). Cibles ou modificateurs illisibles (objets factices) : il l'atteint.
+ */
+function aidsAlly(chip: Chip, summoned: boolean): boolean {
+	return featuresOf(chip).some((feature) => {
+		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+		return (modifiers & MODIFIER_ON_CASTER) === 0 && countsEntity(Number.isInteger(feature.targets) ? feature.targets : -1, true, summoned)
+	})
+}
+
+/**
+ * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur (ni bouclier) × poireau allié
+ * blessé que ses effets atteignent (`aidsAlly`), puis puce de boost × poireau allié de valeur positive (`allyBoostValue`, lanceur `caster`).
+ * Un bouclier d'allié n'est pas une option. `ready` : puce prête ; `permitted` : soutien gardé (zone de soutien de la marche : soins seuls).
+ */
+export function allyAidsOf(
+	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
+	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean
+): AllyAid[] {
+	const aids: AllyAid[] = []
+	for (const support of catalog.supports) {
+		if (!support.heals || support.shields || !ready(support.chip)) continue
+		for (const ally of allies) {
+			if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
+				aids.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+			}
+		}
+	}
+	const byChip = new Map<Chip, BoostItem[]>()
+	for (const boost of catalog.boosts) {
+		if (!ready(boost.chip)) continue
+		const items = byChip.get(boost.chip)
+		if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
+	}
+	for (const [chip, items] of byChip) {
+		for (const ally of allies) {
+			if (!permitted(ally, "boost")) continue
+			const value = allyBoostValue(ally.entity, items, caster)
+			if (value > 0) aids.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
+		}
+	}
+	return aids
+}
+
+/**
+ * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined.
+ * Aucun seuil de PV : à PV bas, le danger exposé et le classement des tours mortels jugent la variante. Le bonus d'une arme simulé
+ * (`Buff.item`) ne compte pas comme effet actif : le moteur le cumule avec celui d'une puce.
+ */
+export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
+	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0 && buff.item === undefined)) return undefined
+	let best: BoostItem | undefined
+	for (const boost of env.catalog.boosts) {
+		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost > state.tp) continue
+		if (best === undefined || boost.gain > best.gain || (boost.gain === best.gain && boost.cost < best.cost)) best = boost
+	}
+	return best
+}
+
+/**
+ * Le meilleur boost de résistance (Solidification) ou de sagesse (Connaissance) PRÊT, ou undefined. Il ne sert qu'à amplifier un
+ * bouclier (résistance) ou un soin (sagesse) lancé APRÈS lui : proposé seulement si une puce de ce type est prête, permise par le
+ * profil et abordable avec les PT restants une fois le boost payé ; le soin exige des PV manquants. Pas de seuil de PV minimal.
+ * Aucun effet du même type déjà actif.
+ */
+function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
+	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
+	const allowed = env.supportAllowed(state)
+	const wanted = stat === "resistance" ? allowed.shield : allowed.heal && state.life < env.me.maxLife
+	if (!wanted) return undefined
+	let best: BoostItem | undefined
+	for (const boost of env.catalog.boosts) {
+		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost >= state.tp) continue
+		if (best === undefined || boost.gain > best.gain || (boost.gain === best.gain && boost.cost < best.cost)) best = boost
+	}
+	if (best === undefined) return undefined
+	const paired = env.catalog.supports.some((support) =>
+		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= state.tp - best!.cost &&
+		(stat === "resistance" ? support.shields && support.absolute > 0 : support.heals))
+	return paired ? best : undefined
+}
+
+/**
+ * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM),
+ * sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
+ * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
+ * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain.
+ */
+export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant[] {
+	const none: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp: state.tp, mpGain: 0 }
+	const ready = (["tp", "strength", "agility", "mp"] as const).map((stat) => bestReadyBoost(env, state, stat))
+		.filter((boost): boost is BoostItem => boost !== undefined && !(boost.stat === "mp" && k === 0 && boost.gain > env.rootMpGain))
+	for (const stat of ["resistance", "wisdom"] as const) {
+		const boost = bestSupportBoost(env, state, stat)
+		if (boost !== undefined) ready.push(boost)
+	}
+	const variants: Variant[] = [none]
+	for (let bits = 1; bits < 1 << ready.length; bits++) {
+		const boosts = ready.filter((_, i) => (bits & (1 << i)) !== 0)
+		if (new Set(boosts.map((boost) => boost.chip)).size !== boosts.length) continue
+		const tpBoost = boosts.find((boost) => boost.stat === "tp")
+		const tpGain = tpBoost?.gain ?? 0
+		const cost = boosts.reduce((sum, boost) => sum + boost.cost, 0)
+		if ((tpBoost?.cost ?? 0) > state.tp || cost > state.tp + tpGain) continue
+		variants.push({
+			boosts, cost, tpGain, tp: state.tp - cost + tpGain, mpGain: boosts.find((boost) => boost.stat === "mp")?.gain ?? 0,
+			buffs: boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))
+		})
+	}
+	return variants
+}
+
+/** Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin seulement si des PV manquent), abordables avec `tp` PT. */
+export function supportSubsets(env: BeamEnv, state: SimState, tp: number): SupportItem[][] {
+	const allowed = env.supportAllowed(state)
+	const ready = env.catalog.supports.filter((support) =>
+		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= tp &&
+		(!support.heals || allowed.heal) && (!support.shields || allowed.shield))
+	const subsets: SupportItem[][] = []
+	for (let bits = 1; bits < 1 << ready.length; bits++) {
+		const subset = ready.filter((_, i) => (bits & (1 << i)) !== 0)
+		if (subset.reduce((sum, support) => sum + support.cost, 0) <= tp) subsets.push(subset)
+	}
+	return subsets
+}
+
+/**
+ * Variantes de boost du tour `k` préparées pour `expandTurn` : une résolution par (variante, cible vivante de `alive`), pas par case
+ * (table à lire et facteurs, `CombatBook.resolveBoost`, boucliers de la cible par `shieldOf`), et crédit d'un boost de force sans tir
+ * (`idleBoostCredit`), au tour 1 seulement (les tours simulés valent les boosts pour de vrai).
+ */
+export function prepareVariants(
+	env: BeamEnv, state: SimState, k: number, variants: readonly Variant[], alive: readonly SimEnemy[],
+	startNearest: { enemy: SimEnemy; distance: number }, mask: number, shieldOf: (enemy: SimEnemy) => Shield
+): PreparedVariant[] {
+	const { catalog } = env
+	const book = catalog.book
+	// Mes PV du tour : dégâts selon mes PV (`BookItem.life`), lus par la table seulement si un item en a.
+	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life }
+	const preparedBase = variants.map((variant, variantIdx) => {
+		let agility = catalog.base.agility
+		const boosts: Boost[] = []
+		for (const buff of [...state.buffs, ...variant.buffs]) {
+			if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+			else if (buff.stat === "agility") agility += buff.value
+		}
+		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique.
+		const own: Stats = { ...stats, critical: criticalChanceOf(agility) }
+		return {
+			variant, variantIdx, boosts, stats: own, wisdom: wisdomOf(env, state, variant),
+			resolved: alive.map((enemy) => book.resolveBoost(own, boosts, 0, shieldOf(enemy)))
+		}
+	})
+	const prepared: PreparedVariant[] = preparedBase.map((entry) => ({ ...entry, idle: 0 }))
+	const nearestIdx = alive.indexOf(startNearest.enemy)
+	const idleOf = (index: number): number => {
+		const pv = prepared[index]!
+		const boost = pv.variant.boosts.find((candidate) => candidate.stat === "strength")
+		if (k !== 0 || boost === undefined) return 0
+		return idleBoostCredit(env, state.mp, startNearest.distance, startNearest.enemy, boost.turns, prepared[0]!, pv, nearestIdx, mask, state.held)
+	}
+	prepared.forEach((entry, index) => { entry.idle = idleOf(index) })
+	return prepared
+}
+
+/**
+ * Crédit d'un boost de force posé sans tir. Un boost compte pour de vrai quand le tour suivant est simulé ; sinon (niveau 2
+ * non ouvert) un plan « boost seul » vaudrait le plan vide. Contact estimé : l'ennemi avance de ses pas des tours simulés (`stepsOf`, ses
+ * PM sans modèle) et moi de mes PM, le premier tir est possible au tour `s` = max(1, ⌈(distance − mes PM − portée max) / (mes PM + ses
+ * pas)⌉) (1 si l'écart est nul ; jamais si personne n'avance) ; le boost de durée `d`
+ * (le tour du lancer compte pour 1) couvre `d − s` tours de tir. Crédit = `IDLE_BOOST_SHOT_WEIGHT` × `d − s` × gain de dégâts
+ * du meilleur tour de tir avec ce boost (au meilleur éloignement, tous mes PT, plafonné aux PV de la cible). 0 si `d − s` ≤ 0.
+ */
+function idleBoostCredit(
+	env: BeamEnv, mp: number, distance: number, target: SimEnemy, duration: number,
+	plain: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }> },
+	boosted: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }> },
+	enemyIdx: number, mask: number, held: number
+): number {
+	const book = env.catalog.book
+	const gap = distance - mp - book.maxDistance
+	const speed = mp + (env.stepsOf === undefined ? target.enemy.mp : env.stepsOf(target.enemy))
+	const contact = gap <= 0 ? 1 : speed > 0 ? Math.ceil(gap / speed) : Number.POSITIVE_INFINITY
+	const covered = duration - contact
+	if (covered <= 0) return 0
+	let gain = 0
+	for (let d = 1; d <= book.maxDistance; d++) {
+		const query = { distance: d, los: true, shape: SHAPE.LINE, tp: env.catalog.base.tp, mask, held }
+		const a = plain.resolved[enemyIdx]!
+		const b = boosted.resolved[enemyIdx]!
+		env.budget.tick(1)
+		gain = Math.max(gain, b.table.read(query).total * b.netFactor - a.table.read(query).total * a.netFactor)
+	}
+	return IDLE_BOOST_SHOT_WEIGHT * covered * Math.min(gain, target.life)
+}

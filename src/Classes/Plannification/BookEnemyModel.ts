@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 15
+// file version: 18
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
-import type { Shield } from "./CombatBook.js"
+import type { Shield } from "./BookDamage.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer
@@ -51,7 +51,7 @@ export interface ShieldCast {
 	readonly parts: readonly ShieldPart[]
 }
 
-/** Boucliers d'un ennemi lus au tour réel (`BookPlanner.shieldReadingOf`, une fois par recherche) : valeurs en direct, effets, relances. */
+/** Boucliers d'un ennemi lus au tour réel (`BookShieldReading.shieldReadingOf`, une fois par recherche) : valeurs en direct, effets, relances. */
 export interface ShieldReading {
 	readonly relative: number
 	readonly absolute: number
@@ -213,7 +213,7 @@ export function followedDangerOf(entry: KnownDanger | null, moved: readonly Move
 	return { cell: entry.cell, x: entry.x, y: entry.y, danger: Math.max(0, danger), parts, source, followed, known: entry }
 }
 
-/** Part relue sans des corps (`BookBeam.FreedParts`) : dégâts, coups et poison à venir. */
+/** Part relue sans des corps (`BeamTypes.FreedParts`) : dégâts, coups et poison à venir. */
 type FreedPart = { readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[]; readonly later?: readonly number[] }
 
 /**
@@ -279,7 +279,7 @@ export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["par
 /**
  * Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case, ticks de poison à venir de ce plan (`EnemyThreat.later`) et ses
  * coups (`ShotPlan.hits`, nombre de chaque coup pondéré par la probabilité de sa dépense : l'exposé sous mes boucliers est linéaire en
- * eux, `BookBeam.shieldedExposure`) ; `hits` absent : coups inconnus.
+ * eux, `BeamFacts.shieldedExposure`) ; `hits` absent : coups inconnus.
  */
 export interface HealingPart { readonly damage: number; readonly later: readonly number[]; readonly hits?: readonly ShotHit[] }
 

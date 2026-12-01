@@ -2,8 +2,9 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3 }
-const { CombatBook, ANY, NONE, SHAPE, bookItemOf, boostFactor, boostedStats, shapeOf } =
-	await import("../dist/Classes/Plannification/CombatBook.js")
+const { CombatBook, ANY, NONE, SHAPE, shapeOf } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { bookItemOf } = await import("../dist/Classes/Plannification/BookItem.js")
+const { boostFactor, boostedStats } = await import("../dist/Classes/Plannification/BookDamage.js")
 const { attacks, attackChoices } = await import("../dist/Classes/Plannification/TacticalScore.js")
 const { toCandidate } = await import("../dist/Classes/Context/ShotPlan.js")
 

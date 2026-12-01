@@ -10,7 +10,7 @@ depend_de: [133]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 134 · Découper les gros fichiers du livre en modules de 50 Ko au plus
 

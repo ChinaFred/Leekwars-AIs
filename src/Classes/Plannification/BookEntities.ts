@@ -1,0 +1,184 @@
+// @version:5.8
+// file version: 1
+import { livingTargets } from "../Context/Targets.js"
+import type { ThreatMap } from "../Context/ThreatMap.js"
+import type { LeekProfile } from "../LeekProfile.js"
+import type { AllyAid, AllyTarget, SimEnemy } from "./BeamTypes.js"
+import { allyAidsOf } from "./BeamVariants.js"
+import { type BulbModel, type SimBulb, bulbModelOfEntity } from "./BookSummon.js"
+import {
+	BULB_DEATH_RISK, type LivingBulb, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
+} from "./BookSummonValue.js"
+import type { FriendBody } from "./BookFriendlyFire.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
+import { allyTp, allyTurnDamage } from "./AllySupport.js"
+import type { Catalog } from "./BookCatalog.js"
+import type { BookObjective, LifeValue } from "./BookObjective.js"
+import type { TacticalContext } from "./TacticalTypes.js"
+
+/**
+ * Entités du tour réel lues pour l'état initial du faisceau : cibles (`bookTargets`), invocateurs et poison des ennemis, entités amies
+ * (`friendsOf` : bulbes et poireaux alliés, valeur de leur vie) et soutiens d'allié possibles (`needyAids`).
+ */
+
+/**
+ * Ennemis vivants de l'état du livre (`eligible`) : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher
+ * écartées).
+ */
+export function bookTargets(context: TacticalContext): { living: Entity[]; eligible: Entity[] } {
+	const { living, targets: eligible } = livingTargets(context.hitMe)
+	return { living, eligible }
+}
+
+/**
+ * Invocateur connu de chaque ennemi de l'état (`Entity.summoner`, `getSummoner` : 15 opérations par lecture ; null ou absent : inconnu,
+ * pas d'entrée) : le faisceau tue une invocation avec son invocateur (`BeamEnv.summoners`). Rien à lire avec un seul ennemi.
+ */
+export function summonersOf(enemies: readonly Entity[]): Map<number, number> {
+	const summoners = new Map<number, number>()
+	if (enemies.length < 2) return summoners
+	for (const enemy of enemies) {
+		const summoner = enemy.summoner
+		if (summoner !== undefined && summoner !== null) summoners.set(enemy.id, summoner.id)
+	}
+	return summoners
+}
+
+/**
+ * Poison déjà posé sur l'ennemi au tour réel (`effects` : `enemy.effects`, lus une fois, type `POISON`, quel que soit le lanceur) : un tick
+ * de `value` au début de chacun de ses `turns` prochains tours (moteur `EffectPoison.applyStartTurn`) ; il entre dans `SimEnemy.poisoned`.
+ */
+export function poisonedOf(enemy: SimEnemy, effects: readonly Effect[]): SimEnemy {
+	let ticks: number[] | null = null
+	for (const effect of effects) {
+		if (effect.type !== Effect.POISON || !(effect.value > 0) || !(effect.turns > 0)) continue
+		ticks ??= []
+		for (let i = 0; i < effect.turns; i++) ticks[i] = (ticks[i] ?? 0) + effect.value
+	}
+	return ticks === null ? enemy : { ...enemy, poisoned: ticks }
+}
+
+/**
+ * Entités amies que mes coups de zone peuvent toucher (fiche 128, `BeamEnv.friends`) : alliés vivants du combat (`Fight.getAllies`, mon camp,
+ * jamais moi) à leur case, leurs PV et leurs boucliers du tour réel. Prix d'un PV perdu, en points de mon score : poireau, le poids du soin
+ * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), sa valeur moyenne avec mes poids (`summonValue`,
+ * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`, à sa
+ * fraction apprise `rate`, fiche 116 ; au plus mes PV, fiche 131), ma force et ses boosts actifs, mes dégâts par tour à cette force
+ * (`damageAt`), les autres bulbes vivants du même invocateur (rendements décroissants, fiche 133 : `livingBulbOfEntity`), les PV des ennemis
+ * visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
+ */
+export function friendsOf(
+	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, rate: number | undefined, enemyLife: number,
+	damageAt: (force: number) => number
+): FriendBody[] {
+	const friends = Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0)
+	if (friends.length === 0) return []
+	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+	const allyPrice = Math.max(0, objective.score({ ...none, allyHeal: 1 }))
+	let weights: ValueWeights | null = null
+	let force = catalog.base.strength
+	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
+	const boosted = catalog.buffs.some((buff) => buff.stat === "strength")
+	const summoned = friends.filter(isAllySummon)
+	return friends.map((entity) => {
+		const bulb = isAllySummon(entity)
+		let price = allyPrice
+		if (bulb) {
+			weights ??= valueWeights(objective)
+			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
+			const owner = entity.summoner?.id
+			const others = owner === undefined ? [] : summoned.filter((other) => other.id !== entity.id && other.summoner?.id === owner)
+			const value = summonValue(bulbWorthOf(model), weights, {
+				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force),
+				...(others.length > 0 ? { bulbs: others.map((other) => livingBulbOfEntity(other, rootBulbs)) } : {}), enemyLife
+			})
+			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
+		}
+		return {
+			id: entity.id, cell: entity.cell, summoned: bulb, life: entity.life,
+			shield: { relative: entity.relativeShield || 0, absolute: entity.absoluteShield || 0 }, price
+		}
+	})
+}
+
+/**
+ * Ce que vaut la vie d'un bulbe de modèle `model` (fiche 132, `BeamEnv.death`, `SimBulb.death`) : ce qu'il vaut encore avec les poids de SON
+ * objectif (`lifeWeights`), lu sur son invocateur `summoner` (`bulbLifeValue` : ses PV manquants, sa force et ses dégâts par tour à cette force,
+ * les autres bulbes vivants du même invocateur `others`, fiche 133, les PV des ennemis `enemies`), et le risque mesuré d'en mourir sur une case
+ * mortelle (`BULB_DEATH_RISK`). Même règle à son vrai tour (je suis le bulbe) et à son tour simulé par son invocateur (je suis l'invocateur).
+ * Invocateur mort ou inconnu : rien de lui (il reste le caillou).
+ */
+export function bulbLifeOf(
+	model: BulbModel, summoner: Entity | null, objective: BookObjective, enemies: readonly Entity[], others: readonly LivingBulb[]
+): LifeValue {
+	const owner = summoner !== null && summoner.life > 0 ? summoner : null
+	const force = owner === null ? 0 : owner.strength || 0
+	const value = bulbLifeValue(bulbWorthOf(model), lifeWeights(objective), {
+		missing: owner === null ? 0 : Math.max(0, owner.maxLife - owner.life), force,
+		damage: owner === null ? 0 : allyTurnDamage(owner, force, allyTp(owner), owner.agility || 0),
+		...(owner !== null && others.length > 0 ? { bulbs: others } : {}), enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0)
+	})
+	return { value, risk: BULB_DEATH_RISK }
+}
+
+/** Les autres bulbes vivants de l'invocateur du bulbe `me` (fiche 133), tels que ma valeur les lit (`livingBulbOfEntity`) ; aucun sans invocateur. */
+export function siblingsOf(me: Entity): LivingBulb[] {
+	const owner = me.summoner?.id
+	if (owner === undefined) return []
+	return Fight.getAllies().filter((other) => other.id !== me.id && other.life > 0 && isAllySummon(other) && other.summoner?.id === owner)
+		.map((other) => livingBulbOfEntity(other, []))
+}
+
+/**
+ * Bulbe vivant `entity` tel que la valeur d'un autre bulbe du même invocateur le lit (fiche 133) : le mien, son modèle et ses recharges de
+ * l'état (`rootBulbs`) ; sinon son modèle (`bulbModelOfEntity`) et la recharge de sa puce de boost lue sur lui (`currentCooldownOf`, 30
+ * opérations), comme `simBulbOf` : 0 ou 1 lue hors de son tour = prête à son prochain tour.
+ */
+function livingBulbOfEntity(entity: Entity, rootBulbs: readonly SimBulb[]): LivingBulb {
+	const own = rootBulbs.find((bulb) => bulb.id === entity.id)
+	if (own !== undefined) return livingBulbOf(bulbWorthOf(own.model), own.cooldowns)
+	const worth = bulbWorthOf(bulbModelOfEntity(entity))
+	const chip = worth.boostAid?.chip
+	const left = chip !== undefined && typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(entity) : 0
+	return { worth, ready: Math.max(0, (Number.isFinite(left) ? left : 0) - 1) }
+}
+
+/**
+ * Écart à mes entités amies (fiche 308) : perte attendue (`expectedLoss`) des PV que les coups des ennemis qui me visent sur `cell` leur
+ * ôteraient (`ThreatMap.collateralAt`, fiche 215 : zone de leurs items, cibles, boucliers, plafond à leurs PV), au prix d'un de leurs PV
+ * (`FriendBody.price`, fiche 128, lus par `pricesOf` à la première case qui en a), en points de mon score. Mémoïsée par case. Éclair (cercle 1) :
+ * deux entités à 2 cases sont touchées par la case du milieu, à 3 non ; l'écart vient de la zone des items ennemis, sans constante.
+ */
+export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendBody[], objective: BookObjective): (cell: Cell) => number {
+	const memo = new Map<number, number>()
+	let bodies: readonly FriendBody[] | null = null
+	return (cell) => {
+		let value = memo.get(cell.id)
+		if (value === undefined) {
+			value = 0
+			if (threat.collateralAt(cell) > 0) {
+				bodies ??= pricesOf()
+				for (const body of bodies) if (body.price > 0) value += body.price * objective.expectedLoss(threat.collateralAt(cell, body.id))
+			}
+			memo.set(cell.id, value)
+		}
+		return value
+	}
+}
+
+/** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
+export function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolean): AllyTarget[] {
+	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0)
+		.map((ally) => ({ entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0 }))
+}
+
+/**
+ * Soutiens de la zone de soutien de ma marche (fiches 126 et 130, `BeamEnv.needy`) : les soins d'allié que le tour 1 sait noter (`allyAidsOf` :
+ * puce de soin pur × poireau allié blessé), recharges ignorées comme pour la zone de tir, si mon profil note
+ * le soin d'allié (`allyHeal` > 0). Un allié indemne seulement exposé n'y entre plus : aucun bouclier d'allié n'est une option. Les boosts
+ * d'allié n'y sont pas : la zone la plus proche porterait la marche d'un tireur vers son allié au lieu de l'ennemi (progrès non pesé par zone).
+ */
+export function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"]): AllyAid[] {
+	if (allies.length === 0 || weights.allyHeal <= 0) return []
+	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true, (_ally, kind) => kind === "heal")
+}

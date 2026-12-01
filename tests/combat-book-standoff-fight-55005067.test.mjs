@@ -3,7 +3,8 @@ import test from "node:test"
 import { existsSync } from "node:fs"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, RAW_BUFF_TP: 32, RAW_BUFF_STRENGTH: 38 }
-const { planBeam, planWithBook, unchosen } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { unchosen } = await import("../dist/Classes/Plannification/BookJournal.js")
 const { StandoffTracker, STANDOFF_WINDOW, STANDOFF_MIN_NET_FRACTION, STANDOFF_ACCEPT_MAX } = await import("../dist/Classes/Plannification/BookStandoff.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -404,7 +405,7 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 // restant au lieu de 3,6 (le compte fixé d'avance donne toujours 3 : 4,6 / 1,2 = 3,8).
 test("fight 55027536: level-2 nodes at half the level-1 cost, 4.6 x the level-1 cost remaining open all 5 nodes (a count fixed with margin 1.2 gave 3)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
-	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BookBeam.js")
+	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BeamTypes.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	assert.equal(NODE_COST_MARGIN, 1.0)
 	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()

@@ -1,0 +1,134 @@
+// @version:5.8
+// file version: 1
+import type { BeamEnv, BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
+import { blowOf } from "./BeamFacts.js"
+
+/** Rang des étapes et des candidats du faisceau (`betterStep`, `selectTop`) et choix des nœuds gardés à chaque niveau. */
+
+/**
+ * Score, puis moindre danger de la case (avant mes boucliers), moins de PT (même score et même case : ne rien lancer l'emporte sur un lancer
+ * sans valeur, comme un casque sur un bulbe), moins de PM.
+ */
+export function betterStep(a: Rank, b: Rank): number {
+	return b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+}
+
+/**
+ * L'étape gagne le combat : le dernier ennemi meurt avec la marge `KILL_MARGIN` (`outcome.won`) et je survis à mes propres tirs (une étape
+ * gagnante n'est mortelle que si `self` me tue : les deux camps meurent).
+ */
+function winsFight(step: TurnStep | undefined): boolean {
+	return step !== undefined && step.outcome.won && !step.lethal
+}
+
+/**
+ * Étapes du TOUR JOUÉ seulement : l'étape qui gagne le combat (`winsFight`) d'abord, puis `betterStep`. Le combat s'arrête dès qu'une seule
+ * équipe vit (moteur : `State.isFinished`) : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut
+ * après. C'est un rang parce qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire
+ * seulement imaginée ne passe devant rien.
+ */
+export function betterPlayedStep(a: TurnStep, b: TurnStep): number {
+	return Number(winsFight(b)) - Number(winsFight(a)) || (winsFight(a) ? betterWin(a, b) : betterStep(a, b))
+}
+
+/** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
+function marginOf(step: TurnStep): number {
+	const first = step.target === null ? 0 : blowOf(step.target, step.combo, step.net).before / step.target.life
+	return step.follow === null ? first
+		: Math.min(first, blowOf(step.follow.target, step.follow.combo, step.follow.net).before / step.follow.target.life)
+}
+
+/**
+ * Entre deux étapes gagnantes du tour joué (`won` est jugé sur la MOYENNE des dégâts) : d'abord celle dont le jet minimal tue
+ * (`TurnStep.certain`), puis le moindre danger de la case finale (si le jet échoue), la plus grande marge moyenne, le moins de PM, puis
+ * le score. Pas le score d'abord : il ne diffère que par des crédits sans valeur une fois le combat gagné (soin, soutien) ; ni le
+ * moins de PT : ceux qui restent ne servent à rien dans un tour qui gagne.
+ */
+function betterWin(a: TurnStep, b: TurnStep): number {
+	return Number(b.certain) - Number(a.certain) || a.danger - b.danger || marginOf(b) - marginOf(a) ||
+		a.beforeMp + a.afterMp - b.beforeMp - b.afterMp || b.score - a.score
+}
+
+/**
+ * Les `width` meilleurs éléments de clés distinctes, DIVERSIFIÉS : d'abord le meilleur de chaque groupe d'actions (sans cela,
+ * des cases équivalentes occupent tout le faisceau et un plan qui investit, comme un boost, est élagué avant de payer), puis
+ * les suivants par score. Le résultat est trié par `compare`.
+ */
+export function selectTop<T extends { key: string; group: string }>(
+	items: T[], width: number, compare: (a: T, b: T) => number
+): T[] {
+	items.sort(compare)
+	const seen = new Set<string>()
+	const groups = new Set<string>()
+	const top: T[] = []
+	for (const item of items) {
+		if (top.length >= width) break
+		if (groups.has(item.group) || seen.has(item.key)) continue
+		groups.add(item.group)
+		seen.add(item.key)
+		top.push(item)
+	}
+	for (const item of items) {
+		if (top.length >= width) break
+		if (seen.has(item.key)) continue
+		seen.add(item.key)
+		top.push(item)
+	}
+	return top.sort(compare)
+}
+
+/**
+ * Score d'une étape si son danger final était nul : le plafond de ce que ses actions peuvent valoir (hors repli, soin, bouclier), moins ce que
+ * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse) et ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`). Sans
+ * exposition, pas de perte attendue : le plafond de mes PV de la case (`TurnOutcome.lossCap`, fiche 131) ne compte pas.
+ */
+export function ceilingOf(env: BeamEnv, step: TurnStep): number {
+	const self = step.outcome.self
+	return env.objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined }) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
+		(step.outcome.allyLoss ?? 0)
+}
+
+/** Ordre des candidats dans `sink` trié par `selectTop` : `betterStep`, puis l'ordre d'arrivée (tri stable). */
+export function rankOrder(a: Rank & { readonly seq: number }, b: Rank & { readonly seq: number }): number {
+	return betterStep(a, b) || a.seq - b.seq
+}
+
+/** Insère `item` à son rang (`rankOrder`) dans `list` s'il est parmi les `width` premiers. */
+export function insertTop(list: Pending[], item: Pending, width: number): void {
+	let at = list.length
+	while (at > 0 && rankOrder(item, list[at - 1]!) < 0) at--
+	if (at >= width) return
+	list.splice(at, 0, item)
+	if (list.length > width) list.pop()
+}
+
+/**
+ * Éclaireur d'approche du tour 1 (fiche 115) : l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien
+ * d'allié, de plus grand progrès en marche vers la zone de tir (à progrès égal, moindre danger, puis `betterStep`), si ce progrès est
+ * positif et si `kept` ne l'a pas déjà (même clé) ; null sinon. Sa note du seul tour 1 paie l'entrée dans le danger et la laissait hors
+ * des gardées ; ce sont ses tours 2 et 3 qui la jugent (`runBeam`).
+ */
+export function scoutOf(sink: readonly TurnStep[], kept: readonly TurnStep[]): TurnStep | null {
+	let scout: TurnStep | null = null
+	for (const step of sink) {
+		if (step.target !== null || step.lethal || step.boosts.length > 0 || step.supports.length > 0 || step.summon !== null || step.allyAid !== null) continue
+		const progress = step.outcome.progress - (scout?.outcome.progress ?? Number.NEGATIVE_INFINITY)
+		if (progress > 0 || (progress === 0 && (step.danger < scout!.danger || (step.danger === scout!.danger && betterStep(step, scout!) < 0)))) scout = step
+	}
+	return scout !== null && scout.outcome.progress > 0 && !kept.some((step) => step.key === scout!.key) ? scout : null
+}
+
+/**
+ * Nœuds classés : d'abord ceux dont le tour 1 gagne le combat (`winsFight`, même rang que les étapes du tour joué), puis le score (un tour 1
+ * mortel y porte son coût de mort, `deathOf` : aucun rang à part, fiche 129), puis le danger du tour 1, puis ses PT (à score égal, ne
+ * rien lancer l'emporte sur un lancer sans valeur). Deux tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score
+ * d'un soin inutile rendrait la tête au jet le plus faible).
+ */
+export function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
+	return selectTop(nodes, width, (a, b) => {
+		const first = a.steps[0]
+		const second = b.steps[0]
+		return Number(winsFight(second)) - Number(winsFight(first)) || (winsFight(first) ? betterWin(first!, second!)
+			: b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0) || (first?.tpUsed ?? 0) - (second?.tpUsed ?? 0))
+	})
+}

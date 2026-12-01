@@ -26,7 +26,7 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
 
 ## Livre
 
-`Brain/BookTurn.ts` joue le tour par faisceau sur une table de combos (`CombatBook.ts`, `BookBeam.ts`, `BookPlanner.ts`) : `BEAM_WIDTH` = 5 enchaînements, `BEAM_DEPTH` = 3 tours, poids des tours `TURN_WEIGHTS` = 1 / 0,6 / 0,4 (`BookBeam.ts`). Seul le tour 1 du meilleur enchaînement est exécuté ; tout est recalculé au tour suivant.
+`Brain/BookTurn.ts` joue le tour par faisceau sur une table de combos (`CombatBook.ts` avec `BookItem.ts` et `BookDamage.ts`, `BookBeam.ts` et ses modules `Beam*.ts`, `BookPlanner.ts`) : `BEAM_WIDTH` = 5 enchaînements, `BEAM_DEPTH` = 3 tours, poids des tours `TURN_WEIGHTS` = 1 / 0,6 / 0,4 (`BeamTypes.ts`). Seul le tour 1 du meilleur enchaînement est exécuté ; tout est recalculé au tour suivant.
 
 ### Candidats et combos
 - Un candidat par (case atteignable, cible, variante de boost) dont la table donne un tir, et un sans tir par (case, variante) contre l'ennemi le plus proche ; table lue une fois par classe de case (distance, ligne de vue, forme). Détail : `docs/observation-et-faisceau.md`.

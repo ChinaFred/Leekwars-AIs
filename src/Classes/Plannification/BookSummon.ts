@@ -1,10 +1,12 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
-import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bookItemOf, criticalChanceOf, shapeOf } from "./CombatBook.js"
+import { BookItem, bookItemOf } from "./BookItem.js"
+import { CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, shapeOf } from "./CombatBook.js"
+import { Shield, criticalChanceOf } from "./BookDamage.js"
 
 /**
  * Le bulbe dans le faisceau du livre : son modèle (données officielles), le tour simulé d'un bulbe DÉJÀ sur le terrain (une évaluation

@@ -1,0 +1,254 @@
+// @version:5.8
+// file version: 1
+import type { SummonOption } from "./BookSummon.js"
+import type { Combo } from "./CombatBook.js"
+import {
+	type AllyAid, type BeamEnv, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
+	type TurnStep, type Zone, type ZoneCell
+} from "./BeamTypes.js"
+import { type StateFacts, factsOf, finishedOf, healCut, hurtHealersOf, nearestAlive, withFreed, withoutPart } from "./BeamFacts.js"
+import { supportSubsets } from "./BeamVariants.js"
+import { type CellView, stepOf } from "./BeamStep.js"
+import { betterStep, ceilingOf, insertTop } from "./BeamRank.js"
+
+/** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation (`refineGroups`). */
+
+const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+
+/**
+ * Meilleure case finale d'un groupe d'actions, sur TOUTES les cases de tir du groupe (`cells` : indices dans la zone, `costs` : PM
+ * d'approche, dans l'ordre d'arrivée des candidats) : parcours à sources multiples dans la zone (départ = case de tir au coût
+ * d'approche, un PM par pas, au plus `mp` en tout, boost de PM du groupe compris). La case de moindre danger (puis de moindre coût)
+ * est retenue : à actions égales le score ne croît qu'avec la baisse du danger exposé. Danger de l'état (`dangers`, même indice que la
+ * zone : le `stateDanger` que la boucle des candidats d'`expandTurn` vient de calculer) et, pour un groupe qui tue sans gagner (`spared`,
+ * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles (part réduite par son soin pour un ennemi de
+ * `healing`), plus ce que leurs corps libèrent pour les survivants (`withFreed`, morts de l'état `facts`) ; pour un groupe qui blesse un
+ * soigneur à PV pleins (`hurt`, `hurtHealersOf`), moins ce que son soin lui prend (`healCut`).
+ * Les voisines d'une case sont cherchées à sa première visite et gardées sur la zone (`Zone.neighbors`) pour les groupes et les nœuds suivants.
+ * `spared` et `hurt` sont uniformes dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
+ * suite (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après
+ * le tir, ou null si aucune case de moindre danger que le tir lui-même.
+ */
+function bestRetreat(
+	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, dangers: readonly number[],
+	spared: readonly number[], healing: readonly number[], hurt: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
+): { origin: number; finalCell: Cell; afterMp: number } | null {
+	const count = zone.cells.length
+	const neighbors = zone.neighbors ??= new Array(count)
+	const distance: number[] = new Array(count).fill(Infinity)
+	const origin: number[] = new Array(count)
+	const buckets: number[][] = []
+	for (let cost = 0; cost <= mp; cost++) buckets.push([])
+	for (let source = 0; source < cells.length; source++) {
+		const index = cells[source]!
+		const beforeMp = costs[source]!
+		if (beforeMp > mp || beforeMp >= distance[index]!) continue
+		distance[index] = beforeMp
+		origin[index] = source
+		buckets[beforeMp]!.push(index)
+	}
+	let visited = 0
+	for (let cost = 0; cost <= mp; cost++) {
+		for (const index of buckets[cost]!) {
+			if (distance[index] !== cost || cost >= mp) continue
+			visited++
+			let around = neighbors[index]
+			if (around === undefined) {
+				const cell = zone.cells[index]!.cell
+				const x = cell.x
+				const y = cell.y
+				const found: number[] = []
+				for (const [dx, dy] of NEIGHBORS) {
+					const next = zone.byKey.get((x + dx) * 4096 + y + dy)
+					if (next !== undefined) found.push(next)
+				}
+				neighbors[index] = around = found
+			}
+			for (const next of around) {
+				if (distance[next]! <= cost + 1) continue
+				distance[next] = cost + 1
+				origin[next] = origin[index]
+				buckets[cost + 1]!.push(next)
+			}
+		}
+	}
+	env.budget.tick(visited + count)
+	let best = -1
+	let bestDanger = Infinity
+	const adjusted = spared.length > 0 || hurt.length > 0
+	for (let index = 0; index < count; index++) {
+		if (distance[index] === Infinity) continue
+		let danger = dangers[index]!
+		if (adjusted) {
+			const cell = zone.cells[index]!.cell
+			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, facts.enemies, healing)
+			danger = withFreed(env, facts, danger, cell, k, spared)
+			for (const id of hurt) danger = Math.max(0, danger - healCut(env, cell, id, k, facts.enemies))
+		}
+		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
+		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
+	}
+	if (best < 0) return null
+	const source = origin[best]!
+	if (distance[best] === costs[source]) return null // la case de tir elle-même : déjà candidate
+	return { origin: source, finalCell: zone.cells[best]!.cell, afterMp: distance[best]! - costs[source]! }
+}
+
+/** PT des combos d'un plan : celui de la cible, plus celui de la suite. */
+function comboTp(plan: Plan): number {
+	return plan.follow === undefined ? plan.combo.tp : plan.combo.tp + plan.follow.combo.tp
+}
+
+/**
+ * Meilleur sous-ensemble de soin/bouclier ajouté à `base` (les PT servent d'abord au combo : il est relu à PT réduits, la suite d'abord,
+ * `reread`). Un soin d'allié déjà porté par le plan (candidat du tour 1, `expandTurn`) est gardé, sans réemployer sa puce.
+ */
+function bestSupport(
+	env: BeamEnv, state: SimState, base: TurnStep,
+	reread: (plan: Plan, tp: number) => Reread
+): TurnStep | null {
+	let best: TurnStep | null = null
+	const plan = base.plan
+	const aid = plan.allyAid
+	// Même case finale pour tous les sous-ensembles : danger, progrès et début de clé lus une fois. Danger d'AVANT la mise à mort : le
+	// combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
+	const facts = factsOf(env, state)
+	const view: CellView = {
+		facts, danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
+		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
+	}
+	const tp = plan.variant.tp - (aid?.cost ?? 0)
+	for (const subset of supportSubsets(env, state, tp)) {
+		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
+		env.budget.tick(2)
+		const spent = subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
+		let next: Reread = plan
+		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
+		const { combo, net, follow } = next
+		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target: combo.items.length > 0 ? plan.target : null }, view)
+		if (best === null || betterStep(candidate, best) < 0) best = candidate
+	}
+	return best
+}
+
+/**
+ * Invocation ajoutée à `base` en DERNIÈRE action du tour, depuis sa case finale (le bulbe joue après tout mon tour, quel que soit le
+ * moment de l'invocation : la lancer en dernier ne bouche ni ma ligne de vue ni mon chemin). Les PT vont d'abord au combo, relu à PT
+ * réduits (la suite d'abord, `reread`) ; chaque sous-ensemble de soin/bouclier (aucun compris) payable avec l'invocation est essayé. La meilleure étape est rendue
+ * (`betterStep`), null si la puce n'est pas prête, pas payable, sans place libre pour l'équipe ou sans case d'invocation valide.
+ */
+function bestSummon(
+	env: BeamEnv, state: SimState, base: TurnStep, option: SummonOption, k: number,
+	reread: (plan: Plan, tp: number) => Reread
+): TurnStep | null {
+	const summon = env.summon!
+	const plan = base.plan
+	// Soutien d'allié porté par le groupe (tour 1) : ses PT sont pris d'abord, sa puce n'est pas réemployée.
+	const aid = plan.allyAid
+	const tp = plan.variant.tp - (aid?.cost ?? 0)
+	const cost = option.chip.cost
+	if (state.cooldowns[option.chipIdx] !== 0 || cost > tp || state.bulbs.length - summon.rootBulbs >= summon.slots) return null
+	// Danger d'AVANT la mise à mort et progrès de la case finale, comme `bestSupport` : le combo relu peut ne plus tuer.
+	const facts = factsOf(env, state)
+	const view: CellView = {
+		facts, danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
+		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
+	}
+	let best: TurnStep | null = null
+	for (const subset of [[], ...supportSubsets(env, state, tp - cost)]) {
+		if (aid !== undefined && subset.some((support) => support.chip === aid.chip)) continue
+		env.budget.tick(2)
+		const spent = cost + subset.reduce((sum, support) => sum + support.cost, 0) + (aid?.cost ?? 0)
+		let next: Reread = plan
+		if (plan.target !== null && comboTp(plan) > plan.variant.tp - spent) next = reread(plan, plan.variant.tp - spent)
+		const { combo, net, follow } = next
+		const target = combo.items.length > 0 ? plan.target : null
+		const candidate = stepOf(env, { ...plan, combo, net, follow, supports: subset, target, summon: { option } }, view)
+		if (candidate.summon === null) continue
+		if (best === null || betterStep(candidate, best) < 0) best = candidate
+	}
+	return best
+}
+
+/**
+ * Raffinement des groupes d'actions d'un tour (`expandTurn`, après la lecture des candidats) : les `REFINE_KEEP` meilleurs groupes,
+ * classés sur leur potentiel, reçoivent une case finale de repli (`bestRetreat`), un soin/bouclier (`bestSupport`) et une invocation
+ * (`bestSummon`). Tours simulés (`prune`) : les candidats que `selectTop` ou le raffinement peuvent lire sont d'abord construits, à leur
+ * rang d'arrivée. `mark` : opérations à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`.
+ */
+export function refineGroups(
+	env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep: number | undefined, prune: boolean, groups: readonly Group[],
+	top: readonly Pending[], zone: Zone, dangers: readonly number[], facts: StateFacts,
+	planOf: (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp) => Plan,
+	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView, reread: (plan: Plan, tp: number) => Reread, mark: number
+): void {
+	const { budget, meter } = env
+	let supportOps = 0
+	let summonOps = 0
+	// Raffinement par GROUPE d'actions, classé sur le potentiel (danger final nul) et non sur le score « sur place » : une
+	// attaque dont la case de tir est létale vaut tout autant si on la quitte après le tir (combat 55005067, tour 5).
+	const ranked = groups.map((group) => {
+		if (!prune) {
+			const stay = group.stay!
+			return { group, tpUsed: stay.tpUsed, ceiling: stay.target === null ? stay.score : ceilingOf(env, stay) }
+		}
+		const best = group.best!
+		if (best.built !== undefined) return { group, tpUsed: best.tpUsed, ceiling: ceilingOf(env, best.built) }
+		const { damage, kills, won, killed, regained, heal } = best.read
+		return {
+			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
+				damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
+				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {})
+			})
+		}
+	}).sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
+	if (prune) {
+		// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
+		const leaders: Pending[] = []
+		for (const group of groups) insertTop(leaders, group.best!, keep!)
+		const retained = [...top, ...leaders, ...ranked.map(({ group }) => group.best!)].sort((a, b) => a.seq - b.seq)
+		for (const pending of retained) {
+			if (pending.step !== null) continue
+			const { entry, read, group } = pending
+			pending.step = pending.built ?? stepOf(env, planOf(entry, pending.enemyIdx, group.pv, read.combo, read.net, undefined, read.follow),
+				viewOf(entry.cell, pending.cellDanger, pending.nearest, pending.progress), group.name)
+			sink.push(pending.step)
+		}
+	}
+	for (const { group } of ranked) {
+		budget.tick(4)
+		const stay = prune ? group.best!.step! : group.stay!
+		let best = stay
+		let retreat: TurnStep | null = null
+		const reached = { reachedMp: 0 }
+		const mp = state.mp + group.pv.variant.mpGain
+		if (env.allowRetreat && stay.target !== null && mp > 0) {
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts.healing,
+				hurtHealersOf(env, facts, stay.plan), facts, reached)
+			if (found !== null) {
+				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
+				const combo = group.combos[found.origin]!
+				const plan = planOf(zone.cells[group.cells[found.origin]!]!, group.enemyIdx, group.pv, combo, combo.total * group.pv.resolved[group.enemyIdx]!.netFactor,
+					group.allyAid, group.follows?.[found.origin])
+				retreat = stepOf(env, { ...plan, finalCell: found.finalCell, afterMp: found.afterMp }, undefined, group.name)
+				sink.push(retreat)
+				if (betterStep(retreat, best) < 0) best = retreat
+			}
+		}
+		if (env.trace !== undefined && k === 0) env.trace.groups.set(stay.group, { stay, retreat, reachedMp: reached.reachedMp })
+		const before = budget.ops()
+		const support = bestSupport(env, state, best, reread)
+		supportOps += budget.ops() - before
+		if (support !== null) sink.push(support)
+		if (env.summon === null) continue
+		const start = budget.ops()
+		for (const option of env.summon.options) {
+			const summoned = bestSummon(env, state, best, option, k, reread)
+			if (summoned !== null) sink.push(summoned)
+		}
+		summonOps += budget.ops() - start
+	}
+	meter.retreat += budget.ops() - mark - supportOps - summonOps
+	meter.support += supportOps
+	meter.summon += summonOps
+}
