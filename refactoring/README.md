@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-65 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+69 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -112,6 +112,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [128](128-mes-coups-de-zone-sur-mes-allies.md) | Mes coups de zone comptent les dégâts qu'ils font à mes alliés | P1 | Opus | `high` | non | 125, 213 | M | fait |
 | [129](129-tours-mortels-selon-le-profil.md) | Le risque de mourir est un coût du score, pesé par la survie du profil, et non un tri avant le score | P1 | Opus | `xhigh` | non | 128, 310 | M | fait |
 | [130](130-poireautecteur-boosts-zone-et-soin-de-soi.md) | Poireautecteur : ses boosts valent ses dégâts prévus, sa zone de soutien ne garde que l'aide possible, son soin de soi est juste | P1 | Opus | `xhigh` | non | 126, 129 | M | fait |
+| [131](131-tir-perdu-avec-la-perte-apprise.md) | Avec la perte attendue apprise, une chaîne qui tire ne perd plus devant une fuite sans tir | P1 | Opus | `xhigh` | non | 116 | S | à faire |
+| [132](132-cout-de-mort-d-un-bulbe.md) | Un bulbe ne meurt plus pour rien : sa mort coûte ce qu'il vaut encore | P1 | Opus | `xhigh` | non | 129, 131 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -147,6 +149,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [308](308-coordination-legere-du-chef.md) | Le chef donne à chaque bulbe un objectif, choisi par le score, sans plan | P1 | Fable | `xhigh` | non | 304, 305, 309, 126, 310, 129 | L | fait |
 | [309](309-bulbes-sans-contact-et-journal.md) | Un bulbe ne vaut ses dégâts qu'au contact ; un journal de bulbe plus court | P1 | Opus | `high` | non | 124, 304 | M | fait (commit 2, budget d'un tour de bulbe : cause non trouvée) |
 | [310](310-niveaux-nommes-du-profil.md) | Les poids du profil s'écrivent par des niveaux nommés, lisibles par l'éleveur | P1 | Opus | `high` | non | 305 | S | fait |
+| [311](311-proteine-du-bulbe-et-pt-epargnes.md) | La protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne | P1 | Opus | `high` | non | 308 | S | à faire |
+| [312](312-objectif-de-poireautecteur.md) | Poireautecteur reçoit lui aussi un objectif : soigner ou tirer, ses tirs nets des boucliers | P1 | Opus | `xhigh` | non | 308, 311, 302 | M | à faire |
 
 ### Couloir REP — repli gelé
 

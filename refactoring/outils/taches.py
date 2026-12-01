@@ -880,3 +880,16 @@ for _i in ("310", "129", "130", "308"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("302")["etat"] = "fait (commit 2 et retrait des options focus et allyAid, J6)"
 _fiche("116")["etat"] = "fait (passe 2 : perte attendue apprise par ennemi ; garde du tour joué à part)"
+# ---------------------------------------------------------------- question 17 : corrections avant le déploiement de J6
+_apres("310", id="311", slug="proteine-du-bulbe-et-pt-epargnes", couloir="EQP", prio="P1", moteur="opus", effort="high", taille="S",
+	titre="La protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne",
+	par="Non : même couloir, une fiche à la fois.", dep=["308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("311", id="312", slug="objectif-de-poireautecteur", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Poireautecteur reçoit lui aussi un objectif : soigner ou tirer, ses tirs nets des boucliers",
+	par="Non : même couloir, une fiche à la fois.", dep=["308", "311", "302"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("130", id="131", slug="tir-perdu-avec-la-perte-apprise", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Avec la perte attendue apprise, une chaîne qui tire ne perd plus devant une fuite sans tir",
+	par="Non : même couloir, une fiche à la fois.", dep=["116"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("131", id="132", slug="cout-de-mort-d-un-bulbe", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Un bulbe ne meurt plus pour rien : sa mort coûte ce qu'il vaut encore",
+	par="Non : même couloir, une fiche à la fois.", dep=["129", "131"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

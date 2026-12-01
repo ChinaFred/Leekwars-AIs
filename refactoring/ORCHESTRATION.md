@@ -224,6 +224,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+17. ~~Corriger avant de déployer J6 ?~~ **Réponse : « Oui corrige et déploie »** (1er décembre) : fiches 311 (protéine du bulbe = PT
+    épargnés), 131 (tir perdu avec la 116), 312 (objectif de Poireautecteur), 132 (coût de mort d'un bulbe) ; **J6 à déployer dès qu'elles
+    sont intégrées et validées**.
 16. ~~Après J5.1 : corrections plutôt que la 308 telle qu'écrite ?~~ **Réponse : oui, et on garde la coordination** (30 novembre) :
     le profil décide (le rang mortel obéit à `survival` : fiche 129) ; les ordres du chef se combinent avec les poids du profil
     (fiche 308 ajustée) ; Poireautecteur (fiche 130). Demande de l'éleveur : poids du profil en niveaux nommés lisibles
