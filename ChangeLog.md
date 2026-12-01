@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Soin ennemi : les bulbes ennemis soignent leur poireau blessé dans les tours simulés (archive : 777 bandages) ; Kassbi J7 et J6.1 : 8 tours changés sur 303 (142).
 - 2026-12-01 — Le soin qu'un tir rend à sa cible (b_laser) est retranché de ses dégâts, rien s'il tue ; idem le b_laser ennemi sur moi ; GrosPoivreau J8 : 9 tours sur 119 changés (142).
 - 2026-12-01 — Soins, vie et boucliers lus comme le moteur (`ItemCare.ts`) : vaccin en 3 ticks, Mur × résistance, critique espéré, Armure-vie lue ; GrosPoivreau J8 : 6 tours sur 119 changés (142).
 - 2026-12-01 — Mes bulbes reçoivent les boosts réservés aux invocations (Férocité, Fouet) selon leurs dégâts prévus ; PT d'un boost arrondis comme le moteur (141).
@@ -192,8 +193,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Stratège tour par tour : `FightSummary.py --turns` (distance, PM, actions payantes, décisions) ; l'agent juge ressources perdues, choix et chaîne d'actions.
 - 2026-11-26 — Version déployée lisible sur le site : chaque PUSH Garden écrit `DEPLOYED.ts` à la racine des IA, allégé ensuite (version, date, origine, ligne `Stratégie:`).
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.
-- 2026-11-26 — GitHub : `Garden.py archive` enchaîne archive, export et résumé (workflow manuel, committe `LWGarden/Data/`) ; `Garden.py push` sans menu, sur un tag `leek-*` après les tests.
-- 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.
+- 2026-11-26 — Outillage : `Garden.py archive` (archive, export, résumé), `push` sur un tag `leek-*` ; agents développeur, testeur, stratège, skills, hooks ; combats archivés dans Git (`resume.md`).
 - 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
 - 2026-11-25 — Sortie de stagnation : 2 tours sans progrès, ennemis immobiles : marche vers une zone de tir (54940819) ; plafonds : tactique 30 %, global 80 % (repli sûr de 54939649).
 - 2026-11-25 — V1 tactique : plan conjoint (attaque, protection, déplacement par la carte), anticipation des tirs, replis, boucliers et boosts adverses ; pénalité létale 1000 ; journal par contexte.

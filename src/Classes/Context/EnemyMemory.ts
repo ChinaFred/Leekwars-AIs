@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
@@ -123,6 +123,8 @@ export class EnemyMemory {
 	 * état simulé du livre, il ne change que si `knownChips` grandit (`observeChip`) ou si ses PT changent ; sagesse et puces sont fixes.
 	 */
 	private readonly heals = new Map<number, { chips: number; tp: number; model: HealModel }>()
+	/** Soin attendu d'un bulbe ennemi sur son invocateur (`ownerHealOf`, fiche 142), même mémo que `heals`. */
+	private readonly ownerHeals = new Map<number, { chips: number; tp: number; model: HealModel }>()
 	/** PT du prochain tour de chaque ennemi (`nextTurnStats`), lus à la dernière carte de danger (`enemyInputs`) ; absents : inconnus. */
 	private readonly nextTp = new Map<number, number>()
 	/** Poisons sur moi à la fin de mon dernier tour (`endMyTurn`) : leurs ticks au début du suivant ne sont pas des coups de la phase. */
@@ -292,6 +294,29 @@ export class EnemyMemory {
 	 */
 	expectedHeal(enemyId: number): number {
 		return this.healModel(enemyId).heal
+	}
+
+	/**
+	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur (fiche 142 ; archive : 777 bandages de bulbes ennemis sur leur poireau, 26 sur
+	 * eux-mêmes) : `healModelOf` sur ses puces connues, sur un poireau allié, sous ses PT du prochain tour ; 0 pour un ennemi inconnu, qui n'est
+	 * pas une invocation ou dont l'invocateur est illisible. Ses PT ne sont pas ceux de son poireau : ce soin n'en prend aucun à ses tirs.
+	 */
+	expectedOwnerHeal(bulbId: number): number {
+		const profile = this.profiles.get(bulbId)
+		if (profile === undefined || profile.summoner === null) return 0
+		const tp = this.nextTp.get(bulbId) ?? Number.POSITIVE_INFINITY
+		const known = this.ownerHeals.get(bulbId)
+		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model.heal
+		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility, true)
+		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, model })
+		return model.heal
+	}
+
+	/** Invocateur d'un bulbe ennemi et son soin attendu sur lui (`expectedOwnerHeal`) ; null sans invocateur connu ni soin. */
+	ownerHealOf(bulbId: number): { readonly owner: number; readonly heal: number } | null {
+		const owner = this.profiles.get(bulbId)?.summoner ?? null
+		const heal = owner === null ? 0 : this.expectedOwnerHeal(bulbId)
+		return owner !== null && heal > 0 ? { owner, heal } : null
 	}
 
 	/** PT que ce soin prend à ses tirs (`healModelOf`, même choix de lancers et même mémo que `expectedHeal`) ; aucun pour un ennemi inconnu. */

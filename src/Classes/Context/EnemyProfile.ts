@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -97,6 +97,8 @@ export class EnemyProfile extends EntityProfile implements LossRecord {
 	readonly maxLife: number
 	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healModelOf`) et de ceux qui le comptent. */
 	readonly summoned: boolean
+	/** Son invocateur (`Entity.summoner`, 15 opérations, lu une fois) : le poireau qu'il soigne (fiche 142, `EnemyMemory.expectedOwnerHeal`) ; null : aucun. */
+	readonly summoner: number | null
 	readonly stats: EnemyStats
 	readonly knownWeapons: Weapon[]
 	readonly knownChips: Chip[]
@@ -145,6 +147,7 @@ export class EnemyProfile extends EntityProfile implements LossRecord {
 		super(entity, turn)
 		this.maxLife = entity.maxLife
 		this.summoned = entity.summoned === true
+		this.summoner = this.summoned ? entity.summoner?.id ?? null : null
 		this.stats = {
 			strength: entity.strength,
 			agility: entity.agility,

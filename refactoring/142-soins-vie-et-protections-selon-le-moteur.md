@@ -10,7 +10,7 @@ depend_de: [141]
 parallele_avec_precedente: non
 autres_couloirs: [EQP, ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 142 · Soins, vie et protections selon les formules du moteur : un seul lecteur, pour moi, mes bulbes, mes alliés et l'ennemi
 

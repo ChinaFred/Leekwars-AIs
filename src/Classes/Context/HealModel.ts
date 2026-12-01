@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { careBaseOf, healAt } from "./ItemCare.js"
-import { selfBits, selfLaunchFactor } from "./ItemReach.js"
+import { allyBits, selfBits, selfLaunchFactor } from "./ItemReach.js"
 import { infoOf } from "./ShotPlan.js"
 
 /** Soin attendu d'un ennemi par tour et PT qu'il prend à ses tirs (fiche 211 ; fiche 216 : découpage de `EnemyMemory.ts`). */
@@ -32,11 +32,12 @@ interface HealOption { readonly heal: number; readonly paid: number; readonly ra
  * décroissant (ordre des puces à égalité), autant de fois qu'elles tiennent dans ses PT du prochain tour (`tp`, `nextTurnStats`) ; une
  * puce à coût illisible (non fini ou ≤ 0) ne prend aucun PT ; PT inconnus (`tp` infini) : chaque puce une fois, sans borne. Sagesse de
  * BASE (`EnemyProfile.stats`) : ses boosts de sagesse ne sont pas modélisés (Leekay : cure 139 sous Connaissance, la surestimer ferait
- * attendre Kassbi). Ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne compte pas. Ryüku (sagesse 160,
- * 1290bf4) : cure attendue 99-120, observée 105 en moyenne.
+ * attendre Kassbi). Une puce à cooldown infini (< 0, une fois par combat) ne compte pas. Ryüku (sagesse 160, 1290bf4) : cure attendue
+ * 99-120, observée 105 en moyenne. `onOwner` (fiche 142) : le soin d'un bulbe sur son invocateur, poireau allié (`allyBits(false)`), lancé sur
+ * sa case (facteur 1 ; portée supposée suffisante) : mêmes lancers sous les PT du bulbe.
  */
 export function healModelOf(
-	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0
+	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0, onOwner = false
 ): HealModel {
 	const options: HealOption[] = []
 	for (const chip of chips) {
@@ -44,7 +45,7 @@ export function healModelOf(
 		const base = info.cooldown
 		const cooldown = base !== undefined && Number.isFinite(base) ? base : 0
 		if (cooldown < 0) continue
-		const heal = healAt(careBaseOf(chip, selfBits(summoned), selfLaunchFactor(info)), wisdom, agility)
+		const heal = healAt(onOwner ? careBaseOf(chip, allyBits(false)) : careBaseOf(chip, selfBits(summoned), selfLaunchFactor(info)), wisdom, agility)
 		if (!(heal > 0)) continue
 		const maxUses = info.maxUses
 		const uses = cooldown !== 0 || typeof maxUses !== "number" ? 1 : maxUses === -1 ? Number.POSITIVE_INFINITY : maxUses

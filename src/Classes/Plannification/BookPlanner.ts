@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 86
+// file version: 87
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -63,6 +63,11 @@ export interface BookOptions {
 	readonly keepOf?: (enemyId: number) => number
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
+	/**
+	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur et cet invocateur (`EnemyMemory.ownerHealOf`, fiche 142), ajouté au soin de son
+	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
+	 */
+	readonly ownerHealOf?: (bulbId: number) => { readonly owner: number; readonly heal: number } | null
 	/**
 	 * PT que ce soin prend à ses tirs (`EnemyMemory.healSpent`, même choix de lancers que `healOf`) : retirés de ses tirs aux tours simulés
 	 * où il se soigne (`BeamEnv.healers`) ; défaut : soin sans coût en PT.
@@ -487,6 +492,18 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133).
 	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, enemies, siblingsOf(me)) : undefined
+	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (un bulbe qui n'a pas pu me toucher n'est pas
+	// dans l'état, il vit à chaque phase simulée).
+	const nurses = new Map<number, Array<{ readonly id: number; readonly heal: number }>>()
+	if (options.ownerHealOf !== undefined) {
+		for (const enemy of living) {
+			const nurse = options.ownerHealOf(enemy.id)
+			if (nurse === null || !(nurse.heal > 0)) continue
+			const list = nurses.get(nurse.owner)
+			if (list === undefined) nurses.set(nurse.owner, [{ id: enemy.id, heal: nurse.heal }])
+			else list.push({ id: enemy.id, heal: nurse.heal })
+		}
+	}
 	const env: BeamEnv = {
 		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
@@ -518,6 +535,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		lineOfSight,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
+		...(nurses.size === 0 ? {} : { nurses }),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
@@ -545,6 +563,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return tp === undefined ? "" : ` for ${tp.toFixed(1)} TP`
 		}
 		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}${tpOf(enemy.id)}`).join(", ")}`,
+			LOG_CONTEXT.PLANNING)
+	}
+	if (nurses.size > 0) {
+		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
 			LOG_CONTEXT.PLANNING)
 	}
 	const depth = options.depth ?? BEAM_DEPTH

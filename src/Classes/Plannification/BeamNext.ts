@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -123,6 +123,32 @@ function healingPoison(
 }
 
 /**
+ * Soin de chaque ennemi à une phase adverse simulée quand des bulbes ennemis soignent leur invocateur (fiche 142, `BeamEnv.nurses` ; archive :
+ * 777 bandages de bulbes ennemis sur leur poireau, 26 sur eux-mêmes) : son soin attendu (`enemyHeal`), plus celui de chacun de ses bulbes vivants
+ * (PV `lives` après mon tour ; hors de l'état : vivant) tant qu'il lui manque des PV après les soins d'avant ; un bulbe qui soigne son invocateur
+ * ne se soigne pas. Null sans bulbe qui soigne son invocateur : le soin attendu seul (`nextState`). Plafond aux PV manquants : à l'appelant.
+ */
+function bulbHeals(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[]): number[] | null {
+	const nurses = env.nurses
+	if (nurses === undefined) return null
+	let gains: number[] | null = null
+	enemies.forEach((owner, o) => {
+		const list = nurses.get(owner.enemy.id)
+		const max = owner.enemy.maxLife
+		if (list === undefined || !(lives[o]! > 0) || !Number.isFinite(max)) return
+		for (const nurse of list) {
+			const j = enemies.findIndex((enemy) => enemy.enemy.id === nurse.id)
+			if (j >= 0 && !(lives[j]! > 0)) continue
+			const own = gains ??= enemies.map((enemy) => Math.max(0, env.enemyHeal(enemy.enemy.id)))
+			if (!(max - lives[o]! - own[o]! > 0)) break
+			own[o] += nurse.heal
+			if (j >= 0) own[j] = 0
+		}
+	})
+	return gains
+}
+
+/**
  * État simulé après `step` (mon tour, celui de mes bulbes, le soin de mes poireaux alliés soigneurs, la phase adverse) ; `allies` : valeur du tour
  * de mes bulbes et de ce soin pour moi ; `beyond` : dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
  */
@@ -198,13 +224,15 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const casts = enemy === step.target ? step.combo.items : follow !== null && enemy === follow.target ? follow.combo.items : []
 		return exposedAfter(enemy, items, casts, critical)
 	}
+	const gains = bulbHeals(env, state.enemies, lives)
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
 		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
-		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort.
+		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le soin de ses
+		// bulbes vivants s'il est encore blessé (`bulbHeals`, fiche 142).
 		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
-		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
+		const life = hurt > 0 ? Math.min(max, hurt + (gains?.[i] ?? Math.max(0, env.enemyHeal(enemy.enemy.id)))) : 0
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
 		const cell = moveEnemy(env, enemy, step.finalCell)
 		const poisoned = later[i]

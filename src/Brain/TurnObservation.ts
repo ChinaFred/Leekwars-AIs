@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -378,15 +378,16 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 
 /**
  * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour et le tour d'un bulbe : `hitMe` (invocations qui
- * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin attendu et ses PT.
+ * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin attendu et ses PT, soin de ses bulbes sur lui (fiche 142).
  */
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
-	advanceOf: (id: number) => number | null; healOf: (id: number) => number; healSpentOf: (id: number) => readonly HealTp[]
+	advanceOf: (id: number) => number | null; healOf: (id: number) => number; ownerHealOf: (id: number) => { readonly owner: number; readonly heal: number } | null
+	healSpentOf: (id: number) => readonly HealTp[]
 } {
 	return {
 		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
-		healSpentOf: (id) => enemyMemory.healSpent(id)
+		ownerHealOf: (id) => enemyMemory.ownerHealOf(id), healSpentOf: (id) => enemyMemory.healSpent(id)
 	}
 }
 
