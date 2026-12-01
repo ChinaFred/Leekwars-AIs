@@ -2879,6 +2879,28 @@ test("support walk (fiche 130): a shield chip alone traces no support zone, even
 	assert.ok(run.result.best.steps[0].finalCell.x > w.me.cell.x, run.result.best.steps[0].key)
 })
 
+// Fiche 130. Entrer dans un danger D coûte defense x 0,5 x D ; l'état simulé suivant perd 0,8 x D PV (`HIT_LOSS_FRACTION`). Le soin de soi y était
+// crédité sur cette perte (selfHeal 2 : 2 PV de score par PV soigné), d'où la boucle « entrer dans le danger, puis se soigner » (55133604 tour 10 ;
+// J5.1 : 25 tours de Poireautecteur rejoués). Depuis, sur tout l'enchaînement, le soin crédité ne dépasse pas les PV manquants au tour réel ;
+// l'état regagne toujours ce que le soin rend (`TurnStep.restored`). Danger 150 à l'est (x >= 7), cure de 100, ennemi hors de portée.
+test("self heal (fiche 130): over a chain, the heal credited never exceeds the HP missing at the real turn; the state still regains it", () => {
+	const healer = new LeekProfile({ selfHeal: 2, allyHeal: 2 })
+	for (const life of [300, 250]) {
+		const w = world({ life, chips: [cure(100)], enemies: [[24, 5, 1000]], danger: (cell) => cell.x >= 7 ? 150 : 0 })
+		const run = planBeam(w.me, w.context, healer, { depth: 3, deepen: true })
+		for (const node of run.result.beam) {
+			let left = 300 - life
+			for (const step of node.steps) {
+				assert.ok(step.outcome.heal <= left + 1e-9, `life ${life}: ${node.steps.map((s) => `${s.key} heal ${s.outcome.heal}`).join(" > ")}`)
+				left -= step.outcome.heal
+			}
+		}
+		if (life === 300) assert.equal(run.result.best.steps[0].danger, 0, `full HP: no step into the danger to heal it back, ${run.result.best.steps[0].key}`)
+		const steps = run.result.beam.flatMap((node) => node.steps)
+		assert.ok(steps.every((step) => step.restored >= step.outcome.heal - 1e-9), "the state regains at least the heal credited")
+	}
+})
+
 test("support walk (fiche 126): the zone follows the launch pattern and the line of sight of the chip", () => {
 	// Puce en ligne seulement (motif 1), vue exigée ; un mur en (0,3) cache la colonne x = 0 au-delà (y >= 3).
 	const line = chip(13, "line cure", 4, 2, [feature(2, 40, 40)], { launchType: 1, needsLos: true })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 90
+// file version: 91
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -153,6 +153,12 @@ function regainedPart(enemy: SimEnemy, left: number): number {
 export interface SimState {
 	readonly cell: Cell
 	readonly life: number
+	/**
+	 * PV manquants au tour RÉEL que l'enchaînement ne m'a pas encore rendus (mes soins et vols de vie crédités, soins de mes bulbes sur moi) :
+	 * plafond de mon soin crédité (`TurnOutcome.heal`, fiche 130). Ma perte simulée (danger exposé, poison, mes propres tirs) n'y entre pas : la
+	 * défense la paie déjà ; la soigner rend des PV à l'état, sans crédit. Absent : `maxLife − life` (état de départ).
+	 */
+	readonly unhealed?: number
 	/** PT disponibles au début du tour simulé (boosts de PT actifs compris). */
 	readonly tp: number
 	/** PM disponibles au début du tour simulé (boosts de PM actifs compris). */
@@ -535,6 +541,11 @@ export interface TurnStep {
 	/** Danger de la case finale AVANT la mise à mort de ce tour (morts de l'état retirés) : relu par soin, bouclier et invocation ajoutés. */
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
+	/**
+	 * PV que mon soin et mon vol de vie me rendent ce tour (au plus mes PV manquants de l'état) : mes PV simulés suivants et ma limite létale.
+	 * `outcome.heal` en est la part créditée (au plus `SimState.unhealed`).
+	 */
+	readonly restored: number
 	/**
 	 * La case finale est plus loin à vol d'oiseau de l'ennemi visé le plus proche que ma case de départ (`nearestTarget`) : le recul que lit la
 	 * pénalité de fuite (`penalizeFleeNoShot`). Ce n'est pas le progrès (`outcome.progress`, en marche vers la zone de tir) : quitter une case
@@ -1333,6 +1344,11 @@ interface CellView {
 	readonly prefix: string
 }
 
+/** Plafond de mon soin crédité à cet état (`SimState.unhealed`) : à l'état de départ, mes PV manquants. */
+function unhealedOf(env: BeamEnv, state: SimState): number {
+	return state.unhealed ?? Math.max(0, env.me.maxLife - state.life)
+}
+
 function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	const { state, variant } = p
 	const facts = view === undefined ? factsOf(env, state) : view.facts
@@ -1475,8 +1491,9 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const limit = (state.life + heal - self) * (duel === null ? 1 : duel.accept)
 	const lethal = won ? self > 0 && self >= state.life + heal
 		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
+	// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130) ; `heal` reste ce que l'état regagne.
 	let outcome: TurnOutcome = {
-		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
+		damage, heal: Math.min(heal, unhealedOf(env, state)), shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
 		progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
@@ -1503,7 +1520,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored: heal,
 		retreat: distance !== null && distance > p.startDistance, certain, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
@@ -2292,8 +2309,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
-	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`).
+	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`) ; crédité, au plus `unhealed` (fiche 130, `stepOf`).
 	const missing = Math.max(0, env.me.maxLife - state.life)
+	const creditable = unhealedOf(env, state)
 	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers la zone de tir de l'état (`walkOf`, `progressOf`).
 	const walk = walkOf(env, state, facts)
@@ -2800,7 +2818,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						let score: number
 						if (shot || idleScore === null) {
 							scratch.damage = read.damage
-							scratch.heal = heal
+							scratch.heal = Math.min(heal, creditable)
 							scratch.shield = read.won ? 0 : cellCredit
 							scratch.exposed = read.won ? 0 : cellJudged
 							scratch.kills = read.kills
@@ -2891,7 +2909,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const heal = followRead.heal
 						const atLethal = !won && lethalOf(bare, heal)
 						followScratch.damage = followRead.damage
-						followScratch.heal = heal
+						followScratch.heal = Math.min(heal, creditable)
 						followScratch.shield = won ? 0 : shield
 						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 						followScratch.won = won
@@ -3060,7 +3078,7 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 	const aided = { aid: step.allyAid, heal: step.outcome.allyHeal ?? 0 }
 	for (const bulb of state.bulbs) {
 		if (bulb.id < 0) { bulbs.push(bulb); continue }
-		const leaderLife = Math.min(env.me.maxLife, state.life + step.outcome.heal - (step.outcome.self ?? 0) + heal)
+		const leaderLife = Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + heal)
 		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
 		const turn = playSimBulb(env.summon!.world, bulb, scene)
 		// Soin ennemi simulé : ses dégâts retirent d'abord ce qu'il reste des PV regagnés de sa cible (`regainedPart`), sans crédit.
@@ -3241,7 +3259,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal - (step.outcome.self ?? 0) + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
+			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - round.heal),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
 			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })

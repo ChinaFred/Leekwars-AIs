@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-12-01 — Livre : le soin de soi n'est crédité que sur les PV manquants au tour réel ; J5.1 rejoué : Poireautecteur à 0 PT dans le danger 20 -> 7 tours, boucle de soin 25 -> 1 (fiche 130).
 - 2026-12-01 — Livre : la zone de soutien de la marche ne garde que le soin d'un allié blessé (aide notée au tour 1) ; J5.1 rejoué : Poireautecteur « exposed » 63 tours sur 131, 0 après (fiche 130).
 - 2026-12-01 — Équipe : chaque poireau annonce les dégâts prévus de sa chaîne ; un boost sur lui vaut ces dégâts, 0 s'il ne tire pas ; J5.1 rejoué : 31 boosts sur Poireautecteur, 3 après (fiche 130).
 - 2026-12-01 — Livre : le risque de mourir est un coût du score pesé par la survie du profil, sans rang à part ; bulbes (survie 0) : soutien sous le danger, plus de casque sans valeur (fiche 129).
@@ -193,8 +194,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire de l'adversaire, cases atteignables (500 au plus) ; ligne `Operations: n/max (x %)` en fin de tour.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
 - 2026-11-24 — Défense, soin et repli : défense au contact mutuel sous 60 % de vie, soin et repli préventifs ; repli selon la distance, soin après les tirs sauf si tirer rapporte 2× plus.
-- 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.
-- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
+- 2026-11-24 — Déplacement selon qui peut tirer au prochain tour (coin, kiting, zone, avance), bouclier avant soin ; Kassbi parle (salut, provocation) ; journal à la racine, agents Copilot.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
 - 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils, `planAct`, `turn()`, modèle de danger ; erreurs journalisées (fichier, fonction, pile) puis relancées.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

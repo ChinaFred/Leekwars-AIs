@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 
 /**
@@ -18,7 +18,10 @@ export interface TurnOutcome {
 	 * crédit ; le terme attack vaut `damage − regained`. Absent : 0 (tour réel, ennemi sans soin simulé).
 	 */
 	readonly regained?: number
-	/** Soin crédité : au plus mes PV manquants. */
+	/**
+	 * Soin crédité (mes soins et mon vol de vie) : au plus mes PV manquants au tour réel que l'enchaînement ne m'a pas encore rendus
+	 * (`SimState.unhealed`, fiche 130) ; ma perte simulée, déjà payée par la défense, ne se crédite pas.
+	 */
 	readonly heal: number
 	/** Soin crédité sur un poireau allié (tour 1) : au plus ses PV manquants ; sans effet sur mes PV simulés. Absent : 0. */
 	readonly allyHeal?: number
