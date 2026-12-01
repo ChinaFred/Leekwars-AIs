@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 79
+// file version: 80
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -22,7 +22,8 @@ import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
-import { MAX_BOOK_ITEMS, type Shield } from "./CombatBook.js"
+import { MAX_BOOK_ITEMS } from "./BookItem.js"
+import type { Shield } from "./BookDamage.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import {
 	type EnemyMover, type HealingPart, type KnownDanger, type MovedEnemy, type ShieldReading, advanceSteps, advanceToward, advanceTowardMe,

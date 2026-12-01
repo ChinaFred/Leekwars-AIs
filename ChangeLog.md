@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Livre découpé en 19 fichiers de 46 Ko au plus (BookBeam 230 Ko, BookPlanner 75, CombatBook 62) : chargement sûr sur le site, décisions inchangées au banc (fiche 134).
 - 2026-12-01 — Bulbes : un bulbe suivant vaut le soin que les vivants laissent et sa protéine hors de leurs tours ; caillou net du bouclier ; J6 rejoué : 11 invocations de moins, 4 de plus (133).
 - 2026-12-01 — Journal : sous le quota du moteur (500 000 caractères par éleveur), les lignes que lit l'analyse vont jusqu'au dernier tour ; J6 d'éleveur : journal fini au tour 43 (fiche 313).
 - 2026-12-01 — Budget : plus de ligne `RAM:` ; la lire fait parcourir le tas au moteur (~0,3 s pour 1 op), calcul non payé du budget de 15 s par combat qui neutralise Kassbi et ses bulbes (fiche 313).
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement selon la carte de danger ; journal par contexte (16, textes paresseux, `ERROR` en rouge, zones marquées).
 - 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire adverse, cases atteignables (500 au plus), `Operations:` en fin de tour ; repli loin de l'ennemi, tir en ordre critique.
-- 2026-11-24 — Défense, soin et repli plus réactifs (contact mutuel, vie ≤ 60 %, préventifs) ; déplacement selon qui peut tirer au tour suivant : repli, kiting, contrôle de zone ou avance.
-- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
+- 2026-11-24 — Défense, soin et repli plus réactifs ; déplacement selon qui peut tirer au tour suivant ; Kassbi parle (salut, provocation sous 15 % de PV) ; journal à la racine, agents Copilot.
 - 2026-11-24 — TypeScript 5.8 : profils, stratégies, actions, `planAct`, `turn()`, modèle de danger, erreurs journalisées ; 31 modules sur l'API objet, `.leek` archivés (`src/_oldLeekScript/`).
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

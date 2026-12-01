@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
-import { NO_SHIELD, type Shield, itemNet } from "./CombatBook.js"
+import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
 
 /**
  * Valeur MOYENNE d'un bulbe que j'invoque (candidat « invoquer » du faisceau, `BookBeam.ts` `summonOf`) : `N_eff × V̄`, points de score

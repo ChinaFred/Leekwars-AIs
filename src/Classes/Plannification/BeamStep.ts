@@ -1,9 +1,11 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
-import { type BookItem, type Combo, criticalChanceOf, selfGainOf, selfHurtOf } from "./CombatBook.js"
+import { type BookItem, selfGainOf } from "./BookItem.js"
+import type { Combo } from "./CombatBook.js"
+import { criticalChanceOf, selfHurtOf } from "./BookDamage.js"
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
@@ -18,7 +20,7 @@ import { summonOf } from "./BeamSummon.js"
 /** Étape d'un tour simulé construite et notée depuis son plan (`stepOf`) : dégâts, soin, exposition, tir sur moi ou sur un ami. */
 
 /**
- * Effets de mes tirs du plan sur moi (`CombatBook.selfHurtOf`), dans l'ordre joué (`TacticalExecution.ts`) : puces du combo, ses tirs
+ * Effets de mes tirs du plan sur moi (`BookDamage.selfHurtOf`), dans l'ordre joué (`TacticalExecution.ts`) : puces du combo, ses tirs
  * d'arme, puis ceux de la suite ; force et chance de critique du tour (variante comprise), mes PV `life` (mon soin lancé compris) et mes
  * boucliers du tour (`absolute`, `relative`). Null si aucun item du plan n'a d'effet sur moi (`BookItem.onMe`).
  */

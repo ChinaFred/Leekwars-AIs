@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
-import type { Shield } from "./CombatBook.js"
+import type { Shield } from "./BookDamage.js"
 
 /**
  * Hypothèses sur l'adversaire aux tours SIMULÉS (le tour 1 lit la carte de danger du jeu). Isolées ici : remplacer

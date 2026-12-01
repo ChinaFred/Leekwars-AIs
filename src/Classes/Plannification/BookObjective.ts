@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -50,7 +50,7 @@ export interface TurnOutcome {
 	 */
 	readonly lossCap?: number
 	/**
-	 * Dégâts que mes propres tirs m'infligent ce tour (effets sur le lanceur : dark_katana, `CombatBook.selfHurtOf`) : une perte sûre, au prix
+	 * Dégâts que mes propres tirs m'infligent ce tour (effets sur le lanceur : dark_katana, `BookDamage.selfHurtOf`) : une perte sûre, au prix
 	 * plein d'un PV perdu (`BookObjective.sureLoss`, retranchée du score de l'étape hors de `score` : les autres candidats ne la lisent pas),
 	 * retirée en entier de mes PV simulés et de la limite létale. Absent : 0.
 	 */

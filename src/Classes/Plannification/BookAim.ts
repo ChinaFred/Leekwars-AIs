@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LaserKind } from "../Context/LaserLine.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { AreaOffset, areaOffsets, selfHitRadius } from "../Context/ShotPlan.js"
-import { CombatBook, SplashGroup } from "./CombatBook.js"
+import { CombatBook } from "./CombatBook.js"
+import { SplashGroup } from "./BookItem.js"
 
 /**
  * Puce de zone visée sur une case voisine de l'ennemi (livre seulement ; plan conjoint et plan B inchangés). Pour un couple (ma case

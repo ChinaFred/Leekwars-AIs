@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { deathCost } from "./BookObjective.js"
-import type { Combo, Shield } from "./CombatBook.js"
+import type { Combo } from "./CombatBook.js"
+import type { Shield } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"

@@ -106,7 +106,9 @@ test("poison already on the enemy at the real turn: a tick that kills it at the 
 
 // --- Constat 2 : critique avant bouclier, plancher exact, vol de vie --------------------------------------------------
 
-const { CombatBook, SHAPE, bookItemOf, floorMean } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { CombatBook, SHAPE } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { bookItemOf } = await import("../dist/Classes/Plannification/BookItem.js")
+const { floorMean } = await import("../dist/Classes/Plannification/BookDamage.js")
 const readAt = (item, stats, shield) => {
 	const book = new CombatBook([bookItemOf(item, true)], 10)
 	return book.read(stats, { distance: 2, los: true, shape: SHAPE.LINE, tp: 10, held: -1, mask: book.maskOf(() => true) }, shield)

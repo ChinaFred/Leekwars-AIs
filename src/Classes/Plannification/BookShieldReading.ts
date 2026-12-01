@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, TARGET_ALLIES, TARGET_CASTER, TARGET_NON_SUMMONS, TARGET_SUMMONS, areaFactor,
 	areaOffsets, featuresOf, infoOf
 } from "../Context/ShotPlan.js"
 import { sideOf } from "../Context/Targets.js"
-import { CRITICAL_FACTOR, criticalChanceOf } from "./CombatBook.js"
+import { CRITICAL_FACTOR, criticalChanceOf } from "./BookDamage.js"
 import type { ShieldCast, ShieldEffect, ShieldPart, ShieldReading } from "./BookEnemyModel.js"
 
 /** Boucliers et vulnérabilités du tour réel lus pour le livre (`shieldReadingOf`) : effets actifs et boucliers que mes puces posent. */

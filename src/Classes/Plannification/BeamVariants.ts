@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { BoostItem, Buff, Catalog, SupportItem } from "./BookCatalog.js"
-import { type Boost, type CombatTable, SHAPE, type Shield, type Stats, criticalChanceOf } from "./CombatBook.js"
+import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
+import { type CombatTable, SHAPE } from "./CombatBook.js"
 import { MODIFIER_ON_CASTER, countsEntity, featuresOf } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
 import {

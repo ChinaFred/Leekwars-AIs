@@ -1,7 +1,9 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
-import { type CombatTable, type Combo, EMPTY_COMBO, type Shield, selfGainOf, shapeOf } from "./CombatBook.js"
+import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+import type { Shield } from "./BookDamage.js"
+import { selfGainOf } from "./BookItem.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type {

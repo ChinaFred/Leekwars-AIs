@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, POISON: 13 }
-const { CombatBook, SHAPE, bookItemOf } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { CombatBook, SHAPE } = await import("../dist/Classes/Plannification/CombatBook.js")
+const { bookItemOf } = await import("../dist/Classes/Plannification/BookItem.js")
 
 const chip = (features, extra = {}) => ({
 	id: 1, name: "venom", cost: 4, cooldown: 0, currentCooldown: 0, minRange: 1, maxRange: 10, needsLos: true, features, ...extra

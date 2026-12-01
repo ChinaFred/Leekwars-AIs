@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { areaOffsets, countsEntity, infoOf, multipliedTargets, reachesAlly } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -7,7 +7,8 @@ import { allyBoostValue } from "../Classes/Plannification/AllySupport.js"
 import { boostItemsOf, bookFor, currentCooldownOf } from "../Classes/Plannification/BookCatalog.js"
 import { objectiveOf, type BookObjective, type OrderKind, type TurnOutcome } from "../Classes/Plannification/BookObjective.js"
 import type { BookOptions } from "../Classes/Plannification/BookPlanner.js"
-import { ANY, NONE, SHAPE, criticalChanceOf, type CombatBook } from "../Classes/Plannification/CombatBook.js"
+import { ANY, type CombatBook, NONE, SHAPE } from "../Classes/Plannification/CombatBook.js"
+import { criticalChanceOf } from "../Classes/Plannification/BookDamage.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 import { boardOrders, designatedFocus } from "./TeamOrders.js"
 import { isAllySummon } from "./TeamRoles.js"

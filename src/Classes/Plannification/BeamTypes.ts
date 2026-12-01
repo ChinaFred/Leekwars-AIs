@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
 import type { BookObjective, LifeValue, OrderKind, TurnOutcome } from "./BookObjective.js"
 import type { BulbAid, BulbWorld, SimBulb, SummonOption } from "./BookSummon.js"
 import type { SummonFacts, SummonValue, ValueWeights } from "./BookSummonValue.js"
-import type { Boost, CombatTable, Combo, Shield, Stats } from "./CombatBook.js"
+import type { Boost, Shield, Stats } from "./BookDamage.js"
+import type { CombatTable, Combo } from "./CombatBook.js"
 import type { FriendBody, FriendlyFire } from "./BookFriendlyFire.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 
@@ -244,7 +245,7 @@ export interface BeamEnv {
 	freedAt?(cell: Cell, k: number, gone: readonly number[], enemies: readonly SimEnemy[]): FreedParts | null
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
-	 * Items d'éclaboussure (`CombatBook.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
+	 * Items d'éclaboussure (`BookItem.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
 	 * (distance, ligne de vue S → E, forme) : bits dans `book.items`, 0 si le tir direct n'est refusé ni par ma zone ni par la ligne de
 	 * vue (`BookAim.ts`, mémoïsé par couple de cases).
 	 */
