@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 37
+// file version: 38
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -82,7 +82,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
 		if (!leading) {
 			guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
-			guarded(FILE, "receiveOrders", () => receiveOrders(leaderId, false))
+			guarded(FILE, "receiveOrders", () => receiveOrders(leaderId))
 		}
 		const before = operations()
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).

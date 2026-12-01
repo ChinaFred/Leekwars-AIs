@@ -12,8 +12,7 @@ const { searchGlobalCap, SEARCH_GLOBAL_FRACTION } = await import("../dist/Classe
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
 const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
-const { enemyMemory, observeForBulb } = await import("../dist/Brain/TurnObservation.js")
-const { planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { enemyMemory } = await import("../dist/Brain/TurnObservation.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 
@@ -191,23 +190,6 @@ test("subordinate: a leader plan made stale by an enemy that shielded itself wit
 	assert.ok(!lines.some((text) => text.includes("executed as is")), teamLines(lines))
 	const planning = lines.find((text) => text.includes("[Book] planning ops")) ?? ""
 	assert.ok(planning !== "" && !planning.endsWith("plan leader plan"), `its own book runs: ${planning}`)
-})
-
-// Intention d'un plan non exécutable : le seul soutien d'allié permis est celui que le chef avait prévu.
-test("inspiration: the intended ally support is the only one the book may choose", () => {
-	const { world } = teamWorld({ bulb: false })
-	const a = { id: 4, name: "A", life: 100, maxLife: 300, cell: world.cell(5, 6), weapons: [], chips: [], effects: [] }
-	const b = { id: 6, name: "B", life: 290, maxLife: 300, cell: world.cell(4, 5), weapons: [], chips: [], effects: [] }
-	const heal = { id: 300, name: "bandage", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
-		features: [{ type: 2, minValue: 25, maxValue: 35, turns: 0 }] }
-	world.me.chips = [heal]
-	const supported = (allyAid) => {
-		const context = observeForBulb(world.me)
-		return planWithBook(world.me, context, new LeekProfile(), { allies: [a, b], allyAid })?.allySupports?.[0]?.ally.id
-	}
-	assert.equal(supported(undefined), a.id, "free: the most wounded")
-	assert.equal(supported({ allyId: b.id, kind: "heal" }), b.id, "inspired: the ally the leader chose")
-	assert.equal(supported({ allyId: b.id, kind: "boost" }), undefined, "no heal when the leader planned a boost")
 })
 
 // La zone et la carte d'un bulbe sont rangées dans SON entrée de la mémoire de l'invocateur ; la zone et la carte du chef restent les

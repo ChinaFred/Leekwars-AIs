@@ -2056,6 +2056,23 @@ test("victory rank, journal: a winning step is marked `won` in the beam and chos
 	}
 })
 
+// Repris de tests/book-focus.test.mjs (retiré avec l'option `focus`, fiche 302) : la ligne du soin ennemi simulé nomme chaque ennemi de l'état.
+test("journal: enemy heal per simulated turn names every enemy of the state", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		const w = world({ enemies: [[10, 5, 81], [10, 7, 400]] })
+		const lines = captureLines(() => planBeam(w.me, w.context, w.profile, { depth: 1, healOf: () => 10 }))
+		assert.ok(lines.includes("[Book] enemy heal per simulated turn: enemy0 #2 10.0, enemy1 #3 10.0"), lines.join("\n"))
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
 // Fiche 116 : après « [Book] chosen », la part du danger de chaque ennemi sur la case finale du plan retenu (poireau ou invocation,
 // `Entity.summoned`), puis le danger retenu et l'exposition : relevé de la perte attendue par type d'ennemi. « [Book] chosen » ne change pas.
 test("journal: the danger of each enemy on the chosen final cell, leek or summon, sums to its danger; the chosen line is unchanged", async () => {

@@ -55,7 +55,7 @@ test("leader: at the end of its turn, the target of its plan is published on the
 	assert.ok(world.actions.includes("shoot"))
 	assert.deepEqual(sent.map((params) => params[0]), [PROFILE_TAG, TAG])
 	assert.deepEqual(sent[1], [TAG, 3, world.me.id, world.enemy.id])
-	assert.deepEqual(orders.receiveOrders(world.me.id, true), { orders: { turn: 3, leader: world.me.id, focus: world.enemy.id }, source: "board" })
+	assert.deepEqual(orders.boardOrders(world.me.id), { turn: 3, leader: world.me.id, focus: world.enemy.id })
 })
 
 test("leader alone: the board is written, nothing is sent", () => {
@@ -63,7 +63,7 @@ test("leader alone: the board is written, nothing is sent", () => {
 	const world = makeTurnWorld({ turnNumber: 3 })
 	const sent = withChannel([], () => kassbi.turn())
 	assert.deepEqual(sent, [])
-	assert.equal(orders.receiveOrders(world.me.id, true)?.orders.focus, world.enemy.id)
+	assert.equal(orders.boardOrders(world.me.id)?.focus, world.enemy.id)
 })
 
 // Régression (combat 55084891, 23 lignes « no message channel ») : l'API TypeScript est `Network` / `Message`, pas de `sendAll` global.

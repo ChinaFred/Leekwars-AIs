@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 92
+// file version: 93
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -27,7 +27,7 @@ import { isAllySummon } from "../../Team/TeamRoles.js"
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
  * boosts actifs, ennemis : case et PV, mes bulbes) et le chemin qui y mène. Chaque tour : tous les couples (case atteignable, cible,
- * variante de boost ; cible : la cible désignée seule tant qu'elle vit, `BeamEnv.focus`) sont lus dans la table, plus, quand le tir
+ * variante de boost) sont lus dans la table, plus, quand le tir
  * achève sa cible sans gagner, une suite sur chaque autre ennemi (`FollowUp`, « achever puis entamer ») ; les `REFINE_KEEP` meilleurs
  * GROUPES d'actions (classés sur leur potentiel, danger mis à part) reçoivent une case finale de repli, un soin/bouclier et une
  * invocation (`bestSummon`) ; puis les `BEAM_WIDTH` meilleurs enchaînements sont gardés, dédupliqués par clé, plus au tour 1 un
@@ -388,20 +388,12 @@ export interface BeamEnv {
 	 * d'une étape du tour joué qui ne gagne pas. Absente : non comptée.
 	 */
 	readonly collateral?: (cell: Cell) => number
-	/** Seul soutien d'allié permis (`BookOptions.allyAid`) ; absent : tous. */
-	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
 	 * Objectif du bulbe pour ce tour (fiche 308, `BookOptions.order`) : l'action demandée (soin ou boost du poireau allié `target`, tir sur
 	 * l'ennemi `target`). Au tour joué, son crédit (`TurnOutcome.ordered`) compte au poids de l'ordre (`objectiveOf`) ; un soin ou un boost
 	 * (`zone`) : la marche ne vise que les cases d'où sa puce atteint l'allié (`walkOf`). Absent : le profil seul.
 	 */
 	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly zone?: { readonly ally: AllyTarget; readonly chip: Chip } }
-	/**
-	 * Cible désignée par le chef (`BookOptions.focus`) : tant qu'elle vit dans l'état simulé, tirs principaux, candidat sans tir et progrès
-	 * ne portent que sur elle (`StateFacts.focus`) ; morte (tour réel ou simulé), ciblage libre, suite comprise. Absente ou null : aucune
-	 * restriction. Les autres ennemis restent dans l'état (victoire, danger, déplacement, soin).
-	 */
-	readonly focus?: number | null
 	/**
 	 * Invocateur connu de chaque ennemi de l'état (identifiant → identifiant, `Entity.summoner`) : le moteur tue les invocations d'une
 	 * entité qui meurt (`Entity.die`, « Kill summons »), donc avec elle au faisceau (`StateFacts.summons`). Absent, ou ennemi sans entrée
@@ -496,7 +488,7 @@ export interface Plan {
 	readonly supports: readonly SupportItem[]
 	/** Soin ou boost d'un poireau allié (tour 1), lancé depuis `shotCell` après les protections ; absent : aucun. */
 	readonly allyAid?: AllyAid
-	/** Distance à vol d'oiseau de ma case de départ à l'ennemi visé le plus proche (`nearestTarget`) : recul de l'étape (`TurnStep.retreat`). */
+	/** Distance à vol d'oiseau de ma case de départ à l'ennemi vivant le plus proche (`nearestAlive`) : recul de l'étape (`TurnStep.retreat`). */
 	readonly startDistance: number
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
@@ -559,7 +551,7 @@ export interface TurnStep {
 	 */
 	readonly restored: number
 	/**
-	 * La case finale est plus loin à vol d'oiseau de l'ennemi visé le plus proche que ma case de départ (`nearestTarget`) : le recul que lit la
+	 * La case finale est plus loin à vol d'oiseau de l'ennemi vivant le plus proche que ma case de départ (`nearestAlive`) : le recul que lit la
 	 * pénalité de fuite (`penalizeFleeNoShot`). Ce n'est pas le progrès (`outcome.progress`, en marche vers la zone de tir) : quitter une case
 	 * de tir pour une case plus proche de l'ennemi, d'où un autre item tirera, n'est pas une fuite.
 	 */
@@ -647,16 +639,6 @@ function nearestAlive(enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEne
 }
 
 /**
- * Ennemi visé le plus proche de `cell` à vol d'oiseau (recul d'une étape, `TurnStep.retreat` ; contact estimé du crédit de boost sans tir,
- * `idleBoostCredit`) : la cible désignée tant qu'elle vit dans l'état (`StateFacts.focus`), sinon `nearestAlive`.
- */
-function nearestTarget(facts: StateFacts, enemies: readonly SimEnemy[], cell: Cell): { enemy: SimEnemy; distance: number } | null {
-	const focus = facts.focus
-	if (focus === null) return nearestAlive(enemies, cell)
-	return { enemy: focus, distance: Math.abs(focus.cell.x - cell.x) + Math.abs(focus.cell.y - cell.y) }
-}
-
-/**
  * Grille de marche du faisceau et distances à la zone de tir et de soutien (`walkOf`), par environnement. Leur coût est dans les opérations
  * du livre (`[Book] ops`, `BookBudget.guard` à chaque case candidate d'`expandTurn`), pas dans ses unités de travail.
  */
@@ -724,16 +706,10 @@ function aidsAlly(chip: Chip, summoned: boolean): boolean {
 	})
 }
 
-/** Soutien d'allié permis : tous, ou le seul de `BeamEnv.allyAidOnly`. */
-export function aidPermitted(env: Pick<BeamEnv, "allyAidOnly">, ally: AllyTarget, kind: AllyAid["kind"]): boolean {
-	const only = env.allyAidOnly
-	return only === undefined || (only.allyId === ally.entity.id && only.kind === kind)
-}
-
 /**
  * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur (ni bouclier) × poireau allié
  * blessé que ses effets atteignent (`aidsAlly`), puis puce de boost × poireau allié de valeur positive (`allyBoostValue`, lanceur `caster`).
- * Un bouclier d'allié n'est pas une option. `ready` : puce prête ; `permitted` : soutien permis (`BeamEnv.allyAidOnly`).
+ * Un bouclier d'allié n'est pas une option. `ready` : puce prête ; `permitted` : soutien gardé (zone de soutien de la marche : soins seuls).
  */
 export function allyAidsOf(
 	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
@@ -799,15 +775,15 @@ function supportCells(
 }
 
 /**
- * Distance de marche à la zone la plus proche de l'état : zone de tir (`firingCells`) des ennemis visés de l'état (la cible désignée tant
- * qu'elle vit, sinon tous les vivants), à leur case simulée aux tours simulés, et zone de soutien des alliés à soutenir (`supportCells`,
+ * Distance de marche à la zone la plus proche de l'état : zone de tir (`firingCells`) des ennemis vivants de l'état, à leur case simulée
+ * aux tours simulés, et zone de soutien des alliés à soutenir (`supportCells`,
  * fiche 126 ; ni sur la case d'un ennemi visé). Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case réelle
  * d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas), zone des coffres vivants fermée (`BeamEnv.chestZone`, fiche 127 : ni
  * route ni source dans le danger forfaitaire). Mémoïsée par état, et par cases des cibles pour le faisceau ; null sans aucune case de tir
  * ni de soutien. Tour joué (`k` = 0) avec un objectif de soin ou de boost du bulbe (fiche 308, `BeamEnv.order`) : la seule zone d'où sa puce
  * atteint l'allié nommé (ni zone de tir, ni autre allié à soutenir) ; les tours simulés gardent la zone sans objectif.
  */
-function walkOf(env: BeamEnv, state: SimState, facts: StateFacts, k: number): WalkField | null {
+function walkOf(env: BeamEnv, state: SimState, k: number): WalkField | null {
 	let memo = walkMemos.get(env)
 	if (memo === undefined) {
 		walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id, env.chestZone ?? null), fields: new Map(), states: new WeakMap(), support: null })
@@ -815,7 +791,7 @@ function walkOf(env: BeamEnv, state: SimState, facts: StateFacts, k: number): Wa
 	const known = memo.states.get(state)
 	if (known !== undefined) return known
 	const zone = k === 0 ? env.order?.zone : undefined
-	const targets = facts.focus !== null ? [facts.focus.cell] : state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
+	const targets = state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
 	const ids = targets.map((cell) => cell.id)
 	const key = zone !== undefined ? "order" : ids.join(",")
 	let field = memo.fields.get(key)
@@ -963,8 +939,6 @@ interface StateFacts {
 	readonly dead: readonly number[]
 	/** Invocations vivantes de chaque ennemi (identifiant → identifiants, les leurs comprises, `BeamEnv.summoners`) : elles meurent avec lui. */
 	readonly summons: ReadonlyMap<number, readonly number[]>
-	/** Cible désignée (`env.focus`) si elle vit dans l'état : seule cible des tirs principaux et du progrès ; null : ciblage libre. */
-	readonly focus: SimEnemy | null
 	/** Duel appliqué à cet état (`env.duel`, sauf sous le seuil de PV des boosts). */
 	readonly duel: DuelState | null
 	/** Un ennemi vivant de l'état a des PV regagnés (`SimEnemy.regained`) ; faux : rien de plus n'est calculé pour eux. */
@@ -985,14 +959,13 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
 	let alive = 0
 	let dead: number[] | null = null
-	let focus: SimEnemy | null = null
 	let summons: Map<number, number[]> | null = null
 	let regaining = false
 	let healing: number[] | null = null
 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
 	const healers = env.healers !== undefined && env.healers.size > 0 ? env.healers : null
 	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN`, comme une mise à mort) : il ne joue plus, ses
-	// invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire, cible désignée).
+	// invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire).
 	let doomed: Set<number> | null = null
 	for (const enemy of state.enemies) {
 		const tick = enemy.poisoned?.[0]
@@ -1010,7 +983,6 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	for (const enemy of state.enemies) {
 		if (enemy.life > 0 && (doomed === null || !doomed.has(enemy.enemy.id))) {
 			alive++
-			if (enemy.enemy.id === env.focus) focus = enemy
 			if (enemy.regained !== undefined) regaining = true
 			if (healers !== null) {
 				const max = healers.get(enemy.enemy.id)
@@ -1029,7 +1001,7 @@ function factsOf(env: BeamEnv, state: SimState): StateFacts {
 		} else (dead ??= []).push(enemy.enemy.id)
 	}
 	return {
-		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, focus, summons: summons ?? NO_SUMMONS,
+		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, summons: summons ?? NO_SUMMONS,
 		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining, healing: healing ?? NO_DEAD
 	}
 }
@@ -1353,7 +1325,7 @@ interface CellView {
 	readonly facts: StateFacts
 	/** Danger de la case dans l'état (`stateDanger`), AVANT la mise à mort de l'étape : `stepOf` retire la part de la cible qu'elle tue. */
 	readonly danger: number
-	/** Distance à vol d'oiseau à l'ennemi visé le plus proche depuis la case finale (`nearestTarget`) ; null sans ennemi vivant. */
+	/** Distance à vol d'oiseau à l'ennemi vivant le plus proche depuis la case finale (`nearestAlive`) ; null sans ennemi vivant. */
 	readonly distance: number | null
 	/** Progrès de la case finale (`progressOf`). */
 	readonly progress: number
@@ -1500,12 +1472,12 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const kept: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
 	const shields: readonly ShieldBuff[] = hurt === null ? kept
 		: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
-	const progress = view === undefined ? progressOf(walkOf(env, state, facts, p.k), state, p.finalCell) : view.progress
-	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
+	const progress = view === undefined ? progressOf(walkOf(env, state, p.k), state, p.finalCell) : view.progress
+	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
 	const summon = p.summon === undefined || won ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal - self,
-		follow === undefined ? 0 : Math.max(0, follow.target.life - second), env.objective.expectedLoss(exposed), facts.focus)
+		follow === undefined ? 0 : Math.max(0, follow.target.life - second), env.objective.expectedLoss(exposed))
 	const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus. Mes tirs qui me blessent
 	// (`self`) la baissent ; s'ils me tuent, le tour est mortel, même gagné (les deux camps meurent).
@@ -2001,7 +1973,7 @@ function bestSupport(
 	// combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
 	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
+		facts, danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
@@ -2038,7 +2010,7 @@ function bestSummon(
 	// Danger d'AVANT la mise à mort et progrès de la case finale, comme `bestSupport` : le combo relu peut ne plus tuer.
 	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts, danger: base.cellDanger, distance: nearestTarget(facts, state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
+		facts, danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null
@@ -2068,13 +2040,13 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * (`heal`), les dégâts que j'encaisse par tour (`taken`), ma force boostée ou non, mes dégâts par tour à PT pleins (`SummonEnv.damageAt`)
  * et la présence d'un bulbe vivant, plafonnée par les PV que les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
- * (`contactOf` depuis ma case finale, la cible désignée `focus` seule si elle vit), mes tours suivants pondérés comme dans le faisceau
+ * (`contactOf` depuis ma case finale), mes tours suivants pondérés comme dans le faisceau
  * relativement à ce tour (`TURN_WEIGHTS`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
  * Caillou (fiche 309) : compté à partir du premier tour du bulbe où un ennemi vivant est à sa portée depuis la case d'invocation
  * (`bulbContactOf`).
  */
 function summonOf(
-	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number, focus: SimEnemy | null
+	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number
 ): SummonStep | null {
 	const summon = env.summon!
 	const { state, k } = p
@@ -2116,13 +2088,12 @@ function summonOf(
 	const last = TURN_WEIGHTS.length - 1
 	const discount: number[] = []
 	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push((TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1))
-	const focused = focus !== null && lives[state.enemies.indexOf(focus)]! > 0 ? focus : null
 	// Cible du bulbe (`sceneOf` : ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) : ses PV regagnés que mon tour laisse.
 	const aimed = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : followIdx >= 0 && lives[followIdx]! > 0 ? followIdx : nearestIdx(state.enemies, lives, from)
 	const regained = aimed < 0 ? 0 : regainedPart(state.enemies[aimed]!, lives[aimed]!)
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
-		contact: contactOf(env, state.enemies, lives, from, focused), discount, hasBulb: state.bulbs.length > 0, enemyLife,
+		contact: contactOf(env, state.enemies, lives, from), discount, hasBulb: state.bulbs.length > 0, enemyLife,
 		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {})
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
@@ -2145,14 +2116,14 @@ function nearestIdx(enemies: readonly SimEnemy[], lives: readonly number[], from
 /**
  * Premier de mes tours suivants (1 : le prochain) où je peux frapper depuis `from`, modèle de contact de la fiche 109 (`AllySupport.ts`,
  * `contactTurn`) : l'écart (distance − ma portée max, `book.maxDistance`) se ferme de mes PM de base et des PM de l'ennemi par tour ; le plus
- * tôt sur les ennemis vivants (`lives`), ou sur la cible désignée seule (`focus`). Infini sans ennemi qui puisse être rejoint.
+ * tôt sur les ennemis vivants (`lives`). Infini sans ennemi qui puisse être rejoint.
  */
-function contactOf(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[], from: Cell, focus: SimEnemy | null): number {
+function contactOf(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[], from: Cell): number {
 	const reach = env.catalog.book.maxDistance
 	const mp = Math.max(0, env.catalog.base.mp)
 	let first = Number.POSITIVE_INFINITY
 	enemies.forEach((enemy, i) => {
-		if (!(lives[i]! > 0) || (focus !== null && enemy !== focus)) return
+		if (!(lives[i]! > 0)) return
 		const gap = Math.abs(enemy.cell.x - from.x) + Math.abs(enemy.cell.y - from.y) - reach
 		const speed = mp + (Number.isFinite(enemy.enemy.mp) ? Math.max(0, enemy.enemy.mp) : 0)
 		first = Math.min(first, gap <= 0 ? 1 : speed > 0 ? Math.max(1, Math.ceil(gap / speed)) : Number.POSITIVE_INFINITY)
@@ -2302,9 +2273,7 @@ function insertTop(list: Pending[], item: Pending, width: number): void {
  * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case. Un tir qui achève sa
  * cible sans gagner (`ClassRead.finishes`) ajoute un candidat « achever puis entamer » par autre ennemi touché (`followOf`, mémoïsé
  * par classe de case des deux ennemis), en concurrence avec le tir ordinaire (tout sur la cible) : le score tranche. Pas de suite
- * avec un soutien d'allié (tour 1). Aucun ennemi achevable : aucune lecture de plus. Cible désignée vivante (`StateFacts.focus`) :
- * elle est la seule cible des tirs principaux, du candidat sans tir et du progrès (les autres ennemis sont sautés avant tout travail
- * compté) ; sa suite peut viser tout autre ennemi, puisqu'elle est alors morte.
+ * avec un soutien d'allié (tour 1). Aucun ennemi achevable : aucune lecture de plus.
  *
  * Tour 0 (ou sans `keep`) : chaque candidat est construit en étape dès sa lecture ; une coupure du budget laisse `sink` rempli
  * d'étapes COMPLÈTES (diagnostic `env.trace.candidates`, pénalité de fuite `penalizeFleeNoShot` qui décale le score d'une partie des
@@ -2336,11 +2305,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`) ; crédité, au plus `unhealed` (fiche 130, `stepOf`).
 	const missing = Math.max(0, env.me.maxLife - state.life)
 	const creditable = unhealedOf(env, state)
-	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
+	const startNearest = nearestAlive(state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers la zone de tir de l'état (`walkOf`, `progressOf`).
-	const walk = walkOf(env, state, facts, k)
-	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
-	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
+	const walk = walkOf(env, state, k)
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
 	// Une résolution par (variante de boost, cible), pas par case : table à lire et facteurs (`CombatBook.resolveBoost`).
 	const preparedBase = variants.map((variant, variantIdx) => {
@@ -2639,7 +2606,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// par sa survie, `AllySupport.ts`).
 	const allyOptions: AllyAid[] = k === 0 && env.allies !== undefined && env.allies.length > 0
 		? allyAidsOf(env.catalog, env.allies, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
-			(ally, kind) => aidPermitted(env, ally, kind))
+			() => true)
 		: []
 	const allyGroups = new Map<string, Group>()
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
@@ -2692,13 +2659,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			budget.tick(1)
 			const cell = entry.cell
 			// Distance à chaque ennemi vivant (les suites les lisent) ; le plus proche (ennemi du candidat sans tir, recul) est le premier à
-			// égalité, comme `nearestAlive`, ou la cible désignée tant qu'elle vit (`nearestTarget`).
+			// égalité, comme `nearestAlive`.
 			let closest = 0
 			for (let e = 0; e < alive.length; e++) {
 				distances[e] = Math.abs(alive[e]!.cell.x - cell.x) + Math.abs(alive[e]!.cell.y - cell.y)
 				if (distances[e]! < distances[closest]!) closest = e
 			}
-			if (focusIdx >= 0) closest = focusIdx
 			const nearest = distances[closest]!
 			const progress = progressOf(walk, state, cell)
 			const danger = stateDanger(env, facts, cell, k)
@@ -2721,8 +2687,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			}
 			let idleScore: number | null = null
 			for (let enemyIdx = 0; enemyIdx < alive.length; enemyIdx++) {
-				// Cible désignée vivante : aucun tir principal sur un autre ennemi (sauté avant tout travail compté).
-				if (focusIdx >= 0 && enemyIdx !== focusIdx) continue
 				const enemy = alive[enemyIdx]!
 				budget.tick(variants.length)
 				// Tours simulés, tir qui tue cet ennemi sans gagner : mêmes termes sans sa part du danger, au premier besoin (une fois par case et cible).
@@ -3484,11 +3448,10 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const lives = root.enemies.map((enemy) => enemy.life)
 	let enemyLife = 0
 	for (const life of lives) if (life > 0) enemyLife += life
-	const focus = env.focus === undefined || env.focus === null ? null : root.enemies.find((enemy) => enemy.enemy.id === env.focus && enemy.life > 0) ?? null
 	const force = env.catalog.base.strength
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - root.life), taken: env.objective.expectedLoss(env.dangerAt(root.cell, 0, root.enemies)), force,
-		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell, focus), hasBulb: root.bulbs.length > 0,
+		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell), hasBulb: root.bulbs.length > 0,
 		enemyLife
 	}
 	// Contact du caillou (fiche 309) depuis ma case, la case d'invocation au plus à la portée de la puce plus près.
