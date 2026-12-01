@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -272,7 +272,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	const kept: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
 	const shields: readonly ShieldBuff[] = hurt === null ? kept
 		: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
-	const progress = view === undefined ? progressOf(walkOf(env, state, p.k), state, p.finalCell) : view.progress
+	const progress = view === undefined ? progressOf(walkOf(env, state, p.k), p.finalCell) : view.progress
 	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Fraction de la perte attendue de la case finale (fiche 116) : celle des ennemis qui la menacent encore (sans les morts de l'état ni les
 	// cibles tuées) ; sans fraction apprise, celle de l'objectif.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
@@ -173,12 +173,13 @@ export function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing:
 }
 
 /**
- * Soutiens de la zone de soutien de ma marche (fiches 126 et 130, `BeamEnv.needy`) : les soins d'allié que le tour 1 sait noter (`allyAidsOf` :
- * puce de soin pur × poireau allié blessé), recharges ignorées comme pour la zone de tir, si mon profil note
- * le soin d'allié (`allyHeal` > 0). Un allié indemne seulement exposé n'y entre plus : aucun bouclier d'allié n'est une option. Les boosts
- * d'allié n'y sont pas : la zone la plus proche porterait la marche d'un tireur vers son allié au lieu de l'ennemi (progrès non pesé par zone).
+ * Aides des zones de soutien de ma marche (fiches 126, 130 et 137, `BeamEnv.needy`) : les soutiens d'allié que le tour 1 sait noter
+ * (`allyAidsOf` : puce de soin pur × poireau allié blessé, puce de boost × poireau allié de gain positif), recharges ignorées comme pour la zone
+ * de tir, chacun si mon profil note son terme (`allyHeal`, `allyBoost` > 0). Un allié indemne seulement exposé n'y entre pas : aucun bouclier
+ * d'allié n'est une option. Chaque zone pèse ce que son aide rapporte (`walkOf`, fiche 137) : un boost de faible gain ne détourne pas un tireur.
  */
 export function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"]): AllyAid[] {
-	if (allies.length === 0 || weights.allyHeal <= 0) return []
-	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true, (_ally, kind) => kind === "heal")
+	if (allies.length === 0 || (weights.allyHeal <= 0 && weights.allyBoost <= 0)) return []
+	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true,
+		(_ally, kind) => (kind === "heal" ? weights.allyHeal : weights.allyBoost) > 0)
 }

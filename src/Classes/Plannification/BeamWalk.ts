@@ -1,27 +1,73 @@
 // @version:5.8
-// file version: 2
-import { shapeOf } from "./CombatBook.js"
+// file version: 3
+import { SHAPE, shapeOf } from "./CombatBook.js"
+import { type Boost, criticalChanceOf } from "./BookDamage.js"
+import type { TurnOutcome } from "./BookObjective.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
+import { targetOf } from "./BeamFacts.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { infoOf } from "../Context/ShotPlan.js"
-import type { AllyTarget, BeamEnv, SimState } from "./BeamTypes.js"
-
-/** Marche du faisceau : progrès d'une case vers la zone de tir ou de soutien de l'état (`walkOf`, `progressOf`), lancers d'une case. */
+import type { AllyAid, AllyTarget, BeamEnv, SimEnemy, SimState } from "./BeamTypes.js"
 
 /**
- * Grille de marche du faisceau et distances à la zone de tir et de soutien (`walkOf`), par environnement. Leur coût est dans les opérations
- * du livre (`[Book] ops`), pas dans ses unités de travail : la grille contrôle le budget (`BookBudget.guard`) avant chaque lecture de case et à
- * chaque case du parcours (fiche 135).
+ * Marche du faisceau : progrès d'une case vers les zones de l'état (`walkOf`, `progressOf`), pesé par ce que chaque zone rapporte (fiche
+ * 137), lancers d'une case.
+ */
+
+/**
+ * Zones de la marche d'un état (`walkOf`) : un champ de marche par zone (tir, soutien de chaque allié à aider, ou la seule zone de l'ordre du
+ * tour joué), et pour chacun les pas de la case de l'état (`starts`, null sans route). Plusieurs zones : `values`, ce que l'action que chacune
+ * ouvre rapporte, en points du score (`zoneValues`) ; une seule : aucune valeur, le progrès est ses pas.
+ */
+export interface Walk {
+	readonly fields: readonly WalkField[]
+	readonly starts: readonly (number | null)[]
+	readonly values?: readonly number[]
+	/** Nom de chaque zone pour le journal (`walkLine`) : `fire`, `heal:bandage>#0`, `heal:bandage+boost:protein>#0`, `order`. */
+	readonly names: readonly string[]
+}
+
+/** Cases d'une zone de soutien, leurs identifiants et leur clé : deux zones de mêmes cases partagent un champ (`supportField`). */
+interface SupportCells {
+	readonly cells: readonly Cell[]
+	readonly ids: readonly number[]
+	readonly key: string
+}
+
+/**
+ * Zone de soutien d'un allié : les cases d'où l'une de ses aides (`BeamEnv.needy`) se lance sur lui, réunies ; un tour ne lance qu'une aide
+ * d'allié (`TurnStep.allyAid`), la zone vaut sa meilleure aide (`zoneValues`). Nom du journal : `heal:bandage+boost:protein>#0`.
+ */
+interface AllyZone extends SupportCells {
+	readonly aids: readonly AllyAid[]
+	readonly name: string
+}
+
+/**
+ * Grille de marche du faisceau et champs de ses zones (`walkOf`), par environnement. Leur coût est dans les opérations du livre (`[Book]
+ * ops`), pas dans ses unités de travail : la grille contrôle le budget (`BookBudget.guard`) avant chaque lecture de case et à chaque case du
+ * parcours (fiche 135), la valeur des tirs avant chaque lecture de table.
  */
 interface WalkMemo {
 	readonly grid: WalkGrid
-	/** Par cases des ennemis visés : les états qui les partagent partagent le parcours. */
-	readonly fields: Map<string, WalkField | null>
-	readonly states: WeakMap<SimState, WalkField | null>
-	/** Zone de soutien (`supportCells`) et identifiants de ses cases, la même à tous les états : calculée au premier besoin ; null avant. */
-	support: { readonly cells: readonly Cell[]; readonly ids: readonly number[] } | null
+	/** État de départ du faisceau : le premier dont la marche est demandée (tour joué, `runBeam`). */
+	readonly root: SimState
+	/** Zone de tir par cases des ennemis visés : les états qui les partagent partagent le parcours. */
+	readonly fire: Map<string, WalkField | null>
+	/** Zone de soutien de chaque allié à aider (`BeamEnv.needy`), la même à tous les états : calculées au premier besoin ; null avant. */
+	supports: AllyZone[] | null
+	/** Champ d'une zone de soutien par ses cases sources (sans celles des ennemis visés de l'état, où l'on ne se tient pas). */
+	readonly support: Map<string, WalkField | null>
+	/** Zone de l'objectif du tour joué (fiche 308) ; undefined avant le premier besoin. */
+	order: WalkField | null | undefined
+	/** Meilleur tir sur chaque ennemi au tour réel (`bestShotOn` à l'état de départ), par identifiant ; null avant le premier besoin. */
+	shots: Map<number, number> | null
+	readonly states: WeakMap<SimState, Walk | null>
 }
 const walkMemos = new WeakMap<BeamEnv, WalkMemo>()
+
+/** Issue sans rien : la valeur d'une zone est le score de la seule action qu'elle ouvre (`zoneValues`). */
+const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 
 /**
  * Zone de tir : cases praticables (`WalkGrid`, hors des cases des ennemis visés) d'où un item du livre touche un ennemi visé, comme la
@@ -67,85 +113,232 @@ function firingCells(env: BeamEnv, grid: WalkGrid, targets: readonly Cell[]): Ce
 }
 
 /**
- * Zone de soutien (fiches 126 et 130) : cases praticables (`WalkGrid`) d'où la puce d'un soutien que le tour 1 note (`BeamEnv.needy`) se
- * lance sur son allié : portée, motif de lancer et ligne de vue sur sa case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni
- * recharges, comme la zone de tir. L'allié reste à sa case du tour réel à tous les tours simulés (son déplacement n'est pas modélisé).
- * Objectif de soin ou de boost d'un bulbe (fiche 308) : la seule paire puce-allié de l'ordre.
+ * Zone de soutien (fiches 126, 130 et 137) : cases praticables (`WalkGrid`) d'où la puce d'une aide se lance sur son allié : portée, motif de
+ * lancer et ligne de vue sur sa case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni recharges, comme la zone de tir. L'allié reste
+ * à sa case du tour réel à tous les tours simulés (son déplacement n'est pas modélisé).
  */
-function supportCells(
-	env: BeamEnv, grid: WalkGrid, needy: readonly { readonly chip: Chip; readonly ally: AllyTarget }[]
-): { cells: Cell[]; ids: number[] } {
-	const sources: Cell[] = []
+function supportCells(env: BeamEnv, grid: WalkGrid, aid: { readonly chip: Chip; readonly ally: AllyTarget }): SupportCells {
+	const cells: Cell[] = []
 	const ids: number[] = []
-	const taken = new Set<number>()
-	for (const aid of needy) {
-		const chip = aid.chip
-		const reach = infoOf(chip).maxRange
-		const target = aid.ally.cell
-		const tx = target.x
-		const ty = target.y
-		for (let dx = -reach; dx <= reach; dx++) {
-			const span = reach - Math.abs(dx)
-			for (let dy = -span; dy <= span; dy++) {
-				const cell = grid.cellAt(tx + dx, ty + dy)
-				if (cell === null) continue
-				const id = cell.id
-				if (taken.has(id) || !grid.walkable(cell) || !castsAt(env, chip, -dx, -dy, cell, target)) continue
-				taken.add(id)
-				sources.push(cell)
-				ids.push(id)
-			}
+	const chip = aid.chip
+	const reach = infoOf(chip).maxRange
+	const target = aid.ally.cell
+	const tx = target.x
+	const ty = target.y
+	for (let dx = -reach; dx <= reach; dx++) {
+		const span = reach - Math.abs(dx)
+		for (let dy = -span; dy <= span; dy++) {
+			const cell = grid.cellAt(tx + dx, ty + dy)
+			if (cell === null || !grid.walkable(cell) || !castsAt(env, chip, -dx, -dy, cell, target)) continue
+			cells.push(cell)
+			ids.push(cell.id)
 		}
 	}
-	return { cells: sources, ids }
+	return { cells, ids, key: ids.join(",") }
 }
 
-/**
- * Distance de marche à la zone la plus proche de l'état : zone de tir (`firingCells`) des ennemis vivants de l'état, à leur case simulée
- * aux tours simulés, et zone de soutien des alliés à soutenir (`supportCells`,
- * fiche 126 ; ni sur la case d'un ennemi visé). Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case réelle
- * d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas), zone des coffres vivants fermée (`BeamEnv.chestZone`, fiche 127 : ni
- * route ni source dans le danger forfaitaire). Mémoïsée par état, et par cases des cibles pour le faisceau ; null sans aucune case de tir
- * ni de soutien. Tour joué (`k` = 0) avec un objectif de soin ou de boost du bulbe (fiche 308, `BeamEnv.order`) : la seule zone d'où sa puce
- * atteint l'allié nommé (ni zone de tir, ni autre allié à soutenir) ; les tours simulés gardent la zone sans objectif.
- */
-export function walkOf(env: BeamEnv, state: SimState, k: number): WalkField | null {
-	let memo = walkMemos.get(env)
-	if (memo === undefined) {
-		walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget), fields: new Map(), states: new WeakMap(), support: null })
+/** Zone de soutien de chaque allié des aides `needy` (fiche 137), dans l'ordre de leur première aide : réunion des zones de ses aides. */
+function allyZones(env: BeamEnv, grid: WalkGrid, needy: readonly AllyAid[]): AllyZone[] {
+	const byAlly = new Map<number, AllyAid[]>()
+	for (const aid of needy) {
+		const list = byAlly.get(aid.ally.entity.id)
+		if (list === undefined) byAlly.set(aid.ally.entity.id, [aid]); else list.push(aid)
 	}
-	const known = memo.states.get(state)
-	if (known !== undefined) return known
-	const zone = k === 0 ? env.order?.zone : undefined
-	const targets = state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
-	const ids = targets.map((cell) => cell.id)
-	const key = zone !== undefined ? "order" : ids.join(",")
-	let field = memo.fields.get(key)
-	if (field === undefined) {
-		const sources = zone !== undefined ? [] : firingCells(env, memo.grid, targets)
-		const support = zone !== undefined ? supportCells(env, memo.grid, [zone])
-			: env.needy !== undefined && env.needy.length > 0 ? memo.support ??= supportCells(env, memo.grid, env.needy) : null
-		if (support !== null) {
-			support.cells.forEach((cell, i) => { if (!ids.includes(support.ids[i]!)) sources.push(cell) })
+	return [...byAlly.values()].map((aids) => {
+		const cells: Cell[] = []
+		const ids: number[] = []
+		const seen = new Set<number>()
+		for (const aid of aids) {
+			const zone = supportCells(env, grid, aid)
+			zone.cells.forEach((cell, i) => { const id = zone.ids[i]!; if (!seen.has(id)) { seen.add(id); cells.push(cell); ids.push(id) } })
 		}
-		field = sources.length === 0 ? null : new WalkField(memo.grid, sources)
-		memo.fields.set(key, field)
+		const name = `${aids.map((aid) => `${aid.kind}:${aid.chip.name}`).join("+")}>#${aids[0]!.ally.entity.id}`
+		return { cells, ids, key: ids.join(","), aids, name }
+	})
+}
+
+/** Champ de la zone de soutien `zone` sans les cases des ennemis visés (`taken`), mémoïsé par cases sources ; null sans case. */
+function supportField(memo: WalkMemo, zone: SupportCells, taken: readonly number[]): WalkField | null {
+	const masked = zone.ids.some((id) => taken.includes(id))
+	const key = masked ? zone.ids.filter((id) => !taken.includes(id)).join(",") : zone.key
+	let field = memo.support.get(key)
+	if (field === undefined) {
+		const sources = masked ? zone.cells.filter((_cell, i) => !taken.includes(zone.ids[i]!)) : zone.cells
+		memo.support.set(key, field = sources.length === 0 ? null : new WalkField(memo.grid, sources))
 	}
-	memo.states.set(state, field)
 	return field
 }
 
 /**
- * Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`) : pas de marche de la case de l'état à la zone la plus proche
- * (`walkOf`) moins ceux de `cell` ; négatif si `cell` s'en éloigne. 0 sans zone ni route (case de l'état ou `cell` dans la zone d'un
- * coffre, ou zone hors d'atteinte sans la traverser).
+ * Dégâts du meilleur combo de l'état de départ `state` sur `enemy`, nets de ses boucliers au tour réel (`targetOf`), à la meilleure distance,
+ * en ligne avec vue : table de l'état sans boost lancé (statistiques, boosts actifs et PV de l'état, comme la variante sans boost de
+ * `prepareVariants`), PT, items prêts (`mask`) et arme en main de l'état. Une distance dont les items utilisables le sont tous à une autre n'est
+ * pas lue (son meilleur combo n'y fait pas mieux). Non plafonnés par ses PV.
  */
-export function progressOf(walk: WalkField | null, state: SimState, cell: Cell): number {
+function bestShotOn(env: BeamEnv, state: SimState, enemy: SimEnemy, mask: number): number {
+	const { catalog, budget } = env
+	const book = catalog.book
+	let agility = catalog.base.agility
+	const boosts: Boost[] = []
+	for (const buff of state.buffs) {
+		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+		else if (buff.stat === "agility") agility += buff.value
+	}
+	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life, critical: criticalChanceOf(agility) }
+	const resolved = book.resolveBoost(stats, boosts, 0, targetOf(env, state, enemy, 0))
+	const sets: number[] = []
+	for (let distance = 0; distance <= book.maxDistance; distance++) sets.push(book.usableAt(distance, true, SHAPE.LINE) & mask)
+	let best = 0
+	sets.forEach((set, distance) => {
+		if (set === 0 || sets.some((other, at) => at !== distance && (other & set) === set && (other !== set || at < distance))) return
+		budget.guard()
+		const combo = resolved.table.read({ distance, los: true, shape: SHAPE.LINE, tp: state.tp, mask, held: state.held })
+		best = Math.max(best, combo.total * resolved.netFactor)
+	})
+	return best
+}
+
+/**
+ * Ce que rapporte l'action que chaque zone ouvre (fiche 137), en points du score de l'objectif (`BookObjective.score` de cette seule action) :
+ * zone de tir, le meilleur tir du tour réel sur un ennemi visé vivant de l'état (`bestShotOn` à l'état de départ, items prêts, une fois par
+ * recherche), plafonné à ses PV de l'état, prime de mise à mort s'il le tue ; zone d'un allié, sa meilleure aide : soin, min(ses PV manquants,
+ * soin moyen × (1 + sagesse de l'état / 100)) au poids `allyHeal` ; boost, le gain de dégâts de l'allié (`AllyAid.boost`) au poids `allyBoost`.
+ * Mêmes termes que le score du tour 1 (`stepOf`) et que l'objectif d'un suiveur (`followerObjective`), pour tout item ; comme l'allié, l'ennemi
+ * est lu au tour réel.
+ */
+function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fire: boolean, zones: readonly AllyZone[]): number[] {
+	const { catalog, objective } = env
+	const values: number[] = []
+	if (fire) {
+		let shots = memo.shots
+		if (shots === null) {
+			const root = memo.root
+			const mask = catalog.book.maskOf((item) => root.cooldowns[catalog.chipIndex.get(item.ref as Chip)!] === 0)
+			shots = new Map()
+			for (const enemy of root.enemies) if (enemy.life > 0) shots.set(enemy.enemy.id, bestShotOn(env, root, enemy, mask))
+			memo.shots = shots
+		}
+		let best = 0
+		for (const enemy of state.enemies) {
+			const shot = enemy.life > 0 ? shots.get(enemy.enemy.id) ?? 0 : 0
+			if (shot > 0) best = Math.max(best, objective.score({ ...NOTHING, damage: Math.min(enemy.life, shot), kills: shot >= enemy.life }))
+		}
+		values.push(best)
+	}
+	let wisdom = catalog.base.wisdom
+	for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+	for (const zone of zones) {
+		let best = 0
+		for (const aid of zone.aids) {
+			best = Math.max(best, aid.kind === "heal"
+				? objective.score({ ...NOTHING, allyHeal: Math.min(aid.ally.missing, aid.heal * (1 + wisdom / 100)) })
+				: objective.score({ ...NOTHING, allyBoost: aid.boost }))
+		}
+		values.push(best)
+	}
+	return values
+}
+
+/**
+ * Zones de la marche de l'état (fiche 137) : zone de tir (`firingCells`) des ennemis vivants de l'état, à leur case simulée aux tours simulés,
+ * et une zone de soutien par allié à aider (`allyZones` des aides de `BeamEnv.needy` : soin ou boost d'un poireau allié, fiches 126, 130 et
+ * 137 ; ni sur la case d'un ennemi visé). Plusieurs zones : leur valeur à l'état (`zoneValues`). Terrain du tour réel (`WalkGrid`) :
+ * obstacles, entités à leur case réelle (la case réelle d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas), zone des coffres
+ * vivants fermée (`BeamEnv.chestZone`, fiche 127 : ni route ni source dans le danger forfaitaire). Champs mémoïsés par cases des cibles (tir)
+ * ou par cases sources (soutien) ; marche mémoïsée par état ; null sans aucune case. Tour joué (`k` = 0) avec un objectif de soin ou de boost
+ * du bulbe ou du suiveur (fiches 308 et 312, `BeamEnv.order`) : la seule zone d'où sa puce atteint l'allié nommé (ni zone de tir, ni autre
+ * aide) ; les tours simulés gardent les zones sans objectif.
+ */
+export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
+	let memo = walkMemos.get(env)
+	if (memo === undefined) {
+		walkMemos.set(env, memo = {
+			grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget), root: state, fire: new Map(), supports: null, support: new Map(),
+			order: undefined, shots: null, states: new WeakMap()
+		})
+	}
+	const known = memo.states.get(state)
+	if (known !== undefined) return known
+	const grid = memo.grid
+	const targets = state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
+	const ids = targets.map((cell) => cell.id)
+	const fields: WalkField[] = []
+	const names: string[] = []
+	const zones: AllyZone[] = []
+	let fire = false
+	const order = k === 0 ? env.order?.zone : undefined
+	if (order !== undefined) {
+		if (memo.order === undefined) memo.order = supportField(memo, supportCells(env, grid, order), ids)
+		if (memo.order !== null) { fields.push(memo.order); names.push("order") }
+	} else {
+		const key = ids.join(",")
+		let field = memo.fire.get(key)
+		if (field === undefined) {
+			const sources = firingCells(env, grid, targets)
+			memo.fire.set(key, field = sources.length === 0 ? null : new WalkField(grid, sources))
+		}
+		if (field !== null) { fields.push(field); names.push("fire"); fire = true }
+		for (const zone of memo.supports ??= allyZones(env, grid, env.needy ?? [])) {
+			const found = supportField(memo, zone, ids)
+			if (found === null) continue
+			fields.push(found)
+			names.push(zone.name)
+			zones.push(zone)
+		}
+	}
+	let walk: Walk | null = null
+	if (fields.length > 0) {
+		const starts = fields.map((field) => field.distanceOf(state.cell))
+		walk = fields.length === 1 ? { fields, starts, names } : { fields, starts, names, values: zoneValues(env, memo, state, fire, zones) }
+	}
+	memo.states.set(state, walk)
+	return walk
+}
+
+/**
+ * Progrès vers les zones de l'état (`TurnOutcome.progress`, fiche 137) : pour chaque zone où la case de l'état a une route, pas de marche de
+ * la case de l'état à la zone moins ceux de `cell` (0 si `cell` n'a pas de route), moyenne pesée par la valeur de chaque zone (`Walk.values`) ;
+ * une seule zone, ses pas (négatifs si `cell` s'en éloigne), quelle que soit sa valeur : un pas vers un ensemble de zones vaut un pas, chacune
+ * y compte pour sa part de ce qu'elles rapportent. Zones toutes sans valeur : moyenne simple. 0 sans zone ni route (case de l'état ou `cell`
+ * dans la zone d'un coffre, ou zone hors d'atteinte sans la traverser).
+ */
+export function progressOf(walk: Walk | null, cell: Cell): number {
 	if (walk === null) return 0
-	const start = walk.distanceOf(state.cell)
-	if (start === null) return 0
-	const here = walk.distanceOf(cell)
-	return here === null ? 0 : start - here
+	const { fields, starts, values } = walk
+	if (values === undefined) {
+		const start = starts[0]!
+		if (start === null) return 0
+		const here = fields[0]!.distanceOf(cell)
+		return here === null ? 0 : start - here
+	}
+	const id = cell.id
+	let gained = 0
+	let total = 0
+	let plain = 0
+	let routed = 0
+	for (let i = 0; i < fields.length; i++) {
+		const start = starts[i]!
+		if (start === null) continue
+		const here = fields[i]!.distanceAt(id)
+		const steps = here === null ? 0 : start - here
+		const value = values[i]!
+		gained += value * steps
+		total += value
+		plain += steps
+		routed++
+	}
+	return total > 0 ? gained / total : routed === 0 ? 0 : plain / routed
+}
+
+/**
+ * Zones de la marche de l'état `state` déjà calculées (rien n'est calculé ici), pour le journal : `fire 112.9 at 5, heal:bandage>#0 102.0 at
+ * 8` (valeur, pas de ma case ; `no route`) ; null sans plusieurs zones.
+ */
+export function walkLine(env: BeamEnv, state: SimState): string | null {
+	const walk = walkMemos.get(env)?.states.get(state)
+	if (walk === undefined || walk === null || walk.values === undefined) return null
+	const values = walk.values
+	return walk.names.map((name, i) => `${name} ${values[i]!.toFixed(1)} ${walk.starts[i] === null ? "no route" : `at ${walk.starts[i]}`}`).join(", ")
 }
 
 /**

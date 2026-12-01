@@ -4,9 +4,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Marche : chaque pas compte vers chaque zone (tir, soutien de chaque allié), pesé par ce qu'elle rapporte ; J5.2 sans ordre : Poireautecteur vers Kassbi blessé 12 fois, 0 loin (137).
 - 2026-12-01 — Le livre contrôle son budget à chaque étape et garde 1/12 du tour pour finir, contre le dépassement des opérations (rejeu J6/J6.1 : 0 au lieu de 1) (fiche 135).
-- 2026-12-01 — Carte de danger et mémoire adverse découpées en fichiers de 50 Ko au plus, plus sûrs à transpiler sur le site ; banc : 0 tour changé (fiche 216).
-- 2026-12-01 — Livre découpé en 19 fichiers de 46 Ko au plus (BookBeam 230 Ko, BookPlanner 75, CombatBook 62) : chargement sûr sur le site, décisions inchangées au banc (fiche 134).
+- 2026-12-01 — Livre, carte de danger et mémoire adverse découpés en fichiers de 50 Ko au plus (BookBeam 230 Ko, ThreatMap 150) : chargement sûr sur le site ; banc : 0 tour changé (fiches 134, 216).
 - 2026-12-01 — Bulbes : un bulbe suivant vaut le soin que les vivants laissent et sa protéine hors de leurs tours ; caillou net du bouclier ; J6 rejoué : 11 invocations de moins, 4 de plus (133).
 - 2026-12-01 — Journal : sous le quota du moteur (500 000 caractères par éleveur), les lignes que lit l'analyse vont jusqu'au dernier tour ; J6 d'éleveur : journal fini au tour 43 (fiche 313).
 - 2026-12-01 — Budget : plus de ligne `RAM:` ; la lire fait parcourir le tas au moteur (~0,3 s pour 1 op), calcul non payé du budget de 15 s par combat qui neutralise Kassbi et ses bulbes (fiche 313).

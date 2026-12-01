@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -66,7 +66,7 @@ export const ALLY_BOOST = {
 	accessoire: 0.5
 } as const
 
-/** Progrès (`progress`) : prix d'un pas de marche gagné vers la zone de tir ou de soutien, compté seulement les tours sans dégâts. */
+/** Progrès (`progress`) : prix d'un pas de marche gagné vers les zones de l'état (pesé par zone, fiche 137), seulement sans dégâts. */
 export const PROGRESS = {
 	/** Un pas vaut 1,25 point (comme `a` du plan conjoint) : sans tir possible, j'avance plutôt que d'attendre. */
 	normal: 1.25

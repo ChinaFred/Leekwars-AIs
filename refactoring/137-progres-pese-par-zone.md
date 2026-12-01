@@ -10,7 +10,7 @@ depend_de: [126, 312, 135]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 137 · Le progrès en marche est pesé par zone : chaque pas compte vers ce que chaque zone rapporte
 

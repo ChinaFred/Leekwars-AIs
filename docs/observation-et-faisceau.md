@@ -177,14 +177,14 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
    paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128).
-   **Progrès** : pas de MARCHE gagnés vers la zone la plus proche (`walkOf`, `BookWalk.ts`) : zone de tir, cases d'où un item du livre (recharges
-   et PT ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure) ;
-   zone de soutien (fiches 126 et 130 ; profil à `allyHeal` > 0), cases d'où la puce d'un soin que le tour 1 note (`BeamEnv.needy`, `allyAidsOf` :
-   soin pur sur un poireau allié blessé ; ni bouclier ni boost d'allié) se lance sur lui, portée, motif et vue du tour 1 (`castsAt`) ; l'allié
-   reste à sa case réelle. Tour joué avec un objectif de soin ou de boost d'un bulbe (fiche 308) : la seule zone d'où sa puce atteint l'allié
-   nommé. Parcours en largeur, paresseux, sur le terrain du tour réel (obstacles, entités à leur case réelle, zone d'un coffre vivant fermée :
-   `chestZoneOf`, fiche 127 ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case simulée (la réelle reste bloquée). Grille, zones
-   et parcours mémoïsés pour le faisceau, comptés dans ses opérations, pas dans ses unités de travail. Fuite : recul à vol d'oiseau.
+   **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
+   seule zone : ses pas). Zone de tir : cases d'où un item du livre (recharges et PT ignorés) touche un ennemi visé, comme la lecture de la table
+   (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel (items prêts, boucliers) sur un ennemi visé vivant, plafonné à ses PV.
+   Une zone de soutien par poireau allié (`BeamEnv.needy`) : cases d'où une aide notée au tour 1 (soin pur s'il est blessé, boost de gain positif)
+   se lance sur lui (`castsAt`), l'allié à sa case réelle ; valeur : sa meilleure aide. Objectif de soin ou de boost (fiches 308, 312) : au tour
+   joué, la seule zone d'où sa puce atteint l'allié. Un parcours en largeur par zone, paresseux, sur le terrain du tour réel (obstacles, entités à
+   leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127 ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case
+   simulée (la réelle reste bloquée). Grille et parcours mémoïsés, comptés dans les opérations du faisceau, pas dans ses unités. Fuite : à vol d'oiseau.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
    par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
@@ -277,7 +277,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT
   moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
-- `[Book] support walk: <nom> #id missing N, …` (fiches 126 et 130) : alliés blessés dont la zone de soutien entre dans le progrès ; absente sinon.
+- `[Book] support walk: <nom> #id missing N, …` (fiches 126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire 112.9 at 5, heal:bandage>#0 102.0 at 13` (fiche 137) : zones de la marche du tour joué, valeur et pas de ma case (`no route`) ; absentes sinon (une seule zone : aucune ligne).
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : ligne rouge `SEARCH CUT`.

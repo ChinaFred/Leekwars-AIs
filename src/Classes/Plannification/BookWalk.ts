@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
 
 /** Sans budget (grille hors du livre) : aucune garde. */
@@ -83,15 +83,20 @@ export class WalkField {
 
 	constructor(private readonly grid: WalkGrid, sources: readonly Cell[]) {
 		for (const cell of sources) {
-			if (this.distances[cell.id] !== undefined) continue
-			this.distances[cell.id] = 0
-			this.queue.push(cell.id)
+			const id = cell.id
+			if (this.distances[id] !== undefined) continue
+			this.distances[id] = 0
+			this.queue.push(id)
 		}
 	}
 
 	/** Pas de marche de `cell` à la source la plus proche ; null si aucune route (case fermée, ou aucune source). */
 	distanceOf(cell: Cell): number | null {
-		const id = cell.id
+		return this.distanceAt(cell.id)
+	}
+
+	/** `distanceOf` de la case d'identifiant `id` (venue de `WalkGrid.cellAt`), déjà lu : plusieurs champs lus pour une case (fiche 137). */
+	distanceAt(id: number): number | null {
 		const distances = this.distances
 		let found = distances[id]
 		if (found !== undefined || this.head >= this.queue.length) return found ?? null

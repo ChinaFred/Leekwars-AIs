@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
@@ -60,7 +60,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const missing = Math.max(0, env.me.maxLife - state.life)
 	const creditable = unhealedOf(env, state)
 	const startNearest = nearestAlive(state.enemies, state.cell)!
-	// Progrès de chaque case : pas de marche gagnés vers la zone de tir de l'état (`walkOf`, `progressOf`).
+	// Progrès de chaque case : pas de marche gagnés vers les zones de l'état, pesés par leur valeur (`walkOf`, `progressOf`).
 	const walk = walkOf(env, state, k)
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
 	const prepared = prepareVariants(env, state, k, variants, alive, startNearest, mask, shieldOf)
@@ -404,7 +404,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				if (distances[e]! < distances[closest]!) closest = e
 			}
 			const nearest = distances[closest]!
-			const progress = progressOf(walk, state, cell)
+			const progress = progressOf(walk, cell)
 			const danger = stateDanger(env, facts, cell, k)
 			dangers[cellIdx] = danger
 			const view = prune ? null : viewOf(cell, danger, nearest, progress)

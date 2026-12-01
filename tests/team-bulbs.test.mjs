@@ -572,8 +572,9 @@ test("fiche 308: the order multiplies the profile weight of the ordered action t
 // Fiche 308, test 5 : objectif hors de portée. Kassbi intact à 15 cases (protéine : portée 4 + 3 PM, hors d'atteinte), non exposé ; l'ennemi
 // à 10 cases de l'autre côté (caillou : 5 + 3 PM, hors d'atteinte). Objectif : la protéine sur Kassbi (son tir prévu au tour suivant). Avant,
 // la marche visait la seule zone de tir (vers l'ennemi) ; après, elle vise la zone d'où la protéine atteint Kassbi, sans lancer d'option sans
-// valeur (ni casque ni protéine sur lui-même). Sans ordre (garde) : vers l'ennemi, comme avant (et sa protéine sur lui-même, pour ses cailloux
-// des tours simulés : le profil seul).
+// valeur (ni casque ni protéine sur lui-même). Sans ordre (garde) : le profil seul. Fiche 308 : vers l'ennemi (zone la plus proche). Réécrit par
+// la fiche 137, qui change ce comportement : chaque zone pèse ce qu'elle rapporte, la protéine sur Kassbi (1,5 x son gain sur 200 dégâts
+// prévus) bien plus que le caillou (0,4 x 18) ; sans ordre aussi, il va vers Kassbi.
 test("fiche 308: objective out of reach: the bulb walks toward the cells from which its protein reaches Kassbi, casting nothing worthless", () => {
 	for (const published of [true, false]) {
 		support.resetAllyTp()
@@ -592,7 +593,7 @@ test("fiche 308: objective out of reach: the bulb walks toward the cells from wh
 			assert.ok(me.cell.x > 10, `it walks toward Kassbi (east): ${me.cell.x},${me.cell.y}\n${lines.join("\n")}`)
 		} else {
 			assert.equal(objectiveLine(lines), "[Team] objective #9: none (no order)")
-			assert.ok(me.cell.x < 10, `without an order it walks toward the enemy (west), as before: ${me.cell.x},${me.cell.y}\n${lines.join("\n")}`)
+			assert.ok(me.cell.x > 10, `without an order, the protein zone worth more, it walks toward Kassbi (east): ${me.cell.x},${me.cell.y}\n${lines.join("\n")}`)
 		}
 	}
 })

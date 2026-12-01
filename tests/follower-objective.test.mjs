@@ -121,12 +121,15 @@ test("fiche 312: Kassbi wounded beyond reach, the enemy shielded beyond each sho
 	assert.ok(!world.actions.includes("shoot"), world.actions.join(","))
 })
 
-// Garde : sans ordre de Kassbi dans sa boîte (ni sur son tableau), pas d'objectif ; le profil seul joue, comme avant (il ne va pas vers Kassbi).
-test("fiche 312 guard: no order from Kassbi, no objective: the profile alone, it does not walk toward Kassbi", () => {
+// Garde : sans ordre de Kassbi dans sa boîte (ni sur son tableau), pas d'objectif ; le profil seul joue. Fiche 312 : il n'allait pas vers Kassbi
+// (zone la plus proche, celle de tir). Réécrit par la fiche 137, qui change ce comportement : le profil seul pèse chaque zone par ce qu'elle
+// rapporte ; sous le bouclier de 30, les tirs ne valent rien (0), le bandage 51 : sans ordre aussi, il va vers Kassbi.
+test("fiche 312 guard, fiche 137: no order from Kassbi, no objective: the profile alone weighs the zones, it walks toward Kassbi", () => {
 	const world = followerWorld({ shield: 30 })
 	const lines = playFollower(world, [])
 	assert.equal(objectiveLine(lines), "[Team] objective #1: none (no order)")
-	assert.ok(world.me.cell.x <= 10, `${world.me.cell.x},${world.me.cell.y}\n${lines.join("\n")}`)
+	assert.ok(lines.includes("[Book] walk zones: fire 0.0 at 4, heal:bandage>#0 51.0 at 11"), lines.join("\n"))
+	assert.ok(world.me.cell.x > 10, `it walks east, toward Kassbi: ${world.me.cell.x},${world.me.cell.y}\n${lines.join("\n")}`)
 })
 
 // Garde : l'ennemi touchable, le tir garde sa valeur. Kassbi blessé de 20 PV à portée ; l'ennemi à 5 cases sans bouclier : deux tirs de 22,5 (45)

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 80
+// file version: 81
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -37,6 +37,7 @@ import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, noteForecast, summonLine, unchosen } from "./BookJournal.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
+import { walkLine } from "./BeamWalk.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -459,7 +460,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
-	// Zone de soutien de ma marche (fiches 126 et 130) : les soins d'allié que le tour 1 note, si mon profil note le soin d'allié.
+	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
 	const needy = needyAids(me, catalog, allies, profile.weights)
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
@@ -506,8 +507,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		}),
 		summoners: summonersOf(enemies)
 	}
-	if (needy.length > 0) {
-		const patients = [...new Set(needy.map((aid) => aid.ally))]
+	const patients = [...new Set(needy.filter((aid) => aid.kind === "heal").map((aid) => aid.ally))]
+	if (patients.length > 0) {
 		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
@@ -552,6 +553,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
 	}
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
+	// Zones de la marche du tour joué et leur valeur (fiche 137), déjà calculées par la recherche ; absente avec une seule zone.
+	const walked = walkLine(env, root)
+	if (walked !== null) log(() => `[Book] walk zones: ${walked}`, LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
 		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective

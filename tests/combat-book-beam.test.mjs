@@ -3105,12 +3105,12 @@ test("shieldReadingOf (fiche 118): shield effects and the shield chips that reac
 	assert.equal(shieldReadingOf(target, effects, new Set([2])).casts.length, 1)
 })
 
-// Fiche 126 : la marche d'un profil qui note le soin d'allié vise aussi la zone de soutien, cases d'où une puce de soin ou de bouclier se
-// lance sur un allié blessé ou exposé (portée, motif, ligne de vue, cibles de ses effets) ; le progrès compte les pas vers la zone la plus
-// proche (tir ou soutien), au même poids. Grille ouverte 25 x 11, moi en (6,5) à 3 PM, cure (portée 0 à 6), ennemi en (24,5) : la zone de tir
-// (arme portée 1 à 6) est à 12 pas, celle de cure sur l'allié en (0,0) à 5. Avant : seule la zone de tir comptait, la marche allait à l'est.
-const supportWorld = ({ allyLife = 100, chips = [cure()], walls = [] } = {}) => {
-	const w = world({ chips, enemies: [[24, 5, 1000]], walls })
+// Fiche 126 : la marche d'un profil qui note le soin d'allié vise aussi la zone de soutien, cases d'où une puce de soin se lance sur un allié
+// blessé (portée, motif, ligne de vue, cibles de ses effets). Fiche 137 : chaque zone compte les pas gagnés vers elle, pesés par ce que son
+// action rapporte. Grille ouverte 25 x 11, moi en (6,5) à 3 PM, cure (portée 0 à 6), ennemi en (24,5) : la zone de tir (arme portée 1 à 6) est
+// à 12 pas, celle de cure sur l'allié en (0,0) à 5.
+const supportWorld = ({ allyLife = 100, chips = [cure()], walls = [], enemy = [24, 5] } = {}) => {
+	const w = world({ chips, enemies: [[...enemy, 1000]], walls })
 	const ally = { id: 7, name: "ally", life: allyLife, maxLife: 300, effects: [], launchedEffects: [], summoned: false, cell: w.cells.get("0,0") }
 	ally.cell.entity = ally
 	return { ...w, ally }
@@ -3137,17 +3137,59 @@ const zoneOf = (w, center, from, to, pattern = () => true) =>
 	[...w.cells.values()].filter((cell) => cell !== center && crow(cell, center) >= from && crow(cell, center) <= to && pattern(cell))
 const noShot = (run) => run.trace.candidates.filter((step) => step.target === null && step.boosts.length === 0 && step.supports.length === 0 && step.allyAid === null)
 
-test("support walk (fiche 126): a wounded ally nearer than the firing zone, the walk goes toward the cure range", () => {
-	const w = supportWorld()
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
-	const first = run.result.best.steps[0]
-	assert.equal(first.outcome.damage, 0)
-	assert.equal(first.outcome.progress, 3, first.key)
-	assert.ok(crow(first.finalCell, w.ally.cell) < crow(w.me.cell, w.ally.cell), `toward the ally (before: east, toward the firing zone): ${first.key}`)
-	// Chaque candidat sans tir : progrès = pas jusqu'à la zone la plus proche (tir ou soutien) depuis (6,5) moins depuis sa case finale.
-	const walk = walkFrom(w, [...zoneOf(w, w.foes[0].cell, 1, 6), ...zoneOf(w, w.ally.cell, 0, 6)])
-	assert.equal(walk.get(w.me.cell.id), 5)
-	for (const step of noShot(run)) assert.equal(step.outcome.progress, 5 - walk.get(step.finalCell.id), step.key)
+// Fiche 126, réécrit par la fiche 137 (elle change ce qu'il attendait). Deux tirs du pistolet du monde valent 40 (2 x 20), la cure de l'allié
+// blessé 40 PV au poids `allyHeal`. Fiche 126 : la zone la plus proche seule (cure, 5 pas), quel que soit le profil : 3 pas vers l'allié. Fiche
+// 137 : poids de Kassbi (soin d'allié 0,5 : la cure vaut 20 < 40), la marche va vers la zone de tir ; soigneur (2 : 80 > 40), vers la cure.
+// Progrès de chaque candidat sans tir : (40 x pas gagnés vers le tir + valeur de la cure x pas gagnés vers la cure) / (40 + valeur de la cure).
+test("walk by zone (fiches 126 and 137): a striker walks to the firing zone, worth more; a healer to the cure range, worth more", () => {
+	const healer = new LeekProfile({ selfHeal: 2, allyHeal: 2 })
+	for (const [profile, care, east] of [[null, 20, true], [healer, 80, false]]) {
+		const w = supportWorld()
+		const run = planBeam(w.me, w.context, profile ?? w.profile, { depth: 1, allies: [w.ally] })
+		const fire = walkFrom(w, zoneOf(w, w.foes[0].cell, 1, 6))
+		const heal = walkFrom(w, zoneOf(w, w.ally.cell, 0, 6))
+		assert.deepEqual([fire.get(w.me.cell.id), heal.get(w.me.cell.id)], [12, 5])
+		for (const step of noShot(run)) {
+			near(step.outcome.progress, (40 * (12 - fire.get(step.finalCell.id)) + care * (5 - heal.get(step.finalCell.id))) / (40 + care), step.key)
+		}
+		const first = run.result.best.steps[0]
+		assert.equal(first.outcome.damage, 0)
+		near(first.outcome.progress, 1, first.key)
+		assert.equal(first.finalCell.x > w.me.cell.x, east, `${east ? "east, toward the firing zone" : "west, toward the ally"}: ${first.key}`)
+	}
+})
+
+// Fiche 137 (combats 55154153 et 55154146 : Poireautecteur s'éloignait de Kassbi blessé, la zone de tir de la soigneuse protégée, qui ne valait
+// rien, était la plus proche). Ennemi en (16,5) : la zone de tir est à 4 pas, plus proche que la cure (5 pas). Avant : la zone la plus proche
+// seule, un soigneur allait à l'est (progrès 3). Après : la cure (80) vaut plus que les tirs (40), il va vers l'allié ; le journal donne chaque
+// zone, sa valeur et ses pas. Seul, sans allié : une seule zone, aucune valeur lue, aucune ligne.
+test("walk by zone (fiche 137): the firing zone nearer, a healer walks toward the wounded ally, whose cure is worth more", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const healer = new LeekProfile({ selfHeal: 2, allyHeal: 2 })
+	const previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		let w = supportWorld({ enemy: [16, 5] })
+		let run
+		let lines = captureLines(() => { run = planBeam(w.me, w.context, healer, { depth: 1, allies: [w.ally] }) })
+		const fire = walkFrom(w, zoneOf(w, w.foes[0].cell, 1, 6))
+		const heal = walkFrom(w, zoneOf(w, w.ally.cell, 0, 6))
+		assert.deepEqual([fire.get(w.me.cell.id), heal.get(w.me.cell.id)], [4, 5])
+		const first = run.result.best.steps[0]
+		assert.equal(first.outcome.damage, 0)
+		assert.ok(crow(first.finalCell, w.ally.cell) < crow(w.me.cell, w.ally.cell), `toward the ally (before: east, the nearest zone): ${first.key}`)
+		near(first.outcome.progress, (40 * (4 - fire.get(first.finalCell.id)) + 80 * (5 - heal.get(first.finalCell.id))) / 120, first.key)
+		assert.ok(lines.includes("[Book] walk zones: fire 40.0 at 4, heal:cure>#7 80.0 at 5"), lines.join("\n"))
+		w = supportWorld({ enemy: [16, 5] })
+		lines = captureLines(() => { run = planBeam(w.me, w.context, healer, { depth: 1 }) })
+		const alone = run.result.best.steps[0]
+		assert.ok(alone.finalCell.x > w.me.cell.x && alone.outcome.progress === 3, `alone: the steps toward the firing zone, ${alone.key}`)
+		assert.ok(!lines.some((line) => line.startsWith("[Book] walk zones")), lines.join("\n"))
+	} finally {
+		initLeekLogging(previous)
+	}
 })
 
 test("support walk (fiche 126), guards: alone, an unhurt ally out of danger, or a profile that does not value ally heal: the walk is unchanged", () => {
@@ -3171,9 +3213,11 @@ test("support walk (fiche 126), guards: alone, an unhurt ally out of danger, or 
 
 // Fiche 130 (réécrit ; fiche 126 : un allié indemne qu'un ennemi peut atteindre entrait dans la zone, la marche allait vers lui). Le tour 1 ne
 // sait rien lui lancer (pas de soin sans PV manquants, aucun bouclier d'allié) : la zone ne garde que l'aide notée, il n'y entre plus, la marche
-// va vers la zone de tir. J5.1 : 63 tours de Poireautecteur sur 131 avec Kassbi « exposed » seulement, 55133602 immobile 20 tours.
+// va vers la zone de tir. J5.1 : 63 tours de Poireautecteur sur 131 avec Kassbi « exposed » seulement, 55133602 immobile 20 tours. Allié blessé :
+// depuis la fiche 137, un profil de soigneur (sa cure vaut 80, plus que les tirs, 40) ; aux poids de Kassbi, la zone de tir vaut plus.
 test("support walk (fiche 130): an unhurt ally that an enemy can reach is not in the zone, nothing turn 1 notes aids it", async () => {
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const healer = new LeekProfile({ selfHeal: 2, allyHeal: 2 })
 	const reached = (limit, allyLife = 300) => {
 		const w = supportWorld({ allyLife })
 		const known = w.context.threat
@@ -3184,7 +3228,7 @@ test("support walk (fiche 130): an unhurt ally that an enemy can reach is not in
 		console.log = (...args) => { lines.push(args.join(" ")) }
 		const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
 		initLeekLogging(planning)
-		try { return { step: planBeam(w.me, { ...w.context, threat }, w.profile, { depth: 1, allies: [w.ally] }).result.best.steps[0], lines } }
+		try { return { step: planBeam(w.me, { ...w.context, threat }, healer, { depth: 1, allies: [w.ally] }).result.best.steps[0], lines } }
 		finally { console.log = original; initLeekLogging(previous) }
 	}
 	// L'ennemi en (24,5) est à 29 de l'allié en (0,0) : il peut l'atteindre.
@@ -3246,11 +3290,16 @@ test("support walk (fiche 126): the zone follows the launch pattern and the line
 	Field.lineOfSight = sees
 	const support = zoneOf(w, w.ally.cell, 0, 6, (cell) => !cell.obstacle && (cell.x === 0 || cell.y === 0) && sees(cell, w.ally.cell))
 	assert.deepEqual(support.map((cell) => `${cell.x},${cell.y}`).sort(), ["0,1", "0,2", "1,0", "2,0", "3,0", "4,0", "5,0", "6,0"])
-	const walk = walkFrom(w, [...zoneOf(w, w.foes[0].cell, 1, 6), ...support])
+	// Fiche 137 (réécrit : le progrès était les pas vers la zone la plus proche) : chaque zone pèse ce qu'elle rapporte, les tirs 40, la cure 20
+	// (poids de Kassbi) ; le progrès de chaque candidat lit les pas vers cette zone de soutien.
+	const fire = walkFrom(w, zoneOf(w, w.foes[0].cell, 1, 6))
+	const walk = walkFrom(w, support)
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
-	assert.equal(walk.get(w.me.cell.id), 5, "(6,5) to (6,0)")
-	for (const step of noShot(run)) assert.equal(step.outcome.progress, 5 - walk.get(step.finalCell.id), step.key)
-	assert.equal(run.result.best.steps[0].outcome.progress, 3)
+	assert.deepEqual([fire.get(w.me.cell.id), walk.get(w.me.cell.id)], [12, 5], "(6,5) to (6,0)")
+	for (const step of noShot(run)) {
+		near(step.outcome.progress, (40 * (12 - fire.get(step.finalCell.id)) + 20 * (5 - walk.get(step.finalCell.id))) / 60, step.key)
+	}
+	near(run.result.best.steps[0].outcome.progress, 1)
 })
 
 // Fiche 127 : la route du progrès (marche vers la zone de tir ou de soutien) ne traverse aucune case sous le danger forfaitaire d'un coffre

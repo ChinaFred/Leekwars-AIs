@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -72,10 +72,10 @@ export interface TurnOutcome {
 	 */
 	readonly ordered?: number
 	/**
-	 * Pas de MARCHE gagnés vers la zone la plus proche : distance de marche de ma case de départ aux cases d'où un item du livre touche un
-	 * ennemi visé (la cible désignée tant qu'elle vit) ou, fiche 126, d'où une puce de soin ou de bouclier atteint un allié blessé ou exposé
-	 * (`BeamEnv.needy`), moins celle de la case finale (négative si je m'en éloigne) ; aux tours simulés, l'ennemi à sa case simulée
-	 * (`BookBeam.ts`, `walkOf`). 0 sans zone ni route.
+	 * Pas de MARCHE gagnés vers les zones de l'état (fiche 137, `BeamWalk.ts`, `walkOf`, `progressOf`) : pour chaque zone, distance de marche
+	 * de ma case de départ moins celle de la case finale (négative si je m'en éloigne) ; zones : cases d'où un item du livre touche un ennemi
+	 * visé (à sa case simulée aux tours simulés), et par allié à aider (`BeamEnv.needy`, fiches 126 et 137) cases d'où une de ses aides (soin,
+	 * boost) l'atteint. Plusieurs zones : moyenne pesée par ce que chacune rapporte (score de son action) ; une seule : ses pas. 0 sans zone ni route.
 	 */
 	readonly progress: number
 	readonly kills: boolean
@@ -140,7 +140,7 @@ export interface PlanWeights {
 	readonly allyHeal: number
 	/** Boost d'un poireau allié : gain de dégâts estimé de l'allié (force, PT, agilité) sur la durée du boost. */
 	readonly allyBoost: number
-	/** Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
+	/** Progrès vers les zones de l'état, pesé par zone (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`). */
 	readonly progress: number
 	/**
 	 * Survie : poids du coût d'un tour mortel (`deathCost` : ce que vaut ma vie), retranché de son score ; aucun rang ne classe les tours

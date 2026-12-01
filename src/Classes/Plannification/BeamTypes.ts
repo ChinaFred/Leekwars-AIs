@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
@@ -277,8 +277,9 @@ export interface BeamEnv {
 	 */
 	readonly allies?: readonly AllyTarget[]
 	/**
-	 * Soutiens vers qui ma marche mène aussi (zone de soutien de `walkOf`, fiches 126 et 130) : les soins d'allié que le tour 1 sait noter
-	 * (`allyAidsOf`, recharges ignorées), si mon profil note le soin d'allié (`BookEntities.ts`, `needyAids`). Vide ou absent : la zone de tir seule.
+	 * Aides vers qui ma marche mène aussi (une zone de soutien par allié dans `walkOf`, fiches 126, 130 et 137) : les soins et boosts d'allié que
+	 * le tour 1 sait noter (`allyAidsOf`, recharges ignorées), chacun si mon profil note son terme (`BookEntities.ts`, `needyAids`). Vide ou
+	 * absent : la zone de tir seule.
 	 */
 	readonly needy?: readonly AllyAid[]
 	/**
