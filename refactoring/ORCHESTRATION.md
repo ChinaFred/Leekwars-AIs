@@ -105,6 +105,19 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse de GrosPoivreau sur J8 (1er décembre, agent `stratege`)
+
+10 combats solo de GrosPoivreau (niveau 118, autre compte), `00680a7` seulement (consigne de l'éleveur) : 5 V, 5 D. 46 % des PT employés.
+- **F1, puces d'invocation ou à portée minimale lues comme des puces sur soi** : ferocity (cibles 22, portée 1-8), rampart (22/14, 2-7),
+  drip (portée 2-6) ; 35 lancers refusés (`chip unavailable`, vérifié), 175 PT ; 55183452 T3 : les 14 % fantômes de rampart font passer une
+  case mortelle (840 contre 747 PV) pour sûre, il meurt. Code : `strengthBoostOf` (ShotPlan.ts, « ciblage non vérifié »), `catalogFor`
+  (`featureMean` additionne tous les effets) ; mes bulbes exclus des cibles d'aide (`BookTurn.ts`, `isAllySummon`).
+- **F2, le b_laser soigne sa cible** (effet HEAL, cibles 31, vérifié) : 14 tirs non mortels sur 14, 1 002 PV rendus ; `bookItemOf` sans branche HEAL.
+- **F3, effets à durée et entraves non lus** : vaccine (soin par tour, 3 tours) lue comme un soin immédiat ; SHACKLE_MP de l'axe, SHACKLE_STRENGTH
+  du destroyer sans valeur ; loam et mutation jamais lus.
+- 55183451 (62 tours) : Torseur joue la montre (boucliers, soins, +1 711 PV max) ; aucun item de GrosPoivreau ne passe un bouclier absolu.
+- Audit du catalogue entier (71 items de niveau ≤ 120, 34 types d'effet) demandé par l'éleveur : en cours.
+
 ## Analyse des combats de J7 (1er décembre, agent `stratege`)
 
 24 combats (20 seul : 19 V, 1 nul ; 4 d'éleveur, quota du jour atteint : 2 V, 2 D). Adversaires plus faibles qu'en J6.1 (talent moyen en jardin
