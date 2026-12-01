@@ -195,6 +195,157 @@ class UnattendedPushTests(unittest.TestCase):
             self.assertEqual((code, publications, api.codes), (expected, [], {}))
 
 
+class ExtraAccountApi(UnattendedApi):
+    """Fake session whose login is whatever it connected with; `down` logins are refused."""
+    down = ()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.login = None
+
+    def connect(self, login, password):
+        self.login = login
+        return password == "pw" and login not in self.down
+
+    def get_farmer_self(self):
+        return {"farmer": {"login": self.login, "id": 9}}
+
+
+class ExtraAccountsTests(unittest.TestCase):
+    SECRET = '[{"login": "a", "password": "pw"}, {"login": "b", "password": "pw"}]'
+
+    def test_secret_parsing(self):
+        self.assertEqual(Garden.extra_accounts({}), [])
+        self.assertEqual(Garden.extra_accounts({"LEEKWARS_ACCOUNTS": "  "}), [])
+        self.assertEqual(Garden.extra_accounts({"LEEKWARS_ACCOUNTS": self.SECRET}),
+                         [("a", "pw"), ("b", "pw")])
+        for bad in ("{oops hunter2", '{"login": "a"}', '[{"login": "a"}]', '[{"login": "", "password": "hunter2"}]'):
+            with self.assertRaises(ValueError) as caught:
+                Garden.extra_accounts({"LEEKWARS_ACCOUNTS": bad})
+            self.assertNotIn("hunter2", str(caught.exception))
+
+    def test_passwords_are_masked_in_github_actions(self):
+        with patch("builtins.print") as printed:
+            Garden.extra_accounts({"LEEKWARS_ACCOUNTS": self.SECRET, "GITHUB_ACTIONS": "true"})
+        self.assertIn("::add-mask::pw", [call.args[0] for call in printed.call_args_list])
+
+    def push(self, accounts, down=(), remote=("main.ts", "old.ts"), primary_login="me"):
+        apis = {}
+
+        class Api(ExtraAccountApi):
+            pass
+
+        Api.down = down
+
+        def factory():
+            api = Api(ais=[{"path": path} for path in remote], codes={path: "previous" for path in remote})
+            apis.setdefault("all", []).append(api)
+            return api
+
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "main.ts", "code")
+            config = {"AIs_folder": root, "accounts": [], "data_folder": os.path.join(root, "data")}
+            primary = UnattendedApi(ais=[{"path": path} for path in remote],
+                                    codes={path: "previous" for path in remote})
+            environ = {"LEEKWARS_LOGIN": "me", "LEEKWARS_PASSWORD": "secret",
+                       "LEEKWARS_DELETE_REMOTE_ONLY": "true", "LEEKWARS_ACCOUNTS": accounts}
+            with patch.object(FightArchive, "read_git_state", return_value=git_state()):
+                code = Garden.push_unattended(primary, environ, config, api_factory=factory)
+            publications = FightArchive.load_publications(config["data_folder"])
+        return code, primary, apis.get("all", []), publications
+
+    def test_every_account_gets_the_same_code_and_only_the_primary_may_delete(self):
+        code, primary, extras, publications = self.push(self.SECRET)
+        self.assertEqual(code, 0)
+        self.assertEqual(primary.deleted_ais, ["old.ts"])
+        self.assertEqual([(api.login, api.codes["main.ts"], api.deleted_ais) for api in extras],
+                         [("a", "code", []), ("b", "code", [])])
+        self.assertEqual({record["account"] for record in publications}, {"me", "a", "b"})
+
+    def test_a_failing_account_does_not_stop_the_others_but_fails_the_run(self):
+        code, _, extras, publications = self.push(self.SECRET, down=("a",))
+        self.assertEqual(code, 1)
+        self.assertEqual([api.login for api in extras if api.codes["main.ts"] == "code"], ["b"])
+        self.assertEqual({record["account"] for record in publications}, {"me", "b"})
+
+    def test_a_deployment_error_on_one_account_does_not_stop_the_others(self):
+        class Broken(ExtraAccountApi):
+            def get_ai_tree(self):
+                if self.login == "a":
+                    raise RuntimeError("boom")
+                return super().get_ai_tree()
+
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "main.ts", "code")
+            config = {"AIs_folder": root, "accounts": [], "data_folder": os.path.join(root, "data")}
+            created = []
+
+            def factory():
+                created.append(Broken(ais=[{"path": "main.ts"}], codes={"main.ts": "previous"}))
+                return created[-1]
+
+            with patch.object(FightArchive, "read_git_state", return_value=git_state()):
+                code = Garden.push_unattended(
+                    UnattendedApi(ais=[{"path": "main.ts"}], codes={"main.ts": "previous"}),
+                    {"LEEKWARS_API_KEY": "key", "LEEKWARS_ACCOUNTS": self.SECRET}, config, factory)
+        self.assertEqual((code, [api.codes["main.ts"] for api in created]), (1, ["previous", "code"]))
+
+    def test_invalid_secret_deploys_nothing_and_exits_2(self):
+        code, primary, extras, _ = self.push("not json")
+        self.assertEqual((code, primary.codes["main.ts"], extras), (2, "previous", []))
+
+    def test_extra_accounts_still_served_when_the_primary_is_refused(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "main.ts", "code")
+            config = {"AIs_folder": root, "accounts": [], "data_folder": os.path.join(root, "data")}
+            created = []
+
+            def factory():
+                created.append(ExtraAccountApi(ais=[{"path": "main.ts"}], codes={"main.ts": "previous"}))
+                return created[-1]
+
+            with patch.object(FightArchive, "read_git_state", return_value=git_state()):
+                code = Garden.push_unattended(
+                    UnattendedApi(), {"LEEKWARS_LOGIN": "me", "LEEKWARS_PASSWORD": "wrong",
+                                      "LEEKWARS_ACCOUNTS": self.SECRET}, config, factory)
+        self.assertEqual((code, [api.codes["main.ts"] for api in created]), (2, ["code", "code"]))
+
+    def test_archive_covers_every_account_and_exports_once(self):
+        class Response:
+            ok = True
+
+            def __init__(self, payload):
+                self.payload = payload
+
+            def json(self):
+                return self.payload
+
+        class Api(ExtraAccountApi):
+            def get_farmer_history(self, farmer_id):
+                if self.login == "a":
+                    raise RuntimeError("down")
+                return Response({"fights": [{"id": 5 if self.login in (None, "me") else 6}]})
+
+            def get_fight(self, fight_id):
+                mine = "7" if fight_id == 5 else "9"
+                return Response({"id": fight_id, "date": 200, "status": 2, "winner": 1,
+                                 "farmers1": {mine: {}}, "farmers2": {"8": {}}})
+
+            def get_fight_logs(self, fight_id):
+                return Response({"logs": {"1": ["Operations: 10/100 (10.0%)"]}})
+
+            def get_farmer_self(self):
+                return {"farmer": {"login": self.login or "me", "id": 7 if self.login in (None, "me") else 9}}
+
+        with tempfile.TemporaryDirectory() as root:
+            config = {"AIs_folder": root, "accounts": [], "data_folder": os.path.join(root, "data")}
+            with patch.object(Garden, "refresh_analysis_files") as refresh:
+                code = Garden.archive_unattended(
+                    Api(), {"LEEKWARS_API_KEY": "key", "LEEKWARS_ACCOUNTS": self.SECRET}, config, Api)
+            fights = sorted(os.listdir(os.path.join(config["data_folder"], "fights")))
+        self.assertEqual((code, fights, refresh.call_count), (1, ["5", "6"], 1))
+
+
 class UnattendedArchiveTests(unittest.TestCase):
     def test_archive_exports_and_summarises_in_one_run_and_needs_credentials(self):
         class Response:

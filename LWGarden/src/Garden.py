@@ -114,45 +114,95 @@ def refresh_analysis_files(config):
     return exported
 
 
-def archive_unattended(api=None, environ=None, config=None):
-    """Archive recent fights, export them per version and refresh the summary (CI).
+def extra_accounts(environ):
+    """Additional (login, password) pairs from LEEKWARS_ACCOUNTS, a JSON list of
+    {"login": ..., "password": ...}. Absent or empty: no extra account.
 
-    Returns a process exit code: 0 done, 1 the archive failed, 2 no credentials
-    or login refused. Fights without debug logs are reported, not an error.
-    """
-    config = load_config(required=False) if config is None else config
-    api, farmer = connect_unattended(api, environ, config)
-    if farmer is None:
-        return 2
-    stats = archive_recent_fights(api, config, farmer)
-    refresh_analysis_files(config)
-    return 1 if stats is None else 0
-
-
-def push_unattended(api=None, environ=None, config=None):
-    """PUSH the sources to the primary account without any prompt (CI, tags).
-
-    Creates missing AIs only with a login session (an API key cannot), moves remote-only
-    items to the trash only with a login session and LEEKWARS_DELETE_REMOTE_ONLY=true,
-    and refuses sources that differ from HEAD, so
-    that the recorded commit message describes exactly what fights. Returns a
-    process exit code: 0 deployed or already up to date, 1 deployment failed,
-    2 no credentials or login refused, 3 sources differ from the last commit.
-    """
-    config = load_config(required=False) if config is None else config
-    git_state = FightArchive.read_git_state(config["AIs_folder"])
-    if git_state["dirty"]:
-        print("Unattended PUSH refused: sources differ from the last commit "
-              "(or git is unavailable): {0}".format(", ".join(git_state["dirty_files"]) or "?"))
-        return 3
-    api, farmer = connect_unattended(api, environ, config)
-    if farmer is None:
-        return 2
-    login = farmer["login"]
-    print("Unattended PUSH of {0} ({1}) to {2}".format(
-        git_state["commit"][:12], git_state["subject"], login))
+    Raises ValueError without ever quoting the content of the secret."""
+    raw = environ.get("LEEKWARS_ACCOUNTS", "").strip()
+    if not raw:
+        return []
+    shape = 'expected [{"login": "...", "password": "..."}, ...]'
     try:
-        environ = os.environ if environ is None else environ
+        entries = json.loads(raw)
+    except ValueError:
+        raise ValueError("LEEKWARS_ACCOUNTS is not valid JSON ({0}); content not shown".format(shape)) from None
+    if not isinstance(entries, list):
+        raise ValueError("LEEKWARS_ACCOUNTS must be a JSON list ({0})".format(shape))
+    accounts = []
+    for index, entry in enumerate(entries):
+        login = entry.get("login") if isinstance(entry, dict) else None
+        password = entry.get("password") if isinstance(entry, dict) else None
+        if not (isinstance(login, str) and login.strip() and isinstance(password, str) and password):
+            raise ValueError("LEEKWARS_ACCOUNTS entry {0} needs a non-empty login and password "
+                             "({1})".format(index, shape))
+        accounts.append((login.strip(), password))
+    if environ.get("GITHUB_ACTIONS") == "true":
+        for _, password in accounts:
+            print("::add-mask::" + password)
+    return accounts
+
+
+def run_on_extra_accounts(accounts, api_factory, action):
+    """Run action(api, farmer) on each extra account with its own API session.
+
+    One account failing never stops the others. Prints a per-account recap (login only)
+    and returns the number of failed accounts."""
+    results = []
+    for login, password in accounts:
+        print("\nExtra account {0}".format(login))
+        try:
+            api = api_factory()
+            if not api.connect(login, password):
+                print("{0}: login refused".format(login))
+                results.append((login, False))
+                continue
+            ok = action(api, api.get_farmer_self()["farmer"])
+        except Exception as error:  # keep going: the other accounts must still be served
+            print("{0}: failed ({1})".format(login, type(error).__name__))
+            ok = False
+        results.append((login, bool(ok)))
+    if results:
+        print("\nExtra accounts recap:")
+        for login, ok in results:
+            print("  {0}: {1}".format(login, "OK" if ok else "FAILED"))
+    return sum(1 for _, ok in results if not ok)
+
+
+def archive_unattended(api=None, environ=None, config=None, api_factory=None):
+    """Archive recent fights of the primary then of each LEEKWARS_ACCOUNTS account, export
+    them per version and refresh the summary once (CI).
+
+    Returns a process exit code: 0 done, 1 an archive failed, 2 no credentials, login
+    refused or LEEKWARS_ACCOUNTS invalid. Fights without debug logs are reported, not an error.
+    """
+    config = load_config(required=False) if config is None else config
+    environ = os.environ if environ is None else environ
+    try:
+        extras = extra_accounts(environ)
+    except ValueError as error:
+        print("Archive refused: {0}".format(error))
+        return 2
+    api, farmer = connect_unattended(api, environ, config)
+    code = 0
+    if farmer is None:
+        code = 2
+        if not extras:
+            return code
+    else:
+        if archive_recent_fights(api, config, farmer) is None:
+            code = 1
+    failed = run_on_extra_accounts(
+        extras, api_factory or LWApi,
+        lambda extra_api, extra_farmer: archive_recent_fights(extra_api, config, extra_farmer) is not None)
+    refresh_analysis_files(config)
+    return code or (1 if failed else 0)
+
+
+def push_primary(api, farmer, config, environ):
+    """PUSH to the already connected primary account. Returns 0 or 1."""
+    login = farmer["login"]
+    try:
         by_login = login_credentials(environ) is not None or not environ.get("LEEKWARS_API_KEY", "").strip()
         delete = by_login and environ.get("LEEKWARS_DELETE_REMOTE_ONLY", "").strip().lower() == "true"
         summary = deploy_local_ais(api, config["AIs_folder"], allow_create=by_login,
@@ -163,6 +213,58 @@ def push_unattended(api=None, environ=None, config=None):
     record_publication(config, login, summary)
     ReleaseFile.publish(api, config["AIs_folder"], login, environ)
     return 0
+
+
+def push_extra(api, farmer, config, environ):
+    """PUSH to an extra account: login session, creates missing AIs, never deletes."""
+    try:
+        summary = deploy_local_ais(api, config["AIs_folder"], allow_create=True, confirm_delete=None)
+    except (RuntimeError, ValueError) as error:
+        print("PUSH failed: {0}".format(error))
+        return False
+    record_publication(config, farmer["login"], summary)
+    ReleaseFile.publish(api, config["AIs_folder"], farmer["login"], environ)
+    return True
+
+
+def push_unattended(api=None, environ=None, config=None, api_factory=None):
+    """PUSH the sources to the primary account, then to each LEEKWARS_ACCOUNTS account,
+    without any prompt (CI, tags).
+
+    The primary creates missing AIs only with a login session (an API key cannot) and moves
+    remote-only items to the trash only with a login session and LEEKWARS_DELETE_REMOTE_ONLY=true;
+    extra accounts never delete anything. Sources that differ from HEAD are refused, so
+    that the recorded commit message describes exactly what fights. A failing account does
+    not stop the others. Returns a process exit code: 0 deployed or already up to date
+    everywhere, 1 a deployment failed, 2 no credentials, login refused or LEEKWARS_ACCOUNTS
+    invalid, 3 sources differ from the last commit.
+    """
+    config = load_config(required=False) if config is None else config
+    environ = os.environ if environ is None else environ
+    git_state = FightArchive.read_git_state(config["AIs_folder"])
+    if git_state["dirty"]:
+        print("Unattended PUSH refused: sources differ from the last commit "
+              "(or git is unavailable): {0}".format(", ".join(git_state["dirty_files"]) or "?"))
+        return 3
+    try:
+        extras = extra_accounts(environ)
+    except ValueError as error:
+        print("Unattended PUSH refused: {0}".format(error))
+        return 2
+    api, farmer = connect_unattended(api, environ, config)
+    code = 0
+    if farmer is None:
+        code = 2
+        if not extras:
+            return code
+    else:
+        print("Unattended PUSH of {0} ({1}) to {2}".format(
+            git_state["commit"][:12], git_state["subject"], farmer["login"]))
+        code = push_primary(api, farmer, config, environ)
+    failed = run_on_extra_accounts(
+        extras, api_factory or LWApi,
+        lambda extra_api, extra_farmer: push_extra(extra_api, extra_farmer, config, environ))
+    return code or (1 if failed else 0)
 
 
 def run(arguments):
