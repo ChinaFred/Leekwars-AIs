@@ -1157,5 +1157,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "00680a7",
+  "account": "Kassbi",
+  "published_at": 1796159435,
+  "published_at_iso": "2026-12-01T21:10:35Z",
+  "commit": "00680a7afb515768ac68c6ea02ae5bea1376f4cd",
+  "committed_at": 1796159318,
+  "subject": "docs(profil): commentaires du progrès à jour, version J8",
+  "message": "docs(profil): commentaires du progrès à jour, version J8\n\nPourquoi : jalon J8 du plan de bataille (refactoring/), déploiement demandé par l'éleveur (question 24 : « OK vas-y et déploie »).\nCe commit, le dernier à toucher src/, décrit tout le delta depuis la publication J7 (b473dad).\nChangement propre : les commentaires du poids progress (WeightLevels.ts, Kassbi_Book.ts) ne disent plus « seulement sans dégâts »\n(fiches 138, 140 et 314).\nVersion: Kassbi ne recule plus pour rien après ses tirs, marche vers la zone de chaque ennemi et vers son soigneur quand il est blessé, et cherche plus vite ; trois nouvelles IA : GrosPoivreau, Alcoleek et Psykedeleek.\nStratégie: depuis J7 : progrès : sur une étape qui tire, les pas de la case de tir à la case finale comptent (1,25 par pas), un repli après le tir paie les pas qu'il perd (138 ; rejeu J6 à J7 : 41 tours de Kassbi changés sur 771) ; une zone de tir par ennemi visé, pesée par le meilleur tir sur lui, au lieu d'une zone unique (140 ; nul 55176457 : Kassbi reste sur sa case de tir au lieu de revenir sur 378, 27 des 41 allers-retours au rejeu ; 48 tours changés sur 2 028) ; zone « soin reçu » dans la marche de Kassbi blessé, 0,94 × soin du soigneur × 0,5 (314 ; 3 tours changés sur 815). Recherche : le tour joué ne construit que les candidats lus, aucune décision changée à profondeur égale ; 55176457 au modèle : profondeur 1 sur 10 tours -> 2, niveau 1 au 9e décile 960k -> 830k sur J7 (139). IA de GrosPoivreau (poids de Kassbi), Alcoleek (soigneur, poids de Poireautecteur), Psykedeleek (boost d'allié 1,5, attaque 0,4) et leurs récits de fin de tour, choisis par le nom sans casse. Banc sur J7 : 5 des 112 états changés (1 sur 85 à mémoire fidèle). Coût modélisé sur J7 : Kassbi +1,05 % médian, +1,6 % au total ; Poireautecteur +0,9 % médian (+5,7 % sur ses tours à plusieurs ennemis, fiche 140) ; tour le plus cher 2,81 M -> 2,79 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; transpilation comme sur le site et liaison des six IA (88 modules, aucun cycle).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "00680a7",
+  "account": "Kassbinette",
+  "published_at": 1796159460,
+  "published_at_iso": "2026-12-01T21:11:00Z",
+  "commit": "00680a7afb515768ac68c6ea02ae5bea1376f4cd",
+  "committed_at": 1796159318,
+  "subject": "docs(profil): commentaires du progrès à jour, version J8",
+  "message": "docs(profil): commentaires du progrès à jour, version J8\n\nPourquoi : jalon J8 du plan de bataille (refactoring/), déploiement demandé par l'éleveur (question 24 : « OK vas-y et déploie »).\nCe commit, le dernier à toucher src/, décrit tout le delta depuis la publication J7 (b473dad).\nChangement propre : les commentaires du poids progress (WeightLevels.ts, Kassbi_Book.ts) ne disent plus « seulement sans dégâts »\n(fiches 138, 140 et 314).\nVersion: Kassbi ne recule plus pour rien après ses tirs, marche vers la zone de chaque ennemi et vers son soigneur quand il est blessé, et cherche plus vite ; trois nouvelles IA : GrosPoivreau, Alcoleek et Psykedeleek.\nStratégie: depuis J7 : progrès : sur une étape qui tire, les pas de la case de tir à la case finale comptent (1,25 par pas), un repli après le tir paie les pas qu'il perd (138 ; rejeu J6 à J7 : 41 tours de Kassbi changés sur 771) ; une zone de tir par ennemi visé, pesée par le meilleur tir sur lui, au lieu d'une zone unique (140 ; nul 55176457 : Kassbi reste sur sa case de tir au lieu de revenir sur 378, 27 des 41 allers-retours au rejeu ; 48 tours changés sur 2 028) ; zone « soin reçu » dans la marche de Kassbi blessé, 0,94 × soin du soigneur × 0,5 (314 ; 3 tours changés sur 815). Recherche : le tour joué ne construit que les candidats lus, aucune décision changée à profondeur égale ; 55176457 au modèle : profondeur 1 sur 10 tours -> 2, niveau 1 au 9e décile 960k -> 830k sur J7 (139). IA de GrosPoivreau (poids de Kassbi), Alcoleek (soigneur, poids de Poireautecteur), Psykedeleek (boost d'allié 1,5, attaque 0,4) et leurs récits de fin de tour, choisis par le nom sans casse. Banc sur J7 : 5 des 112 états changés (1 sur 85 à mémoire fidèle). Coût modélisé sur J7 : Kassbi +1,05 % médian, +1,6 % au total ; Poireautecteur +0,9 % médian (+5,7 % sur ses tours à plusieurs ennemis, fiche 140) ; tour le plus cher 2,81 M -> 2,79 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; transpilation comme sur le site et liaison des six IA (88 modules, aucun cycle).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
