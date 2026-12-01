@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
 
 /**
@@ -20,7 +20,7 @@ import { isLogEnabled, log, LOG_CONTEXT } from "../Toolbox/Logger.js"
  * Sans `Network`, sans `Message` (hors du jeu) ou sans `Message.Type.CUSTOM` numérique : pas de canal, chacun applique la règle locale
  * de `TeamOrders.ts`. Pas de type de repli : `ATTACK` est une demande d'attaque, que l'IA d'un allié d'un autre éleveur pourrait suivre.
  * Journal (contexte `TEAM_MESSAGE`) : `logTeamMessages` affiche les messages reçus au tour d'un poireau suiveur (un bulbe ne lit plus
- * ses messages depuis la fiche 304), `logBoardMessage` l'ordre lu sur le tableau du module.
+ * ses messages depuis la fiche 304, ni l'ordre du tableau dans le journal depuis la fiche 302).
  */
 export interface Received {
 	readonly author: number
@@ -88,9 +88,4 @@ export function logTeamMessages(entityId: number): void {
 		log(() => `[Team] message from #${message.author} type ${message.type ?? "?"}: ${JSON.stringify(message.params)}`,
 			LOG_CONTEXT.TEAM_MESSAGE)
 	}
-}
-
-/** Ordre ou plan lu sur le tableau du module (bulbe) : le contenu que le message aurait porté, `[Team] message from #<auteur> (board): …`. */
-export function logBoardMessage(author: number, params: () => readonly unknown[]): void {
-	log(() => `[Team] message from #${author} (board): ${JSON.stringify(params())}`, LOG_CONTEXT.TEAM_MESSAGE)
 }

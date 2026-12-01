@@ -71,7 +71,7 @@ test("TEAM_MESSAGE off: no line and no extra read; the follower plays the same a
 // se lit dans la cible de `[Team] bulb #… focus #…`. Hors d'un tour de bulbe, la ligne du tableau reste.
 // Fiche 305 : la seconde moitié (plan posé sur le tableau par `planForAllies`, lu par `followerPlanning`) est retirée avec ce code.
 test("bulb: the order read on the board is used (focus of the [Team] bulb line), its board line is no longer written", () => {
-	// Ordre seul sur le tableau : `receiveOrders` le prend.
+	// Ordre seul sur le tableau : `boardOrders` le prend (fiche 302 ; avant : `receiveOrders` avec le tableau).
 	orders.resetTeamOrders()
 	channel.resetTeamMessages()
 	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: leaderAlly(), allyAt: [9, 5] })

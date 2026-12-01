@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 71
+// file version: 72
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -15,7 +15,7 @@ import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
 	AllyAid, AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState,
-	SummonEnv, TurnStep, Zone, aidPermitted, allyAidsOf, bestReadyBoost, runBeam
+	SummonEnv, TurnStep, Zone, allyAidsOf, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { SummonValue, ValueWeights, bulbWorthOf, summonValue, valueWeights } from "./BookSummonValue.js"
@@ -63,21 +63,10 @@ export interface BookOptions {
 	 */
 	readonly healSpentOf?: (enemyId: number) => readonly HealTp[]
 	/**
-	 * Cible désignée par le chef (`Team/TeamOrders.ts`, suiveur seulement) : si elle est parmi les cibles, le livre ne vise qu'elle tant
-	 * qu'elle vit dans l'état simulé (tirs principaux, candidat sans tir, progrès : `BeamEnv.focus`) ; morte, ciblage libre (suite
-	 * comprise). Tous les ennemis éligibles restent dans l'état : victoire, danger, déplacement et soin simulés les comptent.
-	 */
-	readonly focus?: number
-	/**
 	 * Poireaux alliés vivants (sans invocations ni moi) : au tour 1 du livre, chacun peut recevoir un soin (s'il est blessé et que le
 	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
 	 */
 	readonly allies?: readonly Entity[]
-	/**
-	 * Seul soutien d'allié permis : ce soin ou ce boost de ce poireau ; absent : tout soutien d'allié possible. Aucun appelant en jeu
-	 * depuis la fin des plans du chef (fiches 302 et 305 : son seul auteur était l'intention d'un plan reçu) ; option gardée pour la fiche 302.
-	 */
-	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
 	 * Objectif du bulbe pour ce tour (fiche 308, `Team/BulbObjectives.ts`) : l'action demandée (soin ou boost du poireau allié `target` avec la
 	 * puce `chip`, tir sur l'ennemi `target`) ; son crédit au tour joué compte `factor` fois son poids (`LeekProfile.orderFactor`, `objectiveOf`),
@@ -134,12 +123,11 @@ function bulbValueText(value: SummonValue): string {
 
 /**
  * Ennemis vivants de l'état du livre (`eligible`) : règle des cibles commune (`livingTargets`, invocations qui n'ont pas pu me toucher
- * écartées). `focused` : la cible désignée par le chef si elle en fait partie, seule visée tant qu'elle vit (`BeamEnv.focus`).
+ * écartées).
  */
-function bookTargets(context: TacticalContext, options: BookOptions): { living: Entity[]; eligible: Entity[]; focused: Entity | null } {
+function bookTargets(context: TacticalContext): { living: Entity[]; eligible: Entity[] } {
 	const { living, targets: eligible } = livingTargets(context.hitMe)
-	const focused = options.focus === undefined ? null : eligible.find((enemy) => enemy.id === options.focus) ?? null
-	return { living, eligible, focused }
+	return { living, eligible }
 }
 
 /**
@@ -401,14 +389,13 @@ function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolea
 
 /**
  * Soutiens de la zone de soutien de ma marche (fiches 126 et 130, `BeamEnv.needy`) : les soins d'allié que le tour 1 sait noter (`allyAidsOf` :
- * puce de soin pur × poireau allié blessé, soutien permis par `allyAid`), recharges ignorées comme pour la zone de tir, si mon profil note
+ * puce de soin pur × poireau allié blessé), recharges ignorées comme pour la zone de tir, si mon profil note
  * le soin d'allié (`allyHeal` > 0). Un allié indemne seulement exposé n'y entre plus : aucun bouclier d'allié n'est une option. Les boosts
  * d'allié n'y sont pas : la zone la plus proche porterait la marche d'un tireur vers son allié au lieu de l'ennemi (progrès non pesé par zone).
  */
-function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"], allyAid: BookOptions["allyAid"]): AllyAid[] {
+function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"]): AllyAid[] {
 	if (allies.length === 0 || weights.allyHeal <= 0) return []
-	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true,
-		(ally, kind) => kind === "heal" && aidPermitted({ allyAidOnly: allyAid }, ally, kind))
+	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true, (_ally, kind) => kind === "heal")
 }
 
 
@@ -429,19 +416,15 @@ export interface BeamRun {
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, eligible: enemies, focused } = bookTargets(context, options)
+	const { living, eligible: enemies } = bookTargets(context)
 	if (enemies.length < living.length) {
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
-	if (focused !== null && enemies.length > 1) {
-		log(() => `[Book] team focus ${focused.name} #${focused.id}: other enemies not targeted while it lives`, LOG_CONTEXT.PLANNING)
-	}
 	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Ennemis visés au tour
-	// réel : la cible désignée seule, sinon tous ceux de l'état.
-	const targeted = focused === null ? enemies.length : 1
-	if (targeted > TACTICAL_LIMITS.enemies) {
-		logSearchCut("livre", `enemies bound (${targeted} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
+	// réel : tous ceux de l'état.
+	if (enemies.length > TACTICAL_LIMITS.enemies) {
+		logSearchCut("livre", `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
 	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
@@ -748,7 +731,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
 	// Zone de soutien de ma marche (fiches 126 et 130) : les soins d'allié que le tour 1 note, si mon profil note le soin d'allié.
-	const needy = needyAids(me, catalog, allies, profile.weights, options.allyAid)
+	const needy = needyAids(me, catalog, allies, profile.weights)
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	const advanceOf = options.advanceOf
@@ -783,11 +766,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
 		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
 		...(collateral === null ? {} : { collateral }),
-		allyAidOnly: options.allyAid,
 		...(order === undefined ? {} : {
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),
-		focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}
 	if (needy.length > 0) {
@@ -939,7 +920,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const { living, eligible: enemies, focused } = bookTargets(context, options)
+	const { living, eligible: enemies } = bookTargets(context)
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
@@ -947,7 +928,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		const first = node.steps[0]!
 		if (refused.has(first.key)) continue
 		const later = laterOf(catalog, node.steps)
-		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, focused, result.depth, result.cut, node.score, later, run.aimCell))
+		const plan = laserChecked(me, toPlan(me, catalog, first, enemies, result.depth, result.cut, node.score, later, run.aimCell))
 		if (plan === null) { refused.add(first.key); continue }
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,
@@ -1057,13 +1038,13 @@ function segmentsOf(items: Catalog["book"]["items"], combo: TurnStep["combo"]): 
 
 /**
  * Plan du tour 1 d'un enchaînement. `enemies` : tous les ennemis de l'état (`state`, contrôle de l'exécution) ; cible d'un plan sans tir :
- * la cible désignée (`focused`, vivante au tour réel), sinon l'ennemi le plus proche.
+ * l'ennemi le plus proche.
  */
-function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], focused: Entity | null, depth: number, cut: string | null, score: number,
+function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity[], depth: number, cut: string | null, score: number,
 	later: NonNullable<TacticalPlan["later"]>, aimCell: BeamRun["aimCell"]): TacticalPlan {
 	const items = catalog.book.items
 	const segments = segmentsOf(items, step.combo)
-	const nearest = focused ?? [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
+	const nearest = [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
 	// Puce de zone visée sur une case voisine de la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie).
 	const chipsOn = (combo: TurnStep["combo"], target: Cell): { chips: Chip[]; aims: Array<Cell | null> | undefined } => {
 		const chipItems = combo.items.filter((i) => !items[i]!.isWeapon)

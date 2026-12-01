@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 36
+// file version: 38
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -17,7 +17,7 @@ import { guarded, logTurnOperations, logTurnRam, noteLeekTurnEnd, withErrorRepor
 import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
-import { followerFocus, issueOrders, publishOrders } from "../Team/TeamOrders.js"
+import { issueOrders, publishOrders, receiveOrders } from "../Team/TeamOrders.js"
 import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
@@ -40,12 +40,12 @@ function operations(): number {
  * Paroles en fin de tour, avec les PT restants : salutation (une fois, 1 PT, reportée sans PT), puis récit du poireau (choisi par
  * son nom). Les opérations de chaque phase sont journalisées (`[Book]`, `[Observe] ops`) ; en fin de tour, les lignes
  * `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
- * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
- * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
- * propre soin : le score le compare aux tirs. Chaque poireau annonce après sa recherche ses poids et les dégâts prévus de sa chaîne
- * retenue, et garde ceux annoncés par les autres (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304
- * et 305) : chaque bulbe (`Team/BulbTurn.ts`) et chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel, avec la cible
- * désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
+ * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur la recopie sur son tableau
+ * pour ses bulbes (leur objectif, fiche 308), son propre livre choisit sa cible par le score (fiche 302 : aucune cible imposée). Le soin
+ * d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon propre soin : le score le compare aux tirs. Chaque poireau
+ * annonce après sa recherche ses poids et les dégâts prévus de sa chaîne retenue, et garde ceux annoncés par les autres
+ * (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304 et 305) : chaque bulbe (`Team/BulbTurn.ts`) et
+ * chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	// Journal entier : un tour de bulbe interrompu par le moteur (`too_much_ops`) a pu laisser son journal réduit ouvert.
@@ -57,7 +57,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
 		startTurnSpeech()
-		// Chef élu ce tour (règle déterministe sur l'état visible) : un suiveur lit son ordre de cible, le chef publie le sien en fin de tour.
+		// Chef élu ce tour (règle déterministe sur l'état visible) : un suiveur relaie son ordre à ses bulbes, le chef publie le sien en fin de tour.
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(teamMembers()))
 		const leading = leaderId === null || leaderId === me.id
 		// Avant `observeTurn` : il ouvre le tour dans l'historique, `lastDealt` serait alors celui du tour qui commence (0).
@@ -77,16 +77,19 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
 		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
-		// (contexte `TEAM_MESSAGE`) puis lit l'ordre de cible : touchable ce tour, son livre ne vise qu'elle.
+		// (contexte `TEAM_MESSAGE`) puis recopie l'ordre du chef sur son tableau, que lisent ses bulbes (objectif, fiche 308). Son livre n'en
+		// tient pas compte : il choisit sa cible par le score (fiche 302).
 		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
-		if (!leading) guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
-		const focus = leading ? undefined : guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable)) ?? undefined
+		if (!leading) {
+			guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
+			guarded(FILE, "receiveOrders", () => receiveOrders(leaderId))
+		}
 		const before = operations()
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).
 		plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
 			standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
 			healSpentOf: (id) => enemyMemory.healSpent(id),
-			focus, allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally)),
+			allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally)),
 			bulbProfile
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)

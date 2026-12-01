@@ -1,10 +1,8 @@
 // @version:5.8
-// file version: 8
-import { isCellInLaunchPattern } from "../Classes/Context/LaunchPattern.js"
-import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
+// file version: 10
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { log, LOG_CONTEXT } from "../Toolbox/Logger.js"
-import { logBoardMessage, teamChannel } from "./TeamChannel.js"
+import { teamChannel } from "./TeamChannel.js"
 import { isOurs } from "./TeamRoles.js"
 
 /**
@@ -13,9 +11,10 @@ import { isOurs } from "./TeamRoles.js"
  * Il publie l'ordre deux fois :
  *   - sur le TABLEAU du module (`board`) : ses bulbes jouent une fonction de son code et le lisent directement ;
  *   - par message (`TeamChannel.ts`) aux poireaux alliés, s'il existe un canal.
- * Le suiveur lit le message du chef (tour courant ou précédent : il peut jouer avant le chef dans le tour), le recopie sur son
- * propre tableau pour SES bulbes, et vise la cible désignée s'il peut la toucher ce tour. Sans ordre reçu, la règle locale
- * (ennemi le plus proche du chef, à égalité le plus petit `id`) donne la même cible à tous les alliés sans message.
+ * Le suiveur lit le message du chef (tour courant ou précédent : il peut jouer avant le chef dans le tour) et le recopie sur son
+ * propre tableau pour SES bulbes. L'ordre n'impose rien (fiche 302, décision de l'éleveur du 1er décembre) : le livre d'un poireau
+ * suiveur ne le lit pas ; un bulbe en tire son objectif (`BulbObjectives.ts`, fiche 308 : tir sur la cible désignée, combiné à ses poids).
+ * Cible de l'ordre morte : la règle locale (ennemi le plus proche du chef, à égalité le plus petit `id`, `designatedFocus`).
  * Les soins ne passent pas par l'ordre : le livre de chaque allié les choisit sur les PV visibles au moment de son tour.
  */
 export interface TeamOrders {
@@ -24,8 +23,6 @@ export interface TeamOrders {
 	/** Ennemi désigné (id), null s'il n'y en a aucun. */
 	readonly focus: number | null
 }
-
-export type OrdersSource = "board" | "message"
 
 const TAG = "kassbi-orders-1"
 
@@ -106,17 +103,11 @@ export function boardOrders(leaderId: number): TeamOrders | null {
 }
 
 /**
- * Ordre du chef `leaderId` encore valable (tour courant ou précédent) : sur le tableau si `useBoard` (bulbe, module de son
- * invocateur), sinon dans les messages reçus ; un ordre reçu par message est recopié sur le tableau. Null : aucun. Ordre lu sur le
- * tableau : ligne `[Team] message from #… (board)` (`TEAM_MESSAGE`).
+ * Tour d'un poireau suiveur : ordre du chef `leaderId` encore valable (tour courant ou précédent) dans les messages reçus, recopié sur le
+ * tableau du module pour ses bulbes (`boardOrders`). Null : aucun (le tableau ne change pas).
  */
-export function receiveOrders(leaderId: number | null, useBoard: boolean): { orders: TeamOrders; source: OrdersSource } | null {
+export function receiveOrders(leaderId: number | null): TeamOrders | null {
 	if (leaderId === null) return null
-	if (useBoard && board !== null && fresh(board, leaderId)) {
-		const orders = board
-		logBoardMessage(orders.leader, () => encodeOrders(orders))
-		return { orders, source: "board" }
-	}
 	let best: TeamOrders | null = null
 	for (const message of teamChannel()?.received() ?? []) {
 		if (message.author !== leaderId) continue
@@ -125,7 +116,7 @@ export function receiveOrders(leaderId: number | null, useBoard: boolean): { ord
 	}
 	if (best === null) return null
 	board = best
-	return { orders: best, source: "message" }
+	return best
 }
 
 /** Cible désignée vivante : celle de l'ordre, sinon la règle locale depuis la case du chef (ou `from` sans chef). */
@@ -135,48 +126,4 @@ export function designatedFocus(orders: TeamOrders | null, leader: Entity | unde
 		if (ordered !== undefined) return ordered
 	}
 	return nearestTo(leader?.cell ?? from, ruleTargets())
-}
-
-function damages(item: Weapon | Chip): boolean {
-	return item.features.some((feature) => feature.type === Effect.DAMAGE)
-}
-
-/**
- * Le suiveur peut toucher `focus` ce tour : une case de tir native d'une arme (PT : coût, +1 si elle n'est pas en main) ou d'une
- * puce de dégâts prête est dans sa zone atteignable. Approximation sans le faisceau (cases natives, pas les enchaînements ni le
- * danger) : le livre, restreint à `focus`, reste juge du tir, du repli et de l'approche.
- */
-export function focusInReach(me: Me, focus: Entity, reachable: ReachableCells | null): boolean {
-	if (reachable === null) return false
-	const reached = (cells: readonly Cell[]): boolean => cells.some((cell) => reachable.canReach(cell))
-	for (const weapon of me.weapons) {
-		const cost = weapon.cost + (me.weapon !== null && me.weapon.id === weapon.id ? 0 : 1)
-		if (cost <= me.tp && damages(weapon) && reached(Fight.weaponCells(focus, weapon))) return true
-	}
-	// Entité sans `chipCells` (vue construite à la main, tests) : portée et forme de lancer, sans ligne de vue.
-	const chipCells = (chip: Chip): readonly Cell[] => typeof me.chipCells === "function" ? me.chipCells(chip, focus)
-		: [...reachable.entries()].map((entry) => entry.cell).filter((cell) => {
-			const dx = focus.cell.x - cell.x, dy = focus.cell.y - cell.y, range = Math.abs(dx) + Math.abs(dy)
-			return range >= chip.minRange && range <= chip.maxRange && isCellInLaunchPattern(chip.launchType, dx, dy)
-		})
-	for (const chip of me.chips) {
-		if (chip.currentCooldown === 0 && chip.cost <= me.tp && damages(chip) && reached(chipCells(chip))) return true
-	}
-	return false
-}
-
-/**
- * Tour du suiveur ou du bulbe : cible désignée (ordre reçu du chef, sinon règle locale) et son id si elle est touchable ce tour
- * (le livre ne vise alors qu'elle) ; `undefined` sinon (le livre choisit librement). `useBoard` : bulbe, ordre lu sur le tableau
- * du module de son invocateur. Une ligne `[Team] follow`.
- */
-export function followerFocus(me: Me, leaderId: number, reachable: ReachableCells | null, useBoard = false): number | undefined {
-	const received = receiveOrders(leaderId, useBoard)
-	const leader = Fight.getAllies().find((ally) => ally.id === leaderId)
-	const focus = designatedFocus(received?.orders ?? null, leader, me.cell)
-	if (focus === null) return undefined
-	const reach = focusInReach(me, focus, reachable)
-	log(() => `[Team] follow leader #${leaderId}: focus #${focus.id} (${received?.source ?? "local rule"}), ` +
-		`${reach ? "in reach: book targets it only" : "out of reach: free targeting"}`, LOG_CONTEXT.STRATEGY)
-	return reach ? focus.id : undefined
 }
