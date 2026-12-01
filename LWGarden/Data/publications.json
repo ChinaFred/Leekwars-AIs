@@ -1119,5 +1119,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "b473dad",
+  "account": "Kassbi",
+  "published_at": 1796144474,
+  "published_at_iso": "2026-12-01T17:01:14Z",
+  "commit": "b473dad434896226fbafe0dc5b4a438d6afa4174",
+  "committed_at": 1796144373,
+  "subject": "docs(budget): plafond du livre au commentaire à jour, version J7",
+  "message": "docs(budget): plafond du livre au commentaire à jour, version J7\n\nPourquoi : jalon J7 du plan de bataille (refactoring/), déploiement validé par l'éleveur (question 22). Le dernier commit de src/ de\nla branche est une fusion : ce commit, le dernier à toucher src/, décrit tout le delta depuis la publication J6.1 (64ad7bd).\nChangement propre : le commentaire de BOOK_SEARCH_FRACTION cite le plafond absolu du livre de la fiche 135 (0,90 à 1 M, 0,9167 à 3 M)\nau lieu d'un plafond global à 0,95.\nVersion: Kassbi charge sans erreur sur le site (gros fichiers découpés), ne dépasse plus ses opérations, se méfie d'un ennemi qui recule et reste plus près de son soigneur.\nStratégie: depuis J6.1 : chargement : livre, carte de danger et mémoire adverse découpés en fichiers de 50 Ko au plus, contre l'échec de transpilation du site qui laisse l'IA inerte tout le combat (134, 216 ; 0 tour changé au banc). Budget : le livre contrôle ses opérations à chaque étape et garde 1/12 du tour pour finir (plafond 0,90 à 1 M, 0,9167 à 3 M) ; rejeu de 773 tours de J6 et J6.1 : écart entre deux contrôles médiane 63 107 -> 24 249, maximum 327 291 -> 74 394, dépassement de la limite 1 -> 0, exécution arrêtée 2 -> 0 (135). Marche : chaque pas compte vers chaque zone (tir, soin ou boost de chaque allié), pesé par ce qu'elle rapporte ; Kassbi seul inchangé, Poireautecteur sans ordre plus près de Kassbi 33 fois, plus loin 8 (137). Ennemi : un ennemi que Kassbi presse recule 38 % du temps (13,7 % sans pression, 655 combats) ; le tour simulé 2 compte aussi le monde où il garde sa distance, pesé par ses reculs observés (a priori 0,381, poids 3) (217). Équipe : le faisceau compte le soin d'un poireau allié soigneur quand ma case finale est à sa portée, 0,94 × son soin (111 sur 118 mesurés) (136). Banc sur J6.1 : 8 des 176 états changés (4 sur 123 à mémoire fidèle). Coût modélisé : Kassbi +0,3 % médian, +0,5 % au total ; Poireautecteur +3,7 % médian ; tour le plus cher 2,98 M -> 2,82 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 29,
+   "updated": 24,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
