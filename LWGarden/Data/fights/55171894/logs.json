@@ -1,0 +1,683 @@
+{
+ "17875": {
+  "10": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : locale (non déployée)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Ploumi (#1) lvl 116, 905 HP, 1 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Ploumi observed: helmet, protein"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:39 (5 MP), enemy#1:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 39/39 cells, danger max 0.0 min 0.0, safest (-2,11), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2133, reachable 8186, threat 16954"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Ploumi #1 25.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Ploumi #1 15/0 > 15/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 6499 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 60691, beam 1219695 (units are not ops), levels 1:1n/327083 (cand 149115, retreat 279, support 5518, rest 172171, LoS 0) 2:5n/434490 (cand 275658, retreat 40702, support 46693, rest 71437, LoS 1) 3:5n/448398 (cand 223155, retreat 68283, support 96467, rest 60493, LoS 4), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 110.1: [547>547 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [602>602 spark+spark+spark+spark dmg 235.7 heal 0.0 danger 483.29999999999995 s 21.8] [602>530 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 227.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 110.1: [547>547 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [602>602 spark+spark+spark+spark dmg 235.7 heal 0.0 danger 483.29999999999995 s 21.8] [602>530 spark+spark+spark+spark support:bandage dmg 252.5 heal 0.0 danger 0 s 227.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 100.7: [547>547 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [602>602 spark+spark+spark+spark dmg 235.7 heal 0.0 danger 483.29999999999995 s 21.8] [602>530 spark+spark+spark boost:ferocity dmg 209.2 heal 0.0 danger 0 s 183.7] beyond 7.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 89.1: [547>547 - dmg 0.0 heal 0.0 danger 0 s 6.3] [565>565 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3] [602>584 spark+spark+spark+spark dmg 295.7 heal 0.0 danger 257.76 s 205.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 73.4: [547>547 - dmg 0.0 heal 0.0 danger 0 s 6.3] [565>565 - boost:protein dmg 0.0 heal 0.0 danger 0 s 1.3] [602>584 spark+spark+spark+spark dmg 295.7 heal 0.0 danger 257.76 s 165.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [547>547 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 547: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1288691, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":8,\"y\":0}},\"origin\":{\"x\":-2,\"y\":11},\"shotCell\":{\"x\":3,\"y\":11},\"destination\":{\"x\":3,\"y\":11},\"tp\":{\"available\":14,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":110.14901536000002,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":11},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":3,\"y\":11},\"mpCost\":5}}"
+   ]
+  ],
+  "11": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":3,\"y\":11},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":11},\"tp\":11,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "16": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 8 → 7, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [8..13] (distance 16, MP 5+3)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 7/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; helmet:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Salutations!\""
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "18": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1359496/20000000 (6.8%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15235968/320000000 (4.8%)"
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Ploumi stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (5 MP), enemy#1:17 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 396.0 min 0.0, safest (3,11), 1 armed enemies, 20 pairs, 6 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1605, reachable 9704, threat 31783"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 602: predicted 483.3, actual 211.2, error -272.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Ploumi #1 25.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Ploumi #1 15/0 > 0/0 > 15/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7768 work units, 5 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 27338, beam 2063738 (units are not ops), levels 1:1n/167354 (cand 113140, retreat 1118, support 2839, rest 50257, LoS 1) 2:6n/953341 (cand 350675, retreat 127838, support 370883, rest 103945, LoS 17) 3:5n/934553 (cand 250782, retreat 40915, support 590427, rest 52429, LoS 5), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 669.4: [567>567 spark+spark+spark+spark dmg 240.5 heal 0.0 danger 396 s 71.3] [587>587 stalactite+iceberg dmg 690.0 heal 0.0 danger 343.20000000000005 s 996.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 565.8: [567>567 spark+spark+spark+spark dmg 240.5 heal 0.0 danger 396 s 71.3] [587>587 b_laser+iceberg support:bandage dmg 690.0 heal 0.0 danger 343.20000000000005 s 824.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 392.2: [602>602 spark+spark+spark+spark dmg 240.5 heal 0.0 danger 211.20000000000002 s 174.4] [584>512 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 227.0] [497>497 magnum+magnum boost:protein dmg 370.4 heal 0.0 danger 396 s 145.6] beyond 23.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 392.2: [602>602 spark+spark+spark+spark dmg 240.5 heal 0.0 danger 211.20000000000002 s 174.4] [584>512 spark+spark+spark+spark support:bandage dmg 252.5 heal 0.0 danger 0 s 227.0] [497>497 magnum+magnum boost:protein dmg 370.4 heal 0.0 danger 396 s 145.6] beyond 23.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 364.7: [602>602 spark+spark+spark+spark dmg 240.5 heal 0.0 danger 211.20000000000002 s 174.4] [584>512 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 227.0] [497>497 magnum+magnum+spark dmg 360.0 heal 0.0 danger 396 s 135.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [567>567 spark+spark+spark+spark dmg 240.5 heal 0.0 danger 396 s 71.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 567: Ploumi #1 leek 396.0; danger 396.0, exposed 336.0, loss 169.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2099553, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":9,\"y\":2}},\"origin\":{\"x\":3,\"y\":11},\"shotCell\":{\"x\":6,\"y\":9},\"destination\":{\"x\":6,\"y\":9},\"tp\":{\"available\":14,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":240.48000000000002,\"danger\":396,\"score\":669.412992,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":11},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":6,\"y\":9},\"mpCost\":5}}"
+   ]
+  ],
+  "27": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":9},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "29": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":9},\"tp\":11,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":9},\"tp\":8,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":9},\"tp\":5,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "35": [
+   [
+    0,
+    1,
+    "[History] T2 TP 12/14 MP 5/5 dealt 164 taken 0 passive 0 | move:5:-; spark:1:39; spark:1:45; spark:1:36; spark:1:44"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "36": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "37": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2175567/20000000 (10.9%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15360320/320000000 (4.8%)"
+   ]
+  ],
+  "55": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Ploumi stance aggressive over 2 turns (attack 1, approach 2 / flee 0, heal 1, shield 0), advance 2.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 341 HP (old poison 0); Ploumi #1 announced 336.0 share 341.0 fraction 0.566"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:39 (5 MP), enemy#1:20 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 39/39 cells, danger max 580.8 min 211.2, safest (2,9), 1 armed enemies, 54 pairs, 46 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2345, reachable 8337, threat 71549"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 587: predicted 343.2, actual 580.8, error +237.6 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Ploumi #1 25.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Ploumi #1 0/0 > 15/0 > 15/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7821 work units, 5 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 26232, beam 2110883 (units are not ops), levels 1:1n/452546 (cand 116790, retreat 27404, support 208565, rest 99787, LoS 24) 2:5n/1652277 (cand 470467, retreat 116930, support 1000025, rest 64855, LoS 23) 3:5n/297 (cand 0, retreat 0, support 0, rest 297, LoS 0), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 664.5: [567>495 magnum+stalactite support:bandage dmg 515.5 heal 48.6 danger 211.20000000000002 s 420.2] [513>459 magnum+magnum support:cure dmg 276.0 heal 62.9 danger 211.20000000000002 s 407.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 648.1: [567>495 magnum+stalactite support:bandage dmg 515.5 heal 48.6 danger 211.20000000000002 s 420.2] [513>459 magnum+magnum+spark dmg 276.0 heal 8.3 danger 211.20000000000002 s 379.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 648.1: [567>495 magnum+stalactite support:bandage dmg 515.5 heal 48.6 danger 211.20000000000002 s 420.2] [513>459 magnum+magnum boost:protein dmg 276.0 heal 8.3 danger 211.20000000000002 s 379.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 647.9: [567>495 magnum+stalactite dmg 515.5 heal 15.5 danger 211.20000000000002 s 403.6] [513>459 magnum+magnum support:cure dmg 276.0 heal 62.9 danger 211.20000000000002 s 407.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 631.6: [567>495 magnum+stalactite dmg 515.5 heal 15.5 danger 211.20000000000002 s 403.6] [513>459 magnum+magnum+spark dmg 276.0 heal 8.3 danger 211.20000000000002 s 379.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [499>499 stalactite+iceberg dmg 766.0 heal 23.0 danger 580.8000000000001 s -323.2] reason: lethal (danger 580.8 >= limit 426.0); no cell with a lower danger within 5 MP (farthest reached: 5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [567>495 magnum+stalactite support:bandage dmg 515.5 heal 48.6 danger 211.20000000000002 s 420.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 495: Ploumi #1 leek 211.2; danger 211.2, exposed 211.2, loss 119.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2145610, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":9,\"y\":5}},\"origin\":{\"x\":6,\"y\":9},\"shotCell\":{\"x\":6,\"y\":9},\"destination\":{\"x\":2,\"y\":9},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":0,\"after\":4},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":1,\"shots\":1}],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":515.48,\"danger\":211.20000000000002,\"score\":664.5186449142857,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":9},\"tp\":14,\"mp\":5,\"details\":{\"chip\":\"bandage\",\"target\":0,\"tpCost\":2}}"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":6,\"y\":9},\"tp\":12,\"mp\":5,\"details\":{\"weapon\":\"magnum\",\"tpCost\":1}}"
+   ]
+  ],
+  "58": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":9},\"tp\":11,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "61": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":6,\"y\":9},\"tp\":5,\"mp\":5,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":6,\"y\":9},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":2,\"y\":9},\"mpCost\":4}}"
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[History] T3 TP 14/14 MP 4/5 dealt 482 taken 341 passive 0 | bandage:1:-; equip:true:-; stalactite:1:337; magnum:1:145; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2254005/20000000 (11.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15464472/320000000 (4.8%)"
+   ]
+  ],
+  "81": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Ploumi stance mixed over 3 turns (attack 2, approach 3 / flee 0, heal 2, shield 1), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Ploumi hit 137 with spark (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 137 HP (old poison 0); Ploumi #1 announced 211.2 share 137.0 fraction 0.595"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:52 (5 MP), enemy#1:16 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 52/52 cells, danger max 699.6 min 254.4, safest (-1,9), 1 armed enemies, 84 pairs, 71 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2984, reachable 10133, threat 75623"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 459: predicted 211.2, actual 477.0, error +265.8 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Ploumi #1 25.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Ploumi #1 15/0 > 15/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 3051 work units, 5 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 27656, beam 669002 (units are not ops), levels 1:1n/667222 (cand 140231, retreat 31578, support 350841, rest 144572, LoS 25), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 466.6: [479>444 b_laser+iceberg dmg 308.0 heal 9.2 danger 254.39999999999998 s 466.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 466.6: [461>444 b_laser+b_laser boost:protein dmg 308.0 heal 9.2 danger 254.39999999999998 s 466.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 466.6: [461>444 b_laser+b_laser+spark dmg 308.0 heal 9.2 danger 254.39999999999998 s 466.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 483.2: [461>444 b_laser+b_laser support:bandage dmg 308.0 heal 42.4 danger 254.39999999999998 s 483.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 510.8: [479>444 iceberg support:bandage+drip dmg 308.0 heal 97.6 danger 254.39999999999998 s 510.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [479>444 b_laser+iceberg dmg 308.0 heal 9.2 danger 254.39999999999998 s 466.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 444: Ploumi #1 leek 254.4; danger 254.4, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 704639, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":8,\"y\":7}},\"origin\":{\"x\":2,\"y\":9},\"shotCell\":{\"x\":3,\"y\":7},\"destination\":{\"x\":2,\"y\":6},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":1,\"shots\":1}],\"chips\":[{\"name\":\"iceberg\",\"cost\":7}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":308,\"danger\":254.39999999999998,\"score\":466.62,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":9},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":3,\"y\":7},\"mpCost\":3}}"
+   ]
+  ],
+  "82": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":3,\"y\":7},\"tp\":14,\"mp\":2,\"details\":{\"weapon\":\"b_laser\",\"tpCost\":1}}"
+   ]
+  ],
+  "83": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":7},\"tp\":13,\"mp\":2,\"details\":{\"chip\":\"iceberg\",\"target\":1,\"tpCost\":7}}"
+   ]
+  ],
+  "89": [
+   [
+    0,
+    1,
+    "[Tactical] execution: weapon/target unavailable"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":7},\"tp\":6,\"mp\":2,\"details\":{\"to\":{\"x\":2,\"y\":6},\"mpCost\":2}}"
+   ]
+  ],
+  "90": [
+   [
+    0,
+    1,
+    "[History] T4 TP 8/14 MP 5/5 dealt 308 taken 137 passive 0 | move:3:-; equip:true:-; iceberg:1:308; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "91": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a arraché du sol, mais jamais du combat.\""
+   ]
+  ],
+  "92": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 813696/20000000 (4.1%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15464472/320000000 (4.8%)"
+   ]
+  ]
+ }
+}

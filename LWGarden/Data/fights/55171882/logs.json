@@ -1,0 +1,523 @@
+{
+ "17875": {
+  "13": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : locale (non déployée)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Zlutorg (#1) lvl 116, 1013 HP, 1 weapons, 9 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Zlutorg observed: laser, protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#2) lvl 48, 146 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:50 (5 MP), enemy#1:29 (5 MP), enemy#2:11 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 50/50 cells, danger max 0.0 min 0.0, safest (-10,1), 2 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2850, reachable 13676, threat 41300"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Zlutorg #1 31.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 8380 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 61536, beam 2302387 (units are not ops), levels 1:1n/294642 (cand 167794, retreat 279, support 5518, rest 121051, LoS 0) 2:5n/552412 (cand 288399, retreat 103000, support 77718, rest 83295, LoS 3) 3:5n/1445827 (cand 344086, retreat 97024, support 943408, rest 61309, LoS 29), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 503.4: [163>163 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [148>148 magnum+magnum boost:protein dmg 400.4 heal 0.0 danger 405.24 s 216.0] [201>201 b_laser+b_laser+spark dmg 644.1 heal 0.0 danger 405.24 s 918.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 503.4: [163>163 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [148>148 magnum+magnum boost:protein dmg 400.4 heal 0.0 danger 405.24 s 216.0] [201>201 b_laser+stalactite support:bandage dmg 644.1 heal 0.0 danger 405.24 s 918.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 503.4: [163>163 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [148>148 magnum+magnum+spark dmg 474.3 heal 0.0 danger 405.24 s 290.0] [201>201 b_laser+b_laser+spark dmg 570.2 heal 0.0 danger 405.24 s 808.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 503.4: [163>163 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [148>148 magnum+magnum+spark dmg 474.3 heal 0.0 danger 405.24 s 290.0] [201>201 b_laser+stalactite support:bandage dmg 570.2 heal 0.0 danger 405.24 s 808.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 491.7: [163>163 - boost:protein dmg 0.0 heal 0.0 danger 0 s 6.3] [148>148 magnum+magnum+spark dmg 474.3 heal 0.0 danger 405.24 s 270.3] [201>201 b_laser+b_laser+spark dmg 570.2 heal 0.0 danger 405.24 s 808.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [163>163 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 163: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2372639, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":5,\"y\":-7}},\"origin\":{\"x\":-10,\"y\":1},\"shotCell\":{\"x\":-7,\"y\":-1},\"destination\":{\"x\":-7,\"y\":-1},\"tp\":{\"available\":14,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":11},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":503.43570476800005,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "14": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-7,\"y\":-1},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: magnum (1 TP, 11 → 10, result true) source plan: first weapon of the best sequence over 2 later turn(s)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 4/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; helmet:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Salut à vous.\""
+   ]
+  ],
+  "18": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2469620/20000000 (12.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15461552/320000000 (4.8%)"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Zlutorg observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Zlutorg stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:40 (5 MP), enemy#1:43 (5 MP), enemy#2:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 40/40 cells, danger max 422.0 min 0.0, safest (-10,-1), 2 armed enemies, 324 pairs, 199 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3049, reachable 14243, threat 164253"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 148: predicted 405.2, actual 422.0, error +16.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Zlutorg #1 31.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Zlutorg #1 23/0 > 23/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 13638 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 26629, beam 2902270 (units are not ops), levels 1:1n/350704 (cand 153789, retreat 5507, support 8932, rest 182476, LoS 2) 2:6n/1124690 (cand 368386, retreat 103539, support 541126, rest 111639, LoS 48) 3:5n/1418377 (cand 339485, retreat 83587, support 940886, rest 54419, LoS 51), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 661.1: [148>148 magnum+magnum boost:protein dmg 354.4 heal 0.0 danger 422.01 s 172.2] [201>201 b_laser+stalactite dmg 690.1 heal 0.0 danger 343.86 s 814.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 661.1: [148>148 magnum+magnum boost:protein dmg 354.4 heal 0.0 danger 422.01 s 172.2] [201>201 b_laser+stalactite support:bandage dmg 690.1 heal 0.0 danger 343.86 s 814.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 463.5: [148>148 magnum+magnum boost:protein dmg 354.4 heal 0.0 danger 422.01 s 172.2] [184>184 sword+sword dmg 631.6 heal 0.0 danger 343.86 s 427.0] [184>184 sword+sword dmg 90.0 heal 0.0 danger 343.86 s 87.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 463.5: [148>148 magnum+magnum boost:protein dmg 354.4 heal 0.0 danger 422.01 s 172.2] [184>184 sword+sword dmg 631.6 heal 0.0 danger 343.86 s 427.0] [184>184 sword support:bandage+cure dmg 90.0 heal 0.0 danger 343.86 s 87.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 463.5: [148>148 magnum+magnum boost:protein dmg 354.4 heal 0.0 danger 422.01 s 172.2] [184>184 sword+sword dmg 631.6 heal 0.0 danger 343.86 s 427.0] [202>202 magnum+stalactite dmg 90.0 heal 0.0 danger 343.86 s 87.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [148>148 magnum+magnum boost:protein dmg 354.4 heal 0.0 danger 422.01 s 172.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 148: Zlutorg #1 leek 422.0; danger 422.0, exposed 362.0, loss 182.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2937626, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":2,\"y\":-5}},\"origin\":{\"x\":-7,\"y\":-1},\"shotCell\":{\"x\":-5,\"y\":-4},\"destination\":{\"x\":-5,\"y\":-4},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":354.4,\"danger\":422.01,\"score\":661.057194772,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-5,\"y\":-4},\"mpCost\":5}}"
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-5,\"y\":-4},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-5,\"y\":-4},\"tp\":11,\"mp\":0,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "35": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-5,\"y\":-4},\"tp\":6,\"mp\":0,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "37": [
+   [
+    0,
+    1,
+    "[History] T2 TP 13/14 MP 5/5 dealt 317 taken 0 passive 0 | move:5:-; protein:1:-; magnum:1:176; magnum:1:141"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "38": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3146634/20000000 (15.7%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15615160/320000000 (4.9%)"
+   ]
+  ],
+  "56": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Zlutorg stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Zlutorg may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 240 HP (old poison 0); Zlutorg #1 announced 362.0 share 240.0 fraction 0.542"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:30 (5 MP), enemy#1:48 (5 MP), enemy#2:14 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 30/30 cells, danger max 527.0 min 223.2, safest (-7,-3), 2 armed enemies, 234 pairs, 177 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4463, reachable 13360, threat 196364"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 201: predicted 343.9, actual 502.2, error +158.3 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Zlutorg #1 31.5 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Zlutorg #1 23/0 > 0/0 > 23.1/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1998 work units, 4 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 25654, beam 364314 (units are not ops), levels 1:1n/363257 (cand 126502, retreat 13853, support 175881, rest 47021, LoS 20), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1162.0: [184>166 stalactite+iceberg dmg 767.0 heal 23.0 danger 502.20000000000005 s 1162.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 595.0: [148>129 b_laser+stalactite support:bandage dmg 689.0 heal 53.8 danger 223.20000000000002 s 595.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 578.5: [148>129 b_laser+stalactite dmg 689.0 heal 20.7 danger 223.20000000000002 s 578.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 564.4: [130>129 b_laser+b_laser+spark dmg 675.2 heal 20.3 danger 223.20000000000002 s 564.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 530.0: [130>129 b_laser+b_laser support:bandage dmg 625.0 heal 51.9 danger 223.20000000000002 s 530.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [184>166 stalactite+iceberg dmg 767.0 heal 23.0 danger 502.20000000000005 s 1162.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 166: Zlutorg #1 leek 502.2; danger 502.2, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 396131, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":2,\"y\":-4}},\"origin\":{\"x\":-5,\"y\":-4},\"shotCell\":{\"x\":-3,\"y\":-4},\"destination\":{\"x\":-4,\"y\":-4},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":2,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"iceberg\",\"cost\":7}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":767,\"danger\":502.20000000000005,\"score\":1162.005,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":-4},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":-4},\"mpCost\":2}}"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-4},\"tp\":14,\"mp\":3,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-4},\"tp\":8,\"mp\":3,\"details\":{\"chip\":\"iceberg\",\"target\":1,\"tpCost\":7}}"
+   ]
+  ],
+  "66": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":-4},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":-4,\"y\":-4},\"mpCost\":1}}"
+   ]
+  ],
+  "67": [
+   [
+    0,
+    1,
+    "[History] T3 TP 13/14 MP 3/5 dealt 767 taken 240 passive 0 | move:2:-; stalactite:1:369; iceberg:1:398; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "68": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 630750/20000000 (3.2%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15615160/320000000 (4.9%)"
+   ]
+  ]
+ }
+}
