@@ -103,6 +103,18 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Erreurs de chargement « does not provide an export named » (1er décembre, diagnostic)
+
+Moteur public (leek-wars-generator, commit 1d86fdf) : chaque `.ts` importé est transpilé sur le site au 1er tour (`ts.transpileModule`,
+TypeScript 5.8.3, ES2021), **5 s d'horloge par fichier** (`TypeScriptTranspiler.java`, `TRANSPILE_TIMEOUT_MS`), sous un verrou global, sans
+cache d'un combat à l'autre ; en cas de délai dépassé, de mémoire épuisée ou de plantage, le fichier devient `throw new Error(…)` (aucun
+export) et la liaison GraalJS échoue avec ce SyntaxError, qui masque le vrai motif ; l'IA reste inerte tout le combat. Reproduit avec Node :
+mêmes messages exacts. Notre graphe : 61 modules, **aucun cycle à l'exécution**, aucune version mélangée possible. Nos plus gros fichiers
+(BookBeam 230 Ko, ThreatMap 150 Ko, BookPlanner 75 Ko) y sont les plus exposés. Fréquence : 1 sur 733 combats archivés. Leviers : **A**
+(recommandé) envoyer avec Garden, à côté de chaque `.ts` importé, le `.js` produit par `transpileModule` aux options du site (un vrai `X.js`
+passe avant l'alias et n'est pas transpilé) ; B découper les gros fichiers (partiel, coûteux) ; C import en espace de noms pour voir le vrai
+motif (diagnostic). À signaler aux développeurs du jeu (masquage, délai traité comme erreur du joueur, course d'interruption, pas de cache).
+
 ## Analyse des combats de J6 (1er décembre, agent `stratege`)
 
 24 combats (20 seul : 10 V, 9 D, 1 N ; 4 d'éleveur : 2 V, 1 D, 1 N ; archive `ce180e9`). Corrigé par le talent : 10,5 gagnés pour 13,6
