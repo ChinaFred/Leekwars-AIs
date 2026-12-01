@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { bookSearchCap } from "./ExecutionBudget.js"
 
 /**
- * Part du total d'opérations que le faisceau peut consommer depuis sa création. 0,75 → 0,95 avec le plafond global (0,80 → 0,95) :
- * plus de marge de 20 % gardée inutilement ; seul le plafond global du tour la borne en pratique. Politique, non mesurée.
+ * Part du total d'opérations que le faisceau peut consommer depuis sa création (0,75 → 0,95) : seul le plafond absolu du livre la borne
+ * en pratique (`bookSearchCap()`, qui garde la fin du tour depuis la fiche 135 : 0,90 à 1 M, 0,9167 à 2 M et 3 M). Politique, non mesurée.
  */
 export const BOOK_SEARCH_FRACTION = 0.95
 
