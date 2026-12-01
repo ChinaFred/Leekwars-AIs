@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
@@ -13,8 +13,8 @@ import { ORDER } from "./Plannification/WeightLevels.js"
  *   par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi).
  * - `fallbackAggression` (0 à 100, 50 par défaut) : réglage du seul repli gelé (plan conjoint, plan B : seuils et posture de
  *   `TacticalScore.ts`) ; le livre ne le lit pas.
- * - `orderFactor` (`ORDER.suivi`, `WeightLevels.ts`) : profil d'un bulbe, facteur du poids de l'action que demande son objectif (fiche 308,
- *   `Team/BulbObjectives.ts`), ce tour seulement.
+ * - `orderFactor` (`ORDER.suivi`, `WeightLevels.ts`) : profil d'un allié qui suit le chef (bulbe, poireau suiveur), facteur du poids de
+ *   l'action que demande son objectif (fiches 308 et 312, `Team/BulbObjectives.ts`), ce tour seulement.
  * - La journalisation du poireau est installée à la construction : tous les contextes actifs sauf les trois zones
  *   affichées (accessible, danger, visée), coupées par défaut car la zone visée coûte 290k à 690k ops par tour. Pour une
  *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`. Les messages d'équipe reçus
@@ -29,7 +29,7 @@ export class LeekProfile {
 	public allowHealing = true
 	public allowShielding = true
 	public allowHiding = true
-	/** Facteur du poids de l'action demandée par l'objectif d'un bulbe (fiche 308) ; 1 : l'ordre ne change rien. */
+	/** Facteur du poids de l'action demandée par l'objectif d'un allié qui suit le chef (fiches 308, 312) ; 1 : l'ordre ne change rien. */
 	public orderFactor: number = ORDER.suivi
 	/** Configuration de journalisation installée par ce profil (modifiable : les méthodes `show*` et `logContext`). */
 	public readonly logConfig: LogConfig

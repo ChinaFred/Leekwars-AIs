@@ -451,18 +451,28 @@ const kassbiLeek = (life = 210) => {
 }
 const objectiveLine = (lines, id = 9) => lines.find((line) => line.startsWith(`[Team] objective #${id}: `)) ?? assert.fail(lines.join("\n"))
 
-// Kassbi blessé (210/564) à portée de bandage ; son plan prévoit sa propre protéine au tour suivant (`PlannedTurn.own`). Avant : la protéine du
-// bulbe valait (200 x 90 / 290 x 0,88 + 0,63 x 0,33 x 90) x 1,5 = 110,0 (empilement supposé sur la sienne au 1er tour couvert ; le 2e, au-delà
-// de ses tours simulés, au modèle de contact), devant bandage + caillou (2 x 25,5 + 0,4 x 18) : le bulbe lançait sa protéine. Après : le 1er
-// tour couvert ne vaut rien, 0,63 x 0,33 x 90 x 1,5 = 28,1 < 51 : l'objectif est le bandage, et le bulbe le lance.
-test("fiche 308: Kassbi wounded in bandage range, his own protein planned next turn: the bulb's objective is the bandage, and it casts it", () => {
+// Kassbi blessé (210/564) à portée de bandage ; son plan prévoit de se lancer sa propre protéine au tour suivant (`PlannedTurn.own` et `cast` :
+// 3 PT sur 10). Avant la fiche 308 : la protéine du bulbe valait (200 x 90 / 290 x 0,88 + 0,63 x 0,33 x 90) x 1,5 = 110,0 (empilement supposé
+// sur la sienne au 1er tour couvert ; le 2e, au-delà de ses tours simulés, au modèle de contact), devant bandage + caillou (2 x 25,5 + 0,4 x 18).
+// Fiche 308 : le 1er tour couvert ne valait rien, 0,63 x 0,33 x 90 x 1,5 = 28,1 < 51 : le bulbe lançait le bandage. Fiche 311 (réécrit,
+// décision de l'éleveur, question 17) : la protéine du bulbe bloque la sienne et lui épargne ses 3 PT, au prix moyen d'un PT de ce tour, toujours
+// sans empilement : (0,88 x 200 / 10 x 3 + 0,63 x 0,33 x 90) x 1,5 = 107,3, devant le bandage : le bulbe lance sa protéine sur Kassbi.
+test("fiche 311: Kassbi wounded in bandage range, his own protein planned next turn: the bulb's protein is worth the 3 PT it saves him", () => {
 	support.resetAllyTp()
 	support.resetPlannedDamage()
 	const world = objectiveWorld({ kassbi: kassbiLeek() })
-	support.notePlannedDamage(0, [{ damage: 200, strength: 190, own: ["strength"] }])
+	support.notePlannedDamage(0, [{ damage: 200, strength: 190, tp: 10, own: ["strength"], cast: [{ stat: "strength", cost: 3 }] }])
 	const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
-	assert.equal(objectiveLine(lines), "[Team] objective #9: heal:bandage #0 value 51.0")
-	assert.ok(world.actions.includes("bandage:0") && !world.actions.includes("protein:0"), world.actions.join(","))
+	assert.equal(objectiveLine(lines), "[Team] objective #9: boost:protein #0 value 107.3")
+	assert.ok(world.actions.includes("protein:0") && !world.actions.includes("bandage:0"), world.actions.join(","))
+	// Garde (fiche 311) : Kassbi ne prévoit aucun tir à ses deux tours couverts : les PT épargnés ne valent rien, la protéine 0 ; le bandage.
+	support.resetPlannedDamage()
+	const idle = objectiveWorld({ kassbi: kassbiLeek() })
+	support.notePlannedDamage(0, [{ damage: 0, strength: 190, tp: 10, own: ["strength"], cast: [{ stat: "strength", cost: 3 }] },
+		{ damage: 0, strength: 190, tp: 10, own: ["strength"] }])
+	const none = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.equal(objectiveLine(none), "[Team] objective #9: heal:bandage #0 value 51.0")
+	assert.ok(idle.actions.includes("bandage:0") && !idle.actions.includes("protein:0"), idle.actions.join(","))
 	// Même monde, son plan ne prévoit pas de protéine : la protéine du bulbe vaut 110,0 et reste l'objectif (garde).
 	support.resetPlannedDamage()
 	const other = objectiveWorld({ kassbi: kassbiLeek() })
@@ -490,6 +500,9 @@ test("fiche 308: the leader's book notes the stats it boosts itself at its later
 	const planned = support.plannedDamageOf(me.id)
 	assert.ok(planned.length >= 1, JSON.stringify(planned))
 	assert.deepEqual(planned.map((turn) => turn.own ?? []), planned.map(() => ["strength"]), JSON.stringify(planned))
+	// Fiche 311 : lancée au tour 1, elle n'est relancée à aucun tour suivant (`cast` absent) ; chaque tour suivant a ses PT (`tp`).
+	assert.deepEqual(planned.map((turn) => turn.cast ?? []), planned.map(() => []), JSON.stringify(planned))
+	assert.ok(planned.every((turn) => turn.tp > 0), JSON.stringify(planned))
 })
 
 // Garde (fiche 308, test 2) : Kassbi a lancé sa protéine lui-même ce tour (effet de force sur lui) : la protéine du bulbe ne vaut rien, ni

@@ -10,7 +10,7 @@ depend_de: [308, 311, 302]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 312 · Poireautecteur reçoit lui aussi un objectif : soigner ou tirer, ses tirs nets des boucliers
 

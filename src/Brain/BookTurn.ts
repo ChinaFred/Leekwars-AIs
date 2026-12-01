@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 39
+// file version: 40
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -15,6 +15,7 @@ import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution
 import type { TacticalPlan } from "../Classes/Plannification/TacticalTypes.js"
 import { guarded, logTurnOperations, logTurnRam, noteLeekTurnEnd, withErrorReporting } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
+import { designatedOf, followerOrder } from "../Team/BulbObjectives.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
 import { issueOrders, publishOrders, receiveOrders } from "../Team/TeamOrders.js"
@@ -41,8 +42,10 @@ function operations(): number {
  * son nom). Les opérations de chaque phase sont journalisées (`[Book]`, `[Observe] ops`) ; en fin de tour, les lignes
  * `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur la recopie sur son tableau
- * pour ses bulbes (leur objectif, fiche 308), son propre livre choisit sa cible par le score (fiche 302 : aucune cible imposée). Le soin
- * d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon propre soin : le score le compare aux tirs. Chaque poireau
+ * pour ses bulbes et en tire, comme eux, l'objectif de son tour (fiche 312, `Team/BulbObjectives.ts` : soigner un allié, le booster ou tirer
+ * sur la cible désignée, ce qui vaut le plus selon ses poids, tir net des boucliers) ; son livre le combine avec ses poids (`BookOptions.order` :
+ * facteur `orderFactor` au tour joué ; soin ou boost, la marche de ce tour vise la zone de soutien de l'allié), rien n'est imposé (fiche 302).
+ * Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon propre soin : le score le compare aux tirs. Chaque poireau
  * annonce après sa recherche ses poids et les dégâts prévus de sa chaîne retenue, et garde ceux annoncés par les autres
  * (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304 et 305) : chaque bulbe (`Team/BulbTurn.ts`) et
  * chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel. Seul, Kassbi n'a pas d'allié : jeu inchangé.
@@ -77,8 +80,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
 		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
-		// (contexte `TEAM_MESSAGE`) puis recopie l'ordre du chef sur son tableau, que lisent ses bulbes (objectif, fiche 308). Son livre n'en
-		// tient pas compte : il choisit sa cible par le score (fiche 302).
+		// (contexte `TEAM_MESSAGE`) puis recopie l'ordre du chef sur son tableau, que lisent ses bulbes et son propre objectif (fiche 312).
 		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
 		if (!leading) {
 			guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
@@ -90,11 +92,14 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 			// Perte attendue apprise par ennemi (fiche 116), selon les poireaux vivants de mon camp : il partage ses tirs entre eux.
 			const leeks = teamLeeks(me, allies)
+			// Suiveur : objectif du tour, même règle que les bulbes (fiche 312), avec l'ordre du chef sur mon tableau ; le chef n'en a pas.
+			const order = leading || leaderId === null ? undefined
+				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile)) ?? undefined
 			return planWithBook(me, context, leekProfile, {
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
 				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf: (id) => enemyMemory.lossFraction(id, leeks),
 				allies,
-				bulbProfile
+				bulbProfile, ...(order === undefined ? {} : { order })
 			})
 		})
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
 import type { BoostItem, Buff } from "./BookCatalog.js"
@@ -15,9 +15,10 @@ import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
  *   la cible, un poireau allié, les a annoncés avec son profil et je les ai lus ce tour, `TeamProfiles.ts`, fiche 130) :
  *   le tour couvert t vaut les dégâts prévus de son t-ième tour simulé suivant × gain relatif du boost à la force qui les a donnés
  *   (force : gain / (100 + force) ; PT et agilité : rapport des tours modélisés ci-dessous). Un chef qui ne prévoit pas de tir : 0 ; une
- *   caractéristique que son plan se booste lui-même à ce tour (`PlannedTurn.own`, sa protéine) : rien pour elle ce tour (fiche 308 : le
- *   boost du bulbe la double sans s'y ajouter ; les PT que le chef ne dépenserait plus pour la sienne ne sont pas comptés) ; dégâts
- *   annoncés, les tours couverts au-delà des siens valent 0 (le modèle de contact ne sert que sans annonce) ;
+ *   caractéristique que son plan se booste lui-même à ce tour (`PlannedTurn.own`, sa protéine) : aucun gain de caractéristique pour elle
+ *   (fiche 308 : pas d'empilement) ; s'il comptait se la lancer à ce tour (`PlannedTurn.cast`), le boost du bulbe la bloque (`bestReadyBoost`)
+ *   et lui épargne son coût : le tour vaut ses dégâts prévus ÷ ses PT du tour (`PlannedTurn.tp`) × ce coût en PT (fiche 311, même règle pour
+ *   force, PT et agilité) ; dégâts annoncés, les tours couverts au-delà des siens valent 0 (le modèle de contact ne sert que sans annonce) ;
  * - sinon (poireau allié sans annonce lue ce tour, plan hors livre ou à la profondeur 1, tour au-delà des tours simulés de mon module,
  *   recherche du chef lui-même) : modèle de contact du livre (`idleBoostCredit`, sans déplacement de la cible au tour du lancer) : premier tir au tour
  *   s = max(1, ⌈(distance − portée max) / (ses PM + PM de l'ennemi)⌉), ennemi vivant le plus favorable ; un tour couvert t ≥ s vaut le gain d'un tour de l'allié
@@ -52,10 +53,15 @@ export function resetAllyTp(): void {
 }
 
 /**
- * Un tour simulé après le tour 1 du meilleur enchaînement : ses dégâts prévus (suite comprise), la force qui les a donnés et les
- * caractéristiques que l'entité s'y booste elle-même (`own` : ses boosts du livre lancés à ce tour ou avant, encore actifs ; absent : aucune).
+ * Un tour simulé après le tour 1 du meilleur enchaînement : ses dégâts prévus (suite comprise), la force qui les a donnés, les
+ * caractéristiques que l'entité s'y booste elle-même (`own` : ses boosts du livre lancés à ce tour ou avant, encore actifs ; absent : aucune),
+ * ses PT du tour (`tp` : début de tour + boost de PT lancé ; absent : `allyTp`) et les boosts qu'elle s'y lance (`cast` : caractéristique et
+ * coût en PT de la puce ; absent : aucun).
  */
-export interface PlannedTurn { readonly damage: number; readonly strength: number; readonly own?: readonly Buff["stat"][] }
+export interface PlannedTurn {
+	readonly damage: number; readonly strength: number; readonly own?: readonly Buff["stat"][]; readonly tp?: number
+	readonly cast?: readonly { readonly stat: Buff["stat"]; readonly cost: number }[]
+}
 
 /**
  * Dégâts prévus de chaque entité planifiée par le livre dans ce module (moi, mes bulbes), pour le tour où son plan a été rendu, et de chaque
@@ -194,7 +200,12 @@ export function allyBoostGain(
 			const gain = own?.includes("strength") ? 0 : strength
 			const ratio = plain > 0 ? (own?.includes("tp") ? 1 : lifted / plain) * strengthFactor(turn.strength + gain) / strengthFactor(turn.strength) *
 				(own?.includes("agility") ? 1 : critical) - 1 : 0
-			value += survival * Math.max(0, turn.damage) * Math.max(0, ratio)
+			// Boosts qu'il comptait se lancer à ce tour sur une caractéristique que celui-ci donne : leurs PT lui restent, au prix moyen d'un PT du tour.
+			let freed = 0
+			for (const mine of turn.cast ?? []) if ((mine.stat === "strength" ? strength : mine.stat === "tp" ? tp : mine.stat === "agility" ? agility : 0) > 0) freed += mine.cost
+			const turnTp = turn.tp ?? baseTp
+			const damage = Math.max(0, turn.damage)
+			value += survival * (damage * Math.max(0, ratio) + (freed > 0 && turnTp > 0 ? damage / turnTp * freed : 0))
 			continue
 		}
 		if (announced) break

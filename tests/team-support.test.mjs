@@ -225,6 +225,29 @@ test("ally boost value, planned damage: each covered turn is worth its planned d
 	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 2 * contact, "a plan of another turn is not read")
 })
 
+// Fiche 311. Un tour où l'allié comptait se lancer lui-même un boost de la caractéristique que le mien donne (`PlannedTurn.cast`) : le mien bloque
+// le sien (`bestReadyBoost`) et lui épargne son coût, au prix moyen d'un PT de ce tour (dégâts prévus ÷ ses PT × coût de SA puce). Avant (fiche
+// 308) : 0. Pas de tir prévu : 0. Une seule règle pour force, PT et agilité ; une autre caractéristique lancée n'épargne rien.
+test("fiche 311: a boost the ally planned to cast itself that turn is worth the PT it saves: planned damage / its PT x its chip cost", () => {
+	const { ally } = boostScene()
+	const cast = (stat, cost) => ({ own: [stat], cast: [{ stat, cost }] })
+	support.notePlannedDamage(4, [{ damage: 200, strength: 180, tp: 10, ...cast("strength", 4) }, { damage: 0, strength: 100 }])
+	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 200 / 10 * 4, "its own chip costs 4 PT (mine 3): 4 PT saved")
+	near(support.allyBoostValue(ally, strengthBoost(2), BULB_CASTER), BULB_SURVIVAL[1] * 80, "a bulb caster: weighted by its survival")
+	support.notePlannedDamage(4, [{ damage: 200, strength: 180, tp: 8, ...cast("strength", 4) }, { damage: 0, strength: 100 }])
+	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 100, "the PT of that turn")
+	support.notePlannedDamage(4, [{ damage: 0, strength: 180, tp: 10, ...cast("strength", 4) }, { damage: 0, strength: 100 }])
+	assert.equal(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 0, "no shot planned: nothing saved")
+	support.notePlannedDamage(4, [{ damage: 200, strength: 180, tp: 10, ...cast("agility", 4) }, { damage: 0, strength: 100 }])
+	near(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 200 * 80 / 280, "another stat cast: my strength counts, no PT saved")
+	const tpBoost = [{ chip: strengthChip(), stat: "tp", gain: 2, turns: 1, cost: 4 }]
+	support.notePlannedDamage(4, [{ damage: 240, strength: 100, tp: 12, ...cast("tp", 5) }])
+	near(support.allyBoostValue(ally, tpBoost, LEEK_CASTER), 240 / 12 * 5, "same rule for PT")
+	// Sa protéine encore active d'un lancer précédent (`own` sans `cast`) : ni gain ni PT épargnés, comme avant.
+	support.notePlannedDamage(4, [{ damage: 200, strength: 180, tp: 10, own: ["strength"] }, { damage: 0, strength: 100 }])
+	assert.equal(support.allyBoostValue(ally, strengthBoost(2), LEEK_CASTER), 0, "already active from an earlier cast: nothing")
+})
+
 /** Puce de boost utilisable : `canUseChip` (PT, recharge, portée), `useChip` (action `boost:#id`). */
 function giveBoost(world, chip = strengthChip()) {
 	const me = world.me

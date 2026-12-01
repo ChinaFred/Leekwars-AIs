@@ -97,14 +97,18 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 })
 
 // Deux ennemis à portée. Fiche 302 (réécrit, décision de l'éleveur du 1er décembre) : avant, l'ordre du chef imposait sa cible au suiveur
-// (les deux cas : seule la cible désignée touchée, ligne `[Team] follow leader #0: focus #… (message), in reach`). Après : quel que soit
-// l'ennemi désigné, le suiveur joue les tirs de son livre libre ; l'ordre reçu est recopié sur son tableau pour ses bulbes.
-test("follower: whichever enemy the leader designates, its book plays the free book's shots; the order is relayed to its board", () => {
+// (les deux cas : seule la cible désignée touchée, ligne `[Team] follow leader #0: focus #… (message), in reach`) ; après, le suiveur jouait les
+// tirs de son livre libre (A deux fois, quel que soit l'ennemi désigné). Fiche 312 (réécrit) : le suiveur reçoit l'objectif de ses bulbes ; ici
+// le tir sur la cible désignée (deux tirs, 45), qui vaut 1,5 fois son poids au tour joué (`ORDER.suivi`) : il se combine avec le score, n'impose
+// rien. Les deux ennemis se valent (300 PV, à portée) : la cible désignée les départage, pour les mêmes dégâts que le livre libre. L'ordre reçu
+// est recopié sur son tableau pour ses bulbes.
+test("follower: the designated enemy breaks the tie between two equal enemies, for the free book's damage; the order is relayed to its board", () => {
 	const free = followerShots(undefined, () => {})
 	assert.equal(free.shots.length, 2, "two shots in reach")
 	for (const focusId of [2, 3]) {
 		const { shots, lines } = followerShots(focusId, () => {})
-		assert.deepEqual(shots, free.shots, `focus #${focusId}`)
+		assert.deepEqual(shots, [focusId, focusId], `focus #${focusId}`)
+		assert.ok(lines.includes(`[Team] objective #1: attack #${focusId} value 45.0`), lines.filter((text) => text.startsWith("[Team]")).join("\n"))
 		assert.ok(!lines.some((text) => text.startsWith("[Team] follow leader")), lines.join("\n"))
 		assert.deepEqual(orders.boardOrders(0), { turn: 4, leader: 0, focus: focusId }, "relayed to the board of its bulbs")
 	}
