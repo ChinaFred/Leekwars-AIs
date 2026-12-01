@@ -10,7 +10,7 @@ depend_de: [137]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 138 · Le progrès compte aussi sur une étape qui tire : à score égal, Kassbi ne recule plus après ses tirs sans raison
 

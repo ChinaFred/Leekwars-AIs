@@ -4,7 +4,7 @@ import { existsSync } from "node:fs"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
-const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
+const { BULB_WEIGHTS, OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf, shieldAt } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookShieldReading.js")
 const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION } = await import("../dist/Classes/Plannification/BeamTypes.js")
@@ -3352,4 +3352,53 @@ test("chest walk (fiche 127): a firing zone entirely under the chest leaves no r
 	assert.ok(zoneOf(w, w.foes[0].cell, 1, 6).every(underChest(w)), "the whole firing zone is under the chest")
 	assert.ok(noShot(run).length > 0)
 	for (const step of noShot(run)) assert.equal(step.outcome.progress, 0, step.key)
+})
+
+// Fiche 138 : le progrès compte aussi sur une étape qui tire, depuis sa case de tir (`TurnOutcome.shotProgress`) : un repli après le tir paie
+// les pas qu'il perd vers la zone de tir, l'approche reste payée par les dégâts. Combat 55176457 (nul contre un soigneur) : Kassbi avance de
+// 3 cases, tire 3 étincelles et revient sur sa case de départ, à danger 0 ; en duel au risque × 0 le danger ne coûte rien, la case de tir et
+// le repli ont le même score et le départage par le danger rendait le repli. Monde : soigneur immobile à 13 cases, hors de vue, que seule
+// l'étincelle (portée 10, sans ligne de vue) atteint, après 3 pas ; danger 120 à 11 cases de lui ou moins.
+const toHealer = (cell) => Math.abs(cell.x - 15) + Math.abs(cell.y - 5)
+const outOfSightHealer = () => {
+	const w = world({ me: [2, 5], mp: 6, chips: [sparkChip()], enemies: [[15, 5, 2000, { mp: 0, chips: [cure()] }]], danger: (cell) => toHealer(cell) <= 11 ? 120 : 0 })
+	globalThis.Field.lineOfSight = () => false
+	return w
+}
+const RISK_FREE_DUEL = { active: true, accept: 1.5, riskScale: 0, beyond: 2 }
+
+test("progress after a shot (fiche 138): duel at risk x0, healer out of sight, only the spark in range: the turn ends on the firing cell, not back on the safe start", () => {
+	for (const depth of [1, 3]) {
+		const w = outOfSightHealer()
+		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: true, standoff: RISK_FREE_DUEL })
+		const first = run.result.best.steps[0]
+		assert.ok(first.outcome.damage > 0, `depth ${depth}: the spark is fired (${first.key})`)
+		assert.ok(toHealer(first.finalCell) <= 10, `depth ${depth}: ends in spark range of the healer, at ${toHealer(first.finalCell)} (before: back out of reach, danger 0) (${first.key})`)
+		// Le repli candidat (moindre danger) paie les pas perdus depuis sa case de tir : 3 pas de ma case à la zone de tir, aucun depuis la case de tir.
+		const retreat = run.trace.candidates.find((step) => step.outcome.damage > 0 && step.finalCell !== step.shotCell && step.danger === 0)
+		assert.ok(retreat !== undefined, `depth ${depth}: a retreat after the shot is a candidate`)
+		assert.equal(retreat.outcome.shotProgress, 3, "the firing cell is 3 steps closer to the firing zone than my cell")
+		assert.ok(retreat.outcome.progress < 3 && retreat.score < first.score, `the retreat pays the steps it loses: ${retreat.key} ${retreat.score} < ${first.score}`)
+	}
+})
+
+test("progress after a shot (fiche 138), guard: out of duel the retreat that avoids a real danger is kept (0 instead of 120)", () => {
+	for (const depth of [1, 3]) {
+		const w = outOfSightHealer()
+		const first = planBeam(w.me, w.context, w.profile, { depth, deepen: true }).result.best.steps[0]
+		assert.ok(first.outcome.damage > 0, `depth ${depth}: the spark is fired (${first.key})`)
+		assert.ok(first.finalCell !== first.shotCell && toHealer(first.finalCell) > 11, `depth ${depth}: retreat out of the danger (${first.key})`)
+		assert.equal(first.danger, 0)
+	}
+})
+
+test("progress after a shot (fiche 138), objective: a step that shoots counts the steps won or lost from its firing cell, for every profile", () => {
+	const shot = { damage: 40, heal: 0, shield: 0, exposed: 0, progress: 3, kills: false, won: false, tpSpent: 9, boostsCast: 0 }
+	for (const objective of [OBJECTIVES.damage, objectiveOf(BULB_WEIGHTS)]) {
+		const attack = objective.score({ ...shot, progress: 0 })
+		assert.equal(objective.score(shot), attack, `${objective.name}: ends on its firing cell, the approach is paid by the damage`)
+		assert.equal(objective.score({ ...shot, progress: 0, shotProgress: 3 }), attack - 1.25 * 3, `${objective.name}: a retreat after the shot pays the 3 steps it loses`)
+		assert.equal(objective.score({ ...shot, progress: 4, shotProgress: 3 }), attack + 1.25, `${objective.name}: a step forward after the shot counts`)
+		assert.equal(objective.score({ ...shot, damage: 0 }), 1.25 * 3, `${objective.name}: no shot, the whole progress`)
+	}
 })

@@ -50,12 +50,15 @@ test("fight 55167577: Poireautecteur is read as an ally healer and its heal is c
 		world.play(now.entity, ai)
 		if (now.entity === kassbi.id) played.set(now.round, { causes, lines: [...lines] })
 	}
+	// Décision du combat, sans le score de l'étape : depuis la fiche 314, le repli du tour 4 (tir en 169, retour en 220) regagne aussi des pas
+	// vers la zone du soin de Poireautecteur (score 74,9 -> 75,0, même décision).
+	const decision = (line) => line?.replace(/ s -?[\d.]+( \(flee no shot -?[\d.]+\))?\]$/, "]")
 	for (const round of [2, 4]) {
 		const { causes, lines: own } = played.get(round) ?? assert.fail(`turn ${round} of Kassbi is replayed`)
 		assert.deepEqual(causes, [], `turn ${round} starts from a certain state`)
 		const real = fight.turns.find((entry) => entry.entity === kassbi.id && entry.round === round)
 		const chosen = own.find((line) => line.startsWith("[Book] chosen"))
-		assert.equal(chosen, real.lines.find((line) => line.startsWith("[Book] chosen")), `turn ${round}: the decision of the fight`)
+		assert.equal(decision(chosen), decision(real.lines.find((line) => line.startsWith("[Book] chosen"))), `turn ${round}: the decision of the fight`)
 		assert.ok(own.some((line) => /^\[Book\] ally healers \(chance [\d.]+\): Poireautecteur #1 bandage 51\.0 from \d+ cells$/.test(line)),
 			own.filter((line) => line.startsWith("[Book]")).join("\n"))
 	}

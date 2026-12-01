@@ -10,7 +10,7 @@ depend_de: [136, 137, 138]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 314 · Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche
 
