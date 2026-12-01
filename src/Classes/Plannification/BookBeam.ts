@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 88
+// file version: 89
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
 import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem, cooldownAfterCast } from "./BookCatalog.js"
 import { EnemyMover, HealingPart } from "./BookEnemyModel.js"
-import { BookObjective, TurnOutcome } from "./BookObjective.js"
+import { BookObjective, OrderKind, TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbFoe, BulbModel, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
@@ -379,6 +379,12 @@ export interface BeamEnv {
 	/** Seul soutien d'allié permis (`BookOptions.allyAid`) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
+	 * Objectif du bulbe pour ce tour (fiche 308, `BookOptions.order`) : l'action demandée (soin ou boost du poireau allié `target`, tir sur
+	 * l'ennemi `target`). Au tour joué, son crédit (`TurnOutcome.ordered`) compte au poids de l'ordre (`objectiveOf`) ; un soin ou un boost
+	 * (`zone`) : la marche ne vise que les cases d'où sa puce atteint l'allié (`walkOf`). Absent : le profil seul.
+	 */
+	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly zone?: { readonly ally: AllyTarget; readonly chip: Chip } }
+	/**
 	 * Cible désignée par le chef (`BookOptions.focus`) : tant qu'elle vit dans l'état simulé, tirs principaux, candidat sans tir et progrès
 	 * ne portent que sur elle (`StateFacts.focus`) ; morte (tour réel ou simulé), ciblage libre, suite comprise. Absente ou null : aucune
 	 * restriction. Les autres ennemis restent dans l'état (victoire, danger, déplacement, soin).
@@ -705,14 +711,15 @@ function aidsAlly(chip: Chip, summoned: boolean): boolean {
  * Zone de soutien (fiche 126) : cases praticables (`WalkGrid`) d'où une puce de soin ou de bouclier du catalogue (`catalog.supports`) se
  * lance sur un allié à soutenir (`BeamEnv.needy`) : ses effets l'atteignent (`aidsAlly`), portée, motif de lancer et ligne de vue sur sa
  * case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni recharges, comme la zone de tir. L'allié reste à sa case du tour réel à
- * tous les tours simulés (son déplacement n'est pas modélisé).
+ * tous les tours simulés (son déplacement n'est pas modélisé). `only` : la puce de l'objectif du bulbe (fiche 308), seule lue.
  */
-function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]): { cells: Cell[]; ids: number[] } {
+function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[], only?: Chip): { cells: Cell[]; ids: number[] } {
 	const sources: Cell[] = []
 	const ids: number[] = []
 	const taken = new Set<number>()
 	for (const ally of needy) {
-		const chips = env.catalog.supports.filter((support) => aidsAlly(support.chip, ally.entity.summoned === true)).map((support) => support.chip)
+		const chips = only !== undefined ? [only]
+			: env.catalog.supports.filter((support) => aidsAlly(support.chip, ally.entity.summoned === true)).map((support) => support.chip)
 		let reach = -1
 		for (const chip of chips) reach = Math.max(reach, infoOf(chip).maxRange)
 		const target = ally.cell
@@ -740,24 +747,26 @@ function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]
  * fiche 126 ; ni sur la case d'un ennemi visé). Terrain du tour réel (`WalkGrid`) : obstacles, entités à leur case réelle (la case réelle
  * d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas), zone des coffres vivants fermée (`BeamEnv.chestZone`, fiche 127 : ni
  * route ni source dans le danger forfaitaire). Mémoïsée par état, et par cases des cibles pour le faisceau ; null sans aucune case de tir
- * ni de soutien.
+ * ni de soutien. Tour joué (`k` = 0) avec un objectif de soin ou de boost du bulbe (fiche 308, `BeamEnv.order`) : la seule zone d'où sa puce
+ * atteint l'allié nommé (ni zone de tir, ni autre allié à soutenir) ; les tours simulés gardent la zone sans objectif.
  */
-function walkOf(env: BeamEnv, state: SimState, facts: StateFacts): WalkField | null {
+function walkOf(env: BeamEnv, state: SimState, facts: StateFacts, k: number): WalkField | null {
 	let memo = walkMemos.get(env)
 	if (memo === undefined) {
 		walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id, env.chestZone ?? null), fields: new Map(), states: new WeakMap(), support: null })
 	}
 	const known = memo.states.get(state)
 	if (known !== undefined) return known
+	const zone = k === 0 ? env.order?.zone : undefined
 	const targets = facts.focus !== null ? [facts.focus.cell] : state.enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.cell)
 	const ids = targets.map((cell) => cell.id)
-	const key = ids.join(",")
+	const key = zone !== undefined ? "order" : ids.join(",")
 	let field = memo.fields.get(key)
 	if (field === undefined) {
-		const sources = firingCells(env, memo.grid, targets)
-		const needy = env.needy
-		if (needy !== undefined && needy.length > 0) {
-			const support = memo.support ??= supportCells(env, memo.grid, needy)
+		const sources = zone !== undefined ? [] : firingCells(env, memo.grid, targets)
+		const support = zone !== undefined ? supportCells(env, memo.grid, [zone.ally], zone.chip)
+			: env.needy !== undefined && env.needy.length > 0 ? memo.support ??= supportCells(env, memo.grid, env.needy) : null
+		if (support !== null) {
 			support.cells.forEach((cell, i) => { if (!ids.includes(support.ids[i]!)) sources.push(cell) })
 		}
 		field = sources.length === 0 ? null : new WalkField(memo.grid, sources)
@@ -1402,6 +1411,11 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const followKills = followBlow !== null && followBlow.before >= follow!.target.life
 	const regained = !facts.regaining ? 0
 		: (p.target === null ? 0 : eatenOf(p.target, first)) + (follow === undefined ? 0 : eatenOf(follow.target, second))
+	// Objectif du bulbe (fiche 308), tour joué seulement : crédit de l'action demandée, compté une fois de plus au poids de l'ordre.
+	const order = env.order
+	const ordered = order === undefined || p.k !== 0 ? 0
+		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? first - (facts.regaining ? eatenOf(p.target, first) : 0) : 0)
+		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target ? (order.kind === "heal" ? allyHeal : allyBoost) : 0
 	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure` ; plan à PT réduits d'un soigneur qui paie
 	// son soin, comme son danger) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
 	// carte n'optimise pas le plan ennemi sous mon bouclier.
@@ -1424,7 +1438,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const kept: readonly ShieldBuff[] = cast === null ? state.shields : [...active, ...cast]
 	const shields: readonly ShieldBuff[] = hurt === null ? kept
 		: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
-	const progress = view === undefined ? progressOf(walkOf(env, state, facts), state, p.finalCell) : view.progress
+	const progress = view === undefined ? progressOf(walkOf(env, state, facts, p.k), state, p.finalCell) : view.progress
 	const distance = view === undefined ? nearestTarget(facts, state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
@@ -1440,7 +1454,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	let outcome: TurnOutcome = {
 		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
 		progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
-		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
+		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(ordered > 0 ? { ordered } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
 		...(regained > 0 ? {
 			regained, ...(kills || followKills ? {
@@ -2254,7 +2268,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const missing = Math.max(0, env.me.maxLife - state.life)
 	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers la zone de tir de l'état (`walkOf`, `progressOf`).
-	const walk = walkOf(env, state, facts)
+	const walk = walkOf(env, state, facts, k)
 	// Cible désignée vivante : indice dans `alive`, seul ennemi des tirs principaux, du candidat sans tir et du progrès ; -1 : tous.
 	const focusIdx = facts.focus === null ? -1 : alive.indexOf(facts.focus)
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)

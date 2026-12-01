@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -22,7 +22,9 @@ const FILE = "src/Team/BulbTurn.ts"
  * mémoire de l'invocateur), cible désignée par le chef (`followerFocus` : ordre lu sur le tableau du module, sinon par message, sinon règle
  * locale ; touchable ce tour, le livre ne vise qu'elle), objectif du tour (`bulbObjective`, fiche 308 : l'action qui vaut le plus selon ses
  * poids, seulement si le chef a publié son ordre sur le tableau), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui
- * frappe), qui choisit entre frapper, se soigner et soigner ou booster un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du
+ * frappe), qui choisit entre frapper, se soigner et soigner ou booster un poireau allié ; l'objectif s'y combine (`BookOptions.order`) : son
+ * action vaut `LeekProfile.orderFactor` fois son poids ce tour et, soin ou boost, la marche vise la zone d'où sa puce atteint l'allié. Sans
+ * objectif, le profil seul. Exécution par `executeTacticalPlan`. Sans plan du
  * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Son compteur ne repart pas de zéro
  * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
  * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels.
@@ -49,7 +51,10 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const objective = leaderId === null ? null : guarded(FILE, "bulbObjective", () => objectiveOfTurn(me, leaderId, allies, profile)) ?? null
 			log(() => `[Team] objective #${me.id}: ${objective === null ? "none (no order)" : objective === "none" ? "none (no value)" : objectiveText(objective)}`,
 				LOG_CONTEXT.STRATEGY, { essential: true })
-			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, { ...enemyModelOptions(), focus, allies }))
+			// L'objectif se combine avec le profil : son action vaut `orderFactor` fois son poids ce tour, le livre la juge avec les autres.
+			const order = objective === null || objective === "none" ? undefined
+				: { kind: objective.kind, target: objective.target.id, chip: objective.chip, factor: profile.orderFactor }
+			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, { ...enemyModelOptions(), focus, allies, ...(order === undefined ? {} : { order }) }))
 			if (plan !== null) executeTacticalPlan(me, plan)
 			else planAct(me, profile, context)
 		})

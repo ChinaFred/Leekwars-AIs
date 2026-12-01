@@ -386,6 +386,7 @@ test("bulb journal (fiche 309): the leek turn writes its whole journal, even aft
 
 // --- Fiche 308 : objectif de chaque bulbe, choisi par son score, et ce que le chef a prévu --------------------------------------------
 const support = await import("../dist/Classes/Plannification/AllySupport.js")
+const levels = await import("../dist/Classes/Plannification/WeightLevels.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 const BULB_PROFILE = new LeekProfile(BULB_WEIGHTS)
 const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
@@ -401,7 +402,7 @@ function objectiveWorld({ kassbi, id = 9, tp = 4, chips = ["bandage", "protein",
 	Object.assign(me, { summoned: true, id, tp, life: 90, maxLife: 90, weapon: null, weapons: [] })
 	const make = {
 		bandage: () => chipOf(3, "bandage", 2, 1, 6, true, 2, 23, 28), protein: () => chipOf(8, "protein", 3, 3, 4, false, 38, 80, 100, 2),
-		pebble: () => chipOf(19, "pebble", 2, 1, 5, true, 1, 2, 34)
+		pebble: () => chipOf(19, "pebble", 2, 1, 5, true, 1, 2, 34), helmet: () => chipOf(21, "helmet", 3, 3, 4, false, 3, 15, 15, 2)
 	}
 	me.chips = chips.map((name) => make[name]())
 	me.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= me.tp &&
@@ -506,4 +507,48 @@ test("fiche 308 guard: no order of the chief on the board, no objective", () => 
 	objectiveWorld({ kassbi: kassbiLeek(), published: false })
 	const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
 	assert.equal(objectiveLine(lines), "[Team] objective #9: none (no order)")
+})
+
+// Fiche 308 : l'ordre se combine avec le profil. Objectif bandage sur Kassbi (2 x 25,5 = 51) : l'étape qui le remplit (bandage + caillou)
+// vaut 51 x 1,5 (`ORDER.suivi`) + 0,4 x 18 = 83,7 ; sans ordre (garde), 51 + 7,2 = 58,2. Même choix ici : le livre le classait déjà devant.
+const stepScore = (lines) => Number(/ s (-?[\d.]+)\]$/.exec(lines.find((line) => line.startsWith("[Book] chosen")) ?? "")?.[1])
+test("fiche 308: the order multiplies the profile weight of the ordered action this turn; without an order, the profile alone", () => {
+	const { ORDER } = levels
+	assert.equal(BULB_PROFILE.orderFactor, ORDER.suivi)
+	assert.equal(ORDER.suivi, 1.5)
+	for (const [published, expected] of [[true, 2 * 25.5 * ORDER.suivi + 0.4 * 18], [false, 2 * 25.5 + 0.4 * 18]]) {
+		support.resetPlannedDamage()
+		const world = objectiveWorld({ kassbi: kassbiLeek(), chips: ["bandage", "pebble"], published })
+		const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+		assert.deepEqual(world.actions.filter((action) => action !== "move"), ["bandage:0", "pebble:2"], `order ${published}`)
+		assert.equal(stepScore(lines).toFixed(1), expected.toFixed(1), `order ${published}: ${lines.join("\n")}`)
+	}
+})
+
+// Fiche 308, test 5 : objectif hors de portée. Kassbi intact à 15 cases (protéine : portée 4 + 3 PM, hors d'atteinte), non exposé ; l'ennemi
+// à 10 cases de l'autre côté (caillou : 5 + 3 PM, hors d'atteinte). Objectif : la protéine sur Kassbi (son tir prévu au tour suivant). Avant,
+// la marche visait la seule zone de tir (vers l'ennemi) ; après, elle vise la zone d'où la protéine atteint Kassbi, sans lancer d'option sans
+// valeur (ni casque ni protéine sur lui-même). Sans ordre (garde) : vers l'ennemi, comme avant (et sa protéine sur lui-même, pour ses cailloux
+// des tours simulés : le profil seul).
+test("fiche 308: objective out of reach: the bulb walks toward the cells from which its protein reaches Kassbi, casting nothing worthless", () => {
+	for (const published of [true, false]) {
+		support.resetAllyTp()
+		support.resetPlannedDamage()
+		const world = objectiveWorld({ kassbi: kassbiLeek(564), chips: ["bandage", "protein", "pebble", "helmet"], allyAt: [25, 5], enemyAt: [0, 5], published })
+		const me = world.me
+		// Le bulbe en (10,5) : à 15 cases de Kassbi, à 10 de l'ennemi.
+		me.cell.entity = null
+		me.cell = world.cell(10, 5)
+		me.cell.entity = me
+		support.notePlannedDamage(0, [{ damage: 200, strength: 100 }])
+		const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+		if (published) {
+			assert.ok(world.actions.every((action) => action === "move"), world.actions.join(","))
+			assert.match(objectiveLine(lines), /^\[Team\] objective #9: boost:protein #0 value /)
+			assert.ok(me.cell.x > 10, `it walks toward Kassbi (east): ${me.cell.x},${me.cell.y}\n${lines.join("\n")}`)
+		} else {
+			assert.equal(objectiveLine(lines), "[Team] objective #9: none (no order)")
+			assert.ok(me.cell.x < 10, `without an order it walks toward the enemy (west), as before: ${me.cell.x},${me.cell.y}\n${lines.join("\n")}`)
+		}
+	}
 })

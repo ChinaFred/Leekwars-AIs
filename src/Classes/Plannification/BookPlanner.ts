@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 68
+// file version: 69
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -33,7 +33,7 @@ import {
 	EnemyMover, HealingPart, KnownDanger, MovedEnemy, ShieldCast, ShieldEffect, ShieldPart, ShieldReading, advanceToward, advanceTowardMe,
 	advanceSteps, followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt
 } from "./BookEnemyModel.js"
-import { BookObjective, objectiveOf } from "./BookObjective.js"
+import { BookObjective, OrderKind, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { netDamage } from "./TacticalScore.js"
@@ -78,6 +78,13 @@ export interface BookOptions {
 	 * depuis la fin des plans du chef (fiches 302 et 305 : son seul auteur était l'intention d'un plan reçu) ; option gardée pour la fiche 302.
 	 */
 	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/**
+	 * Objectif du bulbe pour ce tour (fiche 308, `Team/BulbObjectives.ts`) : l'action demandée (soin ou boost du poireau allié `target` avec la
+	 * puce `chip`, tir sur l'ennemi `target`) ; son crédit au tour joué compte `factor` fois son poids (`LeekProfile.orderFactor`, `objectiveOf`),
+	 * l'action reste jugée par le score avec les autres ; un soin ou un boost : la marche vise la zone d'où sa puce atteint l'allié (`BeamEnv.order`).
+	 * Absent : le profil seul.
+	 */
+	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly chip: Chip | null; readonly factor: number }
 	/**
 	 * Profil des bulbes que j'invoque (`Main/`) : leurs poids choisissent leurs actions dans le faisceau (`BookSummon.ts`). Absent :
 	 * mon profil.
@@ -436,7 +443,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (threat.candidateCells !== reachable.size) return refuse(`threat map cells (${threat.candidateCells}) differ from the reachable zone (${reachable.size})`)
 	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
 
-	const objective = options.objective ?? objectiveOf(profile.weights)
+	const order = options.order
+	const objective = options.objective ?? objectiveOf(profile.weights, undefined, undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
 	// Duel : actif dès que le compteur de duel (`BookStandoff.ts`) le constate.
 	const duel: DuelState | null = options.standoff?.active
 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null
@@ -715,6 +723,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
 	// Zone de soutien de ma marche (fiche 126) : seulement si mon profil note le soin d'allié et que j'ai une puce de soin ou de bouclier.
 	const needy = profile.weights.allyHeal > 0 && catalog.supports.length > 0 ? needyAllies(allies, living, threat) : []
+	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
+	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	const advanceOf = options.advanceOf
 	const env: BeamEnv = {
 		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
@@ -747,6 +757,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
 		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
 		allyAidOnly: options.allyAid,
+		...(order === undefined ? {} : {
+			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
+		}),
 		focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}

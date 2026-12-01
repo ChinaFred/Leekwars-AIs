@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { reachesAlly } from "../Classes/Context/ShotPlan.js"
 import { isSummon } from "../Classes/Context/Targets.js"
 import { allyBoostValue } from "../Classes/Plannification/AllySupport.js"
 import { boostItemsOf, bookFor, currentCooldownOf } from "../Classes/Plannification/BookCatalog.js"
-import type { BookObjective, TurnOutcome } from "../Classes/Plannification/BookObjective.js"
+import type { BookObjective, OrderKind, TurnOutcome } from "../Classes/Plannification/BookObjective.js"
 import { ANY, SHAPE, criticalChanceOf } from "../Classes/Plannification/CombatBook.js"
 import { isAllySummon } from "./TeamRoles.js"
 
@@ -24,7 +24,7 @@ import { isAllySummon } from "./TeamRoles.js"
  *   prêtes, ses boucliers), plafonnés à ses PV, au poids `attack` (et la prime de mise à mort s'il la tue).
  * Le bouclier d'un allié n'est pas un objectif : le livre ne lance aucun bouclier sur un allié (fiche 126, question 4).
  */
-export type ObjectiveKind = "heal" | "boost" | "attack"
+export type ObjectiveKind = OrderKind
 
 export interface BulbObjective {
 	readonly kind: ObjectiveKind
