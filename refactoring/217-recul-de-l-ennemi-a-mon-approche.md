@@ -10,7 +10,7 @@ depend_de: [214, 216]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 217 · L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait
 

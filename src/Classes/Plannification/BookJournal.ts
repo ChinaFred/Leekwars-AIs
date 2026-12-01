@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
@@ -15,6 +15,8 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). `allies h (-p)` : PV que
 	// mes coups de zone retirent à mes entités amies et leur prix retranché du score (fiche 128). ` won` après le
 	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
+	// ` keep #<id> <p>:<b>` : monde où l'ennemi pressé au tour joué garde sa distance (fiche 217, `TurnStep.keep`), chance p et score b de
+	// l'étape dans ce monde (attendre s'il vaut plus) ; l'enchaînement compte l'étape pour s + p × (b − s).
 	const namesOf = (combo: TurnStep["combo"]): string =>
 		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
 	return node.steps.map((step) => {
@@ -27,7 +29,8 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
-			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
+			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
+			`${step.keep === undefined ? "" : ` keep ${step.keep.map((world) => `#${world.enemyId} ${world.p.toFixed(2)}:${world.score.toFixed(1)}`).join(" ")}`}]`
 	}).join(" ")
 }
 

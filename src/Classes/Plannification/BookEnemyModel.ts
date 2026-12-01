@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
@@ -154,6 +154,34 @@ export function advanceSteps(advance: number | null, mp: number): number {
 export function moverByAdvance(advanceOf: (enemyId: number) => number | null): EnemyMover {
 	return (enemy, me) => enemy.id === undefined ? advanceTowardMe(enemy, me)
 		: advanceToward({ cell: enemy.cell, mp: advanceSteps(advanceOf(enemy.id), enemy.mp) }, me, (x, y) => Field.cellFromXY(x, y))
+}
+
+/**
+ * Monde « il garde sa distance » (fiche 217) : case de l'ennemi `enemy` (sa case pendant mon tour, ses PM) après son tour quand mon tour le
+ * presse (parti de `from`, je finis sur `me`, plus près de lui). Il recule de ma case finale des cases dont je me suis approché, au plus ses
+ * PM : il retrouve sa distance. Mesuré sur l'archive (780 reculs de poireaux pressés vus par Kassbi) : erreur sur sa distance après son tour
+ * 1,27 case, contre 1,56 en reculant de tous ses PM et 1,42 en sortant de ma portée (mes PM + portée max ; 8,7 % seulement en sortent).
+ * Un pas à la fois sur l'axe de plus grand écart, puis l'autre (à écart nul sur un axe, d'un côté puis de l'autre), sans entrer dans un
+ * obstacle ni une case occupée ; il s'arrête s'il ne peut plus s'éloigner.
+ */
+export function keptCellOf(enemy: { cell: Cell; mp: number }, from: Cell, me: Cell, cellAt: (x: number, y: number) => Cell | null): Cell {
+	let cell = enemy.cell
+	const steps = Math.min(enemy.mp, Math.abs(from.x - cell.x) + Math.abs(from.y - cell.y) - Math.abs(me.x - cell.x) - Math.abs(me.y - cell.y))
+	for (let step = 0; step < steps; step++) {
+		const dx = cell.x - me.x
+		const dy = cell.y - me.y
+		const across = (sign: number, horizontal: boolean): Array<[number, number]> =>
+			sign !== 0 ? [horizontal ? [sign, 0] : [0, sign]] : horizontal ? [[1, 0], [-1, 0]] : [[0, 1], [0, -1]]
+		const moves = Math.abs(dx) >= Math.abs(dy)
+			? [...across(Math.sign(dx), true), ...across(Math.sign(dy), false)] : [...across(Math.sign(dy), false), ...across(Math.sign(dx), true)]
+		let moved = false
+		for (const [sx, sy] of moves) {
+			const next = cellAt(cell.x + sx, cell.y + sy)
+			if (next !== null && !next.obstacle && next.entity === null) { cell = next; moved = true; break }
+		}
+		if (!moved) break
+	}
+	return cell
 }
 
 /**

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -138,12 +138,14 @@ function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 			}
 			const stance = enemyMemory.stanceOf(enemy.id)
 			if (stance !== null && stance.turns > 0) {
-				log(
-					() => `[EnemyMemory] ${enemy.name} stance ${stance.stance} over ${stance.turns} turns ` +
+				// ` kept k/n p` : tours où il a gardé sa distance sur mes tours qui l'ont pressé, et sa chance de la garder (fiche 217).
+				log(() => {
+					const keep = enemyMemory.keepOf(enemy.id)
+					return `[EnemyMemory] ${enemy.name} stance ${stance.stance} over ${stance.turns} turns ` +
 						`(attack ${stance.attacked}, approach ${stance.approached} / flee ${stance.fled}, ` +
-						`heal ${stance.healed}, shield ${stance.shielded}), advance ${stance.advance === null ? "-" : stance.advance.toFixed(1)}`,
-					LOG_CONTEXT.MEMORY
-				)
+						`heal ${stance.healed}, shield ${stance.shielded}), advance ${stance.advance === null ? "-" : stance.advance.toFixed(1)}, ` +
+						`kept ${keep.kept}/${keep.pressed} ${keep.rate.toFixed(2)}`
+				}, LOG_CONTEXT.MEMORY)
 			}
 			if (update.suspected) {
 				log(() => `[EnemyMemory] ${enemy.name} may have hit me (life lost without attribution, offensive item in reach)`, LOG_CONTEXT.MEMORY)

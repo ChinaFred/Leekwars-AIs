@@ -10,7 +10,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 
 `observeTurn` (`src/Brain/TurnObservation.ts`) s'exécute au début du tour, avant toute décision. Ordre des étapes :
 
-1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, le dernier coup qu'il m'a porté et le cumul des dégâts qui lui sont attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
+1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, s'il recule quand je le presse, son dernier coup et le cumul des dégâts attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
    mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible). **Perte de la phase adverse** (fiche 116) : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale, sous mes boucliers (`endMyTurn`) ;
    au début du suivant, les PV perdus (nets des soins reçus, sans les ticks de mes poisons d'avant) lui sont rendus au prorata des annonces des vivants : une phase, et un tir si sa part est positive (`observeLosses`, `EnemyProfile.lossFraction`). Voir « Mémoire de l'adversaire ».
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.
@@ -61,7 +61,7 @@ Lignes écrites pendant l'observation :
 |---|---|---|
 | `[EnemyMemory] Identified <nom> (#id) lvl, PV, armes, puces` | memory | première apparition |
 | `[EnemyMemory] <nom> observed: ...` | memory | arme ou puce vue pour la première fois |
-| `[EnemyMemory] <nom> stance <posture> over <n> turns (attack, approach / flee, heal, shield), advance <a>` | memory | comptes par type d'action ; avance nette des 2 derniers tours (`-` : aucun) |
+| `[EnemyMemory] <nom> stance <posture> over <n> turns (attack, approach / flee, heal, shield), advance <a>, kept <k>/<n> <p>` | memory | comptes par type d'action ; avance nette des 2 derniers tours (`-` : aucun) ; reculs sur mes tours qui l'ont pressé et chance de garder sa distance (fiche 217) |
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
 | `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
 | `[EnemyMemory] losses since my turn: <n> HP (old poison <p>); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | perte de la phase adverse (fiche 116) : PV perdus nets, ticks de mes poisons d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise ; rien sans annonce |
@@ -211,7 +211,7 @@ Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`max
 − 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + ce que mon soin rend, `TurnStep.restored`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes : plafond de mon soin crédité, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
-sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiche 214) et regagne son soin attendu
+sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiches 214 et 217) et regagne son soin attendu
 (`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
@@ -293,11 +293,11 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
   tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
-- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
+- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score[ keep #<id> <p>:<b>]][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
   suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` allies` : PV que mes coups de zone retirent à mes entités amies et leur prix retranché (fiche 128). ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
   l'étape (fiche 124). ` beyond` : crédit des bonus encore actifs après le dernier tour (fiche 123) ; ` next summon` : crédit de la
-  prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total.
+  prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total. ` keep` (tour 2, fiche 217) : chance p qu'il garde sa distance, score b de l'étape dans ce monde (attendre s'il vaut plus) ; elle compte s + p × (b − s).
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon.

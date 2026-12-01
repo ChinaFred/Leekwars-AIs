@@ -16,6 +16,10 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // supposé). Fiche 308 : sa protéine ne valait rien ce tour-là ; son objectif était le bandage de Kassbi blessé (2 x 31,6 = 63,2). Fiche 311
 // (réécrit, décision de l'éleveur, question 17 : compter les PT épargnés) : sans empilement, elle vaut les 3 PT qu'elle épargne à Kassbi,
 // 0,88 x 278,5 / 12 x 3 = 61,3, plus le modèle de contact au 2e tour couvert : 80,6, devant le bandage ; le bulbe la lance sur Kassbi.
+// Fiche 217 (réécrit) : avec l'ennemi qui peut garder sa distance, le Kassbi rejoué ne suit plus le chemin du rejeu de c2ecc0a (autres choix
+// dès le T6 ; combat d'éleveur, messages absents : ce chemin quittait déjà le combat) et son plan de la manche 40 n'est plus celui-là. Le plan
+// que donnait c2ecc0a est posé tel quel avant le tour du bulbe (`notePlannedDamage`) : le test juge la protéine du bulbe pour ce plan.
+const PLAN_ROUND_40 = [{ damage: 278.51624999999996, strength: 310, tp: 12, own: ["strength"], cast: [{ stat: "strength", cost: 3 }] }]
 const fight = readFight("55133601")
 const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
 const itemsFile = fileURLToPath(new URL("./data/items-55133601.json", import.meta.url))
@@ -34,7 +38,7 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 	// Horizon de chaque recherche imposé par le journal du combat, comme le banc.
 	const { BookBudget } = await dist("Classes/Plannification/BookBudget.js")
 	if (typeof BookBudget.prototype.deepenOk === "function") BookBudget.prototype.deepenOk = () => horizon[searches] !== false
-	const { plannedDamageOf } = await dist("Classes/Plannification/AllySupport.js")
+	const { notePlannedDamage, plannedDamageOf } = await dist("Classes/Plannification/AllySupport.js")
 	let turn
 	for (const entry of entriesOf(kassbi.name)) {
 		try { ({ turn } = await dist(`Main/${entry}.js`)) } catch (error) { if (error.code === "ERR_MODULE_NOT_FOUND") continue; throw error }
@@ -51,6 +55,7 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 		lines = []
 		searches = 0
 		horizon = depths[now.start] ?? []
+		if (now.start === BULB_TURN) notePlannedDamage(kassbi.id, PLAN_ROUND_40)
 		const planned = now.start === BULB_TURN ? plannedDamageOf(kassbi.id) : null
 		world.play(now.entity, ai)
 		if (now.start === BULB_TURN) found = { entity: now.entity, round: now.round, lines, planned }

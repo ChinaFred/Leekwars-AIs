@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Livre : un ennemi que Kassbi presse peut garder sa distance ; son tour 2 compte aussi ce monde, pesé par ses reculs (a priori 38 %) ; J6.1 : 6 tours sur 176 changés (fiche 217).
 - 2026-12-01 — Marche : chaque pas compte vers chaque zone (tir, soutien de chaque allié), pesé par ce qu'elle rapporte ; J5.2 sans ordre : Poireautecteur vers Kassbi blessé 12 fois, 0 loin (137).
 - 2026-12-01 — Le livre contrôle son budget à chaque étape et garde 1/12 du tour pour finir, contre le dépassement des opérations (rejeu J6/J6.1 : 0 au lieu de 1) (fiche 135).
 - 2026-12-01 — Livre, carte de danger et mémoire adverse découpés en fichiers de 50 Ko au plus (BookBeam 230 Ko, ThreatMap 150) : chargement sûr sur le site ; banc : 0 tour changé (fiches 134, 216).
@@ -15,8 +16,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-01 — Équipe : Poireautecteur reçoit aussi l'objectif qui vaut le plus (soin, ou tir net des boucliers) ; 55154146 T22 : il va vers Kassbi blessé ; J5.2 rejoué : 16 -> 23 sur 44 (fiche 312).
 - 2026-12-01 — Bulbes : leur protéine sur Kassbi vaut les PT qu'elle lui épargne s'il comptait lancer la sienne ; J5.2, J5.1 rejoués : sur soi à l'ouverture 6 -> 1, 7 bandages cédés (fiche 311).
 - 2026-12-01 — Livre : perte attendue apprise par ennemi (part de ses phases où il me touche × part du danger qu'il prend alors), a priori de J3 à J5.1 : 0,503 seul, 0,252 à deux (fiche 116).
-- 2026-12-01 — Code mort retiré : cible et soutien imposés du livre (`BookOptions.focus`, `allyAid`) et `focusInReach`, sans appelant depuis la fiche 302 ; 0 tour changé au banc.
-- 2026-12-01 — Équipe : la cible du chef n'est plus imposée au livre d'un suiveur ni d'un bulbe (fiche 302) ; J5.1 rejoué : 3 tours de Poireautecteur changés, -159 000 ops par tour (modèle).
+- 2026-12-01 — Équipe : la cible du chef n'est plus imposée au livre d'un suiveur ni d'un bulbe, code mort retiré (`focus`, `allyAid`) ; J5.1 rejoué : 3 tours de Poireautecteur changés (fiche 302).
 - 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : objectif du chef, l'action qui vaut le plus (soin, boost, tir), × 1,5 sur son poids ce tour ; marche vers sa zone ; pas de protéine si le chef lance la sienne (308).
 

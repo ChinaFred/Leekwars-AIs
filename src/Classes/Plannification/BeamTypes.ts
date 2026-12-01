@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
@@ -207,6 +207,11 @@ export interface BeamEnv {
 	 * contact du crédit d'un boost sans tir (`idleBoostCredit`) le lit. Absent : tous ses PM.
 	 */
 	readonly stepsOf?: (enemy: Entity) => number
+	/**
+	 * Chance que l'ennemi garde sa distance quand mon tour le presse (fiche 217, `EnemyMemory.keepOf`) : l'étape du tour simulé suivant est
+	 * notée aussi dans ce monde (`BeamKeep.ts`). Absente : il suit `mover`, sans autre monde.
+	 */
+	readonly keepOf?: (enemyId: number) => number
 	/** Cases atteignables avec `mp` PM au tour simulé `k` (0 = tour courant) depuis la case de l'état ; `cost` = PM du trajet. */
 	zone(state: SimState, k: number, mp: number): Zone
 	/**
@@ -486,7 +491,15 @@ export interface TurnStep {
 	readonly summon: SummonStep | null
 	/** Suite sur un 2e ennemi après la mise à mort de `target` (`damage` : ses dégâts utiles, comptés dans `outcome.damage`) ; null sans suite. */
 	readonly follow: { readonly target: SimEnemy; readonly combo: Combo; readonly net: number; readonly damage: number } | null
+	/**
+	 * Étape du tour simulé 2 après un tour joué qui a pressé des ennemis (fiche 217, `BeamKeep.ts`) : pour chacun, la chance `p` qu'il garde sa
+	 * distance et le score de l'étape dans ce monde (attendre s'il vaut plus, `keptFor`) ; l'enchaînement la compte pour `keptScore`. Absent : un seul monde.
+	 */
+	readonly keep?: readonly KeptWorld[]
 }
+
+/** Monde « il garde sa distance » d'une étape (`TurnStep.keep`) : l'ennemi, sa chance de le faire, le score de l'étape dans ce monde. */
+export interface KeptWorld { readonly enemyId: number; readonly p: number; readonly score: number }
 
 export interface BeamNode {
 	readonly state: SimState
