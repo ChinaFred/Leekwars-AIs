@@ -108,7 +108,7 @@ Ces lignes sont ce que lit `python LWGarden/src/FightSummary.py --fight <id> --t
 ## 2. Construction du faisceau et choix du plan
 
 Le « faisceau » (beam) est une recherche qui garde seulement les 5 meilleures suites d'actions à chaque niveau, au lieu
-d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `BookBeam.ts` (recherche),
+d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `BookBeam.ts` (recherche, ses étapes dans `Beam*.ts`),
 `BookObjective.ts` (score), `CombatBook.ts` (table de combos).
 
 ### Préparation
@@ -257,7 +257,7 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 
 ### Choix du meilleur plan
 
-- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
+- Les nœuds sont classés (`selectNodes`, `BeamRank.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
   puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :

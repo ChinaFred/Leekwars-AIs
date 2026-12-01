@@ -7,7 +7,12 @@ const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf, shieldAt } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookPlanner.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost, ceilingOf } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION } = await import("../dist/Classes/Plannification/BeamTypes.js")
+const { penalizeFleeNoShot } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { expandTurn } = await import("../dist/Classes/Plannification/BeamExpand.js")
+const { nextPoison } = await import("../dist/Classes/Plannification/BeamNext.js")
+const { selectTop, ceilingOf } = await import("../dist/Classes/Plannification/BeamRank.js")
+const { bestReadyBoost } = await import("../dist/Classes/Plannification/BeamVariants.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -908,7 +913,7 @@ test("work units of the beam by width and depth (counted iterations, not game op
 const sparkChip = () => chip(20, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
 
 test("idle boost: far from the enemy (17), a strength boost is cast when it covers the first expected shot", async () => {
-	const { IDLE_BOOST_SHOT_WEIGHT } = await import("../dist/Classes/Plannification/BookBeam.js")
+	const { IDLE_BOOST_SHOT_WEIGHT } = await import("../dist/Classes/Plannification/BeamTypes.js")
 	assert.equal(IDLE_BOOST_SHOT_WEIGHT, 0.75)
 	// Distance 17, spark portée 10, mes PM 5, ceux de l'ennemi 3 : premier tir au tour 1 (17 - 5 - 3 - 5 = 4 <= 10) ; protein dure 2 tours
 	// (le tour du lancer compte pour 1) : il couvre ce tir.

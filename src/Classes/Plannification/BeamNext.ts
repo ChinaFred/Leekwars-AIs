@@ -1,0 +1,363 @@
+// @version:5.8
+// file version: 1
+import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
+import {
+	type BookItem, type BookQuery, type Boost, CRITICAL_FACTOR, type Combo, type Stats, criticalChanceOf, selfGain, selfGainOf, shapeOf
+} from "./CombatBook.js"
+import { STEP_RELATIVE } from "../Context/ShotPlan.js"
+import {
+	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
+} from "./BeamTypes.js"
+import { type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, regainedPart, targetOf, unhealedOf } from "./BeamFacts.js"
+import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
+
+/** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
+
+/** Ticks `a` et `b` additionnés tick par tick (`a[0]` avec `b[0]`) ; null si les deux sont vides. */
+function mergeTicks(a: readonly number[] | undefined | null, b: readonly number[] | undefined | null): number[] | null {
+	if ((a === undefined || a === null || a.length === 0) && (b === undefined || b === null || b.length === 0)) return null
+	const merged: number[] = []
+	for (const ticks of [a, b]) if (ticks !== undefined && ticks !== null) ticks.forEach((tick, i) => { merged[i] = (merged[i] ?? 0) + tick })
+	return merged
+}
+
+/**
+ * Passage d'un tour simulé au suivant pour le poison (moteur : un tick au début de chaque tour de la cible, `Entity.startTurn` ; les
+ * effets d'un lanceur mort sont retirés, `Entity.die`). `pending` : poison à venir de l'état ; `fresh` : ticks suivants du plan de
+ * chaque ennemi sur ma case finale (`EnemyThreat.later`, son 1er tick est dans le danger) ; `gone` : ennemis morts de l'état ou tués
+ * par mon tour, dont le poison ne tombe plus. Rend le poison qui tombe au début de mon prochain tour et celui qui reste à venir.
+ */
+export function nextPoison(
+	pending: readonly PendingPoison[], fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>,
+	gone: readonly number[]
+): { due: number; pending: readonly PendingPoison[] } {
+	let due = 0
+	const left: PendingPoison[] = []
+	for (const entry of pending) {
+		if (gone.includes(entry.enemyId)) continue
+		due += entry.ticks[0] ?? 0
+		if (entry.ticks.length > 1) left.push({ enemyId: entry.enemyId, ticks: entry.ticks.slice(1) })
+	}
+	for (const part of fresh) if (!gone.includes(part.enemyId) && part.later.length > 0) left.push({ enemyId: part.enemyId, ticks: part.later })
+	return { due, pending: left }
+}
+
+/**
+ * Vulnérabilités sur `enemy` au début de mon tour simulé suivant (moteur : un effet perd un tour au début du tour de son lanceur, disparaît
+ * à 0) : celles qu'il portait, un tour de moins, et celles que les lancers `casts` (indices de `items`, la liste de sa sorte) viennent de
+ * poser (`BookItem.poses`, × critique espéré `critical` : cumulables, une par lancer ; sinon une par item, qui remplace la précédente). Seules
+ * restent celles qui couvrent encore ce tour ; undefined s'il n'en reste aucune.
+ */
+function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readonly number[], critical: number): readonly ExposedMark[] | undefined {
+	if (enemy.exposed === undefined && !casts.some((index) => items[index]!.poses !== undefined)) return undefined
+	const factor = 1 + (CRITICAL_FACTOR - 1) * critical
+	const fresh: ExposedMark[] = []
+	const placed = new Set<number>()
+	for (const index of casts) {
+		const poses = items[index]!.poses
+		if (poses === undefined) continue
+		for (const step of poses) {
+			if (!step.stacks && placed.has(index)) continue
+			const value = step.value * factor
+			fresh.push({ item: index, relative: step.kind === STEP_RELATIVE ? value : 0, absolute: step.kind === STEP_RELATIVE ? 0 : value, turns: step.turns - 1, stacks: step.stacks })
+		}
+		placed.add(index)
+	}
+	const kept = (enemy.exposed ?? []).map((mark) => ({ ...mark, turns: mark.turns - 1 }))
+		.filter((mark) => mark.stacks || !placed.has(mark.item))
+	const marks = [...kept, ...fresh].filter((mark) => mark.turns > 0)
+	return marks.length === 0 ? undefined : marks
+}
+
+/**
+ * Case d'un ennemi après son tour, mémoïsée par (case de l'ennemi, ses PM, son id, ma case finale) pour la durée du faisceau :
+ * plusieurs étapes d'un même nœud finissent sur la même case, et les nœuds d'un niveau partagent leurs ennemis. L'hypothèse
+ * (`env.mover`) ne lit que ces quatre valeurs et le terrain, immobile pendant la planification.
+ */
+const moved = new WeakMap<BeamEnv, Map<number, Cell>>()
+function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell): Cell {
+	let memo = moved.get(env)
+	if (memo === undefined) moved.set(env, memo = new Map())
+	const key = (((enemy.enemy.id ?? 0) * 4096 + enemy.cell.id) * 4096 + me.id) * 128 + enemy.enemy.mp
+	let cell = memo.get(key)
+	if (cell === undefined) memo.set(key, cell = env.mover({ cell: enemy.cell, mp: enemy.enemy.mp, id: enemy.enemy.id }, me))
+	return cell
+}
+
+const NO_BUFFS: readonly Buff[] = []
+
+/**
+ * Bonus de force que mes tirs d'arme du tour posent sur moi (`BookItem.self`, combo puis suite) : un par arme à bonus, `selfGain` de ses
+ * tirs, durée de l'effet (le tour du tir compris), marqué de l'arme (`Buff.item`). Épée large, deux tirs : +80 pour le reste du tour et
+ * le tour suivant. Limite : un bonus non cumulable encore actif est compté en plus dans la table du tour (aucune arme du jeu).
+ */
+function firedBuffs(items: readonly BookItem[], step: TurnStep): Buff[] {
+	const shots = new Map<number, number>()
+	const count = (combo: Combo): void => {
+		for (const index of combo.items) if (items[index]!.self !== undefined) shots.set(index, (shots.get(index) ?? 0) + 1)
+	}
+	count(step.combo)
+	if (step.follow !== null) count(step.follow.combo)
+	return [...shots].map(([item, n]) => ({ stat: "strength", value: selfGain(items[item]!, n), turns: items[item]!.self!.turns, item }))
+}
+
+/**
+ * Ticks de poison à venir des plans des ennemis sur la case (`BeamEnv.poisonAt`) : ceux d'un ennemi de `healing` (il se soigne après mon tour)
+ * viennent de son plan à PT réduits (`BeamEnv.healingAt`), qui donne aussi sa part du danger ; sans relecture, ceux de la carte restent.
+ */
+function healingPoison(
+	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>,
+	healing: readonly number[]
+): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> {
+	if (healing.length === 0 || env.healingAt === undefined) return fresh
+	const read = env.healingAt
+	const kept = fresh.filter((part) => !healing.includes(part.enemyId) || read(cell, part.enemyId, k, enemies) === null)
+	for (const id of healing) {
+		const part = read(cell, id, k, enemies)
+		if (part !== null && part.later.length > 0) kept.push({ enemyId: id, later: part.later })
+	}
+	return kept
+}
+
+/**
+ * État simulé après `step` (mon tour, celui de mes bulbes, la phase adverse) ; `allies` : valeur du tour de mes bulbes pour moi ; `beyond` :
+ * dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
+ */
+export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number; beyond: number } {
+	const { catalog } = env
+	const used = new Set<Chip>()
+	const follow = step.follow
+	for (const index of step.combo.items) { const ref = catalog.book.items[index]!.ref; if (!catalog.book.items[index]!.isWeapon) used.add(ref as Chip) }
+	if (follow !== null) for (const index of follow.combo.items) if (!catalog.book.items[index]!.isWeapon) used.add(catalog.book.items[index]!.ref as Chip)
+	for (const boost of step.boosts) used.add(boost.chip)
+	for (const support of step.supports) used.add(support.chip)
+	if (step.allyAid !== null) used.add(step.allyAid.chip)
+	if (step.summon !== null) used.add(step.summon.chip)
+	// Une puce une fois par combat lancée ne revient pas (`cooldownAfterCast` : Infinity).
+	const cooldowns = catalog.chips.map((chip, i) => used.has(chip) ? cooldownAfterCast(chip.cooldown) : Math.max(0, state.cooldowns[i]! - 1))
+	// PV après mon tour : la cible perd mes dégâts directs et, avec une suite, la cible de la suite les siens (mêmes calculs que `stepOf`) ;
+	// mon poison ne retire rien au lancer (`blowOf`).
+	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net)
+	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net)
+	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : enemy.life)
+	killSummonsOfDead(env, state.enemies, lives)
+	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
+		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
+	// Mon poison (posé avant et ce tour) : un tick au début du tour de chaque ennemi, après mes bulbes, avant qu'il joue et se soigne
+	// (`Entity.startTurn`) ; le reste à venir passe à l'état suivant (`SimEnemy.poisoned`).
+	const later: Array<readonly number[] | undefined> = new Array(state.enemies.length)
+	let poisonedDead = false
+	state.enemies.forEach((enemy, i) => {
+		const ticks = mergeTicks(enemy.poisoned, enemy === step.target ? blow!.ticks : follow !== null && enemy === follow.target ? followBlow!.ticks : null)
+		if (ticks === null || !(lives[i]! > 0)) return
+		lives[i] = Math.max(0, lives[i]! - ticks[0]!)
+		if (lives[i] === 0) poisonedDead = true
+		else if (ticks.length > 1) later[i] = ticks.slice(1)
+	})
+	if (poisonedDead) killSummonsOfDead(env, state.enemies, lives)
+	// Bonus de force posés sur moi par mes tirs d'arme du tour (`firedBuffs`) : décomptés comme les boosts. Un bonus non cumulable remplace
+	// celui de la même arme encore actif.
+	const fired = catalog.book.selfBoosted ? firedBuffs(catalog.book.items, step) : NO_BUFFS
+	const carried = fired.length === 0 ? state.buffs
+		: state.buffs.filter((buff) => buff.item === undefined || catalog.book.items[buff.item]!.self!.stacks || !fired.some((f) => f.item === buff.item))
+	// Les boosts de mes bulbes sur moi arrivent après mon tour : ajoutés après le décompte, ils valent pour mes tours suivants. `active` :
+	// bonus que les lectures de mon tour comptaient (actifs et lancés), `posed` : posés pendant (tirs d'arme) ou après (bulbes) ; tous
+	// avec leurs tours restants à partir du tour suivant (`beyondDamage`).
+	const remaining = (list: readonly Buff[]): Buff[] => list.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
+	const active = remaining([...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))])
+	const posed = remaining(fired).concat(round.buffs)
+	const buffs = [...active, ...posed]
+	// Seule la durée fait tomber un bouclier (rien n'est consommé).
+	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
+	const { bulbs, allies } = round
+	// Vulnérabilités que mes tirs du tour posent sur la cible (et celle de la suite) ou qu'elle porte encore (`exposedAfter`).
+	const book = catalog.book
+	let critical = 0
+	if (book.posing !== 0) {
+		let agility = catalog.base.agility
+		for (const buff of [...state.buffs, ...step.plan.variant.buffs]) if (buff.stat === "agility") agility += buff.value
+		critical = criticalChanceOf(agility)
+	}
+	const exposedOf = (enemy: SimEnemy): readonly ExposedMark[] | undefined => {
+		if (book.posing === 0) return undefined
+		const items = book.summonItems !== undefined && enemy.enemy.summoned === true ? book.summonItems : book.items
+		const casts = enemy === step.target ? step.combo.items : follow !== null && enemy === follow.target ? follow.combo.items : []
+		return exposedAfter(enemy, items, casts, critical)
+	}
+	const enemies = state.enemies.map((enemy, i): SimEnemy => {
+		const hurt = lives[i]!
+		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
+		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
+		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort.
+		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
+		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
+		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
+		const cell = moveEnemy(env, enemy, step.finalCell)
+		const poisoned = later[i]
+		const exposed = exposedOf(enemy)
+		if (life === hurt && enemy.regained === undefined && exposed === undefined) {
+			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
+		}
+		const regained = regainedPart(enemy, hurt) + life - hurt
+		return {
+			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
+			...(exposed === undefined ? {} : { exposed })
+		}
+	})
+	let held = state.held
+	for (const index of step.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
+	if (follow !== null) for (const index of follow.combo.items) if (catalog.book.items[index]!.isWeapon) held = index
+	// Poison (`nextPoison`) : les ticks d'avant qui tombent au début de mon prochain tour sont retirés de mes PV comme le danger exposé
+	// (perte s'il tire, `HIT_LOSS_FRACTION`), sauf ceux d'un ennemi mort ou tué par ce tour (rien si le tour gagne) ; ceux du plan de chaque
+	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
+	let due = 0
+	let poison = step.outcome.won ? undefined : state.poison
+	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, state.enemies)
+	let facts: StateFacts | null = null
+	// Morts de l'état et tués par l'étape : poison des plans des survivants relus sans leurs corps (fiche 210, `BeamEnv.freedAt`).
+	if (env.freedAt !== undefined && !step.outcome.won) {
+		facts = factsOf(env, state)
+		const gone = [...facts.dead, ...finishedOf(step.plan, facts)]
+		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, state.enemies)
+		if (freed !== null) {
+			const ticks: Array<{ readonly enemyId: number; readonly later: readonly number[] }> = []
+			for (const part of freed.parts) if (part.later !== undefined && part.later.length > 0) ticks.push({ enemyId: part.enemyId, later: part.later })
+			fresh = ticks
+		}
+	}
+	// Aux tours simulés, le poison d'un ennemi qui se soigne vient de son plan à PT réduits, comme sa part du danger (`healingPoison`).
+	if (env.healers !== undefined && step.plan.k > 0 && !step.outcome.won) {
+		facts ??= factsOf(env, state)
+		fresh = healingPoison(env, step.finalCell, step.plan.k, state.enemies, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
+	}
+	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
+		facts ??= factsOf(env, state)
+		const next = nextPoison(poison ?? [], fresh, [...facts.dead, ...finishedOf(step.plan, facts)])
+		due = next.due
+		poison = next.pending.length > 0 ? next.pending : undefined
+	}
+	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − risque ; une fois.
+	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - env.death.risk : undefined)
+	return {
+		state: {
+			cell: step.finalCell,
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
+			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - round.heal),
+			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
+			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
+			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive })
+		},
+		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
+	}
+}
+
+/** Écart de statistiques d'une relecture de l'étape (`stepReader`) : force, agilité, PT. */
+interface StatDelta { readonly strength: number; readonly agility: number; readonly tp: number }
+export const NO_DELTA: StatDelta = { strength: 0, agility: 0, tp: 0 }
+
+/** Écart d'un bonus `buff` (force, agilité, PT ; null pour une autre statistique), de signe `sign`. */
+function deltaOf(buff: Buff, sign: number): StatDelta | null {
+	const value = sign * buff.value
+	return buff.stat === "strength" ? { strength: value, agility: 0, tp: 0 } : buff.stat === "agility" ? { strength: 0, agility: value, tp: 0 }
+		: buff.stat === "tp" ? { strength: 0, agility: 0, tp: value } : null
+}
+
+/**
+ * Lecteur des dégâts utiles de `step` (tour simulé depuis `state`) relue à sa classe de case avec la force, l'agilité et les PT de son tour
+ * plus un écart (moteur : dégâts × (1 + force / 100), critiques à agilité / 1000, PT des combos) : table de la variante
+ * (`CombatBook.resolveBoost`), case de tir, cible et masque de l'étape, PT de la variante moins ses soins, boucliers, soutien et invocation,
+ * comme `expandTurn` ; avec une suite, la cible de la suite seule (lecture prudente de `FollowQuery`, PT laissés par le combo qui achève
+ * la cible). Plafonnés aux PV (`blowOf`) ; `tp` : PT lus, `used` : PT du combo lu. Une unité de travail par lecture. Null sans tir.
+ */
+export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((delta: StatDelta) => { damage: number; tp: number; used: number }) | null {
+	if (step.target === null) return null
+	const { catalog } = env
+	const book = catalog.book
+	const variant = step.plan.variant
+	let agility = catalog.base.agility
+	const boosts: Boost[] = []
+	for (const buff of [...state.buffs, ...variant.buffs]) {
+		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
+		else if (buff.stat === "agility") agility += buff.value
+	}
+	const spent = step.supports.reduce((sum, support) => sum + support.cost, 0) + (step.allyAid?.cost ?? 0) + (step.summon?.chip.cost ?? 0)
+	const follow = step.plan.follow
+	const followed = follow !== undefined && step.follow !== null
+	// PT du combo lu : ceux de la variante moins les autres actions, moins le combo qui achève la cible avant une suite.
+	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
+	const target = followed ? follow.target : step.target
+	const shield = targetOf(env, state, target, step.plan.k)
+	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
+	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0
+	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })
+	let query: BookQuery
+	if (followed) {
+		const { distance, los, shape, mask, held } = follow.query
+		query = { distance, los, shape, tp, mask, held }
+	} else {
+		const ready = (item: { readonly ref?: unknown }): boolean => state.cooldowns[catalog.chipIndex.get(item.ref as Chip)!] === 0
+		const readySplash = book.splashMaskOf(ready)
+		const dx = step.shotCell.x - target.cell.x
+		const dy = step.shotCell.y - target.cell.y
+		const distance = Math.abs(dx) + Math.abs(dy)
+		const shape = shapeOf(dx, dy)
+		const inRange = distance <= book.maxDistance
+		// Ligne de vue lue seulement si elle change les items utilisables (géométrie de la case, `expandTurn`).
+		const los = inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape) && env.lineOfSight(step.shotCell, target.cell)
+		const splash = readySplash === 0 || !inRange ? 0 : env.aim(step.shotCell, target.cell, distance, los, shape) & readySplash
+		query = { distance, los, shape, tp, mask: book.maskOf(ready) | splash, held: state.held }
+	}
+	return (delta) => {
+		env.budget.tick(1)
+		const read = tp + delta.tp
+		if (read <= 0) return { damage: 0, tp: read, used: 0 }
+		const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility), life: state.life }
+		const resolved = book.resolveBoost(own, delta.strength === 0 ? boosts : [...boosts, { stat: "strength", value: delta.strength, turns: 1 }], 0, shield)
+		const combo = resolved.table.read(read === query.tp ? query : { ...query, tp: read })
+		return { damage: blowOf(target, combo, combo.total * resolved.netFactor).damage, tp: read, used: combo.tp }
+	}
+}
+
+/**
+ * Dégâts pondérés que mes bonus encore actifs après le tour simulé `step` (depuis `state`) apportent aux tours qu'ils couvrent au-delà
+ * (fiche 123, hypothèse de modèle) : chaque bonus de force, d'agilité ou de PT vaut, à chacun de ses tours restants, son gain lu sur ce tour,
+ * le dernier connu (`stepReader` avec et sans lui : `active`, compté par les lectures du tour, est retiré ; `posed`, posé par mes tirs d'arme
+ * ou mes bulbes après elles, est ajouté). Tour par tour, les gains sont plafonnés aux PV que la cible lue garde dans l'état suivant (`after`),
+ * puis pondérés comme dans le faisceau (`TURN_WEIGHTS`, le 3e tour simulé pour tout tour au-delà). 0 sans tir. PM, résistance et sagesse :
+ * 0 (leur valeur passe par des déplacements, boucliers et soins que le faisceau ne voit pas au-delà). La recharge n'est pas comptée
+ * au-delà : la valeur d'un lancer que le faisceau ne simule pas n'est pas lue.
+ */
+function beyondDamage(env: BeamEnv, state: SimState, step: TurnStep, active: readonly Buff[], posed: readonly Buff[], after: readonly SimEnemy[]): number {
+	if (step.target === null || (active.length === 0 && posed.length === 0)) return 0
+	const target = step.follow?.target ?? step.target
+	let life = after[state.enemies.indexOf(target)]?.life ?? 0
+	if (!(life > 0)) return 0
+	let read: ReturnType<typeof stepReader> = null
+	let plain = { damage: 0, tp: 0, used: 0 }
+	// Gain de chaque tour au-delà : `gains[j]` au tour k + 1 + j.
+	const gains: number[] = []
+	for (const [list, sign] of [[active, -1], [posed, 1]] as const) {
+		for (const buff of list) {
+			const delta = deltaOf(buff, sign)
+			if (delta === null) continue
+			if (read === null) {
+				read = stepReader(env, state, step)
+				if (read === null) return 0
+				plain = read(NO_DELTA)
+			}
+			// PT actifs que le combo lu laisse de côté : le meilleur combo à moins de PT est le même, gain nul sans relecture.
+			if (delta.tp < 0 && plain.used <= plain.tp + delta.tp) continue
+			const gain = Math.max(0, sign * (read(delta).damage - plain.damage))
+			for (let j = 0; j < buff.turns && gain > 0; j++) gains[j] = (gains[j] ?? 0) + gain
+		}
+	}
+	const last = TURN_WEIGHTS.length - 1
+	let weighted = 0
+	for (let j = 0; j < gains.length && life > 0; j++) {
+		const dealt = Math.min(life, gains[j]!)
+		life -= dealt
+		weighted += (TURN_WEIGHTS[Math.min(step.plan.k + 1 + j, last)] ?? 0) * dealt
+	}
+	return weighted
+}

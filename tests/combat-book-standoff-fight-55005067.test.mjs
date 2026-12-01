@@ -404,7 +404,7 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 // restant au lieu de 3,6 (le compte fixé d'avance donne toujours 3 : 4,6 / 1,2 = 3,8).
 test("fight 55027536: level-2 nodes at half the level-1 cost, 4.6 x the level-1 cost remaining open all 5 nodes (a count fixed with margin 1.2 gave 3)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
-	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BookBeam.js")
+	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BeamTypes.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	assert.equal(NODE_COST_MARGIN, 1.0)
 	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()

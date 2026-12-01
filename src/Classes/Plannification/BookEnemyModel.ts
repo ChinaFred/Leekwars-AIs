@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
@@ -213,7 +213,7 @@ export function followedDangerOf(entry: KnownDanger | null, moved: readonly Move
 	return { cell: entry.cell, x: entry.x, y: entry.y, danger: Math.max(0, danger), parts, source, followed, known: entry }
 }
 
-/** Part relue sans des corps (`BookBeam.FreedParts`) : dégâts, coups et poison à venir. */
+/** Part relue sans des corps (`BeamTypes.FreedParts`) : dégâts, coups et poison à venir. */
 type FreedPart = { readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[]; readonly later?: readonly number[] }
 
 /**
@@ -279,7 +279,7 @@ export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["par
 /**
  * Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case, ticks de poison à venir de ce plan (`EnemyThreat.later`) et ses
  * coups (`ShotPlan.hits`, nombre de chaque coup pondéré par la probabilité de sa dépense : l'exposé sous mes boucliers est linéaire en
- * eux, `BookBeam.shieldedExposure`) ; `hits` absent : coups inconnus.
+ * eux, `BeamFacts.shieldedExposure`) ; `hits` absent : coups inconnus.
  */
 export interface HealingPart { readonly damage: number; readonly later: readonly number[]; readonly hits?: readonly ShotHit[] }
 

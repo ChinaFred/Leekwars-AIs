@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { areaOffsets, countsEntity, infoOf, multipliedTargets, reachesAlly } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -53,7 +53,7 @@ function pureHealOf(chip: Chip): number {
 /**
  * Cibles de la zone de chaque item du livre dont un coup est multiplié par leur nombre (`BookItem.multiplied`), lancé sur `target` : elle et
  * les autres entités vivantes de sa zone que ses features comptent (`countsEntity`), moi à part ; null si aucun n'en compte plus d'une. Même
- * règle que le faisceau (`BookBeam.countsOf`), sur les cases réelles.
+ * règle que le faisceau (`BeamFacts.countsOf`), sur les cases réelles.
  */
 function countsAround(book: CombatBook, me: Me, target: Entity): number[] | null {
 	const allies = new Set(Fight.getAllies().map((ally) => ally.id))

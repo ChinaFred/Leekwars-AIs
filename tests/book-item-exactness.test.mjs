@@ -238,7 +238,7 @@ test("my shields hit by hit: lethality keeps the bound of one deduction (the ene
 
 // --- Constat 4 : livres de plus de 13 items -------------------------------------------------------------------------
 
-const { signatureOf } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { signatureOf } = await import("../dist/Classes/Plannification/BeamFacts.js")
 
 test("signatures: two combos that differ only by item 0 get different group names in a 15-item book", () => {
 	// Avant : somme de 16^indice en flottant, 16^14 + 1 === 16^14 et 2 × 16^13 + 1 === 2 × 16^13.

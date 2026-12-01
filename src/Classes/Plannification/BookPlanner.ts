@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 77
+// file version: 78
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -14,9 +14,11 @@ import { aliveChests, isSummon, livingTargets, sideOf } from "../Context/Targets
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	AllyAid, AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState,
-	SummonEnv, TurnStep, Zone, allyAidsOf, bestReadyBoost, runBeam
-} from "./BookBeam.js"
+	AllyAid, AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy,
+	SimState, SummonEnv, TurnStep, Zone
+} from "./BeamTypes.js"
+import { allyAidsOf, bestReadyBoost } from "./BeamVariants.js"
+import { runBeam } from "./BookBeam.js"
 import { BulbAid, BulbModel, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import {
 	BULB_DEATH_RISK, LivingBulb, SummonValue, ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
