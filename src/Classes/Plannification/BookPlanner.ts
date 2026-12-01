@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 67
+// file version: 68
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -25,7 +25,7 @@ import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
-import { catalogFor, currentCooldownOf } from "./BookCatalog.js"
+import { Buff, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { CRITICAL_FACTOR, MAX_BOOK_ITEMS, Shield, criticalChanceOf } from "./CombatBook.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import type { BodyRef } from "../Context/ThreatMap.js"
@@ -981,15 +981,19 @@ export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamT
 
 /**
  * Tours simulés après le tour 1 du meilleur enchaînement : leur nombre, la première arme qu'ils utilisent (suite comprise) et, pour
- * chacun, ses dégâts prévus (suite comprise) et sa force (base, boosts actifs dont ceux de mes bulbes simulés, boosts lancés) : `TacticalPlan.later`.
+ * chacun, ses dégâts prévus (suite comprise), sa force (base, boosts actifs dont ceux de mes bulbes simulés, boosts lancés) et les
+ * caractéristiques que je m'y booste moi-même (`own` : mes boosts lancés à ce tour ou avant, durée le tour du lancer compris, fiche 308) :
+ * `TacticalPlan.later`.
  */
 function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<TacticalPlan["later"]> {
 	const items = catalog.book.items
-	const planned = steps.slice(1).map((step) => {
+	const planned = steps.slice(1).map((step, i) => {
 		let strength = catalog.base.strength
 		for (const buff of step.plan.state.buffs) if (buff.stat === "strength") strength += buff.value
 		for (const buff of step.plan.variant.buffs) if (buff.stat === "strength") strength += buff.value
-		return { damage: step.outcome.damage, strength }
+		const own = new Set<Buff["stat"]>()
+		for (let j = 0; j <= i + 1; j++) for (const boost of steps[j]!.boosts) if (boost.turns > i + 1 - j) own.add(boost.stat)
+		return { damage: step.outcome.damage, strength, ...(own.size === 0 ? {} : { own: [...own] }) }
 	})
 	for (const step of steps.slice(1)) {
 		const index = [...step.combo.items, ...(step.follow?.combo.items ?? [])].find((i) => items[i]!.isWeapon)

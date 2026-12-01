@@ -2,6 +2,10 @@
 
 Une ligne par version, la plus récente en haut. Le détail est dans `git log` : chaque message de commit porte les lignes `Stratégie:` et `Tests:`.
 
+## 2026-12
+
+- 2026-12-01 — Bulbes : l'objectif qui vaut le plus selon leurs poids (soin, boost d'un poireau, tir) est journalisé ; leur protéine ne vaut rien les tours où le chef prévoit la sienne (fiche 308).
+
 ## 2026-11
 
 - 2026-11-30 — Profils : chaque poids s'écrit par un niveau nommé (`SURVIVAL.kamikaze`, `ALLY_HEAL.prioritaire`…, `WeightLevels.ts`) ; aucune valeur changée, 0 tour changé au banc (fiche 310).
@@ -178,23 +182,19 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Archive des combats depuis GitHub : `Garden.py archive` enchaîne archive, export et résumé sans menu ; un workflow manuel committe `LWGarden/Data/`.
 - 2026-11-26 — Déploiement par tag : `Garden.py push` sans menu ni suppression distante, lancé par GitHub Actions sur un tag `leek-*` après les tests.
 - 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.
-- 2026-11-25 — Diagnostic des logs refusés : l'archive garde âge, erreur et mode d'authentification ; un combat de moins de 10 min est marqué « logs pas encore disponibles ».
+- 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
 - 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
 - 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
-- 2026-11-25 — Client API Garden résilient au 401 (ré-authentification, disjoncteurs, arrêt après 3 refus) ; agents Copilot simplifiés, tests en tableaux de cas.
 - 2026-11-25 — Anticipation tactique : futurs tirs et replis préparés, boucliers et boosts adverses estimés ; puce de PT avant celle de force, la carte compte celles de l'ennemi.
 - 2026-11-25 — Boost de force : puce lancée en contact si PV ≥ 50 % et gain net positif, ou avec les PT restants (combats 54932471/491/503).
 - 2026-11-25 — Carte de danger plus rapide (précalculs, caches de lignes de vue, boosts de force adverses) ; arme du tour 1 équipée avec 1 PT restant ; coffres hors des ennemis.
 - 2026-11-25 — Danger multi-armes et survie : 4 armes ennemies au plus, 1 PT de changement ; pénalité létale de 1000 (54932503) ; archives Garden, contrôle des messages de commit.
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
-- 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
-- 2026-11-25 — Journalisation par contexte : `log(texte, contexte)`, 16 contextes actifs, textes paresseux ; `ERROR` en rouge ; zones accessible et de danger marquées (`Marker.ts`).
-- 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
-- 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
+- 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement selon la carte de danger ; journal par contexte (16, textes paresseux, `ERROR` en rouge, zones marquées).
+- 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire de l'adversaire, cases atteignables (500 au plus) ; ligne `Operations: n/max (x %)` en fin de tour.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
 - 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 %, soin et repli préventifs ennemi proche ; repli selon la distance ; soin sauté si tirer rapporte 2× plus.
 - 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.
 - 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
-- 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
-- 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils, `planAct`, `turn()`, modèle de danger ; erreurs journalisées (fichier, fonction, pile) puis relancées.
+- 2026-11-24 — TypeScript 5.8 : profils, stratégies, actions, `planAct`, `turn()`, modèle de danger, erreurs journalisées ; 31 modules sur l'API objet, `.leek` archivés (`src/_oldLeekScript/`).
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

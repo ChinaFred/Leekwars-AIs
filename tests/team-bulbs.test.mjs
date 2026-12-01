@@ -357,12 +357,13 @@ test("bulb ops: leader ended at = the counter read at the end of the leek turn o
 
 // Fiche 309 : un tour de bulbe écrivait 18 lignes, 3 476 caractères en médiane (J4, 45 % du journal ; 55129193 plein au tour 30). Il
 // n'écrit plus que ce que l'analyse lit : `[Team] bulb #… focus #…`, `[Book] chosen`, `[Bulb] … ops` et les erreurs (contexte ERROR).
-const KEPT_IN_BULB_TURN = /^(\[Team\] bulb #9: |\[Book\] chosen|\[Bulb\] #9 ops: |SEARCH CUT |\{"level":"ERROR")/
+// Fiche 308 : plus son objectif du tour, `[Team] objective #…`.
+const KEPT_IN_BULB_TURN = /^(\[Team\] bulb #9: |\[Team\] objective #9: |\[Book\] chosen|\[Bulb\] #9 ops: |SEARCH CUT |\{"level":"ERROR")/
 test("bulb journal (fiche 309): a bulb turn writes only its focus, its choice, its ops line and the errors", () => {
 	bulbWorld()
 	const lines = withSystem({ operations: 900_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))
 	assert.deepEqual(lines.filter((line) => !KEPT_IN_BULB_TURN.test(line)), [], "nothing else")
-	for (const kept of ["[Team] bulb #9: ", "[Book] chosen", "[Bulb] #9 ops: "]) assert.ok(lines.some((line) => line.startsWith(kept)), `${kept}\n${lines.join("\n")}`)
+	for (const kept of ["[Team] bulb #9: ", "[Team] objective #9: ", "[Book] chosen", "[Bulb] #9 ops: "]) assert.ok(lines.some((line) => line.startsWith(kept)), `${kept}\n${lines.join("\n")}`)
 	// Une erreur reste écrite.
 	bulbWorld()
 	globalThis.Fight.getAllies = () => { throw new Error("allies unavailable") }
@@ -381,4 +382,128 @@ test("bulb journal (fiche 309): the leek turn writes its whole journal, even aft
 	const after = captureLines(() => bulbTurn.playBulbTurn(bulbProfile))
 	assert.ok(after.length > 0 && after.every((line) => KEPT_IN_BULB_TURN.test(line)), after.join("\n"))
 	assert.equal(logger.isLogEnabled("planning"), true, "the bulb turn closes its reduced journal")
+})
+
+// --- Fiche 308 : objectif de chaque bulbe, choisi par son score, et ce que le chef a prévu --------------------------------------------
+const support = await import("../dist/Classes/Plannification/AllySupport.js")
+const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
+const BULB_PROFILE = new LeekProfile(BULB_WEIGHTS)
+const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+/**
+ * Bulbe chétif sans arme (#`id`, 4 PT) avec des puces neuves (bandage, protéine, caillou) : `canUseChip` (PT, recharge, portée), `useChip`
+ * (action `<puce>:<cible>`, bandage +25 PV, protéine posée sur la cible : effet de force brute 38, 2 tours). Kassbi (#0) est `kassbi`.
+ * L'ordre du chef est publié sur le tableau du module (cible désignée : l'ennemi #2), sauf `published: false`.
+ */
+function objectiveWorld({ kassbi, id = 9, tp = 4, chips = ["bandage", "protein", "pebble"], allyAt = [5, 7], enemyAt = [10, 5], published = true }) {
+	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: kassbi, allyAt, enemyAt })
+	const me = world.me
+	Object.assign(me, { summoned: true, id, tp, life: 90, maxLife: 90, weapon: null, weapons: [] })
+	const make = {
+		bandage: () => chipOf(3, "bandage", 2, 1, 6, true, 2, 23, 28), protein: () => chipOf(8, "protein", 3, 3, 4, false, 38, 80, 100, 2),
+		pebble: () => chipOf(19, "pebble", 2, 1, 5, true, 1, 2, 34)
+	}
+	me.chips = chips.map((name) => make[name]())
+	me.canUseChip = (chip, target) => chip.currentCooldown === 0 && chip.cost <= me.tp &&
+		manhattan(me.cell, target.cell) >= chip.minRange && manhattan(me.cell, target.cell) <= chip.maxRange
+	me.useChip = (chip, target) => {
+		world.actions.push(`${chip.name}:${target.id}`)
+		me.tp -= chip.cost
+		chip.currentCooldown = chip.cooldown
+		const type = chip.features[0].type
+		if (type === 2) target.life = Math.min(target.maxLife, target.life + 25)
+		if (type === 38) target.effects = [...(target.effects ?? []), { type: 38, value: 90, turns: 2 }]
+		if (type === 1) target.life -= 18
+		return 1
+	}
+	orders.resetTeamOrders()
+	if (published) orders.publishOrders({ turn: 2, leader: 0, focus: 2 }, "leader plan")
+	return world
+}
+/** Kassbi (#0, 564 PV max, force 100) armé d'un gros canon (50 dégâts, 2 tirs, portée 1 à 7) : un boost lui fait gagner des dégâts. */
+const kassbiLeek = (life = 210) => {
+	const bigGun = { id: 91, name: "big gun", cost: 5, minRange: 1, maxRange: 7, needsLos: false, maxUses: 2, features: [{ type: 1, minValue: 50, maxValue: 50 }] }
+	return {
+		id: 0, name: "Kassbi", life, maxLife: 564, summoned: false, tp: 10, mp: 3, strength: 100, agility: 0, weapon: bigGun, weapons: [bigGun], chips: [],
+		effects: [], launchedEffects: []
+	}
+}
+const objectiveLine = (lines, id = 9) => lines.find((line) => line.startsWith(`[Team] objective #${id}: `)) ?? assert.fail(lines.join("\n"))
+
+// Kassbi blessé (210/564) à portée de bandage ; son plan prévoit sa propre protéine au tour suivant (`PlannedTurn.own`). Avant : la protéine du
+// bulbe valait (200 x 90 / 290 x 0,88 + 0,63 x 0,33 x 90) x 1,5 = 110,0 (empilement supposé sur la sienne au 1er tour couvert ; le 2e, au-delà
+// de ses tours simulés, au modèle de contact), devant bandage + caillou (2 x 25,5 + 0,4 x 18) : le bulbe lançait sa protéine. Après : le 1er
+// tour couvert ne vaut rien, 0,63 x 0,33 x 90 x 1,5 = 28,1 < 51 : l'objectif est le bandage, et le bulbe le lance.
+test("fiche 308: Kassbi wounded in bandage range, his own protein planned next turn: the bulb's objective is the bandage, and it casts it", () => {
+	support.resetAllyTp()
+	support.resetPlannedDamage()
+	const world = objectiveWorld({ kassbi: kassbiLeek() })
+	support.notePlannedDamage(0, [{ damage: 200, strength: 190, own: ["strength"] }])
+	const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.equal(objectiveLine(lines), "[Team] objective #9: heal:bandage #0 value 51.0")
+	assert.ok(world.actions.includes("bandage:0") && !world.actions.includes("protein:0"), world.actions.join(","))
+	// Même monde, son plan ne prévoit pas de protéine : la protéine du bulbe vaut 110,0 et reste l'objectif (garde).
+	support.resetPlannedDamage()
+	const other = objectiveWorld({ kassbi: kassbiLeek() })
+	support.notePlannedDamage(0, [{ damage: 200, strength: 190 }])
+	const kept = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.equal(objectiveLine(kept), "[Team] objective #9: boost:protein #0 value 110.0")
+	assert.ok(other.actions.includes("protein:0"), other.actions.join(","))
+})
+
+// Le livre du chef laisse, pour chaque tour simulé suivant, les caractéristiques qu'il s'y booste lui-même (ses boosts lancés à ce tour ou avant,
+// encore actifs) : la protéine de Kassbi de 3 tours lancée au tour 1 couvre ses deux tours simulés suivants.
+test("fiche 308: the leader's book notes the stats it boosts itself at its later simulated turns", () => {
+	orders.resetTeamOrders()
+	support.resetPlannedDamage()
+	const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi" })
+	const me = world.me
+	const strength = { id: 310, name: "protein", cost: 3, cooldown: 3, currentCooldown: 0, minRange: 0, maxRange: 4, needsLos: false,
+		features: [{ type: 6, minValue: 80, maxValue: 80, turns: 3 }] }
+	me.chips = [strength]
+	me.canUseChip = (chip) => chip.currentCooldown === 0 && chip.cost <= me.tp
+	me.useChip = (chip) => { world.actions.push(`boost:${chip.name}`); me.tp -= chip.cost; chip.currentCooldown = chip.cooldown; return 1 }
+	const lines = captureLines(kassbi.turn)
+	const chosen = lines.find((line) => line.startsWith("[Book] chosen")) ?? ""
+	assert.match(chosen, /boost:protein/, "the protein is cast this turn")
+	const planned = support.plannedDamageOf(me.id)
+	assert.ok(planned.length >= 1, JSON.stringify(planned))
+	assert.deepEqual(planned.map((turn) => turn.own ?? []), planned.map(() => ["strength"]), JSON.stringify(planned))
+})
+
+// Garde (fiche 308, test 2) : Kassbi a lancé sa protéine lui-même ce tour (effet de force sur lui) : la protéine du bulbe ne vaut rien, ni
+// comme objectif ni dans son livre ; il ne la lance pas sur lui.
+test("fiche 308 guard: Kassbi cast his own protein this turn: the bulb's objective is not its protein on him, and it does not cast it", () => {
+	support.resetAllyTp()
+	support.resetPlannedDamage()
+	const world = objectiveWorld({ kassbi: { ...kassbiLeek(564), effects: [{ type: 38, value: 90, turns: 3 }] } })
+	support.notePlannedDamage(0, [{ damage: 200, strength: 190 }])
+	const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.doesNotMatch(objectiveLine(lines), /protein/)
+	assert.ok(!world.actions.includes("protein:0"), world.actions.join(","))
+})
+
+// Fiche 308, test 4 : deux bulbes jouent l'un après l'autre ; le premier pose sa protéine sur Kassbi (son objectif), le second ne la double
+// pas : son objectif est un autre (le bandage de Kassbi blessé).
+test("fiche 308: two bulbs, one useful protein: the second bulb gets another objective", () => {
+	support.resetAllyTp()
+	support.resetPlannedDamage()
+	const kassbi = kassbiLeek()
+	const first = objectiveWorld({ kassbi, chips: ["bandage", "protein"] })
+	support.notePlannedDamage(0, [{ damage: 200, strength: 100 }])
+	const one = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.match(objectiveLine(one), /: boost:protein #0 /)
+	assert.ok(first.actions.includes("protein:0"), first.actions.join(","))
+	const second = objectiveWorld({ kassbi, id: 10, chips: ["bandage", "protein"] })
+	const two = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.match(objectiveLine(two, 10), /: heal:bandage #0 /, "the protein already on Kassbi is worth nothing for the second bulb")
+	assert.ok(second.actions.includes("bandage:0") && !second.actions.includes("protein:0"), second.actions.join(","))
+})
+
+// Garde (fiche 308, test 6) : sans ordre du chef sur le tableau (chef mort, tableau absent), le bulbe n'a pas d'objectif.
+test("fiche 308 guard: no order of the chief on the board, no objective", () => {
+	support.resetPlannedDamage()
+	objectiveWorld({ kassbi: kassbiLeek(), published: false })
+	const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+	assert.equal(objectiveLine(lines), "[Team] objective #9: none (no order)")
 })

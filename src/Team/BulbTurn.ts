@@ -1,14 +1,16 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
+import { objectiveOf } from "../Classes/Plannification/BookObjective.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
-import { followerFocus } from "./TeamOrders.js"
+import { BulbObjective, bulbObjective, objectiveText } from "./BulbObjectives.js"
+import { boardOrders, designatedFocus, followerFocus } from "./TeamOrders.js"
 import { electLeader, isAllySummon, teamMembers } from "./TeamRoles.js"
 
 const FILE = "src/Team/BulbTurn.ts"
@@ -18,12 +20,14 @@ const FILE = "src/Team/BulbTurn.ts"
  * l'invocateur. Comme un poireau suiveur, il cherche son plan à chaque tour, sur l'état réel de son tour (fiche 304, voie A : le chef ne
  * calcule plus de plan pour lui, il n'en lit aucun) : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la
  * mémoire de l'invocateur), cible désignée par le chef (`followerFocus` : ordre lu sur le tableau du module, sinon par message, sinon règle
- * locale ; touchable ce tour, le livre ne vise qu'elle), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui
+ * locale ; touchable ce tour, le livre ne vise qu'elle), objectif du tour (`bulbObjective`, fiche 308 : l'action qui vaut le plus selon ses
+ * poids, seulement si le chef a publié son ordre sur le tableau), puis le livre (`planWithBook`) avec SES poids (`BULB_WEIGHTS`, soutien qui
  * frappe), qui choisit entre frapper, se soigner et soigner ou booster un poireau allié ; exécution par `executeTacticalPlan`. Sans plan du
  * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Son compteur ne repart pas de zéro
  * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
  * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels.
- * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Book] chosen`, `[Bulb] … ops` et les erreurs.
+ * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops`
+ * et les erreurs.
  */
 export function playBulbTurn(profile: LeekProfile): void {
 	setBulbTurnLogging(true)
@@ -41,10 +45,11 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const focus = leaderId === null ? undefined
 				: guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable, true)) ?? undefined
 			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${focus ?? "free"}`, LOG_CONTEXT.STRATEGY, { essential: true })
-			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
-				...enemyModelOptions(), focus,
-				allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
-			}))
+			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			const objective = leaderId === null ? null : guarded(FILE, "bulbObjective", () => objectiveOfTurn(me, leaderId, allies, profile)) ?? null
+			log(() => `[Team] objective #${me.id}: ${objective === null ? "none (no order)" : objective === "none" ? "none (no value)" : objectiveText(objective)}`,
+				LOG_CONTEXT.STRATEGY, { essential: true })
+			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, { ...enemyModelOptions(), focus, allies }))
 			if (plan !== null) executeTacticalPlan(me, plan)
 			else planAct(me, profile, context)
 		})
@@ -52,4 +57,16 @@ export function playBulbTurn(profile: LeekProfile): void {
 		logBulbOperations(entry)
 		setBulbTurnLogging(false)
 	}
+}
+
+/**
+ * Objectif du tour du bulbe (`BulbObjectives.ts`) : null sans ordre du chef `leaderId` sur le tableau du module (chef mort, tableau absent ou
+ * périmé : le profil seul joue), `"none"` si aucun objectif ne vaut rien. Cible du tir : la cible désignée vivante (`designatedFocus`).
+ */
+function objectiveOfTurn(me: Me, leaderId: number, allies: readonly Entity[], profile: LeekProfile): BulbObjective | "none" | null {
+	const orders = boardOrders(leaderId)
+	if (orders === null) return null
+	const leader = Fight.getAllies().find((ally) => ally.id === leaderId)
+	const focus = designatedFocus(orders, leader, me.cell)
+	return bulbObjective(me, allies, focus, objectiveOf(profile.weights), profile.allowHealing) ?? "none"
 }

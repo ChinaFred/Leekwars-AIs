@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isCellInLaunchPattern } from "../Classes/Context/LaunchPattern.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -95,6 +95,14 @@ export function publishOrders(orders: TeamOrders, from: FocusSource): void {
 
 function fresh(orders: TeamOrders, leaderId: number): boolean {
 	return orders.leader === leaderId && orders.turn >= Fight.turn - 1
+}
+
+/**
+ * Ordre du chef `leaderId` encore valable sur le tableau du module (bulbe : module de son invocateur), sans journal ni message ; null :
+ * aucun (chef mort, tableau jamais écrit ou périmé). L'objectif d'un bulbe (`BulbObjectives.ts`, fiche 308) n'existe qu'avec lui.
+ */
+export function boardOrders(leaderId: number): TeamOrders | null {
+	return board !== null && fresh(board, leaderId) ? board : null
 }
 
 /**

@@ -88,13 +88,13 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
-  comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
-  rien si aucun message. Un bulbe ne lit plus ses messages (fiche 304) ; son ordre lu sur le tableau du module n'est plus écrit (fiche
-  309, ci-dessous). Contexte coupé : les messages ne sont même pas lus.
+  comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
+  si aucun message ; contexte coupé : rien n'est lu. Un bulbe ne lit pas ses messages (fiche 304) et n'écrit pas l'ordre lu sur le tableau.
 - **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au
-  début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et le contexte `error`
-  (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. J4 : 3 476 caractères par tour de bulbe en
-  médiane (18 lignes, 45 % du journal ; 55129193 plein au tour 30), 251 pour les seules lignes gardées.
+  début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et
+  le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. Objectif (fiche 308) :
+  `[Team] objective #<bulbe>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points du score du bulbe), `none (no order)`
+  (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
@@ -377,9 +377,10 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur), à chaque tour, sur l'état
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
-cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), livre avec le profil des
-bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B. Ligne `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>` ;
-journal réduit à elle, `[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
+cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), objectif du tour (fiche
+308, `bulbObjective` : ordre du chef frais sur le tableau, `boardOrders`), livre avec le profil des bulbes, exécution comme ci-dessus (plan
+vide : immobile) ; plan B. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>` et `[Team] objective` ; journal réduit à elles,
+`[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
 
