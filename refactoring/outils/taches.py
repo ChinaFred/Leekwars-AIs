@@ -896,3 +896,10 @@ _apres("131", id="132", slug="cout-de-mort-d-un-bulbe", couloir="FSC", prio="P1"
 # ---------------------------------------------------------------- J6 déployé (308, 302, 116, 311, 312, 131, 132)
 for _i in ("311", "312", "131", "132"):
 	_fiche(_i)["etat"] = "fait"
+# ---------------------------------------------------------------- question 18 (après l'analyse de J6)
+_apres("312", id="313", slug="panne-too-much-ops", couloir="EQP", prio="P1", moteur="opus", effort="max", taille="M",
+	titre="Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat",
+	par="Non : même couloir, une fiche à la fois.", dep=["304", "309", "132"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("132", id="133", slug="valeur-du-second-bulbe", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="S",
+	titre="Un deuxième bulbe vaut aussi son soin selon le besoin restant, et son caillou après le bouclier de la cible",
+	par="Non : même couloir, une fiche à la fois.", dep=["124", "309", "132"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
