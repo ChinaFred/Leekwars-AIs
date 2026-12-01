@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -9,6 +9,7 @@ import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
 import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
+import { isAllySummon } from "../Team/TeamRoles.js"
 
 const FILE = "src/Brain/TurnObservation.ts"
 
@@ -111,8 +112,11 @@ function observeChests(me: Me): void {
 /**
  * Identifie les ennemis vivants nouveaux et met à jour les connus. Une erreur est journalisée
  * mais n'interrompt pas le tour : la collecte de données ne doit jamais empêcher de jouer.
+ * Puis la perte de la phase adverse, rendue aux ennemis annoncés sur ma case finale (`observeLosses`, fiche 116) : ligne `[EnemyMemory] losses`
+ * (PV perdus, ticks de poison d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise, poireaux de mon camp lus
+ * dans `allies` : `teamLeeks`).
  */
-function observeEnemies(me: Me, living: EntityList): void {
+function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 	guarded("observeEnemies", () => {
 		const turnNumber = Fight.turn
 		const enemies = living()
@@ -152,7 +156,23 @@ function observeEnemies(me: Me, living: EntityList): void {
 				)
 			}
 		}
+		const losses = enemyMemory.observeLosses(me, turnNumber, enemies)
+		if (losses !== null && losses.enemies.length > 0) {
+			log(() => {
+				const leeks = teamLeeks(me, allies())
+				return `[EnemyMemory] losses since my turn: ${losses.lost} HP (old poison ${losses.oldPoison}); ` + losses.enemies.map((enemy) =>
+					`${enemy.name} #${enemy.id} announced ${enemy.announced.toFixed(1)} share ${enemy.share.toFixed(1)} fraction ` +
+					`${enemyMemory.lossFraction(enemy.id, leeks).toFixed(3)}`).join(", ")
+			}, LOG_CONTEXT.MEMORY)
+		}
 	})
+}
+
+/** Poireaux vivants de mon camp, moi compris (invocations exclues) : l'ennemi partage ses tirs entre eux (`lossFraction`, fiche 116). */
+export function teamLeeks(me: Me, allies: readonly Entity[]): number {
+	let leeks = 1
+	for (const ally of allies) if (ally.id !== me.id && ally.life > 0 && !isAllySummon(ally)) leeks++
+	return leeks
 }
 
 /**
@@ -268,7 +288,7 @@ export function observeTurn(me: Me): void {
 	const living = enemyList()
 	const allies = allyList()
 	const start = readOperations()
-	observeEnemies(me, living)
+	observeEnemies(me, living, allies)
 	observeChests(me)
 	const memory = readOperations()
 	observeReachableCells(me, allies, living)

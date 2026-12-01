@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Livre : perte attendue apprise par ennemi (part de ses phases où il me touche × part du danger qu'il prend alors), a priori de J3 à J5.1 : 0,503 seul, 0,252 à deux (fiche 116).
 - 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : objectif du chef, l'action qui vaut le plus (soin, boost, tir), × 1,5 sur son poids ce tour ; marche vers sa zone ; pas de protéine si le chef lance la sienne (308).
 
@@ -147,14 +148,13 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Plafonds d'ops relevés : plan B 3 → 30 %, route de stagnation 4 → 10 % par tour bloqué (max 30 → 45 %) ; fin des coupures « search margin reached » à faible consommation.
 - 2026-11-28 — Équipe : IA du poireau subalterne (`Kassbi_Subordinate.ts`, joue comme Kassbi) et sonde `Probe_Team.ts` (messages, `Registers`, ordre de jeu) ; Kassbi seul inchangé.
 - 2026-11-28 — Livre : bouclier avec durée (restes consommés aux tours simulés), résistance et sagesse appliquées, Solidification et Connaissance lancées avant bouclier / soin.
-- 2026-11-28 — Version déployée loguée au tour 1 : `DEPLOYED.ts` porte la constante `DEPLOYED_VERSION` (stub local `src/DEPLOYED.ts`).
+- 2026-11-28 — Version déployée loguée au tour 1 (`DEPLOYED_VERSION`, `src/DEPLOYED.ts`) ; piège du coffre : un seul tir (le moins cher) sur un coffre intact, puis plan normal ; plus de fuite forcée.
 - 2026-11-28 — Livre : boost de PM (bottes) et de PT lancés sans tir quand le meilleur scénario sur 3 tours les retient ; profondeur 3 ouverte si le meilleur plan n'inflige rien.
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
 - 2026-11-27 — Boost de PM dans le plan : seconde recherche sur la zone boostée (danger des cases débloquées compté, fuite possible), lancé en première action ; plus rien lancé avant le plan.
 - 2026-11-27 — Boost d'agilité dans le plan : variante comparée par le score (critiques du tour et des suivants), plus de remplissage après la recherche.
 - 2026-11-27 — Zone visée complète : recherche bornée (une à quelques paires par case au lieu de toutes les cases de tir), mêmes dégâts ; arrêt à 50 % des opérations (20 % avant), coût dans le log.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
-- 2026-11-28 — Piège du coffre : un seul tir (le moins cher) sur un coffre intact, puis plan normal avec les PT restants ; plus de fuite forcée.
 - 2026-11-27 — Repli historique et code inatteignable supprimés (`Plannification.ts`, `Items/*`, `src/Tests/`… : 52 → 33 fichiers) ; sans API du plan B, `planAct` journalise et ne joue pas.
 - 2026-11-27 — Portée préférée du profil supprimée (sans effet réel) : « trop près » = distance < 2 (`MIN_SAFE_DISTANCE`), arme du chemin de secours choisie aux dégâts du tour.
 - 2026-11-27 — Alliés lus une fois par observation (`Fight.getAllies` : 2 → 1 appel par tour, zones affichées ou non) ; aucun changement de décision.

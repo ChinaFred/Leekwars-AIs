@@ -287,6 +287,126 @@ test("next simulated HP: the loss if the enemy shoots (fight 55109796, turn 3: 6
 	}
 })
 
+// Fiche 116, passe 2 : la fraction de la perte attendue s'apprend par ennemi (`BookOptions.lossRateOf`, `EnemyMemory.lossFraction`). Celle
+// d'une case est la moyenne des fractions des ennemis vivants qui la menacent, pondérée par leur part (`TurnOutcome.rate`). Deux ennemis à
+// 1 000 PV, même danger de 60 : A (#2) sur les cases y ≤ 5, B (#3) sur les cases y ≥ 6 ; le même pistolet les touche de partout. La case
+// finale va du côté de l'ennemi qui me touche le moins ; avant, une seule fraction : le même côté quelles que soient les fractions.
+test("expected loss learned per enemy: the plan ends where the enemy whose fraction is lower threatens", () => {
+	const sideOf = (rates) => {
+		const w = world({ enemies: [[10, 5, 1000], [10, 6, 1000]], threats: (cell) => cell.y <= 5 ? [[2, 60]] : [[3, 60]] })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: (id) => rates[id] })
+		const step = run.result.best.steps[0]
+		assert.ok(step.outcome.damage > 0, "it shoots")
+		assert.ok(Math.abs(step.outcome.rate - rates[step.finalCell.y <= 5 ? 2 : 3]) < 1e-12, `the rate of its final cell: ${step.outcome.rate}`)
+		return step.finalCell.y <= 5 ? "A" : "B"
+	}
+	assert.deepEqual([sideOf({ 2: 0.8, 3: 0.1 }), sideOf({ 2: 0.1, 3: 0.8 })], ["B", "A"])
+})
+
+// Même règle : sur une case menacée par les deux (60 chacun), la fraction est (60 × 0,8 + 60 × 0,1) / 120 = 0,45 ; une étape qui tue A (30 PV,
+// deux tirs de 20) le retire, sa part et sa fraction avec : 0,1 sur l'exposition de B seul. Le terme de défense vaut defense × fraction × exposé.
+test("expected loss learned per enemy: the fraction of a cell is the part-weighted mean of the living enemies, a target killed by the step leaves it", () => {
+	const rates = { 2: 0.8, 3: 0.1 }
+	const w = world({ enemies: [[10, 5, 30], [10, 6, 1000]], threats: () => [[2, 60], [3, 60]] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: (id) => rates[id] })
+	const objective = objectiveOf(w.profile.weights)
+	const kills = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && step.outcome.kills)
+	const spares = run.trace.candidates.filter((step) => step.outcome.damage > 0 && !step.outcome.kills && step.outcome.exposed === 120)
+	assert.ok(kills.length > 0 && spares.length > 0, `${kills.length} ${spares.length}`)
+	for (const step of kills) {
+		assert.equal(step.outcome.exposed, 60)
+		assert.ok(Math.abs(step.outcome.rate - 0.1) < 1e-12, `${step.key} ${step.outcome.rate}`)
+	}
+	for (const step of spares) {
+		assert.ok(Math.abs(step.outcome.rate - 0.45) < 1e-12, `${step.key} ${step.outcome.rate}`)
+		const defense = objective.score(step.outcome) - objective.score({ ...step.outcome, exposed: 0 })
+		assert.ok(Math.abs(defense + w.profile.weights.defense * 0.45 * 120) < 1e-9, `${step.key}: ${defense}`)
+		assert.ok(Math.abs(objective.expectedLoss(step.outcome.exposed, step.outcome.rate) - 54) < 1e-9)
+	}
+	// Sans fraction apprise : la fraction de l'objectif.
+	const plain = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	assert.ok(plain.trace.candidates.every((step) => step.outcome.rate === undefined))
+})
+
+// Le danger forfaitaire d'un coffre (`chestDangerOf` : max(1 000, 3 × mes PV max) à 7 cases ou moins) garde la fraction de l'objectif (0,5) dans
+// la fraction de la case ; l'ennemi (60 partout) garde la sienne (0,1) : (60 × 0,1 + 1 000 × 0,5) / 1 060 près du coffre, 0,1 ailleurs.
+test("expected loss learned per enemy: the flat danger of a chest keeps the fraction of the objective", () => {
+	globalThis.Chest = class Chest {}
+	try {
+		const chest = [0, 5]
+		const near = (cell) => Math.abs(cell.x - chest[0]) + Math.abs(cell.y - chest[1]) <= 7
+		// La carte du jeu compte le coffre (le livre l'en retire, puis l'ajoute à toute case) ; la part de l'ennemi n'en compte pas.
+		const w = world({ chests: [[...chest, 500]], enemies: [[14, 5, 1000]], threats: () => [[2, 60]], danger: (cell) => near(cell) ? 1000 : 0 })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: () => 0.1 })
+		const steps = run.trace.candidates.filter((step) => !step.outcome.won)
+		assert.ok(steps.some((step) => near(step.finalCell)) && steps.some((step) => !near(step.finalCell)), "cells on both sides of the chest zone")
+		for (const step of steps) {
+			const expected = near(step.finalCell) ? (60 * 0.1 + 1000 * 0.5) / 1060 : 0.1
+			assert.equal(step.outcome.exposed, near(step.finalCell) ? 1060 : 60, step.key)
+			assert.ok(Math.abs(step.outcome.rate - expected) < 1e-12, `${step.key}: ${step.outcome.rate}`)
+		}
+	} finally {
+		delete globalThis.Chest
+	}
+})
+
+// Tours simulés : la notation élaguée (`expandTurn` avec `keep`, sans construire d'étape) lit la même fraction de case que `stepOf`, sans la
+// part d'un mort de l'état (C), sans celle de la cible tuée (A, 20 PV : un tir), ni, dans une suite (« achever A puis entamer B »), sans
+// celle de la cible de la suite tuée avec la marge. Fractions par ennemi : A 0,9, B 0,2, C 0,6.
+test("simulated turn, learned fractions: pruned scoring identical to the built steps, with a dead enemy, a kill and a follow-up", () => {
+	const rates = { 2: 0.9, 3: 0.2, 4: 0.6 }
+	const parts = (cell) => ({ 2: cell.y >= 6 ? 0 : 100, 3: cell.y <= 3 ? 10 : cell.y >= 6 ? 30 : 20, 4: 80 })
+	for (const allowRetreat of [true, false]) for (const duel of [null, { accept: 2, riskScale: 0.5, beyond: 1 }]) for (const learned of [true, false]) {
+		const w = world({ life: 150, tp: 12, chips: [cure()], enemies: [[10, 5, 20], [10, 7, 25], [12, 5, 1000]] })
+		const catalog = catalogFor(w.me)
+		const toZone = (cells) => ({ cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) })
+		const env = () => {
+			const budget = new BookBudget()
+			budget.link(catalog.book)
+			return {
+				me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat, summon: null, duel,
+				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]),
+				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+				...(learned ? {
+					lossRateAt: (cell, k, enemies, removed) => {
+						let total = 0
+						let weighted = 0
+						for (const [id, damage] of Object.entries(parts(cell))) {
+							if (damage <= 0 || removed.includes(Number(id))) continue
+							total += damage
+							weighted += damage * rates[id]
+						}
+						return total > 0 ? weighted / total : undefined
+					}
+				} : {}),
+				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+			}
+		}
+		const state = {
+			cell: w.me.cell, life: 150, tp: 12, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy, i) => ({ enemy, cell: enemy.cell, life: i === 2 ? 0 : enemy.life })),
+			held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const full = []
+		const pruned = []
+		expandTurn(env(), state, 1, full)
+		expandTurn(env(), state, 1, pruned, 5)
+		const label = `retreat ${allowRetreat}, ${duel === null ? "no duel" : "duel"}, ${learned ? "learned" : "objective"}`
+		assert.ok(full.some((step) => step.plan.follow !== undefined && step.outcome.kills), `${label}: a follow-up after killing A`)
+		if (learned) {
+			// Cible A tuée : B seul (C est mort) ; sinon A et B, pondérés par leur part.
+			const killsA = full.find((step) => step.target?.enemy.id === 2 && step.outcome.kills && step.plan.follow === undefined && parts(step.finalCell)[3] > 0)
+			assert.ok(killsA !== undefined && Math.abs(killsA.outcome.rate - 0.2) < 1e-12, `${label}: ${killsA?.outcome.rate}`)
+			const idle = full.find((step) => step.combo.items.length === 0 && parts(step.finalCell)[2] > 0)
+			const share = parts(idle.finalCell)
+			assert.ok(Math.abs(idle.outcome.rate - (share[2] * 0.9 + share[3] * 0.2) / (share[2] + share[3])) < 1e-12, `${label}: ${idle.outcome.rate}`)
+		} else assert.ok(full.every((step) => step.outcome.rate === undefined), label)
+		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
+		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
+	}
+})
+
 test("several enemies: the target is the one that maximizes the score", () => {
 	const w = world({ enemies: [[12, 5, 1000], [9, 5, 30]] })
 	const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
@@ -2057,7 +2177,8 @@ test("victory rank, journal: a winning step is marked `won` in the beam and chos
 })
 
 // Fiche 116 : après « [Book] chosen », la part du danger de chaque ennemi sur la case finale du plan retenu (poireau ou invocation,
-// `Entity.summoned`), puis le danger retenu et l'exposition : relevé de la perte attendue par type d'ennemi. « [Book] chosen » ne change pas.
+// `Entity.summoned`), puis le danger retenu, l'exposition et (passe 2) la perte attendue, ici à la fraction de l'objectif (0,5 × 75,25) : relevé
+// de la perte prévue contre la perte subie. « [Book] chosen » ne change pas.
 test("journal: the danger of each enemy on the chosen final cell, leek or summon, sums to its danger; the chosen line is unchanged", async () => {
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const { captureLines } = await import("./helpers/turn-world.mjs")
@@ -2069,7 +2190,7 @@ test("journal: the danger of each enemy on the chosen final cell, leek or summon
 		const lines = captureLines(() => planWithBook(w.me, w.context, w.profile, { depth: 1 }))
 		const chosen = lines.findIndex((line) => line.startsWith("[Book] chosen"))
 		assert.match(lines[chosen], /^\[Book\] chosen: \[131>131 [a-z+]+ dmg [\d.]+ heal 0\.0 danger 75\.25 s [-\d.]+\]$/, lines.join("\n"))
-		assert.equal(lines[chosen + 1], "[Book] danger by enemy at 131: enemy0 #2 leek 60.3, enemy1 #3 summon 15.0; danger 75.3, exposed 75.3")
+		assert.equal(lines[chosen + 1], "[Book] danger by enemy at 131: enemy0 #2 leek 60.3, enemy1 #3 summon 15.0; danger 75.3, exposed 75.3, loss 37.6")
 		assert.equal(lines.filter((line) => line.startsWith("[Book] chosen")).length, 1, "a single chosen line")
 	} finally {
 		globalThis.Debug = oldDebug
