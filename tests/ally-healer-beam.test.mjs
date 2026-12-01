@@ -5,6 +5,9 @@ import test from "node:test"
 // si ma case finale est à sa portée (sa zone de l'observation, sa puce de soin pur prête, portée, motif, ligne de vue), je regagne
 // min(PV manquants ; soin moyen × (1 + sagesse / 100)) × la chance mesurée qu'il le fasse (`ALLY_HEAL_CHANCE`), dans mes PV simulés et au
 // poids de mon soin personnel, comme le soin de mes bulbes. Seul, ou avec un allié sans puce de soin : rien ne change.
+// Fiche 314 : hors de sa portée, ce soin n'avait aucun gradient ; ma marche a désormais une zone « soin reçu » par allié soigneur (`walkOf`) :
+// les cases où son soin prêt m'atteint (`AllyHealer.reach`), de valeur ALLY_HEAL_CHANCE × min(PV manquants au tour réel, soin) au poids de mon
+// soin personnel, pesée avec la zone de tir par `progressOf`.
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { ALLY_HEAL_CHANCE, healReadyAt } = await import("../dist/Classes/Plannification/BeamAllyHeal.js")
@@ -25,27 +28,28 @@ const protein = () => ({ id: 8, name: "protein", cost: 3, cooldown: 3, currentCo
 	launchType: 7, maxUses: -1, area: 1, features: [{ ...feature(3, 80, 100), turns: 2, targets: 30 }], currentCooldownOf: () => 0 })
 
 /**
- * Grille ouverte 25 x 11, sans danger. Moi en (8,5), 3 PM, blessé (`life`/300), arme de portée 1 à 6 ; l'ennemi en (24,5) : aucun tir, le
- * progrès me pousse vers l'est. `ally` : poireau allié en (0,5), 4 PM, sagesse 100, avec `chips`.
+ * Grille ouverte (`size`, 25 x 11), sans danger. Moi en `at` (8,5), 3 PM, blessé (`life`/300), arme de portée 1 à `range` (6) ; l'ennemi en
+ * `foe` (24,5) : aucun tir, le progrès me pousse vers l'est. `ally` : poireau allié en `friendAt` (0,5), 4 PM, sagesse 100, avec `chips`.
  */
-function world({ life = 200, ally = null, summoned = false } = {}) {
+function world({ life = 200, ally = null, summoned = false, size = [25, 11], at = "8,5", foe = "24,5", friendAt = "0,5", range = 6 } = {}) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
-	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
+	const [width, height] = size
+	for (let x = 0; x < width; x++) for (let y = 0; y < height; y++) cells.set(`${x},${y}`, { id: y * width + x, x, y, empty: true, obstacle: false, entity: null })
 	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
-	const gun = { id: 1, name: "gun", cost: 4, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 3, area: 1, features: [feature(1, 20, 20)] }
+	const gun = { id: 1, name: "gun", cost: 4, minRange: 1, maxRange: range, needsLos: false, launchType: 7, maxUses: 3, area: 1, features: [feature(1, 20, 20)] }
 	const me = { id: 1, name: "me", level: 25, life, maxLife: 300, mp: 3, tp: 10, strength: 0, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
-		absoluteShield: 0, relativeShield: 0, weapon: gun, weapons: [gun], chips: [], effects: [], launchedEffects: [], cell: cells.get("8,5"), summoned }
+		absoluteShield: 0, relativeShield: 0, weapon: gun, weapons: [gun], chips: [], effects: [], launchedEffects: [], cell: cells.get(at), summoned }
 	me.cell.entity = me
 	const enemy = { id: 2, name: "enemy", life: 500, maxLife: 500, mp: 3, tp: 10, weapon: { maxRange: 6 }, weapons: [], chips: [], absoluteShield: 0,
-		relativeShield: 0, effects: [], launchedEffects: [], cell: cells.get("24,5") }
+		relativeShield: 0, effects: [], launchedEffects: [], cell: cells.get(foe) }
 	enemy.cell.entity = enemy
 	const friends = []
 	if (ally !== null) {
 		const leek = { id: 3, name: "Poireautecteur", life: 400, maxLife: 474, mp: 4, tp: 10, maxTP: 10, maxMP: 4, strength: 0, agility: 0, wisdom: 100,
 			science: 0, magic: 0, resistance: 0, absoluteShield: 0, relativeShield: 0, weapon: null, weapons: [], effects: [], launchedEffects: [],
-			cell: cells.get("0,5"), summoned: false, ...ally }
+			cell: cells.get(friendAt), summoned: false, ...ally }
 		leek.cell.entity = leek
 		friends.push(leek)
 	}
@@ -120,4 +124,47 @@ test("ally healer: each heal chip is cast as soon as it is ready (fiche 136, hyp
 	assert.deepEqual([0, 1, 2].map((k) => healReadyAt({ first: 0, cooldown: 2 }, k)), [true, false, true], "cure: every other turn")
 	assert.deepEqual([0, 1, 2].map((k) => healReadyAt({ first: 1, cooldown: 2 }, k)), [false, true, false], "cure ready after one turn")
 	assert.deepEqual([0, 1, 2].map((k) => healReadyAt({ first: 0, cooldown: -1 }, k)), [true, false, false], "once per fight")
+})
+
+/**
+ * Fiche 314 : grille 25 x 20 ; moi en (10,10), blessé (100 PV manquants), 3 PM, arme de portée 1 à 6 ; l'ennemi en (24,14) : sa zone de tir est
+ * à 12 pas, aucun tir ce tour, chaque pas vers l'est ou vers le sud m'en rapproche d'autant. Mon soigneur en (0,14), à 14 cases : sa portée
+ * (4 PM + bandage 6) commence à 10 cases, 4 pas de plus que mes 3 PM ; aucune case finale n'y entre, son soin ne se crédite pas (fiche 136).
+ * Une étape qui tire ne compte que le progrès de sa case de tir à sa case finale (fiche 138) : entre deux cases de tir où elle finit, la zone ne
+ * départage rien ; elle joue sur un tour sans tir, comme ici, sur un repli après le tir, et aux tours simulés.
+ */
+const far = (options = {}) => world({ size: [25, 20], at: "10,10", foe: "24,14", friendAt: "0,14", ally: { chips: [bandage()] }, ...options })
+
+test("ally heal zone: wounded, 14 cells from my healer, equal steps toward the firing zone: I take the one nearer its reach (fiche 314)", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		const w = far()
+		let result
+		const lines = captureLines(() => { result = run(w, 1).result })
+		const step = result.best.steps[0]
+		assert.equal(crow(w.me.cell, w.friends[0].cell), 14)
+		assert.equal(step.outcome.damage, 0)
+		assert.equal(result.best.state.aided, undefined, "its heal is not credited: no final cell within its reach")
+		// Avant : (13,10), (12,11), (11,12) et (10,13) à égalité, 3 pas vers la zone de tir ; la première l'emportait, à 7 pas de sa portée.
+		assert.deepEqual([step.finalCell.x, step.finalCell.y], [10, 13], `3 steps nearer its reach, 1 step away: ${step.key}`)
+		// Zones pesées (fiche 137) : tir (40, mes 2 tirs) et soin reçu (0,94 x min(100, 51) x 0,5 = 24,0), 3 pas de mieux vers chacune.
+		assert.ok(Math.abs(step.outcome.progress - 3) < 1e-9, `progress ${step.outcome.progress}`)
+		assert.ok(lines.includes("[Book] walk zones: fire 40.0 at 12, healed:bandage<#3 24.0 at 4"), lines.filter((line) => line.startsWith("[Book]")).join("\n"))
+	} finally {
+		initLeekLogging(previous)
+	}
+})
+
+test("ally heal zone, guards: unhurt, alone, or its heal ready only after my turn: the walk is unchanged (fiche 314)", () => {
+	for (const depth of [1, 2]) {
+		assert.deepEqual(summary(run(far({ life: 300 }), depth)), summary(run(far({ life: 300 }), depth, false)), `unhurt, depth ${depth}`)
+		assert.deepEqual(summary(run(far({ ally: null }), depth)), summary(run(far({ ally: null }), depth, false)), `alone, depth ${depth}`)
+	}
+	// Bandage prêt après mon prochain tour seulement : aucune zone au tour joué.
+	const late = { ally: { chips: [bandage({ currentCooldownOf: () => 2 })] } }
+	assert.deepEqual(summary(run(far(late), 1)), summary(run(far(late), 1, false)), "its heal not ready after my turn")
 })

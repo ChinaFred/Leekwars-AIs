@@ -1,29 +1,31 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
-import { targetOf } from "./BeamFacts.js"
+import { targetOf, unhealedOf } from "./BeamFacts.js"
+import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import type { AllyAid, AllyTarget, BeamEnv, SimEnemy, SimState } from "./BeamTypes.js"
 
 /**
  * Marche du faisceau : progrès d'une case vers les zones de l'état (`walkOf`, `progressOf`), pesé par ce que chaque zone rapporte (fiche
- * 137), lancers d'une case.
+ * 137 ; zone « soin reçu », fiche 314), lancers d'une case.
  */
 
 /**
- * Zones de la marche d'un état (`walkOf`) : un champ de marche par zone (tir, soutien de chaque allié à aider, ou la seule zone de l'ordre du
- * tour joué), et pour chacun les pas de la case de l'état (`starts`, null sans route). Plusieurs zones : `values`, ce que l'action que chacune
- * ouvre rapporte, en points du score (`zoneValues`) ; une seule : aucune valeur, le progrès est ses pas.
+ * Zones de la marche d'un état (`walkOf`) : un champ de marche par zone (tir, soutien de chaque allié à aider, soin reçu de chaque allié
+ * soigneur, ou la seule zone de l'ordre du tour joué), et pour chacun les pas de la case de l'état (`starts`, null sans route). Plusieurs
+ * zones : `values`, ce que l'action que chacune ouvre rapporte, en points du score (`zoneValues`) ; une seule : aucune valeur, le progrès est
+ * ses pas.
  */
 export interface Walk {
 	readonly fields: readonly WalkField[]
 	readonly starts: readonly (number | null)[]
 	readonly values?: readonly number[]
-	/** Nom de chaque zone pour le journal (`walkLine`) : `fire`, `heal:bandage>#0`, `heal:bandage+boost:protein>#0`, `order`. */
+	/** Nom de chaque zone pour le journal (`walkLine`) : `fire`, `heal:bandage>#0`, `heal:bandage+boost:protein>#0`, `healed:bandage<#1`, `order`. */
 	readonly names: readonly string[]
 }
 
@@ -58,6 +60,8 @@ interface WalkMemo {
 	supports: AllyZone[] | null
 	/** Champ d'une zone de soutien par ses cases sources (sans celles des ennemis visés de l'état, où l'on ne se tient pas). */
 	readonly support: Map<string, WalkField | null>
+	/** Zone « soin reçu » de chaque allié soigneur, par soins prêts (`healedZone`, fiche 314) ; null : aucune case. */
+	readonly healed: Map<AllyHealer, Map<number, HealedZone | null>>
 	/** Zone de l'objectif du tour joué (fiche 308) ; undefined avant le premier besoin. */
 	order: WalkField | null | undefined
 	/** Meilleur tir sur chaque ennemi au tour réel (`bestShotOn` à l'état de départ), par identifiant ; null avant le premier besoin. */
@@ -157,6 +161,61 @@ function allyZones(env: BeamEnv, grid: WalkGrid, needy: readonly AllyAid[]): All
 	})
 }
 
+/**
+ * Zone « soin reçu » d'un poireau allié soigneur (fiche 314) : les cases où l'un de ses soins prêts après mon tour simulé m'atteint depuis sa
+ * zone du tour réel ; `value` : ce que le plus fort de ces soins me rapporte en espérance, en points du score. Nom du journal :
+ * `healed:bandage<#1`.
+ */
+interface HealedZone extends SupportCells {
+	readonly value: number
+	readonly name: string
+}
+
+/**
+ * Zone « soin reçu » de `healer` (`BeamEnv.allyHealers`) pour ses soins prêts `ready` (bits de `AllyHealer.heals`), mémoïsée :
+ * cases praticables (`WalkGrid`) où l'un d'eux me touche depuis une case de sa zone (`AllyHealer.reach` : même règle et même mémoire que
+ * `allyHealAfter`, portée, motif, ligne de vue), lues dans le losange de sa zone élargi de leur plus grande portée. Valeur : le plus fort
+ * (`heals` sont rangés du plus fort au plus faible), `ALLY_HEAL_CHANCE` × min(`missing`, soin) au poids de mon soin personnel, comme son soin
+ * dans `nextState`. Null sans case.
+ */
+function healedZone(env: BeamEnv, memo: WalkMemo, healer: AllyHealer, ready: number, missing: number): HealedZone | null {
+	let known = memo.healed.get(healer)
+	if (known === undefined) memo.healed.set(healer, known = new Map())
+	let zone = known.get(ready)
+	if (zone !== undefined) return zone
+	const grid = memo.grid
+	const sources = healer.zone
+	const origin = sources[0]
+	const heals = healer.heals.filter((_heal, i) => (ready & (1 << i)) !== 0)
+	zone = null
+	if (origin !== undefined) {
+		const ox = origin.x
+		const oy = origin.y
+		let spread = 0
+		for (const source of sources) spread = Math.max(spread, Math.abs(source.x - ox) + Math.abs(source.y - oy))
+		let range = 0
+		for (const heal of heals) range = Math.max(range, infoOf(heal.chip).maxRange)
+		const reach = spread + range
+		const cells: Cell[] = []
+		const ids: number[] = []
+		for (let dx = -reach; dx <= reach; dx++) {
+			const span = reach - Math.abs(dx)
+			for (let dy = -span; dy <= span; dy++) {
+				const cell = grid.cellAt(ox + dx, oy + dy)
+				if (cell === null || !grid.walkable(cell) || (healer.reach(cell) & ready) === 0) continue
+				cells.push(cell)
+				ids.push(cell.id)
+			}
+		}
+		if (cells.length > 0) {
+			const value = env.objective.score({ ...NOTHING, heal: ALLY_HEAL_CHANCE * Math.min(missing, heals[0]!.heal) })
+			zone = { cells, ids, key: ids.join(","), value, name: `healed:${heals.map((heal) => heal.chip.name).join("+")}<#${healer.entity.id}` }
+		}
+	}
+	known.set(ready, zone)
+	return zone
+}
+
 /** Champ de la zone de soutien `zone` sans les cases des ennemis visés (`taken`), mémoïsé par cases sources ; null sans case. */
 function supportField(memo: WalkMemo, zone: SupportCells, taken: readonly number[]): WalkField | null {
 	const masked = zone.ids.some((id) => taken.includes(id))
@@ -241,8 +300,9 @@ function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fire: boolean
 
 /**
  * Zones de la marche de l'état (fiche 137) : zone de tir (`firingCells`) des ennemis vivants de l'état, à leur case simulée aux tours simulés,
- * et une zone de soutien par allié à aider (`allyZones` des aides de `BeamEnv.needy` : soin ou boost d'un poireau allié, fiches 126, 130 et
- * 137 ; ni sur la case d'un ennemi visé). Plusieurs zones : leur valeur à l'état (`zoneValues`). Terrain du tour réel (`WalkGrid`) :
+ * une zone de soutien par allié à aider (`allyZones` des aides de `BeamEnv.needy` : soin ou boost d'un poireau allié, fiches 126, 130 et
+ * 137 ; ni sur la case d'un ennemi visé) et, blessé au tour réel, une zone « soin reçu » par allié soigneur dont un soin est prêt après ce tour
+ * simulé (`healedZone`, fiche 314). Plusieurs zones : leur valeur à l'état (`zoneValues`, soin reçu ensuite). Terrain du tour réel (`WalkGrid`) :
  * obstacles, entités à leur case réelle (la case réelle d'un ennemi déplacé reste bloquée, sa case simulée ne l'est pas), zone des coffres
  * vivants fermée (`BeamEnv.chestZone`, fiche 127 : ni route ni source dans le danger forfaitaire). Champs mémoïsés par cases des cibles (tir)
  * ou par cases sources (soutien) ; marche mémoïsée par état ; null sans aucune case. Tour joué (`k` = 0) avec un objectif de soin ou de boost
@@ -254,7 +314,7 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 	if (memo === undefined) {
 		walkMemos.set(env, memo = {
 			grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget), root: state, fire: new Map(), supports: null, support: new Map(),
-			order: undefined, shots: null, states: new WeakMap()
+			healed: new Map(), order: undefined, shots: null, states: new WeakMap()
 		})
 	}
 	const known = memo.states.get(state)
@@ -265,6 +325,7 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 	const fields: WalkField[] = []
 	const names: string[] = []
 	const zones: AllyZone[] = []
+	const received: number[] = []
 	let fire = false
 	const order = k === 0 ? env.order?.zone : undefined
 	if (order !== undefined) {
@@ -285,11 +346,27 @@ export function walkOf(env: BeamEnv, state: SimState, k: number): Walk | null {
 			names.push(zone.name)
 			zones.push(zone)
 		}
+		// Soin reçu (fiche 314) : une zone par allié soigneur dont un soin est prêt après ce tour (`healReadyAt`), si je suis blessé au tour réel.
+		const healers = env.allyHealers
+		const missing = healers === undefined ? 0 : unhealedOf(env, memo.root)
+		if (missing > 0) {
+			for (const healer of healers!) {
+				let ready = 0
+				healer.heals.forEach((heal, bit) => { if (healReadyAt(heal, k)) ready |= 1 << bit })
+				const zone = ready === 0 ? null : healedZone(env, memo, healer, ready, missing)
+				const found = zone === null ? null : supportField(memo, zone, ids)
+				if (zone === null || found === null) continue
+				fields.push(found)
+				names.push(zone.name)
+				received.push(zone.value)
+			}
+		}
 	}
 	let walk: Walk | null = null
 	if (fields.length > 0) {
 		const starts = fields.map((field) => field.distanceOf(state.cell))
-		walk = fields.length === 1 ? { fields, starts, names } : { fields, starts, names, values: zoneValues(env, memo, state, fire, zones) }
+		walk = fields.length === 1 ? { fields, starts, names }
+			: { fields, starts, names, values: [...zoneValues(env, memo, state, fire, zones), ...received] }
 	}
 	memo.states.set(state, walk)
 	return walk
