@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 10
-import { meanDamage } from "../Context/ShotPlan.js"
+// file version: 11
 import type { BookObjective } from "./BookObjective.js"
-import type { BulbModel } from "./BookSummon.js"
+import type { BulbAid, BulbModel } from "./BookSummon.js"
+import { NO_SHIELD, type Shield, itemNet } from "./CombatBook.js"
 
 /**
  * Valeur MOYENNE d'un bulbe que j'invoque (candidat « invoquer » du faisceau, `BookBeam.ts` `summonOf`) : `N_eff × V̄`, points de score
@@ -15,19 +15,25 @@ import type { BulbModel } from "./BookSummon.js"
  * - Par tour de bulbe : un bandage (soin sur moi, au plus ce qui me manque), un caillou ; la protéine (+force, `cover` de mes tours) prend
  *   les PT d'un tour sur `cycle` (sa recharge, au moins sa durée ; une par horizon si la recharge est négative ou inconnue) :
  *   V̄ = leurre + max(((cycle − 1) × (soin + caillou) + protéine) / cycle, soin + caillou).
- *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour (somme des soins ≤ manquants + dégâts × N_eff) ;
- *   caillou P̂ = u_p × max(0, dégâts du caillou − PV regagnés que sa cible garde après mon tour, `regained`) × Σ_{k ≥ c} S(k) / N_eff, c =
- *   premier tour de bulbe où un ennemi est à portée (fiche 309, `bulbContact` ; avant : tous les tours, même à 15 cases sans contact :
- *   55129193, 8 bulbes à 8,8 chacun) ; protéine (fiche 124) B̂ = max_{t < R} S(t) × Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur
- *   tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ; g_j = son gain relu sur l'étape de ce tour quand
- *   l'enchaînement le simule (`SummonFacts.planned`, sans u_b : le plan dit si je tire), sinon le modèle de contact de la fiche 109,
+ *   Soin Ĥ = u_h × min(h, M̂), M̂ = manquants / N_eff + dégâts encaissés par tour, moins les soins attendus de mes autres bulbes vivants
+ *   (fiche 133 : u_h × min(leur soin, ce qui reste), l'un après l'autre ; somme des soins ≤ manquants + dégâts × N_eff) ;
+ *   caillou P̂ = u_p × Σ_{k ≥ c} S(k) × max(0, P_k − PV regagnés que sa cible garde après mon tour, `regained`) / N_eff, P_k = un
+ *   lancer net des boucliers de sa cible à son tour k (fiche 133, `pebbles`, `pebbleNet` ; avant : brut, 42 invocations sur 45 de J6
+ *   visaient un bouclier absolu ≥ 21), c = premier tour de bulbe où un ennemi est à portée (fiche 309, `bulbContact` ; avant : tous les
+ *   tours, même à 15 cases sans contact : 55129193, 8 bulbes à 8,8 chacun) ; protéine (fiche 124) B̂ = max_{t < R} S(t) ×
+ *   Σ_{j=t+1..t+cover} w_j × g_j : lancée à son meilleur tour de bulbe t, elle couvre mes tours t + 1 à t + cover après l'invocation ;
+ *   g_j = son gain relu sur l'étape de ce tour quand l'enchaînement le simule (`SummonFacts.planned`, sans u_b : le plan dit si je tire),
+ *   sinon le modèle de contact de la fiche 109,
  *   u_b × D̂ × γ / (100 + force) à partir de mon premier tour de tir (`contact`), 0 avant (D̂ : mes dégâts par tour à PT pleins) ; w_j : poids
  *   de ce tour relatif à celui de l'invocation (`discount`). Avant : u_b × cover × D̂ × γ / (100 + force) même hors de portée (combat
  *   55102847, tour 1 : 39,0 de protéine sur 46,6, ennemi à 25 cases).
  * - Leurre (fiche 124) L̂ = `defense` × `DECOY_SHARE` × dégâts que j'encaisse par tour (perte attendue de ma case finale, au plus son danger :
  *   je n'évite pas plus que ce que je subirais) : part des dégâts ennemis qu'un bulbe prend à ma place.
- * - Rendements décroissants : avec un bulbe déjà vivant, le soin (plafonné par mes PV manquants), la protéine (ne s'empile pas) et le leurre
- *   (mesuré avec au moins un bulbe vivant) ne comptent plus ; il reste le caillou. Pas de protéine si ma force est déjà boostée.
+ * - Rendements décroissants (fiche 133) : avec d'autres bulbes vivants (`SummonFacts.bulbs`), le soin vaut le besoin qu'ils laissent, la
+ *   protéine les seuls tours de moi que leur protéine ne couvre pas déjà, lancée à un tour où elle ne me booste pas (`coveredTurns`), le
+ *   leurre (mesuré avec au moins un bulbe vivant) ne compte plus. Même règle pour le coût de mort (`bulbLifeValue`). Avant : soin et
+ *   protéine à 0, il restait le caillou (J4 à J6 : 55 bulbes suivants prévus à 7,7 points ont soigné Kassbi de 83 PV en moyenne). Pas de
+ *   protéine si ma force est déjà boostée.
  * - Soin ennemi (fiche 124, comme mes tirs, fiche 113) : les dégâts du bulbe retirent d'abord les PV que sa cible a regagnés par soin simulé,
  *   sans crédit : le caillou de chacun de ses tours face aux PV regagnés que mon tour d'invocation laisse (même part à chaque tour, hypothèse),
  *   les gains relus de la protéine nets de ceux que mes tirs retirent (`BookBeam.ts`). Le modèle de contact de la protéine n'en retire rien :
@@ -101,8 +107,35 @@ export interface BulbWorth {
 	readonly cover: number
 	/** Tours d'un cycle (un tour de protéine, les autres au soin et au caillou) : sa recharge, au moins sa durée (`cycleOf`). */
 	readonly cycle: number
-	/** Dégâts moyens d'un lancer de sa meilleure puce à dégâts (force du bulbe, critiques espérés), avant boucliers ennemis. */
+	/** Sa puce de boost retenue (celle de `boost`) : sa recharge (`slot`), lue par la protéine d'un bulbe suivant (`livingBulbOf`) ; null sans. */
+	readonly boostAid: BulbAid | null
+	/** Dégâts moyens d'un lancer de sa meilleure puce à dégâts (force du bulbe, critiques espérés), avant boucliers ennemis (`pebbleNet`). */
 	readonly pebble: number
+}
+
+/**
+ * Un autre de mes bulbes vivants (sur le terrain ou invoqué dans l'enchaînement) tel que la valeur d'un bulbe suivant le lit (fiche 133) :
+ * ce qu'il apporte et le premier de ses tours où sa puce de boost est prête (0 : son prochain tour ; infini : plus jamais).
+ */
+export interface LivingBulb { readonly worth: BulbWorth; readonly ready: number }
+
+/** Bulbe vivant de ce que vaut son modèle et de ses recharges (`SimBulb.cooldowns` : 0 = prête à son prochain tour ; vides : prête). */
+export function livingBulbOf(worth: BulbWorth, cooldowns: readonly number[]): LivingBulb {
+	const slot = worth.boostAid?.slot
+	const left = slot === undefined ? 0 : cooldowns[slot] ?? 0
+	return { worth, ready: left > 0 ? left : 0 }
+}
+
+/**
+ * Dégâts nets espérés d'un lancer de la meilleure puce à dégâts du bulbe `model` sur une cible de boucliers `shield` (fiche 133), comme mes
+ * tirs : `itemNet` (jet, force, critique, puis bouclier relatif et absolu par coup avec plancher à 0, poison) ; `NO_SHIELD` : avant boucliers.
+ * Caillou du bulbe chétif (2 à 34 × 1,16, critique 1,6 %) : 20,98 brut, 4,66 sous un bouclier absolu de 21, 0 sous 59.
+ */
+export function pebbleNet(model: BulbModel, shield: Shield): number {
+	const stats = { strength: model.strength, magic: model.magic, critical: model.criticalChance, life: model.life }
+	let best = 0
+	for (const item of model.book.items) best = Math.max(best, itemNet(item, stats, shield))
+	return best
 }
 
 /**
@@ -119,6 +152,7 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 	let boost = 0
 	let cover = 0
 	let cycle = 1
+	let boostAid: BulbAid | null = null
 	for (const aid of model.aids) {
 		if (aid.kind === "heal") { heal = Math.max(heal, aid.heal); continue }
 		const strength = aid.boosts.filter((item) => item.stat === "strength")
@@ -127,10 +161,9 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 		boost = gain
 		cover = Math.min(...strength.map((item) => item.turns))
 		cycle = cycleOf(aid.chip.cooldown, cover)
+		boostAid = aid
 	}
-	let pebble = 0
-	for (const chip of model.chips) pebble = Math.max(pebble, meanDamage(chip, model.strength) * model.critical)
-	return { heal, boost, cover, cycle, pebble }
+	return { heal, boost, cover, cycle, boostAid, pebble: pebbleNet(model, NO_SHIELD) }
 }
 
 /**
@@ -196,8 +229,16 @@ export interface SummonFacts {
 	 * absent : 1.
 	 */
 	readonly discount?: readonly number[]
-	/** J'ai déjà un bulbe vivant (sur le terrain ou invoqué dans l'enchaînement). */
-	readonly hasBulb: boolean
+	/**
+	 * Mes autres bulbes vivants (sur le terrain ou invoqués dans l'enchaînement, fiche 133) : leurs soins attendus et leurs protéines passent
+	 * avant ce bulbe (rendements décroissants). Absent ou vide : c'est le premier.
+	 */
+	readonly bulbs?: readonly LivingBulb[]
+	/**
+	 * Dégâts nets d'un lancer de son caillou à chacun de ses tours k = 0 à R − 1 (`pebbles[k]`, `pebbleNet` : boucliers de sa cible à ce tour,
+	 * fiche 133) ; un tour sans entrée : `BulbWorth.pebble`, brut.
+	 */
+	readonly pebbles?: readonly number[]
 	/** PV que les ennemis vivants peuvent encore perdre après mon tour (somme de leurs PV restants) ; absent : pas de plafond. */
 	readonly enemyLife?: number
 	/**
@@ -233,46 +274,75 @@ export interface SummonValue {
  * Dégâts que la protéine d'un lancer m'ajoute (B̂, en PV, avant mes poids et le plafond par les PV ennemis), lancée au meilleur de ses
  * tours de bulbe t = 0 à `horizon` − 1 (le bulbe la lance quand je vais frapper, `AllySupport.ts`), à sa survie S(t) : Σ sur mes tours
  * t + 1 à t + cover de leur gain (tour simulé : relu ; sinon modèle de contact, u_b × D̂ × γ / (100 + force) à partir du premier tour de
- * tir), chacun à son poids. Un lancer au seul premier tour sous-estimait une invocation précoce : son bulbe la lance au contact.
+ * tir), chacun à son poids. Un lancer au seul premier tour sous-estimait une invocation précoce : son bulbe la lance au contact. Avec
+ * d'autres bulbes vivants (fiche 133, `coveredTurns`) : un de mes tours que leur protéine couvre déjà ne gagne rien, et il ne la lance pas à
+ * un tour où je suis déjà boosté (il joue avant eux, juste après moi ; `AllySupport.ts` : boost nul sur un allié déjà boosté).
  */
 function proteinLift(worth: BulbWorth, facts: SummonFacts, horizon: number): number {
 	const contact = facts.contact ?? 1
 	const shot = BULB_BEHAVIOR.boost * facts.damage * worth.boost / (100 + Math.max(0, facts.force))
+	const rounds = Math.max(1, Math.floor(horizon))
+	const covered = facts.bulbs === undefined || facts.bulbs.length === 0 ? null : coveredTurns(facts.bulbs, contact, rounds - 1 + worth.cover)
 	let best = 0
-	for (let t = 0; t < Math.max(1, Math.floor(horizon)); t++) {
+	for (let t = 0; t < rounds; t++) {
+		if (covered?.[t] === true) continue
 		let lift = 0
-		for (let j = t + 1; j <= t + worth.cover; j++) lift += (facts.discount?.[j - 1] ?? 1) * (facts.planned?.[j - 1] ?? (j >= contact ? shot : 0))
+		for (let j = t + 1; j <= t + worth.cover; j++) {
+			if (covered?.[j] !== true) lift += (facts.discount?.[j - 1] ?? 1) * (facts.planned?.[j - 1] ?? (j >= contact ? shot : 0))
+		}
 		best = Math.max(best, BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! * lift)
 	}
 	return best
 }
 
 /**
- * Part des tours de bulbe espérés (N_eff) où un ennemi est à portée du caillou (fiche 309) : Σ_{k = contact..R−1} S(k) / N_eff ; 1 au contact
- * dès l'invocation, 0 si le contact tombe au-delà de l'horizon (ou jamais).
+ * Mes tours suivants j = 1 à `last` où la protéine (boost de force) d'un bulbe vivant `bulbs` me boostera déjà (fiche 133). Il la lance quand
+ * je vais frapper (`AllySupport.ts`) : à son premier tour prêt (`ready`), au plus tôt la veille de mon premier tour de tir (`contact` − 1), puis
+ * à chaque cycle ; lancée à son tour T, elle couvre mes tours T + 1 à T + cover (elle tombe au début de son tour T + cover, après celui du
+ * bulbe valorisé, qui joue avant lui). Toute puce de force compte, quelle que soit la sienne : un bulbe ne booste pas la force d'un allié
+ * déjà boosté (`allyBoostValue`), même d'une puce qui s'empilerait. Hypothèses : il la lance dès qu'elle sert, même si un soin lui prend
+ * ses PT ; un tour simulé où un bulbe du terrain l'a lancée a déjà un gain relu nul (`proteinGain`). Null : aucun tour couvert.
  */
-function contactShare(contact: number, horizon: number, turns: number): number {
-	const from = Math.max(0, contact)
-	if (from === 0 || turns <= 0) return 1
-	let reached = 0
-	for (let k = from; k < Math.floor(horizon); k++) reached += BULB_SURVIVAL[Math.min(k, BULB_SURVIVAL.length - 1)]!
-	return reached / turns
+function coveredTurns(bulbs: readonly LivingBulb[], contact: number, last: number): boolean[] | null {
+	let covered: boolean[] | null = null
+	for (const bulb of bulbs) {
+		if (!(bulb.worth.boost > 0) || !Number.isFinite(bulb.ready)) continue
+		const every = Math.max(1, bulb.worth.cycle)
+		for (let cast = Math.max(bulb.ready, contact - 1); cast < last; cast += every) {
+			for (let j = cast + 1; j <= Math.min(last, cast + bulb.worth.cover); j++) (covered ??= [])[j] = true
+		}
+	}
+	return covered
+}
+
+/**
+ * Soin moyen par tour de bulbe (Ĥ, en PV, avant mes poids) : u_h × min(h, M̂) sur le besoin M̂ (`need`) que mes autres bulbes vivants
+ * laissent, chacun prenant avant lui u_h × min(son soin, ce qui reste) (fiche 133) : la somme des soins attendus ne dépasse jamais M̂.
+ */
+function healPerTurn(worth: BulbWorth, bulbs: readonly LivingBulb[] | undefined, need: number): number {
+	let left = need
+	for (const bulb of bulbs ?? []) left -= BULB_BEHAVIOR.heal * Math.min(bulb.worth.heal, Math.max(0, left))
+	return BULB_BEHAVIOR.heal * Math.min(worth.heal, Math.max(0, left))
 }
 
 export function summonValue(
 	worth: BulbWorth, weights: ValueWeights, facts: SummonFacts, horizon: number = SUMMON_HORIZON
 ): SummonValue {
 	const turns = effectiveBulbTurns(horizon)
-	const first = !facts.hasBulb
-	const missing = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
-	const heal = first ? weights.selfHeal * BULB_BEHAVIOR.heal * Math.min(worth.heal, missing) : 0
-	const lift = first && !facts.boosted ? proteinLift(worth, facts, horizon) : 0
+	const first = facts.bulbs === undefined || facts.bulbs.length === 0
+	const need = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
+	const heal = weights.selfHeal * healPerTurn(worth, facts.bulbs, need)
+	const lift = facts.boosted ? 0 : proteinLift(worth, facts, horizon)
 	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
 	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
 	// protéine, ses dégâts (le caillou seul) sont plus petits : le plafond tient. Caillou : moyenne par tour de bulbe des seuls tours au
-	// contact (fiche 309, `bulbContact`).
-	const stone = BULB_BEHAVIOR.pebble * Math.max(0, worth.pebble - Math.max(0, facts.regained ?? 0)) *
-		contactShare(facts.bulbContact ?? 0, horizon, turns)
+	// contact (fiche 309, `bulbContact`), chacun net des boucliers de sa cible à ce tour (fiche 133, `pebbles`).
+	const regained = Math.max(0, facts.regained ?? 0)
+	let reached = 0
+	for (let k = Math.max(0, facts.bulbContact ?? 0); k < Math.floor(horizon); k++) {
+		reached += BULB_SURVIVAL[Math.min(k, BULB_SURVIVAL.length - 1)]! * Math.max(0, (facts.pebbles?.[k] ?? worth.pebble) - regained)
+	}
+	const stone = turns > 0 ? BULB_BEHAVIOR.pebble * reached / turns : 0
 	const boostWeight = weights.boost ?? weights.attack
 	const withBoost = boostWeight * lift >= heal + weights.attack * stone
 	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
@@ -295,12 +365,14 @@ export function summonValue(
 export const BULB_DEATH_RISK = 0.24
 
 /** Ce que la valeur d'un bulbe vivant lit de son invocateur (mêmes champs que `SummonFacts`). */
-export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "hasBulb" | "enemyLife">
+export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "bulbs" | "enemyLife">
 
 /**
  * Ce que vaut encore un bulbe (fiche 132), en points des poids `weights` (`lifeWeights` : ceux du bulbe) : sa valeur moyenne `N_eff × V̄`
  * (`summonValue`, la règle avec laquelle son invocateur le chiffre en l'invoquant) sur les faits de son invocateur `facts`, sans leurre (aucun
- * prix de PV perdu : mourir sous les coups est ce que le leurre paie). Deux lectures propres à un bulbe déjà vivant : un bonus de force
+ * prix de PV perdu : mourir sous les coups est ce que le leurre paie). Avec d'autres bulbes vivants (`bulbs`), ce que sa mort retire : le
+ * besoin de soin qu'ils laissent et les tours que leur protéine ne couvre pas (fiche 133 ; avant : son caillou seul, une mort presque
+ * gratuite). Caillou brut (sa cible n'est pas connue ici). Deux lectures propres à un bulbe déjà vivant : un bonus de force
  * actif sur l'invocateur ne retire pas la protéine (V̄ en compte une par cycle de sa recharge : le bonus actif est celle du cycle en cours,
  * ou tombe avant la fin de l'horizon) ; les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur ses PV manquants,
  * minorant ; au tour du bulbe, la carte de danger de l'invocateur n'est pas la sienne).

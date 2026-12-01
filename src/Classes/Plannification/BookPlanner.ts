@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 76
+// file version: 77
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -18,7 +18,9 @@ import {
 	SummonEnv, TurnStep, Zone, allyAidsOf, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, BulbModel, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
-import { BULB_DEATH_RISK, SummonValue, ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, summonValue, valueWeights } from "./BookSummonValue.js"
+import {
+	BULB_DEATH_RISK, LivingBulb, SummonValue, ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
+} from "./BookSummonValue.js"
 import { FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -330,8 +332,8 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
  * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), sa valeur moyenne avec mes poids (`summonValue`,
  * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`, à sa
  * fraction apprise `rate`, fiche 116 ; au plus mes PV, fiche 131), ma force et ses boosts actifs, mes dégâts par tour à cette force
- * (`damageAt`), un autre bulbe vivant du même invocateur (rendements décroissants), les PV des ennemis visés (`enemyLife`). Mes bulbes gardent
- * le modèle de l'état (`rootBulbs`).
+ * (`damageAt`), les autres bulbes vivants du même invocateur (rendements décroissants, fiche 133 : `livingBulbOfEntity`), les PV des ennemis
+ * visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
  */
 function friendsOf(
 	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, rate: number | undefined, enemyLife: number,
@@ -353,9 +355,10 @@ function friendsOf(
 			weights ??= valueWeights(objective)
 			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
 			const owner = entity.summoner?.id
+			const others = owner === undefined ? [] : summoned.filter((other) => other.id !== entity.id && other.summoner?.id === owner)
 			const value = summonValue(bulbWorthOf(model), weights, {
 				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force),
-				hasBulb: summoned.some((other) => other.id !== entity.id && owner !== undefined && other.summoner?.id === owner), enemyLife
+				...(others.length > 0 ? { bulbs: others.map((other) => livingBulbOfEntity(other, rootBulbs)) } : {}), enemyLife
 			})
 			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
 		}
@@ -367,24 +370,45 @@ function friendsOf(
 }
 
 /**
- * Ce que vaut la vie du bulbe `bulb` (fiche 132, `BeamEnv.death`, `SimBulb.death`) : ce qu'il vaut encore avec les poids de SON objectif
- * (`lifeWeights`), lu sur son invocateur `summoner` (`bulbLifeValue` : ses PV manquants, sa force et ses dégâts par tour à cette force, un autre
- * bulbe vivant du même invocateur parmi `friends`, les PV des ennemis `enemies`), et le risque mesuré d'en mourir sur une case mortelle
- * (`BULB_DEATH_RISK`). Même règle à son vrai tour (je suis le bulbe) et à son tour simulé par son invocateur (je suis l'invocateur).
+ * Ce que vaut la vie d'un bulbe de modèle `model` (fiche 132, `BeamEnv.death`, `SimBulb.death`) : ce qu'il vaut encore avec les poids de SON
+ * objectif (`lifeWeights`), lu sur son invocateur `summoner` (`bulbLifeValue` : ses PV manquants, sa force et ses dégâts par tour à cette force,
+ * les autres bulbes vivants du même invocateur `others`, fiche 133, les PV des ennemis `enemies`), et le risque mesuré d'en mourir sur une case
+ * mortelle (`BULB_DEATH_RISK`). Même règle à son vrai tour (je suis le bulbe) et à son tour simulé par son invocateur (je suis l'invocateur).
  * Invocateur mort ou inconnu : rien de lui (il reste le caillou).
  */
 function bulbLifeOf(
-	bulb: Entity, model: BulbModel, summoner: Entity | null, objective: BookObjective, enemies: readonly Entity[], friends: readonly Entity[]
+	model: BulbModel, summoner: Entity | null, objective: BookObjective, enemies: readonly Entity[], others: readonly LivingBulb[]
 ): LifeValue {
 	const owner = summoner !== null && summoner.life > 0 ? summoner : null
 	const force = owner === null ? 0 : owner.strength || 0
 	const value = bulbLifeValue(bulbWorthOf(model), lifeWeights(objective), {
 		missing: owner === null ? 0 : Math.max(0, owner.maxLife - owner.life), force,
 		damage: owner === null ? 0 : allyTurnDamage(owner, force, allyTp(owner), owner.agility || 0),
-		hasBulb: owner !== null && friends.some((other) => other.id !== bulb.id && other.life > 0 && isAllySummon(other) && other.summoner?.id === owner.id),
-		enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0)
+		...(owner !== null && others.length > 0 ? { bulbs: others } : {}), enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0)
 	})
 	return { value, risk: BULB_DEATH_RISK }
+}
+
+/** Les autres bulbes vivants de l'invocateur du bulbe `me` (fiche 133), tels que ma valeur les lit (`livingBulbOfEntity`) ; aucun sans invocateur. */
+function siblingsOf(me: Entity): LivingBulb[] {
+	const owner = me.summoner?.id
+	if (owner === undefined) return []
+	return Fight.getAllies().filter((other) => other.id !== me.id && other.life > 0 && isAllySummon(other) && other.summoner?.id === owner)
+		.map((other) => livingBulbOfEntity(other, []))
+}
+
+/**
+ * Bulbe vivant `entity` tel que la valeur d'un autre bulbe du même invocateur le lit (fiche 133) : le mien, son modèle et ses recharges de
+ * l'état (`rootBulbs`) ; sinon son modèle (`bulbModelOfEntity`) et la recharge de sa puce de boost lue sur lui (`currentCooldownOf`, 30
+ * opérations), comme `simBulbOf` : 0 ou 1 lue hors de son tour = prête à son prochain tour.
+ */
+function livingBulbOfEntity(entity: Entity, rootBulbs: readonly SimBulb[]): LivingBulb {
+	const own = rootBulbs.find((bulb) => bulb.id === entity.id)
+	if (own !== undefined) return livingBulbOf(bulbWorthOf(own.model), own.cooldowns)
+	const worth = bulbWorthOf(bulbModelOfEntity(entity))
+	const chip = worth.boostAid?.chip
+	const left = chip !== undefined && typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(entity) : 0
+	return { worth, ready: Math.max(0, (Number.isFinite(left) ? left : 0) - 1) }
 }
 
 /**
@@ -515,10 +539,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
 		slots = limit - summons.length
 		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel avec les poids des bulbes : son coût de mort simulé.
-		rootBulbs = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => {
-			const model = bulbModelOfEntity(entity)
-			return { ...simBulbOf(entity, model), death: bulbLifeOf(entity, model, me, bulbObjective, enemies, summons) }
-		})
+		const mine = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
+		const living = mine.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns))
+		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(bulb.model, me, bulbObjective, enemies, living.filter((_, j) => j !== i)) }))
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -794,7 +817,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
-	const death = isAllySummon(me) ? bulbLifeOf(me, bulbModelOfEntity(me), me.summoner ?? null, objective, enemies, Fight.getAllies()) : undefined
+	// Ses autres bulbes vivants passent avant moi (fiche 133).
+	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, enemies, siblingsOf(me)) : undefined
 	const env: BeamEnv = {
 		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),

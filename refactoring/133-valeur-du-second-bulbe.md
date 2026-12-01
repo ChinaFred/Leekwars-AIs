@@ -10,7 +10,7 @@ depend_de: [124, 309, 132]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 133 · Un deuxième bulbe vaut aussi son soin selon le besoin restant, et son caillou après le bouclier de la cible
 

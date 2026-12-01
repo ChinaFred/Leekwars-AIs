@@ -1785,24 +1785,89 @@ test("resummon (fiche 125): a once-per-fight summon chip already used, or used i
 	assert.ok(fresh.run.result.beam.some((node) => (node.nextSummon ?? 0) > 0), "a sequence that keeps the chip is credited")
 })
 
-// (d) Rendements décroissants : un 2e bulbe ne compte ni la 2e protéine ni un 2e soin ; il reste le caillou.
-test("summon value: with a bulb already alive, the second candidate is worth less and counts no protein and no heal", () => {
+// (d) Rendements décroissants (fiche 133, réécrit : avant, un 2e bulbe ne comptait ni soin ni protéine, il restait le caillou ; J4 à J6, 55
+// bulbes suivants prévus à 7,7 points ont soigné Kassbi de 83 PV en moyenne) : son soin vaut le besoin que le bulbe vivant laisse, sa
+// protéine les tours que la sienne ne couvre pas.
+test("summon value (fiche 133): with a bulb already alive, the second candidate heals what it leaves; its protein waits for a free turn", () => {
 	const first = topSummon(summonBeam(15, { life: 200 }).run).summon.value
-	const { run } = summonBeam(15, { life: 200, bulbs: [[20, [5, 4]]] })
-	const second = topSummon(run).summon.value
+	const top = topSummon(summonBeam(15, { life: 200, bulbs: [[20, [5, 4]]] }).run)
+	const second = top.summon.value
 	assert.ok(first.heal > 0 && first.boost > 0, "alone, the bulb heals and boosts")
-	assert.deepEqual([second.heal, second.boost], [0, 0])
-	near(second.total, effectiveBulbTurns() * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "only the pebble: 18 x 1.16 x 1.0048")
+	// 100 PV manquants : besoin 100 / N_eff = 31,8 par tour de bulbe ; le bulbe vivant en prend 0,48 × 29,58 = 14,2, il en reste 17,6.
+	near(second.heal, 0.5 * BULB_BEHAVIOR.heal * (100 / effectiveBulbTurns() - BULB_BEHAVIOR.heal * 29.58))
+	assert.ok(second.heal > 0 && second.heal < first.heal)
+	assert.equal(top.summon.facts.bulbs.length, 1)
+	assert.equal(second.boost, 0, "its protein is ready (cooldown read 0): it casts it on the same turn, then every 3 turns")
+	near(second.pebble, BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "no shield: the raw pebble, 18 x 1.16 x 1.0048")
 	assert.ok(second.total < first.total)
 	// Dans l'enchaînement : la puce d'invocation ne revient pas avant 4 tours, une seconde puce d'un autre bulbe voit le premier (invoqué
-	// au tour 1, valorisé, non joué) : sa protéine et son soin ne comptent plus.
+	// au tour 1, valorisé, non joué, lu prêt) : son soin vaut ce qui reste, sa protéine rien.
 	const twice = summonBeam(1, { life: 200, depth: 2, chips: [punyBulb(bulbKit()), { ...punyBulb(bulbKit()), id: 74, name: "puny_bulb_2" }] })
 	const chained = twice.run.result.beam.find((node) => node.steps.length === 2 && node.steps[0].summon !== null && node.steps[1].summon !== null)
 	assert.ok(chained !== undefined, "a sequence summons twice")
 	const [one, two] = chained.steps.map((step) => step.summon.value)
 	assert.ok(one.heal > 0 && one.boost > 0)
-	assert.deepEqual([two.heal, two.boost], [0, 0])
+	assert.ok(two.heal > 0 && two.heal < one.heal, `${two.heal} < ${one.heal}`)
+	assert.equal(two.boost, 0)
 	assert.equal(chained.state.bulbs.length, 2)
+})
+
+// Fiche 133, étape 4 : je perds environ 100 PV par tour (danger 200, perte attendue 0,5 × 200), un bulbe vivant : le bulbe suivant a un terme
+// de soin, un bandage entier (100 − 14,2 = 85,8 restent). Avant : 0, le caillou seul (8,6 sur l'horizon).
+test("summon value (fiche 133): I lose about 100 HP a turn with a bulb alive: the next bulb's heal term is a whole bandage", () => {
+	const value = topSummon(summonBeam(15, { danger: () => 200, bulbs: [[20, [5, 4]]] }).run).summon.value
+	near(value.heal, 0.5 * BULB_BEHAVIOR.heal * 29.58)
+	assert.equal(value.decoy, 0, "the living bulb is already the decoy")
+	assert.ok(value.total > effectiveBulbTurns() * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, `${value.total}: more than its pebble`)
+})
+
+// Fiche 133, étape 4 : le caillou est net du bouclier de sa cible à chacun de ses tours (`pebblesOf`, boucliers du tour, fiche 118 ; un
+// bouclier lu sans effet qui l'explique reste) : sous un bouclier absolu de 59, 0 (avant : 0,13 × 20,98 = 2,73 par tour de bulbe).
+test("summon value (fiche 133): the pebble is net of its target's shield; under an absolute shield of 59 it is worth 0", () => {
+	const shielded = [[10, 5, 1000, { absoluteShield: 59 }]]
+	for (const bulbs of [[], [[20, [5, 4]]]]) {
+		const top = topSummon(summonBeam(15, { life: 200, enemies: shielded, bulbs }).run)
+		assert.equal(top.summon.value.pebble, 0, `${bulbs.length} bulb(s) alive`)
+		assert.deepEqual(top.summon.facts.pebbles, [0, 0, 0, 0], "each of its 4 turns")
+	}
+	const plain = topSummon(summonBeam(15, { life: 200 }).run).summon.value
+	const first = topSummon(summonBeam(15, { life: 200, enemies: shielded }).run).summon.value
+	near(plain.pebble, BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, "no shield: unchanged")
+	assert.deepEqual([first.heal, first.boost, first.decoy], [plain.heal, plain.boost, plain.decoy], "the other terms do not read the shield")
+})
+
+// Fiche 133 : la protéine d'un bulbe suivant lit la recharge de celle du bulbe vivant (`SimBulb.cooldowns`). Lancée récemment (recharge lue 3 :
+// prête à son 3e tour, mes tours 3 et 4), la sienne couvre mes 2 prochains tours ; prête, rien. La prochaine invocation au-delà de l'horizon
+// (`laterSummonValues`) a lieu à un tour où ces recharges ne sont pas connues : bulbe vivant lu prêt, la même quelle que soit la recharge lue.
+test("summon value (fiche 133): the next bulb's protein reads the living bulb's cooldown; the next summon credit does not", () => {
+	const at = (left) => {
+		const w = world({ chips: [punyBulb(bulbKit())], strength: 160, life: 200 })
+		w.me.level = 49
+		w.me.summon = () => 1
+		w.me.weapon = { ...gun(), features: [feature(1, 15, 15)] }
+		w.me.weapons = [w.me.weapon]
+		const bulb = bulbOnField(w, 20, [5, 4])
+		for (const item of bulb.chips) if (item.name === "protein") item.currentCooldownOf = () => left
+		Fight.getAllies = () => [w.me, bulb]
+		return planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, bulbProfile })
+	}
+	const [ready, cooling] = [0, 3].map(at)
+	assert.equal(topSummon(ready).summon.value.boost, 0, "its protein is ready: it casts it on the same turn")
+	assert.ok(topSummon(cooling).summon.value.boost > 0, "cast recently: mine covers my next 2 turns")
+	assert.deepEqual(topSummon(cooling).summon.facts.bulbs.map((bulb) => bulb.ready), [2], "read 3 on my turn: ready on its 3rd turn")
+	const credit = (result) => result.result.beam.filter((node) => node.steps.every((step) => step.summon === null)).map((node) => node.nextSummon ?? 0)
+	assert.ok(credit(ready).length > 0 && credit(cooling).length > 0, "chains that keep the chip")
+	near(Math.max(...credit(cooling)), Math.max(...credit(ready)), "the next summon reads the living bulb as ready")
+})
+
+// Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290).
+test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
+	const at = (options) => {
+		const { run, best } = summonBeam(15, options)
+		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
+	}
+	assert.deepEqual(at({ life: 200 }), ["30.855615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "177.753901"])
+	assert.deepEqual(at({ danger: () => 200 }), ["49.067615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-1074.497651"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,

@@ -187,13 +187,13 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    et parcours mémoïsés pour le faisceau, comptés dans ses opérations, pas dans ses unités de travail. Fuite : recul à vol d'oiseau.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
    par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
-   groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger
-   atteignable avec les PM restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT
-   manquants sont pris à la suite d'abord ; combo de A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`),
-   dernière action depuis la case finale, jamais sur un tour qui gagne. Le bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄`
-   (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est provisoire (modèle de contact) : à chacun de mes
-   tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés comme le tir, et la valeur
-   relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou retire d'abord les PV regagnés de sa cible.
+   groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
+   restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
+   A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne. Le
+   bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est
+   provisoire (modèle de contact) : à chacun de mes tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés
+   comme le tir, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou, net des boucliers de sa cible à
+   chacun de ses tours (fiche 133), retire d'abord ses PV regagnés. Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
    pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche

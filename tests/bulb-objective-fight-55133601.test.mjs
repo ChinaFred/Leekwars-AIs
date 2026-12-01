@@ -42,7 +42,11 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 	}
 	let found = null
 	for (let now = nextTurn(replay); now !== null && found === null; now = nextTurn(replay)) {
-		const ai = now.entity === kassbi.id ? turn : world.bulbAIs.get(now.entity)
+		// Fiche 133 : le bulbe suivant vaut aussi son soin ; manche 31, le Kassbi rejoué invoque #12 en 566 depuis 565 (au combat : en 549
+		// depuis 601), le monde ne lui donne donc pas d'IA. Tous les bulbes de Kassbi reçoivent la même (`BookTurn.ts`, `playBulbTurn`) :
+		// celle d'un autre de ses bulbes.
+		const own = replay.state.entities.get(now.entity)?.owner === kassbi.id ? world.bulbAIs.values().next().value : undefined
+		const ai = now.entity === kassbi.id ? turn : world.bulbAIs.get(now.entity) ?? own
 		if (ai === undefined || replay.state.entities.get(now.entity)?.alive !== true) continue
 		lines = []
 		searches = 0

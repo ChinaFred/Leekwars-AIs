@@ -115,7 +115,8 @@ test("bulb model: official template scaled by the summoner level (archived fight
 	assert.deepEqual(kassbi.chips.map((chip) => chip.name), ["pebble"], "damage chips")
 	const combo = kassbi.book.at({ strength: kassbi.strength, magic: 0 }).read({ distance: 3, los: true, shape: 0, tp: kassbi.tp, mask: 1, held: -1, weapon: -1 })
 	assert.equal(combo.items.length, 1, "one pebble per turn (cooldown 1)")
-	assert.equal((combo.total * kassbi.critical).toFixed(2), "20.98", "18 x 1.16 strength x 1.0048 agility")
+	// Fiche 133 : `BulbModel.critical` (facteur des critiques sur le brut) retiré, le caillou se lit par `itemNet` avec la chance de critique.
+	assert.equal((combo.total * (1 + 0.3 * kassbi.criticalChance)).toFixed(2), "20.98", "18 x 1.16 strength x 1.0048 agility")
 	// Soins et boosts sur un poireau allié (son livre) ; le casque ne protège que lui, à poids nul : absent du modèle.
 	assert.deepEqual(kassbi.aids.map((aid) => [aid.chip.name, aid.kind, aid.heal.toFixed(2), aid.boosts.map((b) => `${b.stat}+${b.gain}/${b.turns}`).join()]),
 		[["bandage", "heal", "29.58", ""], ["protein", "boost", "0.00", "strength+90/2"]], "bandage 25.5 x 1.16 wisdom ; protein 90 raw strength")

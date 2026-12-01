@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, ShotItem,
@@ -597,8 +597,9 @@ export function floorMean(low: number, high: number, shield: number): number {
  * `Stats.critical`), PUIS bouclier relatif (plafonné à 100) et absolu, plancher à 0 par coup : l'espérance du plancher est prise sur
  * le jet (`floorMean`), pas sur sa moyenne. Un bouclier négatif (la cible est vulnérable : `EffectVulnerability`,
  * `EffectAbsoluteVulnerability`) augmente chaque coup. Le poison (pur, `itemRaw`, ou d'un item mixte, `mixedPoison`) passe les boucliers.
+ * Un lancer du caillou d'un bulbe invoqué sur sa cible (fiche 133, `BookSummonValue.ts`, `pebbleNet`).
  */
-function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
+export function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
 	if (item.poison === true) return itemRaw(item, stats)
 	return directNet(item, stats, shield) + mixedPoison(item, stats)
 }
