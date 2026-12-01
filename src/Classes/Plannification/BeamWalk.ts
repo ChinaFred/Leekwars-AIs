@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { targetOf, unhealedOf } from "./BeamFacts.js"
 import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.js"
-import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import { launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import type { AllyAid, AllyTarget, BeamEnv, SimEnemy, SimState } from "./BeamTypes.js"
 
@@ -419,8 +419,8 @@ export function walkLine(env: BeamEnv, state: SimState): string | null {
 }
 
 /**
- * Puce lançable de `from` sur la case `to` : portée (Manhattan), forme de lancer, ligne de vue si la puce l'exige. La permission
- * native (`canUseChip`) est revérifiée à l'exécution.
+ * Puce lançable de `from` sur la case `to` : portée et motif (`ItemReach.launchAllowed`, moteur `Map.verifyRange`), ligne de vue si la puce
+ * l'exige. La permission native (`canUseChip`) est revérifiée à l'exécution.
  */
 export function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boolean {
 	return castsAt(env, chip, to.x - from.x, to.y - from.y, from, to)
@@ -429,7 +429,5 @@ export function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boo
 /** `canCastFrom` pour l'écart (`dx`, `dy`) de `from` à `to`, déjà connu ; portées, motif et vue lus une fois par puce (`infoOf`). */
 function castsAt(env: BeamEnv, chip: Chip, dx: number, dy: number, from: Cell, to: Cell): boolean {
 	const info = infoOf(chip)
-	const range = Math.abs(dx) + Math.abs(dy)
-	return range >= info.minRange && range <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy) &&
-		(!info.needsLos || env.lineOfSight(from, to))
+	return launchAllowed(info, dx, dy) && (!info.needsLos || env.lineOfSight(from, to))
 }

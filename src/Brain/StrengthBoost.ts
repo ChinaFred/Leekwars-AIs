@@ -1,11 +1,13 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { cutOperations, logSearchCut } from "../Toolbox/Logger.js"
 import { ReachableCells, computeReachableCells } from "../Classes/Context/ReachableCells.js"
+import { castsOnSelf, selfBits } from "../Classes/Context/ItemReach.js"
 import {
 	agilityBoostOf,
 	agilityBoostTurns,
 	baseMeanDamage,
+	infoOf,
 	isAgilityBoostType,
 	isMpBoostType,
 	isStrengthBoostType,
@@ -40,6 +42,14 @@ export interface BoostOption {
 	readonly turns: number
 }
 
+/**
+ * Gain `gain` d'une puce lancée sur moi, sur ma case (`useChip(chip, me)`) : effets qui m'atteignent (`selfBits`, poireau ou bulbe), 0 si sa
+ * portée min interdit ma case (`castsOnSelf`, fiche 141 : Férocité, Rempart, Goutte).
+ */
+function onMe(me: Me, chip: Chip, gain: (chip: Chip, science: number, bits: number) => number): number {
+	return castsOnSelf(infoOf(chip)) ? gain(chip, me.science ?? 0, selfBits(me.summoned === true)) : 0
+}
+
 /** Un boost de force est-il déjà actif sur moi (effet de force non expiré) ? Évite de gaspiller PT et délai. */
 export function hasActiveStrengthBoost(me: Me): boolean {
 	return (me.effects ?? []).some((effect) => isStrengthBoostType(effect.type) && effect.turns > 0)
@@ -52,12 +62,12 @@ export function readyBoosts(me: Me, tp: number): BoostOption[] {
 		return found
 	}
 	for (const chip of me.chips ?? []) {
-		const gain = strengthBoostOf(chip, me.science ?? 0)
+		const gain = onMe(me, chip, strengthBoostOf)
 		if (!(gain > 0) || !Number.isInteger(chip.cost) || chip.cost <= 0 || chip.cost > tp ||
 			chip.currentCooldown !== 0) {
 			continue
 		}
-		found.push({ chip, gain, turns: strengthBoostTurns(chip) })
+		found.push({ chip, gain, turns: strengthBoostTurns(chip, selfBits(me.summoned === true)) })
 	}
 	return found
 }
@@ -85,12 +95,12 @@ export function readyTpBoosts(me: Me, tp: number): BoostOption[] {
 		return found
 	}
 	for (const chip of me.chips ?? []) {
-		const gain = tpBoostOf(chip, me.science ?? 0)
+		const gain = onMe(me, chip, tpBoostOf)
 		if (!(gain > 0) || !Number.isInteger(chip.cost) || chip.cost <= 0 || chip.cost > tp ||
 			chip.currentCooldown !== 0) {
 			continue
 		}
-		found.push({ chip, gain, turns: tpBoostTurns(chip) })
+		found.push({ chip, gain, turns: tpBoostTurns(chip, selfBits(me.summoned === true)) })
 	}
 	return found
 }
@@ -121,13 +131,13 @@ export function pickMpBoost(me: Me, tp: number): BoostOption | null {
 		return best
 	}
 	for (const chip of me.chips ?? []) {
-		const gain = Math.floor(mpBoostOf(chip, me.science ?? 0))
+		const gain = Math.floor(onMe(me, chip, mpBoostOf))
 		if (!(gain >= 1) || !Number.isInteger(chip.cost) || chip.cost <= 0 || chip.cost > tp ||
 			chip.currentCooldown !== 0) {
 			continue
 		}
 		if (best === null || gain > best.gain) {
-			best = { chip, gain, turns: mpBoostTurns(chip) }
+			best = { chip, gain, turns: mpBoostTurns(chip, selfBits(me.summoned === true)) }
 		}
 	}
 	return best
@@ -149,13 +159,13 @@ export function pickAgilityBoost(me: Me, tp: number): BoostOption | null {
 		return best
 	}
 	for (const chip of me.chips ?? []) {
-		const gain = Math.floor(agilityBoostOf(chip, me.science ?? 0))
+		const gain = Math.floor(onMe(me, chip, agilityBoostOf))
 		if (!(gain >= 1) || !Number.isInteger(chip.cost) || chip.cost <= 0 || chip.cost > tp ||
 			chip.currentCooldown !== 0) {
 			continue
 		}
 		if (best === null || gain > best.gain) {
-			best = { chip, gain, turns: agilityBoostTurns(chip) }
+			best = { chip, gain, turns: agilityBoostTurns(chip, selfBits(me.summoned === true)) }
 		}
 	}
 	return best

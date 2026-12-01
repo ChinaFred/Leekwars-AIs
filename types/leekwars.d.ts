@@ -109,7 +109,16 @@ interface Feature {
 	readonly minValue: number
 	readonly maxValue: number
 	readonly turns: number
+	/**
+	 * Masque des entités que l'effet atteint (`constant/get-all` : EFFECT_TARGET_ENEMIES = 1, _ALLIES = 2, _CASTER = 4, _NON_SUMMONS = 8,
+	 * _SUMMONS = 16 ; moteur `Attack.filterTarget` : il exige le bit de chaque critère que l'entité remplit). EFFECT_TARGET_ALWAYS_CASTER = 32
+	 * figure dans les constantes, mais aucun item ne le porte et le moteur lu ne le traite pas (non vérifié). Lu par `ItemReach.ts`.
+	 */
 	readonly targets: number
+	/**
+	 * Modificateurs (`constant/get-all` : EFFECT_MODIFIER_STACKABLE = 1, _MULTIPLIED_BY_TARGETS = 2, _ON_CASTER = 4, _NOT_REPLACEABLE = 8,
+	 * _IRREDUCTIBLE = 16 : non réductible par un débuff). Lus par `ItemReach.ts` et `ShotPlan.ts`.
+	 */
 	readonly modifiers: number
 }
 

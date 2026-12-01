@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 45
+// file version: 46
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { sideOf } from "./Targets.js"
-import { featuresOf, infoOf, mpBoostOf, multipliesTargets, strengthBoostOf, threatens, tpBoostOf } from "./ShotPlan.js"
+import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from "./ShotPlan.js"
 import {
 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
@@ -305,7 +305,7 @@ export class EnemyMemory {
 		const tp = this.nextTp.get(enemyId) ?? Number.POSITIVE_INFINITY
 		const known = this.heals.get(enemyId)
 		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model
-		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp)
+		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, profile.summoned)
 		this.heals.set(enemyId, { chips: profile.knownChips.length, tp, model })
 		return model
 	}
@@ -468,9 +468,12 @@ export class EnemyMemory {
 			const otherWeapons = profile.knownWeapons.filter((known) => threatens(known) && known.id !== weapon?.id)
 			const chips = profile.knownChips.filter((chip) => threatens(chip) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
-			// Boosts de force, de PT et de PM (fiche 210 : ses PM gagnés élargissent ses cases de tir, `ThreatEnemy.boosts`).
-			const boosts = profile.knownChips.filter((chip) =>
-				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0 || mpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
+			// Boosts de force, de PT et de PM qu'il se lance (fiche 210 : ses PM gagnés élargissent ses cases de tir, `ThreatEnemy.boosts`) : ses
+			// effets qui l'atteignent, poireau ou invocation, et un lancer qui l'atteint (`selfBoostOf`, fiche 141 : pas de Férocité sur un poireau).
+			const boosts = profile.knownChips.filter((chip) => {
+				const gain = selfBoostOf(chip, science, profile.summoned)
+				return (gain.strength > 0 || gain.tp > 0 || gain.mp > 0) && readyNextTurn(chip, enemy, profile)
+			})
 			// PT de son prochain tour, armé ou non : ils bornent son soin attendu (`healModel`, fiche 211).
 			const stats = nextTurnStats(enemy)
 			this.nextTp.set(enemy.id, stats.tp)
@@ -478,7 +481,7 @@ export class EnemyMemory {
 				continue
 			}
 			const gone = departed(enemy)
-			// Lus seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, lesquelles sont ses alliées : `targetCount`).
+			// Lu seulement pour un item multiplié par le nombre de cibles (lesquelles sont ses alliées : `targetCount`).
 			const multiplied = [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item))
 			const side = multiplied ? sideOf(enemy) : null
 			inputs.push({
@@ -494,7 +497,7 @@ export class EnemyMemory {
 				magic: enemy.magic ?? 0,
 				power: stats.power,
 				life,
-				summoned: multiplied && enemy.summoned === true,
+				summoned: profile.summoned,
 				...(side === null ? {} : { side }),
 				...(gone.length === 0 ? {} : { departed: gone }),
 				reachable: computeReachableCells(enemy, stats.mp, turn,

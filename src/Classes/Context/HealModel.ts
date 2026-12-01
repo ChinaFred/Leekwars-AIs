@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 2
-import { featuresOf, infoOf } from "./ShotPlan.js"
+// file version: 3
+import { selfBits, selfLaunchFactor } from "./ItemReach.js"
+import { featureSum, infoOf } from "./ShotPlan.js"
 
 /** Soin attendu d'un ennemi par tour et PT qu'il prend à ses tirs (fiche 211 ; fiche 216 : découpage de `EnemyMemory.ts`). */
 
@@ -21,8 +22,9 @@ interface HealOption { readonly heal: number; readonly paid: number; readonly ra
 
 /**
  * Soin attendu d'un ennemi par tour (livre : phase adverse de chaque tour simulé, `BeamNext.nextState`) et les PT qu'il prend à ses tirs
- * (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`), tous deux du même choix de lancers. Puces de soin (features `HEAL`) : soin
- * moyen × (1 + sagesse / 100). Une puce est prête à une phase avec la probabilité 1 / max(1, cooldown de base), indépendamment des autres
+ * (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`), tous deux du même choix de lancers. Puces de soin : soin moyen de ses features
+ * `HEAL` qui l'atteignent, poireau ou invocation (`summoned`, fiche 141) × facteur du meilleur lancer qui l'atteint (`selfLaunchFactor` :
+ * Goutte, portée 2 et zone cercle 2 : 0,6 ; Sucre, portée 1 sans zone : 0) × (1 + sagesse / 100). Une puce est prête à une phase avec la probabilité 1 / max(1, cooldown de base), indépendamment des autres
  * (une puce ne se relance qu'à son cooldown) ; sans recharge (cooldown 0), elle se relance dans le tour jusqu'à `maxUses` fois (-1 : sans
  * limite ; moteur `State.useChip`), sinon une fois. Fiche 211 : à chaque phase, l'ennemi lance ses puces prêtes par soin par PT
  * décroissant (ordre des puces à égalité), autant de fois qu'elles tiennent dans ses PT du prochain tour (`tp`, `nextTurnStats`) ; une
@@ -31,7 +33,7 @@ interface HealOption { readonly heal: number; readonly paid: number; readonly ra
  * attendre Kassbi). Ni critique (× 1,3 occasionnel), ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne
  * compte pas. Ryüku (sagesse 160, 1290bf4) : cure attendue 99-120, observée 105 en moyenne.
  */
-export function healModelOf(chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY): HealModel {
+export function healModelOf(chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false): HealModel {
 	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
 	const options: HealOption[] = []
 	for (const chip of chips) {
@@ -39,8 +41,7 @@ export function healModelOf(chips: readonly Chip[], wisdom: number, tp: number =
 		const base = info.cooldown
 		const cooldown = base !== undefined && Number.isFinite(base) ? base : 0
 		if (cooldown < 0) continue
-		let mean = 0
-		for (const feature of featuresOf(chip)) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
+		const mean = featureSum(chip, selfBits(summoned), Effect.HEAL) * selfLaunchFactor(info)
 		if (!(mean > 0)) continue
 		const maxUses = info.maxUses
 		const uses = cooldown !== 0 || typeof maxUses !== "number" ? 1 : maxUses === -1 ? Number.POSITIVE_INFINITY : maxUses

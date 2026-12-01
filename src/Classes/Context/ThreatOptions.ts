@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCell, ReachableCells } from "./ReachableCells.js"
 import {
-	areaFactor, AreaOffset, areaOffsets, countsEntity, infoOf, mpBoostOf, multipliedTargets, multipliesTargets, ShotCandidate, ShotItem,
-	sortByRatio, strengthBoostOf, TARGET_CASTER, threatCandidate, tpBoostOf
+	areaFactor, AreaOffset, areaOffsets, countsEntity, infoOf, multipliedTargets, multipliesTargets, selfBoostOf, ShotCandidate, ShotItem,
+	sortByRatio, TARGET_CASTER, threatCandidate
 } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
 import { topOf } from "./ThreatOutcome.js"
@@ -64,10 +64,10 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Boost
 		if (!Number.isInteger(cost) || cost <= 0) {
 			continue
 		}
-		const gain = strengthBoostOf(chip, enemy.science ?? 0)
-		const tpGain = tpBoostOf(chip, enemy.science ?? 0)
+		// Sur lui-même, effets qui l'atteignent et facteur du lancer qui l'atteint (`selfBoostOf`, fiche 141).
+		const { strength: gain, tp: tpGain, mp } = selfBoostOf(chip, enemy.science ?? 0, enemy.summoned === true)
 		// Moteur (`EffectBuffMP`, `EffectRawBuffMP`) : PM gagnés arrondis au plus proche, effet par effet.
-		const mpGain = Math.round(mpBoostOf(chip, enemy.science ?? 0))
+		const mpGain = Math.round(mp)
 		if (gain > 0 || tpGain > 0 || mpGain > 0) {
 			candidates.push({ cost, gain, tpGain, mpGain })
 		}

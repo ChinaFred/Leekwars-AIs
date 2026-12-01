@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -95,6 +95,8 @@ export interface ObservedItem<T extends Weapon | Chip> {
 /** Ce que l'on sait d'un ennemi : instantané à l'identification, enrichi par EnemyMemory.update. */
 export class EnemyProfile extends EntityProfile implements LossRecord {
 	readonly maxLife: number
+	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healModelOf`) et de ceux qui le comptent. */
+	readonly summoned: boolean
 	readonly stats: EnemyStats
 	readonly knownWeapons: Weapon[]
 	readonly knownChips: Chip[]
@@ -142,6 +144,7 @@ export class EnemyProfile extends EntityProfile implements LossRecord {
 	constructor(entity: Entity, turn: number) {
 		super(entity, turn)
 		this.maxLife = entity.maxLife
+		this.summoned = entity.summoned === true
 		this.stats = {
 			strength: entity.strength,
 			agility: entity.agility,

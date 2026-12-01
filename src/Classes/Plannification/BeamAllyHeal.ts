@@ -1,13 +1,12 @@
 // @version:5.8
-// file version: 1
-import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+// file version: 2
+import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import type { ReachableCell, ReachableCells } from "../Context/ReachableCells.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import { nextTurnStats } from "../Context/ThreatInputs.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type { BeamEnv } from "./BeamTypes.js"
-import { aidsAlly } from "./BeamVariants.js"
-import { pureHealOf } from "./BookSummon.js"
+import { pureHealOf } from "./BookCatalog.js"
 
 /**
  * Soin qu'un poireau allié soigneur me donne entre deux de mes tours simulés (fiche 136), dans `nextState` après le tour de mes bulbes : même
@@ -55,8 +54,8 @@ export function healReadyAt(heal: AllyHeal, k: number): boolean {
 
 /**
  * Poireaux alliés soigneurs du tour réel, lus une fois par recherche (`BookPlanner.ts`) : poireau allié vivant (ni moi ni un bulbe) dont la zone
- * de l'observation est celle de ce tour (`zoneOf`), avec au moins une puce de soin pur (`pureHealOf`, sa sagesse lue maintenant) qui atteint un
- * poireau allié (`aidsAlly`), payable avec ses PT de son prochain tour (`nextTurnStats`) et prête un jour (`currentCooldownOf`, 30 opérations :
+ * de l'observation est celle de ce tour (`zoneOf`), avec au moins une puce de soin pur dont un soin atteint un poireau allié (`pureHealOf`, sa
+ * sagesse lue maintenant, cibles de ses effets), payable avec ses PT de son prochain tour (`nextTurnStats`) et prête un jour (`currentCooldownOf`, 30 opérations :
  * lue hors de son tour, une valeur ≤ 1 veut dire « prête à son prochain tour »). Aucun quand je suis un bulbe : nos poireaux ne soignent que des
  * poireaux (`BookTurn.ts`, alliés sans invocations ; mesuré : 0 soin sur 19 tours où un bulbe blessé de Kassbi était à portée de Poireautecteur).
  */
@@ -74,8 +73,9 @@ export function allyHealersOf(
 		let tp: number | null = null
 		const heals: AllyHeal[] = []
 		for (const chip of ally.chips ?? []) {
-			const heal = pureHealOf(chip, wisdom)
-			if (!(heal > 0) || !aidsAlly(chip, false)) continue
+			// Ses soins qui atteignent un poireau allié (moi) seuls (`pureHealOf`, fiche 141).
+			const heal = pureHealOf(chip, wisdom, allyBits(false))
+			if (!(heal > 0)) continue
 			tp ??= nextTurnStats(ally).tp
 			const info = infoOf(chip)
 			if (!(info.cost <= tp)) continue
@@ -101,9 +101,8 @@ export function allyHealersOf(
 					for (const from of zone) {
 						const dx = x - from.x
 						const dy = y - from.y
-						const range = Math.abs(dx) + Math.abs(dy)
-						// Il ne lance pas depuis ma case finale (j'y suis) ; portée, motif, puis ligne de vue si la puce l'exige.
-						if (range === 0 || range < info.minRange || range > info.maxRange || !isCellInLaunchPattern(info.launchType, dx, dy)) continue
+						// Il ne lance pas depuis ma case finale (j'y suis) ; portée et motif (`launchAllowed`), puis ligne de vue si la puce l'exige.
+						if ((dx === 0 && dy === 0) || !launchAllowed(info, dx, dy)) continue
 						if (info.needsLos && !lineOfSight(from.cell, cell)) continue
 						bits |= 1 << i
 						break

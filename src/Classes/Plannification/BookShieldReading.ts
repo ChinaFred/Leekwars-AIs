@@ -1,10 +1,7 @@
 // @version:5.8
-// file version: 2
-import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
-import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, TARGET_ALLIES, TARGET_CASTER, TARGET_NON_SUMMONS, TARGET_SUMMONS, areaFactor,
-	areaOffsets, featuresOf, infoOf
-} from "../Context/ShotPlan.js"
+// file version: 3
+import { MODIFIER_ON_CASTER, allyBits, featureReaches, selfBits, selfLaunchFactor } from "../Context/ItemReach.js"
+import { MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, featuresOf, infoOf } from "../Context/ShotPlan.js"
 import { sideOf } from "../Context/Targets.js"
 import { CRITICAL_FACTOR, criticalChanceOf } from "./BookDamage.js"
 import type { ShieldCast, ShieldEffect, ShieldPart, ShieldReading } from "./BookEnemyModel.js"
@@ -17,8 +14,6 @@ const RAW_RELATIVE_SHIELD_ID = 54
 const STEAL_ABSOLUTE_SHIELD_ID = 29
 const VULNERABILITY_ID = 26
 const ABSOLUTE_VULNERABILITY_ID = 27
-/** Zone « alliés » du moteur (`Area.TYPE_ALLIES`) : tous les alliés du lanceur, facteur 1, d'où qu'il la lance (`getPowerForCell`). */
-const AREA_ALLIES = 15
 
 /**
  * Part de bouclier d'un effet actif (moteur `stats.setStat`) : relatif ou absolu, signe (vulnérabilité : bouclier négatif) ; null pour un
@@ -56,35 +51,9 @@ function meanRound(low: number, high: number): number {
 }
 
 /**
- * Facteur de zone d'une puce que l'ennemi lance pour se protéger lui-même (moteur `Attack.getPowerForCell` : 1 − 0,2 × distance au centre) :
- * 1 s'il peut viser sa propre case (portée min 0) ou avec la zone « alliés » ; sinon la case la plus proche que portée et motif permettent
- * et dont la zone le couvre (`areaOffsets`, par distance croissante) ; 0 s'il n'y en a pas.
- */
-function selfAreaFactor(chip: Chip): number {
-	const { minRange: min, maxRange: max, area, launchType } = infoOf(chip)
-	if (!(min > 0) || area === AREA_ALLIES) return 1
-	for (const [dx, dy] of areaOffsets(area)) {
-		const distance = Math.abs(dx) + Math.abs(dy)
-		if (distance >= min && distance <= max && isCellInLaunchPattern(launchType, -dx, -dy)) return areaFactor(distance)
-	}
-	return 0
-}
-
-/**
- * La feature protège-t-elle `target` lancée par un allié à lui (moteur `Attack.filterTarget`) : alliés, le lanceur s'il se protège lui-même
- * (`self`), invocation ou non ? Cibles illisibles (objets factices) : oui.
- */
-function protects(feature: Feature, self: boolean, summoned: boolean): boolean {
-	const targets = feature.targets
-	if (!Number.isInteger(targets)) return true
-	return (targets & TARGET_ALLIES) !== 0 && (!self || (targets & TARGET_CASTER) !== 0) &&
-		(targets & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0
-}
-
-/**
- * Relance de la puce de bouclier `chip` par `caster` sur `target` (fiche 118) : lui-même (`self`, lancée sur sa case ou la plus proche,
- * `selfAreaFactor`) ou un allié à lui (lancée sur la cible, facteur 1). Parts : ses features de bouclier qui l'atteignent (`protects` ; « sur
- * le lanceur », seulement sur lui-même), de durée non nulle, à la valeur espérée du moteur : jet × (1 + résistance du lanceur / 100) (bruts :
+ * Relance de la puce de bouclier `chip` par `caster` sur `target` (fiche 118) : lui-même (`self`, lancée sur sa case ou la plus proche dont la
+ * zone le couvre, `ItemReach.selfLaunchFactor`) ou un allié à lui (lancée sur la cible, facteur 1). Parts : ses features de bouclier qui
+ * l'atteignent (`ItemReach.featureReaches`, fiche 141 : cibles, invocation ou non ; « sur le lanceur », seulement sur lui-même), de durée non nulle, à la valeur espérée du moteur : jet × (1 + résistance du lanceur / 100) (bruts :
  * sans) × facteur de zone × critique (1,3, chance agilité / 1000), arrondi (`meanRound`). Recharge lue `chip.currentCooldownOf(lanceur)`
  * (30 opérations ; absente : 0, prête). Null sans part, si les PT du lanceur (hors de son tour : son total) ne la paient pas, ou si la puce
  * n'a pas été employée : ni son effet sur la cible (`seen`), ni recharge lue > 0 (un ennemi qui porte une puce de bouclier sans la lancer
@@ -105,7 +74,7 @@ function shieldCastOf(chip: Chip, caster: Entity, target: Entity, self: boolean,
 		const onCaster = (modifiers & MODIFIER_ON_CASTER) !== 0
 		const turns = feature.turns
 		summoned ??= target.summoned === true
-		if (onCaster ? !self : !protects(feature, self, summoned)) continue
+		if (!featureReaches(feature, self ? selfBits(summoned) : allyBits(summoned))) continue
 		if (turns === 0 || !Number.isFinite(turns)) continue
 		if (parts === null) {
 			const tp = caster.tp
@@ -114,7 +83,7 @@ function shieldCastOf(chip: Chip, caster: Entity, target: Entity, self: boolean,
 			resistance = caster.resistance || 0
 			critical = criticalChanceOf(caster.agility || 0)
 		}
-		if (!onCaster && factor < 0) factor = self ? selfAreaFactor(chip) : 1
+		if (!onCaster && factor < 0) factor = self ? selfLaunchFactor(infoOf(chip)) : 1
 		const scale = (kind.raw ? 1 : 1 + resistance / 100) * (onCaster ? 1 : factor)
 		if (!(scale > 0)) continue
 		const low = feature.minValue * scale
