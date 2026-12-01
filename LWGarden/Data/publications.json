@@ -1195,5 +1195,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "e5a40ce",
+  "account": "Kassbi",
+  "published_at": 1796162950,
+  "published_at_iso": "2026-12-01T22:09:10Z",
+  "commit": "e5a40cea87ef3ca00c9f557a6a9861c129aff3c5",
+  "committed_at": 1796162685,
+  "subject": "fix(paroles): AIcoleek et PsyKeDiLeek disent leur propre récit",
+  "message": "fix(paroles): AIcoleek et PsyKeDiLeek disent leur propre récit\n\nVersion: Les poireaux AIcoleek et PsyKeDiLeek disent leur propre récit de fin de tour au lieu de celui de Kassbi.\nStratégie: aucun changement de comportement au combat ; seul le récit dit change (les noms réels du site n'étaient pas reconnus : alcoleek, psykedeleek).\nTests: tests/poireautecteur-entry.test.mjs (nouveau cas, noms réels) ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eeQaJt1oXXWL1ft6k",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "e5a40ce",
+  "account": "Kassbinette",
+  "published_at": 1796162971,
+  "published_at_iso": "2026-12-01T22:09:31Z",
+  "commit": "e5a40cea87ef3ca00c9f557a6a9861c129aff3c5",
+  "committed_at": 1796162685,
+  "subject": "fix(paroles): AIcoleek et PsyKeDiLeek disent leur propre récit",
+  "message": "fix(paroles): AIcoleek et PsyKeDiLeek disent leur propre récit\n\nVersion: Les poireaux AIcoleek et PsyKeDiLeek disent leur propre récit de fin de tour au lieu de celui de Kassbi.\nStratégie: aucun changement de comportement au combat ; seul le récit dit change (les noms réels du site n'étaient pas reconnus : alcoleek, psykedeleek).\nTests: tests/poireautecteur-entry.test.mjs (nouveau cas, noms réels) ; npm run typecheck et npm test passent.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6eeQaJt1oXXWL1ft6k",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
