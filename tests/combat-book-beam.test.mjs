@@ -7,7 +7,7 @@ const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf, shieldAt } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
 const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookPlanner.js")
-const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost } = await import("../dist/Classes/Plannification/BookBeam.js")
+const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION, penalizeFleeNoShot, expandTurn, nextPoison, selectTop, bestReadyBoost, ceilingOf } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -402,6 +402,76 @@ test("simulated turn, learned fractions: pruned scoring identical to the built s
 			const share = parts(idle.finalCell)
 			assert.ok(Math.abs(idle.outcome.rate - (share[2] * 0.9 + share[3] * 0.2) / (share[2] + share[3])) < 1e-12, `${label}: ${idle.outcome.rate}`)
 		} else assert.ok(full.every((step) => step.outcome.rate === undefined), label)
+		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
+		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
+	}
+})
+
+// Fiche 131 : ma perte attendue ne dépasse pas mes PV à la fin de mon tour (`TurnOutcome.lossCap`) ; au-delà, c'est la mort, que `deathCost`
+// paie sur l'excès de l'exposition. Exposition 300 à la fraction 0,6 sur 148,6 PV : 148,6 PV attendus, pas 180.
+test("expected loss capped at my HP: the defense term reads my HP when fraction x exposure exceeds them", () => {
+	const w = world()
+	const objective = objectiveOf(w.profile.weights)
+	const none = { damage: 0, heal: 0, shield: 0, exposed: 300, rate: 0.6, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+	assert.ok(Math.abs(objective.score(none) + w.profile.weights.defense * 180) < 1e-9, "sans plafond : 0,6 x 300")
+	assert.ok(Math.abs(objective.score({ ...none, lossCap: 148.6 }) + w.profile.weights.defense * 148.6) < 1e-9, "plafond : mes PV")
+})
+
+// Tours simulés, même monde que la notation élaguée ci-dessus mais à 60 PV : l'exposition (110 à 130, fractions apprises A 0,9, B 0,2)
+// dépasse mes PV, la perte attendue s'arrête à mes PV ; la notation élaguée donne les mêmes étapes que leur construction, en duel aussi
+// (exposé jugé et plafond au facteur de risque 0,5).
+test("simulated turn, expected loss capped at my HP: pruned scoring identical to the built steps, defense term at my HP (fiche 131)", () => {
+	const rates = { 2: 0.9, 3: 0.2, 4: 0.6 }
+	const parts = (cell) => ({ 2: cell.y >= 6 ? 0 : 100, 3: cell.y <= 3 ? 10 : cell.y >= 6 ? 30 : 20, 4: 80 })
+	for (const duel of [null, { accept: 2, riskScale: 0.5, beyond: 1 }]) {
+		const w = world({ life: 60, tp: 12, chips: [cure()], enemies: [[10, 5, 20], [10, 7, 25], [12, 5, 1000]] })
+		const catalog = catalogFor(w.me)
+		const objective = objectiveOf(w.profile.weights)
+		const toZone = (cells) => ({ cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) })
+		const env = () => {
+			const budget = new BookBudget()
+			budget.link(catalog.book)
+			return {
+				me: w.me, catalog, objective, budget, rootMpGain: 0, mover: stayStill, allowRetreat: true, summon: null, duel,
+				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]),
+				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+				lossRateAt: (cell, k, enemies, removed) => {
+					let total = 0
+					let weighted = 0
+					for (const [id, damage] of Object.entries(parts(cell))) {
+						if (damage <= 0 || removed.includes(Number(id))) continue
+						total += damage
+						weighted += damage * rates[id]
+					}
+					return total > 0 ? weighted / total : undefined
+				},
+				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+			}
+		}
+		const state = {
+			cell: w.me.cell, life: 60, tp: 12, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy, i) => ({ enemy, cell: enemy.cell, life: i === 2 ? 0 : enemy.life })),
+			held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const full = []
+		const pruned = []
+		expandTurn(env(), state, 1, full)
+		expandTurn(env(), state, 1, pruned, 5)
+		const label = duel === null ? "no duel" : "duel"
+		const capped = full.filter((step) => step.outcome.lossCap !== undefined)
+		assert.ok(capped.length > 0 && capped.some((step) => step.outcome.damage > 0), `${label}: firing steps whose expected loss reaches my HP`)
+		for (const step of full) {
+			const standing = Math.max(0, 60 + step.restored - (step.outcome.self ?? 0))
+			const loss = objective.expectedLoss(step.outcome.exposed, step.outcome.rate)
+			assert.equal(step.outcome.lossCap, loss > standing ? standing : undefined, `${label} ${step.key}: plafond = mes PV`)
+			const bare = { ...step.outcome, exposed: 0 }
+			delete bare.lossCap
+			const defense = objective.score(step.outcome) - objective.score(bare)
+			assert.ok(Math.abs(defense + w.profile.weights.defense * Math.min(loss, standing)) < 1e-9, `${label} ${step.key}: ${defense}`)
+			// Le plafond d'un groupe (`ceilingOf`, danger nul) ne lit pas de perte attendue.
+			assert.equal(ceilingOf(env(), step), ceilingOf(env(), { ...step, outcome: bare }), `${label} ${step.key}: plafond du groupe`)
+		}
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
 	}
@@ -949,6 +1019,36 @@ test("Kassbi (survival 1): a lethal shot a little better than a safe one stays b
 	for (const step of lethal) assert.ok(Math.abs(step.score - (raw(step) - (1000 + step.outcome.exposed - step.limit))) < 1e-9, step.key)
 	const first = run.result.best.steps[0]
 	assert.ok(!first.lethal && first.outcome.damage > 0, "the safe shot is played")
+})
+
+// Fiche 132. Je suis un bulbe (`summoned`) : ma vie a un prix, ce que je vaux encore pour mon invocateur (`bulbLifeValue`, ses PV manquants
+// et sa force, avec les poids de MON objectif) × le risque mesuré d'en mourir (`BULB_DEATH_RISK`). Tout est mortel (danger 1 000, 0 PM) : le
+// premier tour mortel de l'enchaînement paie cette perte attendue, une fois ; le tour suivant, mortel lui aussi, ne la paie plus et compte à
+// la chance d'être encore en vie (1 − risque). Avant : survie 0, la mort ne coûtait rien ; à survie 1, elle coûtait 1 000 + excès à chaque tour.
+test("a bulb's death costs what it is still worth x the risk, once per chain; the next turn weighs the chance of being alive (fiche 132)", async () => {
+	const { BULB_DEATH_RISK, bulbLifeValue, bulbWorthOf, lifeWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+	const { bulbModelOfEntity } = await import("../dist/Classes/Plannification/BookSummon.js")
+	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
+	const w = world({ mp: 0, life: 100, chips: [rock(), cure()], danger: () => 1000 })
+	const summoner = { id: 9, name: "Kassbi", life: 500, maxLife: 800, strength: 100, agility: 0, tp: 10, maxTP: 10, weapons: [gun()], chips: [], effects: [] }
+	Object.assign(w.me, { summoned: true, summoner })
+	w.profile = new LeekProfile(BULB_WEIGHTS)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill })
+	const objective = objectiveOf(w.profile.weights)
+	const value = bulbLifeValue(bulbWorthOf(bulbModelOfEntity(w.me)), lifeWeights(objective), {
+		missing: 300, force: 100, damage: 2 * 20 * 2, hasBulb: false, enemyLife: 1000
+	})
+	assert.ok(value > 0, `what the bulb is still worth: ${value}`)
+	const cost = BULB_DEATH_RISK * value
+	assert.ok(run.result.depth === 2 && run.result.beam.length > 0, "two simulated turns")
+	for (const node of run.result.beam) {
+		const [one, two] = node.steps
+		assert.ok(one.lethal && two.lethal, "every turn is lethal")
+		assert.ok(Math.abs(one.score - (objective.score(one.outcome) - cost)) < 1e-9, `turn 1 pays its death once: ${one.score}`)
+		assert.ok(Math.abs(two.score - objective.score(two.outcome)) < 1e-9, `turn 2 does not pay it again: ${two.score}`)
+		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - BULB_DEATH_RISK) * two.score
+		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn 2 at the chance of being alive: ${node.score} vs ${expected}`)
+	}
 })
 
 // Tous les tours mortels : le poids de survie départage. Kamikaze : le tir ; survie 1 : le bouclier qui expose le moins.

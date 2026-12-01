@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -73,13 +73,18 @@ export const PROGRESS = {
 } as const
 
 /**
- * Survie (`survival`) : poids du coût de mort d'un tour mortel, retranché de son score (`deathCost`, `BookObjective.ts` : poids ×
- * (`LETHAL_PENALTY` 1 000 + excès de l'exposé sur ma limite), fiche 129) ; aucun tri à part du score.
+ * Survie (`survival`) : poids du coût de mort d'un tour mortel, retranché de son score (`deathCost`, `BookObjective.ts`, fiche 129) : poids ×
+ * ce que vaut ma vie. Un poireau : `LETHAL_PENALTY` 1 000 + excès de l'exposé sur ma limite, à chaque tour mortel. Un bulbe (fiche 132) : ce
+ * qu'il vaut encore (sa valeur moyenne avec ses poids, sans leurre) × le risque mesuré d'en mourir (0,24), au premier tour mortel de
+ * l'enchaînement, les tours suivants pesés par la chance d'être encore en vie. Aucun tri à part du score.
  */
 export const SURVIVAL = {
-	/** La mort ne coûte rien : le score seul décide, un soutien sous un danger qui peut me tuer reste permis (bulbes). */
+	/** La mort ne coûte rien : le score seul décide, un soutien sous un danger qui peut me tuer reste permis. */
 	kamikaze: 0,
-	/** Un tour mortel perd au moins 1 000 points : un plan sûr passe devant, sauf écart de score plus grand. */
+	/**
+	 * Ma mort coûte ce que vaut ma vie. Poireau : un tour mortel perd au moins 1 000 points, un plan sûr passe devant sauf écart de score plus
+	 * grand. Bulbe : un soin ou une protéine sur l'allié paie le risque de mourir, un pas ou un caillou non.
+	 */
 	important: 1
 } as const
 

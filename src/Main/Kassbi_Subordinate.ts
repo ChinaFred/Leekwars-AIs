@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -31,7 +31,7 @@ const leekProfile = new LeekProfile({
 /**
  * Profil des bulbes invoqués (ils jouent le même livre, `Team/BulbTurn.ts`) : `BULB_WEIGHTS` (`BookObjective.ts`), soutien qui frappe
  * quand il peut. Soin et boost d'un poireau allié comptent double ou plus, l'attaque et la mise à mort moins de la moitié de Kassbi ;
- * leur propre danger et leur survie ne comptent pas (`survival` 0 : un tour mortel ne leur coûte rien, le score seul décide, fiche 129).
+ * leur propre danger ne compte pas ; un tour mortel leur coûte ce qu'ils valent encore × le risque d'en mourir (survie importante, fiche 132).
  */
 const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 74
+// file version: 76
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -17,12 +17,12 @@ import {
 	AllyAid, AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState,
 	SummonEnv, TurnStep, Zone, allyAidsOf, bestReadyBoost, runBeam
 } from "./BookBeam.js"
-import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
-import { SummonValue, ValueWeights, bulbWorthOf, summonValue, valueWeights } from "./BookSummonValue.js"
+import { BulbAid, BulbModel, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
+import { BULB_DEATH_RISK, SummonValue, ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, summonValue, valueWeights } from "./BookSummonValue.js"
 import { FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
-import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
+import { allyBoostGain, allyBoostValue, allyTp, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { Buff, catalogFor, currentCooldownOf } from "./BookCatalog.js"
@@ -33,7 +33,7 @@ import {
 	EnemyMover, HealingPart, KnownDanger, MovedEnemy, ShieldCast, ShieldEffect, ShieldPart, ShieldReading, advanceToward, advanceTowardMe,
 	advanceSteps, followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt
 } from "./BookEnemyModel.js"
-import { BookObjective, OrderKind, objectiveOf } from "./BookObjective.js"
+import { BookObjective, LifeValue, OrderKind, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { netDamage } from "./TacticalScore.js"
@@ -329,8 +329,9 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
  * jamais moi) à leur case, leurs PV et leurs boucliers du tour réel. Prix d'un PV perdu, en points de mon score : poireau, le poids du soin
  * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), sa valeur moyenne avec mes poids (`summonValue`,
  * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`, à sa
- * fraction apprise `rate`, fiche 116), ma force et ses boosts actifs, mes dégâts par tour à cette force (`damageAt`), un autre bulbe vivant
- * du même invocateur (rendements décroissants), les PV des ennemis visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
+ * fraction apprise `rate`, fiche 116 ; au plus mes PV, fiche 131), ma force et ses boosts actifs, mes dégâts par tour à cette force
+ * (`damageAt`), un autre bulbe vivant du même invocateur (rendements décroissants), les PV des ennemis visés (`enemyLife`). Mes bulbes gardent
+ * le modèle de l'état (`rootBulbs`).
  */
 function friendsOf(
 	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, rate: number | undefined, enemyLife: number,
@@ -353,7 +354,7 @@ function friendsOf(
 			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
 			const owner = entity.summoner?.id
 			const value = summonValue(bulbWorthOf(model), weights, {
-				missing: Math.max(0, me.maxLife - me.life), taken: objective.expectedLoss(danger, rate), force, boosted, damage: damageAt(force),
+				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force),
 				hasBulb: summoned.some((other) => other.id !== entity.id && owner !== undefined && other.summoner?.id === owner), enemyLife
 			})
 			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
@@ -363,6 +364,27 @@ function friendsOf(
 			shield: { relative: entity.relativeShield || 0, absolute: entity.absoluteShield || 0 }, price
 		}
 	})
+}
+
+/**
+ * Ce que vaut la vie du bulbe `bulb` (fiche 132, `BeamEnv.death`, `SimBulb.death`) : ce qu'il vaut encore avec les poids de SON objectif
+ * (`lifeWeights`), lu sur son invocateur `summoner` (`bulbLifeValue` : ses PV manquants, sa force et ses dégâts par tour à cette force, un autre
+ * bulbe vivant du même invocateur parmi `friends`, les PV des ennemis `enemies`), et le risque mesuré d'en mourir sur une case mortelle
+ * (`BULB_DEATH_RISK`). Même règle à son vrai tour (je suis le bulbe) et à son tour simulé par son invocateur (je suis l'invocateur).
+ * Invocateur mort ou inconnu : rien de lui (il reste le caillou).
+ */
+function bulbLifeOf(
+	bulb: Entity, model: BulbModel, summoner: Entity | null, objective: BookObjective, enemies: readonly Entity[], friends: readonly Entity[]
+): LifeValue {
+	const owner = summoner !== null && summoner.life > 0 ? summoner : null
+	const force = owner === null ? 0 : owner.strength || 0
+	const value = bulbLifeValue(bulbWorthOf(model), lifeWeights(objective), {
+		missing: owner === null ? 0 : Math.max(0, owner.maxLife - owner.life), force,
+		damage: owner === null ? 0 : allyTurnDamage(owner, force, allyTp(owner), owner.agility || 0),
+		hasBulb: owner !== null && friends.some((other) => other.id !== bulb.id && other.life > 0 && isAllySummon(other) && other.summoner?.id === owner.id),
+		enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0)
+	})
+	return { value, risk: BULB_DEATH_RISK }
 }
 
 /**
@@ -475,6 +497,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Invocation (`BookSummon.ts`) : seulement avec une puce d'invocation ; sans elle, aucun appel d'API et faisceau inchangé. Bulbe
 	// modélisé par les données officielles de la puce (`bulbStats`, `bulbChips`) ; mes bulbes sur le terrain jouent dans l'état simulé.
 	const summonChips = catalog.chips.filter(isSummonChip)
+	// Objectif des bulbes (profil des bulbes, sinon le mien) : leurs tours simulés et ce que vaut leur vie ; seulement avec une puce d'invocation.
+	const bulbObjective = summonChips.length === 0 ? objective : objectiveOf((options.bulbProfile ?? profile).weights)
 	const summonOptions: SummonOption[] = []
 	const summonNotes: string[] = []
 	let rootBulbs: SimBulb[] = []
@@ -490,8 +514,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		// Limite du moteur : invocations vivantes de toute l'équipe (`isAllySummon`) ; seuls mes bulbes (`summoner`) jouent dans le modèle.
 		const summons = Fight.getAllies().filter((ally) => isAllySummon(ally) && ally.life > 0)
 		slots = limit - summons.length
-		rootBulbs = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id)
-			.map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
+		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel avec les poids des bulbes : son coût de mort simulé.
+		rootBulbs = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => {
+			const model = bulbModelOfEntity(entity)
+			return { ...simBulbOf(entity, model), death: bulbLifeOf(entity, model, me, bulbObjective, enemies, summons) }
+		})
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -725,7 +752,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return value
 		},
 		world: {
-			lineOfSight, tick: (units) => budget.tick(units), objective: objectiveOf((options.bulbProfile ?? profile).weights),
+			lineOfSight, tick: (units) => budget.tick(units), objective: bulbObjective,
 			move: (from, to, mp) => {
 				const id = (from.id * 4096 + to.id) * 128 + mp
 				let cell = bulbMoves.get(id)
@@ -766,8 +793,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	const advanceOf = options.advanceOf
+	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
+	const death = isAllySummon(me) ? bulbLifeOf(me, bulbModelOfEntity(me), me.summoner ?? null, objective, enemies, Fight.getAllies()) : undefined
 	const env: BeamEnv = {
-		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
+		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
@@ -861,8 +890,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
  * Danger de la case finale du plan retenu, ennemi par ennemi (relevé de la perte attendue, fiche 116) : part de chaque ennemi (`partsAt`),
  * poireau ou invocation (`Entity.summoned`, classe `Bulb`), puis le danger retenu (`TurnStep.danger` : parts des morts retirées, coffres
  * compris), l'exposition (`TurnOutcome.exposed`, sous mes boucliers) et la perte attendue (`expectedLoss`, à la fraction apprise de la case,
- * `TurnOutcome.rate`). Le jeu ne nomme pas l'auteur d'un coup instantané (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se
- * relèvent hors ligne, dans `fight.json`.
+ * `TurnOutcome.rate`, au plus mes PV : `TurnOutcome.lossCap`). Le jeu ne nomme pas l'auteur d'un coup instantané
+ * (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se relèvent hors ligne, dans `fight.json`.
  */
 function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: readonly Entity[], objective: BookObjective): string {
 	const shares = parts.map((part) => {
@@ -871,7 +900,8 @@ function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: read
 		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}`
 	})
 	return `[Book] danger by enemy at ${step.finalCell.id}: ${shares.length === 0 ? "none" : shares.join(", ")}; ` +
-		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, loss ${objective.expectedLoss(step.outcome.exposed, step.outcome.rate).toFixed(1)}`
+		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, ` +
+		`loss ${(step.outcome.lossCap ?? objective.expectedLoss(step.outcome.exposed, step.outcome.rate)).toFixed(1)}`
 }
 
 /**

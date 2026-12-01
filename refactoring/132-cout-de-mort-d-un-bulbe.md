@@ -10,7 +10,7 @@ depend_de: [129, 131]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 132 · Un bulbe ne meurt plus pour rien : sa mort coûte ce qu'il vaut encore
 

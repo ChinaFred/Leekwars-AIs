@@ -62,7 +62,9 @@ test("bulbs: support weights, a hurt ally's heal beats a shot, an intact ally's 
 	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 	assert.ok(BULB_WEIGHTS.allyHeal > BULB_WEIGHTS.attack * 2 && BULB_WEIGHTS.allyBoost > BULB_WEIGHTS.attack)
 	assert.ok(BULB_WEIGHTS.attack > 0 && BULB_WEIGHTS.attack < DEFAULT_PLAN_WEIGHTS.attack)
-	assert.deepEqual([BULB_WEIGHTS.selfHeal, BULB_WEIGHTS.defense, BULB_WEIGHTS.survival], [0, 0, 0])
+	assert.deepEqual([BULB_WEIGHTS.selfHeal, BULB_WEIGHTS.defense], [0, 0])
+	// Fiche 132 : sa mort coûte ce qu'il vaut encore × le risque d'en mourir (`deathCost`, `LifeValue`), en entier (avant : 0, rien).
+	assert.equal(BULB_WEIGHTS.survival, 1)
 	const base = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 	const objective = objectiveOf(BULB_WEIGHTS)
 	const shot = objective.score({ ...base, damage: 20 })

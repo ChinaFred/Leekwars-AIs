@@ -10,7 +10,7 @@ depend_de: [116]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 131 · Avec la perte attendue apprise, une chaîne qui tire ne perd plus devant une fuite sans tir
 
