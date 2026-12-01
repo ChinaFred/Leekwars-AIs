@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -30,7 +30,7 @@ export const KILL = {
 export const DEFENSE = {
 	/** Un PV perdu vaut un point de dégât : je ne m'expose que si le tir le paie. */
 	normal: 1,
-	/** Mon danger ne compte pas : je me place pour frapper ou soutenir, sans me cacher (un tour mortel reste écarté s'il existe un autre plan). */
+	/** Mon danger ne compte pas : je me place pour frapper ou soutenir, sans me cacher (un tour mortel ne coûte que selon `survival`). */
 	indifferent: 0
 } as const
 
@@ -73,12 +73,12 @@ export const PROGRESS = {
 } as const
 
 /**
- * Survie (`survival`) : multiplicateur de la pénalité d'un tour mortel. Il ne départage que des plans tous mortels : un tour mortel n'est
- * jamais choisi s'il existe un plan qui ne l'est pas (`BookBeam.ts`).
+ * Survie (`survival`) : poids du coût de mort d'un tour mortel, retranché de son score (`deathCost`, `BookObjective.ts` : poids ×
+ * (`LETHAL_PENALTY` 1 000 + excès de l'exposé sur ma limite), fiche 129) ; aucun tri à part du score.
  */
 export const SURVIVAL = {
-	/** Entre plans tous mortels, la mort certaine ne coûte rien : le plus de dégâts l'emporte. */
+	/** La mort ne coûte rien : le score seul décide, un soutien sous un danger qui peut me tuer reste permis (bulbes). */
 	kamikaze: 0,
-	/** Entre plans tous mortels, le moins exposé l'emporte. */
+	/** Un tour mortel perd au moins 1 000 points : un plan sûr passe devant, sauf écart de score plus grand. */
 	important: 1
 } as const
