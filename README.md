@@ -20,7 +20,8 @@ Point d'entrée : `turn()` dans [`src/Main/Kassbi_Book.ts`](src/Main/Kassbi_Book
 3. **Exécution** : le plan est affiché en entier avant la première action, puis chaque action est revérifiée
    (PT, portée, cooldown) ; une puce refusée est sautée, l'échec du boost de PM ou de l'approche arrête le plan, sans
    second plan.
-4. **Après le plan** : arme équipée au tour 1, puis lignes `Operations:` et `RAM:` de fin de tour.
+4. **Après le plan** : arme équipée au tour 1, puis ligne `Operations:` de fin de tour (pas de RAM : sa lecture coûte au moteur
+   un parcours du tas que les opérations ne paient pas).
 
 Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.md](docs/strategies.md).
 

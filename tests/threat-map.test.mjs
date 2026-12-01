@@ -1527,8 +1527,7 @@ test("turn() builds the threat map, logs one short [Threat] line before TURN END
 	assert.equal(map.size, 23)
 	assert.equal(map.maxDanger, 15) // 5 PT vus / coût 3 = 1 tir × 15
 	assert.equal(debugLogs.some((entry) => entry.includes("observeThreatMap")), false)
-	assert.equal(lines.at(-2), "Operations: 0/0 (0.0%)")
-	assert.equal(lines.at(-1), "RAM: 0/0 (0.0%)")
+	assert.equal(lines.at(-1), "Operations: 0/0 (0.0%)")
 })
 
 test("turn() still plays and logs reachable cells when the threat map fails, and reports the error", async () => {

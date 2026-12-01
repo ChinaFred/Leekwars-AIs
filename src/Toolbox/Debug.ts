@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { isLogEnabled, log, LOG_CONTEXT } from "./Logger.js"
 
 /**
@@ -74,10 +74,13 @@ export function formatOperationsLine(operations: number | null | undefined, maxO
 }
 
 /**
- * Journalise les opérations du tour. `System.operations` est remis à zéro à chaque tour (doc officielle :
- * « opérations utilisées depuis le début du tour »), donc la valeur lue en fin de tour est celle du tour.
+ * Journalise les opérations du tour : dernière ligne du tour du poireau. `System.operations` est remis à zéro à chaque tour (doc
+ * officielle : « opérations utilisées depuis le début du tour »), donc la valeur lue en fin de tour est celle du tour.
  * Le log lui-même consomme quelques opérations : le total inclut tout sauf ce log. Ne lève jamais
  * (System absent ou incomplet : 0/0 (0.0%)).
+ * Aucune ligne de RAM (fiche 313) : lire `System.usedRAM` fait parcourir au moteur tout le tas du contexte (`PolyglotEntityAI.getUsedRAM`,
+ * « ~2 ms par Mo », 126 à 163 Mo en J6) pour 1 opération ; ce calcul que les opérations ne paient pas compte dans le budget de 15 s par
+ * combat (`chargeUnexplainedTime`) dont l'épuisement neutralise l'IA et tous ses bulbes jusqu'à la fin du combat (`too_much_ops`).
  */
 export function logTurnOperations(): void {
 	try {
@@ -130,36 +133,6 @@ export function logBulbOperations(entry: number): void {
 		const max = typeof System === "undefined" ? 0 : System.maxOperations
 		const leaderEnd = leekTurnEnd !== null && leekTurnEnd.turn === Fight.turn ? leekTurnEnd.operations : null
 		log(() => formatBulbOperationsLine(Fight.me.id, entry, end, max, leaderEnd), LOG_CONTEXT.OPERATIONS, { essential: true })
-	} catch (_error) {
-		// Un log de diagnostic ne doit jamais interrompre le tour.
-	}
-}
-
-/** Ligne de log pure de la RAM, ex. `RAM: 1234/50000 (2.5%)` : valeurs brutes de `System`, puis pourcentage à une décimale. */
-export function formatRamLine(usedRam: number | null | undefined, maxRam: number | null | undefined): string {
-	const used = typeof usedRam === "number" && Number.isFinite(usedRam) ? usedRam : 0
-	const max = typeof maxRam === "number" && Number.isFinite(maxRam) ? maxRam : 0
-	return `RAM: ${used}/${max} (${operationsPercentage(used, max).toFixed(1)}%)`
-}
-
-/**
- * Journalise la RAM en fin de tour, juste après la ligne des opérations (`logTurnOperations`) : brut `utilisée/max` et
- * pourcentage. Même contexte `OPERATIONS` (coût du tour). Ne lève jamais (System absent ou incomplet : 0/0 (0.0%)).
- */
-export function logTurnRam(): void {
-	try {
-		if (!isLogEnabled(LOG_CONTEXT.OPERATIONS)) {
-			return
-		}
-		let usedRam: number | undefined
-		let maxRam: number | undefined
-		try {
-			usedRam = System.usedRAM
-			maxRam = System.maxRAM
-		} catch (_error) {
-			// System indisponible (hors jeu) : valeurs par défaut.
-		}
-		log(formatRamLine(usedRam, maxRam), LOG_CONTEXT.OPERATIONS)
 	} catch (_error) {
 		// Un log de diagnostic ne doit jamais interrompre le tour.
 	}

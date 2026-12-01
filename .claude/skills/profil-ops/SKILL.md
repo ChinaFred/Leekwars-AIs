@@ -12,8 +12,8 @@ correction, pas le coût. La seule mesure réelle vient des logs de combat.
 
 Lignes que le journal écrit à chaque tour (contexte `OPERATIONS`, sauf mention) :
 
-- Fin de tour : `Operations: <utilisées>/<max> (<x>%)` (`logTurnOperations`, `src/Toolbox/Debug.ts`), puis
-  `RAM: <utilisée>/<max> (<x>%)` (`logTurnRam`, même fichier).
+- Fin de tour : `Operations: <utilisées>/<max> (<x>%)` (`logTurnOperations`, `src/Toolbox/Debug.ts`). Plus de ligne `RAM:` depuis
+  la fiche 313 : lire `System.usedRAM` fait parcourir le tas au moteur, calcul non payé qui use son budget de 15 s par combat.
 - Observation : `[Observe] ops: memory <a>, reachable <b>, threat <c>` (`observeTurn`, `src/Brain/TurnObservation.ts`) :
   mémoire des ennemis et coffres, zone atteignable, carte de danger.
 - Faisceau (contexte `PLANNING`) : `[Book] ops: prepare <n>, beam <n> (units are not ops), levels <k>:<nœuds>n/<ops>`
