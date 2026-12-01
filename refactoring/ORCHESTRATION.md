@@ -25,8 +25,15 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.2 est déployé** : `Master
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
   J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
-- **Vague en cours :** ENN 215 et FSC 128. Ensuite (J6) : EQP 310 (niveaux nommés) puis 308 (ordres combinés au profil) ; FSC 129
-  (rang mortel selon `survival`) puis 130 (Poireautecteur). Puis 302 commit 2 (poireaux) et 116 passe 2 (question 6).
+- **J6 en cours** : 308 intégrée (`16ee2d9`, 0 tour de Kassbi changé au banc sur J5.1) ; EQP 302 commit 2 (plus de filtre de cible :
+  l'objectif de la 308 le remplace pour les bulbes) et FSC 116 passe 2 (perte attendue apprise par ennemi) lancées. Déploiement de J6
+  seulement après les combats de J5.2.
+- **Questions des agents à poser à l'éleveur, une à une** : 310 (noms `SHIELD.inclus`, `ATTACK.appoint`) ; 129 Q1 (survie du bulbe :
+  0 gardé ; coût exact « mort comptée une fois par enchaînement » à écrire) et Q2 (conditions « non mortel » restantes) ; 308 Q1 (protéine
+  d'un bulbe quand Kassbi prévoit la sienne : valeur des PT épargnés), Q2 (collatéral payé aussi par Kassbi), Q3 (objectif « protéger » :
+  bouclier d'allié), Q4 (facteur 1,5 à caler sur les combats) ; 130 Q1 (boosts dans la zone de soutien : progrès pesé par zone), Q2
+  (au-delà des tours annoncés), Q3 (soin ennemi partagé entre alliés), Q4 (bulbes moins près d'un Kassbi indemne) ; 128 Q1 (prix d'un PV
+  de bulbe : valeur / PV, 0,09 avec plusieurs bulbes).
 - **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
   (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
   modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
