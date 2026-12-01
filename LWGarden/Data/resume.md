@@ -5,14 +5,15 @@ Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ;
 ## bc1df04 — docs(profil): niveaux de survie selon le coût de mort, version J5.2
 Compte Kassbi, publié le 2026-12-01T01:06:52Z.
 Stratégie : depuis J5.1 : livre : le risque de mourir est un coût du score pesé par la survie du profil (`deathCost`), sans tri « non mortel d'abord » ; bulbes (survie kamikaze 0) : rejeu de J5.1, casques sur soi 8 -> 0, bandages sur un allié 69 -> 78, protéines 67 -> 70, fins de tour sur case mortelle 30 -> 73 (129) ; mes coups de zone (éclair) comptent les dégâts sur mes alliés et mes bulbes, perte sûre au prix d'un PV ami (128) ; chaque poireau annonce les dégâts prévus de sa chaîne et un boost sur lui vaut ces dégâts, 0 s'il ne tire pas (rejeu : boosts sur Poireautecteur 31 -> 3) ; la zone de soutien ne garde que le soin d'un allié blessé (lignes « exposed » 63 -> 0) ; le soin de soi n'est crédité que sur les PV manquants réels (Poireautecteur à 0 PT dans le danger 20 -> 7) (130). Sans effet de jeu : collatéral des zones ennemies calculé à la demande (215, lu par la fiche 308 de J6) ; poids du profil en niveaux nommés (310, SURVIVAL.kamikaze, ALLY_HEAL.prioritaire...). Banc de rejeu sur les états de J5.1 (cumulé depuis ad5441b) : tour 1 changé dans 33 des 269 états (12,3 %), 4 sur 163 à mémoire fidèle ; Kassbi et Poireautecteur, fiche 129 seule : 17 sur 761 sur J3 à J5.1, tous avec un bulbe vivant. Coût modélisé : 128 +0,6 % en médiane, 129 x0,995, 130 Poireautecteur +1,8 % au total.
-Combats : 8 — 6 victoires, 2 défaites, 0 nuls (75 % de victoires), 0 sans logs.
+Combats : 22 — 18 victoires, 2 défaites, 2 nuls (82 % de victoires), 0 sans logs.
 Par poireau :
-- Kassbi : 7 combats — 5 victoires, 2 défaites, 0 nuls (71 % de victoires).
+- Kassbi : 17 combats — 15 victoires, 2 défaites, 0 nuls (88 % de victoires).
+- Kassbi + Poireautecteur : 4 combats — 2 victoires, 0 défaites, 2 nuls (50 % de victoires).
 - Poireautecteur : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
-Ops : pic maximal 94 % (combat 55154096), médiane des pics 89 %.
-Ressources : 91 tours joués, 17 sans aucune action payante (19 %), 25 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 28 % inutilisés sur 624 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55154089 (4/13, victoire), 55154093 (4/13, défaite), 55154090 (4/20, défaite), 55154091 (2/12, victoire), 55154083 (2/13, victoire).
+Ops : pic maximal 97 % (combat 55154153), médiane des pics 88 %.
+Ressources : 550 tours joués, 185 sans aucune action payante (34 %), 35 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 48 % inutilisés sur 3972 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55154153 (70/99, nul), 55154146 (72/142, nul), 55154151 (9/26, victoire), 55154089 (4/13, victoire), 55154093 (4/13, défaite).
 
 Défaites :
 - 55154090 : 9 tours · vs ThePoireauKiller · pic ops 90 %
