@@ -102,6 +102,27 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J6 (1er décembre, agent `stratege`)
+
+24 combats (20 seul : 10 V, 9 D, 1 N ; 4 d'éleveur : 2 V, 1 D, 1 N ; archive `ce180e9`). Corrigé par le talent : 10,5 gagnés pour 13,6
+attendus (z ≈ −2,0), mais **aucune régression dans les décisions** : au rejeu, J5.2 prend la même décision que J6 dans 122 des 123 tours de
+Kassbi des 9 défaites (le tour différent penche pour J6) ; la défaite d'éleveur vient de l'usure. Causes : adversaires plus forts (talent
+médian 609 contre 468 ; SpaceGame à 919 et 923), adversaires soigneurs et protégés, et **deux nuls dus à un arrêt de l'IA**.
+- **Panne `too_much_ops`** (55163980 T51, Kassbi ; 55164010 T56, un bulbe) : après elle, Kassbi et ses bulbes ne jouent plus jusqu'à la fin
+  (3 cas sur 3, avec 55129193 en J4) ; le compteur lu par l'IA ne l'annonçait pas (56,6 % pour Kassbi). 55164010 : victoire probable perdue.
+  Depuis J4 (bulbes qui cherchent leur plan) : 3 pannes sur 6 combats où Kassbi joue après le tour 48 (0 sur 9 avant). Quota du journal
+  atteint vers 490 000 caractères : fin des combats longs non journalisée.
+- **Ce que J6 visait, atteint** : Poireautecteur soigne Kassbi 16,8 PV par tour (2,5), à 6 cases ou moins de Kassbi blessé dans 64 % des tours
+  (20 %), PT employés 14,8 % (6,9 %) ; bulbes : morts après un tour vide 4,1 % des tours (10 %), soutien de Kassbi 0,61 par tour (0,38),
+  20 % des dégâts ennemis absorbés (13,5 %), plus de protéine en double ; casques sur soi 18 en 757 tours (PT sans autre usage) ; a priori de
+  la 116 juste (0,488 seul, 0,290 à deux).
+- Coupures de Kassbi seul 5,4 → 11,1 %, concentrées dans 4 combats (8 à 10 bulbes ennemis) ; fin de tour médiane 62 → 66 %.
+
+Failles : (1) **panne `too_much_ops`** (budget, pas score) : relire le moteur (ce qui s'exécute après le tour invité, l'invocation), journal
+sous budget par combat, recherche minimale pour un bulbe dès le 2e de la manche tant que la cause est inconnue ; (2) **le 2e bulbe ne vaut
+que son caillou** (`summonValue`, `first = !facts.hasBulb`) alors qu'il soigne 93 PV en moyenne ; caillou compté sans le bouclier de la cible.
+Recommandation : garder J6 ; corriger 1, puis 2.
+
 ## Analyse des combats de J5.2 (1er décembre, agent `stratege`)
 
 22 combats (17 seul : 15 V, 2 D ; 4 d'éleveur : 2 V, 2 nuls ; 1 de Poireautecteur seul ; archive `6f4162d`). Kassbi seul 15 V pour 12,6
