@@ -893,3 +893,6 @@ _apres("130", id="131", slug="tir-perdu-avec-la-perte-apprise", couloir="FSC", p
 _apres("131", id="132", slug="cout-de-mort-d-un-bulbe", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Un bulbe ne meurt plus pour rien : sa mort coûte ce qu'il vaut encore",
 	par="Non : même couloir, une fiche à la fois.", dep=["129", "131"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- J6 déployé (308, 302, 116, 311, 312, 131, 132)
+for _i in ("311", "312", "131", "132"):
+	_fiche(_i)["etat"] = "fait"

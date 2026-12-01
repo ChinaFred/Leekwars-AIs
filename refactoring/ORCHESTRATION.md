@@ -5,8 +5,8 @@ Dernière mise à jour : 30 novembre 2026, au déploiement de J5.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.2 est déployé** : `Master` = `bc1df04` puis sa publication, tag
-`leek-20261201-0106` (1er décembre, 14 IA mises à jour, 2 créées : `BookFriendlyFire.ts`, `WeightLevels.ts`).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J6 est déployé** : `Master` = `fc4719c` puis sa publication `76e2481`, tag
+`leek-20261201-0916` (1er décembre, 20 IA mises à jour, `BulbObjectives.ts` créée).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.2 est déployé** : `Master
 | J5 | `ccd531f` | Tout depuis J4 : 118, 212, 213, 126 (305 reportée : analyse de J4 pas encore rendue) | **Déployé le 30 novembre** (`leek-20261130-2051`, 10 IA mises à jour) ; jamais joué, remplacé par J5.1 |
 | J5.1 | `ad5441b` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **Déployé le 30 novembre** (`leek-20261130-2205`, 26 IA mises à jour) ; combats à jouer |
 | J5.2 | `bc1df04` | J5.1 + 215, 128, 310, 129, 130 | **Déployé le 1er décembre** (`leek-20261201-0106`) ; banc cumulé sur J5.1 : 33 des 269 états changés ; combats à jouer |
-| J6 (prévu) | — | 308 et 302 (commit 2), 116 passe 2 (question 6, à poser avec les données de J4) | Ordre recommandé, suivi par l'éleveur (30 novembre) |
+| J6 | `fc4719c` | J5.2 + 308, 302 commit 2, 116 passe 2, 311, 312, 131, 132 | **Déployé le 1er décembre** (`leek-20261201-0916`) ; banc sur J5.2 : 6 des 280 états changés ; combats à jouer |
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
   J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
