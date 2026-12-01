@@ -942,3 +942,6 @@ _apres("138", id="139", slug="cout-du-niveau-1-par-cible", couloir="FSC", prio="
 _apres("313", id="314", slug="zone-soin-recu", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche",
 	par="Non : part de la branche de la 138.", dep=["136", "137", "138"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- J8 intégré (138, 139, 314)
+for _i in ("138", "139", "314"):
+	_fiche(_i)["etat"] = "fait"

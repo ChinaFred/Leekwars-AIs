@@ -10,7 +10,7 @@ depend_de: [135, 137]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 139 · Le coût du niveau 1 quand des invocations presque mortes deviennent des cibles : mesurer par cible, puis réduire sans changer le choix
 

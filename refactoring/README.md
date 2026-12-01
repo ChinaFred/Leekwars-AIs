@@ -118,8 +118,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [134](134-decoupage-des-gros-fichiers-du-livre.md) | Découper les gros fichiers du livre (BookBeam, BookPlanner, CombatBook) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 133 | L | fait |
 | [135](135-garde-de-budget-du-livre.md) | La garde de budget du livre contrôle chaque étape et réserve la fin du tour | P1 | Opus | `xhigh` | non | 134 | M | fait |
 | [137](137-progres-pese-par-zone.md) | Le progrès en marche est pesé par zone : chaque pas compte vers ce que chaque zone rapporte | P1 | Opus | `xhigh` | non | 126, 312, 135 | M | fait |
-| [138](138-progres-sur-une-etape-qui-tire.md) | Le progrès compte aussi sur une étape qui tire : à score égal, Kassbi ne recule plus après ses tirs sans raison | P1 | Opus | `xhigh` | non | 137 | S | à faire |
-| [139](139-cout-du-niveau-1-par-cible.md) | Le coût du niveau 1 quand des invocations presque mortes deviennent des cibles : mesurer par cible, puis réduire sans changer le choix | P1 | Opus | `xhigh` | oui | 135, 137 | M | à faire |
+| [138](138-progres-sur-une-etape-qui-tire.md) | Le progrès compte aussi sur une étape qui tire : à score égal, Kassbi ne recule plus après ses tirs sans raison | P1 | Opus | `xhigh` | non | 137 | S | fait |
+| [139](139-cout-du-niveau-1-par-cible.md) | Le coût du niveau 1 quand des invocations presque mortes deviennent des cibles : mesurer par cible, puis réduire sans changer le choix | P1 | Opus | `xhigh` | oui | 135, 137 | M | fait |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -160,7 +160,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [311](311-proteine-du-bulbe-et-pt-epargnes.md) | La protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne | P1 | Opus | `high` | non | 308 | S | fait |
 | [312](312-objectif-de-poireautecteur.md) | Poireautecteur reçoit lui aussi un objectif : soigner ou tirer, ses tirs nets des boucliers | P1 | Opus | `xhigh` | non | 308, 311, 302 | M | fait |
 | [313](313-panne-too-much-ops.md) | Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat | P1 | Opus | `max` | non | 304, 309, 132 | M | fait |
-| [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | à faire |
+| [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | fait |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 
 ### Couloir REP — repli gelé

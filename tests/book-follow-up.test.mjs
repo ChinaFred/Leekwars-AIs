@@ -82,7 +82,8 @@ test("regression (2 v 2, turn 4): the beam finishes A with 7 TP and hits B with 
 	// Tout sur B : 170 - 0,5 x (60 + 100) = 90. Tout sur A : 81 + 0,5 x 81 (prime) - 0,5 x 100 = 71,5. Achever A (flame + spark, 7 PT,
 	// 95 >= 1,1 x 81) puis magnum sur B (5 PT, 75) : 81 + 75 + 0,5 x 81 (prime sur A seul) - 0,5 x 100 = 146,5. Avant : B retenu (90).
 	const w = world()
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	// Fiche 139 : les concurrents sont lus parmi chaque candidat du tour joué : construction complète (`everyCandidate`).
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 	const chosen = run.result.best.steps[0]
 	assert.deepEqual([chosen.target.enemy.id, chosen.follow?.target.enemy.id], [2, 3], "A finished, then B (before: B alone, [3, undefined])")
 	assert.deepEqual([names(run, chosen.combo), names(run, chosen.follow.combo)], ["flame+spark", "magnum"])
@@ -103,7 +104,7 @@ test("regression (2 v 2, turn 4): the beam finishes A with 7 TP and hits B with 
 test("nothing to finish: no follow-up candidate, the beam is unchanged", () => {
 	// A à 200 PV : 12 PT (170 x 1) ne l'achèvent pas avec la marge ; aucune suite n'est lue.
 	const w = world({ enemies: [[10, 5, 200], [10, 7, 400]] })
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 	assert.ok(run.trace.candidates.every((step) => step.follow === null))
 })
 
@@ -249,7 +250,7 @@ test("support with a follow-up: the follow-up is reduced first, then A alone whe
 	const w = world()
 	w.me.chips.push(cure)
 	w.me.life = 200
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 	const healed = run.trace.candidates.filter((step) => step.supports.some((support) => support.chip.name === "cure") && step.target?.enemy.id === 2)
 	assert.ok(healed.length > 0, "cure added to an A group")
 	for (const step of healed) {

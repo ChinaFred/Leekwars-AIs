@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
@@ -336,6 +336,11 @@ export interface BeamEnv {
 	/** Impose (true) ou interdit (false) le niveau 2 ; indéfini : règle de `worthDeepening`. */
 	readonly deepen?: boolean
 	readonly trace?: BeamTrace
+	/**
+	 * Tour joué : chaque candidat construit en étape et gardé dans `trace.candidates` (tests, diagnostic complet). Absent : seuls les candidats
+	 * que lisent la sélection, le raffinement, l'éclaireur, la pénalité de fuite et le journal le sont (fiche 139, `expandTurn`).
+	 */
+	readonly everyCandidate?: boolean
 }
 
 /**
@@ -622,6 +627,8 @@ export interface ClassRead {
 	readonly follow?: FollowUp
 	readonly killed?: number
 	readonly followSure?: boolean
+	/** Tour joué avec un ordre de tir (fiche 308, `BeamEnv.order`) : crédit de l'ordre, dégâts sur la cible désignée hors PV regagnés, comme `stepOf`. */
+	readonly ordered?: number
 	/** Lecture qui achève sa cible : combo le moins cher qui le fait et suites par classe de case de l'autre ennemi, au premier besoin. */
 	finisher?: Finisher
 	/** Lecture qui me blesse (`hurtsMe`) : ses combos de rechange de la même classe (`alternativesOf`), au premier besoin. */
@@ -654,14 +661,14 @@ export interface Group {
 	readonly combos: Combo[]
 	/** Groupe avec suite : la lecture de la suite de chaque case de tir (même rang que `cells`), pour le repli. */
 	follows?: FollowUp[]
-	/** Meilleur membre (`betterStep`, le premier arrivé à égalité) : étape au tour 0, candidat en attente aux tours simulés. */
+	/** Meilleur membre (`betterStep`, le premier arrivé à égalité) : étape si chaque candidat est construit, candidat en attente sinon. */
 	stay: TurnStep | null
 	best: Pending | null
 	/** Soutien d'un poireau allié porté par tout le groupe (tour 1) ; absent : aucun. */
 	allyAid?: AllyAid
 }
 
-/** Candidat d'un tour simulé noté sans être construit (même rang que son étape) ; `step` : construit s'il peut être lu. */
+/** Candidat noté sans être construit (même rang que son étape) ; `step` : construit et versé au puits s'il peut être lu. */
 export interface Pending extends Rank {
 	/** Rang d'arrivée : l'ordre d'origine des candidats dans `sink`, qui départage le tri stable de `selectTop`. */
 	readonly seq: number
@@ -678,4 +685,9 @@ export interface Pending extends Rank {
 	step: TurnStep | null
 	/** Étape déjà construite pour la notation (combo qui agit sur moi, `hurtsMe`) : reprise telle quelle si le candidat est retenu. */
 	readonly built?: TurnStep
+	/**
+	 * Tour joué : candidat versé au puits quel qu'il soit (sans dégâts : pénalité de fuite et éclaireur ; tour gagnant : rang de victoire), hors
+	 * des rangs (`top`, meilleurs de groupe) qui choisissent les autres.
+	 */
+	readonly direct?: boolean
 }

@@ -50,7 +50,8 @@ function world({
 	return { me, foes, profile: new LeekProfile(), context: { reachable, threat }, cells }
 }
 
-const run = (w, depth = 1) => planBeam(w.me, w.context, w.profile, { deepen: depth > 1, depth })
+// Fiche 139 : ces tests lisent chaque candidat du tour joué (`trace.candidates`) : construction complète demandée (`everyCandidate`).
+const run = (w, depth = 1) => planBeam(w.me, w.context, w.profile, { deepen: depth > 1, depth, everyCandidate: true })
 /** Part de chaque ennemi dans le danger de la case (`breakdown`, `EnemyThreat`) : `damage` chacun, `hits` si donnés. */
 const shares = (damage, hits) => (cell, foes) => foes.map((foe) => ({ enemyId: foe.id, name: foe.name, damage, shotCell: cell, weapon: null,
 	weaponShots: 0, chips: [], swapTp: 0, boostTp: 0, strengthGain: 0, tpGain: 0, ...(hits === undefined ? {} : { hits }) }))
