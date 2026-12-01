@@ -10,7 +10,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 
 `observeTurn` (`src/Brain/TurnObservation.ts`) s'exécute au début du tour, avant toute décision. Ordre des étapes :
 
-1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory`) note les armes et puces qu'il vient de montrer, sa posture, le dernier coup qu'il m'a porté et le cumul des dégâts qui lui sont attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
+1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, le dernier coup qu'il m'a porté et le cumul des dégâts qui lui sont attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
    mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible). **Perte de la phase adverse** (fiche 116) : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale, sous mes boucliers (`endMyTurn`) ;
    au début du suivant, les PV perdus (nets des soins reçus, sans les ticks de mes poisons d'avant) lui sont rendus au prorata des annonces des vivants : une phase, et un tir si sa part est positive (`observeLosses`, `EnemyProfile.lossFraction`). Voir « Mémoire de l'adversaire ».
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.

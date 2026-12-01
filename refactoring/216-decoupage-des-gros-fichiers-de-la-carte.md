@@ -10,7 +10,7 @@ depend_de: [215]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 216 · Découper les gros fichiers de la carte et de la mémoire ennemie en modules de 50 Ko au plus
 
