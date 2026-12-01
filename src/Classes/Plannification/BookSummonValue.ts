@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { meanDamage } from "../Context/ShotPlan.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbModel } from "./BookSummon.js"
@@ -135,20 +135,34 @@ export function bulbWorthOf(model: BulbModel): BulbWorth {
 
 /**
  * Poids de MON objectif (points par PV de dégâts, par PV de soin sur moi, par PV que je m'attends à perdre : `defense`, absent : 0) : lus une
- * fois par recherche (`valueWeights`).
+ * fois par recherche (`valueWeights`). `boost` : prix d'un PV de dégât que la protéine du bulbe fait gagner à son invocateur ; absent :
+ * `attack` (l'invocateur chiffre ses propres dégâts). Un bulbe qui chiffre sa propre valeur (`lifeWeights`) y met son poids de boost d'allié.
  */
-export interface ValueWeights { readonly attack: number; readonly selfHeal: number; readonly defense?: number }
+export interface ValueWeights { readonly attack: number; readonly selfHeal: number; readonly defense?: number; readonly boost?: number }
+
+const NOTHING = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 
 /**
  * Les poids d'un objectif, lus par évaluations unitaires (l'objectif ne les expose pas ; ses termes sont linéaires) : `defense`, prix d'un
  * PV de perte attendue, est le score d'une exposition de 1 divisé par sa perte attendue.
  */
 export function valueWeights(objective: BookObjective): ValueWeights {
-	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
 	const loss = objective.expectedLoss(1)
 	return {
-		attack: Math.max(0, objective.score({ ...none, damage: 1 })), selfHeal: Math.max(0, objective.score({ ...none, heal: 1 })),
-		defense: loss > 0 ? Math.max(0, -objective.score({ ...none, exposed: 1 }) / loss) : 0
+		attack: Math.max(0, objective.score({ ...NOTHING, damage: 1 })), selfHeal: Math.max(0, objective.score({ ...NOTHING, heal: 1 })),
+		defense: loss > 0 ? Math.max(0, -objective.score({ ...NOTHING, exposed: 1 }) / loss) : 0
+	}
+}
+
+/**
+ * Poids avec lesquels un BULBE chiffre ce qu'il vaut encore (`bulbLifeValue`, fiche 132) : ceux de SON objectif, lus par évaluations
+ * unitaires ; son caillou au poids de ses tirs (`attack`), son soin sur son invocateur au poids du soin d'un allié (`allyHeal`), le gain de
+ * sa protéine au poids du boost d'un allié (`allyBoost`) ; aucun prix de PV perdu (`defense` absent : pas de leurre).
+ */
+export function lifeWeights(objective: BookObjective): ValueWeights {
+	return {
+		attack: Math.max(0, objective.score({ ...NOTHING, damage: 1 })), selfHeal: Math.max(0, objective.score({ ...NOTHING, allyHeal: 1 })),
+		boost: Math.max(0, objective.score({ ...NOTHING, allyBoost: 1 }))
 	}
 }
 
@@ -259,14 +273,39 @@ export function summonValue(
 	// contact (fiche 309, `bulbContact`).
 	const stone = BULB_BEHAVIOR.pebble * Math.max(0, worth.pebble - Math.max(0, facts.regained ?? 0)) *
 		contactShare(facts.bulbContact ?? 0, horizon, turns)
-	const withBoost = weights.attack * lift >= heal + weights.attack * stone
+	const boostWeight = weights.boost ?? weights.attack
+	const withBoost = boostWeight * lift >= heal + weights.attack * stone
 	const dealt = turns * (withBoost ? ((worth.cycle - 1) * stone + lift) / worth.cycle : stone)
 	const left = facts.enemyLife === undefined ? Infinity : Math.max(0, facts.enemyLife)
 	const cap = dealt <= left ? 1 : left / dealt
 	const pebble = weights.attack * stone * cap
-	const boost = weights.attack * lift * cap
+	const boost = boostWeight * lift * cap
 	const steady = heal + pebble
 	const decoy = first ? (weights.defense ?? 0) * DECOY_SHARE * Math.max(0, facts.taken) : 0
 	const perTurn = decoy + Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
 	return { turns, perTurn, heal, boost, pebble, decoy, total: turns * perTurn }
+}
+
+/**
+ * Risque qu'un bulbe meure avant son prochain tour quand sa case finale lui est mortelle (danger ≥ ses PV), MESURÉ le 1er décembre 2026 sur
+ * les tours de bulbe archivés de J5.1 (ad5441b, 340 tours) et de J5.2 (bc1df04, 155 tours ; combats de `fight.json`, script hors dépôt) : 44
+ * morts sur 181 fins de tour sur case mortelle (14 sur 77, 30 sur 104) ; 0,19 à 0,22 tant que le danger reste sous 4 fois ses PV, 0,46
+ * au-delà (11 sur 24) ; sur case sûre, 4 morts sur 314. Il pèse le coût de mort d'un bulbe (`BookObjective.deathCost`, fiche 132).
+ */
+export const BULB_DEATH_RISK = 0.24
+
+/** Ce que la valeur d'un bulbe vivant lit de son invocateur (mêmes champs que `SummonFacts`). */
+export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "hasBulb" | "enemyLife">
+
+/**
+ * Ce que vaut encore un bulbe (fiche 132), en points des poids `weights` (`lifeWeights` : ceux du bulbe) : sa valeur moyenne `N_eff × V̄`
+ * (`summonValue`, la règle avec laquelle son invocateur le chiffre en l'invoquant) sur les faits de son invocateur `facts`, sans leurre (aucun
+ * prix de PV perdu : mourir sous les coups est ce que le leurre paie). Deux lectures propres à un bulbe déjà vivant : un bonus de force
+ * actif sur l'invocateur ne retire pas la protéine (V̄ en compte une par cycle de sa recharge : le bonus actif est celle du cycle en cours,
+ * ou tombe avant la fin de l'horizon) ; les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur ses PV manquants,
+ * minorant ; au tour du bulbe, la carte de danger de l'invocateur n'est pas la sienne).
+ */
+export function bulbLifeValue(worth: BulbWorth, weights: ValueWeights, facts: BulbLifeFacts): number {
+	return summonValue(worth, { attack: weights.attack, selfHeal: weights.selfHeal, ...(weights.boost === undefined ? {} : { boost: weights.boost }) },
+		{ ...facts, taken: 0, boosted: false }).total
 }

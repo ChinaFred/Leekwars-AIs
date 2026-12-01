@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 95
+// file version: 96
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
 import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem, cooldownAfterCast } from "./BookCatalog.js"
 import { EnemyMover, HealingPart } from "./BookEnemyModel.js"
-import { BookObjective, OrderKind, TurnOutcome, deathCost } from "./BookObjective.js"
+import { BookObjective, LifeValue, OrderKind, TurnOutcome, deathCost } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbFoe, BulbModel, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
@@ -179,6 +179,12 @@ export interface SimState {
 	readonly bulbs: readonly SimBulb[]
 	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
 	readonly poison?: readonly PendingPoison[]
+	/**
+	 * Chance d'être encore en vie à cet état (fiche 132, ma vie a un prix : `BeamEnv.death`) : 1 − risque après le premier tour mortel de
+	 * l'enchaînement, qui a payé ma mort une fois ; elle pèse les tours suivants (`childOf`), qui ne la paient plus (`deathOf`). Absent : aucun
+	 * tour mortel avant (ou ma vie n'a pas de prix) : 1.
+	 */
+	readonly alive?: number
 }
 
 /** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */
@@ -294,6 +300,12 @@ export interface BeamEnv {
 	readonly me: Me
 	readonly catalog: Catalog
 	readonly objective: BookObjective
+	/**
+	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookPlanner.ts`, `bulbLifeValue`) : un tour mortel coûte `deathCost(objective,
+	 * excès, death)` au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
+	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : `LETHAL_PENALTY` + excès à chaque tour mortel.
+	 */
+	readonly death?: LifeValue
 	readonly budget: BookBudget
 	readonly meter: BeamMeter
 	/** PM que la zone du tour 0 couvre en plus de mes PM (boost de PM prêt, zone et danger obtenus) ; 0 : pas de boost de PM au tour 0. */
@@ -1347,6 +1359,15 @@ function unhealedOf(env: BeamEnv, state: SimState): number {
 	return state.unhealed ?? Math.max(0, env.me.maxLife - state.life)
 }
 
+/**
+ * Coût de mort d'une étape mortelle depuis `state`, `excess` : ce que l'exposition dépasse ma limite létale. Sans prix de ma vie (un poireau) :
+ * `deathCost` à chaque tour mortel. Ma vie a un prix (un bulbe, `BeamEnv.death`, fiche 132) : compté au premier tour mortel de l'enchaînement,
+ * rien aux suivants (`SimState.alive` posé : ils sont déjà pesés par la chance d'être encore en vie).
+ */
+function deathOf(env: BeamEnv, state: SimState, excess: number): number {
+	return env.death === undefined ? deathCost(env.objective, excess) : state.alive === undefined ? deathCost(env.objective, excess, env.death) : 0
+}
+
 function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	const { state, variant } = p
 	const facts = view === undefined ? factsOf(env, state) : view.facts
@@ -1522,7 +1543,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const judged = duel !== null && duel.riskScale !== 1
 		? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-	let score = env.objective.score(judged) - (lethal ? deathCost(env.objective, bound - limit) : 0) + (summon?.value.total ?? 0)
+	let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
 	if (friendly !== null) score -= friendly.loss
 	// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
@@ -1784,7 +1805,7 @@ function dangerWithout(
 
 /**
  * Ce que `betterStep` lit : une étape, ou un candidat sans tir pas encore construit en étape. Un tour mortel n'a pas de rang à part
- * (fiche 129) : son coût de mort, pesé par le poids de survie du profil, est déjà retranché de `score` (`deathCost`).
+ * (fiche 129) : son coût de mort, pesé par le poids de survie du profil, est déjà retranché de `score` (`deathOf`).
  */
 interface Rank {
 	readonly score: number; readonly danger: number; readonly tpUsed: number; readonly beforeMp: number; readonly afterMp: number
@@ -2858,7 +2879,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.won = read.won
 							scratch.progress = progress
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
-							score = env.objective.score(scratch) - (atLethal ? deathCost(env.objective, cellExposed - (state.life + heal) * accept) : 0)
+							score = env.objective.score(scratch) - (atLethal ? deathOf(env, state, cellExposed - (state.life + heal) * accept) : 0)
 							if (!shot) idleScore = score
 						} else score = idleScore
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
@@ -2953,7 +2974,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!
 						if (facts.regaining) followScratch.regained = followRead.regained
-						const score = env.objective.score(followScratch) - (atLethal ? deathCost(env.objective, bare - (state.life + heal) * accept) : 0)
+						const score = env.objective.score(followScratch) - (atLethal ? deathOf(env, state, bare - (state.life + heal) * accept) : 0)
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
 						const leads = followGroup.best === null || betterStep(probe, followGroup.best) < 0
 						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
@@ -3293,6 +3314,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 		due = next.due
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
+	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − risque ; une fois.
+	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - env.death.risk : undefined)
 	return {
 		state: {
 			cell: step.finalCell,
@@ -3300,7 +3323,7 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - round.heal),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })
+			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive })
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}
@@ -3464,12 +3487,13 @@ function scoutOf(sink: readonly TurnStep[], kept: readonly TurnStep[]): TurnStep
 /**
  * Enfant de `node` par l'étape `step` du tour simulé `k` : état suivant (tour de mes bulbes compris) et score pondéré. Le crédit au-delà du
  * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
- * notés par mon objectif (dégâts seuls, linéaire).
+ * notés par mon objectif (dégâts seuls, linéaire). Ma vie a un prix (fiche 132) : ce tour est pesé par ma chance d'être encore en vie à son
+ * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant.
  */
 function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later: readonly number[]): BeamNode {
 	// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 	const after = nextState(env, node.state, step)
-	const beyond = after.beyond > 0 ? env.objective.score({
+	const beyond = after.beyond > 0 ? (after.state.alive ?? 1) * env.objective.score({
 		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : 0
 	const summoned = summonCredit(env, node, step, k)
@@ -3477,7 +3501,7 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
 	const nextSummon = nextSummonCredit(env, after.state, steps, later)
 	return {
 		state: after.state, steps, key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`,
-		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (step.score + after.allies) + beyond +
+		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (step.score + after.allies) + beyond +
 			summoned.delta + nextSummon,
 		...(beyond !== 0 ? { beyond } : {}), ...(summoned.credit === undefined ? {} : { summoned: summoned.credit }),
 		...(nextSummon !== 0 ? { nextSummon } : {})
@@ -3684,7 +3708,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 
 /**
  * Nœuds classés : d'abord ceux dont le tour 1 gagne le combat (`winsFight`, même rang que les étapes du tour joué), puis le score (un tour 1
- * mortel y porte son coût de mort, `deathCost` : aucun rang à part, fiche 129), puis le danger du tour 1, puis ses PT (à score égal, ne
+ * mortel y porte son coût de mort, `deathOf` : aucun rang à part, fiche 129), puis le danger du tour 1, puis ses PT (à score égal, ne
  * rien lancer l'emporte sur un lancer sans valeur). Deux tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score
  * d'un soin inutile rendrait la tête au jet le plus faible).
  */

@@ -10,7 +10,8 @@ const levels = await import("../dist/Classes/Plannification/WeightLevels.js").ca
 const LEVEL_NAMES = ["ATTACK", "KILL", "DEFENSE", "SHIELD", "SELF_HEAL", "ALLY_HEAL", "ALLY_BOOST", "PROGRESS", "SURVIVAL"]
 const KASSBI = { attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1 }
 const POIREAUTECTEUR = { ...KASSBI, selfHeal: 2, allyHeal: 2 }
-const BULB = { attack: 0.4, kill: 0.2, defense: 0, shield: 0, selfHeal: 0, allyHeal: 2, allyBoost: 1.5, progress: 1.25, survival: 0 }
+// Fiche 132 : survie des bulbes 0 -> 1 (`SURVIVAL.important`) : leur mort coûte ce qu'ils valent encore × le risque d'en mourir.
+const BULB = { attack: 0.4, kill: 0.2, defense: 0, shield: 0, selfHeal: 0, allyHeal: 2, allyBoost: 1.5, progress: 1.25, survival: 1 }
 const MAIN_PROFILES = [
 	["src/Main/Kassbi_Book.ts", KASSBI], ["src/Main/Kassbi_Subordinate.ts", KASSBI], ["src/Main/Poireautecteur_Book.ts", POIREAUTECTEUR]
 ]

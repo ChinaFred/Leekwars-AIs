@@ -1021,6 +1021,36 @@ test("Kassbi (survival 1): a lethal shot a little better than a safe one stays b
 	assert.ok(!first.lethal && first.outcome.damage > 0, "the safe shot is played")
 })
 
+// Fiche 132. Je suis un bulbe (`summoned`) : ma vie a un prix, ce que je vaux encore pour mon invocateur (`bulbLifeValue`, ses PV manquants
+// et sa force, avec les poids de MON objectif) × le risque mesuré d'en mourir (`BULB_DEATH_RISK`). Tout est mortel (danger 1 000, 0 PM) : le
+// premier tour mortel de l'enchaînement paie cette perte attendue, une fois ; le tour suivant, mortel lui aussi, ne la paie plus et compte à
+// la chance d'être encore en vie (1 − risque). Avant : survie 0, la mort ne coûtait rien ; à survie 1, elle coûtait 1 000 + excès à chaque tour.
+test("a bulb's death costs what it is still worth x the risk, once per chain; the next turn weighs the chance of being alive (fiche 132)", async () => {
+	const { BULB_DEATH_RISK, bulbLifeValue, bulbWorthOf, lifeWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+	const { bulbModelOfEntity } = await import("../dist/Classes/Plannification/BookSummon.js")
+	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
+	const w = world({ mp: 0, life: 100, chips: [rock(), cure()], danger: () => 1000 })
+	const summoner = { id: 9, name: "Kassbi", life: 500, maxLife: 800, strength: 100, agility: 0, tp: 10, maxTP: 10, weapons: [gun()], chips: [], effects: [] }
+	Object.assign(w.me, { summoned: true, summoner })
+	w.profile = new LeekProfile(BULB_WEIGHTS)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill })
+	const objective = objectiveOf(w.profile.weights)
+	const value = bulbLifeValue(bulbWorthOf(bulbModelOfEntity(w.me)), lifeWeights(objective), {
+		missing: 300, force: 100, damage: 2 * 20 * 2, hasBulb: false, enemyLife: 1000
+	})
+	assert.ok(value > 0, `what the bulb is still worth: ${value}`)
+	const cost = BULB_DEATH_RISK * value
+	assert.ok(run.result.depth === 2 && run.result.beam.length > 0, "two simulated turns")
+	for (const node of run.result.beam) {
+		const [one, two] = node.steps
+		assert.ok(one.lethal && two.lethal, "every turn is lethal")
+		assert.ok(Math.abs(one.score - (objective.score(one.outcome) - cost)) < 1e-9, `turn 1 pays its death once: ${one.score}`)
+		assert.ok(Math.abs(two.score - objective.score(two.outcome)) < 1e-9, `turn 2 does not pay it again: ${two.score}`)
+		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - BULB_DEATH_RISK) * two.score
+		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn 2 at the chance of being alive: ${node.score} vs ${expected}`)
+	}
+})
+
 // Tous les tours mortels : le poids de survie départage. Kamikaze : le tir ; survie 1 : le bouclier qui expose le moins.
 test("every turn lethal: survival 0 strikes, survival 1 takes the shield that exposes least", () => {
 	const wall = chip(14, "wall", 10, 3, [feature(6, 600, 600)])

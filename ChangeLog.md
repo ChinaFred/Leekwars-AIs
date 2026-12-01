@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Bulbes : un tour mortel coûte ce que le bulbe vaut encore × 0,24 (risque mesuré), une fois par enchaînement ; J5.2 rejoué : fins vides sur case mortelle 32 -> 12 (fiche 132).
 - 2026-12-01 — Livre : ma perte attendue ne dépasse plus mes PV, la mort se paie à part ; 55154104 T10 : Kassbi tire double_gun ×3 au lieu de fuir sans tirer (fiche 131).
 - 2026-12-01 — Livre : perte attendue apprise par ennemi (part de ses phases où il me touche × part du danger qu'il prend alors), a priori de J3 à J5.1 : 0,503 seul, 0,252 à deux (fiche 116).
 - 2026-12-01 — Code mort retiré : cible et soutien imposés du livre (`BookOptions.focus`, `allyAid`) et `focusInReach`, sans appelant depuis la fiche 302 ; 0 tour changé au banc.
@@ -70,13 +71,12 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : les PV qu'un ennemi regagne par soin simulé sont retirés d'abord, sans crédit ni prime de mise à mort ; journal `unchosen` sur les totaux.
 - 2026-11-30 — Livre : tuer le dernier poireau ennemi gagne même si un de ses bulbes est ciblé ; ses bulbes meurent avec lui (danger, tours simulés).
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).
-- 2026-11-30 — Livre : cycle de la protéine d'un bulbe au moins sa durée ; recharge négative ou inconnue : une par horizon (jamais NaN).
+- 2026-11-30 — Livre : cycle de la protéine d'un bulbe ≥ sa durée (recharge négative ou inconnue : une par horizon) ; Équipe : tour du chef clos (PV, historique, paroles) avant ses ordres.
 - 2026-11-30 — Livre : le boost d'un allié vaut les dégâts qu'il prévoit (sinon contact × 0,33), sur toute sa durée, × survie d'un bulbe lanceur.
 - 2026-11-30 — Livre : la valeur d'un bulbe invoqué est plafonnée par les PV ennemis restants après mon tour (caillou et protéine ; le soin inchangé).
 - 2026-11-30 — Bulbes : plafond de la carte de danger d'un bulbe relatif à son compteur d'entrée (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %) ; un bulbe entré tard garde sa carte et son livre.
 - 2026-11-30 — Bulbes : un bulbe qui exécute le plan du chef ne calcule plus sa zone ni sa carte de danger ; décisions inchangées, compteur plus bas pour les bulbes suivants de la manche.
 - 2026-11-30 — Équipe : le soutien d'allié prévu par le chef n'est plus le seul permis au livre d'un bulbe ; il soigne ou booste qui le score désigne, sur les PV réels.
-- 2026-11-30 — Équipe : le tour du chef est clos (PV de fin de tour, historique, paroles) avant les ordres et les plans de ses bulbes.
 - 2026-11-30 — Équipe : chef élu parmi les poireaux de notre éleveur ; réserve, plans, ordres et profils limités aux nôtres (`farmerID`, invocateur pour un bulbe).
 - 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.
 - 2026-11-30 — Livre : marge absolue de 100 000 opérations sous le maximum (plafond 0,90 à 1 M, 0,95 inchangé à 2 et 3 M) ; le repli gelé garde son plafond.

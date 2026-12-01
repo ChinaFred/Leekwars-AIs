@@ -165,6 +165,16 @@ test("simulated bulb turn: its own weights pick protein on me, pebble, bandage +
 		"survival 0 (bulb profile): advancing ends on a lethal cell (200 >= 90 HP), its death costs nothing: it advances and strikes")
 	assert.deepEqual(play({ ...far, danger: lethal, survival: 1 }), ["7,5", "0.00", "", false],
 		"survival 1: the strike (20.98) does not pay its death (1 000 + 110): it stays on its safe cell")
+	// Fiche 132 : sa vie a un prix (`SimBulb.death`, ce qu'il vaut encore × le risque d'en mourir), même règle que son vrai tour : à survie 1,
+	// le tir (20,98) ne paie pas une perte attendue de 0,24 x 100 = 24, il paie 0,24 x 50 = 12.
+	const priced = (value) => {
+		const foes = [{ enemy: { id: 2, relativeShield: 0, absoluteShield: 0 }, cell: at(14, 5), life: 300 }]
+		const turn = bookSummon.playSimBulb({ ...world, objective: objectiveOf({ ...bulbProfile.weights, survival: 1 }) },
+			{ ...fresh, death: { value, risk: 0.24 } }, { foes, focus: 0, danger: lethal, allies: [{ id: 1, cell: at(5, 5), missing: 0, boostValue: () => 0 }] })
+		return [`${turn.bulb.cell.x},${turn.bulb.cell.y}`, turn.damage.toFixed(2), turn.lethal]
+	}
+	assert.deepEqual(priced(100), ["7,5", "0.00", false], "worth 100: the strike does not pay 24, it stays safe")
+	assert.deepEqual(priced(50), ["10,5", "20.98", true], "worth 50: the strike pays 12, it advances and strikes")
 })
 
 // Contrat du moteur (`ChipClass.summon`, leek-wars-generator ; doc officielle `summon(chip, cell, callback, name?)`) : sans fonction

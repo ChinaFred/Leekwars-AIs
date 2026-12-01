@@ -162,7 +162,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
      `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
-     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × (1000 + excès), sans rang à part (fiche 129 ; survie 0 des bulbes : rien). Un tour gagné n'est létal que si mes tirs me tuent ;
+     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × ce que vaut ma vie, sans rang à part (fiche 129) : poireau, 1000 + excès à chaque tour mortel ; bulbe (fiche 132, `BeamEnv.death`), ce qu'il vaut encore × 0,24, au premier tour mortel de l'enchaînement seulement (`deathOf`). Un tour gagné n'est létal que si mes tirs me tuent ;
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
@@ -210,7 +210,7 @@ sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant vienne
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
-ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`) : leurs dégâts retirent des PV aux ennemis, leur
+ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche sur mon état) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
 (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
 
@@ -221,7 +221,7 @@ garde sa part de la carte, lue sur la case connue la plus proche hors de la cart
 (`followedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) et à PT
 réduits d'un soigneur (`withFewerTp`) la lisent toutes. Tour 1, ou carte faite à la main : la carte.
 
-Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) : le tour réel compte plus que
+Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − 0,24 (`SimState.alive`, fiche 132) : le tour réel compte plus que
 les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
 fiche 123, hypothèse de modèle) : à chacun de leurs tours restants, le gain lu sur ce dernier tour (l'étape relue à sa case et sur sa cible,
 avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafonné tour par tour aux PV qu'elle garde, au poids que ce tour

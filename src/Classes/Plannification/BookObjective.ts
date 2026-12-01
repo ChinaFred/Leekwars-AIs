@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -143,21 +143,35 @@ export interface PlanWeights {
 	/** Progrès vers la zone de tir ou de soutien (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`, soin ennemi non retranché). */
 	readonly progress: number
 	/**
-	 * Survie : poids du coût d'un tour mortel (`deathCost` : `LETHAL_PENALTY` + excès de l'exposition sur ma limite létale), retranché
-	 * de son score ; aucun rang ne classe les tours mortels à part (fiche 129). 0 : kamikaze, la mort ne coûte rien, le score seul
-	 * décide ; 1 : un tour mortel perd au moins 1 000 points, il ne passe devant un tour sûr que si son score le dépasse d'autant.
+	 * Survie : poids du coût d'un tour mortel (`deathCost` : ce que vaut ma vie), retranché de son score ; aucun rang ne classe les tours
+	 * mortels à part (fiche 129). 0 : kamikaze, la mort ne coûte rien, le score seul décide ; 1 : un poireau perd au moins 1 000 points par
+	 * tour mortel, il ne passe devant un tour sûr que si son score le dépasse d'autant ; un bulbe perd ce qu'il vaut encore × le risque d'en
+	 * mourir, une fois par enchaînement (fiche 132).
 	 */
 	readonly survival: number
 }
 
 /**
- * Coût d'un tour mortel (exposition de la case finale ≥ ma limite létale), retranché de son score par le faisceau (`BookBeam.ts`) et par
- * le tour simulé d'un bulbe (`playSimBulb`), même règle : poids de survie de l'objectif × (`LETHAL_PENALTY` + `excess`, ce que
- * l'exposition dépasse la limite : entre deux tours mortels, le moins exposé coûte moins). Poids absent, négatif ou non fini : 1.
+ * Ce que vaut ma vie dans le coût d'un tour mortel, quand elle a un prix (fiche 132 : un bulbe, `BookPlanner.ts`, `bulbLifeValue`) ; sans
+ * lui (un poireau), `LETHAL_PENALTY` + l'excès de l'exposition.
  */
-export function deathCost(objective: BookObjective, excess: number): number {
+export interface LifeValue {
+	/** Ce que je vaux encore, en points de mon score (bulbe : sa valeur moyenne avec SES poids, sans leurre). */
+	readonly value: number
+	/** Risque de mourir avant mon prochain tour quand ma case finale m'est mortelle (bulbe : `BULB_DEATH_RISK`, mesuré). */
+	readonly risk: number
+}
+
+/**
+ * Coût d'un tour mortel (exposition de la case finale ≥ ma limite létale), retranché de son score par le faisceau (`BookBeam.ts`) et par
+ * le tour simulé d'un bulbe (`playSimBulb`), même règle : poids de survie de l'objectif × ce que vaut ma vie. Avec `life` (un bulbe, fiche
+ * 132) : `risk` × `value`, la perte attendue de ce qu'il vaut encore ; sans (un poireau) : `LETHAL_PENALTY` + `excess` (ce que l'exposition
+ * dépasse la limite : entre deux tours mortels, le moins exposé coûte moins). Poids absent, négatif ou non fini : 1.
+ */
+export function deathCost(objective: BookObjective, excess: number, life?: LifeValue): number {
 	const survival = objective.survival
-	return (survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival) * (LETHAL_PENALTY + excess)
+	const weight = survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival
+	return weight * (life === undefined ? LETHAL_PENALTY + excess : life.risk * Math.max(0, life.value))
 }
 
 /**
@@ -179,7 +193,9 @@ export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
 /**
  * Poids des bulbes invoqués : soutien qui frappe quand il peut, sans en faire son objectif. Le soin et le boost d'un allié valent
  * 2 et 1,5 (Kassbi : 0,5), l'attaque 0,4 et la mise à mort 0,2 (Kassbi : 1 et 0,5) : un allié blessé ou un boost utile passe devant un
- * tir, allié intact le tir l'emporte (un soin crédité vaut 0 sans PV manquants). Ni danger ni soin personnel ni survie. Non calibrés.
+ * tir, allié intact le tir l'emporte (un soin crédité vaut 0 sans PV manquants). Ni danger ni soin personnel. Survie importante (fiche
+ * 132) : un tour mortel coûte ce que le bulbe vaut encore × le risque d'en mourir (`deathCost`), un soin ou une protéine sur l'allié le
+ * paie, un pas ou un caillou non. Non calibrés.
  */
 export const BULB_WEIGHTS: PlanWeights = {
 	attack: ATTACK.appoint,
@@ -190,7 +206,7 @@ export const BULB_WEIGHTS: PlanWeights = {
 	allyHeal: ALLY_HEAL.prioritaire,
 	allyBoost: ALLY_BOOST.prioritaire,
 	progress: PROGRESS.normal,
-	survival: SURVIVAL.kamikaze
+	survival: SURVIVAL.important
 }
 
 /** Poids complets : les absents, négatifs ou non finis prennent la valeur par défaut. */

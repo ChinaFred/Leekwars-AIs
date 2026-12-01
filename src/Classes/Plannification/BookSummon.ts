@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
-import { type BookObjective, deathCost } from "./BookObjective.js"
+import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
 
@@ -153,6 +153,11 @@ export interface SimBulb {
 	 * (`summonValue`) divisée par ses PV. Absent : celui de l'entité du tour réel (`BeamEnv.friends`), ou 0.
 	 */
 	readonly price?: number
+	/**
+	 * Ce que vaut sa vie (fiche 132, `deathCost`) : sa valeur restante avec SES poids et le risque d'en mourir, lus une fois par recherche sur
+	 * mes faits du tour réel (`BookPlanner.ts`, même règle que son vrai tour). Absent : `LETHAL_PENALTY` + excès, au poids de sa survie.
+	 */
+	readonly death?: LifeValue
 }
 
 /**
@@ -213,7 +218,10 @@ export interface BulbTurn {
 	/** Dégâts moyens du tour (critiques espérés, nets des boucliers), plafonnés aux PV de la cible dans la scène. */
 	readonly damage: number
 	readonly casts: readonly BulbCast[]
-	/** Sa case finale lui est mortelle (danger ≥ ses PV) : son coût de mort (`deathCost`, poids de survie de son profil) est dans le score. */
+	/**
+	 * Sa case finale lui est mortelle (danger ≥ ses PV) : son coût de mort (`deathCost`, poids de survie de son profil × ce que vaut sa vie,
+	 * `SimBulb.death`) est dans le score.
+	 */
 	readonly lethal: boolean
 }
 
@@ -271,7 +279,8 @@ function castSubsets(casts: readonly BulbCast[], tp: number): BulbCast[][] {
  * sous-ensemble de soins et boosts lançables d'ici sur un poireau allié (soin si blessé, plafonné à ses PV manquants ; boost de valeur
  * positive), puis le meilleur combo des puces à dégâts avec les PT restants. Classement comme son livre (`betterStep`) : score (dégâts
  * plafonnés + prime de mise à mort, soin et boost d'allié, progrès sans dégâts, moins le coût de mort d'une case où le danger atteint ses
- * PV, `deathCost` pesé par la survie de son profil : même règle que son vrai tour, fiche 129), puis moindre danger, moins de PT, moins de
+ * PV, `deathCost` pesé par la survie de son profil, ce qu'il vaut encore × le risque d'en mourir : même règle que le premier tour de son vrai
+ * enchaînement, fiches 129 et 132), puis moindre danger, moins de PT, moins de
  * PM, ordre des cases. Écarts au vrai livre : pas de tir suivi d'un recul, pas d'autre case que ces candidates, un tour au lieu de 2 ou 3,
  * danger de ma carte.
  */
@@ -312,7 +321,7 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 	cells.forEach((cell, order) => {
 		const danger = scene.danger(cell)
 		const lethal = danger >= bulb.life
-		const death = lethal ? deathCost(world.objective, danger - bulb.life) : 0
+		const death = lethal ? deathCost(world.objective, danger - bulb.life, bulb.death) : 0
 		const casts = eligible.filter((cast) => { world.tick(1); return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell) })
 		const mp = distance(bulb.cell, cell)
 		const progress = Number.isFinite(start) ? start - nearest(cell) : 0
