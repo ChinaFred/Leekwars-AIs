@@ -301,6 +301,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+24. ~~Une zone de tir par ennemi visé ?~~ **Réponse : « OK vas-y et déploie »** (1er décembre) : fiche 140, puis déploiement de J8
+    (138, 139, 314, 140, IA de GrosPoivreau, Alcoleek, Psykedeleek et leurs récits).
 23. ~~F1 à F3 de l'analyse de J7 en tête de J8 ?~~ **Réponse : « Vas-y comme tu dis »** (1er décembre) : fiches 138 (F1), 314 (F2, après
     138) et 139 (F3, en parallèle) lancées ; puis recalage des bulbes, 120, 119, 117.
 22. ~~Déployer J7 ?~~ **Réponse : « Oui go »** (1er décembre) : publication `b473dad`.
