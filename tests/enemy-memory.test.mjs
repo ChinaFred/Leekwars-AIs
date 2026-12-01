@@ -501,6 +501,62 @@ test("summon hits (fight 55082494): an armed bulb in reach when I lose life with
 	}
 })
 
+// Fiche 116, perte attendue apprise par ennemi : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte de danger
+// du tour sur ma case finale, sous mes boucliers de fin de tour ; au début du suivant, les PV perdus, sans les ticks de mes poisons d'avant,
+// sont répartis entre les ennemis annoncés vivants au prorata de leur exposition. Sa fraction part de l'a priori de l'archive (0,503 seul,
+// 0,252 à deux poireaux) et se corrige par sa part de phases où il me touche et par la part du danger annoncé qu'il prend quand il touche.
+test("expected loss learned per enemy: announced exposure under my shields, loss of the phase shared among announced enemies, fraction from its prior", async () => {
+	const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+	const { LOSS_FIRE_SHARE, LOSS_HIT_SHARE, LOSS_FIRE_WEIGHT, LOSS_HIT_WEIGHT } = await import("../dist/Classes/Context/EnemyProfile.js")
+	const memory = new EnemyMemory()
+	// A priori mesuré (J3 à J5.1) : il tire 0,706 de ses phases, prend alors 0,713 du danger annoncé ; ses tirs se partagent entre mes poireaux.
+	assert.deepEqual([LOSS_FIRE_SHARE, LOSS_HIT_SHARE], [0.706, 0.713])
+	assert.ok(Math.abs(memory.lossFraction(99, 1) - 0.503378) < 1e-12)
+	assert.ok(Math.abs(memory.lossFraction(99, 2) - 0.503378 / 2) < 1e-12)
+	const cell = { id: 7, x: 3, y: 4 }
+	const enemyA = makeEnemy({ id: 2, name: "A", cell: { x: 6, y: 4 } })
+	const enemyB = makeEnemy({ id: 3, name: "B", cell: { x: 9, y: 4 } })
+	const enemyC = makeEnemy({ id: 4, name: "C", cell: { x: 12, y: 4 } })
+	const enemyD = makeEnemy({ id: 5, name: "D", cell: { x: 14, y: 4 } })
+	for (const enemy of [enemyA, enemyB, enemyC, enemyD]) memory.identify(enemy, 1)
+	// Carte du tour 1 (faite à la main) : A, deux coups de 50 protégeables ; B, 50 sans coups connus ; D, 30 ; C, aucune part.
+	const breakdown = [
+		{ enemyId: 2, name: "A", damage: 100, hits: [{ amount: 50, count: 2, shielded: true }] },
+		{ enemyId: 3, name: "B", damage: 50 },
+		{ enemyId: 5, name: "D", damage: 30 }
+	]
+	memory.threatMap = new ThreatMap(1, 1, new Map([[cell.x * 4096 + cell.y, { cell, mpCost: 0, danger: 180, breakdown }]]),
+		{ candidateCells: 1, truncated: false, inputsTruncated: false, enemyCount: 4, pairsEvaluated: 0, lineOfSightCalls: 0 })
+	// Mon bouclier absolu de 10 à la fin du tour : A, 2 × (50 - 10) = 80 ; B, 50 - 10 = 40 ; D, 30 - 10 = 20. Un poison de A posé avant.
+	const oldPoison = { type: 5, value: 20, caster: 2, item: 21, turns: 2, critical: false, target: 1, modifiers: 0 }
+	memory.endMyTurn({ ...makeMe(500, [oldPoison]), cell, absoluteShield: 10, relativeShield: 0 }, 1, [enemyA, enemyB, enemyC, enemyD])
+	assert.deepEqual([2, 3, 4, 5].map((id) => memory.getProfile(id).announced), [80, 40, 0, 20])
+	// Tour 2 : 500 → 360 PV, dont 20 du poison d'avant (encore sur moi) : 120 perdus pendant la phase ; D est mort, C n'était pas annoncé.
+	const observation = memory.observeLosses({ ...makeMe(360, [oldPoison]), cell }, 2, [enemyA, enemyB, enemyC, { ...enemyD, life: 0 }])
+	assert.equal(observation.lost, 120)
+	assert.equal(observation.oldPoison, 20)
+	assert.deepEqual(observation.enemies.map((enemy) => [enemy.id, enemy.announced, enemy.share]), [[2, 80, 80], [3, 40, 40]])
+	const a = memory.getProfile(2)
+	assert.deepEqual([a.lossPhases, a.lossHits, a.lossTaken, a.lossExposed], [1, 1, 80, 80])
+	assert.deepEqual([3, 4, 5].map((id) => memory.getProfile(id).lossPhases), [1, 0, 0])
+	// A : il m'a touché 1 fois sur 1, et a pris toute son exposition (80 / 80) ; le poids de l'a priori retient la correction.
+	const fire = LOSS_FIRE_SHARE
+	const p = fire + (1 - fire) / (LOSS_FIRE_WEIGHT + 1)
+	const r = LOSS_HIT_SHARE + (1 - LOSS_HIT_SHARE) / (LOSS_HIT_WEIGHT + 1)
+	assert.ok(Math.abs(memory.lossFraction(2, 1) - p * r) < 1e-12)
+	assert.ok(memory.lossFraction(2, 1) > memory.lossFraction(99, 1), "a hit at its full exposure raises the fraction above the prior")
+	// Annonces consommées : sans nouvelle fin de tour, le tour suivant ne compte rien.
+	assert.deepEqual(memory.observeLosses({ ...makeMe(300), cell }, 3, [enemyA, enemyB]), null)
+	// Tour 3 annoncé, aucun PV perdu au tour 4 : une phase de plus sans tir, la fraction de A baisse.
+	memory.threatMap = new ThreatMap(1, 3, new Map([[cell.x * 4096 + cell.y, { cell, mpCost: 0, danger: 100, breakdown: [breakdown[0]] }]]),
+		{ candidateCells: 1, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 })
+	memory.endMyTurn({ ...makeMe(300), cell, absoluteShield: 10, relativeShield: 0 }, 3, [enemyA])
+	const before = memory.lossFraction(2, 1)
+	assert.equal(memory.observeLosses({ ...makeMe(300), cell }, 4, [enemyA]).lost, 0)
+	assert.deepEqual([a.lossPhases, a.lossHits], [2, 1])
+	assert.ok(memory.lossFraction(2, 1) < before)
+})
+
 test("the hit journal is bounded and keeps the most recent entries", () => {
 	const memory = new EnemyMemory()
 	const make = () => makeEnemy({ weapon: pistol, tp: 3, chips: [] })

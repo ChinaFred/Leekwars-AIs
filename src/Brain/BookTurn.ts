@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 38
+// file version: 39
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
 import { planAct } from "./PlanActScenario.js"
 import { greetOnce, startTurnSpeech, tellLeekLife } from "./TurnSpeech.js"
-import { enemyMemory, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation } from "./TurnObservation.js"
+import { enemyMemory, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation, teamLeeks } from "./TurnObservation.js"
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
@@ -86,12 +86,17 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		}
 		const before = operations()
 		// Le livre joue à chaque tour, tours passifs compris : son score juge l'approche (progrès en marche vers la zone de tir, éclaireur).
-		plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, leekProfile, {
-			standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
-			healSpentOf: (id) => enemyMemory.healSpent(id),
-			allies: Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally)),
-			bulbProfile
-		}))
+		plan = guarded(FILE, "planWithBook", () => {
+			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
+			// Perte attendue apprise par ennemi (fiche 116), selon les poireaux vivants de mon camp : il partage ses tirs entre eux.
+			const leeks = teamLeeks(me, allies)
+			return planWithBook(me, context, leekProfile, {
+				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
+				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf: (id) => enemyMemory.lossFraction(id, leeks),
+				allies,
+				bulbProfile
+			})
+		})
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)
 		// Mon profil et les dégâts prévus de ma chaîne retenue (fiche 130), annoncés avant l'exécution : la valeur d'un boost d'un allié sur moi les lit.
 		guarded(FILE, "announceProfile", () => announceProfile(me, leekProfile, plan?.later?.planned ?? null))

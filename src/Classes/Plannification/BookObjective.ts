@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -36,6 +36,12 @@ export interface TurnOutcome {
 	 * attendue en est une part (`BookObjective.expectedLoss`).
 	 */
 	readonly exposed: number
+	/**
+	 * Fraction de la perte attendue de la case finale (fiche 116, `BookBeam.ts`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des
+	 * ennemis vivants qui la menacent (`EnemyProfile.lossFraction`), pondérée par leur part du danger, celui d'un coffre à la fraction de
+	 * l'objectif. Absente : la fraction de l'objectif.
+	 */
+	readonly rate?: number
 	/**
 	 * Dégâts que mes propres tirs m'infligent ce tour (effets sur le lanceur : dark_katana, `CombatBook.selfHurtOf`) : une perte sûre, au prix
 	 * plein d'un PV perdu (`BookObjective.sureLoss`, retranchée du score de l'étape hors de `score` : les autres candidats ne la lisent pas),
@@ -85,19 +91,21 @@ export interface BookObjective {
 	readonly survival?: number
 	/**
 	 * Perte attendue : PV que je m'attends à perdre d'ici mon prochain tour pour une exposition (`TurnOutcome.exposed`), fraction ×
-	 * exposition (`objectiveOf`). Seule fonction de la perte attendue ; ses lecteurs : le terme de défense du score et les dégâts encaissés
-	 * par tour de la valeur du bulbe invoqué (`SummonFacts.taken`). Mes PV au tour simulé suivant lisent la perte quand l'ennemi tire
-	 * (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
+	 * exposition ; `rate` : fraction de la case (`TurnOutcome.rate`, apprise par ennemi), absente : celle de l'objectif (`objectiveOf`).
+	 * Seule fonction de la perte attendue (le score l'écrit en ligne) ; ses lecteurs : le terme de défense du score, les dégâts encaissés par
+	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`) et le collatéral de mes amis (`BookPlanner.collateralOf`). Mes PV au tour simulé
+	 * suivant lisent la perte quand l'ennemi tire (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
 	 */
-	expectedLoss(exposed: number): number
+	expectedLoss(exposed: number, rate?: number): number
 	/** Prix d'une perte sûre de `self` PV (`TurnOutcome.self`) : `defense` × `self`, sans la fraction de la perte attendue. */
 	sureLoss(self: number): number
 }
 
 /**
  * Part de l'exposition de ma case finale que je m'attends à perdre d'ici mon prochain tour (`expectedLoss`), tours où l'ennemi ne tire
- * pas compris. J2 (37e41a9, 108 tours à danger > 0 de 21 combats de Kassbi seul) : 0,55 en agrégé (IC 95 % 0,46 à 0,65), moyenne par tour
- * 0,50 : gardée. Non calée par type d'ennemi (fiche 116) ; un test la change par `objectiveOf`.
+ * pas compris, quand la case n'a pas de fraction apprise (`TurnOutcome.rate` : tests, case sans part d'ennemi vivant) et pour le danger d'un
+ * coffre. En combat, la fraction s'apprend par ennemi (fiche 116, `EnemyProfile.lossFraction`, a priori mesuré : 0,503 en duel). Un test la
+ * change par `objectiveOf`.
  */
 export const DAMAGE_TAKEN_FRACTION = 0.5
 
@@ -194,14 +202,15 @@ export type OrderKind = "heal" | "boost" | "attack"
 export interface OrderWeight { readonly kind: OrderKind; readonly factor: number }
 
 /**
- * Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`) ; `fraction` : celle de la perte attendue
- * (`expectedLoss`), `DAMAGE_TAKEN_FRACTION` par défaut. `order` (fiche 308) : le crédit de l'action demandée (`TurnOutcome.ordered`) compte
- * au poids de son terme × le facteur de l'ordre (une fois dans son terme, (facteur − 1) fois en plus) ; absent : aucun.
+ * Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`) ; `fraction` : celle de la perte attendue d'une issue sans
+ * fraction apprise (`expectedLoss`, `TurnOutcome.rate` absente), `DAMAGE_TAKEN_FRACTION` par défaut. `order` (fiche 308) : le crédit de l'action
+ * demandée (`TurnOutcome.ordered`) compte au poids de son terme × le facteur de l'ordre (une fois dans son terme, (facteur − 1) fois en plus) ;
+ * absent : aucun.
  */
 export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight): BookObjective {
 	const w = weights
-	// Terme de défense : w.defense × expectedLoss(exposition). La perte attendue est linéaire : prix et fraction sont multipliés une fois
-	// (aucun appel par note).
+	// Terme de défense : w.defense × expectedLoss(exposition, fraction de la case), écrit en ligne (aucun appel par note) ; sans fraction de
+	// la case, prix et fraction de l'objectif sont multipliés une fois.
 	const price = w.defense * fraction
 	const factor = order === undefined || !Number.isFinite(order.factor) || order.factor < 0 ? 1 : order.factor
 	const ordered = order === undefined ? 0 : (factor - 1) * (order.kind === "heal" ? w.allyHeal : order.kind === "boost" ? w.allyBoost : w.attack)
@@ -209,9 +218,10 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
-		expectedLoss: (exposed) => fraction * exposed,
+		expectedLoss: (exposed, rate) => (rate ?? fraction) * exposed,
 		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			price * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress) + ordered * (o.ordered ?? 0),
+			(o.rate === undefined ? price : w.defense * o.rate) * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress) +
+			ordered * (o.ordered ?? 0),
 		sureLoss: (self) => w.defense * self
 	}
 }

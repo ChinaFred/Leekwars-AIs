@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import { ChestView, chestDangerOf } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
-import { EnemyHit, EnemyProfile } from "./EnemyProfile.js"
+import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { sideOf } from "./Targets.js"
@@ -11,7 +11,7 @@ import {
 	tpBoostOf
 } from "./ShotPlan.js"
 import {
-	BodyRef, buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
+	BodyRef, buildTargetZone, buildThreatMap, CountedEntity, EnemyThreat, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
 
 /** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
@@ -124,6 +124,16 @@ export interface ReachableUpdate {
 	recomputed: boolean
 }
 
+/** Bilan de la phase adverse (`EnemyMemory.observeLosses`, journal). */
+export interface LossObservation {
+	/** PV perdus depuis la fin de mon tour, sans les ticks de mes poisons d'avant (plancher 0). */
+	readonly lost: number
+	/** Ticks de mes poisons d'avant (posés avant la fin de mon tour), retirés de `lost`. */
+	readonly oldPoison: number
+	/** Ennemis vivants annoncés sur ma case finale : exposition annoncée et part des PV perdus qui leur est rendue. */
+	readonly enemies: ReadonlyArray<{ readonly id: number; readonly name: string; readonly announced: number; readonly share: number }>
+}
+
 /** Résumé du calcul de la carte de danger (pour le journal). */
 export interface ThreatUpdate {
 	/** Cases évaluées. */
@@ -179,6 +189,8 @@ export class EnemyMemory {
 	private readonly heals = new Map<number, { chips: number; tp: number; model: HealModel }>()
 	/** PT du prochain tour de chaque ennemi (`nextTurnStats`), lus à la dernière carte de danger (`enemyInputs`) ; absents : inconnus. */
 	private readonly nextTp = new Map<number, number>()
+	/** Poisons sur moi à la fin de mon dernier tour (`endMyTurn`) : leurs ticks au début du suivant ne sont pas des coups de la phase. */
+	private poisonsAtEnd: readonly PoisonMark[] = []
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -240,11 +252,18 @@ export class EnemyMemory {
 
 	/**
 	 * À appeler à la fin de MON tour : référence de PV pour mesurer ce que l'ennemi m'inflige ensuite, et photographie
-	 * (case, PV) des ennemis vivants donnés pour mesurer ce qu'ils font à leur tour (`recordEnemyTurn`).
+	 * (case, PV) des ennemis vivants donnés pour mesurer ce qu'ils font à leur tour (`recordEnemyTurn`). Annonce de la phase adverse (fiche
+	 * 116, relue par `observeLosses`) : pour chacun, mon exposition à ses coups sur ma case finale, sa part de la carte de danger du tour
+	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; et mes poisons en cours.
 	 */
 	endMyTurn(me: Me, turn: number, enemies: readonly Entity[] = []): void {
 		this.lastLife = me.life
 		this.lastLifeTurn = turn
+		this.poisonsAtEnd = poisonsOn(me)
+		const map = this.threatMap
+		const parts = map !== null && map.turn === turn && map.entityId === me.id ? map.breakdownAt(me.cell) : []
+		const absolute = me.absoluteShield || 0
+		const relative = Math.min(100, me.relativeShield || 0)
 		for (const enemy of enemies) {
 			const profile = this.profiles.get(enemy.id)
 			if (profile !== undefined) {
@@ -254,8 +273,57 @@ export class EnemyMemory {
 					life: enemy.life,
 					myCell: { x: me.cell.x, y: me.cell.y }
 				}
+				const part = parts.find((threat) => threat.enemyId === enemy.id)
+				profile.announced = part === undefined ? 0 : exposureOf(part, absolute, relative)
+				profile.announcedTurn = turn
 			}
 		}
+	}
+
+	/**
+	 * Au début de MON tour (fiche 116) : PV perdus pendant la phase adverse, PV de fin de mon tour précédent (`endMyTurn`) moins mes PV, sans
+	 * les ticks de mes poisons d'avant (`oldTicks`), plancher 0 (un soin reçu pendant la phase les réduit). Le jeu ne nomme pas l'auteur d'un
+	 * coup instantané (`attributeDamage`) : ils sont répartis entre les ennemis vivants annoncés sur ma case finale, au prorata de leur
+	 * exposition annoncée. Chacun compte une phase (`lossPhases`) et, si sa part est positive, un tir, avec sa part et son exposition. Annonces
+	 * consommées. Null sans référence de mon tour précédent (premier tour, ou tour précédent non clos : sa perte couvrirait deux phases).
+	 */
+	observeLosses(me: Me, turn: number, enemies: readonly Entity[]): LossObservation | null {
+		const reference = this.lastLife
+		const previous = turn - 1
+		const announced: Array<{ readonly enemy: Entity; readonly profile: EnemyProfile; readonly exposure: number }> = []
+		let total = 0
+		for (const enemy of enemies) {
+			const profile = this.profiles.get(enemy.id)
+			if (profile === undefined) continue
+			if (enemy.life > 0 && profile.announcedTurn === previous && profile.announced > 0) {
+				announced.push({ enemy, profile, exposure: profile.announced })
+				total += profile.announced
+			}
+		}
+		for (const profile of this.profiles.values()) profile.announced = 0
+		if (reference === null || this.lastLifeTurn !== previous) return null
+		const oldPoison = oldTicks(this.poisonsAtEnd, poisonsOn(me))
+		const lost = Math.max(0, reference - me.life - oldPoison)
+		return {
+			lost, oldPoison, enemies: announced.map(({ enemy, profile, exposure }) => {
+				const share = lost * exposure / total
+				profile.lossPhases++
+				if (share > 0) {
+					profile.lossHits++
+					profile.lossTaken += share
+					profile.lossExposed += exposure
+				}
+				return { id: enemy.id, name: enemy.name, announced: exposure, share }
+			})
+		}
+	}
+
+	/**
+	 * Fraction de ma perte attendue sous les coups de l'ennemi (fiche 116, `EnemyProfile.lossFraction`), avec `leeks` poireaux vivants dans
+	 * mon camp (moi compris) ; ennemi inconnu : l'a priori.
+	 */
+	lossFraction(enemyId: number, leeks: number): number {
+		return lossFraction(this.profiles.get(enemyId) ?? null, leeks)
 	}
 
 	/** Posture de l'ennemi sur ses derniers tours (null si inconnu) : voir `assessStance`. */
@@ -977,6 +1045,53 @@ function idOf(value: Entity | Item | number | null | undefined): number | null {
 		return null
 	}
 	return typeof value === "number" ? value : value.id
+}
+
+/** Poison en cours sur moi : lanceur, item et valeur d'un tick (`Effect.value`). */
+interface PoisonMark { readonly caster: number | null; readonly item: number | null; readonly value: number }
+
+function poisonsOn(me: Me): PoisonMark[] {
+	const marks: PoisonMark[] = []
+	for (const effect of me.effects ?? []) {
+		if (effect.type === Effect.POISON) marks.push({ caster: idOf(effect.caster), item: idOf(effect.item), value: effect.value })
+	}
+	return marks
+}
+
+/**
+ * Ticks, au début de mon tour, de mes poisons posés avant la fin de mon tour précédent (`before`) : chaque poison encore sur moi (`now`) de
+ * même lanceur et même item en compte un, au plus sa valeur d'alors (un poison empilé pendant la phase garde l'excédent dans la perte). Un
+ * poison posé pendant la phase n'y est pas : son 1er tick est compté dans le danger annoncé (`EnemyThreat.damage`).
+ */
+function oldTicks(before: readonly PoisonMark[], now: readonly PoisonMark[]): number {
+	const left = [...before]
+	let total = 0
+	for (const mark of now) {
+		const i = left.findIndex((old) => old.caster === mark.caster && old.item === mark.item)
+		if (i < 0) continue
+		total += Math.min(left[i]!.value, mark.value)
+		left.splice(i, 1)
+	}
+	return total
+}
+
+/**
+ * Mon exposition à la part d'un ennemi sous mes boucliers (`absolute`, `relative` plafonné à 100), même règle que le livre
+ * (`BookBeam.shieldedExposure`, moteur `EffectDamage`) : chaque coup connu (`EnemyThreat.hits`) perd le relatif puis l'absolu, moins la
+ * vulnérabilité que son plan pose, plancher 0, le poison passe ; coups inconnus : la borne d'une déduction. Sous des boucliers positifs,
+ * jamais plus que la part.
+ */
+function exposureOf(part: EnemyThreat, absolute: number, relative: number): number {
+	const damage = part.damage
+	if (absolute === 0 && relative === 0) return damage
+	const hits = part.hits
+	if (hits === undefined) return damage - Math.min(damage, absolute + damage * relative / 100)
+	let exposed = 0
+	for (const hit of hits) {
+		exposed += hit.count * (!hit.shielded ? hit.amount
+			: Math.max(0, hit.amount * (1 - (relative - (hit.relative ?? 0)) / 100) - (absolute - (hit.absolute ?? 0))))
+	}
+	return absolute >= 0 && relative >= 0 ? Math.min(damage, exposed) : exposed
 }
 
 /**

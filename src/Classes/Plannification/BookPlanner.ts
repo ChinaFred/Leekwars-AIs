@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 72
+// file version: 73
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -62,6 +62,12 @@ export interface BookOptions {
 	 * où il se soigne (`BeamEnv.healers`) ; défaut : soin sans coût en PT.
 	 */
 	readonly healSpentOf?: (enemyId: number) => readonly HealTp[]
+	/**
+	 * Fraction de ma perte attendue sous les coups de l'ennemi (fiche 116, `EnemyMemory.lossFraction`, apprise pendant le combat) : la fraction
+	 * d'une case est la moyenne de celles des ennemis vivants qui la menacent, pondérée par leur part (`BeamEnv.lossRateAt`). Absente : la
+	 * fraction de l'objectif partout (`DAMAGE_TAKEN_FRACTION`).
+	 */
+	readonly lossRateOf?: (enemyId: number) => number
 	/**
 	 * Poireaux alliés vivants (sans invocations ni moi) : au tour 1 du livre, chacun peut recevoir un soin (s'il est blessé et que le
 	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
@@ -322,12 +328,13 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
  * Entités amies que mes coups de zone peuvent toucher (fiche 128, `BeamEnv.friends`) : alliés vivants du combat (`Fight.getAllies`, mon camp,
  * jamais moi) à leur case, leurs PV et leurs boucliers du tour réel. Prix d'un PV perdu, en points de mon score : poireau, le poids du soin
  * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), sa valeur moyenne avec mes poids (`summonValue`,
- * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`), ma force
- * et ses boosts actifs, mes dégâts par tour à cette force (`damageAt`), un autre bulbe vivant du même invocateur (rendements décroissants),
- * les PV des ennemis visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
+ * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`, à sa
+ * fraction apprise `rate`, fiche 116), ma force et ses boosts actifs, mes dégâts par tour à cette force (`damageAt`), un autre bulbe vivant
+ * du même invocateur (rendements décroissants), les PV des ennemis visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
  */
 function friendsOf(
-	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, enemyLife: number, damageAt: (force: number) => number
+	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, rate: number | undefined, enemyLife: number,
+	damageAt: (force: number) => number
 ): FriendBody[] {
 	const friends = Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0)
 	if (friends.length === 0) return []
@@ -346,7 +353,7 @@ function friendsOf(
 			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
 			const owner = entity.summoner?.id
 			const value = summonValue(bulbWorthOf(model), weights, {
-				missing: Math.max(0, me.maxLife - me.life), taken: objective.expectedLoss(danger), force, boosted, damage: damageAt(force),
+				missing: Math.max(0, me.maxLife - me.life), taken: objective.expectedLoss(danger, rate), force, boosted, damage: damageAt(force),
 				hasBulb: summoned.some((other) => other.id !== entity.id && owner !== undefined && other.summoner?.id === owner), enemyLife
 			})
 			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
@@ -398,6 +405,8 @@ function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weig
 	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true, (_ally, kind) => kind === "heal")
 }
 
+/** Aucun ennemi retiré d'une case (fraction de la perte attendue du tour réel, `rateOfEntry`). */
+const NO_REMOVED: readonly number[] = []
 
 export interface BeamRun {
 	readonly result: BeamResult
@@ -411,6 +420,8 @@ export interface BeamRun {
 	readonly aimCell: (shot: Cell, enemy: Cell, index: number) => Cell | null
 	/** Parts du danger par ennemi de la case connue de `cell` (`ThreatMap.breakdownAt`, zone du boost de PM comprise) : journal. */
 	readonly partsAt: (cell: Cell) => readonly EnemyPart[]
+	/** Objectif de la recherche (perte attendue de la case finale retenue : journal). */
+	readonly objective: BookObjective
 }
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
@@ -590,6 +601,25 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		if (enemies !== lastEnemies) { lastEnemies = enemies; lastFollower = followerOf(enemies) }
 		return lastFollower === null ? nearestKnown(cell) : lastFollower(cell)
 	}
+	// Fraction de la perte attendue d'une case (fiche 116) : moyenne des fractions apprises (`lossRateOf`, lue une fois par ennemi) des ennemis de
+	// son entrée, sans ceux de `removed`, pondérée par leur part de la carte ; le danger forfaitaire d'un coffre (`chest`) y garde la fraction de
+	// l'objectif (`chestRate`). Sans part d'ennemi vivant, aucune : la fraction de l'objectif.
+	const lossRateOf = options.lossRateOf
+	const enemyRates = new Map<number, number>()
+	const chestRate = lossRateOf === undefined ? 0 : objective.expectedLoss(1)
+	const rateOfEntry = (entry: KnownDanger | null, removed: readonly number[], chest: number): number | undefined => {
+		if (lossRateOf === undefined || entry === null || entry.parts === undefined) return undefined
+		let total = 0
+		let weighted = 0
+		for (const part of entry.parts) {
+			if (removed.length > 0 && removed.includes(part.enemyId)) continue
+			let rate = enemyRates.get(part.enemyId)
+			if (rate === undefined) enemyRates.set(part.enemyId, rate = lossRateOf(part.enemyId))
+			total += part.damage
+			weighted += part.damage * rate
+		}
+		return total > 0 ? (weighted + chest * chestRate) / (total + chest) : undefined
+	}
 	// Soin simulé payé en PT : ennemis de l'état dont le soin attendu prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à
 	// PT réduits, une fois par case connue (`healingPartOf`).
 	const healers = new Map<number, number>()
@@ -720,7 +750,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// les coups de zone ennemis sur ma case finale qui les toucheraient (fiche 308, `BookOptions.collateral`).
 	const fire = friendlyFireOf(catalog.book.items)
 	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, catalog, rootBulbs,
-		(known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell), enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
+		(known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell), rateOfEntry(known.get(me.cell.id) ?? null, NO_REMOVED, chestDanger(me.cell)),
+		enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
 		(force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
 	const bodies = fire.bits === 0 ? [] : pricedFriends()
 	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
@@ -757,6 +788,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
 		partsAt: (cell, k, enemies) => partsOf(entryAt(cell, k, enemies)),
+		...(lossRateOf === undefined ? {} : {
+			lossRateAt: (cell: Cell, k: number, enemies: readonly SimEnemy[], removed: readonly number[]) => rateOfEntry(entryAt(cell, k, enemies), removed, chestDanger(cell))
+		}),
 		// Carte faite à la main (tests) : aucune relecture possible, le faisceau ne la demande pas.
 		...(threat.rereadsBodies ? { freedAt } : {}),
 		lineOfSight,
@@ -819,24 +853,25 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
-		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell))
+		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective
 	}
 }
 
 /**
- * Danger de la case finale du plan retenu, ennemi par ennemi (relevé de la perte attendue par type d'ennemi, fiche 116) : part de chaque
- * ennemi (`partsAt`), poireau ou invocation (`Entity.summoned`, classe `Bulb`), puis le danger retenu (`TurnStep.danger` : parts des morts
- * retirées, coffres compris) et l'exposition (`TurnOutcome.exposed`, sous mes boucliers). Le jeu ne nomme pas l'auteur d'un coup
- * instantané (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se relèvent hors ligne, dans `fight.json`.
+ * Danger de la case finale du plan retenu, ennemi par ennemi (relevé de la perte attendue, fiche 116) : part de chaque ennemi (`partsAt`),
+ * poireau ou invocation (`Entity.summoned`, classe `Bulb`), puis le danger retenu (`TurnStep.danger` : parts des morts retirées, coffres
+ * compris), l'exposition (`TurnOutcome.exposed`, sous mes boucliers) et la perte attendue (`expectedLoss`, à la fraction apprise de la case,
+ * `TurnOutcome.rate`). Le jeu ne nomme pas l'auteur d'un coup instantané (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se
+ * relèvent hors ligne, dans `fight.json`.
  */
-function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: readonly Entity[]): string {
+function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: readonly Entity[], objective: BookObjective): string {
 	const shares = parts.map((part) => {
 		const enemy = living.find((entity) => entity.id === part.enemyId)
 		const kind = enemy !== undefined && (enemy.summoned === true || isSummon(enemy)) ? "summon" : "leek"
 		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}`
 	})
 	return `[Book] danger by enemy at ${step.finalCell.id}: ${shares.length === 0 ? "none" : shares.join(", ")}; ` +
-		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}`
+		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, loss ${objective.expectedLoss(step.outcome.exposed, step.outcome.rate).toFixed(1)}`
 }
 
 /**
@@ -933,7 +968,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,
 			{ essential: true })
-		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living), LOG_CONTEXT.PLANNING)
+		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living, run.objective), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
 		return plan
