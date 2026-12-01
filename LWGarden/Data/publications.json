@@ -1062,5 +1062,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "bc1df04",
+  "account": "Kassbi",
+  "published_at": 1796087212,
+  "published_at_iso": "2026-12-01T01:06:52Z",
+  "commit": "bc1df04ed227d78ded60900b7e7d8e6b9db6b86a",
+  "committed_at": 1796087141,
+  "subject": "docs(profil): niveaux de survie selon le coût de mort, version J5.2",
+  "message": "docs(profil): niveaux de survie selon le coût de mort, version J5.2\n\nPourquoi : jalon J5.2 du plan de bataille (refactoring/), corrections tirées des combats de J5.1, déploiement validé par l'éleveur.\nLe dernier commit de src/ de la branche est une fusion : ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication J5.1 (ad5441b). Changement propre : les commentaires de SURVIVAL et de DEFENSE.indifferent décrivent le coût de mort de\nla fiche 129, et non plus l'ancien tri des tours mortels.\nVersion: Les bulbes soignent et boostent Kassbi même sous un danger qui peut les tuer, Poireautecteur ne reste plus planté et ne reçoit plus de boosts inutiles, et l'éclair de Kassbi compte les dégâts sur ses alliés.\nStratégie: depuis J5.1 : livre : le risque de mourir est un coût du score pesé par la survie du profil (`deathCost`), sans tri « non mortel d'abord » ; bulbes (survie kamikaze 0) : rejeu de J5.1, casques sur soi 8 -> 0, bandages sur un allié 69 -> 78, protéines 67 -> 70, fins de tour sur case mortelle 30 -> 73 (129) ; mes coups de zone (éclair) comptent les dégâts sur mes alliés et mes bulbes, perte sûre au prix d'un PV ami (128) ; chaque poireau annonce les dégâts prévus de sa chaîne et un boost sur lui vaut ces dégâts, 0 s'il ne tire pas (rejeu : boosts sur Poireautecteur 31 -> 3) ; la zone de soutien ne garde que le soin d'un allié blessé (lignes « exposed » 63 -> 0) ; le soin de soi n'est crédité que sur les PV manquants réels (Poireautecteur à 0 PT dans le danger 20 -> 7) (130). Sans effet de jeu : collatéral des zones ennemies calculé à la demande (215, lu par la fiche 308 de J6) ; poids du profil en niveaux nommés (310, SURVIVAL.kamikaze, ALLY_HEAL.prioritaire...). Banc de rejeu sur les états de J5.1 (cumulé depuis ad5441b) : tour 1 changé dans 33 des 269 états (12,3 %), 4 sur 163 à mémoire fidèle ; Kassbi et Poireautecteur, fiche 129 seule : 17 sur 761 sur J3 à J5.1, tous avec un bulbe vivant. Coût modélisé : 128 +0,6 % en médiane, 129 x0,995, 130 Poireautecteur +1,8 % au total.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 14,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
