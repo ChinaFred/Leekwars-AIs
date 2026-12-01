@@ -878,3 +878,4 @@ for _i in ("215", "128"):
 # ---------------------------------------------------------------- J5.2 déployé (215, 128, 310, 129, 130) ; 308 faite (J6)
 for _i in ("310", "129", "130", "308"):
 	_fiche(_i)["etat"] = "fait"
+_fiche("302")["etat"] = "fait (commit 2 et retrait des options focus et allyAid, J6)"

@@ -138,7 +138,7 @@ P3 : à décider sur mesures, gain non démontré.
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
 | [301](301-arret-des-plans-du-chef-pour-les-poireaux.md) | Le chef ne calcule plus de plan complet pour un poireau allié | P1 | Fable | `high` | oui | 02, 06 | M | fait |
-| [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | 1er commit fait (cible gardée jusqu'à 308) |
+| [302](302-fin-de-la-cible-et-du-soutien-imposes.md) | Plus de cible ni de soutien imposés : le livre de chaque allié choisit | P1 | Fable | `high` | non | 301 | M | fait (commit 2 et retrait des options focus et allyAid, J6) |
 | [303](303-budget-des-tours-de-bulbe.md) | Tour de bulbe : observation à la demande et plafond de carte relatif au compteur d'entrée | P1 | Opus | `high` | non | 301 | M | fait |
 | [304](304-bulbes-plan-du-chef-ou-recherche-propre.md) | Bulbes : décider sur mesures entre le plan du chef et la recherche propre | P2 | Fable | `xhigh` | non | 303, 01, 101, 106 | M | fait |
 | [305](305-nettoyage-du-code-d-equipe.md) | Supprimer le code d'équipe que plus rien n'appelle | P2 | Opus | `high` | non | 304, 302 | M | fait |
