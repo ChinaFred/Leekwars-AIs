@@ -10,7 +10,7 @@ depend_de: [134]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 135 · La garde de budget du livre contrôle chaque étape et réserve la fin du tour
 
