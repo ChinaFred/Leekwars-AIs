@@ -122,7 +122,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 - **Amis sous mes coups de zone** (fiche 128, `BeamEnv.friends`) : si un item de zone du livre peut toucher mon camp, les alliés vivants (poireaux et
   bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV. Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
-  soignables s'ils sont blessés, boostables sinon aussi ; au tour 1 seulement (« Équipe et bulbes »).
+  soignables s'ils sont blessés, boostables sinon aussi ; au tour 1 seulement (« Équipe et bulbes »). Soigneurs (fiche 136, `BeamEnv.allyHealers`) : ceux qui ont une puce de soin pur prête un jour et payable, avec leur zone de l'observation (`BookOptions.reachableOf`) ; aucun pour un bulbe.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : elle ne restreint plus le livre d'aucun allié (fiche 302). Un suiveur recopie l'ordre
   du chef sur son tableau ; ses bulbes et lui n'en tirent que l'objectif du tour (fiches 308, 312, `BookOptions.order`). Le livre n'a plus
   d'option de cible imposée (`BookOptions.focus`) ni de soutien imposé (`allyAid`), ni les lignes `[Team] follow leader` et `[Book] team focus`.
@@ -217,8 +217,8 @@ comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers 
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche sur mon état) : leurs dégâts retirent des PV aux ennemis, leur
-soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
-(« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
+soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Puis chaque poireau allié
+soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du tour réel, puce prête à ce tour, portée, motif, vue), il me rend `ALLY_HEAL_CHANCE` (0,94) × min(manquants après mes bulbes, soin moyen × (1 + sagesse / 100)), comme leur soin : PV, `unhealed`, poids `selfHeal`.
 
 **Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa
 **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d
@@ -275,9 +275,9 @@ Lignes de journal (contexte `planning`, sauf mention) :
 
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
-- `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT
-  moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
+- `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
 - `[Book] support walk: <nom> #id missing N, …` (fiches 126 et 130) : alliés blessés dont la zone de soutien entre dans le progrès ; absente sinon.
+- `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : ligne rouge `SEARCH CUT`.
@@ -293,11 +293,11 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
   tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
-- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>]` : les 5
+- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>][ ally heal <PV>]` : les 5
   suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` allies` : PV que mes coups de zone retirent à mes entités amies et leur prix retranché (fiche 128). ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
   l'étape (fiche 124). ` beyond` : crédit des bonus encore actifs après le dernier tour (fiche 123) ; ` next summon` : crédit de la
-  prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total.
+  prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total. ` ally heal` : PV que mes poireaux alliés soigneurs me rendent en espérance dans l'enchaînement (`SimState.aided`, fiche 136), leur valeur comprise dans le total.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon.

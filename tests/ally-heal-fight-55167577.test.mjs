@@ -1,0 +1,65 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import test from "node:test"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { entriesOf } from "../scripts/bench/analysis.mjs"
+import { readFight } from "../scripts/bench/bench.mjs"
+import { tablesFrom } from "../scripts/bench/items.mjs"
+import { causesOf, createReplay, nextTurn } from "../scripts/bench/replay-state.mjs"
+import { installWorld } from "../scripts/bench/world.mjs"
+
+// Fiche 136, monde de combat. Combat 55167577 (J6.1, 64ad7bd, défaite d'éleveur : Kassbi #0 et Poireautecteur #1, soigneur, bandage de
+// portée 6, 4 PM, sagesse 100, contre BulbiwanKenobi #2 et YodAil #3), rejoué comme le banc du dépôt (`scripts/bench/` : état reconstruit
+// de `fight.json` archivé, vrai `turn()` de Kassbi et de son bulbe) avec le build testé (`dist/`). Chaque tour de Kassbi reçoit l'annonce de
+// profil que Poireautecteur lui envoie (rejeu de Poireautecteur, build 64ad7bd : la même à chaque tour) ; les entités portent leur éleveur.
+// Table des items : `data/items-55167577.json`, extraite de la table publique du jeu (`/api/chip/get-all`, `/api/weapon/get-all`,
+// `/api/summon/get-templates`, 1er décembre 2026). Kassbi finit ses tours 1 à 5 à 15, 17, 16, 14 et 12 cases de Poireautecteur ; au T6 il
+// meurt. Avant la fiche 136, le faisceau ne simulait que mes bulbes après mon tour. Depuis : Poireautecteur est lu comme soigneur (bandage
+// 25,5 x 2 = 51 PV, depuis sa zone) et son soin entre dans l'état suivant de toute étape finie à sa portée.
+// Tour 2 (Kassbi à PV pleins, à 11 cases) : la fiche demandait « case finale à 10 cases ou moins, ou crédit visible dans une ligne du
+// faisceau » ; aucun des deux (case 200 à 17 cases, tir de 270 dégâts) : à PV pleins rien n'est à soigner au tour joué, et les seules
+// étapes du tour 2 simulé finies à sa portée (case 316) ne restent pas dans le faisceau. Tour 4 (588 PV manquants, à 14 cases) : le
+// crédit est visible (enchaînements qui reviennent à sa portée en 328), la décision ne change pas.
+const fight = readFight("55167577")
+const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
+const PROFILE = ["kassbi-profile-1", 1, 0.5, 1, 0, 2, 2, 0.5, 1.25, 1, [0, 20, 0, 20]]
+
+test("fight 55167577: Poireautecteur is read as an ally healer and its heal is credited to the chains that end within its reach (fiche 136)", async () => {
+	const replay = createReplay(JSON.parse(readFileSync(fight.file, "utf8")),
+		tablesFrom(JSON.parse(readFileSync(new URL("./data/items-55167577.json", import.meta.url), "utf8"))))
+	let lines = []
+	const world = installWorld(replay, (text) => lines.push(text), null)
+	Object.defineProperty(Object.getPrototypeOf(globalThis.Bulb.prototype), "farmerID", {
+		configurable: true, get() { return replay.state.entities.get(this.id)?.farmer ?? null }
+	})
+	let box = []
+	globalThis.Network.getMessages = () => box
+	const dist = fileURLToPath(new URL("../dist/", import.meta.url))
+	let turn
+	for (const entry of entriesOf(kassbi.name)) {
+		try { ({ turn } = await import(pathToFileURL(`${dist}Main/${entry}.js`).href)); break }
+		catch (error) { if (error.code !== "ERR_MODULE_NOT_FOUND") throw error }
+	}
+	const played = new Map()
+	for (let now = nextTurn(replay); now !== null && now.round <= 4; now = nextTurn(replay)) {
+		const ai = now.entity === kassbi.id ? turn : world.bulbAIs.get(now.entity)
+		if (ai === undefined || replay.state.entities.get(now.entity)?.alive !== true) continue
+		const causes = causesOf(replay.state)
+		lines = []
+		box = now.entity === kassbi.id ? [{ author: { id: 1 }, type: 13, params: PROFILE }] : []
+		world.play(now.entity, ai)
+		if (now.entity === kassbi.id) played.set(now.round, { causes, lines: [...lines] })
+	}
+	for (const round of [2, 4]) {
+		const { causes, lines: own } = played.get(round) ?? assert.fail(`turn ${round} of Kassbi is replayed`)
+		assert.deepEqual(causes, [], `turn ${round} starts from a certain state`)
+		const real = fight.turns.find((entry) => entry.entity === kassbi.id && entry.round === round)
+		const chosen = own.find((line) => line.startsWith("[Book] chosen"))
+		assert.equal(chosen, real.lines.find((line) => line.startsWith("[Book] chosen")), `turn ${round}: the decision of the fight`)
+		assert.ok(own.some((line) => /^\[Book\] ally healers \(chance [\d.]+\): Poireautecteur #1 bandage 51\.0 from \d+ cells$/.test(line)),
+			own.filter((line) => line.startsWith("[Book]")).join("\n"))
+	}
+	const beam = played.get(4).lines.filter((line) => line.startsWith("[Book] beam"))
+	assert.ok(beam.some((line) => / ally heal 47\.9$/.test(line)), `turn 4: the heal of a bandage (0.94 x 51) in the chains: ${beam.join("\n")}`)
+	assert.ok(played.get(2).lines.filter((line) => line.startsWith("[Book] beam")).every((line) => !/ ally heal /.test(line)), "turn 2: no kept chain is healed")
+})

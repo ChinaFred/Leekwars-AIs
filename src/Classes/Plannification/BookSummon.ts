@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
@@ -7,6 +7,7 @@ import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, bookItemOf } from "./BookItem.js"
 import { CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, shapeOf } from "./CombatBook.js"
 import { Shield, criticalChanceOf } from "./BookDamage.js"
+import { featuresOf } from "../Context/ShotPlan.js"
 
 /**
  * Le bulbe dans le faisceau du livre : son modèle (données officielles), le tour simulé d'un bulbe DÉJÀ sur le terrain (une évaluation
@@ -66,6 +67,19 @@ export interface BulbModel {
 
 interface BulbStats { life: number; tp: number; mp: number; strength: number; agility: number; magic: number; wisdom: number; science: number }
 
+/**
+ * Soin moyen d'une puce de soin pur (toutes ses features `HEAL`) lancée par un lanceur de sagesse `wisdom`, comme le moteur (`EffectHeal` :
+ * (valeur1 + jet × valeur2) × (1 + sagesse / 100), jamais négatif ; critique non compté) : somme des (min + max) / 2 × (1 + sagesse / 100) ;
+ * 0 pour une autre puce. Une seule règle pour le soin de mes bulbes (`modelOf`) et celui d'un poireau allié soigneur (fiche 136,
+ * `BeamAllyHeal.ts`). Un soin sur plusieurs tours (`turns` > 0) compte une fois : son premier tick, au début du tour de sa cible.
+ */
+export function pureHealOf(chip: Chip, wisdom: number): number {
+	const features = featuresOf(chip)
+	if (features.length === 0 || !features.every((feature) => feature.type === Effect.HEAL)) return 0
+	const mean = features.reduce((sum, feature) => sum + (feature.minValue + feature.maxValue) / 2, 0)
+	return Math.max(0, mean * (1 + (Number.isFinite(wisdom) ? wisdom : 0) / 100))
+}
+
 function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbModel {
 	const items: BookItem[] = []
 	const refs: Chip[] = []
@@ -76,11 +90,8 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 			if (item !== null) { items.push(item); refs.push(chip) }
 			continue
 		}
-		if (chip.features.length > 0 && chip.features.every((feature) => feature.type === Effect.HEAL)) {
-			const mean = chip.features.reduce((sum, feature) => sum + (feature.minValue + feature.maxValue) / 2, 0)
-			if (mean > 0) aids.push({ chip, kind: "heal", heal: mean * (1 + Math.max(0, stats.wisdom) / 100), boosts: [] })
-			continue
-		}
+		const heal = pureHealOf(chip, stats.wisdom)
+		if (heal > 0) { aids.push({ chip, kind: "heal", heal, boosts: [] }); continue }
 		const boosts = boostItemsOf(chip, stats.science)
 		if (boosts.length > 0) aids.push({ chip, kind: "boost", heal: 0, boosts })
 	}

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -10,6 +10,7 @@ import {
 } from "./BeamTypes.js"
 import { type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, regainedPart, targetOf, unhealedOf } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
+import { allyHealAfter } from "./BeamAllyHeal.js"
 
 /** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
 
@@ -120,8 +121,8 @@ function healingPoison(
 }
 
 /**
- * État simulé après `step` (mon tour, celui de mes bulbes, la phase adverse) ; `allies` : valeur du tour de mes bulbes pour moi ; `beyond` :
- * dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
+ * État simulé après `step` (mon tour, celui de mes bulbes, le soin de mes poireaux alliés soigneurs, la phase adverse) ; `allies` : valeur du tour
+ * de mes bulbes et de ce soin pour moi ; `beyond` : dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
  */
 export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimState; allies: number; beyond: number } {
 	const { catalog } = env
@@ -144,6 +145,11 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
+	// Soin d'un poireau allié soigneur (fiche 136, `allyHealAfter`) : il joue après mes bulbes, sur mes PV manquants après leur soin ; même règle que
+	// leur soin sur moi (PV de l'état suivant, PV manquants du tour réel, valeur au poids de mon soin personnel). Rien si mon tour gagne le combat.
+	const aided = env.allyHealers === undefined || step.outcome.won ? 0 : allyHealAfter(env, step.finalCell, step.plan.k,
+		env.me.maxLife - Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + round.heal))
+	const received = round.heal + aided
 	// Mon poison (posé avant et ce tour) : un tick au début du tour de chaque ennemi, après mes bulbes, avant qu'il joue et se soigne
 	// (`Entity.startTurn`) ; le reste à venir passe à l'état suivant (`SimEnemy.poisoned`).
 	const later: Array<readonly number[] | undefined> = new Array(state.enemies.length)
@@ -170,7 +176,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const buffs = [...active, ...posed]
 	// Seule la durée fait tomber un bouclier (rien n'est consommé).
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
-	const { bulbs, allies } = round
+	const bulbs = round.bulbs
+	const allies = aided > 0 ? round.allies + env.objective.score({
+		damage: 0, heal: aided, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
+	}) : round.allies
 	// Vulnérabilités que mes tirs du tour posent sur la cible (et celle de la suite) ou qu'elle porte encore (`exposedAfter`).
 	const book = catalog.book
 	let critical = 0
@@ -242,11 +251,12 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
-			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - round.heal),
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
+			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - received),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive })
+			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
+			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {})
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}

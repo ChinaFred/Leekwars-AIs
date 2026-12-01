@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 80
+// file version: 81
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
-import { computeReachableCells } from "../Context/ReachableCells.js"
+import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { aliveChests } from "../Context/Targets.js"
 import type { BodyRef, EnemyPart } from "../Context/ThreatMap.js"
@@ -12,6 +12,7 @@ import {
 	type SimEnemy, type SimState, type SummonEnv, type Zone
 } from "./BeamTypes.js"
 import { bestReadyBoost } from "./BeamVariants.js"
+import { ALLY_HEAL_CHANCE, allyHealersOf } from "./BeamAllyHeal.js"
 import { runBeam } from "./BookBeam.js"
 import { type BulbAid, type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { bulbWorthOf, livingBulbOf, valueWeights } from "./BookSummonValue.js"
@@ -72,6 +73,11 @@ export interface BookOptions {
 	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
 	 */
 	readonly allies?: readonly Entity[]
+	/**
+	 * Zone atteignable d'un allié calculée à l'observation de ce tour (`EnemyMemory.getReachable`, ses PM du prochain tour) : un poireau allié de
+	 * `allies` qui a une puce de soin pur me soigne depuis elle après mes tours simulés (fiche 136, `BeamEnv.allyHealers`). Absent : aucun.
+	 */
+	readonly reachableOf?: (entityId: number) => ReachableCells | null
 	/**
 	 * Objectif du bulbe pour ce tour (fiche 308, `Team/BulbObjectives.ts`) : l'action demandée (soin ou boost du poireau allié `target` avec la
 	 * puce `chip`, tir sur l'ennemi `target`) ; son crédit au tour joué compte `factor` fois son poids (`LeekProfile.orderFactor`, `objectiveOf`),
@@ -463,6 +469,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const needy = needyAids(me, catalog, allies, profile.weights)
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
+	// Poireaux alliés soigneurs (fiche 136) : leurs puces, sagesse et zone lues une fois par recherche ; leur soin me revient après mes tours simulés.
+	const allyHealers = options.reachableOf === undefined ? []
+		: allyHealersOf(me, options.allies ?? [], options.reachableOf, lineOfSight, (units) => budget.tick(units))
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133).
@@ -499,12 +508,18 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
+		allies, ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
+		...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
 		...(collateral === null ? {} : { collateral }),
 		...(order === undefined ? {} : {
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),
 		summoners: summonersOf(enemies)
+	}
+	if (allyHealers.length > 0) {
+		log(() => `[Book] ally healers (chance ${ALLY_HEAL_CHANCE}): ${allyHealers.map((healer) => `${healer.entity.name} #${healer.entity.id} ` +
+			`${healer.heals.map((heal) => `${heal.chip.name} ${heal.heal.toFixed(1)}${heal.first > 0 ? ` from turn ${heal.first + 1}` : ""}`).join("+")} ` +
+			`from ${healer.zone.length} cells`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	if (needy.length > 0) {
 		const patients = [...new Set(needy.map((aid) => aid.ally))]
@@ -544,12 +559,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		`, tables ${catalog.book.tablesBuilt - tablesStart}`, LOG_CONTEXT.PLANNING)
 	// ` beyond <b>` : crédit des bonus encore actifs après le dernier tour simulé, compris dans le total (`BeamNode.beyond`, fiche 123).
 	// ` bulb now <v> (boost <b>)` : valeur du bulbe invoqué corrigée par les gains relus de sa protéine (`BeamNode.summoned`, fiche 124) ;
-	// ` next summon <n>` : crédit de la prochaine invocation au-delà du dernier tour simulé (`BeamNode.nextSummon`, fiche 124).
+	// ` next summon <n>` : crédit de la prochaine invocation au-delà du dernier tour simulé (`BeamNode.nextSummon`, fiche 124) ; ` ally heal <PV>` :
+	// PV que mes poireaux alliés soigneurs me rendent en espérance dans l'enchaînement (`SimState.aided`, fiche 136), valeur comprise dans le total.
 	for (const node of result.beam) {
 		const bulb = node.summoned !== undefined && node.summoned.planned.length > 0
 			? ` bulb now ${node.summoned.value.total.toFixed(1)} (boost ${node.summoned.value.boost.toFixed(1)})` : ""
 		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${bulb}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}` +
-			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
+			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}${node.state.aided ? ` ally heal ${node.state.aided.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
 	}
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {

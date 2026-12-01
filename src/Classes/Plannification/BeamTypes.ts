@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 3
+// file version: 4
+import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
@@ -112,6 +113,11 @@ export interface SimState {
 	 * tour mortel avant (ou ma vie n'a pas de prix) : 1.
 	 */
 	readonly alive?: number
+	/**
+	 * PV que les poireaux alliés soigneurs m'ont rendus dans l'enchaînement, en espérance (fiche 136, `allyHealAfter`), déjà dans `life` : journal
+	 * seulement (`[Book] beam … ally heal`). Absent : 0.
+	 */
+	readonly aided?: number
 }
 
 /** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */
@@ -281,6 +287,11 @@ export interface BeamEnv {
 	 * (`allyAidsOf`, recharges ignorées), si mon profil note le soin d'allié (`BookEntities.ts`, `needyAids`). Vide ou absent : la zone de tir seule.
 	 */
 	readonly needy?: readonly AllyAid[]
+	/**
+	 * Poireaux alliés soigneurs (fiche 136, `allyHealersOf`, lus une fois par recherche) : après chacun de mes tours simulés, chacun me soigne en
+	 * espérance si ma case finale est à sa portée (`allyHealAfter`, dans `nextState`). Vide ou absent : aucun soin d'allié.
+	 */
+	readonly allyHealers?: readonly AllyHealer[]
 	/**
 	 * Zone des coffres vivants (`chestZoneOf`, celle du danger forfaitaire que `dangerAt` compte), lue une fois par recherche : la route du
 	 * progrès ne la traverse pas et la zone de tir ou de soutien n'en garde aucune case (`walkOf`, fiche 127). Absente : aucun coffre.
