@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
+import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "../Classes/Plannification/WeightLevels.js"
 import { guarded } from "../Toolbox/Debug.js"
 import { logRole } from "../Team/TeamRoles.js"
 
@@ -15,7 +16,15 @@ import { logRole } from "../Team/TeamRoles.js"
  */
 /** Poids du choix des plans du subalterne (voir `Kassbi_Book.ts` pour le sens de chacun). */
 const leekProfile = new LeekProfile({
-	attack: 1, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 0.5, allyBoost: 0.5, progress: 1.25, survival: 1
+	attack: ATTACK.principal,
+	kill: KILL.normal,
+	defense: DEFENSE.normal,
+	shield: SHIELD.inclus,
+	selfHeal: SELF_HEAL.accessoire,
+	allyHeal: ALLY_HEAL.accessoire,
+	allyBoost: ALLY_BOOST.accessoire,
+	progress: PROGRESS.normal,
+	survival: SURVIVAL.important
 })
 
 /**

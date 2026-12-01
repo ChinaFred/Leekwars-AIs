@@ -5,6 +5,8 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { BUDGETS, check } from "../scripts/check-doc-budget.mjs"
 import { BULB_WEIGHTS, DEFAULT_PLAN_WEIGHTS } from "../dist/Classes/Plannification/BookObjective.js"
+import * as LEVELS from "../dist/Classes/Plannification/WeightLevels.js"
+import { declaredWeights } from "./helpers/declared-profile.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const read = (file) => readFileSync(join(root, file), "utf8")
@@ -32,7 +34,13 @@ test("les documents du dépôt tiennent leur budget", () => {
 	for (const budget of BUDGETS) assert.deepEqual(check(budget, read(budget.file)), [], budget.file)
 })
 
-/** Tableau des poids de `docs/strategies.md` : { colonne : { poids : valeur } }. */
+/** Groupe de niveaux nommés d'un poids (`WeightLevels.ts`) : `selfHeal` → `SELF_HEAL`. */
+const groupOf = (weight) => weight.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()
+
+/**
+ * Tableau des poids de `docs/strategies.md` : { colonne : { poids : valeur } }. Chaque cellule s'écrit « niveau valeur » (`principal 1`) ;
+ * le niveau nommé doit valoir la valeur écrite.
+ */
 function weightTable() {
 	const lines = read("docs/strategies.md").split(/\r?\n/)
 	const start = lines.findIndex((line) => /^\| Poids \|/.test(line))
@@ -46,22 +54,21 @@ function weightTable() {
 		const row = cells(line)
 		const name = /^`(\w+)`$/.exec(row[0])?.[1]
 		assert.ok(name, `ligne sans nom de poids : ${line}`)
-		header.slice(2).forEach((column, index) => { table[column][name] = Number(row[index + 2].replace(",", ".")) })
+		header.slice(2).forEach((column, index) => {
+			const cell = /^(\w+) ([\d,]+)$/.exec(row[index + 2])
+			assert.ok(cell, `${name}, ${column} : « ${row[index + 2]} » n'est pas « niveau valeur »`)
+			const value = Number(cell[2].replace(",", "."))
+			assert.equal(LEVELS[groupOf(name)]?.[cell[1]], value, `${name}, ${column} : ${groupOf(name)}.${cell[1]} ne vaut pas ${cell[2]}`)
+			table[column][name] = value
+		})
 	}
 	return table
-}
-
-/** Poids déclarés dans un fichier de `src/Main/` (`const leekProfile = new LeekProfile({ ... })`). */
-function declaredWeights(file) {
-	const literal = /const leekProfile = new LeekProfile\(\{([^}]*)\}\)/.exec(read(file))?.[1]
-	assert.ok(literal, `${file} : profil introuvable`)
-	return Object.fromEntries([...literal.matchAll(/(\w+):\s*([\d.]+)/g)].map(([, key, value]) => [key, Number(value)]))
 }
 
 test("le tableau des poids correspond au code", () => {
 	const table = weightTable()
 	assert.deepEqual(table.Kassbi, { ...DEFAULT_PLAN_WEIGHTS })
 	assert.deepEqual(table.Bulbe, { ...BULB_WEIGHTS })
-	assert.deepEqual(table.Kassbi, declaredWeights("src/Main/Kassbi_Book.ts"))
-	assert.deepEqual(table.Poireautecteur, declaredWeights("src/Main/Poireautecteur_Book.ts"))
+	assert.deepEqual(table.Kassbi, declaredWeights("src/Main/Kassbi_Book.ts", LEVELS))
+	assert.deepEqual(table.Poireautecteur, declaredWeights("src/Main/Poireautecteur_Book.ts", LEVELS))
 })
