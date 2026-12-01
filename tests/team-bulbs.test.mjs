@@ -396,8 +396,8 @@ const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
  * (action `<puce>:<cible>`, bandage +25 PV, protéine posée sur la cible : effet de force brute 38, 2 tours). Kassbi (#0) est `kassbi`.
  * L'ordre du chef est publié sur le tableau du module (cible désignée : l'ennemi #2), sauf `published: false`.
  */
-function objectiveWorld({ kassbi, id = 9, tp = 4, chips = ["bandage", "protein", "pebble"], allyAt = [5, 7], enemyAt = [10, 5], published = true }) {
-	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: kassbi, allyAt, enemyAt })
+function objectiveWorld({ kassbi, id = 9, tp = 4, chips = ["bandage", "protein", "pebble"], allyAt = [5, 7], enemyAt = [10, 5], enemyId = 2, published = true }) {
+	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: kassbi, allyAt, enemyAt, enemyId })
 	const me = world.me
 	Object.assign(me, { summoned: true, id, tp, life: 90, maxLife: 90, weapon: null, weapons: [] })
 	const make = {
@@ -418,7 +418,7 @@ function objectiveWorld({ kassbi, id = 9, tp = 4, chips = ["bandage", "protein",
 		return 1
 	}
 	orders.resetTeamOrders()
-	if (published) orders.publishOrders({ turn: 2, leader: 0, focus: 2 }, "leader plan")
+	if (published) orders.publishOrders({ turn: 2, leader: 0, focus: enemyId }, "leader plan")
 	return world
 }
 /** Kassbi (#0, 564 PV max, force 100) armé d'un gros canon (50 dégâts, 2 tirs, portée 1 à 7) : un boost lui fait gagner des dégâts. */
@@ -550,5 +550,28 @@ test("fiche 308: objective out of reach: the bulb walks toward the cells from wh
 			assert.equal(objectiveLine(lines), "[Team] objective #9: none (no order)")
 			assert.ok(me.cell.x < 10, `without an order it walks toward the enemy (west), as before: ${me.cell.x},${me.cell.y}\n${lines.join("\n")}`)
 		}
+	}
+})
+
+// Fiche 308, écart aux amis (modèle de la fiche 215, prix de la fiche 128). Bulbe en (5,5) collé à Kassbi blessé en (5,6) ; l'ennemi en (10,5)
+// porte un Éclair (cercle 1, cibles 31, 32-35, portée 1 à 10 en ligne, vue). Un Éclair sur le bulbe touche Kassbi à 1 ou 2 cases de lui (case du
+// milieu), pas à 3 : 2 (prix d'un PV de Kassbi, `allyHeal` du bulbe) x 0,5 (perte attendue) x 0,8 x 33,5 = 26,8 points de moins près de lui.
+// Avant : le bulbe le soignait de sa case, collé à lui. Après : il le soigne à 3 cases ou plus (portée de bandage 6). Garde : un ennemi sans item
+// de zone ne l'écarte pas.
+test("fiche 308: an enemy flash would hit Kassbi through the bulb next to him: the bulb bandages him from 3 cells or more; no area item: it stays", () => {
+	for (const flash of [true, false]) {
+		support.resetPlannedDamage()
+		const world = objectiveWorld({ kassbi: kassbiLeek(), chips: ["bandage"], allyAt: [5, 6], enemyId: flash ? 77 : 78 })
+		if (flash) {
+			world.enemy.chips = [{
+				id: 7, name: "flash", cost: 3, cooldown: 1, currentCooldown: 0, minRange: 1, maxRange: 10, needsLos: true, launchType: 1, area: 3, maxUses: -1,
+				features: [{ type: 1, minValue: 32, maxValue: 35, turns: 0, targets: 31, modifiers: 0 }]
+			}]
+		}
+		const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
+		assert.ok(world.actions.includes("bandage:0"), `${flash}: ${world.actions.join(",")}\n${lines.join("\n")}`)
+		const gap = manhattan(world.me.cell, world.ally.cell)
+		if (flash) assert.ok(gap >= 3, `with the enemy flash the bulb ends 3 cells or more from Kassbi: ${gap}\n${lines.join("\n")}`)
+		else assert.equal(gap, 1, "without an area item it bandages from its cell")
 	}
 })

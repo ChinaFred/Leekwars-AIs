@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 89
+// file version: 90
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -376,6 +376,12 @@ export interface BeamEnv {
 	 * Absent : aucun item du livre ne touche un ami dans sa zone, ou aucun ami ni invocation possible.
 	 */
 	readonly friends?: { readonly fire: FriendlyFire; readonly bodies: readonly FriendBody[] }
+	/**
+	 * Écart à mes entités amies (fiche 308, `BookPlanner.collateralOf`) : perte attendue, en points de mon score, des PV que les coups de zone des
+	 * ennemis qui me visent sur cette case ôteraient à mes entités amies (`ThreatMap.collateralAt`, carte du tour réel) ; retranchée du score
+	 * d'une étape du tour joué qui ne gagne pas. Absente : non comptée.
+	 */
+	readonly collateral?: (cell: Cell) => number
 	/** Seul soutien d'allié permis (`BookOptions.allyAid`) ; absent : tous. */
 	readonly allyAidOnly?: { readonly allyId: number; readonly kind: "heal" | "boost" }
 	/**
@@ -1471,6 +1477,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	let score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + bound - limit) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
 	if (friendly !== null) score -= friendly.loss
+	// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
+	if (env.collateral !== undefined && p.k === 0 && !won) score -= env.collateral(p.finalCell)
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
 		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +

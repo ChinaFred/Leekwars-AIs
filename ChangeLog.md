@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : leur objectif se combine avec leur profil (son action vaut 1,5 fois son poids ce tour, `ORDER.suivi`) ; hors de portée, ils marchent vers la zone d'où le remplir (fiche 308).
 - 2026-12-01 — Bulbes : l'objectif qui vaut le plus selon leurs poids (soin, boost d'un poireau, tir) est journalisé ; leur protéine ne vaut rien les tours où le chef prévoit la sienne (fiche 308).
 
@@ -193,8 +194,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement selon la carte de danger ; journal par contexte (16, textes paresseux, `ERROR` en rouge, zones marquées).
 - 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire de l'adversaire, cases atteignables (500 au plus) ; ligne `Operations: n/max (x %)` en fin de tour.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
-- 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 %, soin et repli préventifs ennemi proche ; repli selon la distance ; soin sauté si tirer rapporte 2× plus.
-- 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.
+- 2026-11-24 — Défense, soin et repli plus réactifs (contact mutuel, vie ≤ 60 %, préventifs) ; déplacement selon qui peut tirer au tour suivant : repli, kiting, contrôle de zone ou avance.
 - 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
 - 2026-11-24 — TypeScript 5.8 : profils, stratégies, actions, `planAct`, `turn()`, modèle de danger, erreurs journalisées ; 31 modules sur l'API objet, `.leek` archivés (`src/_oldLeekScript/`).
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

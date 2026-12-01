@@ -108,8 +108,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 ### Préparation
 
-- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert plus qu'au
-  repli gelé.
+- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé.
 - Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
@@ -173,8 +172,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), 0,5 × danger exposé
    (`DAMAGE_TAKEN_FRACTION`) ; ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il
    tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
-   (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Objectif
-   d'un bulbe (fiche 308, `BookOptions.order`) : au tour joué, le crédit de son action (`TurnOutcome.ordered`) compte `orderFactor` fois son poids.
+   (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
+   (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
+   paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128).
    **Progrès** : pas de MARCHE gagnés vers la zone la plus proche (`walkOf`, `BookWalk.ts`) : zone de tir, cases d'où un item du livre (recharges
    et PT ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure) ;
    zone de soutien (fiche 126 ; profil à `allyHeal` > 0, puce de soin ou de bouclier), cases d'où une telle puce se lance sur un allié blessé ou
