@@ -875,3 +875,6 @@ _apres("129", id="130", slug="poireautecteur-boosts-zone-et-soin-de-soi", couloi
 	par="Non : même couloir, une fiche à la fois.", dep=["126", "129"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 for _i in ("215", "128"):
 	_fiche(_i)["etat"] = "fait"
+# ---------------------------------------------------------------- J5.2 déployé (215, 128, 310, 129, 130) ; 308 faite (J6)
+for _i in ("310", "129", "130", "308"):
+	_fiche(_i)["etat"] = "fait"
