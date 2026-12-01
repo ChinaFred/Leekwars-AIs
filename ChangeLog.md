@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-12-01 — Équipe : chaque poireau annonce les dégâts prévus de sa chaîne ; un boost sur lui vaut ces dégâts, 0 s'il ne tire pas ; J5.1 rejoué : 31 boosts sur Poireautecteur, 3 après (fiche 130).
 - 2026-12-01 — Livre : le risque de mourir est un coût du score pesé par la survie du profil, sans rang à part ; bulbes (survie 0) : soutien sous le danger, plus de casque sans valeur (fiche 129).
 - 2026-11-30 — Livre : mes coups de zone (éclair) comptent les PV qu'ils retirent à mes alliés et bulbes voisins de la cible, et le tir sans cet item est lu ; J5.1 : 1 éclair sur 31 (fiche 128).
 - 2026-11-30 — Danger : la carte rend à la demande les PV qu'un coup ennemi sur ma case ôte à mes entités amies voisines (collatéral), hors du danger ; aucune décision ne le lit encore (fiche 215).
@@ -191,10 +192,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
 - 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
-- 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 % ; soin et repli préventifs quand l'ennemi est proche.
+- 2026-11-24 — Défense, soin et repli : défense au contact mutuel sous 60 % de vie, soin et repli préventifs ; repli selon la distance, soin après les tirs sauf si tirer rapporte 2× plus.
 - 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.
 - 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
-- 2026-11-24 — Repli positionnel et soin opportuniste : repli selon la distance ; soin après les tirs, sauté si tirer rapporte plus de 2× le soin.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
 - 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils, `planAct`, `turn()`, modèle de danger ; erreurs journalisées (fichier, fonction, pile) puis relancées.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

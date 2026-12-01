@@ -360,10 +360,11 @@ Garde-fous :
 Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux
 de notre éleveur, `isOurs` de `Team/TeamRoles.ts`).
 
-Profils d'équipe (`exchangeProfiles`, `Team/TeamProfiles.ts`, après l'observation et l'élection, chef comme suiveur, jamais un bulbe) :
-s'il reste un autre poireau vivant de notre éleveur et que le canal existe, lecture des messages reçus (une lecture `Network.getMessages`
-de plus, indépendante du contexte `team_message`), dernière annonce de chaque auteur gardée dans le module, envoi des 9 poids
-(`kassbi-profile-1`, `sendAll`, 40 opérations). Ils ne servent plus à aucun plan ; l'échange reste en place et journalisé.
+Profils d'équipe (`Team/TeamProfiles.ts`, chef comme suiveur, jamais un bulbe ; s'il reste un autre poireau vivant de notre éleveur et que
+le canal existe) : après l'observation et l'élection, lecture des messages reçus (`receiveProfiles`, une lecture `Network.getMessages` de
+plus, indépendante du contexte `team_message`), dernière annonce de chaque auteur gardée, ses dégâts prévus notés pour ce tour ; après la
+recherche, avant l'exécution, envoi des 9 poids et des dégâts prévus de ma chaîne retenue (`announceProfile`, `kassbi-profile-1`, `sendAll`,
+40 opérations ; fiche 130). Les poids ne servent à aucun plan ; les dégâts prévus valent un boost lancé sur leur auteur (`AllySupport.ts`).
 
 Poireau suiveur (le chef élu est un autre poireau) : journal des messages reçus (`logTeamMessages`), puis ordre de cible (`followerFocus`) ;
 livre à chaque tour, sur l'état réel de son tour.

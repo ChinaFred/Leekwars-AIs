@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 35
+// file version: 36
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -18,7 +18,7 @@ import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { playBulbTurn } from "../Team/BulbTurn.js"
 import { logTeamMessages } from "../Team/TeamChannel.js"
 import { followerFocus, issueOrders, publishOrders } from "../Team/TeamOrders.js"
-import { exchangeProfiles } from "../Team/TeamProfiles.js"
+import { announceProfile, receiveProfiles } from "../Team/TeamProfiles.js"
 import { electLeader, isAllySummon, teamMembers } from "../Team/TeamRoles.js"
 
 /** Compteur de duel (`BookStandoff.ts`) : nourri à chaque tour, lu par le faisceau. */
@@ -42,9 +42,10 @@ function operations(): number {
  * `Operations:` puis `RAM:` (`Toolbox/Debug.ts`).
  * Équipe (`Team/`) : le chef élu publie en fin de tour la cible de son plan (`TeamOrders.ts`) ; un suiveur ne vise que la cible
  * désignée quand il peut la toucher ce tour. Le soin d'un poireau allié est une option du livre (`BookOptions.allies`), comme mon
- * propre soin : le score le compare aux tirs. Chaque poireau annonce ses poids à l'équipe et garde ceux annoncés par les autres
- * (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304 et 305) : chaque bulbe (`Team/BulbTurn.ts`) et
- * chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel, avec la cible désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
+ * propre soin : le score le compare aux tirs. Chaque poireau annonce après sa recherche ses poids et les dégâts prévus de sa chaîne
+ * retenue, et garde ceux annoncés par les autres (`Team/TeamProfiles.ts`). Aucun plan ne passe d'une entité à l'autre (fiches 301, 304
+ * et 305) : chaque bulbe (`Team/BulbTurn.ts`) et chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel, avec la cible
+ * désignée. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
 	// Journal entier : un tour de bulbe interrompu par le moteur (`too_much_ops`) a pu laisser son journal réduit ouvert.
@@ -75,9 +76,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		}
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))
-		// Équipe : profils annoncés lus et le mien annoncé (chef comme suiveur) ; un suiveur journalise les messages reçus (contexte
-		// `TEAM_MESSAGE`) puis lit l'ordre de cible : touchable ce tour, son livre ne vise qu'elle.
-		guarded(FILE, "exchangeProfiles", () => exchangeProfiles(me, leekProfile))
+		// Équipe : profils annoncés lus (chef comme suiveur, avec les dégâts prévus de leur auteur) ; un suiveur journalise les messages reçus
+		// (contexte `TEAM_MESSAGE`) puis lit l'ordre de cible : touchable ce tour, son livre ne vise qu'elle.
+		guarded(FILE, "receiveProfiles", () => receiveProfiles(me))
 		if (!leading) guarded(FILE, "logTeamMessages", () => logTeamMessages(me.id))
 		const focus = leading ? undefined : guarded(FILE, "followerFocus", () => followerFocus(me, leaderId, context.reachable)) ?? undefined
 		const before = operations()
@@ -89,6 +90,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			bulbProfile
 		}))
 		log(() => `[Book] planning ops: ${operations() - before}, plan ${plan === null ? "none" : "found"}`, LOG_CONTEXT.OPERATIONS)
+		// Mon profil et les dégâts prévus de ma chaîne retenue (fiche 130), annoncés avant l'exécution : la valeur d'un boost d'un allié sur moi les lit.
+		guarded(FILE, "announceProfile", () => announceProfile(me, leekProfile, plan?.later?.planned ?? null))
 		// IA du bulbe qu'invoquerait le plan (`plan.summon`, dernière action) : rejouée à chacun de ses tours, avec le profil des bulbes.
 		if (plan !== null) executeTacticalPlan(me, plan, () => playBulbTurn(bulbProfile))
 		else planAct(me, leekProfile, context)

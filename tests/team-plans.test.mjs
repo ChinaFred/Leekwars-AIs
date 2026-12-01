@@ -510,6 +510,18 @@ test("profile encoding: the 9 weights survive the round trip; a foreign or malfo
 		"kassbi-profile-1", null]) {
 		assert.equal(profiles.decodeProfile(bad), null, JSON.stringify(bad))
 	}
+	// Fiche 130 : 11e élément, les dégâts prévus [dégâts, force] de chaque tour simulé suivant (dégâts arrondis au dixième) ; mal formé, l'annonce
+	// entière est ignorée.
+	const planned = [{ damage: 116.94, strength: 20 }, { damage: 0, strength: 100 }]
+	assert.deepEqual(profiles.encodeProfile(weights, planned), [...announcement(HEALER), [116.9, 20, 0, 100]])
+	assert.deepEqual(profiles.decodeAnnouncement(profiles.encodeProfile(weights, planned)),
+		{ weights, planned: [{ damage: 116.9, strength: 20 }, { damage: 0, strength: 100 }] })
+	assert.deepEqual(profiles.decodeAnnouncement(good), { weights, planned: null }, "no planned damage: none known")
+	assert.deepEqual(profiles.decodeAnnouncement([...good, []]), { weights, planned: [] })
+	for (const bad of [[...good, [1]], [...good, [-1, 0]], [...good, ["1", 0]], [...good, [1, Number.NaN]], [...good, 1], [...good, [], []]]) {
+		assert.equal(profiles.decodeAnnouncement(bad), null, JSON.stringify(bad))
+		assert.equal(profiles.decodeProfile(bad), null, JSON.stringify(bad))
+	}
 	woundedLeekWorld()
 	const { lines, sent } = leaderTurn([teamMessage(9, [good[0], 1, 0.5]), teamMessage(9, ["kassbi-orders-1", 3, 9, 2])])
 	assert.deepEqual(sent, [])
@@ -538,6 +550,13 @@ test("follower: each leek announces its own weights: Poireautecteur, following K
 	makeTurnWorld({ turnNumber: 2, meName: "Poireautecteur", ally: { id: 0, name: "Kassbi", life: 300, maxLife: 300, weapons: [], chips: [],
 		effects: [], launchedEffects: [] }, allyAt: [2, 5] })
 	const sent = []
+	support.resetPlannedDamage()
 	withNetwork({ onSend: (type, params) => { sent.push(params) } }, () => captureLines(poireautecteur.turn))
-	assert.deepEqual(sent, [announcement(HEALER)])
+	// Fiche 130 (réécrit : avant, l'annonce était les seuls poids, envoyée avant la recherche) : envoyée après la recherche, elle porte en plus
+	// les dégâts prévus [dégâts, force] des tours simulés suivants de la chaîne retenue, ceux que son livre laisse dans son module.
+	assert.equal(sent.length, 1)
+	assert.deepEqual(sent[0].slice(0, 10), announcement(HEALER))
+	const planned = support.plannedDamageOf(Fight.me.id)
+	assert.ok(planned !== null, "its book plan left its planned damage")
+	assert.deepEqual(sent[0][10], planned.flatMap((turn) => [Math.round(turn.damage * 10) / 10, turn.strength]))
 })
