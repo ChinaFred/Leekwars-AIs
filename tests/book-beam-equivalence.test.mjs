@@ -56,6 +56,11 @@
 // repli de 3 pas n'évitait presque rien) et « hard: … duel » (132>130 → 228>228, total 368,96 → 350,99, travail 34 780 → 27 731). Ailleurs,
 // même meilleur enchaînement : scores − 1,25 par pas perdu après le tir (« shot in range », « several boost variants », « support, shield… »,
 // « duel », « hard: … four boosts » − 1,25 ; « two enemies, three levels » − 2,5 et rang 5 changé) ; hachages seuls (champ `shotProgress`).
+// Fiche 140 (une zone de tir par ennemi visé, pesée par le meilleur tir sur lui, au lieu d'une zone unique) : les 4 cas à deux ennemis
+// relevés de nouveau. Meilleur enchaînement, clés du faisceau, profondeurs et nombres de candidats inchangés ; progrès des étapes changés
+// (hachages). « two enemies, three levels » : groupes du tour 1 et travail 3 444 → 4 003 ; « hard: … four boosts » : scores − 1,25 (rangs 1 à
+// 4) et − 2 (rang 5), travail 52 075 → 52 091 ; « hard: … duel » : scores − 0,24 à + 0,27, travail 27 731 → 28 245 ; « two weak enemies » :
+// hachage des candidats seul. Les 9 cas à un ennemi sont identiques.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -448,44 +453,44 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "two enemies, three levels, walls and sight": {
   "depth": 3,
   "cut": null,
-  "work": 3444,
+  "work": 4003,
   "best": {
    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
    "score": 112.45199999999998,
-   "steps": "892e484450b30630"
+   "steps": "c1fc8a2ecd341bf8"
   },
   "beam": [
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
     "score": 112.45199999999998,
-    "steps": "892e484450b30630"
+    "steps": "c1fc8a2ecd341bf8"
    },
    {
     "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0x2:0:0",
     "score": 110.41999999999999,
-    "steps": "518ce5be558d514d"
+    "steps": "7cc45f41ff773fde"
    },
    {
     "key": "/82:82:3:1:1:0/80:80:3:0:0:0>2:0/80:80:2:0x2:0:0",
     "score": 109.848,
-    "steps": "9497cb2e6157eb6f"
+    "steps": "52ec0db4e3f0c884"
    },
    {
     "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:2:0x2:0:0",
     "score": 107.95199999999998,
-    "steps": "f6f49f8488d7d536"
+    "steps": "f9bb08bebcd670a2"
    },
    {
     "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:3:0x2:0:0",
     "score": 105.91999999999999,
-    "steps": "3754a6d61e6b0a1b"
+    "steps": "bb7a0f640068253d"
    }
   ],
   "candidates": {
    "count": 46,
-   "hash": "0cfc3bd700d64386"
+   "hash": "6c1d95fa0d0075e5"
   },
-  "groups": "94d387f07ef4a3d8"
+  "groups": "3b488e05f184e47e"
  },
  "duel (accept 2, risk 0.5)": {
   "depth": 2,
@@ -616,84 +621,84 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "hard: two enemies, 7 MP, sight chips, four boosts, walls": {
   "depth": 3,
   "cut": null,
-  "work": 52075,
+  "work": 52091,
   "best": {
    "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
-   "score": 476.59000000000003,
-   "steps": "5f3e09160cfc39c9"
+   "score": 475.34000000000003,
+   "steps": "1a96d0c224e80866"
   },
   "beam": [
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x8:0:0",
-    "score": 476.59000000000003,
-    "steps": "5f3e09160cfc39c9"
+    "score": 475.34000000000003,
+    "steps": "1a96d0c224e80866"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/181:185:2:2x10:0:0",
-    "score": 473.49000000000007,
-    "steps": "d7cc71e929e685db"
+    "score": 472.24000000000007,
+    "steps": "0d50e31dbe45cabc"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:1:0",
-    "score": 471.886,
-    "steps": "6bcb2dd428d768c6"
+    "score": 470.636,
+    "steps": "6a5e6d62199c89fa"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/182:184:3:1+2x5:0:0>2:2+3/178:180:2:1+2x7:2:0",
-    "score": 466.70200000000006,
-    "steps": "a8ab91e408d728e4"
+    "score": 465.45200000000006,
+    "steps": "705a1ac1fb779076"
    },
    {
     "key": "/155:158:3:1+2x6:3:0/154:156:3:1+2x5:0:0>2:3/181:183:2:1+2x8:0:0",
-    "score": 465.358,
-    "steps": "117f34684c1b2f96"
+    "score": 463.358,
+    "steps": "7a63c88c52e051c9"
    }
   ],
   "candidates": {
    "count": 769,
-   "hash": "5111d4e32a236319"
+   "hash": "a7c600898d513947"
   },
   "groups": "ba65cedcea379e17"
  },
  "hard: two enemies, 6 MP, wounded with shields and heal, duel": {
   "depth": 3,
   "cut": null,
-  "work": 27731,
+  "work": 28245,
   "best": {
    "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:0>2:2x3",
-   "score": 350.992,
-   "steps": "77c9a24e1dece97b"
+   "score": 350.750151080102,
+   "steps": "ac617eb5987b2086"
   },
   "beam": [
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:0>2:2x3",
-    "score": 350.992,
-    "steps": "77c9a24e1dece97b"
+    "score": 350.750151080102,
+    "steps": "ac617eb5987b2086"
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:4>2:2",
-    "score": 346.632,
-    "steps": "4d58ba6136c971d6"
+    "score": 346.390151080102,
+    "steps": "ea28a8a0e279ae04"
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/232:232:3:2x6:0:0>2:1+2",
     "score": 343.332,
-    "steps": "757ccc5ffe5a8421"
+    "steps": "c66316d3718bcc0e"
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:180:2:1+2x7:0:0",
-    "score": 341.896,
-    "steps": "e727488da809d0f8"
+    "score": 342.17045324030596,
+    "steps": "960ab9f988f87ed0"
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/201:203:3:1+2x5:0:4",
-    "score": 340.952,
-    "steps": "c372051642fb0b9f"
+    "score": 340.46830216020396,
+    "steps": "5d452529308b3758"
    }
   ],
   "candidates": {
    "count": 356,
-   "hash": "0e43f072f95f0ce8"
+   "hash": "a2290ba6c2e0b3e3"
   },
   "groups": "a00211009320a796"
  },
@@ -735,7 +740,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 501,
-   "hash": "0e8e380d09e02d44"
+   "hash": "97bedebb84665844"
   },
   "groups": "4812da3d5273aac8"
  }

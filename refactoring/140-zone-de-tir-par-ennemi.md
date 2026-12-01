@@ -10,7 +10,7 @@ depend_de: [137, 138, 139, 314]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 140 · Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas
 

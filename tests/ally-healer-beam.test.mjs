@@ -153,7 +153,7 @@ test("ally heal zone: wounded, 14 cells from my healer, equal steps toward the f
 		assert.deepEqual([step.finalCell.x, step.finalCell.y], [10, 13], `3 steps nearer its reach, 1 step away: ${step.key}`)
 		// Zones pesées (fiche 137) : tir (40, mes 2 tirs) et soin reçu (0,94 x min(100, 51) x 0,5 = 24,0), 3 pas de mieux vers chacune.
 		assert.ok(Math.abs(step.outcome.progress - 3) < 1e-9, `progress ${step.outcome.progress}`)
-		assert.ok(lines.includes("[Book] walk zones: fire 40.0 at 12, healed:bandage<#3 24.0 at 4"), lines.filter((line) => line.startsWith("[Book]")).join("\n"))
+		assert.ok(lines.includes("[Book] walk zones: fire>#2 40.0 at 12, healed:bandage<#3 24.0 at 4"), lines.filter((line) => line.startsWith("[Book]")).join("\n"))
 	} finally {
 		initLeekLogging(previous)
 	}

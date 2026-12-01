@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Livre : une zone de tir par ennemi visé, pesée par le meilleur tir sur lui ; 55176457 : Kassbi ne revient plus sur 378 en duel ×0 (27 fois) ; J6 à J7 : 48 tours changés sur 2 028 (140).
 - 2026-12-01 — Livre : le tour joué ne construit plus que les candidats qu'il lit ; cibles presque mortes : niveau 1 au 9e décile 960k → 830k (modélisé) ; 0 tour changé à profondeur égale (139).
 - 2026-12-01 — Équipe : Kassbi blessé marche aussi vers la portée de son soigneur (zone « soin reçu », 0,94 × son soin × 0,5) ; J5.2 à J7 rejoués : 3 tours de Kassbi changés sur 815 (fiche 314).
 - 2026-12-01 — Livre : un repli après un tir paie les pas qu'il perd vers la zone de tir ; en duel, Kassbi reste sur sa case de tir ; J6 à J7 : 41 tours sur 771 changés (fiche 138).
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
 - 2026-11-25 — Anticipation tactique : futurs tirs et replis, boucliers et boosts adverses estimés (la carte aussi) ; puce de PT avant la force, lancée au contact si PV ≥ 50 % et gain net.
 - 2026-11-25 — Carte de danger plus rapide (précalculs, caches de vue) et multi-armes (4 au plus, 1 PT de changement) ; pénalité létale de 1000 (54932503) ; archives Garden, contrôle des commits.
-- 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
-- 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement selon la carte de danger ; journal par contexte (16, textes paresseux, `ERROR` en rouge, zones marquées).
+- 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement par la carte de danger, affiché avant exécution ; budgets distincts ; journal par contexte ; `garden.cmd` pour Windows.
 - 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire adverse, cases atteignables (500 au plus), `Operations:` en fin de tour ; repli loin de l'ennemi, tir en ordre critique.
 - 2026-11-24 — TypeScript 5.8 (31 modules, `.leek` archivés), Garden PUSH/PULL des `.ts` ; défense, soin et repli plus réactifs ; Kassbi parle (salut, provocation sous 15 % de PV).

@@ -128,7 +128,7 @@ test("fiche 312 guard, fiche 137: no order from Kassbi, no objective: the profil
 	const world = followerWorld({ shield: 30 })
 	const lines = playFollower(world, [])
 	assert.equal(objectiveLine(lines), "[Team] objective #1: none (no order)")
-	assert.ok(lines.includes("[Book] walk zones: fire 0.0 at 4, heal:bandage>#0 51.0 at 11"), lines.join("\n"))
+	assert.ok(lines.includes("[Book] walk zones: fire>#2 0.0 at 4, heal:bandage>#0 51.0 at 11"), lines.join("\n"))
 	assert.ok(world.me.cell.x > 10, `it walks east, toward Kassbi: ${world.me.cell.x},${world.me.cell.y}\n${lines.join("\n")}`)
 })
 

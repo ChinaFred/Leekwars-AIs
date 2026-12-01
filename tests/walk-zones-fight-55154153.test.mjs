@@ -63,7 +63,7 @@ test("fight 55154153, turn 10 of Poireautecteur without an order: the firing zon
 	assert.deepEqual([start.id, gap(start, patient)], [267, 23])
 	assert.ok(played.includes("[Team] objective #1: none (no order)"), played.filter((line) => line.startsWith("[Team]")).join("\n"))
 	assert.ok(played.includes("[Book] support walk: Kassbi #0 missing 571"), played.join("\n"))
-	assert.ok(played.includes("[Book] walk zones: fire 0.4 at 1, heal:bandage>#0 102.0 at 19"), played.filter((line) => line.startsWith("[Book]")).join("\n"))
+	assert.ok(played.includes("[Book] walk zones: fire>#2 0.4 at 1, heal:bandage>#0 102.0 at 19"), played.filter((line) => line.startsWith("[Book]")).join("\n"))
 	const chosen = played.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(played.join("\n"))
 	const final = replay.grid.cells[Number(/^\[Book\] chosen: \[\d+>(\d+) /.exec(chosen)[1])]
 	assert.ok(gap(final, patient) < gap(start, patient), `it walks toward Kassbi (before: 249, 24 cells from him): ${chosen}`)

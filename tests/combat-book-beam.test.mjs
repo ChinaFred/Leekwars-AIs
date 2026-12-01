@@ -3223,7 +3223,7 @@ test("walk by zone (fiche 137): the firing zone nearer, a healer walks toward th
 		assert.equal(first.outcome.damage, 0)
 		assert.ok(crow(first.finalCell, w.ally.cell) < crow(w.me.cell, w.ally.cell), `toward the ally (before: east, the nearest zone): ${first.key}`)
 		near(first.outcome.progress, (40 * (4 - fire.get(first.finalCell.id)) + 80 * (5 - heal.get(first.finalCell.id))) / 120, first.key)
-		assert.ok(lines.includes("[Book] walk zones: fire 40.0 at 4, heal:cure>#7 80.0 at 5"), lines.join("\n"))
+		assert.ok(lines.includes("[Book] walk zones: fire>#2 40.0 at 4, heal:cure>#7 80.0 at 5"), lines.join("\n"))
 		w = supportWorld({ enemy: [16, 5] })
 		lines = captureLines(() => { run = planBeam(w.me, w.context, healer, { depth: 1 }) })
 		const alone = run.result.best.steps[0]
@@ -3442,5 +3442,64 @@ test("progress after a shot (fiche 138), objective: a step that shoots counts th
 		assert.equal(objective.score({ ...shot, progress: 0, shotProgress: 3 }), attack - 1.25 * 3, `${objective.name}: a retreat after the shot pays the 3 steps it loses`)
 		assert.equal(objective.score({ ...shot, progress: 4, shotProgress: 3 }), attack + 1.25, `${objective.name}: a step forward after the shot counts`)
 		assert.equal(objective.score({ ...shot, damage: 0 }), 1.25 * 3, `${objective.name}: no shot, the whole progress`)
+	}
+})
+
+// Fiche 140 : une zone de tir par ennemi visé, pesée par le meilleur tir sur lui (`walkOf`). Combat 55176457 (nul contre Evoleektion) : la
+// zone de tir était unique pour tous les visés ; le bulbe #5 (9 PV), à portée d'étincelle de la case de repli, y mettait cette case, et le repli
+// après le tir ne payait rien (fiche 138 sans effet). Monde de la fiche 138 (soigneur à 13 cases, hors de vue, seule l'étincelle à portée
+// après 3 pas, duel au risque × 0) et un ennemi faible (3 PV) en (2,0), à 5 cases de ma case : toute case de repli à danger 0 reste à sa
+// portée. Avant : zone unique, le repli finit dans la zone, progrès 0 à la case de tir comme à la case finale ; le départage par le danger
+// rendait le repli. Après : sa zone ne vaut que son tir (3 PV et la prime : 4,5), celle du soigneur 44 (pistolet et 2 étincelles) ; le repli
+// paie les pas perdus vers le soigneur, pesés par leur valeur.
+const weakNearRetreat = () => {
+	const w = world({ me: [2, 5], mp: 6, chips: [sparkChip()], enemies: [[15, 5, 2000, { mp: 0, chips: [cure()] }], [2, 0, 3, { mp: 0 }]],
+		danger: (cell) => toHealer(cell) <= 11 ? 120 : 0 })
+	globalThis.Field.lineOfSight = () => false
+	return w
+}
+
+test("fire zone per target (fiche 140): a weak enemy near the retreat no longer hides the steps lost toward the strong one, the turn ends on the firing cell", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		for (const depth of [1, 3]) {
+			const w = weakNearRetreat()
+			let run
+			const lines = captureLines(() => { run = planBeam(w.me, w.context, w.profile, { depth, deepen: true, standoff: RISK_FREE_DUEL }) })
+			const first = run.result.best.steps[0]
+			assert.ok(first.outcome.damage > 0 && first.target?.enemy === w.foes[0], `depth ${depth}: the sparks are fired at the healer (${first.key})`)
+			assert.ok(toHealer(first.finalCell) <= 10, `depth ${depth}: ends in spark range of the healer, at ${toHealer(first.finalCell)} (before: back out of reach, danger 0) (${first.key})`)
+			// Le repli candidat (moindre danger) : pas perdus de sa case de tir à sa case finale vers chaque zone, pesés par sa valeur (parcours
+			// indépendant du livre ; zone : cases d'où l'étincelle, portée 0 à 10 sans vue, touche l'ennemi, hors des cases des ennemis).
+			assert.ok(lines.includes("[Book] walk zones: fire>#2 44.0 at 3, fire>#3 4.5 at 0"), lines.filter((line) => line.startsWith("[Book]")).join("\n"))
+			const enemyCell = (cell) => w.foes.some((foe) => foe.cell === cell)
+			const healer = walkFrom(w, zoneOf(w, w.foes[0].cell, 0, 10, (cell) => !enemyCell(cell)))
+			const weak = walkFrom(w, zoneOf(w, w.foes[1].cell, 0, 10, (cell) => !enemyCell(cell)))
+			const retreat = run.trace.candidates.find((step) => step.outcome.damage > 0 && step.target?.enemy === w.foes[0] && step.finalCell !== step.shotCell && step.danger === 0)
+			assert.ok(retreat !== undefined, `depth ${depth}: a retreat after the shot is a candidate`)
+			const lost = (zone) => zone.get(retreat.shotCell.id) - zone.get(retreat.finalCell.id)
+			assert.ok(lost(healer) < 0 && lost(weak) === 0, `${retreat.key}: the retreat leaves the healer's zone, stays in the weak enemy's`)
+			near(retreat.outcome.progress - retreat.outcome.shotProgress, (44 * lost(healer) + 4.5 * lost(weak)) / 48.5, retreat.key)
+			assert.ok(retreat.score < first.score, `the retreat pays the steps it loses: ${retreat.key} ${retreat.score} < ${first.score}`)
+		}
+	} finally {
+		initLeekLogging(previous)
+	}
+})
+
+// Fiche 140, garde : un seul ennemi visé, une seule zone de tir (la même qu'avant) : décision, unités de travail et progrès de chaque candidat
+// inchangés (valeurs relevées avant la fiche, sur le monde de la fiche 138).
+test("fire zone per target (fiche 140), guard: a single target, decision, work units and progress of every candidate unchanged", () => {
+	const frozen = { 1: ["130:130:2:1x3:0:0", 324], 3: ["130:130:2:1x3:0:0", 7945] }
+	for (const depth of [1, 3]) {
+		const w = outOfSightHealer()
+		const run = planBeam(w.me, w.context, w.profile, { depth, deepen: true, standoff: RISK_FREE_DUEL })
+		const zone = walkFrom(w, zoneOf(w, w.foes[0].cell, 0, 10))
+		for (const step of run.trace.candidates) assert.equal(step.outcome.progress, zone.get(w.me.cell.id) - zone.get(step.finalCell.id), step.key)
+		assert.deepEqual([run.result.best.steps[0].key, run.work], frozen[depth], `depth ${depth}`)
 	}
 })

@@ -178,8 +178,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
    paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128).
    **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
-   seule zone : ses pas). Zone de tir : cases d'où un item du livre (recharges et PT ignorés) touche un ennemi visé, comme la lecture de la table
-   (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel (items prêts, boucliers) sur un ennemi visé vivant, plafonné à ses PV.
+   seule zone : ses pas). Une zone de tir par ennemi visé vivant (fiche 140) : cases d'où un item du livre (recharges et PT ignorés) le touche, comme
+   la lecture de la table (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel sur lui (items prêts, boucliers), plafonné à ses PV, prime de mise à mort comprise.
    Une zone de soutien par poireau allié (`BeamEnv.needy`) : cases d'où une aide notée au tour 1 (soin pur s'il est blessé, boost de gain positif)
    se lance sur lui (`castsAt`), l'allié à sa case réelle ; valeur : sa meilleure aide. Blessé au tour réel, une zone « soin reçu » par allié soigneur (fiche 314, `healedZone`) : cases où l'un de ses soins prêts après ce tour simulé m'atteint (`AllyHealer.reach`, règle et mémoire de `allyHealAfter`) ; valeur : 0,94 × min(manquants au tour réel, son plus fort soin) × `selfHeal`.
    Un tir ne comptant que les pas d'après sa case de tir, elle ne départage pas deux cases de tir. Objectif de soin ou de boost (fiches 308, 312) : au tour joué, la seule zone d'où sa puce atteint l'allié. Un parcours en largeur par zone, paresseux, sur le terrain du tour réel (obstacles, entités à
@@ -276,7 +276,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
-- `[Book] support walk: <nom> #id missing N, …` (fiches 126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire 112.9 at 5, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (fiches 137, 314) : zones de la marche du tour joué (`healed` : soin reçu d'un allié soigneur), valeur et pas de ma case (`no route`) ; absentes sinon (une seule zone : aucune ligne).
+- `[Book] support walk: <nom> #id missing N, …` (126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire>#1 112.9 at 5, fire>#5 13.5 at 0, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (137, 140, 314) : zones de la marche du tour joué (`fire>#id` : tir sur cet ennemi ; `healed` : soin reçu d'un soigneur), valeur et pas de ma case (`no route`) ; une seule zone : aucune ligne.
 - `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
