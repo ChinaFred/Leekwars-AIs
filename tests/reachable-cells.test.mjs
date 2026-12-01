@@ -505,28 +505,31 @@ test("turn() still plays when the reachable-cells computation fails, and reports
 	assert.equal(debugLogs.some((entry) => entry.includes("observeReachableCells") && entry.includes("grid down")), true)
 })
 
-test("turn() logs the operations line then the RAM line after TURN END, and still works when System is undefined", async () => {
+test("turn() ends with the operations line right after TURN END, never reads System.usedRAM, and works without System", async () => {
 	const { turn } = await import("../dist/Main/Kassbi_Book.js")
 
 	makeCombatWorld({ enemy: 50, ally: 51 })
 	assert.equal(typeof globalThis.System, "undefined")
 	const withoutSystem = await runTurnCapturingLogs(turn)
-	assert.equal(withoutSystem.at(-2), "Operations: 0/0 (0.0%)")
-	assert.equal(withoutSystem.at(-1), "RAM: 0/0 (0.0%)")
+	assert.equal(withoutSystem.at(-1), "Operations: 0/0 (0.0%)")
+	assert.equal(withoutSystem.at(-2), "=== KASSBI BOOK TURN END ===\n")
 
-	globalThis.System = { operations: 1234567, maxOperations: 20000000, usedRAM: 1234, maxRAM: 50000 }
+	// Moteur (`PolyglotEntityAI.getUsedRAM`) : lire `System.usedRAM` fait parcourir tout le tas du contexte (~2 ms par Mo), pour 1 opération ;
+	// ce calcul non payé compte dans le budget de 15 s par combat qui neutralise l'IA (fiche 313). Le tour ne le lit donc jamais.
+	let ramReads = 0
+	globalThis.System = {
+		operations: 1234567, maxOperations: 20000000, maxRAM: 50000,
+		get usedRAM() { ramReads++; return 1234 }
+	}
 	try {
 		const { actions } = makeCombatWorld({ enemy: 52, ally: 53 })
 		const lines = await runTurnCapturingLogs(turn)
 		const endIndex = lines.findIndex((line) => line.includes("=== KASSBI BOOK TURN END ==="))
-		const operationsIndex = lines.findIndex((line) => line.startsWith("Operations:"))
-		const ramIndex = lines.findIndex((line) => line.startsWith("RAM:"))
 		assert.notEqual(endIndex, -1)
-		assert.equal(operationsIndex, endIndex + 1)
-		assert.equal(ramIndex, operationsIndex + 1)
-		assert.equal(ramIndex, lines.length - 1)
-		assert.equal(lines[operationsIndex], "Operations: 1234567/20000000 (6.2%)")
-		assert.equal(lines[ramIndex], "RAM: 1234/50000 (2.5%)")
+		assert.equal(lines.at(-1), "Operations: 1234567/20000000 (6.2%)")
+		assert.equal(lines.length - 1, endIndex + 1)
+		assert.equal(lines.some((line) => line.startsWith("RAM:")), false)
+		assert.equal(ramReads, 0)
 		assert.equal(shots(actions), 2)
 	} finally {
 		delete globalThis.System

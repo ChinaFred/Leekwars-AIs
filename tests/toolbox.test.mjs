@@ -71,39 +71,6 @@ test("logTurnOperations logs the System counters and never throws when System is
 	])
 })
 
-test("RAM line: raw used/max then percentage (0, partial, 100 %, max 0 or missing)", () => {
-	assert.equal(debug.formatRamLine(1234, 50000), "RAM: 1234/50000 (2.5%)")
-	assert.equal(debug.formatRamLine(0, 50000), "RAM: 0/50000 (0.0%)")
-	assert.equal(debug.formatRamLine(25000, 50000), "RAM: 25000/50000 (50.0%)")
-	assert.equal(debug.formatRamLine(50000, 50000), "RAM: 50000/50000 (100.0%)")
-	assert.equal(debug.formatRamLine(500, 0), "RAM: 500/0 (0.0%)")
-	assert.equal(debug.formatRamLine(undefined, undefined), "RAM: 0/0 (0.0%)")
-	assert.equal(debug.formatRamLine(Number.NaN, Number.POSITIVE_INFINITY), "RAM: 0/0 (0.0%)")
-})
-
-test("logTurnRam logs the System RAM counters and never throws when System is missing or incomplete", () => {
-	const original = globalThis.System
-	const lines = []
-	const originalLog = console.log
-	console.log = (...args) => lines.push(args.join(" "))
-	try {
-		globalThis.System = { operations: 1234567, maxOperations: 20000000, usedRAM: 1234, maxRAM: 50000 }
-		debug.logTurnRam()
-		globalThis.System = { operations: 7, usedRAM: 7 }
-		debug.logTurnRam()
-		delete globalThis.System
-		assert.doesNotThrow(() => debug.logTurnRam())
-	} finally {
-		console.log = originalLog
-		globalThis.System = original
-	}
-	assert.deepEqual(lines, [
-		"RAM: 1234/50000 (2.5%)",
-		"RAM: 7/0 (0.0%)",
-		"RAM: 0/0 (0.0%)"
-	])
-})
-
 test("error reporting logs structured context and rethrows the original error", () => {
 	const failure = new TypeError("broken target")
 	assert.throws(

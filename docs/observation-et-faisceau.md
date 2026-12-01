@@ -75,9 +75,8 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `[Book] ...` et `[Tactical] ...` (contexte `planning`) : voir les parties 2 et 3.
 - `[History] T<tour> TP <utilisés>/<dispo> MP <utilisés>/<dispo> dealt <n> taken <n> passive <n> | <action>:<résultat>:<dégâts>`
   (contexte `combat`) : ce que le tour a réellement fait. Un `-` veut dire dégâts non mesurables, un `?` appel sans retour.
-- `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour.
-- `RAM: utilisée/max (pourcentage)` (contexte `operations`, `logTurnRam`) : toute dernière ligne du tour, juste après `Operations:` ;
-  valeurs brutes de `System.usedRAM` / `System.maxRAM`, pourcentage à une décimale ; `RAM: 0/0 (0.0%)` si `System` est absent ou incomplet.
+- `Operations: utilisées/max (pourcentage)` (contexte `operations`) : coût du tour, toute dernière ligne du tour du poireau. Plus de ligne `RAM:`
+  (fiche 313) : lire `System.usedRAM` fait parcourir au moteur le tas du contexte (~2 ms par Mo, 1 opération), calcul non payé qui use le budget de 15 s.
 - `[Bulb] #<id> ops: entry <E>, end <F>/<max> (<p> %), leader ended at <X>` (contexte `operations`, `logBulbOperations`) : seule ligne
   d'opérations du tour d'un bulbe, écrite dans le `finally` de `playBulbTurn`, même si le tour lève. Le bulbe joue dans le module de son
   invocateur : son compteur part du report hôte du poireau et des bulbes précédents de la manche. `E` : compteur à l'entrée (avant son
@@ -94,6 +93,13 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. Objectif (fiches 308, 312 ;
   au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible>
   value <v>` (`v` : points de mon score), `none (no order)` (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
+- **Budget du journal sur le combat** (fiche 313, `openJournalTurn` de `Logger.ts`, ouvert au début du tour du poireau) : le moteur garde
+  500 000 caractères par éleveur et par combat (`FarmerLog.MAX_LENGTH`, 20 + longueur par ligne), puis plus rien ; l'API n'en donne pas la
+  taille, le module compte ce qu'il écrit. Part du module : 500 000 / poireaux de mon éleveur (250 000 en combat d'éleveur), bulbes compris.
+  Une ligne ordinaire ne sort que si elle laisse la réserve : manches restantes (`Fight.MAX_TURNS`, 64) × la plus grosse manche de lignes
+  essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`,
+  `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`). Marques de
+  zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 

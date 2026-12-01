@@ -10,7 +10,7 @@ depend_de: [304, 309, 132]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 313 · Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat
 

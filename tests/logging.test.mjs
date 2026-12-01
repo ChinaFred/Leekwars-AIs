@@ -244,11 +244,111 @@ test("reportError goes through the ERROR context: logged by default, hidden when
 	})
 })
 
-test("logTurnOperations and logTurnRam follow the OPERATIONS context", () => {
+test("logTurnOperations follows the OPERATIONS context", () => {
 	withConfig(new LogConfig().setEnabled(LOG_CONTEXT.OPERATIONS, false), () => {
 		assert.deepEqual(captureConsole(() => debug.logTurnOperations()), [])
-		assert.deepEqual(captureConsole(() => debug.logTurnRam()), []) // la RAM suit le contexte OPERATIONS
 	})
+})
+
+// --- Budget du journal sur le combat (fiche 313) ------------------------------------
+// Moteur (`FarmerLog`) : 500 000 caractères par éleveur et par combat, 20 + longueur par ligne ; au-delà, plus rien.
+
+/** Caractères que le moteur compte pour ces lignes capturées (`FarmerLog.addLog` : 20 + longueur). */
+const engineSize = (calls) => calls.reduce((sum, args) => sum + logger.JOURNAL_LINE_COST + args.join(" ").length, 0)
+
+test("journal budget: the farmer's quota is split between his leeks, the reserve is turns left × the largest essential round", () => {
+	assert.equal(logger.JOURNAL_QUOTA, 500000)
+	assert.equal(logger.JOURNAL_LINE_COST, 20)
+	assert.equal(logger.journalShare(1), 500000)
+	assert.equal(logger.journalShare(2), 250000)
+	assert.equal(logger.journalShare(0), 500000) // aucun poireau compté : le quota entier
+	assert.equal(logger.journalReserve(64, 450), 28800)
+	assert.equal(logger.journalReserve(1, 450), 450)
+	assert.equal(logger.journalReserve(0, 450), 0)
+})
+
+test("journal budget: past the reserve only essential lines are written, they reach the last turn and stay under the quota", () => {
+	resetLeekLogging()
+	debugLogs.length = 0
+	const filler = "x".repeat(980) // 1 000 caractères comptés par le moteur
+	const calls = captureConsole(() => {
+		for (let turn = 1; turn <= 64; turn++) {
+			logger.openJournalTurn(turn, 64, 1)
+			// 12 000 caractères ordinaires par manche : 768 000 sur 64 tours, bien au-delà du quota.
+			for (let line = 0; line < 12; line++) log(filler, LOG_CONTEXT.PLANNING)
+			log(`[Book] chosen: turn ${turn}`, LOG_CONTEXT.PLANNING, { essential: true })
+			log(`Operations: ${turn}/3000000`, LOG_CONTEXT.OPERATIONS, { essential: true })
+			if (turn % 16 === 0) log(`SEARCH CUT [livre] cause=test turn ${turn}`, LOG_CONTEXT.ERROR)
+		}
+	})
+	const texts = calls.map((args) => args.join(" "))
+	for (let turn = 1; turn <= 64; turn++) {
+		assert.ok(texts.includes(`[Book] chosen: turn ${turn}`), `chosen of turn ${turn}`)
+		assert.ok(texts.includes(`Operations: ${turn}/3000000`), `operations of turn ${turn}`)
+	}
+	// Les erreurs sortent toujours (en rouge : `Debug.log(texte, couleur)`).
+	assert.equal(debugLogs.filter((args) => String(args[0]).startsWith("SEARCH CUT")).length, 4)
+	const written = engineSize(calls) + engineSize(debugLogs.map((args) => [args[0]]))
+	assert.equal(written, logger.journalState().written)
+	assert.ok(written <= logger.JOURNAL_QUOTA, `${written} characters`)
+	debugLogs.length = 0
+	const fillers = texts.filter((text) => text.startsWith("x")).length
+	assert.ok(fillers < 64 * 12)
+	assert.ok(fillers >= 40 * 12, `${fillers} ordinary lines`) // le journal entier tient tant que la réserve le permet
+	resetLeekLogging()
+})
+
+test("journal budget: once only the reserve is left, isLogEnabled says no except for ERROR, and essential lines still come out", () => {
+	resetLeekLogging()
+	logger.openJournalTurn(1, 64, 1)
+	assert.equal(isLogEnabled(LOG_CONTEXT.PLANNING), true)
+	captureConsole(() => { for (let line = 0; line < 500; line++) log("x".repeat(980), LOG_CONTEXT.PLANNING) })
+	assert.equal(logger.journalState().written, 500000)
+	assert.equal(isLogEnabled(LOG_CONTEXT.PLANNING), false)
+	assert.equal(isLogEnabled(LOG_CONTEXT.OPERATIONS), false)
+	assert.equal(isLogEnabled(LOG_CONTEXT.ERROR), true)
+	let evaluated = 0
+	assert.deepEqual(captureConsole(() => log(() => { evaluated++; return "dropped" }, LOG_CONTEXT.PLANNING)), [])
+	assert.equal(evaluated, 0) // texte paresseux jamais évalué quand rien ne tient
+	assert.deepEqual(captureConsole(() => log("Operations: 1/2 (50.0%)", LOG_CONTEXT.OPERATIONS, { essential: true })), [["Operations: 1/2 (50.0%)"]])
+	resetLeekLogging()
+	assert.equal(logger.journalState().written, 0)
+	assert.equal(isLogEnabled(LOG_CONTEXT.PLANNING), true)
+})
+
+test("journal budget: two leeks of the farmer get 250 000 each; a turn that does not move forward starts a new fight (tests, bench)", () => {
+	resetLeekLogging()
+	logger.openJournalTurn(1, 64, 2)
+	const first = captureConsole(() => { for (let line = 0; line < 300; line++) log("x".repeat(980), LOG_CONTEXT.PLANNING) })
+	assert.equal(first.length, 250)
+	assert.equal(logger.journalState().share, 250000)
+	logger.openJournalTurn(40, 64, 2)
+	assert.equal(logger.journalState().written, 250000) // même combat : rien n'est remis à zéro
+	logger.openJournalTurn(3, 64, 1) // tour plus ancien : nouveau combat, compteurs remis à zéro
+	assert.equal(logger.journalState().written, 0)
+	assert.equal(logger.journalState().share, 500000)
+	captureConsole(() => log("x".repeat(980), LOG_CONTEXT.PLANNING))
+	logger.openJournalTurn(3, 64, 1) // même tour rejoué (tests) : nouveau combat aussi
+	assert.equal(logger.journalState().written, 0)
+	resetLeekLogging()
+})
+
+test("journal budget: the reserve grows with the largest essential round, bulbs' lines included", () => {
+	resetLeekLogging()
+	logger.openJournalTurn(10, 64, 1)
+	captureConsole(() => {
+		log("[Book] chosen: " + "k".repeat(165), LOG_CONTEXT.PLANNING, { essential: true }) // 200 avec le coût de ligne
+		logger.setBulbTurnLogging(true)
+		log("[Bulb] #9 ops: " + "b".repeat(265), LOG_CONTEXT.OPERATIONS, { essential: true }) // 300 : ligne du tour d'un bulbe
+		log("dropped in a bulb turn", LOG_CONTEXT.PLANNING)
+		logger.setBulbTurnLogging(false)
+	})
+	assert.equal(logger.journalState().written, 500)
+	assert.equal(logger.journalState().reserve, 55 * 500) // manche en cours : 64 − 10 + 1 manches de 500
+	logger.openJournalTurn(11, 64, 1)
+	captureConsole(() => log("[Book] chosen: x", LOG_CONTEXT.PLANNING, { essential: true }))
+	assert.equal(logger.journalState().reserve, 54 * 500) // la plus grosse manche finie reste la mesure
+	resetLeekLogging()
 })
 
 // --- turn() complet --------------------------------------------------------------
@@ -330,7 +430,7 @@ const CONTEXT_LINES = {
 	[LOG_CONTEXT.ACCESSIBLE_ZONE]: (line) => line.startsWith("Accessible zone:"),
 	[LOG_CONTEXT.DANGER_ZONE]: (line) => line.startsWith("Danger zone:"),
 	[LOG_CONTEXT.TARGET_ZONE]: (line) => line.startsWith("Target zone:"),
-	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("RAM: ") || line.startsWith("[Book] planning ops") ||
+	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("[Book] planning ops") ||
 		line.startsWith("[Observe] ops: memory "),
 	[LOG_CONTEXT.WEAPON]: (line) => line.startsWith("[Weapon] "),
 	[LOG_CONTEXT.CHIP]: (line) => line.startsWith("[Boost] "),
@@ -341,7 +441,7 @@ const CONTEXT_LINES = {
 // Ni arme à équiper au tour 1 (une seule arme, déjà en main) ni boost dans ce scénario.
 const SCENARIO_DEPENDENT = new Set([LOG_CONTEXT.WEAPON, LOG_CONTEXT.CHIP])
 
-test("turn() with every context enabled: unchanged lines and order (TURN END, then Operations, then RAM last)", async () => {
+test("turn() with every context enabled: unchanged lines and order (TURN END, then Operations last)", async () => {
 	const originalRandom = Math.random
 	Math.random = () => 0
 	try {
@@ -353,17 +453,16 @@ test("turn() with every context enabled: unchanged lines and order (TURN END, th
 		assert.deepEqual(actions, ["shoot"]) // 10 PV : le premier tir (22) tue, le second est annulé
 		assert.equal(lines[0], "\n=== KASSBI BOOK TURN START ===")
 		assert.equal(lines.some((line) => line.startsWith("Version : ")), false) // la version n'est écrite qu'au tour 1
-		// La RAM suit les opérations ; le monde de test ne fournit pas `System.usedRAM` / `maxRAM` : 0/0.
-		assert.equal(lines.at(-1), "RAM: 0/0 (0.0%)")
-		assert.equal(lines.at(-2), "Operations: 10/100 (10.0%)")
-		assert.equal(lines.at(-3), "=== KASSBI BOOK TURN END ===\n")
+		// Aucune ligne de RAM (fiche 313 : sa lecture fait parcourir le tas au moteur, calcul non payé) : les opérations ferment le tour.
+		assert.equal(lines.at(-1), "Operations: 10/100 (10.0%)")
+		assert.equal(lines.at(-2), "=== KASSBI BOOK TURN END ===\n")
 		// Le tour est clos (historique, paroles) AVANT l'ordre d'équipe et les plans d'alliés (fiche 301) : l'ordre du chef, que l'alliée
 		// de ce monde rend utile, est la dernière ligne avant TURN END.
-		assert.equal(lines.at(-4), "[Team] orders: focus #none (local rule), no message channel")
+		assert.equal(lines.at(-3), "[Team] orders: focus #none (local rule), no message channel")
 		// Sans provocation, les 2 `say` du tour sont des lignes du récit du poireau.
+		assert.equal(lines.at(-4), "[Speech] Leek life: N")
 		assert.equal(lines.at(-5), "[Speech] Leek life: N")
-		assert.equal(lines.at(-6), "[Speech] Leek life: N")
-		assert.equal(lines.at(-7), "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22")
+		assert.equal(lines.at(-6), "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22")
 		assert.ok(lines.some((line) => line.startsWith("[Tactical] plan before execution")))
 		assert.ok(lines.some((line) => line.startsWith("[Reachable] me:")))
 		assert.ok(lines.some((line) => line.startsWith("[Threat] ")))
@@ -423,6 +522,39 @@ test("turn() with setAll(false): no log line at all, same actions; the config is
 	assert.deepEqual(getLogConfig().enabledContexts(), [...LOG_CONTEXTS])
 })
 
+test("turn() with the fight's journal spent: only chosen, History, TURN END, Operations come out, same actions; 2 leeks of the farmer", async () => {
+	const originalRandom = Math.random
+	Math.random = () => 0
+	try {
+		const baseline = await playTurn(new LogConfig(), { enemyLife: 10 })
+		const kept = (line) => /^(\[Book\] chosen|\[History\] |=== KASSBI BOOK TURN END ===|Operations: )/.test(line)
+		const { turn } = await import("../dist/Main/Kassbi_Book.js")
+		const { actions } = makeCombatWorld(runCounter++, { enemyLife: 10 })
+		initLeekLogging(new LogConfig())
+		// Combat au journal déjà plein pour un poireau seul (500 000) au tour précédent ; le tour compte moi et l'alliée du même éleveur
+		// (`farmerID` 1) : 250 000.
+		logger.openJournalTurn(Fight.turn - 1, 64, 1)
+		captureConsole(() => { for (let line = 0; line < 500; line++) log("x".repeat(980), LOG_CONTEXT.PLANNING) })
+		const lines = []
+		const original = console.log
+		console.log = (...args) => lines.push(args.join(" ").replace(/^\[Book\] chosen\b.*/, "[Book] chosen")
+			.replace(/^\[History\] T\d+ (.*) passive \d+ \|/, "[History] TN $1 passive N |"))
+		try {
+			turn()
+		} finally {
+			console.log = original
+		}
+		assert.equal(logger.journalState().share, 250000)
+		assert.deepEqual(lines, baseline.lines.filter(kept))
+		assert.deepEqual(lines, ["[Book] chosen", "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22",
+			"=== KASSBI BOOK TURN END ===\n", "Operations: 10/100 (10.0%)"])
+		assert.deepEqual(actions, baseline.actions)
+	} finally {
+		Math.random = originalRandom
+		resetLeekLogging()
+	}
+})
+
 test("a new LeekProfile installs the poireau logging: three zones off, every other context on", async () => {
 	const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
 	resetLeekLogging()
@@ -468,7 +600,7 @@ test("importing Kassbi_Book installs the profile's logging, which can be tuned p
 		} finally {
 			console.log = original
 		}
-		assert.equal(lines.some((line) => line.startsWith("Operations: ") || line.startsWith("RAM: ")), false)
+		assert.equal(lines.some((line) => line.startsWith("Operations: ")), false)
 		assert.equal(lines.at(-1), "=== KASSBI BOOK TURN END ===\n")
 	} finally {
 		resetLeekLogging()

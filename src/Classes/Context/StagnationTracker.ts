@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 
 /**
@@ -225,12 +225,15 @@ export class ActionHistory {
 		return result
 	}
 
-	/** Ferme le tour et émet sa ligne `[History]` (contexte COMBAT). */
+	/**
+	 * Ferme le tour et émet sa ligne `[History]` (contexte COMBAT) : ligne essentielle (PT et PM réellement employés, lus par `FightSummary`),
+	 * gardée jusqu'à la dernière manche quand le journal du combat approche du quota (fiche 313).
+	 */
 	end(): void {
 		const record = this.current
 		if (record === null) return
 		this.current = null
-		log(() => formatHistoryLine(record), LOG_CONTEXT.COMBAT)
+		log(() => formatHistoryLine(record), LOG_CONTEXT.COMBAT, { essential: true })
 	}
 }
 

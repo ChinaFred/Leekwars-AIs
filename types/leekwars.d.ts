@@ -175,6 +175,11 @@ interface FightApi {
 	 * `const SUMMON_LIMIT: number` ; page SUMMON_LIMIT : 8 ; page summon : `USE_TOO_MANY_SUMMONS` quand l'équipe l'atteint).
 	 */
 	readonly SUMMON_LIMIT: number
+	/**
+	 * Nombre de tours d'un combat (moteur leek-wars-generator : `objects.js` rattache `MAX_TURNS` à `Fight`, `State.MAX_TURNS` = 64).
+	 * Optionnel : absent des mocks ; lu par le budget du journal (`BookTurn.ts`, fiche 313).
+	 */
+	readonly MAX_TURNS?: number
 	getNearestEnemy(): Entity | null
 	getEnemies(): Entity[]
 	getAliveEnemies(): Entity[]
