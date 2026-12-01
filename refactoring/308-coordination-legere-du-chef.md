@@ -10,7 +10,7 @@ depend_de: [304, 305, 309, 126, 310, 129]
 parallele_avec_precedente: non
 autres_couloirs: [FSC, ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 308 · Le chef donne à chaque bulbe un objectif, choisi par le score, sans plan
 
