@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
-import type { BookObjective } from "./BookObjective.js"
+import { type BookObjective, deathCost } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
 
@@ -17,7 +17,8 @@ import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bo
  *   168, 47, 5, 3), 55084891 (niveau 49 : 90 PV, force, agilité, sagesse, science 16, 4 PT, 3 PM) ;
  * - puces : `Chip.bulbChips` (chétif : casque, caillou, bandage, protéine ; API `summon/get-templates`). Son livre lance les puces à
  *   dégâts sur l'ennemi, ses soins purs et ses boosts (force, PT, agilité) sur un poireau allié (`BeamEnv.allies`) ; ses boucliers ne
- *   vont que sur lui, à poids nul pour un bulbe : jamais lancés (55084891 : 8 bandages et 7 protéines sur Kassbi, 2 casques, 0 caillou) ;
+ *   vont que sur lui, à poids nul pour un bulbe : absents du bulbe simulé. Son vrai livre en lançait (J5.1 : 8 casques en 289 tours, rang
+ *   « non mortel d'abord » et crédit des tours simulés) ; depuis la fiche 129, à score égal, ne rien lancer l'emporte ;
  * - moment : le bulbe joue juste après son invocateur, dans le même tour de jeu (moteur `Order.addSummon` : inséré après lui), puis à
  *   chaque tour juste après lui ; ses cooldowns baissent au début de SON tour (`Entity.startTurn`).
  * Hypothèses (docs/strategies.md) du bulbe simulé : le bulbe survit à l'horizon et n'encaisse rien pour moi ; son déplacement suit les
@@ -212,7 +213,7 @@ export interface BulbTurn {
 	/** Dégâts moyens du tour (critiques espérés, nets des boucliers), plafonnés aux PV de la cible dans la scène. */
 	readonly damage: number
 	readonly casts: readonly BulbCast[]
-	/** Sa case finale lui est mortelle (il n'y finit que si toutes ses cases candidates le sont). */
+	/** Sa case finale lui est mortelle (danger ≥ ses PV) : son coût de mort (`deathCost`, poids de survie de son profil) est dans le score. */
 	readonly lethal: boolean
 }
 
@@ -268,10 +269,11 @@ function castSubsets(casts: readonly BulbCast[], tp: number): BulbCast[][] {
  * la cible désignée si une puce à dégâts prête l'atteint ce tour (distance ≤ PM + portée), sinon chaque ennemi vivant. Cases candidates :
  * la sienne, celle atteinte en avançant vers chaque cible, celle atteinte en avançant vers moi (`world.move`). Sur chacune : chaque
  * sous-ensemble de soins et boosts lançables d'ici sur un poireau allié (soin si blessé, plafonné à ses PV manquants ; boost de valeur
- * positive), puis le meilleur combo des puces à dégâts avec les PT restants. Classement comme son livre (`betterStep`) : case non
- * mortelle d'abord, puis score (dégâts plafonnés + prime de mise à mort, soin et boost d'allié, progrès sans dégâts), puis moins de
- * PT, moins de PM, ordre des cases. Écarts au vrai livre : pas de tir suivi d'un recul, pas d'autre case que ces candidates, un tour
- * au lieu de 2 ou 3, danger de ma carte.
+ * positive), puis le meilleur combo des puces à dégâts avec les PT restants. Classement comme son livre (`betterStep`) : score (dégâts
+ * plafonnés + prime de mise à mort, soin et boost d'allié, progrès sans dégâts, moins le coût de mort d'une case où le danger atteint ses
+ * PV, `deathCost` pesé par la survie de son profil : même règle que son vrai tour, fiche 129), puis moindre danger, moins de PT, moins de
+ * PM, ordre des cases. Écarts au vrai livre : pas de tir suivi d'un recul, pas d'autre case que ces candidates, un tour au lieu de 2 ou 3,
+ * danger de ma carte.
  */
 export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): BulbTurn {
 	const { model } = bulb
@@ -303,9 +305,14 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 	// Moins de PT que la moins chère des puces à dégâts prêtes : aucune lecture de la table.
 	let cheapest = Number.POSITIVE_INFINITY
 	model.chips.forEach((chip, i) => { if ((mask & (1 << i)) !== 0) cheapest = Math.min(cheapest, chip.cost) })
-	let best: { cell: Cell; order: number; lethal: boolean; score: number; tp: number; mp: number; target: number; combo: Combo; damage: number; casts: BulbCast[] } | null = null
+	let best: {
+		cell: Cell; order: number; danger: number; lethal: boolean; score: number; tp: number; mp: number; target: number; combo: Combo; damage: number
+		casts: BulbCast[]
+	} | null = null
 	cells.forEach((cell, order) => {
-		const lethal = scene.danger(cell) >= bulb.life
+		const danger = scene.danger(cell)
+		const lethal = danger >= bulb.life
+		const death = lethal ? deathCost(world.objective, danger - bulb.life) : 0
 		const casts = eligible.filter((cast) => { world.tick(1); return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell) })
 		const mp = distance(bulb.cell, cell)
 		const progress = Number.isFinite(start) ? start - nearest(cell) : 0
@@ -332,9 +339,9 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 				const score = world.objective.score({
 					damage, heal: 0, shield: 0, exposed: 0, kills: foe !== null && damage > 0 && damage >= foe.life, won: false,
 					progress: damage > 0 ? 0 : progress, tpSpent: tp, boostsCast: 0, allyHeal, allyBoost
-				})
-				if (best === null || (Number(lethal) - Number(best.lethal) || best.score - score || tp - best.tp || mp - best.mp || order - best.order) < 0) {
-					best = { cell, order, lethal, score, tp, mp, target: damage > 0 ? target : -1, combo, damage, casts: capped }
+				}) - death
+				if (best === null || (best.score - score || danger - best.danger || tp - best.tp || mp - best.mp || order - best.order) < 0) {
+					best = { cell, order, danger, lethal, score, tp, mp, target: damage > 0 ? target : -1, combo, damage, casts: capped }
 				}
 			}
 		}

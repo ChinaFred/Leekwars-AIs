@@ -792,18 +792,43 @@ test("profile weights pick the scenario: a profile that values healing heals fir
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)
 })
 
-// Règle demandée : un tour mortel n'est jamais choisi s'il existe un autre plan, quel que soit le poids de survie (avant : la seule
-// pénalité létale, que des poids kamikaze annulent, aurait envoyé le poireau tirer depuis une case mortelle).
-test("a lethal turn is never chosen while another plan exists, even with kamikaze weights (survival 0, defense 0)", () => {
+// Fiche 129 (décision de l'éleveur : le profil décide). Avant : un tour mortel n'était jamais choisi s'il existait un autre plan, quel que
+// soit le poids de survie (rang « non mortel d'abord »). Maintenant, aucun rang : son coût de mort (`deathCost`, survie × (1 000 + excès))
+// est retranché du score. Même monde : kamikaze (survie 0, défense 0), le tir depuis la case mortelle l'emporte ; survie 1, le plan sûr.
+test("a lethal turn pays its death in the score, weighed by survival: kamikaze strikes from the lethal cell, survival 1 keeps the safe plan", () => {
 	const reach = (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 6
-	const w = world({ me: [3, 5], danger: (cell) => reach(cell) ? 1000 : 0 })
-	w.profile = new LeekProfile({ defense: 0, survival: 0 })
+	const best = (weights) => {
+		const w = world({ me: [3, 5], danger: (cell) => reach(cell) ? 1000 : 0 })
+		w.profile = new LeekProfile(weights)
+		w.profile.allowHiding = false
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		assert.ok(run.result.beam.some((node) => node.steps[0].lethal && node.steps[0].outcome.damage > 0), "a lethal shot exists")
+		return run.result.best.steps[0]
+	}
+	const kamikaze = best({ defense: 0, survival: 0 })
+	assert.ok(kamikaze.lethal && kamikaze.outcome.damage > 0, "kamikaze: the lethal shot")
+	const careful = best({ defense: 0, survival: 1 })
+	assert.ok(!careful.lethal && careful.outcome.damage === 0, "survival 1: the safe plan, no shot")
+})
+
+// Fiche 129, garde de Kassbi (survie 1, ses poids) : à 100 PV, un tir mortel meilleur qu'un tir sûr (pierre courte de 100 + pistolet, 120,
+// sous un danger de 100 : 120 − 0,5 × 100 = 70, contre deux tirs de pistolet, 40, à danger nul) reste derrière lui, à profondeur 2 : son coût
+// de mort (1 000 + excès) passe l'écart, comme le rang d'avant. Le score de l'étape mortelle est celui de l'objectif moins ce coût.
+test("Kassbi (survival 1): a lethal shot a little better than a safe one stays behind it, its death cost in its score", () => {
+	const shortRock = chip(10, "rock", 5, 3, [feature(1, 100, 100)], { maxRange: 3 })
+	const w = world({ life: 100, mp: 3, chips: [shortRock], enemies: [[10, 5, 1000]],
+		danger: (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 3 ? 100 : 0 })
 	w.profile.allowHiding = false
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
-	assert.ok(run.result.beam.some((node) => node.steps[0].lethal && node.steps[0].outcome.damage > 0), "a lethal shot exists")
-	const best = run.result.best.steps[0]
-	assert.equal(best.lethal, false)
-	assert.equal(best.outcome.damage, 0)
+	const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill })
+	const objective = objectiveOf(w.profile.weights)
+	const lethal = run.trace.candidates.filter((step) => step.lethal && step.outcome.damage > 0)
+	const safe = run.trace.candidates.filter((step) => !step.lethal && step.outcome.damage > 0)
+	assert.ok(lethal.length > 0 && safe.length > 0, "a lethal shot and a safe shot exist")
+	const raw = (step) => objective.score(step.outcome)
+	assert.ok(Math.max(...lethal.map(raw)) > Math.max(...safe.map(raw)), "before its death cost, the lethal shot scores more")
+	for (const step of lethal) assert.ok(Math.abs(step.score - (raw(step) - (1000 + step.outcome.exposed - step.limit))) < 1e-9, step.key)
+	const first = run.result.best.steps[0]
+	assert.ok(!first.lethal && first.outcome.damage > 0, "the safe shot is played")
 })
 
 // Tous les tours mortels : le poids de survie départage. Kamikaze : le tir ; survie 1 : le bouclier qui expose le moins.
@@ -2815,20 +2840,65 @@ test("support walk (fiche 126), guards: alone, an unhurt ally out of danger, or 
 	assert.deepEqual(progressByCell(planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })), reference, "a heal of the caster only")
 })
 
-test("support walk (fiche 126): an unhurt ally is supported when an enemy can reach its cell (capacity by distance, ThreatMap.reachOf)", () => {
-	const reached = (limit) => {
-		const w = supportWorld({ allyLife: 300 })
+// Fiche 130 (réécrit ; fiche 126 : un allié indemne qu'un ennemi peut atteindre entrait dans la zone, la marche allait vers lui). Le tour 1 ne
+// sait rien lui lancer (pas de soin sans PV manquants, aucun bouclier d'allié) : la zone ne garde que l'aide notée, il n'y entre plus, la marche
+// va vers la zone de tir. J5.1 : 63 tours de Poireautecteur sur 131 avec Kassbi « exposed » seulement, 55133602 immobile 20 tours.
+test("support walk (fiche 130): an unhurt ally that an enemy can reach is not in the zone, nothing turn 1 notes aids it", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const reached = (limit, allyLife = 300) => {
+		const w = supportWorld({ allyLife })
 		const known = w.context.threat
 		const threat = new ThreatMap(w.me.id, 1, new Map([...known.entries()].map((entry) => [entry.cell.x * 4096 + entry.cell.y, entry])),
 			{ candidateCells: known.candidateCells, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 },
 			undefined, undefined, (enemyId) => (distance) => distance <= limit ? { enemyId, name: "enemy0", damage: 40 } : null)
-		return planBeam(w.me, { ...w.context, threat }, w.profile, { depth: 1, allies: [w.ally] }).result.best.steps[0]
+		const lines = [], original = console.log, previous = getLogConfig()
+		console.log = (...args) => { lines.push(args.join(" ")) }
+		const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+		initLeekLogging(planning)
+		try { return { step: planBeam(w.me, { ...w.context, threat }, w.profile, { depth: 1, allies: [w.ally] }).result.best.steps[0], lines } }
+		finally { console.log = original; initLeekLogging(previous) }
 	}
-	// L'ennemi en (24,5) est à 29 de l'allié en (0,0).
+	// L'ennemi en (24,5) est à 29 de l'allié en (0,0) : il peut l'atteindre.
 	const exposed = reached(29)
-	assert.ok(exposed.outcome.progress === 3 && crow(exposed.finalCell, { x: 0, y: 0 }) === 8, `exposed: ${exposed.key}`)
-	const safe = reached(28)
-	assert.ok(safe.finalCell.x > 6, `out of its reach: toward the firing zone, ${safe.key}`)
+	assert.ok(exposed.step.finalCell.x > 6 && exposed.step.outcome.progress === 3, `toward the firing zone (before: toward the ally), ${exposed.step.key}`)
+	assert.ok(!exposed.lines.some((line) => line.startsWith("[Book] support walk")), exposed.lines.join("\n"))
+	const wounded = reached(29, 100)
+	assert.ok(crow(wounded.step.finalCell, { x: 0, y: 0 }) === 8, `wounded: toward the cure range, ${wounded.step.key}`)
+	assert.ok(wounded.lines.includes("[Book] support walk: ally #7 missing 200"), wounded.lines.join("\n"))
+})
+
+// Fiche 130 : seule l'aide que le tour 1 sait lancer trace la zone. Un casque (bouclier, cibles alliées) n'est jamais lancé sur un allié au
+// tour 1 : avec lui seul, un allié blessé n'ouvre aucune zone (avant : ses cases traçaient la zone sans qu'aucune action n'y rapporte).
+test("support walk (fiche 130): a shield chip alone traces no support zone, even for a wounded ally", () => {
+	const progressByCell = (run) => new Map(noShot(run).map((step) => [step.finalCell.id, step.outcome.progress]))
+	let w = supportWorld()
+	const reference = progressByCell(planBeam(w.me, w.context, w.profile, { depth: 1 }))
+	w = supportWorld({ chips: [chip(21, "helmet", 3, 3, [shieldFeature(6, 15, 15, 2, 30)])] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, allies: [w.ally] })
+	assert.deepEqual(progressByCell(run), reference, "the walk of a leek alone")
+	assert.ok(run.result.best.steps[0].finalCell.x > w.me.cell.x, run.result.best.steps[0].key)
+})
+
+// Fiche 130. Entrer dans un danger D coûte defense x 0,5 x D ; l'état simulé suivant perd 0,8 x D PV (`HIT_LOSS_FRACTION`). Le soin de soi y était
+// crédité sur cette perte (selfHeal 2 : 2 PV de score par PV soigné), d'où la boucle « entrer dans le danger, puis se soigner » (55133604 tour 10 ;
+// J5.1 : 25 tours de Poireautecteur rejoués). Depuis, sur tout l'enchaînement, le soin crédité ne dépasse pas les PV manquants au tour réel ;
+// l'état regagne toujours ce que le soin rend (`TurnStep.restored`). Danger 150 à l'est (x >= 7), cure de 100, ennemi hors de portée.
+test("self heal (fiche 130): over a chain, the heal credited never exceeds the HP missing at the real turn; the state still regains it", () => {
+	const healer = new LeekProfile({ selfHeal: 2, allyHeal: 2 })
+	for (const life of [300, 250]) {
+		const w = world({ life, chips: [cure(100)], enemies: [[24, 5, 1000]], danger: (cell) => cell.x >= 7 ? 150 : 0 })
+		const run = planBeam(w.me, w.context, healer, { depth: 3, deepen: true })
+		for (const node of run.result.beam) {
+			let left = 300 - life
+			for (const step of node.steps) {
+				assert.ok(step.outcome.heal <= left + 1e-9, `life ${life}: ${node.steps.map((s) => `${s.key} heal ${s.outcome.heal}`).join(" > ")}`)
+				left -= step.outcome.heal
+			}
+		}
+		if (life === 300) assert.equal(run.result.best.steps[0].danger, 0, `full HP: no step into the danger to heal it back, ${run.result.best.steps[0].key}`)
+		const steps = run.result.beam.flatMap((node) => node.steps)
+		assert.ok(steps.every((step) => step.restored >= step.outcome.heal - 1e-9), "the state regains at least the heal credited")
+	}
 })
 
 test("support walk (fiche 126): the zone follows the launch pattern and the line of sight of the chip", () => {

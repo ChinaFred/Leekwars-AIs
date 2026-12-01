@@ -4,6 +4,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-11
 
+- 2026-12-01 — Livre : le soin de soi n'est crédité que sur les PV manquants au tour réel ; J5.1 rejoué : Poireautecteur à 0 PT dans le danger 20 -> 7 tours, boucle de soin 25 -> 1 (fiche 130).
+- 2026-12-01 — Livre : la zone de soutien de la marche ne garde que le soin d'un allié blessé (aide notée au tour 1) ; J5.1 rejoué : Poireautecteur « exposed » 63 tours sur 131, 0 après (fiche 130).
+- 2026-12-01 — Équipe : chaque poireau annonce les dégâts prévus de sa chaîne ; un boost sur lui vaut ces dégâts, 0 s'il ne tire pas ; J5.1 rejoué : 31 boosts sur Poireautecteur, 3 après (fiche 130).
+- 2026-12-01 — Livre : le risque de mourir est un coût du score pesé par la survie du profil, sans rang à part ; bulbes (survie 0) : soutien sous le danger, plus de casque sans valeur (fiche 129).
 - 2026-11-30 — Profils : chaque poids s'écrit par un niveau nommé (`SURVIVAL.kamikaze`, `ALLY_HEAL.prioritaire`…, `WeightLevels.ts`) ; aucune valeur changée, 0 tour changé au banc (fiche 310).
 - 2026-11-30 — Livre : mes coups de zone (éclair) comptent les PV qu'ils retirent à mes alliés et bulbes voisins de la cible, et le tir sans cet item est lu ; J5.1 : 1 éclair sur 31 (fiche 128).
 - 2026-11-30 — Danger : la carte rend à la demande les PV qu'un coup ennemi sur ma case ôte à mes entités amies voisines (collatéral), hors du danger ; aucune décision ne le lit encore (fiche 215).
@@ -47,11 +51,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.
 - 2026-11-30 — Livre : un poison ne tue plus tout de suite ; la cible empoisonnée joue tant que ses ticks ne l'ont pas tuée ; un poison déjà posé est lu.
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui se soigne paie son soin en PT et tire d'autant moins ; plan d'un allié : un ennemi tué par le chef ne pèse plus dans sa carte.
-- 2026-11-30 — Carte de danger : plus d'arme écartée au profit d'une autre ; le plan arme + puces de l'ennemi remplit tous ses PT.
-- 2026-11-30 — Zone atteignable : plafond porté à 613 cases (la carte entière) ; un ennemi à très gros PM ne force plus le repli.
-- 2026-11-30 — Carte de danger : le nombre d'ennemis de la carte est celui des vivants, armés ou non ; le repli gelé garde son plan conjoint.
+- 2026-11-30 — Livre : mon bouclier n'est plus consommé, il protège chaque tour simulé tant qu'il dure ; carte de danger : le plan arme + puces de l'ennemi remplit tous ses PT.
+- 2026-11-30 — Zone atteignable : 613 cases (la carte entière), un ennemi à gros PM ne force plus le repli ; carte : nombre d'ennemis = vivants, armés ou non.
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
-- 2026-11-30 — Livre : mon bouclier n'est plus consommé par le danger simulé ; il protège chaque tour simulé tant qu'il dure.
 - 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
 - 2026-11-30 — Livre : sous 50 % de PV, les boosts de force, PT, agilité et PM redeviennent candidats ; le score les juge, plus un seuil.
@@ -189,12 +191,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique basée sur le risque : plan conjoint attaque, protection et déplacement selon la carte de danger, avec repli historique.
 - 2026-11-25 — Journalisation par contexte : `log(texte, contexte)`, 16 contextes actifs, textes paresseux ; `ERROR` en rouge ; zones accessible et de danger marquées (`Marker.ts`).
-- 2026-11-25 — Collecte seule : carte de danger (dégâts potentiels par case atteignable, plafond de 8 000 paires) ; mémoire de l'adversaire (items, cooldowns, coups).
-- 2026-11-25 — Log des opérations : ligne `Operations: n/max (x %)` en fin de tour ; Cases atteignables (collecte seule) : parcours en largeur borné par les PM, plafond de 500 cases.
+- 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire de l'adversaire, cases atteignables (500 au plus) ; ligne `Operations: n/max (x %)` en fin de tour.
 - 2026-11-25 — Repli et tir en ordre critique : cellule de repli loin de l'ennemi, tir planifié aussi en ordre critique, recul de `zone_control` après les tirs.
-- 2026-11-24 — Défense, soin et repli plus réactifs : défense si contact mutuel et vie ≤ 60 %, soin et repli préventifs ennemi proche ; repli selon la distance ; soin sauté si tirer rapporte 2× plus.
-- 2026-11-24 — Déplacement et contact : repli vers un coin, kiting, contrôle de zone ou avance selon qui peut tirer au prochain tour ; bouclier avant soin si la défense prime.
-- 2026-11-24 — Kassbi parle : salut au tour 1, provocation quand l'ennemi passe sous 15 % de PV ; Documentation et agents : journal à la racine, README LWGarden recentré, agents Copilot configurés.
+- 2026-11-24 — Défense, soin et repli : défense au contact mutuel sous 60 % de vie, soin et repli préventifs ; repli selon la distance, soin après les tirs sauf si tirer rapporte 2× plus.
+- 2026-11-24 — Déplacement selon qui peut tirer au prochain tour (coin, kiting, zone, avance), bouclier avant soin ; Kassbi parle (salut, provocation) ; journal à la racine, agents Copilot.
 - 2026-11-24 — Migration TypeScript terminée : 31 modules portés sur l'API objet, sources `.leek` archivées dans `src/_oldLeekScript/` (hors Git et hors PUSH).
 - 2026-11-24 — Premiers pas TypeScript 5.8 : profils, stratégies, actions, tests des seuils, `planAct`, `turn()`, modèle de danger ; erreurs journalisées (fichier, fonction, pile) puis relancées.
 - 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.

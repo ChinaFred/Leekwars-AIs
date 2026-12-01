@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
 import type { BoostItem } from "./BookCatalog.js"
@@ -11,12 +11,14 @@ import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
  * - tours couverts = durée : le moteur retire un effet au début du tour de son LANCEUR, lancé sur un autre il couvre `durée` tours de
  *   la cible (la cible n'est jamais le lanceur : mes propres boosts sont dans l'état du faisceau). Lanceur bulbe : chaque tour couvert t
  *   est pondéré par sa survie S(t) (`BULB_SURVIVAL`), le moteur retirant les effets d'un lanceur mort (`Entity.die`) ;
- * - dégâts prévus connus (`notePlannedDamage` : le livre de la cible a rendu son plan dans ce module ce tour, le chef pour ses bulbes) :
+ * - dégâts prévus connus (`notePlannedDamage` : le livre de la cible a rendu son plan dans ce module ce tour, le chef pour ses bulbes, ou
+ *   la cible, un poireau allié, les a annoncés avec son profil et je les ai lus ce tour, `TeamProfiles.ts`, fiche 130) :
  *   le tour couvert t vaut les dégâts prévus de son t-ième tour simulé suivant × gain relatif du boost à la force qui les a donnés
  *   (force : gain / (100 + force) ; PT et agilité : rapport des tours modélisés ci-dessous). Un chef qui ne prévoit pas de tir : 0 ;
- * - sinon (autre poireau, plan hors livre ou à la profondeur 1, tour au-delà des tours simulés, recherche du chef lui-même) : modèle de
- *   contact du livre (`idleBoostCredit`, sans déplacement de la cible au tour du lancer) : premier tir au tour s = max(1, ⌈(distance −
- *   portée max) / (ses PM + PM de l'ennemi)⌉), ennemi vivant le plus favorable ; un tour couvert t ≥ s vaut le gain d'un tour de l'allié
+ *   annoncés, les tours couverts au-delà des siens valent 0 (le modèle de contact ne sert que sans annonce) ;
+ * - sinon (poireau allié sans annonce lue ce tour, plan hors livre ou à la profondeur 1, tour au-delà des tours simulés de mon module,
+ *   recherche du chef lui-même) : modèle de contact du livre (`idleBoostCredit`, sans déplacement de la cible au tour du lancer) : premier tir au tour
+ *   s = max(1, ⌈(distance − portée max) / (ses PM + PM de l'ennemi)⌉), ennemi vivant le plus favorable ; un tour couvert t ≥ s vaut le gain d'un tour de l'allié
  *   (son meilleur item à dégâts répété dans ses PT, `maxUses` ; puce à recharge : une fois ; × (1 + force / 100), × (1 + 0,3 × agilité /
  *   1000) pour les critiques) × le taux d'usage mesuré du boost (`BULB_BEHAVIOR.boost`, 0,33) ;
  * - PT de l'allié : `maxTP` (doc officielle), sinon le plus grand `tp` vu ;
@@ -50,18 +52,29 @@ export function resetAllyTp(): void {
 /** Un tour simulé après le tour 1 du meilleur enchaînement : ses dégâts prévus (suite comprise) et la force qui les a donnés. */
 export interface PlannedTurn { readonly damage: number; readonly strength: number }
 
-/** Dégâts prévus de chaque entité planifiée par le livre dans ce module (moi, mes bulbes), pour le tour où son plan a été rendu. */
-const planned = new Map<number, { readonly turn: number; readonly turns: readonly PlannedTurn[] }>()
+/**
+ * Dégâts prévus de chaque entité planifiée par le livre dans ce module (moi, mes bulbes), pour le tour où son plan a été rendu, et de chaque
+ * poireau allié qui les a annoncés, pour le tour où je les ai lus.
+ */
+const planned = new Map<number, { readonly turn: number; readonly turns: readonly PlannedTurn[]; readonly announced: boolean }>()
 
-/** Le livre a rendu le plan de `entityId` ce tour (`planWithBook`) : dégâts prévus de ses tours simulés suivants (`TacticalPlan.later`). */
-export function notePlannedDamage(entityId: number, turns: readonly PlannedTurn[]): void {
-	planned.set(entityId, { turn: Fight.turn, turns })
+/**
+ * Le livre a rendu le plan de `entityId` ce tour (`planWithBook`), ou le poireau allié `entityId` l'a annoncé (`announced`, `receiveProfiles`) :
+ * dégâts prévus de ses tours simulés suivants (`TacticalPlan.later`).
+ */
+export function notePlannedDamage(entityId: number, turns: readonly PlannedTurn[], announced = false): void {
+	planned.set(entityId, { turn: Fight.turn, turns, announced })
 }
 
-/** Dégâts prévus de `entityId` laissés par son plan de CE tour ; null sans plan du livre ce tour. */
-export function plannedDamageOf(entityId: number): readonly PlannedTurn[] | null {
+/** Plan de `entityId` laissé ou lu CE tour ; undefined sinon. */
+function plannedEntry(entityId: number): { readonly turns: readonly PlannedTurn[]; readonly announced: boolean } | undefined {
 	const entry = planned.get(entityId)
-	return entry === undefined || entry.turn !== Fight.turn ? null : entry.turns
+	return entry === undefined || entry.turn !== Fight.turn ? undefined : entry
+}
+
+/** Dégâts prévus de `entityId` laissés par son plan de CE tour ou annoncés et lus ce tour ; null sinon. */
+export function plannedDamageOf(entityId: number): readonly PlannedTurn[] | null {
+	return plannedEntry(entityId)?.turns ?? null
 }
 
 /** Tests : chaque combat repart de zéro. */
@@ -119,7 +132,8 @@ export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[], caste
 	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
 	if ((valued("strength") && boosted(ally, isStrengthBoostType)) || (valued("tp") && boosted(ally, isTpBoostType)) ||
 		(valued("agility") && boosted(ally, isAgilityBoostType))) return 0
-	return allyBoostGain(ally, boosts, caster, plannedDamageOf(ally.id))
+	const entry = plannedEntry(ally.id)
+	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true)
 }
 
 /**
@@ -142,9 +156,12 @@ function contactTurn(ally: Entity): number {
 
 /**
  * Même valeur sans regarder les effets actifs de `ally` : le faisceau juge « déjà boosté » sur son état simulé (boost de Kassbi
- * par un bulbe simulé, `BookSummon.ts`). `turns` : dégâts prévus de `ally` (null : modèle de contact pour tous les tours couverts).
+ * par un bulbe simulé, `BookSummon.ts`). `turns` : dégâts prévus de `ally` (null : modèle de contact pour tous les tours couverts) ;
+ * `announced` : ils viennent de son annonce (fiche 130) : au-delà de ses tours, rien, le modèle de contact ne sert que sans annonce.
  */
-export function allyBoostGain(ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null): number {
+export function allyBoostGain(
+	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null, announced = false
+): number {
 	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY
 	for (const boost of boosts) {
 		if (boost.stat === "strength") strength += boost.gain
@@ -171,6 +188,7 @@ export function allyBoostGain(ally: Entity, boosts: readonly BoostItem[], caster
 			value += survival * Math.max(0, turn.damage) * Math.max(0, ratio)
 			continue
 		}
+		if (announced) break
 		if (contact < 0) contact = contactTurn(ally)
 		if (t >= contact) value += survival * BULB_BEHAVIOR.boost * shotGain
 	}

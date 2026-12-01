@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 88
+// file version: 91
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
 import { BoostItem, Buff, Catalog, ShieldBuff, SupportItem, cooldownAfterCast } from "./BookCatalog.js"
 import { EnemyMover, HealingPart } from "./BookEnemyModel.js"
-import { BookObjective, TurnOutcome } from "./BookObjective.js"
+import { BookObjective, TurnOutcome, deathCost } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbFoe, BulbModel, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
@@ -21,7 +21,7 @@ import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { MODIFIER_ON_CASTER, STEP_RELATIVE, areaOffsets, countsEntity, featuresOf, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
-import { KILL_MARGIN, LETHAL_PENALTY } from "./TacticalScore.js"
+import { KILL_MARGIN } from "./TacticalScore.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 
 /**
@@ -153,6 +153,12 @@ function regainedPart(enemy: SimEnemy, left: number): number {
 export interface SimState {
 	readonly cell: Cell
 	readonly life: number
+	/**
+	 * PV manquants au tour RÉEL que l'enchaînement ne m'a pas encore rendus (mes soins et vols de vie crédités, soins de mes bulbes sur moi) :
+	 * plafond de mon soin crédité (`TurnOutcome.heal`, fiche 130). Ma perte simulée (danger exposé, poison, mes propres tirs) n'y entre pas : la
+	 * défense la paie déjà ; la soigner rend des PV à l'état, sans crédit. Absent : `maxLife − life` (état de départ).
+	 */
+	readonly unhealed?: number
 	/** PT disponibles au début du tour simulé (boosts de PT actifs compris). */
 	readonly tp: number
 	/** PM disponibles au début du tour simulé (boosts de PM actifs compris). */
@@ -361,10 +367,10 @@ export interface BeamEnv {
 	 */
 	readonly allies?: readonly AllyTarget[]
 	/**
-	 * Alliés vers qui ma marche mène aussi (fiche 126, zone de soutien de `walkOf`) : blessés, ou exposés au tour réel, quand mon profil note
-	 * le soin d'allié et que j'ai une puce de soin ou de bouclier (`BookPlanner.ts`, `needyAllies`). Vide ou absent : la zone de tir seule.
+	 * Soutiens vers qui ma marche mène aussi (zone de soutien de `walkOf`, fiches 126 et 130) : les soins d'allié que le tour 1 sait noter
+	 * (`allyAidsOf`, recharges ignorées), si mon profil note le soin d'allié (`BookPlanner.ts`, `needyAids`). Vide ou absent : la zone de tir seule.
 	 */
-	readonly needy?: readonly AllyTarget[]
+	readonly needy?: readonly AllyAid[]
 	/**
 	 * Zone des coffres vivants (`chestZoneOf`, celle du danger forfaitaire que `dangerAt` compte), lue une fois par recherche : la route du
 	 * progrès ne la traverse pas et la zone de tir ou de soutien n'en garde aucune case (`walkOf`, fiche 127). Absente : aucun coffre.
@@ -536,6 +542,11 @@ export interface TurnStep {
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
 	/**
+	 * PV que mon soin et mon vol de vie me rendent ce tour (au plus mes PV manquants de l'état) : mes PV simulés suivants et ma limite létale.
+	 * `outcome.heal` en est la part créditée (au plus `SimState.unhealed`).
+	 */
+	readonly restored: number
+	/**
 	 * La case finale est plus loin à vol d'oiseau de l'ennemi visé le plus proche que ma case de départ (`nearestTarget`) : le recul que lit la
 	 * pénalité de fuite (`penalizeFleeNoShot`). Ce n'est pas le progrès (`outcome.progress`, en marche vers la zone de tir) : quitter une case
 	 * de tir pour une case plus proche de l'ennemi, d'où un autre item tirera, n'est pas une fuite.
@@ -701,21 +712,59 @@ function aidsAlly(chip: Chip, summoned: boolean): boolean {
 	})
 }
 
+/** Soutien d'allié permis : tous, ou le seul de `BeamEnv.allyAidOnly`. */
+export function aidPermitted(env: Pick<BeamEnv, "allyAidOnly">, ally: AllyTarget, kind: AllyAid["kind"]): boolean {
+	const only = env.allyAidOnly
+	return only === undefined || (only.allyId === ally.entity.id && only.kind === kind)
+}
+
 /**
- * Zone de soutien (fiche 126) : cases praticables (`WalkGrid`) d'où une puce de soin ou de bouclier du catalogue (`catalog.supports`) se
- * lance sur un allié à soutenir (`BeamEnv.needy`) : ses effets l'atteignent (`aidsAlly`), portée, motif de lancer et ligne de vue sur sa
- * case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni recharges, comme la zone de tir. L'allié reste à sa case du tour réel à
- * tous les tours simulés (son déplacement n'est pas modélisé).
+ * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur (ni bouclier) × poireau allié
+ * blessé que ses effets atteignent (`aidsAlly`), puis puce de boost × poireau allié de valeur positive (`allyBoostValue`, lanceur `caster`).
+ * Un bouclier d'allié n'est pas une option. `ready` : puce prête ; `permitted` : soutien permis (`BeamEnv.allyAidOnly`).
  */
-function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]): { cells: Cell[]; ids: number[] } {
+export function allyAidsOf(
+	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
+	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean
+): AllyAid[] {
+	const aids: AllyAid[] = []
+	for (const support of catalog.supports) {
+		if (!support.heals || support.shields || !ready(support.chip)) continue
+		for (const ally of allies) {
+			if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
+				aids.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
+			}
+		}
+	}
+	const byChip = new Map<Chip, BoostItem[]>()
+	for (const boost of catalog.boosts) {
+		if (!ready(boost.chip)) continue
+		const items = byChip.get(boost.chip)
+		if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
+	}
+	for (const [chip, items] of byChip) {
+		for (const ally of allies) {
+			if (!permitted(ally, "boost")) continue
+			const value = allyBoostValue(ally.entity, items, caster)
+			if (value > 0) aids.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
+		}
+	}
+	return aids
+}
+
+/**
+ * Zone de soutien (fiches 126 et 130) : cases praticables (`WalkGrid`) d'où la puce d'un soutien que le tour 1 note (`BeamEnv.needy`) se
+ * lance sur son allié : portée, motif de lancer et ligne de vue sur sa case (`castsAt`, la règle du soutien d'allié du tour 1). Ni PT ni
+ * recharges, comme la zone de tir. L'allié reste à sa case du tour réel à tous les tours simulés (son déplacement n'est pas modélisé).
+ */
+function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyAid[]): { cells: Cell[]; ids: number[] } {
 	const sources: Cell[] = []
 	const ids: number[] = []
 	const taken = new Set<number>()
-	for (const ally of needy) {
-		const chips = env.catalog.supports.filter((support) => aidsAlly(support.chip, ally.entity.summoned === true)).map((support) => support.chip)
-		let reach = -1
-		for (const chip of chips) reach = Math.max(reach, infoOf(chip).maxRange)
-		const target = ally.cell
+	for (const aid of needy) {
+		const chip = aid.chip
+		const reach = infoOf(chip).maxRange
+		const target = aid.ally.cell
 		const tx = target.x
 		const ty = target.y
 		for (let dx = -reach; dx <= reach; dx++) {
@@ -724,7 +773,7 @@ function supportCells(env: BeamEnv, grid: WalkGrid, needy: readonly AllyTarget[]
 				const cell = grid.cellAt(tx + dx, ty + dy)
 				if (cell === null) continue
 				const id = cell.id
-				if (taken.has(id) || !grid.walkable(cell) || !chips.some((chip) => castsAt(env, chip, -dx, -dy, cell, target))) continue
+				if (taken.has(id) || !grid.walkable(cell) || !castsAt(env, chip, -dx, -dy, cell, target)) continue
 				taken.add(id)
 				sources.push(cell)
 				ids.push(id)
@@ -1295,6 +1344,11 @@ interface CellView {
 	readonly prefix: string
 }
 
+/** Plafond de mon soin crédité à cet état (`SimState.unhealed`) : à l'état de départ, mes PV manquants. */
+function unhealedOf(env: BeamEnv, state: SimState): number {
+	return state.unhealed ?? Math.max(0, env.me.maxLife - state.life)
+}
+
 function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	const { state, variant } = p
 	const facts = view === undefined ? factsOf(env, state) : view.facts
@@ -1437,8 +1491,9 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const limit = (state.life + heal - self) * (duel === null ? 1 : duel.accept)
 	const lethal = won ? self > 0 && self >= state.life + heal
 		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
+	// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130) ; `heal` reste ce que l'état regagne.
 	let outcome: TurnOutcome = {
-		damage, heal, shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
+		damage, heal: Math.min(heal, unhealedOf(env, state)), shield: won ? 0 : credit, exposed, kills: kills || followKills, won,
 		progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
@@ -1454,7 +1509,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-	let score = env.objective.score(judged) - (lethal ? survivalOf(env) * (LETHAL_PENALTY + bound - limit) : 0) + (summon?.value.total ?? 0)
+	let score = env.objective.score(judged) - (lethal ? deathCost(env.objective, bound - limit) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
 	if (friendly !== null) score -= friendly.loss
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
@@ -1465,7 +1520,7 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	const cells = view === undefined ? `${p.finalCell.id}:${p.shotCell.id}:` : view.prefix
 	return {
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
-		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome,
+		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored: heal,
 		retreat: distance !== null && distance > p.startDistance, certain, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
@@ -1712,34 +1767,38 @@ function dangerWithout(
 	}
 }
 
-/** Poids de survie de l'objectif (`PlanWeights.survival`) : multiplie la pénalité létale ; 1 si l'objectif n'en donne pas. */
-function survivalOf(env: BeamEnv): number {
-	const survival = env.objective.survival
-	return survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival
-}
-
-/** Ce que `betterStep` lit : une étape, ou un candidat sans tir pas encore construit en étape. */
+/**
+ * Ce que `betterStep` lit : une étape, ou un candidat sans tir pas encore construit en étape. Un tour mortel n'a pas de rang à part
+ * (fiche 129) : son coût de mort, pesé par le poids de survie du profil, est déjà retranché de `score` (`deathCost`).
+ */
 interface Rank {
 	readonly score: number; readonly danger: number; readonly tpUsed: number; readonly beforeMp: number; readonly afterMp: number
-	/** Tour mortel : classé après tout tour qui ne l'est pas, quel que soit le score. */
-	readonly lethal: boolean
-}
-
-function betterStep(a: Rank, b: Rank): number {
-	return Number(a.lethal) - Number(b.lethal) ||
-		b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
 }
 
 /**
- * Étapes du TOUR JOUÉ seulement : non mortelle d'abord, puis l'étape qui gagne le combat (`outcome.won` : le dernier ennemi meurt avec
- * la marge `KILL_MARGIN`), puis `betterStep`. Le combat s'arrête dès qu'une seule équipe vit (moteur : `State.isFinished`) : rien de ce
- * qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut après. C'est un rang, comme « mortel en dernier », parce
- * qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire seulement imaginée ne
- * passe devant rien.
+ * Score, puis moindre danger de la case (avant mes boucliers), moins de PT (même score et même case : ne rien lancer l'emporte sur un lancer
+ * sans valeur, comme un casque sur un bulbe), moins de PM.
+ */
+function betterStep(a: Rank, b: Rank): number {
+	return b.score - a.score || a.danger - b.danger || a.tpUsed - b.tpUsed || a.beforeMp + a.afterMp - b.beforeMp - b.afterMp
+}
+
+/**
+ * L'étape gagne le combat : le dernier ennemi meurt avec la marge `KILL_MARGIN` (`outcome.won`) et je survis à mes propres tirs (une étape
+ * gagnante n'est mortelle que si `self` me tue : les deux camps meurent).
+ */
+function winsFight(step: TurnStep | undefined): boolean {
+	return step !== undefined && step.outcome.won && !step.lethal
+}
+
+/**
+ * Étapes du TOUR JOUÉ seulement : l'étape qui gagne le combat (`winsFight`) d'abord, puis `betterStep`. Le combat s'arrête dès qu'une seule
+ * équipe vit (moteur : `State.isFinished`) : rien de ce qu'une autre étape promet (soin, invocation, progrès, tours simulés) ne vaut
+ * après. C'est un rang parce qu'aucune constante du score ne borne ces promesses. Les tours simulés gardent `betterStep` : une victoire
+ * seulement imaginée ne passe devant rien.
  */
 function betterPlayedStep(a: TurnStep, b: TurnStep): number {
-	return Number(a.lethal) - Number(b.lethal) || Number(b.outcome.won) - Number(a.outcome.won) ||
-		(a.outcome.won ? betterWin(a, b) : betterStep(a, b))
+	return Number(winsFight(b)) - Number(winsFight(a)) || (winsFight(a) ? betterWin(a, b) : betterStep(a, b))
 }
 
 /** Marge moyenne d'une étape gagnante : dégâts moyens (critiques compris) sur PV, la plus petite de ses cibles. */
@@ -2250,8 +2309,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life }
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
-	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`).
+	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`) ; crédité, au plus `unhealed` (fiche 130, `stepOf`).
 	const missing = Math.max(0, env.me.maxLife - state.life)
+	const creditable = unhealedOf(env, state)
 	const startNearest = nearestTarget(facts, state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers la zone de tir de l'état (`walkOf`, `progressOf`).
 	const walk = walkOf(env, state, facts)
@@ -2549,39 +2609,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		finisher.follows.set(slot, found)
 		return found
 	}
-	// Tour 1 : soutiens d'allié possibles (puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau allié, valeur
-	// > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier
-	// comme les autres), le score tranche.
-	const allyOptions: AllyAid[] = []
-	if (k === 0 && env.allies !== undefined && env.allies.length > 0) {
-		const ready = (chip: Chip): boolean => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0
-		const only = env.allyAidOnly
-		const permitted = (ally: AllyTarget, kind: "heal" | "boost"): boolean => only === undefined || (only.allyId === ally.entity.id && only.kind === kind)
-		for (const support of env.catalog.supports) {
-			if (!support.heals || support.shields || !ready(support.chip)) continue
-			for (const ally of env.allies) {
-				// Même règle que la zone de soutien (`aidsAlly`) : le soin atteint cet allié.
-				if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
-					allyOptions.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
-				}
-			}
-		}
-		const byChip = new Map<Chip, BoostItem[]>()
-		for (const boost of env.catalog.boosts) {
-			if (!ready(boost.chip)) continue
-			const items = byChip.get(boost.chip)
-			if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
-		}
-		// Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`).
-		const caster = { bulb: isAllySummon(env.me) }
-		for (const [chip, items] of byChip) {
-			for (const ally of env.allies) {
-				if (!permitted(ally, "boost")) continue
-				const value = allyBoostValue(ally.entity, items, caster)
-				if (value > 0) allyOptions.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
-			}
-		}
-	}
+	// Tour 1 : soutiens d'allié possibles (`allyAidsOf` : puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau
+	// allié, valeur > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et
+	// soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée
+	// par sa survie, `AllySupport.ts`).
+	const allyOptions: AllyAid[] = k === 0 && env.allies !== undefined && env.allies.length > 0
+		? allyAidsOf(env.catalog, env.allies, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
+			(ally, kind) => aidPermitted(env, ally, kind))
+		: []
 	const allyGroups = new Map<string, Group>()
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
 		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })
@@ -2593,19 +2628,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		damage: 0, heal: 0, shield: 0, exposed: 0, kills: false, won: false, progress: 0, tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined
 	}
 	const followScratch = { damage: 0, heal: 0, shield: 0, exposed: 0, kills: true, won: false, progress: 0, tpSpent: 0, boostsCast: 0, killed: 0, regained: 0 }
-	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0, lethal: false }
+	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0 }
 	const top: Pending[] = []
 	// Candidat noté par son étape (combo qui agit sur moi, `hurtsMe` : dégâts sûrs et vulnérabilité sur moi, que la notation par la case ne
 	// lit pas) : même rang que les autres, l'étape est gardée pour le raffinement.
 	const noteBuilt = (step: TurnStep, read: ClassRead, group: Group, entry: ZoneCell, enemyIdx: number, nearest: number, progress: number, danger: number): void => {
 		probe.score = step.score; probe.danger = step.danger; probe.tpUsed = step.tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-		probe.lethal = step.lethal
 		const leads = group.best === null || betterStep(probe, group.best) < 0
 		const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 		if (!leads && !ranks) return
 		const pending: Pending = {
 			score: step.score, danger: step.danger, cellDanger: danger, tpUsed: step.tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates,
-			lethal: step.lethal, entry, enemyIdx, read, nearest, progress, group, step: null, built: step
+			entry, enemyIdx, read, nearest, progress, group, step: null, built: step
 		}
 		if (leads) group.best = pending
 		if (ranks) insertTop(top, pending, keep!)
@@ -2784,23 +2818,22 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						let score: number
 						if (shot || idleScore === null) {
 							scratch.damage = read.damage
-							scratch.heal = heal
+							scratch.heal = Math.min(heal, creditable)
 							scratch.shield = read.won ? 0 : cellCredit
 							scratch.exposed = read.won ? 0 : cellJudged
 							scratch.kills = read.kills
 							scratch.won = read.won
 							scratch.progress = progress
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
-							score = env.objective.score(scratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + cellExposed - (state.life + heal) * accept) : 0)
+							score = env.objective.score(scratch) - (atLethal ? deathCost(env.objective, cellExposed - (state.life + heal) * accept) : 0)
 							if (!shot) idleScore = score
 						} else score = idleScore
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-						probe.lethal = atLethal
 						const leads = group.best === null || betterStep(probe, group.best) < 0
 						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 						if (leads || ranks) {
 							const pending: Pending = {
-								score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
+								score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, entry, enemyIdx,
 								read, nearest, progress, group, step: null
 							}
 							if (leads) group.best = pending
@@ -2876,21 +2909,20 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const heal = followRead.heal
 						const atLethal = !won && lethalOf(bare, heal)
 						followScratch.damage = followRead.damage
-						followScratch.heal = heal
+						followScratch.heal = Math.min(heal, creditable)
 						followScratch.shield = won ? 0 : shield
 						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 						followScratch.won = won
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!
 						if (facts.regaining) followScratch.regained = followRead.regained
-						const score = env.objective.score(followScratch) - (atLethal ? survivalOf(env) * (LETHAL_PENALTY + bare - (state.life + heal) * accept) : 0)
+						const score = env.objective.score(followScratch) - (atLethal ? deathCost(env.objective, bare - (state.life + heal) * accept) : 0)
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = candidates
-						probe.lethal = atLethal
 						const leads = followGroup.best === null || betterStep(probe, followGroup.best) < 0
 						const ranks = top.length < keep! || rankOrder(probe, top[top.length - 1]!) < 0
 						if (!leads && !ranks) continue
 						const pending: Pending = {
-							score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, lethal: atLethal, entry, enemyIdx,
+							score, danger: rankDanger, cellDanger: danger, tpUsed, beforeMp: entry.cost, afterMp: 0, seq: candidates, entry, enemyIdx,
 							read: followRead, nearest, progress, group: followGroup, step: null
 						}
 						if (leads) followGroup.best = pending
@@ -3046,7 +3078,7 @@ function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives: number
 	const aided = { aid: step.allyAid, heal: step.outcome.allyHeal ?? 0 }
 	for (const bulb of state.bulbs) {
 		if (bulb.id < 0) { bulbs.push(bulb); continue }
-		const leaderLife = Math.min(env.me.maxLife, state.life + step.outcome.heal - (step.outcome.self ?? 0) + heal)
+		const leaderLife = Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + heal)
 		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
 		const turn = playSimBulb(env.summon!.world, bulb, scene)
 		// Soin ennemi simulé : ses dégâts retirent d'abord ce qu'il reste des PV regagnés de sa cible (`regainedPart`), sans crédit.
@@ -3227,7 +3259,8 @@ function nextState(env: BeamEnv, state: SimState, step: TurnStep): { state: SimS
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.outcome.heal - (step.outcome.self ?? 0) + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
+			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + round.heal - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
+			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - round.heal),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
 			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison })
@@ -3614,16 +3647,16 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 }
 
 /**
- * Nœuds classés : d'abord ceux dont le tour 1 n'est pas mortel (jamais un tour mortel s'il existe un autre plan), puis ceux dont le
- * tour 1 gagne le combat (`betterPlayedStep` : même rang que les étapes du tour joué), puis le score, puis le danger du tour 1. Deux
- * tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score d'un soin inutile rendrait la tête au jet le plus faible).
+ * Nœuds classés : d'abord ceux dont le tour 1 gagne le combat (`winsFight`, même rang que les étapes du tour joué), puis le score (un tour 1
+ * mortel y porte son coût de mort, `deathCost` : aucun rang à part, fiche 129), puis le danger du tour 1, puis ses PT (à score égal, ne
+ * rien lancer l'emporte sur un lancer sans valeur). Deux tours 1 gagnants : `betterWin`, comme au tri des étapes (sans cela, le score
+ * d'un soin inutile rendrait la tête au jet le plus faible).
  */
 function selectNodes(nodes: BeamNode[], width: number): BeamNode[] {
 	return selectTop(nodes, width, (a, b) => {
 		const first = a.steps[0]
 		const second = b.steps[0]
-		return Number(first?.lethal ?? false) - Number(second?.lethal ?? false) ||
-			Number(second?.outcome.won ?? false) - Number(first?.outcome.won ?? false) ||
-			(first?.outcome.won === true ? betterWin(first, second!) : b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0))
+		return Number(winsFight(second)) - Number(winsFight(first)) || (winsFight(first) ? betterWin(first!, second!)
+			: b.score - a.score || (first?.danger ?? 0) - (second?.danger ?? 0) || (first?.tpUsed ?? 0) - (second?.tpUsed ?? 0))
 	})
 }

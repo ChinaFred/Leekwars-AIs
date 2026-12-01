@@ -10,7 +10,7 @@ depend_de: [128, 310]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 129 · Le risque de mourir est un coût du score, pesé par la survie du profil, et non un tri avant le score
 

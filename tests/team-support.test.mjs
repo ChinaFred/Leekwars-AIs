@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-world.mjs"
+import { captureLines, installGlobals, makeTurnWorld, teamMessage, withNetwork } from "./helpers/turn-world.mjs"
 
 installGlobals()
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+const profiles = await import("../dist/Team/TeamProfiles.js")
 const support = await import("../dist/Classes/Plannification/AllySupport.js")
 const { playBookTurn } = await import("../dist/Brain/BookTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
@@ -253,6 +254,28 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 			assert.equal(world.actions[0], "boost:4", "cast before the shots")
 			assert.match(chosenLine(lines), /ally boost:protein>#4 79\.2/)
 		}
+	}
+})
+
+// Fiche 130. Le poireau allié annonce avec son profil les dégâts prévus de sa chaîne retenue (`TeamProfiles.ts`, [dégâts, force] de chacun
+// de ses tours simulés suivants) : un boost sur lui vaut le gain lu sur ce plan, et rien au-delà de ses tours (le modèle de contact ne sert
+// que sans annonce). Avant : 79,2 x 2 par le modèle de contact, que l'allié tire ou non (J5.1 : 31 boosts sur Poireautecteur, 1 suivi d'un
+// de ses dégâts). Protéine de 3 tours : aucun dégât prévu à ses 2 tours suivants, rien ; 200 prévus au premier à 100 de force, 200 x 80 / 200.
+test("leader: a boost on an allied leek is worth the damage it announced: none planned, no boost; 200 planned, the boost", () => {
+	for (const [planned, value] of [[[0, 100, 0, 100], null], [[200, 100, 0, 100], "80.0"]]) {
+		orders.resetTeamOrders()
+		support.resetAllyTp()
+		support.resetPlannedDamage()
+		profiles.resetTeamProfiles()
+		const world = makeTurnWorld({ turnNumber: 4, meName: "Kassbi", ally: armedLeek(4, "Sub"), allyAt: [5, 7] })
+		giveBoost(world)
+		const inbox = [teamMessage(4, [...profiles.encodeProfile(new LeekProfile({ allyBoost: 2 }).weights), planned])]
+		const lines = withNetwork({ inbox: () => inbox }, () => captureLines(() => playBookTurn(new LeekProfile({ allyBoost: 2 }), new LeekProfile(KAMIKAZE))))
+		assert.equal(world.actions.includes("boost:4"), value !== null, `${JSON.stringify(planned)}: ${world.actions.join(",")}\n${chosenLine(lines)}`)
+		if (value !== null) assert.match(chosenLine(lines), new RegExp(`ally boost:protein>#4 ${value.replace(".", "\\.")} `))
+		assert.deepEqual(support.plannedDamageOf(4), [{ damage: planned[0], strength: 100 }, { damage: 0, strength: 100 }], "read for this turn")
+		globalThis.Fight.turn++
+		assert.equal(support.plannedDamageOf(4), null, "not for the next one")
 	}
 })
 

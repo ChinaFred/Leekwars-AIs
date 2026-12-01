@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 67
+// file version: 68
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -14,8 +14,8 @@ import { aliveChests, isSummon, livingTargets, sideOf } from "../Context/Targets
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import { LeekProfile } from "../LeekProfile.js"
 import {
-	AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState, SummonEnv,
-	TurnStep, Zone, bestReadyBoost, runBeam
+	AllyAid, AllyTarget, BEAM_DEPTH, BEAM_WIDTH, BeamEnv, BeamMeter, BeamNode, BeamResult, BeamTrace, DuelState, FreedParts, REFINE_KEEP, SimEnemy, SimState,
+	SummonEnv, TurnStep, Zone, aidPermitted, allyAidsOf, bestReadyBoost, runBeam
 } from "./BookBeam.js"
 import { BulbAid, SimBulb, SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { SummonValue, ValueWeights, bulbWorthOf, summonValue, valueWeights } from "./BookSummonValue.js"
@@ -365,24 +365,17 @@ function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolea
 }
 
 /**
- * Alliés à soutenir (fiche 126, `BeamEnv.needy`) : blessés, ou exposés, un ennemi vivant pouvant toucher sa case à son prochain tour d'après
- * sa capacité par distance depuis sa case du tour réel (`ThreatMap.reachOf`, fiche 114 : tous ses items à portée touchent depuis une case à
- * ses PM ; majorant, ni obstacle ni ligne de vue ; capacité lue contre l'entité de ma carte). Carte faite à la main (sans capacité) : un
- * allié indemne n'est pas exposé.
+ * Soutiens de la zone de soutien de ma marche (fiches 126 et 130, `BeamEnv.needy`) : les soins d'allié que le tour 1 sait noter (`allyAidsOf` :
+ * puce de soin pur × poireau allié blessé, soutien permis par `allyAid`), recharges ignorées comme pour la zone de tir, si mon profil note
+ * le soin d'allié (`allyHeal` > 0). Un allié indemne seulement exposé n'y entre plus : aucun bouclier d'allié n'est une option. Les boosts
+ * d'allié n'y sont pas : la zone la plus proche porterait la marche d'un tireur vers son allié au lieu de l'ennemi (progrès non pesé par zone).
  */
-function needyAllies(allies: readonly AllyTarget[], enemies: readonly Entity[], threat: ThreatMap): AllyTarget[] {
-	return allies.filter((ally) => {
-		if (ally.missing > 0) return true
-		const x = ally.cell.x
-		const y = ally.cell.y
-		return enemies.some((enemy) => {
-			const reach = threat.reachOf(enemy.id)
-			if (reach === null) return false
-			const cell = enemy.cell
-			return (reach(Math.abs(cell.x - x) + Math.abs(cell.y - y))?.damage ?? 0) > 0
-		})
-	})
+function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"], allyAid: BookOptions["allyAid"]): AllyAid[] {
+	if (allies.length === 0 || weights.allyHeal <= 0) return []
+	return allyAidsOf(catalog, allies, { bulb: isAllySummon(me) }, () => true,
+		(ally, kind) => kind === "heal" && aidPermitted({ allyAidOnly: allyAid }, ally, kind))
 }
+
 
 export interface BeamRun {
 	readonly result: BeamResult
@@ -713,8 +706,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] friends in my zone shots: ${bodies.map((body) => `#${body.id} ${body.price.toFixed(2)}/HP`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
-	// Zone de soutien de ma marche (fiche 126) : seulement si mon profil note le soin d'allié et que j'ai une puce de soin ou de bouclier.
-	const needy = profile.weights.allyHeal > 0 && catalog.supports.length > 0 ? needyAllies(allies, living, threat) : []
+	// Zone de soutien de ma marche (fiches 126 et 130) : les soins d'allié que le tour 1 note, si mon profil note le soin d'allié.
+	const needy = needyAids(me, catalog, allies, profile.weights, options.allyAid)
 	const advanceOf = options.advanceOf
 	const env: BeamEnv = {
 		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
@@ -751,8 +744,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		summoners: summonersOf(enemies)
 	}
 	if (needy.length > 0) {
-		log(() => `[Book] support walk: ${needy.map((ally) => `${ally.entity.name} #${ally.entity.id} ${ally.missing > 0 ? `missing ${ally.missing}` : "exposed"}`)
-			.join(", ")}`, LOG_CONTEXT.PLANNING)
+		const patients = [...new Set(needy.map((aid) => aid.ally))]
+		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
 	if (healed.length > 0) {

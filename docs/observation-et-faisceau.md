@@ -166,7 +166,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
      `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
-     changer de plan), atteint mes PV (soin compris) : pénalité `survie × (1000 + excès)`, et il passe après tout candidat non létal ; un tour 1 mortel n'est choisi que si tous le sont. Un tour gagné n'est létal que si mes tirs me tuent ;
+     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × (1000 + excès), sans rang à part (fiche 129 ; survie 0 des bulbes : rien). Un tour gagné n'est létal que si mes tirs me tuent ;
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
@@ -176,9 +176,9 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
    **Progrès** : pas de MARCHE gagnés vers la zone la plus proche (`walkOf`, `BookWalk.ts`) : zone de tir, cases d'où un item du livre (recharges
    et PT ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure) ;
-   zone de soutien (fiche 126 ; profil à `allyHeal` > 0, puce de soin ou de bouclier), cases d'où une telle puce se lance sur un allié blessé ou
-   exposé (`BeamEnv.needy` : un ennemi vivant peut toucher sa case, `ThreatMap.reachOf`), cibles de ses effets, portée, motif et vue comme le
-   soutien du tour 1 (`castsAt`) ; l'allié reste à sa case réelle. Parcours en largeur depuis les deux zones, paresseux, sur le terrain du tour
+   zone de soutien (fiches 126 et 130 ; profil à `allyHeal` > 0), cases d'où la puce d'un soin que le tour 1 note (`BeamEnv.needy`, `allyAidsOf` :
+   soin pur sur un poireau allié blessé ; ni bouclier ni boost d'allié) se lance sur lui, portée, motif et vue comme le soutien du tour 1
+   (`castsAt`) ; l'allié reste à sa case réelle. Parcours en largeur depuis les deux zones, paresseux, sur le terrain du tour
    réel (obstacles, entités à leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127, ni route ni case de zone sous son
    danger forfaitaire ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case simulée (sa case réelle reste bloquée). Grille,
    zone de soutien et parcours mémoïsés pour le faisceau (par cases des cibles) ; comptés dans les opérations du livre, pas dans ses unités de
@@ -197,17 +197,16 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
-   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), deux
-   rangs passent avant le score : étape non mortelle, puis étape qui **gagne le combat** (`outcome.won`, marge de 10 % ; le combat
-   s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep`). Entre deux étapes gagnantes
+   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), un
+   rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, marge de 10 %, sans mourir de mes tirs ; le combat
+   s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep` : score, moindre danger, moins de PT, de PM). Entre deux étapes gagnantes
    (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus
    grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
 
 ### Passage au tour simulé suivant
 
-Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore
-actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi, − 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire,
-`HIT_LOSS_FRACTION`, mesurée sur J2 ; + soin),
+Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
+− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + ce que mon soin rend, `TurnStep.restored`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes : plafond de mon soin crédité, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiche 214) et regagne son soin attendu
@@ -215,7 +214,7 @@ sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant vienne
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
-ennemis, juste après moi, un tour léger de leur livre avec LEURS poids (`playSimBulb`) : leurs dégâts retirent des PV aux ennemis, leur
+ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score
 (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué.
 
@@ -256,8 +255,8 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 
 ### Choix du meilleur plan
 
-- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 non mortel, puis tour 1 gagnant (`betterWin` entre deux), puis le score
-  total, puis le danger du tour 1. Ni les PT ni les PM n'y entrent.
+- Les nœuds sont classés (`selectNodes`, `BookBeam.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
+  puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas.
 - Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
 - Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : la cible désignée, sinon l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),
@@ -277,7 +276,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT
   moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
 - `[Book] team focus <nom> #id: other enemies not targeted while it lives` : cible désignée, seule visée tant qu'elle vit dans l'état.
-- `[Book] support walk: <nom> #id <missing N|exposed>, …` (fiche 126) : alliés dont la zone de soutien entre dans le progrès ; absente sinon.
+- `[Book] support walk: <nom> #id missing N, …` (fiches 126 et 130) : alliés blessés dont la zone de soutien entre dans le progrès ; absente sinon.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : ligne rouge `SEARCH CUT`.
@@ -360,10 +359,11 @@ Garde-fous :
 Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux
 de notre éleveur, `isOurs` de `Team/TeamRoles.ts`).
 
-Profils d'équipe (`exchangeProfiles`, `Team/TeamProfiles.ts`, après l'observation et l'élection, chef comme suiveur, jamais un bulbe) :
-s'il reste un autre poireau vivant de notre éleveur et que le canal existe, lecture des messages reçus (une lecture `Network.getMessages`
-de plus, indépendante du contexte `team_message`), dernière annonce de chaque auteur gardée dans le module, envoi des 9 poids
-(`kassbi-profile-1`, `sendAll`, 40 opérations). Ils ne servent plus à aucun plan ; l'échange reste en place et journalisé.
+Profils d'équipe (`Team/TeamProfiles.ts`, chef comme suiveur, jamais un bulbe ; s'il reste un autre poireau vivant de notre éleveur et que
+le canal existe) : après l'observation et l'élection, lecture des messages reçus (`receiveProfiles`, une lecture `Network.getMessages` de
+plus, indépendante du contexte `team_message`), dernière annonce de chaque auteur gardée, ses dégâts prévus notés pour ce tour ; après la
+recherche, avant l'exécution, envoi des 9 poids et des dégâts prévus de ma chaîne retenue (`announceProfile`, `kassbi-profile-1`, `sendAll`,
+40 opérations ; fiche 130). Les poids ne servent à aucun plan ; les dégâts prévus valent un boost lancé sur leur auteur (`AllySupport.ts`).
 
 Poireau suiveur (le chef élu est un autre poireau) : journal des messages reçus (`logTeamMessages`), puis ordre de cible (`followerFocus`) ;
 livre à chaque tour, sur l'état réel de son tour.

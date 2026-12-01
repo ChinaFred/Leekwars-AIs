@@ -41,6 +41,14 @@
 // 2 à 4 : 152,61 → 191,41) et « wide zone… (ties) » (même total 114,29 : Motivation n'est plus lancée au tour 1, loin de l'ennemi, mais
 // au tour 2). « active shield… » : tour 3 du meilleur changé. Ailleurs, scores des nœuds qui gardent un bonus actif (+ 2,6 à + 5,9) et
 // travail (+ 8 à + 74 unités : relectures de l'étape ; « distance 15 » et « wide zone » − 312 et − 371 : autres nœuds développés).
+// Fiche 129 (plus de rang « non mortel d'abord » ; à score égal, les nœuds se départagent par les PT du tour 1) : seul « several boost
+// variants » relevé de nouveau, rang 5 du faisceau : deux nœuds à 165,04, même tour 2 ; celui dont le tour 1 coûte le moins de PT
+// (protéine seule, 12 PT, au lieu de Motivation + protéine, 14 PT : la Motivation n'y rapporte rien) passe devant (clé et hachage).
+// Meilleur, profondeurs, travail, candidats et groupes inchangés partout.
+// Fiche 130 (mon soin de soi n'est crédité que sur les PV manquants au tour réel, pas sur la perte simulée que la défense paie déjà) : 3 cas
+// relevés de nouveau, ceux dont un nœud se soigne à un tour simulé. Meilleur, profondeurs, candidats et groupes inchangés partout. « shot in
+// range » : rang 2 65,2 -> 61,36, rangs 3 et 4 échangés (52,09 -> 48,25) ; « several boost variants » : rangs 2 et 4, - 2,4 ; « two enemies,
+// three levels » : rang 4 nouveau (107,95, sans soin), ancien rang 4 au rang 5 (108,95 -> 106,71), travail 3 440 -> 3 444.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -180,18 +188,18 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/128:129:2:0+1:0:0/128:128:2:0:0:2",
-    "score": 65.2,
-    "steps": "8b081729f51e382d"
-   },
-   {
-    "key": "/128:129:2:0+1:0:0/125:125:-::0:2",
-    "score": 52.09000000000001,
-    "steps": "78019223f4e4db5b"
+    "score": 61.36000000000001,
+    "steps": "fc8c0711f1f0ae47"
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:0",
     "score": 48.25000000000001,
     "steps": "33b4b2e988241f49"
+   },
+   {
+    "key": "/128:129:2:0+1:0:0/125:125:-::0:2",
+    "score": 48.25000000000001,
+    "steps": "fba5bda8a5c79027"
    },
    {
     "key": "/128:128:-::0:0/128:128:2:0+1:0:0",
@@ -306,8 +314,8 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:8",
-    "score": 180.62400000000002,
-    "steps": "bb0bf8ebf94dc1ab"
+    "score": 178.22400000000002,
+    "steps": "ee0de5108eff6b0f"
    },
    {
     "key": "/128:129:2:0x2+1:1:0/128:128:2:0x3:1:0",
@@ -316,13 +324,13 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/128:129:2:0+1:2:0/128:128:2:0x2:1:8",
-    "score": 169.088,
-    "steps": "f61c2bc66ea2a00e"
+    "score": 166.688,
+    "steps": "dd64b65f918c4b8d"
    },
    {
-    "key": "/128:129:2:0+1:3:0/128:128:2:0x3:0:0",
+    "key": "/128:129:2:0+1:2:0/128:128:2:0x3:0:0",
     "score": 165.04,
-    "steps": "d5927bffb50eab15"
+    "steps": "ca95b5114d1f674b"
    }
   ],
   "candidates": {
@@ -418,7 +426,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  "two enemies, three levels, walls and sight": {
   "depth": 3,
   "cut": null,
-  "work": 3440,
+  "work": 3444,
   "best": {
    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0x2:0:0",
    "score": 114.95199999999998,
@@ -441,14 +449,14 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "9497cb2e6157eb6f"
    },
    {
-    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0:0:4",
-    "score": 108.952,
-    "steps": "36b14961bc1a994c"
+    "key": "/82:82:3:1:1:0/80:80:2:0x2:0:0/80:80:2:0x2:0:0",
+    "score": 107.95199999999998,
+    "steps": "f6f49f8488d7d536"
    },
    {
-    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:3:0:0:4",
-    "score": 108.952,
-    "steps": "a4f790da8a6c25c0"
+    "key": "/128:130:2:1:1:0/79:79:3:0x2:0:0/79:79:2:0:0:4",
+    "score": 106.71199999999999,
+    "steps": "a96cda05d278ee1d"
    }
   ],
   "candidates": {
