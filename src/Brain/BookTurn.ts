@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 42
+// file version: 43
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -60,7 +60,8 @@ function fightMaxTurns(): number {
  * chaque poireau suiveur cherchent le leur à leur tour, sur l'état réel. Seul, Kassbi n'a pas d'allié : jeu inchangé.
  */
 export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile): void {
-	// Journal entier : un tour de bulbe interrompu par le moteur (`too_much_ops`) a pu laisser son journal réduit ouvert.
+	// Journal entier : un tour de bulbe arrêté avant sa fin a pu laisser son journal réduit ouvert (après `too_much_ops`, le moteur
+	// neutralise l'IA et tous ses bulbes jusqu'à la fin du combat, fiche 313 : cette remise ne joue alors plus).
 	setBulbTurnLogging(false)
 	withErrorReporting(FILE, "turn", () => {
 		const me = Fight.me
