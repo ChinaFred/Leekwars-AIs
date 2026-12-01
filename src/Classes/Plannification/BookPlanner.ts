@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 80
+// file version: 81
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { computeReachableCells } from "../Context/ReachableCells.js"
@@ -54,6 +54,11 @@ export interface BookOptions {
 	 * chaque tour simulé (`BookEnemyModel.moverByAdvance`). Absente : tous ses PM.
 	 */
 	readonly advanceOf?: (enemyId: number) => number | null
+	/**
+	 * Chance que l'ennemi garde sa distance quand mon tour le presse (fiche 217, `EnemyMemory.keepOf`) : l'étape du tour simulé suivant est
+	 * aussi notée dans ce monde (`BeamKeep.ts`). Absente : un seul monde.
+	 */
+	readonly keepOf?: (enemyId: number) => number
 	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
 	readonly healOf?: (enemyId: number) => number
 	/**
@@ -472,6 +477,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
+		...(options.keepOf === undefined ? {} : { keepOf: options.keepOf }),
 		allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon,
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { featuresOf } from "./ShotPlan.js"
 
 /** Nombre maximal de tours adverses conservés par ennemi (mémoire bornée). */
@@ -15,6 +15,29 @@ export const STANCE_WINDOW = 5
  * 1,34 (4 tours) à 1,42 (1 tour).
  */
 export const ADVANCE_WINDOW = 2
+
+/**
+ * A priori de la part des tours où un ennemi que je presse garde sa distance (fiche 217) : je me suis approché de lui pendant mon tour et je le
+ * finis à sa portée, et il s'éloigne de ma case finale à son tour (`EnemyTurnRecord.fled`). Mesuré sur l'archive (655 combats, tours de Kassbi hors contact,
+ * portée : PM + portée max de ses items offensifs) : 873 fois sur 2 292 (38,1 %), poireaux 37,4 % (2 088), invocations 45,6 % (204) ; sans
+ * pression, un poireau s'éloigne 13,7 % du temps (5 778 tours), 11,4 % si je m'approche hors de sa portée, 16,9 % à sa portée sans approche.
+ */
+export const KEEP_DISTANCE_PRIOR = 0.381
+
+/**
+ * Poids de l'a priori, en tours pressés observés (`keepDistanceRate`). Mesuré sur la même archive, chaque événement prédit par les précédents
+ * du même ennemi dans le combat et chaque version jugée avec l'a priori relevé sur les autres : log-vraisemblance moyenne −0,623 pour 3 (2 à
+ * 5 : à 0,003 près), contre −0,666 pour l'a priori seul et −1,12 pour sa part observée seule.
+ */
+export const KEEP_DISTANCE_WEIGHT = 3
+
+/**
+ * Chance qu'un ennemi garde sa distance quand je le presse (fiche 217, lue par le livre : `BookOptions.keepOf`) : ses tours pressés où il s'est
+ * éloigné (`kept`) sur ses tours pressés (`pressed`), avec l'a priori `KEEP_DISTANCE_PRIOR` compté pour `KEEP_DISTANCE_WEIGHT` tours.
+ */
+export function keepDistanceRate(pressed: number, kept: number): number {
+	return (kept + KEEP_DISTANCE_PRIOR * KEEP_DISTANCE_WEIGHT) / (pressed + KEEP_DISTANCE_WEIGHT)
+}
 
 /** Nombre minimal de tours observés avant de conclure autre chose que « unknown ». */
 export const MIN_TURNS_FOR_STANCE = 2
@@ -35,6 +58,11 @@ export interface EnemyAfterMyTurn {
 	life: number
 	/** Ma case à la fin de mon tour (distance mesurée avant/après son déplacement). */
 	myCell: CellXY
+	/**
+	 * Mon tour l'a pressé (fiche 217) : je me suis approché de lui (distance à sa case plus courte qu'au début de mon tour) et je finis à sa
+	 * portée (sa part de la carte de danger du tour sur ma case finale). Absent : non.
+	 */
+	pressed?: boolean
 }
 
 /** Ce qu'un ennemi a fait entre la fin de mon tour `turn - 1` et le début de mon tour `turn`. */

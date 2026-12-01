@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 98
+// file version: 99
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
@@ -12,6 +12,7 @@ import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js
 import { betterPlayedStep, betterStep, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
 import { expandTurn } from "./BeamExpand.js"
 import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
+import { keptFor, keptScore } from "./BeamKeep.js"
 
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
@@ -58,7 +59,8 @@ export function penalizeFleeNoShot(sink: TurnStep[]): void {
 }
 
 /**
- * Enfant de `node` par l'étape `step` du tour simulé `k` : état suivant (tour de mes bulbes compris) et score pondéré. Le crédit au-delà du
+ * Enfant de `node` par l'étape `step` du tour simulé `k` : état suivant (tour de mes bulbes compris) et score pondéré, l'étape comptée dans
+ * les mondes où un ennemi que le tour joué a pressé garde sa distance (`keptScore`, fiche 217). Le crédit au-delà du
  * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
  * notés par mon objectif (dégâts seuls, linéaire). Ma vie a un prix (fiche 132) : ce tour est pesé par ma chance d'être encore en vie à son
  * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant.
@@ -74,7 +76,7 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
 	const nextSummon = nextSummonCredit(env, after.state, steps, later)
 	return {
 		state: after.state, steps, key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`,
-		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (step.score + after.allies) + beyond +
+		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (keptScore(step) + after.allies) + beyond +
 			summoned.delta + nextSummon,
 		...(beyond !== 0 ? { beyond } : {}), ...(summoned.credit === undefined ? {} : { summoned: summoned.credit }),
 		...(nextSummon !== 0 ? { nextSummon } : {})
@@ -241,7 +243,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 					expandTurn(env, node.state, k, sink, width)
 					if (k === 0) penalizeFleeNoShot(sink)
 					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
-					for (const step of kept) next.push(childOf(env, node, step, k, later))
+					// Tour simulé 2 après un tour joué qui presse un ennemi : chaque étape notée aussi dans le monde où il garde sa distance (fiche 217).
+					for (const step of keptFor(env, node, kept, k)) next.push(childOf(env, node, step, k, later))
 					const lead = k === 0 ? scoutOf(sink, kept) : null
 					if (lead !== null) scout = childOf(env, node, lead, 0, later)
 				}

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -128,6 +128,11 @@ export class EnemyProfile extends EntityProfile implements LossRecord {
 	announcedTurn = -1
 	/** Photographie à la fin de mon dernier tour, consommée par la mise à jour suivante. */
 	afterMyTurn: EnemyAfterMyTurn | null = null
+	/** Distance de ma case à la sienne au début de mon tour `turn` (`EnemyMemory.update`) : dit si mon tour l'a pressé (`endMyTurn`). */
+	atMyStart: { turn: number; distance: number } | null = null
+	/** Mes tours qui l'ont pressé (fiche 217, `EnemyAfterMyTurn.pressed`) suivis de son tour, et ceux où il s'est éloigné : `keepDistanceRate`. */
+	pressedTurns = 0
+	keptTurns = 0
 	/** Dernier tour pour lequel les cooldowns ont été avancés. */
 	lastTurn: number
 	/** Dernière observation par « item:cible » d'un effet (détection de nouveaux usages). */

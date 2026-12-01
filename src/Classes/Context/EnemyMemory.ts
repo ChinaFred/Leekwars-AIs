@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
-import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
+import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
@@ -155,6 +155,8 @@ export class EnemyMemory {
 		const result: EnemyUpdate = { newItems: [], hit: null, suspected: false }
 
 		profile.advanceTo(turn)
+		// Distance au début de mon tour : mon tour le presse-t-il (`endMyTurn`, fiche 217) ?
+		profile.atMyStart = entity.cell && me.cell ? { turn, distance: manhattan(entity.cell, me.cell) } : null
 
 		const weapon = entity.weapon ?? null
 		if (weapon !== null) {
@@ -190,7 +192,8 @@ export class EnemyMemory {
 	 * À appeler à la fin de MON tour : référence de PV pour mesurer ce que l'ennemi m'inflige ensuite, et photographie
 	 * (case, PV) des ennemis vivants donnés pour mesurer ce qu'ils font à leur tour (`recordEnemyTurn`). Annonce de la phase adverse (fiche
 	 * 116, relue par `observeLosses`) : pour chacun, mon exposition à ses coups sur ma case finale, sa part de la carte de danger du tour
-	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; et mes poisons en cours.
+	 * (`breakdownAt`) sous mes boucliers de fin de tour (`exposureOf`), 0 sans part ou sans carte du tour ; et mes poisons en cours. Mon tour
+	 * le presse (fiche 217) si je finis plus près de lui qu'au début de mon tour (`update`) et sur une case où il a une part de la carte.
 	 */
 	endMyTurn(me: Me, turn: number, enemies: readonly Entity[] = []): void {
 		this.lastLife = me.life
@@ -203,13 +206,12 @@ export class EnemyMemory {
 		for (const enemy of enemies) {
 			const profile = this.profiles.get(enemy.id)
 			if (profile !== undefined) {
-				profile.afterMyTurn = {
-					turn,
-					cell: { x: enemy.cell.x, y: enemy.cell.y },
-					life: enemy.life,
-					myCell: { x: me.cell.x, y: me.cell.y }
-				}
+				const cell = { x: enemy.cell.x, y: enemy.cell.y }
+				const myCell = { x: me.cell.x, y: me.cell.y }
 				const part = parts.find((threat) => threat.enemyId === enemy.id)
+				const start = profile.atMyStart
+				const pressed = part !== undefined && start !== null && start.turn === turn && manhattan(cell, myCell) < start.distance
+				profile.afterMyTurn = { turn, cell, life: enemy.life, myCell, ...(pressed ? { pressed } : {}) }
 				profile.announced = part === undefined ? 0 : exposureOf(part, absolute, relative)
 				profile.announcedTurn = turn
 			}
@@ -266,6 +268,17 @@ export class EnemyMemory {
 	stanceOf(enemyId: number): EnemyStanceReport | null {
 		const profile = this.profiles.get(enemyId)
 		return profile === undefined ? null : assessStance(profile.turnLog)
+	}
+
+	/**
+	 * Quand je le presse (fiche 217) : mes tours qui l'ont pressé, ceux où il a gardé sa distance, et la chance qu'il la garde la prochaine fois
+	 * (`keepDistanceRate`, l'a priori pour un ennemi inconnu). Lue par le livre (`BookOptions.keepOf`).
+	 */
+	keepOf(enemyId: number): { pressed: number; kept: number; rate: number } {
+		const profile = this.profiles.get(enemyId)
+		const pressed = profile?.pressedTurns ?? 0
+		const kept = profile?.keptTurns ?? 0
+		return { pressed, kept, rate: keepDistanceRate(pressed, kept) }
 	}
 
 	/** PV perdus depuis la fin de mon tour précédent (`endMyTurn`), nets des soins reçus ; 0 au premier tour. */
@@ -657,9 +670,13 @@ export class EnemyMemory {
 		}
 		profile.afterMyTurn = null
 		const attributable = hit !== null && (hit.source === "inferred" || (hit.source === "ambiguous" && aliveEnemies <= 1))
-		profile.addTurnRecord(describeEnemyTurn(
-			turn, before, { cell: entity.cell, life: entity.life }, uses, attributable ? hit.amount : 0
-		))
+		const record = describeEnemyTurn(turn, before, { cell: entity.cell, life: entity.life }, uses, attributable ? hit.amount : 0)
+		profile.addTurnRecord(record)
+		// Mon tour l'avait pressé (fiche 217) : a-t-il gardé sa distance ?
+		if (before.pressed === true) {
+			profile.pressedTurns++
+			if (record.fled) profile.keptTurns++
+		}
 	}
 
 	private collectUses(profile: EnemyProfile, entity: Entity, me: Me, turn: number): Item[] {

@@ -4,8 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-01 — Carte de danger et mémoire adverse découpées en fichiers de 50 Ko au plus, plus sûrs à transpiler sur le site ; banc : 0 tour changé (fiche 216).
-- 2026-12-01 — Livre découpé en 19 fichiers de 46 Ko au plus (BookBeam 230 Ko, BookPlanner 75, CombatBook 62) : chargement sûr sur le site, décisions inchangées au banc (fiche 134).
+- 2026-12-01 — Livre : un ennemi que Kassbi presse peut garder sa distance ; son tour 2 compte aussi ce monde, pesé par ses reculs (a priori 38 %) ; J6.1 : 6 tours sur 176 changés (fiche 217).
+- 2026-12-01 — Livre (19 fichiers, fiche 134), carte de danger et mémoire adverse (fiche 216) découpés en fichiers de 50 Ko au plus : chargement sûr sur le site ; banc : décisions inchangées.
 - 2026-12-01 — Bulbes : un bulbe suivant vaut le soin que les vivants laissent et sa protéine hors de leurs tours ; caillou net du bouclier ; J6 rejoué : 11 invocations de moins, 4 de plus (133).
 - 2026-12-01 — Journal : sous le quota du moteur (500 000 caractères par éleveur), les lignes que lit l'analyse vont jusqu'au dernier tour ; J6 d'éleveur : journal fini au tour 43 (fiche 313).
 - 2026-12-01 — Budget : plus de ligne `RAM:` ; la lire fait parcourir le tas au moteur (~0,3 s pour 1 op), calcul non payé du budget de 15 s par combat qui neutralise Kassbi et ses bulbes (fiche 313).
