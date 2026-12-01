@@ -966,3 +966,7 @@ _apres("143", id="144", slug="deplacements-par-effet", couloir="FSC", prio="P2",
 _apres("144", id="145", slug="zone-multi-cibles-et-effets-rares", couloir="FSC", prio="P3", moteur="opus", effort="high", taille="M",
 	titre="Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs)",
 	par="Non : part de la branche de la 144.", dep=["141", "142"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 26 : boucliers et vie max sur un allié ou un bulbe
+_apres("313", id="146", slug="boucliers-et-vie-sur-un-allie", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent",
+	par="Non : part de l'état où 141 à 145 sont intégrées.", dep=["141", "142", "145"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

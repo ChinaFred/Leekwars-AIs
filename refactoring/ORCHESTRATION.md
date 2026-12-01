@@ -322,7 +322,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
 25. ~~Fiches de l'audit des effets ?~~ **Réponse : « Oui go »** (1er décembre) : fiches 141 à 145 lancées à la suite (un couloir).
-26. **En attente** : boucliers et vie max sur un allié ou un bulbe (rampart, loam, armoring ; exclus depuis la fiche 126, question 4 de son agent).
+26. ~~Boucliers et vie max sur un allié ou un bulbe ?~~ **Réponse : « Oui »** (1er décembre) : options notées par le score (perte évitée) ;
+    fiche 146, lancée après l'intégration de 141 à 145 (lève l'exclusion de la fiche 126, question 4).
 24. ~~Une zone de tir par ennemi visé ?~~ **Réponse : « OK vas-y et déploie »** (1er décembre) : fiche 140, puis déploiement de J8
     (138, 139, 314, 140, IA de GrosPoivreau, Alcoleek, Psykedeleek et leurs récits).
 23. ~~F1 à F3 de l'analyse de J7 en tête de J8 ?~~ **Réponse : « Vas-y comme tu dis »** (1er décembre) : fiches 138 (F1), 314 (F2, après
