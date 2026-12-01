@@ -1,13 +1,12 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
-import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
-import { selfGainOf } from "./BookItem.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type {
-	AllyAid, BeamEnv, ClassRead, Finisher, FollowQuery, FollowUp, Group, Pending, Plan, PreparedVariant, Reread, SimEnemy, SimState, TurnStep, ZoneCell
+	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
 	blowOf, castsAny, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, nearestAlive, shieldedExposure, signatureOf, stateDanger,
@@ -18,6 +17,7 @@ import { allyAidsOf, boostVariants, prepareVariants } from "./BeamVariants.js"
 import { type CellTerms, type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { refineGroups } from "./BeamRefine.js"
+import { followReaders } from "./BeamFollow.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
 
@@ -65,62 +65,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
 	const prepared = prepareVariants(env, state, k, variants, alive, startNearest, mask, shieldOf)
 	const query = { distance: 0, los: false, shape: 0, tp: 0, mask, held: state.held }
-	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
-	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
-	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible, dont les tirs d'arme à bonus posent de la
-	// force sur moi (`selfGainOf`) ; sans bonus, la table de la variante. Mémoïsée par (variante, ennemi, force posée).
-	const boostedFollow = new Map<string, { readonly table: CombatTable; readonly netFactor: number }>()
-	const followResolved = (pv: PreparedVariant, b: number, combo: Combo): { readonly table: CombatTable; readonly netFactor: number } => {
-		const gain = book.selfBoosted ? selfGainOf(book.items, combo.items) : 0
-		if (gain === 0) return pv.resolved[b]!
-		const key = `${pv.variantIdx}:${b}:${gain}`
-		let found = boostedFollow.get(key)
-		if (found === undefined) {
-			boostedFollow.set(key, found = book.resolveBoost(pv.stats, [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0, shieldOf(alive[b]!)))
-		}
-		return found
-	}
-	// Combo de suite à `tp` PT (`FollowQuery`) : lecture prudente ; lecture large gardée si elle la bat et si chaque famille, lancers sur
-	// la cible achevée compris, reste dans son `uses`. `count` : une unité de travail pour la lecture large (`followOf`).
-	const followCombo = (table: CombatTable, query: FollowQuery, tp: number, count: boolean): Combo => {
-		if (tp <= 0) return EMPTY_COMBO
-		const usable = book.usableAt(query.distance, query.los, query.shape)
-		const { distance, los, shape, held } = query
-		// Aucun item utilisable sur `b` hors de ceux tirés sur `a` : pas de lecture (ni ligne de table à construire).
-		const safe = (usable & query.mask) === 0 ? EMPTY_COMBO : table.read({ distance, los, shape, tp, mask: query.mask, held })
-		if (query.wide === query.mask || (usable & query.wide) === 0) return safe
-		if (count) budget.tick(1)
-		const wide = table.read({ distance, los, shape, tp, mask: query.wide, held })
-		if (!(wide.total > safe.total)) return safe
-		const casts = query.casts.slice()
-		for (const index of wide.items) {
-			const root = rootOf(index)
-			if (++casts[root]! > book.items[root]!.uses) return safe
-		}
-		return wide
-	}
-	// Relecture à `tp` PT (soin, bouclier, invocation ajoutés) : avec une suite, la suite est réduite d'abord (cible de la suite relue avec
-	// les PT laissés par le combo qui achève la cible, lecture large validée comme à la première lecture, `followCombo` ; rien sur elle :
-	// plus de suite) ; si ce combo n'est plus payable, la cible seule.
-	const reread = (plan: Plan, tp: number): Reread => {
-		const follow = plan.follow
-		if (follow !== undefined && plan.combo.tp <= tp) {
-			const resolved = followResolved(prepared[plan.variantIdx]!, follow.enemyIdx, plan.combo)
-			const combo = followCombo(resolved.table, follow.query, tp - plan.combo.tp, false)
-			return combo.items.length === 0 ? { combo: plan.combo, net: plan.net }
-				: { combo: plan.combo, net: plan.net, follow: { ...follow, combo, net: combo.total * resolved.netFactor } }
-		}
-		const enemy = plan.target!
-		const dx = plan.shotCell.x - enemy.cell.x
-		const dy = plan.shotCell.y - enemy.cell.y
-		const resolved = prepared[plan.variantIdx]!.resolved[plan.enemyIdx]!
-		const distance = Math.abs(dx) + Math.abs(dy)
-		const los = env.lineOfSight(plan.shotCell, enemy.cell)
-		const shape = shapeOf(dx, dy)
-		const splash = readySplash === 0 || distance > book.maxDistance ? 0 : env.aim(plan.shotCell, enemy.cell, distance, los, shape) & readySplash
-		const combo = resolved.table.read({ distance, los, shape, tp, mask: mask | splash, held: state.held })
-		return { combo, net: combo.total * resolved.netFactor }
-	}
 	// Nom du groupe : une chaîne par (variante, cible, combo), pas par candidat (les combos d'une table sont des objets stables).
 	const groupNames: Array<Map<Combo, string>> = []
 	const shotGroup = (variantIdx: number, enemyIdx: number, combo: Combo): string => {
@@ -227,109 +171,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
 		splashes[e] = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
 	}
-	// Suites (« achever puis entamer ») : une puce et ses items d'éclaboussure forment une famille, qui partage ses lancers.
-	let families: number[] | null = null
-	const familyOf = (index: number): number => {
-		if (families === null) {
-			const bits = book.items.map((_, i) => 1 << i)
-			for (const group of book.splashGroups) {
-				let family = 1 << group.of
-				for (const level of group.levels) family |= 1 << level
-				bits[group.of] = family
-				for (const level of group.levels) bits[level] = family
-			}
-			families = bits
-		}
-		return families[index]!
-	}
-	/**
-	 * Combo le moins cher qui achève la cible de `read` (lecture qui la tue avec la marge) : le plus petit T de la même ligne mémoïsée
-	 * (meilleur combo de coût ≤ T, dégâts croissants avec T : recherche dichotomique) qui la tue encore avec la marge ; `read.combo` (T =
-	 * ses PT) au pire. Mêmes calculs que `readClass` et `stepOf`.
-	 */
-	const finisherOf = (read: ClassRead, pv: PreparedVariant, enemyIdx: number, distance: number, los: boolean, shape: number, splash: number): Finisher => {
-		if (read.finisher !== undefined) return read.finisher
-		const resolved = pv.resolved[enemyIdx]!
-		const target = alive[enemyIdx]!
-		const row = resolved.table.row({ distance, los, shape, mask: mask | splash, held: state.held })!
-		// Une unité par recherche (quelques lectures de la ligne déjà construite), comme une lecture de suite (`followOf`).
-		budget.tick(1)
-		let low = 1
-		let high = Math.min(Math.floor(pv.variant.tp), book.maxTp)
-		// `high` tue toujours (la lecture `read` le fait) : le T rendu tue, le plus petit si les dégâts avant son tour croissent avec T.
-		while (low < high) {
-			const middle = (low + high) >> 1
-			const combo = row[middle]!
-			if (blowOf(target, combo, combo.total * resolved.netFactor).before >= target.life * KILL_MARGIN) high = middle
-			else low = middle + 1
-		}
-		const combo = row[high]!
-		let used = 0
-		let held = state.held
-		const casts: number[] = new Array(book.items.length).fill(0)
-		for (const index of combo.items) {
-			used |= familyOf(index)
-			casts[rootOf(index)]!++
-			if (book.items[index]!.isWeapon) held = index
-		}
-		let spent = 0
-		for (const index of combo.items) if (casts[rootOf(index)]! >= book.items[rootOf(index)]!.uses) spent |= familyOf(index)
-		return read.finisher = { combo, net: combo.total * resolved.netFactor, used, spent, casts, held, follows: new Map() }
-	}
-	/**
-	 * Suite de `read` (variante `pv`, cible `a` achevée) sur l'ennemi `b` depuis la case courante : lecture de la table de `b` à sa classe
-	 * de case (éclaboussure comprise), avec les PT laissés par le combo le moins cher qui achève `a` et son arme en main : lecture prudente
-	 * sans ses items, puis lecture large sans ses seuls items épuisés, gardée si elle est légale et meilleure (`followCombo`). Mémoïsée
-	 * par (lecture de `a`, classe de case de `b`) ; null si `b` est hors de portée, meurt avec `a` ou si rien ne le touche.
-	 */
-	const followOf = (read: ClassRead, pv: PreparedVariant, a: number, b: number, cell: Cell, cellIdx: number,
-		aDistance: number, aLos: boolean, aShape: number, aSplash: number): ClassRead | null => {
-		const distance = distances[b]!
-		// `b` invocation de `a` : il meurt avec lui (`StateFacts.summons`), pas de suite sur lui.
-		if (distance > book.maxDistance || facts.summons.get(alive[a]!.enemy.id)?.includes(alive[b]!.enemy.id)) return null
-		geometry(b, cell, cellIdx, distance)
-		const los = sights[b]!
-		const shape = shapes[b]!
-		const splash = splashes[b]!
-		// Aucun item prêt ne touche `b` d'ici : pas de suite, sans chercher le combo qui achève `a`.
-		if ((book.usableAt(distance, los, shape) & (mask | splash)) === 0) return null
-		const finisher = finisherOf(read, pv, a, aDistance, aLos, aShape, aSplash)
-		const slot = (splash * alive.length + b) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape
-		const known = finisher.follows.get(slot)
-		if (known !== undefined) return known
-		budget.tick(1)
-		const resolved = followResolved(pv, b, finisher.combo)
-		const followQuery: FollowQuery = {
-			distance, los, shape, mask: (mask | splash) & ~finisher.used, wide: (mask | splash) & ~finisher.spent, held: finisher.held, casts: finisher.casts
-		}
-		const combo = followCombo(resolved.table, followQuery, pv.variant.tp - finisher.combo.tp, true)
-		let found: ClassRead | null = null
-		if (combo.items.length > 0) {
-			const target = alive[a]!
-			const other = alive[b]!
-			const net = combo.total * resolved.netFactor
-			// Mêmes calculs que `stepOf` : dégâts plafonnés par cible, prime sur les cibles tuées, PV regagnés retirés d'abord sans crédit,
-			// victoire si rien d'autre ne reste (`wins`).
-			const finished = blowOf(target, finisher.combo, finisher.net)
-			const first = finished.damage
-			const blow = blowOf(other, combo, net)
-			const second = blow.damage
-			const followSure = blow.before >= other.life * KILL_MARGIN
-			const name = `${target.enemy.id}:${signatureOf(finisher.combo)}:${pv.variantIdx}:0>${other.enemy.id}:${signatureOf(combo)}`
-			let group = shotGroups.get(name)
-			if (group === undefined) { shotGroups.set(name, group = newGroup(name, pv, a)); group.follows = [] }
-			found = {
-				combo: finisher.combo, net: finisher.net, group, damage: first + second, won: followSure && wins(facts, target, other), kills: true, finishes: true,
-				before: finished.before,
-				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
-				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
-				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom)),
-				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
-			}
-		}
-		finisher.follows.set(slot, found)
-		return found
-	}
+	// Distance à chaque ennemi vivant depuis la case courante (remplie par la boucle des candidats, lue par les suites).
+	const distances: number[] = new Array(alive.length)
+	// Suites (« achever puis entamer ») et relecture à PT réduits (`BeamFollow.ts`).
+	const { followOf, reread } = followReaders(env, state, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
+		geometry, shotGroups, newGroup)
 	// Tour 1 : soutiens d'allié possibles (`allyAidsOf` : puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau
 	// allié, valeur > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et
 	// soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée
@@ -381,7 +227,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Limite létale relevée par le vol de vie d'une lecture (`ClassRead.heal`), comme `stepOf` : (PV + soin) × acceptation du duel.
 	const lethalOf = (bare: number, healed: number): boolean => bare >= (state.life + healed) * accept ||
 		(facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life)
-	const distances: number[] = new Array(alive.length)
 	// Case (indice) du dernier candidat sans tir de chaque variante : un seul par case et variante, combos de rechange compris.
 	const idleAt: number[] = new Array(prepared.length).fill(-1)
 	// Danger de l'état de chaque case de la zone (même indice que `zone.cells`) : la boucle le calcule pour toutes, le repli le relit.
