@@ -102,6 +102,28 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J5.2 (1er décembre, agent `stratege`)
+
+22 combats (17 seul : 15 V, 2 D ; 4 d'éleveur : 2 V, 2 nuls ; 1 de Poireautecteur seul ; archive `6f4162d`). Kassbi seul 15 V pour 12,6
+attendues (adversaires plus proches, écart médian −135 ; p ≈ 0,09) : indice favorable, pas une preuve ; il emploie 80 % de ses PT (69 %).
+- **Bulbes (129)** : lancers sur soi 3 en 155 tours ; bandages 42 % des tours (31 %) ; protéines toutes sur Kassbi, 92 % suivies d'un tir ;
+  PT utiles 39 % (26 %) ; mais 30 morts sur 40 (20 sur 51), 67 % de fins sur case mortelle, 15 morts après un tour vide à 3 cases de marche.
+- **Poireautecteur (130)** : 0 boost reçu (31), 0 ligne « exposed » ; mais PT employés 6,9 % (11,7 %) et soins sur Kassbi 5,4 PV par tour
+  (10,2) : effet de bord de la 130. Coupures : Poireautecteur 31 % (57 %), Kassbi en éleveur 14 %, seul 5,6 % (même compte qu'en J5.1 : 5 %).
+- **Les deux nuls** (55154153, 55154146, même adversaire soigneur GudrunePrurt) : Poireautecteur décroche de Kassbi (12 à 32 cases) pendant
+  que Kassbi meurt du poison ; sa marche vise la zone de tir la plus proche (`walkOf`, `firingCells` : géométrie seule, cible intouchable sous
+  son bouclier) ; la zone de soutien n'existe que si Kassbi est blessé (`needyAids`) ; soin d'allié noté au seul tour joué. 27 tours sans
+  bandage possible (environ 1 380 PV de soin perdus, déduit). Après la mort de Kassbi : nul inévitable.
+- Défaites : 55154090 (casque ennemi jamais vu, non relancé par la 118 : cas isolé) ; 55154093 (rapport de force).
+- **J6 rejoué** : ne corrige pas la marche de Poireautecteur (0 décision changée sur 144 tours) ; bulbes sur cases plus sûres (23 sur 86) ;
+  **deux régressions** : 308 (protéine du bulbe sur lui-même à l'ouverture quand la chaîne de Kassbi prévoit la sienne, `allyBoostValue` à 0 :
+  5 combats seuls sur 42) ; 116 passe 2 (55154104 T10 : plus de tir double_gun ×3, `flee no shot` ; 2 tours sur 307, cause non isolée).
+
+Failles : (1) **le soigneur décroche** : alternative, l'objectif des bulbes (308) donné aussi à Poireautecteur (soin contre tir net des
+boucliers ; si le soin l'emporte, marche vers la seule zone de soutien) ; (2) **bulbes morts sans rien faire** : coût de mort = valeur
+restante du bulbe (sa valeur d'invocation) moins sa part de leurre ; (3) **protéine en doublon** (308) : crédit = PT libérés pour Kassbi.
+Recommandation du stratège : ne pas déployer J6 tel quel ; corriger 3, tester 55154104 T10 (116), puis 1.
+
 ## Analyse des combats de J5.1 (30 novembre, agent `stratege`)
 
 27 combats (20 seul, 7 d'éleveur ; archive `924bbe7`) ; J5 : 18 combats (15 de Poireautecteur seul). Kassbi seul 20 V pour 20,0
