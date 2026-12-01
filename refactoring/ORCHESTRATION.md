@@ -116,7 +116,14 @@ coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; pois
 - **F3, effets à durée et entraves non lus** : vaccine (soin par tour, 3 tours) lue comme un soin immédiat ; SHACKLE_MP de l'axe, SHACKLE_STRENGTH
   du destroyer sans valeur ; loam et mutation jamais lus.
 - 55183451 (62 tours) : Torseur joue la montre (boucliers, soins, +1 711 PV max) ; aucun item de GrosPoivreau ne passe un bouclier absolu.
-- Audit du catalogue entier (71 items de niveau ≤ 120, 34 types d'effet) demandé par l'éleveur : en cours.
+- **Audit du catalogue** (demande de l'éleveur, agent d'audit, 71 items de niveau ≤ 120, 34 types d'effet, noms confirmés par
+  `constant/get-all`) : exacts quand je les lance : 6, 13, 26, 27, 31, 32, 38 et 42 (hors prism) ; partiels une dizaine (1 exact sur une seule
+  cible, 2, 5, 14, 41, 44…) ; absents ou proposés à tort environ 18 (3, 8, 9, 10, 12, 16, 17, 18, 19, 23, 30, 39, 40, 45, 46, 47, 54, 58…).
+  Défauts transverses : boosts et soutiens sans filtre de cibles ni portée minimale (`boostItemsOf`, `catalogFor`, `allyAidsOf`) ; mes bulbes
+  exclus des aides ; aucun critique sur soins, boucliers, boosts ; `isCellInLaunchPattern` refuse la case du lanceur (motifs 4 et 6) ; trois
+  lecteurs de soin dupliqués. Côté ennemi : 784 bandages de bulbes ennemis sur leur poireau non comptés. Découpage proposé : (1) lancer légal
+  et cibles exactes, (2) soins, vie et protections selon le moteur, (3) caractéristiques sur la durée (entraves, debuff, antidote), (4)
+  déplacements (jump, grapple), (5) zone multi-cibles et effets rares.
 
 ## Analyse des combats de J7 (1er décembre, agent `stratege`)
 
