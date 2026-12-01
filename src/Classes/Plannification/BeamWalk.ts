@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -236,12 +236,14 @@ function bestShotOn(env: BeamEnv, state: SimState, enemy: SimEnemy, mask: number
 	const { catalog, budget } = env
 	const book = catalog.book
 	let agility = catalog.base.agility
+	let wisdom = catalog.base.wisdom
 	const boosts: Boost[] = []
 	for (const buff of state.buffs) {
 		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
 		else if (buff.stat === "agility") agility += buff.value
+		else if (buff.stat === "wisdom") wisdom += buff.value
 	}
-	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life, critical: criticalChanceOf(agility) }
+	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life, critical: criticalChanceOf(agility), wisdom }
 	const resolved = book.resolveBoost(stats, boosts, 0, targetOf(env, state, enemy, 0))
 	const sets: number[] = []
 	for (let distance = 0; distance <= book.maxDistance; distance++) sets.push(book.usableAt(distance, true, SHAPE.LINE) & mask)

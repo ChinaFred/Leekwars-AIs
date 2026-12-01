@@ -131,7 +131,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
   poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
-  de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible
+  de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible, moins le soin qu'ils lui rendent (b_laser : par sagesse, fiche 142 ; `blowOf` le plafonne à ses PV manquants après le coup, rien s'il la tue)
   (critique espéré avant le bouclier, plancher à 0 pris sur le jet : une table par chance de critique ; par sorte de cible si les cibles d'un item distinguent invocation et poireau, `reachesTarget` ; par mes PV avec un item à dégâts selon mes PV ; par nombre de cibles de la zone d'un item multiplié, `countsOf`). Le
   faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`) n'est lu que si le tir direct est refusé (`BookAim.ts` ;

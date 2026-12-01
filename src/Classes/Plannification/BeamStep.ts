@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -108,7 +108,10 @@ function friendlyOf(env: BeamEnv, p: Plan): { readonly hurt: number; readonly lo
 		if (buff.stat === "strength") force += buff.value
 		else if (buff.stat === "agility") agility += buff.value
 	}
-	const lost = fire.lossOf(shots, bodies, { strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life })
+	// Sagesse du tour : mes alliés soignés sur la ligne d'un b_laser (fiche 142) perdent d'autant moins.
+	const lost = fire.lossOf(shots, bodies, {
+		strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life, wisdom: wisdomOf(env, p.state, p.variant)
+	})
 	return lost.hurt > 0 ? lost : null
 }
 

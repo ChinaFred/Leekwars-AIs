@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
-import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf } from "./BookDamage.js"
+import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget } from "./BookDamage.js"
 
 /**
  * Table de combos précalculée (« CombatBook ») : au lieu de chercher les meilleurs tirs à chaque case et à chaque
@@ -34,8 +34,14 @@ export interface Combo {
 	 * avant qu'elle joue ; absent sans poison. Les dégâts IMMÉDIATS du combo sont `total − raw.magic` (le poison passe les boucliers).
 	 */
 	readonly poison?: readonly number[]
-	/** Dégâts nets des boucliers de la cible : le critère de classement. */
+	/** Dégâts nets des boucliers de la cible, moins le soin que mes tirs lui rendent (`heal`) : le critère de classement. */
 	readonly total: number
+	/**
+	 * Soin que les lancers du combo rendent à la cible (`BookItem.heal`, fiche 142), non plafonné, déjà retranché de `total` ; `healLast` : celui
+	 * du dernier lancer qui soigne dans l'ordre joué (puces, puis armes), qui ne vient pas si ce lancer la tue (`BeamFacts.blowOf`). Absents : 0.
+	 */
+	readonly heal?: number
+	readonly healLast?: number
 	/** Nombre de features DAMAGE touchées (pour le bouclier absolu). */
 	readonly hitCount: number
 	/** PT dépensés, changement d'arme compris (1 PT si l'arme n'est pas en main). */
@@ -113,6 +119,8 @@ export class CombatBook {
 	readonly lifeScaled: boolean
 	/** Un item au moins a un coup multiplié par le nombre de cibles (`BookItem.multiplied`) : la clé des tables lit `Shield.counts`. */
 	readonly multiplies: boolean
+	/** Un item au moins soigne sa cible (`BookItem.heal`, `rawHeal`) : la clé des tables lit `Stats.wisdom`. */
+	readonly healsTarget: boolean
 	/** Items qui posent une vulnérabilité sur la cible (`BookItem.poses`), bits ; 0 : la table n'en lit aucune. */
 	readonly posing: number
 	/** Items sans effet sur un poireau (`inertOf`), sur une invocation : jamais proposés par leur table. */
@@ -133,6 +141,7 @@ export class CombatBook {
 		const all = this.summonItems === undefined ? items : [...items, ...this.summonItems]
 		this.lifeScaled = all.some((item) => item.life !== undefined)
 		this.multiplies = all.some((item) => item.multiplied !== undefined)
+		this.healsTarget = all.some((item) => item.heal !== undefined || item.rawHeal !== undefined)
 		const inert = (list: readonly BookItem[]): number =>
 			list.reduce((bits, item, i) => item.hits.length === 0 && item.poses === undefined ? bits | (1 << i) : bits, 0)
 		this.posing = all.reduce((bits, item, i) => item.poses !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
@@ -195,7 +204,8 @@ export class CombatBook {
 			(item.ticks === undefined ? "" : `T${item.ticks.join("+")}${item.poisonOnce === true ? "O" : ""}`) +
 			(item.onMe === undefined ? "" : `M${item.onMe.map((step) => `${step.kind}:${step.value}:${step.high}:${step.stacks ? 1 : 0}:${step.turns}`).join("+")}`) +
 			(item.life === undefined ? "" : `L${item.life.map(Number).join("")}`) + (item.multiplied === undefined ? "" : `X${item.multiplied.map(Number).join("")}`) +
-			(item.poses === undefined ? "" : `V${item.poses.map((step) => `${step.kind}:${step.value}:${step.low}:${step.stacks ? 1 : 0}:${step.turns}:${step.at}`).join("+")}`)
+			(item.poses === undefined ? "" : `V${item.poses.map((step) => `${step.kind}:${step.value}:${step.low}:${step.stacks ? 1 : 0}:${step.turns}:${step.at}`).join("+")}`) +
+			(item.heal === undefined && item.rawHeal === undefined ? "" : `H${item.heal ?? 0}/${item.rawHeal ?? 0}`)
 		].join(",")).join(";")
 	}
 
@@ -222,6 +232,7 @@ export class CombatBook {
 	at(stats: Stats, shield: Shield = NO_SHIELD): CombatTable {
 		// Mes PV, la sorte de la cible et les nombres de cibles ne font une autre table que si un item les lit.
 		const key = `${STATS_KEY(stats)}|${shield.relative}|${shield.absolute}` + (this.lifeScaled ? `|L${stats.life ?? 0}` : "") +
+			(this.healsTarget ? `|W${stats.wisdom ?? 0}` : "") +
 			(this.summonItems !== undefined && shield.summoned === true ? "|S" : "") + (this.multiplies && shield.counts !== undefined ? `|C${shield.counts.join(",")}` : "") +
 			(this.posing !== 0 && (shield.posedItems ?? 0) !== 0 ? `|P${shield.posedItems}` : "")
 		let table = this.tables.get(key)
@@ -295,8 +306,8 @@ export class CombatBook {
 		for (const item of this.summonItems === undefined ? this.items : [...this.items, ...this.summonItems]) {
 			if (differs(factorOf(item.stat))) return true
 			if (item.ticks !== undefined && item.poison !== true && differs(factorOf("magic"))) return true
-			// Coup selon mes PV : la force ne le change pas.
-			if (item.life !== undefined && differs(1)) return true
+			// Coup selon mes PV, soin rendu à la cible : la force ne les change pas.
+			if ((item.life !== undefined || item.heal !== undefined || item.rawHeal !== undefined) && differs(1)) return true
 		}
 		return false
 	}
@@ -489,8 +500,21 @@ export class CombatBook {
 		}
 	}
 
-	comboOf(state: State | null, items: readonly BookItem[] = this.items): Combo {
+	comboOf(state: State | null, items: readonly BookItem[] = this.items, stats?: Stats): Combo {
 		if (state === null) return EMPTY_COMBO
+		// Soin rendu à la cible (fiche 142) : ses lancers dans l'ordre joué (puces, puis armes), celui du dernier à part.
+		let heal = 0
+		let healLast = 0
+		if (this.healsTarget && stats !== undefined) {
+			for (const chips of [true, false]) {
+				for (const index of state.items) {
+					const item = items[index]!
+					if (item.isWeapon === chips) continue
+					const one = healOnTarget(item, stats)
+					if (one > 0) { heal += one; healLast = one }
+				}
+			}
+		}
 		let minRange = 0
 		let maxRange = Infinity
 		let needsLos = false
@@ -513,7 +537,7 @@ export class CombatBook {
 		return {
 			items: state.items, raw: { strength: state.strength, magic: state.magic, fixed: state.fixed },
 			total: state.total, hitCount: state.hitCount, tp: state.tp, weaponShots: state.shots,
-			minRange, maxRange, needsLos, ...(poison === null ? {} : { poison })
+			minRange, maxRange, needsLos, ...(poison === null ? {} : { poison }), ...(heal > 0 ? { heal, healLast } : {})
 		}
 	}
 }
@@ -581,7 +605,7 @@ export class CombatTable {
 				const state = vector[tp]!
 				if (state !== null && (best === null || state.total > best.total)) best = state
 			}
-			row.push(book.comboOf(best, this.items))
+			row.push(book.comboOf(best, this.items, this.stats))
 		}
 		return row
 	}

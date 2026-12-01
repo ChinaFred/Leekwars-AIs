@@ -1,7 +1,9 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { MODIFIER_ON_CASTER, featureReaches } from "./ItemReach.js"
-import { MODIFIER_MULTIPLIED_BY_TARGETS, type ShotItem, featuresOf } from "./ShotPlan.js"
+import { MODIFIER_MULTIPLIED_BY_TARGETS, type ShotItem, featuresOf, isHealType } from "./ShotPlan.js"
+
+export { isHealType } from "./ShotPlan.js"
 
 /**
  * Soin, vie et protection d'un item sur une entité, aux formules du moteur (leek-wars-generator, fiche 142) : un seul lecteur pour mes soutiens,
@@ -31,23 +33,16 @@ export function criticalFactorOf(agility: number): number {
 	return 1 + (CRITICAL_FACTOR - 1) * criticalChanceOf(agility)
 }
 
-/** Identifiants officiels (`constant/get-all` : EFFECT_RAW_HEAL, EFFECT_BOOST_MAX_LIFE, EFFECT_NOVA_VITALITY, boucliers bruts) si l'API ne les nomme pas. */
-const RAW_HEAL_ID = 57
+/** Identifiants officiels (`constant/get-all` : EFFECT_BOOST_MAX_LIFE, EFFECT_NOVA_VITALITY, boucliers bruts) si l'API ne les nomme pas. */
 const BOOST_MAX_LIFE_ID = 12
 const NOVA_VITALITY_ID = 45
 const RAW_ABSOLUTE_SHIELD_ID = 37
 const RAW_RELATIVE_SHIELD_ID = 54
 
-const rawHealType = (): number => Effect.RAW_HEAL ?? RAW_HEAL_ID
 const vitalityType = (): number => Effect.BOOST_MAX_LIFE ?? BOOST_MAX_LIFE_ID
 const novaType = (): number => Effect.NOVA_VITALITY ?? NOVA_VITALITY_ID
 const rawAbsoluteType = (): number => Effect.RAW_ABSOLUTE_SHIELD ?? RAW_ABSOLUTE_SHIELD_ID
 const rawRelativeType = (): number => Effect.RAW_RELATIVE_SHIELD ?? RAW_RELATIVE_SHIELD_ID
-
-/** La feature est-elle un soin (`HEAL`, `RAW_HEAL`) ? */
-export function isHealType(type: number): boolean {
-	return type === Effect.HEAL || type === rawHealType()
-}
 
 /** La feature est-elle un bouclier (absolu, relatif, bruts compris) ? */
 export function isShieldType(type: number): boolean {

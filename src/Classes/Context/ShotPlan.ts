@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 25
+// file version: 26
 import { type AreaOffset, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
 
 export {
@@ -205,6 +205,14 @@ function isHitType(type: number): boolean {
 	return type === Effect.DAMAGE || type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID)
 }
 
+/** Identifiant officiel du soin brut (`constant/get-all` : EFFECT_RAW_HEAL = 57, `EffectRawHeal` : sans sagesse) si l'API ne le nomme pas. */
+const RAW_HEAL_ID = 57
+
+/** La feature est-elle un soin (`HEAL`, `RAW_HEAL`) ? Carte de danger, livre et lecteur de soin (`ItemCare.ts`). */
+export function isHealType(type: number): boolean {
+	return type === Effect.HEAL || type === (Effect.RAW_HEAL ?? RAW_HEAL_ID)
+}
+
 /** La feature fait-elle des dégâts selon les PV du lanceur (`LIFE_DAMAGE`, `EffectLifeDamage`) ? Carte de danger et livre. */
 export function isLifeDamageType(type: number): boolean {
 	return type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID)
@@ -366,6 +374,12 @@ export interface ShotCandidate {
 	readonly later?: readonly number[]
 	/** Ticks suivants du poison non cumulable, une fois par plan ; absent : aucun. */
 	readonly laterOnce?: readonly number[]
+	/**
+	 * Soin qu'un lancer rend à sa cible après ses coups (b_laser ennemi sur moi, fiche 142 ; `EffectHeal` × (1 + sagesse du lanceur / 100), sans
+	 * critique comme le reste de la carte) : retranché de `damage` ; son dernier lancer du plan n'en rend pas (il peut me tuer : rien si le tir
+	 * tue), compté une fois comme `poisonOnce` ; dans les coups (`addHits`), un bouclier en plus sur le dernier coup des autres lancers. Absent : 0.
+	 */
+	readonly heal?: number
 }
 
 /** Ajoute `times` × `ticks` à `into`, tick par tick (tableaux de longueurs différentes). */
@@ -396,10 +410,11 @@ export function toCandidate(item: ShotItem, isChip: boolean, strength: number): 
  *   fois (`poisonOnce`, `laterOnce`) ;
  * - vulnérabilités (`steps`) : moyenne, sans caractéristique (`EffectVulnerability`, `EffectAbsoluteVulnerability`).
  * Un item qui ne fait que poser une vulnérabilité ou un poison non cumulable est un candidat (`damage` peut valoir 0).
- * `strength`, `magic`, `power`, `life` non finis : 0 ; `targets` ≤ 1 : 1 (entier fini, `targetCount`).
+ * - `HEAL` qui atteint la cible (b_laser) : moyenne × (1 + sagesse / 100) × ses tours (`heal`) ; `RAW_HEAL` : moyenne.
+ * `strength`, `magic`, `power`, `life`, `wisdom` non finis : 0 ; `targets` ≤ 1 : 1 (entier fini, `targetCount`).
  */
 export function threatCandidate(
-	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0, life = 0, targets = 1
+	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0, life = 0, targets = 1, wisdom = 0
 ): ShotCandidate | null {
 	const amplified = 1 + (Number.isFinite(power) ? power : 0) / 100
 	const factor = statFactor(strength) * amplified
@@ -412,6 +427,7 @@ export function threatCandidate(
 	let direct = 0
 	let poison = 0
 	let poisonOnce = 0
+	let heal = 0
 	let vulnerable = false
 	for (const feature of featuresOf(item)) {
 		if (!reachesTarget(feature, summoned)) continue
@@ -437,15 +453,20 @@ export function threatCandidate(
 			addTicks(cumulative ? later : laterOnce, new Array<number>(ticks - 1).fill(tick))
 			continue
 		}
+		if (isHealType(feature.type)) {
+			heal += feature.type !== Effect.HEAL ? mean
+				: mean * Math.max(0, 1 + (Number.isFinite(wisdom) ? wisdom : 0) / 100) * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			continue
+		}
 		const kind = vulnerabilityKind(feature.type)
 		if (kind === STEP_HIT) continue
 		steps.push({ kind, value: mean, stacks: featureStacks(feature) })
 		vulnerable = true
 	}
-	const candidate = candidateOf(item, isChip, direct + poison, vulnerable || poisonOnce > 0)
+	const candidate = candidateOf(item, isChip, direct + poison - heal, vulnerable || poisonOnce > 0)
 	if (candidate === null) return null
 	return {
-		...candidate, hits, amounts, ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {}),
+		...candidate, hits, amounts, ...(heal > 0 ? { heal } : {}), ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {}),
 		...(later.length > 0 ? { later } : {}), ...(laterOnce.length > 0 ? { laterOnce } : {})
 	}
 }
@@ -506,7 +527,15 @@ function addHits(into: ShotHit[], candidate: ShotCandidate, times: number, relat
 	if (candidate.amounts === undefined) return false
 	if (times <= 0) return true
 	const vulnerable = relative !== 0 || absolute !== 0 ? { relative, absolute } : {}
-	for (const amount of candidate.amounts) into.push({ amount, count: times, shielded: true, ...vulnerable })
+	const heal = candidate.heal ?? 0
+	const amounts = candidate.amounts
+	amounts.forEach((amount, j) => {
+		// Soin du lancer sur moi après ses coups (`ShotCandidate.heal`) : un bouclier de plus sur son dernier coup, sauf au dernier lancer.
+		if (heal > 0 && j === amounts.length - 1 && times > 1) {
+			into.push({ amount, count: times - 1, shielded: true, relative, absolute: absolute - heal })
+			into.push({ amount, count: 1, shielded: true, ...vulnerable })
+		} else into.push({ amount, count: times, shielded: true, ...vulnerable })
+	})
 	if ((candidate.poison ?? 0) > 0) into.push({ amount: candidate.poison!, count: times, shielded: false })
 	if ((candidate.poisonOnce ?? 0) > 0) into.push({ amount: candidate.poisonOnce!, count: 1, shielded: false })
 	return true
@@ -539,6 +568,9 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 	return plainPlan(budget, weapon, chips)
 }
 
+/** Ce qu'un candidat compte une fois s'il est lancé : poison non cumulable, soin que son dernier lancer ne rend pas (`ShotCandidate.heal`). */
+const onceOf = (candidate: ShotCandidate): number => (candidate.poisonOnce ?? 0) + (candidate.heal ?? 0)
+
 /**
  * Sac à dos de `planShots` sans vulnérabilité : dégâts additifs, un lancer vaut `damage` quel que soit l'ordre, plus `poisonOnce` une
  * fois pour un item lancé au moins une fois (sac à dos par groupe : chaque item est traité une fois, tous ses nombres de lancers).
@@ -548,7 +580,7 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 	states[0] = { damage: 0, shots: 0, source: null, casts: 0, previous: null }
 	if (weapon !== null && Number.isInteger(weapon.cost)) {
 		const limit = Math.min(Math.floor(budget / weapon.cost), weapon.uses)
-		const once = weapon.poisonOnce ?? 0
+		const once = onceOf(weapon)
 		for (let shots = 1; shots <= limit; shots++) {
 			states[shots * weapon.cost] = { damage: shots * weapon.damage + once, shots, source: null, casts: 0, previous: null }
 		}
@@ -559,7 +591,7 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 			continue
 		}
 		const limit = Math.min(Math.floor(budget / cost), chip.uses)
-		const once = chip.poisonOnce ?? 0
+		const once = onceOf(chip)
 		const next = states.slice()
 		for (let spent = cost; spent <= budget; spent++) {
 			let best = states[spent]
@@ -655,7 +687,8 @@ function posingEntry(candidate: ShotCandidate, weapon: boolean, limit: number): 
 function exposedCandidate(candidate: ShotCandidate, absolute: number, relative: number): ShotCandidate {
 	if (absolute === 0 && relative === 0) return candidate
 	const poison = candidate.poison ?? 0
-	const damage = (candidate.damage - poison) * (1 + relative / 100) + absolute * (candidate.hits ?? 1) + poison
+	const heal = candidate.heal ?? 0
+	const damage = (candidate.damage - poison + heal) * (1 + relative / 100) + absolute * (candidate.hits ?? 1) + poison - heal
 	return { ...candidate, damage, ratio: damage / candidate.cost }
 }
 
@@ -729,7 +762,7 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 				let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
 				let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
 				// Poison du lancer : hors vulnérabilité ; non cumulable, compté au premier lancer seulement.
-				let damage = value[v - strides[j]!]! + (entry.candidate.poison ?? 0) + (counts[j] === 0 ? entry.candidate.poisonOnce ?? 0 : 0)
+				let damage = value[v - strides[j]!]! + (entry.candidate.poison ?? 0) + (counts[j] === 0 ? onceOf(entry.candidate) : 0) - (entry.candidate.heal ?? 0)
 				counts[j]!++
 				for (const step of entry.candidate.steps!) {
 					if (step.kind === STEP_HIT) damage += step.value * (1 + relative / 100) + absolute
@@ -782,8 +815,12 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 		let relative = exposure(false)
 		let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
 		let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
-		for (const step of entry.candidate.steps!) {
-			if (step.kind === STEP_HIT) hits.push({ amount: step.value, count: 1, shielded: true, ...(relative !== 0 || absolute !== 0 ? { relative, absolute } : {}) })
+		// Soin sur moi après les coups du lancer (`ShotCandidate.heal`) : sur son dernier coup, sauf au premier lancer de l'item (compté une fois).
+		const steps = entry.candidate.steps!
+		const lastHit = counts[j]! > 0 && (entry.candidate.heal ?? 0) > 0 ? steps.reduce((at, step, i) => step.kind === STEP_HIT ? i : at, -1) : -1
+		for (const [i, step] of steps.entries()) {
+			const healed = i === lastHit ? entry.candidate.heal! : 0
+			if (step.kind === STEP_HIT) hits.push({ amount: step.value, count: 1, shielded: true, ...(relative !== 0 || absolute !== 0 || healed > 0 ? { relative, absolute: absolute - healed } : {}) })
 			else if (step.kind === STEP_ABSOLUTE) {
 				if (step.stacks) absolute += step.value
 				else { absolute += step.value - onceAbsolute; onceAbsolute = step.value }

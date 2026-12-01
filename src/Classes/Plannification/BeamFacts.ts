@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { deathCost } from "./BookObjective.js"
 import type { Combo } from "./CombatBook.js"
@@ -18,13 +18,16 @@ import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./Be
  * les PV qui ne sont pas déjà promis à un poison crédité : `SimEnemy.poisoned`) ; `now` = dégâts directs du tour (sans le poison, qui
  * ne retire rien au lancer) ; `before` = ce qu'il a perdu avant de jouer son prochain tour (direct + 1er tick du combo + tick déjà
  * posé) : mise à mort, victoire et part du danger retirée se lisent sur lui ; `ticks` : ticks du combo (null sans poison).
+ * Soin que le combo rend à sa cible (`Combo.heal`, b_laser, fiche 142 ; moteur `EffectHeal` après les dégâts du même lancer) : `net` l'a déjà
+ * retranché en entier ; il ne lui rend que ses PV manquants après les coups (min(soin, PV manquants + dégâts directs)), et rien du dernier
+ * lancer qui soigne s'il la tue. Les PV de la cible ne remontent jamais au-dessus de ce qu'elle avait (`now` ≥ 0).
  */
 interface Blow { readonly damage: number; readonly now: number; readonly before: number; readonly ticks: readonly number[] | null }
 
 export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
-	const dealt = net
 	const pending = enemy.poisoned
-	if (combo.poison === undefined && pending === undefined) return { damage: Math.min(enemy.life, dealt), now: dealt, before: dealt, ticks: null }
+	const heal = combo.heal ?? 0
+	if (combo.poison === undefined && pending === undefined && heal === 0) return { damage: Math.min(enemy.life, net), now: net, before: net, ticks: null }
 	// Poison du combo à la lecture (`net` / `total` : facteur des boosts), critiques espérés compris comme le reste du combo (table).
 	const scale = combo.total > 0 ? net / combo.total : 0
 	const ticks = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
@@ -32,7 +35,15 @@ export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
 	if (ticks !== null) for (const tick of ticks) total += tick
 	let credited = 0
 	if (pending !== undefined) for (const tick of pending) credited += tick
-	const now = Math.max(0, dealt - total)
+	let now = Math.max(0, net - total)
+	if (heal > 0) {
+		// Dégâts directs avant le soin ; le dernier lancer qui soigne tue-t-il ? Sinon, le soin plafonné aux PV manquants après les coups.
+		const gross = net - total + heal
+		const before = gross - heal + (combo.healLast ?? heal)
+		const max = enemy.enemy.maxLife
+		now = before >= enemy.life ? before : Math.max(0, gross - Math.min(heal, (Number.isFinite(max) ? Math.max(0, max - enemy.life) : 0) + gross))
+	}
+	const dealt = now + total
 	return { damage: Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
 }
 

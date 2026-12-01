@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -153,6 +153,8 @@ export interface ThreatEnemy {
 	readonly magic?: number
 	/** Puissance de l'ennemi à son prochain tour (× (1 + puissance / 100) sur ses dégâts et son poison, `threatCandidate`) ; absente = 0. */
 	readonly power?: number
+	/** Sagesse de l'ennemi : soin que ses tirs me rendent (b_laser, `ShotCandidate.heal`, fiche 142) ; absente = 0. */
+	readonly wisdom?: number
 	/**
 	 * PV courants de l'ennemi : ses dégâts selon les PV (`LIFE_DAMAGE`, `threatCandidate`) en dépendent ; absents = 0. Majorant tant qu'il
 	 * ne se soigne pas avant de tirer (ses poisons et ses dégâts sur lui-même ne font que les baisser).

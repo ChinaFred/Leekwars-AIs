@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_HIT, type ShotItem, areaFactor, areaOffsets,
-	chipUsesOf, featureStacks, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
+	chipUsesOf, featureStacks, isHealType, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
 
 /**
@@ -144,6 +144,14 @@ export interface BookItem {
 	 * coups suivants du combo (ordre joué : puces, puis armes), le faisceau pour mes tours qu'elles couvrent. Absent : aucune.
 	 */
 	readonly poses?: readonly PoseStep[]
+	/**
+	 * Soin que chaque lancer rend à sa cible (fiche 142, b_laser : `HEAL` 50-60, cibles 31 ; moteur `EffectHeal`, après les dégâts du même lancer) :
+	 * moyenne × (1 + sagesse du lanceur / 100) × critique (`BookDamage.castOf`), soin sur la durée compté en entier ; `rawHeal` : soin brut
+	 * (`RAW_HEAL`, sans sagesse). La table le retranche des dégâts du lancer ; `BeamFacts.blowOf` le plafonne aux PV manquants de la cible après
+	 * le coup, et rien si le tir la tue. Absents : aucun.
+	 */
+	readonly heal?: number
+	readonly rawHeal?: number
 }
 
 /**
@@ -165,7 +173,8 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 			all.push({
 				...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, needsLos: false, selfRadius: 0,
 				...(item.highs === undefined ? {} : { highs: item.highs.map((high) => high * factor) }),
-				splash: { of, distance, factor }, ...(item.ticks === undefined ? {} : { ticks: item.ticks.map((tick) => tick * factor) })
+				splash: { of, distance, factor }, ...(item.ticks === undefined ? {} : { ticks: item.ticks.map((tick) => tick * factor) }),
+				...(item.heal === undefined ? {} : { heal: item.heal * factor }), ...(item.rawHeal === undefined ? {} : { rawHeal: item.rawHeal * factor })
 			})
 		}
 	})
@@ -199,6 +208,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	const poisonHits: number[] = []
 	const ticks: number[] = []
 	let poisonOnce = false
+	let heal = 0
+	let rawHeal = 0
 	let self = null as SelfBoost | null
 	const onMe: SelfStep[] = []
 	for (const feature of item.features ?? []) {
@@ -228,6 +239,10 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				poses.push({ kind: vulnerability, value: mean, low: Math.max(0, feature.minValue), stacks: featureStacks(feature),
 					turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1), at: hits.length })
 			}
+		} else if (isHealType(feature.type) && mean > 0) {
+			// Soin de la cible (b_laser) : rendu après les dégâts du lancer ; sur la durée, tous ses ticks (moteur `EffectHeal`).
+			if (feature.type === Effect.HEAL) heal += mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			else rawHeal += mean
 		} else if (feature.type === Effect.POISON && mean > 0) {
 			// Poison : `mean` points à chaque tour de la cible pendant `turns` tours (au moins 1).
 			const turns = Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
@@ -258,7 +273,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		...(!poison && life.includes(true) ? { life } : {}), ...(!poison && multiplied.includes(true) ? { multiplied } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe }),
-		...(poses.length === 0 ? {} : { poses })
+		...(poses.length === 0 ? {} : { poses }), ...(heal > 0 ? { heal } : {}), ...(rawHeal > 0 ? { rawHeal } : {})
 	}
 }
 
@@ -267,7 +282,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
  * moi, sans dégâts ni poison ; la table ne le propose jamais (`CombatTable`, items bloqués). Garde les rangs des deux listes du livre.
  */
 export function inertOf(item: BookItem): BookItem {
-	const { poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, poses: _poses, ...rest } = item
+	const { poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, poses: _poses, heal: _heal, rawHeal: _raw, ...rest } = item
 	return { ...rest, hits: [], lows: [], highs: [] }
 }
 

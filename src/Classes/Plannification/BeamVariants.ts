@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -158,10 +158,12 @@ export function prepareVariants(
 			if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
 			else if (buff.stat === "agility") agility += buff.value
 		}
-		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique.
-		const own: Stats = { ...stats, critical: criticalChanceOf(agility) }
+		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique. Sagesse : soin que
+		// mes tirs rendent à leur cible (b_laser, fiche 142), lue par la table seulement si un item en a.
+		const wisdom = wisdomOf(env, state, variant)
+		const own: Stats = { ...stats, critical: criticalChanceOf(agility), wisdom }
 		return {
-			variant, variantIdx, boosts, stats: own, wisdom: wisdomOf(env, state, variant),
+			variant, variantIdx, boosts, stats: own, wisdom,
 			resolved: alive.map((enemy) => book.resolveBoost(own, boosts, 0, shieldOf(enemy)))
 		}
 	})

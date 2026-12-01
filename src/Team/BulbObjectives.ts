@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
@@ -85,7 +85,7 @@ function contactDamage(me: Me, target: Entity): number {
 	if (book.items.length === 0) return 0
 	const mask = book.maskOf((item) => item.isWeapon || currentCooldownOf(item.ref as Chip) === 0)
 	const counts = book.multiplies ? countsAround(book, me, target) : null
-	const table = book.at({ strength: me.strength || 0, magic: me.magic || 0, critical: criticalChanceOf(me.agility || 0), life: me.life }, {
+	const table = book.at({ strength: me.strength || 0, magic: me.magic || 0, critical: criticalChanceOf(me.agility || 0), life: me.life, wisdom: me.wisdom || 0 }, {
 		relative: target.relativeShield || 0, absolute: target.absoluteShield || 0, ...(isSummon(target) ? { summoned: true } : {}),
 		...(counts === null ? {} : { counts })
 	})

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Le soin qu'un tir rend à sa cible (b_laser) est retranché de ses dégâts, rien s'il tue ; idem le b_laser ennemi sur moi ; GrosPoivreau J8 : 9 tours sur 119 changés (142).
 - 2026-12-01 — Soins, vie et boucliers lus comme le moteur (`ItemCare.ts`) : vaccin en 3 ticks, Mur × résistance, critique espéré, Armure-vie lue ; GrosPoivreau J8 : 6 tours sur 119 changés (142).
 - 2026-12-01 — Mes bulbes reçoivent les boosts réservés aux invocations (Férocité, Fouet) selon leurs dégâts prévus ; PT d'un boost arrondis comme le moteur (141).
 - 2026-12-01 — Lancer légal, cibles exactes (`ItemReach.ts`) : ni Férocité, ni Rempart, ni Goutte sur soi ; GrosPoivreau J8 : 38 plans à lancer illégal → 0, 43 tours sur 119 changés (141).
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — GitHub : `Garden.py archive` enchaîne archive, export et résumé (workflow manuel, committe `LWGarden/Data/`) ; `Garden.py push` sans menu, sur un tag `leek-*` après les tests.
 - 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.
 - 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
-- 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
-- 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
+- 2026-11-25 — Sortie de stagnation : 2 tours sans progrès, ennemis immobiles : marche vers une zone de tir (54940819) ; plafonds : tactique 30 %, global 80 % (repli sûr de 54939649).
 - 2026-11-25 — V1 tactique : plan conjoint (attaque, protection, déplacement par la carte), anticipation des tirs, replis, boucliers et boosts adverses ; pénalité létale 1000 ; journal par contexte.
 - 2026-11-24 — TypeScript 5.8, Garden PUSH/PULL des `.ts` ; collecte : carte de danger, mémoire adverse, cases atteignables, `Operations:` ; repli loin de l'ennemi ; Kassbi parle.

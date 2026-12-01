@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,7 +9,7 @@ import {
 	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
 import {
-	type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf
+	type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
@@ -309,6 +309,7 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
 	const target = followed ? follow.target : step.target
 	const shield = targetOf(env, state, target, step.plan.k)
+	const wisdom = wisdomOf(env, state, variant)
 	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
 	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0
 	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })
@@ -333,7 +334,9 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 		env.budget.tick(1)
 		const read = tp + delta.tp
 		if (read <= 0) return { damage: 0, tp: read, used: 0 }
-		const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility), life: state.life }
+		const own: Stats = {
+			strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility), life: state.life, wisdom
+		}
 		const resolved = book.resolveBoost(own, delta.strength === 0 ? boosts : [...boosts, { stat: "strength", value: delta.strength, turns: 1 }], 0, shield)
 		const combo = resolved.table.read(read === query.tp ? query : { ...query, tp: read })
 		return { damage: blowOf(target, combo, combo.total * resolved.netFactor).damage, tp: read, used: combo.tp }

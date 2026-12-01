@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -130,9 +130,10 @@ function prepareVariant(
 	const magic = enemy.magic ?? 0
 	const power = enemy.power ?? 0
 	const life = enemy.life ?? 0
+	const wisdom = enemy.wisdom ?? 0
 	const counted = counts.size > 0
 	const candidateOf = (item: ShotItem, isChip: boolean): ShotCandidate | null =>
-		threatCandidate(item, isChip, strength, summoned, magic, power, life, counted ? counts.get(item) ?? 1 : 1)
+		threatCandidate(item, isChip, strength, summoned, magic, power, life, counted ? counts.get(item) ?? 1 : 1, wisdom)
 	const found: PreparedWeapon[] = []
 	if (enemy.weapon !== null) {
 		const candidate = candidateOf(enemy.weapon, false)

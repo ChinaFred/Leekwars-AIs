@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
@@ -496,6 +496,7 @@ export class EnemyMemory {
 				science,
 				magic: enemy.magic ?? 0,
 				power: stats.power,
+				wisdom: enemy.wisdom ?? 0,
 				life,
 				summoned: profile.summoned,
 				...(side === null ? {} : { side }),

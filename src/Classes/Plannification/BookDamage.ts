@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { STEP_ABSOLUTE, STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { type BookItem, NOT_POSED, type Posed, STEP_LIFE, type SelfBoost } from "./BookItem.js"
 import { CRITICAL_FACTOR, criticalChanceOf, criticalFactorOf } from "../Context/ItemCare.js"
@@ -37,6 +37,8 @@ export interface Stats {
 	readonly critical?: number
 	/** Mes PV : dégâts selon mes PV (`BookItem.life`, `EffectLifeDamage`) ; absents : 0. Lus par la table seulement si un item en a. */
 	readonly life?: number
+	/** Ma sagesse : soin qu'un tir rend à sa cible (`BookItem.heal`, `healOnTarget`) ; absente : 0. Lue par la table seulement si un item en a. */
+	readonly wisdom?: number
 }
 
 /**
@@ -175,10 +177,22 @@ export function castOf(item: BookItem, stats: Stats, shield: Shield, count = 1, 
 		const raw = itemRaw(item, stats)
 		return item.poisonOnce === true ? { net: 0, direct: 0, poison: 0, once: raw, after } : { net: raw, direct: raw, poison: 0, once: 0, after }
 	}
-	const direct = directNet(item, stats, shield, count, posed, own)
+	// Soin rendu à la cible (b_laser) : retranché du lancer (fiche 142) ; plafond aux PV manquants et mise à mort : `BeamFacts.blowOf`.
+	const direct = directNet(item, stats, shield, count, posed, own) - healOnTarget(item, stats)
 	const poison = mixedPoison(item, stats)
 	return item.poisonOnce === true ? { net: direct, direct: itemRaw(item, stats, count), poison: 0, once: poison, after }
 		: { net: direct + poison, direct: itemRaw(item, stats, count), poison, once: 0, after }
+}
+
+/**
+ * Soin qu'un lancer de `item` rend à sa cible (`BookItem.heal`, moteur `EffectHeal` : × (1 + sagesse du lanceur / 100), jamais négatif ;
+ * `RAW_HEAL` sans sagesse), critique espéré compris ; non plafonné. 0 pour un item qui ne soigne pas sa cible.
+ */
+export function healOnTarget(item: BookItem, stats: Stats): number {
+	if (item.heal === undefined && item.rawHeal === undefined) return 0
+	const wisdom = stats.wisdom ?? 0
+	return ((item.heal ?? 0) * Math.max(0, 1 + (Number.isFinite(wisdom) ? wisdom : 0) / 100) + (item.rawHeal ?? 0)) *
+		(1 + (CRITICAL_FACTOR - 1) * (stats.critical ?? 0))
 }
 
 /**
@@ -229,7 +243,7 @@ export function floorMean(low: number, high: number, shield: number): number {
  */
 export function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
 	if (item.poison === true) return itemRaw(item, stats)
-	return directNet(item, stats, shield) + mixedPoison(item, stats)
+	return directNet(item, stats, shield) - healOnTarget(item, stats) + mixedPoison(item, stats)
 }
 
 /**
