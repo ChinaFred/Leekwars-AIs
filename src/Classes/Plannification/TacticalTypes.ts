@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
+import type { PlannedTurn } from "./AllySupport.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
 import { ThreatMap } from "../Context/ThreatMap.js"
@@ -141,13 +142,13 @@ export interface TacticalPlan {
 	readonly searchStatus?: string
 	/**
 	 * Livre seulement : tours SIMULÉS après celui-ci par le meilleur enchaînement (`turns`, 0 = profondeur 1), première arme
-	 * qu'il y utilise (`weapon`, null si aucune) et, pour chacun dans l'ordre, ses dégâts prévus (`outcome.damage`, suite comprise) et
-	 * la force qui les a donnés (`planned`). Lu par `equipOpeningWeapon` et la valeur d'un boost d'allié (`AllySupport.ts`) ; absent =
-	 * plan sans livre (repli).
+	 * qu'il y utilise (`weapon`, null si aucune) et, pour chacun dans l'ordre, ses dégâts prévus (`outcome.damage`, suite comprise), la
+	 * force qui les a donnés et ce que je m'y booste moi-même (`planned`, `PlannedTurn`). Lu par `equipOpeningWeapon` et la valeur d'un boost
+	 * d'allié (`AllySupport.ts`) ; absent = plan sans livre (repli).
 	 */
 	readonly later?: {
 		readonly turns: number; readonly weapon: Weapon | null
-		readonly planned: ReadonlyArray<{ readonly damage: number; readonly strength: number }>
+		readonly planned: readonly PlannedTurn[]
 	}
 	readonly state?: { readonly turn: number; readonly enemies: ReadonlyArray<{ enemy: Entity; cell: Cell }> }
 }

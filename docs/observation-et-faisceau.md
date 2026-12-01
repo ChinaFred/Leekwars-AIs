@@ -88,13 +88,13 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
-  comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ;
-  rien si aucun message. Un bulbe ne lit plus ses messages (fiche 304) ; son ordre lu sur le tableau du module n'est plus écrit (fiche
-  309, ci-dessous). Contexte coupé : les messages ne sont même pas lus.
+  comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
+  si aucun message ; contexte coupé : rien n'est lu. Un bulbe ne lit pas ses messages (fiche 304) et n'écrit pas l'ordre lu sur le tableau.
 - **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au
-  début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et le contexte `error`
-  (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. J4 : 3 476 caractères par tour de bulbe en
-  médiane (18 lignes, 45 % du journal ; 55129193 plein au tour 30), 251 pour les seules lignes gardées.
+  début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et
+  le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. Objectif (fiche 308) :
+  `[Team] objective #<bulbe>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points du score du bulbe), `none (no order)`
+  (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
@@ -108,8 +108,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
 
 ### Préparation
 
-- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert plus qu'au
-  repli gelé.
+- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé.
 - Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
@@ -173,16 +172,17 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), 0,5 × danger exposé
    (`DAMAGE_TAKEN_FRACTION`) ; ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il
    tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
-   (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ».
+   (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
+   (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
+   paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128).
    **Progrès** : pas de MARCHE gagnés vers la zone la plus proche (`walkOf`, `BookWalk.ts`) : zone de tir, cases d'où un item du livre (recharges
    et PT ignorés : géométrie de l'équipement) touche un ennemi visé, comme la lecture de la table (distance, ligne de vue, forme, éclaboussure) ;
    zone de soutien (fiches 126 et 130 ; profil à `allyHeal` > 0), cases d'où la puce d'un soin que le tour 1 note (`BeamEnv.needy`, `allyAidsOf` :
-   soin pur sur un poireau allié blessé ; ni bouclier ni boost d'allié) se lance sur lui, portée, motif et vue comme le soutien du tour 1
-   (`castsAt`) ; l'allié reste à sa case réelle. Parcours en largeur depuis les deux zones, paresseux, sur le terrain du tour
-   réel (obstacles, entités à leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127, ni route ni case de zone sous son
-   danger forfaitaire ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case simulée (sa case réelle reste bloquée). Grille,
-   zone de soutien et parcours mémoïsés pour le faisceau (par cases des cibles) ; comptés dans les opérations du livre, pas dans ses unités de
-   travail. La pénalité de fuite lit le recul à vol d'oiseau (`retreat`).
+   soin pur sur un poireau allié blessé ; ni bouclier ni boost d'allié) se lance sur lui, portée, motif et vue du tour 1 (`castsAt`) ; l'allié
+   reste à sa case réelle. Tour joué avec un objectif de soin ou de boost d'un bulbe (fiche 308) : la seule zone d'où sa puce atteint l'allié
+   nommé. Parcours en largeur, paresseux, sur le terrain du tour réel (obstacles, entités à leur case réelle, zone d'un coffre vivant fermée :
+   `chestZoneOf`, fiche 127 ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case simulée (la réelle reste bloquée). Grille, zones
+   et parcours mémoïsés pour le faisceau, comptés dans ses opérations, pas dans ses unités de travail. Fuite : recul à vol d'oiseau.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
    par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger
@@ -377,9 +377,10 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur), à chaque tour, sur l'état
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
-cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), livre avec le profil des
-bulbes, exécution comme ci-dessus (plan vide : immobile) ; plan B. Ligne `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>` ;
-journal réduit à elle, `[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
+cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), objectif du tour (fiche
+308, `bulbObjective` : ordre du chef frais sur le tableau, `boardOrders`), livre avec le profil des bulbes, exécution comme ci-dessus (plan
+vide : immobile) ; plan B. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>` et `[Team] objective` ; journal réduit à elles,
+`[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
 

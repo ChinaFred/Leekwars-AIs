@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
-import type { BoostItem } from "./BookCatalog.js"
+import type { BoostItem, Buff } from "./BookCatalog.js"
 import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
 
 /**
@@ -14,7 +14,9 @@ import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
  * - dégâts prévus connus (`notePlannedDamage` : le livre de la cible a rendu son plan dans ce module ce tour, le chef pour ses bulbes, ou
  *   la cible, un poireau allié, les a annoncés avec son profil et je les ai lus ce tour, `TeamProfiles.ts`, fiche 130) :
  *   le tour couvert t vaut les dégâts prévus de son t-ième tour simulé suivant × gain relatif du boost à la force qui les a donnés
- *   (force : gain / (100 + force) ; PT et agilité : rapport des tours modélisés ci-dessous). Un chef qui ne prévoit pas de tir : 0 ;
+ *   (force : gain / (100 + force) ; PT et agilité : rapport des tours modélisés ci-dessous). Un chef qui ne prévoit pas de tir : 0 ; une
+ *   caractéristique que son plan se booste lui-même à ce tour (`PlannedTurn.own`, sa protéine) : rien pour elle ce tour (fiche 308 : le
+ *   boost du bulbe la double sans s'y ajouter ; les PT que le chef ne dépenserait plus pour la sienne ne sont pas comptés) ; dégâts
  *   annoncés, les tours couverts au-delà des siens valent 0 (le modèle de contact ne sert que sans annonce) ;
  * - sinon (poireau allié sans annonce lue ce tour, plan hors livre ou à la profondeur 1, tour au-delà des tours simulés de mon module,
  *   recherche du chef lui-même) : modèle de contact du livre (`idleBoostCredit`, sans déplacement de la cible au tour du lancer) : premier tir au tour
@@ -49,8 +51,11 @@ export function resetAllyTp(): void {
 	tpSeen.clear()
 }
 
-/** Un tour simulé après le tour 1 du meilleur enchaînement : ses dégâts prévus (suite comprise) et la force qui les a donnés. */
-export interface PlannedTurn { readonly damage: number; readonly strength: number }
+/**
+ * Un tour simulé après le tour 1 du meilleur enchaînement : ses dégâts prévus (suite comprise), la force qui les a donnés et les
+ * caractéristiques que l'entité s'y booste elle-même (`own` : ses boosts du livre lancés à ce tour ou avant, encore actifs ; absent : aucune).
+ */
+export interface PlannedTurn { readonly damage: number; readonly strength: number; readonly own?: readonly Buff["stat"][] }
 
 /**
  * Dégâts prévus de chaque entité planifiée par le livre dans ce module (moi, mes bulbes), pour le tour où son plan a été rendu, et de chaque
@@ -184,7 +189,11 @@ export function allyBoostGain(
 		const survival = caster.bulb ? BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! : 1
 		const turn = turns?.[t - 1]
 		if (turn !== undefined) {
-			const ratio = plain > 0 ? lifted / plain * strengthFactor(turn.strength + strength) / strengthFactor(turn.strength) * critical - 1 : 0
+			// Caractéristique que l'allié se booste lui-même à ce tour : aucun gain pour elle (pas d'empilement supposé).
+			const own = turn.own
+			const gain = own?.includes("strength") ? 0 : strength
+			const ratio = plain > 0 ? (own?.includes("tp") ? 1 : lifted / plain) * strengthFactor(turn.strength + gain) / strengthFactor(turn.strength) *
+				(own?.includes("agility") ? 1 : critical) - 1 : 0
 			value += survival * Math.max(0, turn.damage) * Math.max(0, ratio)
 			continue
 		}

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -52,6 +52,12 @@ export interface TurnOutcome {
 	 * bulbe) : une perte sûre, retranchée du score de l'étape hors de `score`, comme `self`. Absent : 0.
 	 */
 	readonly allyLoss?: number
+	/**
+	 * Crédit de l'action que demande l'objectif d'un bulbe (fiche 308, `BeamEnv.order`, tour joué seulement) : `allyHeal` ou `allyBoost` d'un
+	 * soutien de l'allié nommé, ou dégâts utiles sur l'ennemi nommé ; déjà compté dans son terme, il y est compté une fois de plus au poids de
+	 * l'ordre (`objectiveOf`). Absent : 0.
+	 */
+	readonly ordered?: number
 	/**
 	 * Pas de MARCHE gagnés vers la zone la plus proche : distance de marche de ma case de départ aux cases d'où un item du livre touche un
 	 * ennemi visé (la cible désignée tant qu'elle vit) ou, fiche 126, d'où une puce de soin ou de bouclier atteint un allié blessé ou exposé
@@ -181,22 +187,31 @@ export function planWeights(partial: Partial<PlanWeights> = {}): PlanWeights {
 	return out as unknown as PlanWeights
 }
 
+/** Action que demande l'objectif d'un bulbe (fiche 308) : soin ou boost d'un poireau allié, tir sur un ennemi. */
+export type OrderKind = "heal" | "boost" | "attack"
+
+/** Ordre du tour (fiche 308) : l'action demandée et le facteur de son poids (`LeekProfile.orderFactor`). */
+export interface OrderWeight { readonly kind: OrderKind; readonly factor: number }
+
 /**
  * Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`) ; `fraction` : celle de la perte attendue
- * (`expectedLoss`), `DAMAGE_TAKEN_FRACTION` par défaut.
+ * (`expectedLoss`), `DAMAGE_TAKEN_FRACTION` par défaut. `order` (fiche 308) : le crédit de l'action demandée (`TurnOutcome.ordered`) compte
+ * au poids de son terme × le facteur de l'ordre (une fois dans son terme, (facteur − 1) fois en plus) ; absent : aucun.
  */
-export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION): BookObjective {
+export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight): BookObjective {
 	const w = weights
 	// Terme de défense : w.defense × expectedLoss(exposition). La perte attendue est linéaire : prix et fraction sont multipliés une fois
 	// (aucun appel par note).
 	const price = w.defense * fraction
+	const factor = order === undefined || !Number.isFinite(order.factor) || order.factor < 0 ? 1 : order.factor
+	const ordered = order === undefined ? 0 : (factor - 1) * (order.kind === "heal" ? w.allyHeal : order.kind === "boost" ? w.allyBoost : w.attack)
 	return {
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
 		expectedLoss: (exposed) => fraction * exposed,
 		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			price * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress),
+			price * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress) + ordered * (o.ordered ?? 0),
 		sureLoss: (self) => w.defense * self
 	}
 }

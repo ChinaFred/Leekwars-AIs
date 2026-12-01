@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 68
+// file version: 71
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -25,7 +25,7 @@ import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
-import { catalogFor, currentCooldownOf } from "./BookCatalog.js"
+import { Buff, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { CRITICAL_FACTOR, MAX_BOOK_ITEMS, Shield, criticalChanceOf } from "./CombatBook.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import type { BodyRef } from "../Context/ThreatMap.js"
@@ -33,7 +33,7 @@ import {
 	EnemyMover, HealingPart, KnownDanger, MovedEnemy, ShieldCast, ShieldEffect, ShieldPart, ShieldReading, advanceToward, advanceTowardMe,
 	advanceSteps, followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt
 } from "./BookEnemyModel.js"
-import { BookObjective, objectiveOf } from "./BookObjective.js"
+import { BookObjective, OrderKind, objectiveOf } from "./BookObjective.js"
 import { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { netDamage } from "./TacticalScore.js"
@@ -78,6 +78,18 @@ export interface BookOptions {
 	 * depuis la fin des plans du chef (fiches 302 et 305 : son seul auteur était l'intention d'un plan reçu) ; option gardée pour la fiche 302.
 	 */
 	readonly allyAid?: { readonly allyId: number; readonly kind: "heal" | "boost" }
+	/**
+	 * Objectif du bulbe pour ce tour (fiche 308, `Team/BulbObjectives.ts`) : l'action demandée (soin ou boost du poireau allié `target` avec la
+	 * puce `chip`, tir sur l'ennemi `target`) ; son crédit au tour joué compte `factor` fois son poids (`LeekProfile.orderFactor`, `objectiveOf`),
+	 * l'action reste jugée par le score avec les autres ; un soin ou un boost : la marche vise la zone d'où sa puce atteint l'allié (`BeamEnv.order`).
+	 * Absent : le profil seul.
+	 */
+	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly chip: Chip | null; readonly factor: number }
+	/**
+	 * Compter, au tour joué, la perte attendue de mes entités amies sous les coups de zone des ennemis qui me visent sur ma case finale (fiche
+	 * 308, `BeamEnv.collateral`) : le tour d'un bulbe (`Team/BulbTurn.ts`). Absent : non comptée.
+	 */
+	readonly collateral?: boolean
 	/**
 	 * Profil des bulbes que j'invoque (`Main/`) : leurs poids choisissent leurs actions dans le faisceau (`BookSummon.ts`). Absent :
 	 * mon profil.
@@ -358,6 +370,29 @@ function friendsOf(
 	})
 }
 
+/**
+ * Écart à mes entités amies (fiche 308) : perte attendue (`expectedLoss`) des PV que les coups des ennemis qui me visent sur `cell` leur
+ * ôteraient (`ThreatMap.collateralAt`, fiche 215 : zone de leurs items, cibles, boucliers, plafond à leurs PV), au prix d'un de leurs PV
+ * (`FriendBody.price`, fiche 128, lus par `pricesOf` à la première case qui en a), en points de mon score. Mémoïsée par case. Éclair (cercle 1) :
+ * deux entités à 2 cases sont touchées par la case du milieu, à 3 non ; l'écart vient de la zone des items ennemis, sans constante.
+ */
+function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendBody[], objective: BookObjective): (cell: Cell) => number {
+	const memo = new Map<number, number>()
+	let bodies: readonly FriendBody[] | null = null
+	return (cell) => {
+		let value = memo.get(cell.id)
+		if (value === undefined) {
+			value = 0
+			if (threat.collateralAt(cell) > 0) {
+				bodies ??= pricesOf()
+				for (const body of bodies) if (body.price > 0) value += body.price * objective.expectedLoss(threat.collateralAt(cell, body.id))
+			}
+			memo.set(cell.id, value)
+		}
+		return value
+	}
+}
+
 /** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
 function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolean): AllyTarget[] {
 	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0)
@@ -429,7 +464,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (threat.candidateCells !== reachable.size) return refuse(`threat map cells (${threat.candidateCells}) differ from the reachable zone (${reachable.size})`)
 	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
 
-	const objective = options.objective ?? objectiveOf(profile.weights)
+	const order = options.order
+	const objective = options.objective ?? objectiveOf(profile.weights, undefined, undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
 	// Duel : actif dès que le compteur de duel (`BookStandoff.ts`) le constate.
 	const duel: DuelState | null = options.standoff?.active
 		? { accept: options.standoff.accept, riskScale: options.standoff.riskScale, beyond: options.standoff.beyond } : null
@@ -697,17 +733,24 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return value
 		}
 	}
-	// Mes coups de zone sur mes entités amies (fiche 128) : seulement si un item de zone du livre peut en toucher une.
+	// Mes coups de zone sur mes entités amies (fiche 128) : seulement si un item de zone du livre peut en toucher une. Mêmes entités et prix pour
+	// les coups de zone ennemis sur ma case finale qui les toucheraient (fiche 308, `BookOptions.collateral`).
 	const fire = friendlyFireOf(catalog.book.items)
-	const bodies = fire.bits === 0 ? [] : friendsOf(me, objective, catalog, rootBulbs, (known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell),
-		enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0), (force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
+	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, catalog, rootBulbs,
+		(known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell), enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
+		(force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
+	const bodies = fire.bits === 0 ? [] : pricedFriends()
 	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
 	if (bodies.length > 0) {
 		log(() => `[Book] friends in my zone shots: ${bodies.map((body) => `#${body.id} ${body.price.toFixed(2)}/HP`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
+	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
+	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
 	// Zone de soutien de ma marche (fiches 126 et 130) : les soins d'allié que le tour 1 note, si mon profil note le soin d'allié.
 	const needy = needyAids(me, catalog, allies, profile.weights, options.allyAid)
+	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
+	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	const advanceOf = options.advanceOf
 	const env: BeamEnv = {
 		me, catalog, objective, budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
@@ -739,7 +782,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
 		allies, ...(needy.length === 0 ? {} : { needy }), ...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
+		...(collateral === null ? {} : { collateral }),
 		allyAidOnly: options.allyAid,
+		...(order === undefined ? {} : {
+			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
+		}),
 		focus: focused === null ? null : focused.id,
 		summoners: summonersOf(enemies)
 	}
@@ -974,15 +1021,19 @@ export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamT
 
 /**
  * Tours simulés après le tour 1 du meilleur enchaînement : leur nombre, la première arme qu'ils utilisent (suite comprise) et, pour
- * chacun, ses dégâts prévus (suite comprise) et sa force (base, boosts actifs dont ceux de mes bulbes simulés, boosts lancés) : `TacticalPlan.later`.
+ * chacun, ses dégâts prévus (suite comprise), sa force (base, boosts actifs dont ceux de mes bulbes simulés, boosts lancés) et les
+ * caractéristiques que je m'y booste moi-même (`own` : mes boosts lancés à ce tour ou avant, durée le tour du lancer compris, fiche 308) :
+ * `TacticalPlan.later`.
  */
 function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<TacticalPlan["later"]> {
 	const items = catalog.book.items
-	const planned = steps.slice(1).map((step) => {
+	const planned = steps.slice(1).map((step, i) => {
 		let strength = catalog.base.strength
 		for (const buff of step.plan.state.buffs) if (buff.stat === "strength") strength += buff.value
 		for (const buff of step.plan.variant.buffs) if (buff.stat === "strength") strength += buff.value
-		return { damage: step.outcome.damage, strength }
+		const own = new Set<Buff["stat"]>()
+		for (let j = 0; j <= i + 1; j++) for (const boost of steps[j]!.boosts) if (boost.turns > i + 1 - j) own.add(boost.stat)
+		return { damage: step.outcome.damage, strength, ...(own.size === 0 ? {} : { own: [...own] }) }
 	})
 	for (const step of steps.slice(1)) {
 		const index = [...step.combo.items, ...(step.follow?.combo.items ?? [])].find((i) => items[i]!.isWeapon)

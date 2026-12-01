@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -81,4 +81,14 @@ export const SURVIVAL = {
 	kamikaze: 0,
 	/** Un tour mortel perd au moins 1 000 points : un plan sûr passe devant, sauf écart de score plus grand. */
 	important: 1
+} as const
+
+/**
+ * Ordre du chef à un bulbe (fiche 308, `LeekProfile.orderFactor`) : facteur du poids du profil de l'action demandée (soin ou boost du poireau
+ * nommé, tir sur la cible désignée), ce tour seulement ; l'action reste jugée par le score, avec les autres. Réglé à la main, à mesurer en
+ * combat (part des tours de bulbe où l'objectif est rempli quand il est possible, PV soignés et dégâts gagnés par les protéines).
+ */
+export const ORDER = {
+	/** L'action demandée vaut 1,5 fois son poids ce tour : elle passe devant une option proche, pas devant une option qui vaut bien plus. */
+	suivi: 1.5
 } as const
