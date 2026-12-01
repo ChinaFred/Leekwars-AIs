@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -149,7 +149,9 @@ export const SPEECH_GROSPOIVREAU_LIFE = [
 const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
 	["poireautecteur", SPEECH_POIREAUTECTEUR_LIFE],
 	["alcoleek", SPEECH_ALCOLEEK_LIFE],
+	["aicoleek", SPEECH_ALCOLEEK_LIFE], // nom réel sur le site : « AIcoleek » (i majuscule)
 	["psykedeleek", SPEECH_PSYKEDELEEK_LIFE],
+	["psykedileek", SPEECH_PSYKEDELEEK_LIFE], // nom réel sur le site : « PsyKeDiLeek »
 	["grospoivreau", SPEECH_GROSPOIVREAU_LIFE]
 ])
 
