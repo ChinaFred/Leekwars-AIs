@@ -949,3 +949,4 @@ for _i in ("138", "139", "314"):
 _apres("139", id="140", slug="zone-de-tir-par-ennemi", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas",
 	par="Non : même couloir, une fiche à la fois.", dep=["137", "138", "139", "314"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("140")["etat"] = "fait"

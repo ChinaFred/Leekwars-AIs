@@ -120,7 +120,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [137](137-progres-pese-par-zone.md) | Le progrès en marche est pesé par zone : chaque pas compte vers ce que chaque zone rapporte | P1 | Opus | `xhigh` | non | 126, 312, 135 | M | fait |
 | [138](138-progres-sur-une-etape-qui-tire.md) | Le progrès compte aussi sur une étape qui tire : à score égal, Kassbi ne recule plus après ses tirs sans raison | P1 | Opus | `xhigh` | non | 137 | S | fait |
 | [139](139-cout-du-niveau-1-par-cible.md) | Le coût du niveau 1 quand des invocations presque mortes deviennent des cibles : mesurer par cible, puis réduire sans changer le choix | P1 | Opus | `xhigh` | oui | 135, 137 | M | fait |
-| [140](140-zone-de-tir-par-ennemi.md) | Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas | P1 | Opus | `xhigh` | non | 137, 138, 139, 314 | M | à faire |
+| [140](140-zone-de-tir-par-ennemi.md) | Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas | P1 | Opus | `xhigh` | non | 137, 138, 139, 314 | M | fait |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
