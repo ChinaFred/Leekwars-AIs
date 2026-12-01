@@ -932,3 +932,13 @@ _apres("135", id="137", slug="progres-pese-par-zone", couloir="FSC", prio="P1", 
 # ---------------------------------------------------------------- J7 intégré (135, 136, 137, 217), déploiement à demander
 for _i in ("135", "136", "137", "217"):
 	_fiche(_i)["etat"] = "fait"
+# ---------------------------------------------------------------- J8 (question 23) : failles F1 à F3 de l'analyse de J7, en tête
+_apres("137", id="138", slug="progres-sur-une-etape-qui-tire", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Le progrès compte aussi sur une étape qui tire : à score égal, Kassbi ne recule plus après ses tirs sans raison",
+	par="Non : même couloir, une fiche à la fois.", dep=["137"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("138", id="139", slug="cout-du-niveau-1-par-cible", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le coût du niveau 1 quand des invocations presque mortes deviennent des cibles : mesurer par cible, puis réduire sans changer le choix",
+	par="Oui pour le développement : fichiers distincts de la 138.", dep=["135", "137"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("313", id="314", slug="zone-soin-recu", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche",
+	par="Non : part de la branche de la 138.", dep=["136", "137", "138"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
