@@ -2,7 +2,7 @@
 id: "117"
 titre: "Réinvestir les opérations libres : plus de parents développés par niveau"
 couloir: FSC
-priorite: P3
+priorite: P2
 moteur: fable
 reflexion: high
 taille: M
@@ -27,6 +27,20 @@ etat: a-faire
 | Agents | `developpeur`, puis `testeur` |
 
 Avant de commencer : lire `refactoring/CONTRAT.md` (règles communes à toutes les fiches). Cette fiche se suffit à elle-même pour le reste.
+
+## Décision de l'éleveur (1er décembre 2026) : une largeur propre à chaque poireau
+
+« Aujourd'hui, sauf erreur, on explore 5 cas par niveau » (vrai : `BEAM_WIDTH` = 5, `BookBeam.ts`, le même pour tous ; `options.width`
+existe). « On pourrait avoir un nombre x calculé au début du combat ou donné dans le profil du leek, sur base des armes, de son nombre de
+processeurs… du leek. » Lecture de l'orchestrateur :
+- **Profil** : un niveau nommé de largeur dans `LeekProfile` (fiche 310 : `WIDTH.auto` par défaut, ou une largeur imposée lisible par l'éleveur,
+  par exemple `WIDTH.etroite` = 5 d'aujourd'hui) ; le niveau `auto` calcule la largeur.
+- **Calcul au début du combat, puis à chaque tour** : la largeur qui tient dans le budget de recherche du poireau, tirée de son budget
+  (`System.maxOperations`, fonction de ses cœurs, `Entity.cores` : Kassbi 3 M, Poireautecteur 1 M, un bulbe dans le budget de son invocateur)
+  et du coût mesuré d'un parent avec son catalogue (armes et puces : le nombre d'items fait le coût d'un nœud) ; recalée en combat sur le coût
+  mesuré des nœuds (`BeamMeter`), sans dépasser le plafond de recherche. Aucun seuil de jeu : c'est un budget de recherche.
+- **Garde** : ne rien faire qui rapproche du budget de temps du moteur (15 s par combat, fiche 313) ni du plafond d'opérations ; la
+  fiche attend l'analyse du dépassement d'opérations de J6.1 (combat 55167566, tour 17 : recherche coupée à 2,97 M sur 3 M dès le niveau 1).
 
 ## Mission
 

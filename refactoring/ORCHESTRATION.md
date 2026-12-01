@@ -258,6 +258,10 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+20. ~~J7 ?~~ **Réponse (1er décembre)** : pas de traduction `.js` ; **découper les gros fichiers** (fiches 134 FSC, 216 ENN, lancées) ; la 117
+    plus de parents) adaptée à chaque poireau : largeur calculée au début du combat (cœurs, catalogue) ou donnée par le profil (niveau
+    nommé). Suite de J7 après le découpage : progrès pesé par zone, recalage des valeurs des bulbes, 120, 119, 117, et la cause du
+    dépassement d'opérations de 55167566 (analyse de J6.1 en cours).
 19. ~~Déployer J6.1 ?~~ **Réponse : oui** (1er décembre). L'éleveur signale aussi des erreurs de chargement (`SyntaxError … does not provide
     an export named 'planWithBook'`, `BulbTurn.js:1:1`) sur un autre compte, au 10e combat d'une série de 20 puis plus tard, sans
     déploiement en cours : à étudier (même type que 55129215 en J4, `BEAM_DEPTH`).

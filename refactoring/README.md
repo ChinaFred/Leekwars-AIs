@@ -98,7 +98,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | fait |
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P1 | Fable | `high` | non | 105, 107, 114 | M | fait |
 | [116](116-perte-attendue-et-garde-letale.md) | Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats | P1 | Fable | `xhigh` | non | 04, 01 | M | fait (passe 2 : perte attendue apprise par ennemi ; garde du tour joué à part) |
-| [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P3 | Fable | `high` | non | 107, 04 | M | à faire |
+| [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P2 | Fable | `high` | non | 107, 04 | M | à faire |
 | [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | fait |
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |

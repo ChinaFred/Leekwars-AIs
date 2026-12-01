@@ -913,3 +913,4 @@ _apres("133", id="134", slug="decoupage-des-gros-fichiers-du-livre", couloir="FS
 _apres("215", id="216", slug="decoupage-des-gros-fichiers-de-la-carte", couloir="ENN", prio="P1", moteur="opus", effort="high", taille="M",
 	titre="Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus",
 	par="Non : même couloir, une fiche à la fois.", dep=["215"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("117")["prio"] = "P2"
