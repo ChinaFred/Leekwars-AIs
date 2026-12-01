@@ -1,6 +1,9 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
+
+/** Sans budget (grille hors du livre) : aucune garde. */
+const NO_GUARD: { guard(): void } = { guard() {} }
 
 /**
  * Grille de marche du faisceau (progrès, `TurnOutcome.progress`) : la case de chaque coordonnée (`Field.cellFromXY`), praticable ou non,
@@ -8,7 +11,9 @@ import { MOVE_NEIGHBOR_OFFSETS } from "../Context/ReachableCells.js"
  * toute la recherche. Praticable comme pour `computeReachableCells` : ni obstacle, ni occupée par une autre entité que `selfId` (terrain du
  * tour réel, qui ne bouge pas pendant la planification), et hors de `closed` : zone d'un coffre vivant (`chestZoneOf`, fiche 127), que la
  * route du progrès ne traverse pas et où la zone de tir ou de soutien ne garde aucune case. Une case n'est lue qu'une fois ; ses
- * coordonnées sont gardées (ni `x` ni `y` relus).
+ * coordonnées sont gardées (ni `x` ni `y` relus). `budget` : garde du budget du livre (`BookBudget.guard`, sans unité de travail), avant
+ * chaque lecture de case et à chaque case du parcours (`WalkField`) ; fiche 135 : un parcours de toute la carte coûtait jusqu'à 107 770
+ * opérations modélisées sans contrôle.
  */
 export class WalkGrid {
 	/** Voisines praticables par identifiant de case (`neighbors`) ; absent : pas encore lues. */
@@ -18,13 +23,17 @@ export class WalkGrid {
 	private readonly ys: number[] = []
 	private readonly open: boolean[] = []
 
-	constructor(private readonly selfId: number, private readonly closed: ((x: number, y: number) => boolean) | null = null) {}
+	constructor(
+		private readonly selfId: number, private readonly closed: ((x: number, y: number) => boolean) | null = null,
+		readonly budget: { guard(): void } = NO_GUARD
+	) {}
 
 	/** Case de la carte aux coordonnées, ou null hors carte. */
 	cellAt(x: number, y: number): Cell | null {
 		const key = x * 4096 + y
 		let cell = this.byKey.get(key)
 		if (cell === undefined) {
+			this.budget.guard()
 			cell = Field.cellFromXY(x, y)
 			this.byKey.set(key, cell)
 			if (cell !== null) {
@@ -89,18 +98,23 @@ export class WalkField {
 		const queue = this.queue
 		const grid = this.grid
 		const around = grid.around
+		const budget = grid.budget
 		let head = this.head
-		while (found === undefined && head < queue.length) {
-			const current = queue[head++]!
-			const next = distances[current]! + 1
-			for (const neighbor of around[current] ?? grid.neighbors(current)) {
-				if (distances[neighbor] !== undefined) continue
-				distances[neighbor] = next
-				queue.push(neighbor)
+		// Une coupure (garde, ou lecture d'une voisine) laisse la case courante en tête de file : elle sera reprise entière.
+		try {
+			while (found === undefined && head < queue.length) {
+				budget.guard()
+				const current = queue[head]!
+				const next = distances[current]! + 1
+				for (const neighbor of around[current] ?? grid.neighbors(current)) {
+					if (distances[neighbor] !== undefined) continue
+					distances[neighbor] = next
+					queue.push(neighbor)
+				}
+				head++
+				found = distances[id]
 			}
-			found = distances[id]
-		}
-		this.head = head
+		} finally { this.head = head }
 		return found ?? null
 	}
 }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { Buff } from "./BookCatalog.js"
 import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
@@ -273,6 +273,8 @@ export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives:
 	const aided = { aid: step.allyAid, heal: step.outcome.allyHeal ?? 0 }
 	for (const bulb of state.bulbs) {
 		if (bulb.id < 0) { bulbs.push(bulb); continue }
+		// Une unité par bulbe simulé (fiche 135) : la garde du budget contrôle chaque tour de bulbe des états suivants (`childOf`).
+		env.budget.tick(1)
 		const leaderLife = Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + heal)
 		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
 		const turn = playSimBulb(env.summon!.world, bulb, scene)

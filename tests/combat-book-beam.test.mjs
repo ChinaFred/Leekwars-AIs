@@ -1544,6 +1544,27 @@ test("levels: a single complete parent at the cut keeps level 2 (a level opened 
 	assert.deepEqual(run.result.beam.map((node) => node.key), two)
 })
 
+// Fiche 135 : le passage du tour 1 à l'état suivant (`childOf`, tour simulé de mes bulbes) compte une unité par bulbe : le budget peut y
+// couper. Le `catch` du niveau 1 refaisait alors la pénalité de fuite (retranchée deux fois) et la sélection, et gardait les enfants déjà
+// construits à côté des mêmes étapes sans état suivant : le même tour 1 deux fois au faisceau. Coupure simulée à la 3e lecture du soin
+// attendu de l'ennemi (une avant le faisceau, puis une par enfant : coupure au 2e enfant du niveau 1).
+test("levels: a cut while turn 1 passes to the next state keeps each turn-1 step once, with the scores of a depth-1 search", async () => {
+	const { BookCut } = await import("../dist/Classes/Plannification/BookBudget.js")
+	let reads = 0
+	const healOf = () => { if (++reads === 3) throw new BookCut("operations reserve (global cap)"); return 0 }
+	let w = levelWorld()
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, healOf })
+	assert.ok(reads >= 3)
+	assert.equal(run.result.cut, "operations reserve (global cap)")
+	assert.deepEqual(run.result.levels.map((level) => [level.nodes, level.cut]), [[1, true]])
+	assert.equal(run.result.depth, 1)
+	const firsts = run.result.beam.map((node) => node.steps[0].key)
+	assert.equal(new Set(firsts).size, firsts.length, `each turn-1 step once: ${firsts.join(", ")}`)
+	w = levelWorld()
+	const one = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	assert.deepEqual(run.result.beam.map((node) => [node.steps[0].key, node.score]), one.result.beam.map((node) => [node.steps[0].key, node.score]))
+})
+
 // Invocation dans le faisceau : bulbe chétif officiel (puny_bulb, modèle 1 : casque, caillou 2-34, bandage 23-28, protéine 80-100
 // force brute 2 tours), Kassbi niveau 49 et force 160 (combat 55084891). Le bulbe invoqué n'est pas joué : sa valeur est la moyenne
 // N_eff x V̄ (`BookSummonValue.ts`) ; un bulbe déjà sur le terrain joue son tour simulé avec SES poids (profil des bulbes). Arme : 2 tirs

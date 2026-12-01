@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 98
+// file version: 99
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
@@ -229,6 +229,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let kept = 0
 		let dearest = 0
 		let stopped = false
+		// Tour 1 : pénalité de fuite faite, étapes retenues (une coupure pendant leur état suivant ne les refait pas).
+		let penalized = false
+		let chosen: TurnStep[] | null = null
 		try {
 			later ??= laterSummonValues(env, root)
 			for (const node of beam) {
@@ -239,8 +242,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				else {
 					sink = []
 					expandTurn(env, node.state, k, sink, width)
-					if (k === 0) penalizeFleeNoShot(sink)
+					if (k === 0) { penalizeFleeNoShot(sink); penalized = true }
 					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
+					if (k === 0) chosen = kept
 					for (const step of kept) next.push(childOf(env, node, step, k, later))
 					const lead = k === 0 ? scoutOf(sink, kept) : null
 					if (lead !== null) scout = childOf(env, node, lead, 0, later)
@@ -256,10 +260,15 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures. Pas de `nextState` : il jouerait le tour de mes
 			// bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état suivant ne sert pas, et la
-			// part des bulbes est omise pour toutes les étapes. Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
-			if (k === 0) penalizeFleeNoShot(sink)
-			if (k === 0) for (const step of selectTop(sink, width, betterPlayedStep)) {
-				next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
+			// part des bulbes est omise pour toutes les étapes. Coupé pendant leur état suivant (`childOf`, fiche 135) : pénalité et sélection
+			// déjà faites ne sont pas refaites, et les enfants déjà construits sont retirés (sinon la même étape deux fois au faisceau).
+			// Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
+			if (k === 0) {
+				if (!penalized) penalizeFleeNoShot(sink)
+				next.length = 0
+				for (const step of chosen ?? selectTop(sink, width, betterPlayedStep)) {
+					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
+				}
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
 			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1 }

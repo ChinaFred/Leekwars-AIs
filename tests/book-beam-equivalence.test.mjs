@@ -49,12 +49,15 @@
 // relevés de nouveau, ceux dont un nœud se soigne à un tour simulé. Meilleur, profondeurs, candidats et groupes inchangés partout. « shot in
 // range » : rang 2 65,2 -> 61,36, rangs 3 et 4 échangés (52,09 -> 48,25) ; « several boost variants » : rangs 2 et 4, - 2,4 ; « two enemies,
 // three levels » : rang 4 nouveau (107,95, sans soin), ancien rang 4 au rang 5 (108,95 -> 106,71), travail 3 440 -> 3 444.
+// Fiche 135 (`selectTop` choisit sans trier le puits) : les candidats du tour 1 (`trace.candidates`, le puits) restent dans leur ordre
+// d'arrivée ; leur empreinte est prise après le tri stable par `betterPlayedStep` que faisait l'ancienne `selectTop` : valeurs inchangées.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { betterPlayedStep } = await import("../dist/Classes/Plannification/BeamRank.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
@@ -129,7 +132,7 @@ function snapshot(run) {
 		depth: result.depth, cut: result.cut, work: run.work,
 		best: result.best === null ? null : nodeSig(result.best),
 		beam: result.beam.map(nodeSig),
-		candidates: { count: trace.candidates.length, hash: sha(trace.candidates.map(stepJson).join("|")) },
+		candidates: { count: trace.candidates.length, hash: sha([...trace.candidates].sort(betterPlayedStep).map(stepJson).join("|")) },
 		groups: sha(JSON.stringify([...trace.groups].map(([group, g]) => [group, g.stay.key, g.retreat?.key ?? null, g.reachedMp])))
 	}
 }

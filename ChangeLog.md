@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Le livre contrôle son budget à chaque étape et garde 1/12 du tour pour finir, contre le dépassement des opérations (rejeu J6/J6.1 : 0 au lieu de 1) (fiche 135).
 - 2026-12-01 — Carte de danger et mémoire adverse découpées en fichiers de 50 Ko au plus, plus sûrs à transpiler sur le site ; banc : 0 tour changé (fiche 216).
 - 2026-12-01 — Livre découpé en 19 fichiers de 46 Ko au plus (BookBeam 230 Ko, BookPlanner 75, CombatBook 62) : chargement sûr sur le site, décisions inchangées au banc (fiche 134).
 - 2026-12-01 — Bulbes : un bulbe suivant vaut le soin que les vivants laissent et sa protéine hors de leurs tours ; caillou net du bouclier ; J6 rejoué : 11 invocations de moins, 4 de plus (133).
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement selon la carte de danger ; journal par contexte (16, textes paresseux, `ERROR` en rouge, zones marquées).
 - 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire adverse, cases atteignables (500 au plus), `Operations:` en fin de tour ; repli loin de l'ennemi, tir en ordre critique.
 - 2026-11-24 — Défense, soin et repli plus réactifs ; déplacement selon qui peut tirer au tour suivant ; Kassbi parle (salut, provocation sous 15 % de PV) ; journal à la racine, agents Copilot.
-- 2026-11-24 — TypeScript 5.8 : profils, stratégies, actions, `planAct`, `turn()`, modèle de danger, erreurs journalisées ; 31 modules sur l'API objet, `.leek` archivés (`src/_oldLeekScript/`).
-- 2026-11-24 — Garden : PUSH et PULL des `.ts`, débit sous 5 requêtes/s, LF, repli Windows-1252 ; déploiement sans suppression distante, clé API ; PULL destructif et corbeille sur confirmation.
+- 2026-11-24 — TypeScript 5.8 (profils, actions, `planAct`, `turn()`, danger ; 31 modules, `.leek` archivés) ; Garden : PUSH et PULL des `.ts`, sous 5 requêtes/s, sans suppression distante.

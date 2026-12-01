@@ -244,16 +244,16 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   turn 1`) : plan et score journalisé viennent du niveau précédent. Si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche
   s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que
   si le contrôle du laser écarte le plan.
-- Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour ;
-  le livre ne dépasse pas `bookSearchCap()` (`ExecutionBudget.ts`) : `OPS_BUDGET.SEARCH_GLOBAL`, ou 1 − `BOOK_END_MARGIN` / maximum s'il est
-  plus petit (dès 1 M : 0,90 à 1 M). Les autres recherches lisent `searchGlobalCap()`. Valeurs : « Budgets d'opérations ».
+- Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour, sans
+  dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ;
+  limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
   (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
   `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
   couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
   au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes
-  déjà construites, sans jouer le tour de mes bulbes (aucun budget de plus après la coupure).
+  déjà construites, sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
 
 ### Choix du meilleur plan
 
@@ -352,7 +352,7 @@ Garde-fous :
   actions n'est pas compté comme ayant bougé).
 - L'exécution s'arrête quand il reste moins de 1 % des opérations plus deux fois le plus gros segment déjà observé ; la recherche (livre,
   plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (`searchGlobalCap()`), le livre à
-  90 % pour un maximum de 1 M (`bookSearchCap()`), pour toute entité (la réserve des plans d'alliés est supprimée, fiche 305).
+  90 % à 1 M et 91,67 % dès 1,2 M (`bookSearchCap()`), pour toute entité (la réserve des plans d'alliés est supprimée, fiche 305).
 - Chaque action est journalisée avant son exécution (`[Tactical] phase before action {...}`).
 
 Début du tour du chef (`BookTurn.ts`, avant l'observation) : le chef est élu d'abord (règle déterministe, sans message, parmi les poireaux

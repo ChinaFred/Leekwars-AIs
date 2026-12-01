@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { BeamEnv, BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import { blowOf } from "./BeamFacts.js"
 
@@ -52,29 +52,53 @@ function betterWin(a: TurnStep, b: TurnStep): number {
 /**
  * Les `width` meilleurs éléments de clés distinctes, DIVERSIFIÉS : d'abord le meilleur de chaque groupe d'actions (sans cela,
  * des cases équivalentes occupent tout le faisceau et un plan qui investit, comme un boost, est élagué avant de payer), puis
- * les suivants par score. Le résultat est trié par `compare`.
+ * les suivants par score. Le résultat est trié par `compare`, à égalité dans l'ordre d'arrivée : celui d'un tri stable de `items` suivi
+ * de ces deux passes. Fiche 135 : choisis en un passage (environ une comparaison par élément), sans trier ni réordonner `items` ; le tri
+ * du puits du niveau 1 coûtait jusqu'à 185 108 opérations modélisées sans contrôle du budget (652 étapes, combat 55167566 tour 18).
+ * Précondition : deux éléments de même clé ont le même groupe (étape : clé = cases + groupe ; nœud : chemin des clés de ses étapes).
  */
 export function selectTop<T extends { key: string; group: string }>(
-	items: T[], width: number, compare: (a: T, b: T) => number
+	items: readonly T[], width: number, compare: (a: T, b: T) => number
 ): T[] {
-	items.sort(compare)
-	const seen = new Set<string>()
-	const groups = new Set<string>()
-	const top: T[] = []
-	for (const item of items) {
-		if (top.length >= width) break
-		if (groups.has(item.group) || seen.has(item.key)) continue
-		groups.add(item.group)
-		seen.add(item.key)
-		top.push(item)
-	}
-	for (const item of items) {
-		if (top.length >= width) break
-		if (seen.has(item.key)) continue
-		seen.add(item.key)
-		top.push(item)
+	const top = bestOf(items, width, compare, true, null)
+	// Moins de groupes que de places : les suivants de clés distinctes, hors des clés des meilleurs de groupe.
+	if (top.length < width) {
+		const taken = new Set<string>()
+		for (const item of top) taken.add(item.key)
+		top.push(...bestOf(items, width - top.length, compare, false, taken))
 	}
 	return top.sort(compare)
+}
+
+/**
+ * Les `count` meilleurs éléments (`compare`, puis l'arrivée), chacun le meilleur de son groupe (`byGroup`) ou de sa clé, hors des clés
+ * `skip`, triés. Un groupe (ou une clé) sorti des `count` meilleurs n'y revient que par un élément meilleur que le dernier gardé, donc
+ * meilleur que tous ceux qu'il avait déjà : le résultat est celui du tri complet.
+ */
+function bestOf<T extends { key: string; group: string }>(
+	items: readonly T[], count: number, compare: (a: T, b: T) => number, byGroup: boolean, skip: ReadonlySet<string> | null
+): T[] {
+	const top: T[] = []
+	if (count <= 0) return top
+	const held = new Map<string, T>()
+	for (const item of items) {
+		if (skip !== null && skip.has(item.key)) continue
+		const id = byGroup ? item.group : item.key
+		const current = held.get(id)
+		if (current !== undefined) {
+			if (!(compare(item, current) < 0)) continue
+			top.splice(top.indexOf(current), 1)
+		} else if (top.length >= count) {
+			if (!(compare(item, top[count - 1]!) < 0)) continue
+			const last = top.pop()!
+			held.delete(byGroup ? last.group : last.key)
+		}
+		held.set(id, item)
+		let at = top.length
+		while (at > 0 && compare(item, top[at - 1]!) < 0) at--
+		top.splice(at, 0, item)
+	}
+	return top
 }
 
 /**

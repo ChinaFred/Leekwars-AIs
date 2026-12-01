@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN` (un nombre d'opérations). Politiques, pas des mesures du moteur. Les limites
@@ -34,14 +34,20 @@ export const OPS_BUDGET = {
 	 */
 	SEARCH_GLOBAL: 0.95,
 	/**
-	 * Marge ABSOLUE (opérations, pas une part) gardée sous le maximum par le livre seul (`bookSearchCap()` de `ExecutionBudget.ts`),
-	 * à partir d'un maximum de 1 000 000 : plafond de base min(`SEARCH_GLOBAL`, 1 − marge / maximum), soit 0,90 à 1 M, 0,95 à 2 M et 3 M.
-	 * Le dépassement à la détection d'une coupure et la fin de tour coûtent un nombre d'opérations à peu près fixe : pire tour mesuré
-	 * 61 958 (combat 55031486 : 29 685 de dépassement + 32 273 jusqu'à la ligne `Operations:`), plus la garde d'exécution à 1 M
-	 * (1 % + deux segments, environ 20 000), plus une marge. Paramètre de budget, pas une règle tactique. Décision de l'éleveur (fiche
-	 * 107) : le repli gelé, la carte de danger et le boost de PM gardent `searchGlobalCap()`.
+	 * Plancher ABSOLU (opérations, pas une part) de la marge gardée sous le maximum par le livre seul (`bookSearchCap()` de
+	 * `ExecutionBudget.ts`), à partir d'un maximum de 1 000 000 : marge max(`BOOK_END_MARGIN` ; maximum × `BOOK_END_SHARE`), plafond de
+	 * base min(`SEARCH_GLOBAL`, 1 − marge / maximum), soit 0,90 à 1 M, 0,9167 à 2 M et 3 M. Pire tour mesuré à 1 M : 61 958 (combat
+	 * 55031486 : 29 685 de dépassement + 32 273 jusqu'à la ligne `Operations:`), plus la garde d'exécution (1 % + deux segments, environ
+	 * 20 000). Paramètre de budget, pas une règle tactique. Décision de l'éleveur (fiche 107) : le repli gelé, la carte de danger et le
+	 * boost de PM gardent `searchGlobalCap()`.
 	 */
 	BOOK_END_MARGIN: 100000,
+	/**
+	 * Part du maximum gardée par le livre quand elle dépasse `BOOK_END_MARGIN` (fiche 135 : au-delà de 1,2 M). À 3 M, 100 000 ne
+	 * couvraient pas la fin d'un tour coupé (combat 55167566, tour 17 : tri du niveau 1 coupé 95 326, journal 11 000 à 17 000, garde
+	 * d'exécution 1 % + deux segments) : limite du tour dépassée, deux tours perdus. 1/12 : 250 000 à 3 M. Borne de budget.
+	 */
+	BOOK_END_SHARE: 1 / 12,
 	/**
 	 * Réserve de fin de tour du garde d'exécution, en plus de deux fois le plus gros segment observé (la protection mesurée).
 	 * 0,03 → 0,01 avec la recherche à 0,95 : à 3 %, il ne restait presque rien pour jouer le plan (exécution ~52 000 ops, 2,6 % de

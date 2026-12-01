@@ -63,7 +63,7 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
 
 ### Profondeur et budget du faisceau
 - Niveau 1 toujours complet ; niveaux 2 et 3 **toujours tentés** (`worthDeepening`, seul `deepen: false` l'interdit), bornés par le seul budget (règle des 30 % retirée). Pas de niveau de plus si le meilleur tour 1 gagne (`skipped level 2: turn 1 wins the fight`) ou si tous les nœuds ont le même tour 1, un seul nœud compris (`unanimous turn 1`) : il ne changerait pas le tour joué.
-- Budget du faisceau depuis sa création : `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`), toujours borné par `bookSearchCap()`. Valeurs : « Budgets d'opérations ». La coupure journalise `operations reserve (book fraction)` ou `(global cap)`. Politique de budget non mesurée en combat.
+- Budget du faisceau depuis sa création : `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`), borné par `bookSearchCap()` ; contrôlé à chaque unité de travail (une par bulbe simulé) et à chaque case de la marche, contre une limite lue à la création (fiche 135 ; avant : toutes les 64 unités). Coupure : `operations reserve (book fraction)` ou `(global cap)`.
 - Garde par parent (`runBeam`) : un niveau suivant s'ouvre si le reste couvre le coût mesuré d'un nœud du niveau précédent × `NODE_COST_MARGIN` = 1,0, puis développe ses parents dans l'ordre tant que le reste couvre le plus cher déjà développé. Arrêté ou coupé en cours, il est gardé sur ses parents complets s'il en a au moins 2 ; sinon le niveau précédent reste.
 - **Duel** (`BookStandoff.ts`) : sur `STANDOFF_WINDOW` = 6 débuts de tour, mes PV n'ont pas baissé, j'ai infligé au moins `STANDOFF_MIN_NET_FRACTION` = 15 % des PV max adverses, et leurs PV ont pourtant baissé de moins de 15 %.
 - En duel : limite létale × (1 + `STANDOFF_ACCEPT_STEP` 0,25 par tour au-delà de la fenêtre), au plus `STANDOFF_ACCEPT_MAX` = 2,0 ; un danger ≥ `STANDOFF_NEVER_EXPOSED` = 2 × mes PV n'est jamais accepté ; poids du danger réduit de `PASSIVE_RISK_STEP` (0,5) par tour de duel. Duel ignoré sous `MIN_LIFE_RATIO_FOR_BOOST` = 50 % de PV.
@@ -194,7 +194,7 @@ Parts de `System.maxOperations` (`OPS_BUDGET`, `src/Toolbox/Budgets.ts`, sauf me
 | Constante | Valeur | Rôle |
 |---|---|---|
 | `SEARCH_GLOBAL` (`SEARCH_GLOBAL_FRACTION`, `ExecutionBudget.ts`) | 0,95 | plafond absolu de toute recherche ; les recherches lisent `searchGlobalCap()`, qui le rend tel quel |
-| `BOOK_END_MARGIN` (opérations) | 100 000 | livre seul (`bookSearchCap()`) : base min(0,95, 1 − 100 000 / max) dès 1 M (0,90 à 1 M ; 0,95 à 2 et 3 M) ; pire tour mesuré 61 958 de dépassement et fin de tour |
+| `BOOK_END_MARGIN` / `BOOK_END_SHARE` | 100 000 / 1/12 | livre seul (`bookSearchCap()`) : 1 − max(100 000, max / 12) / max dès 1 M, au plus 0,95 (0,90 à 1 M ; 0,9167 dès 1,2 M) ; couvre l'écart entre deux contrôles, la fin d'un tour coupé (sélection, journal) et la garde d'exécution (fiche 135 : à 3 M, 100 000 ont laissé dépasser la limite du tour, 55167566 T17) |
 | `BOOK_SEARCH_FRACTION` / `BOOK_DUEL_SEARCH_FRACTION` (`BookBudget.ts`) | 0,95 / 0,95 | faisceau, depuis sa création |
 | `THREAT_MAP` | 0,60 | arrêt de la carte de danger ; carte d'un bulbe : 0,60 + (entrée / max) × (1 − 0,60 / 0,95), au plus 0,95 (`bulbThreatMapFraction` : 0,82 à une entrée de 60 %), son compteur gardant le report hôte du chef |
 | `TARGET_ZONE` | 0,50 | arrêt de la zone visée (journal seulement) |

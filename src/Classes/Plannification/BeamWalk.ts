@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { shapeOf } from "./CombatBook.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -10,7 +10,8 @@ import type { AllyTarget, BeamEnv, SimState } from "./BeamTypes.js"
 
 /**
  * Grille de marche du faisceau et distances à la zone de tir et de soutien (`walkOf`), par environnement. Leur coût est dans les opérations
- * du livre (`[Book] ops`, `BookBudget.guard` à chaque case candidate d'`expandTurn`), pas dans ses unités de travail.
+ * du livre (`[Book] ops`), pas dans ses unités de travail : la grille contrôle le budget (`BookBudget.guard`) avant chaque lecture de case et à
+ * chaque case du parcours (fiche 135).
  */
 interface WalkMemo {
 	readonly grid: WalkGrid
@@ -111,7 +112,7 @@ function supportCells(
 export function walkOf(env: BeamEnv, state: SimState, k: number): WalkField | null {
 	let memo = walkMemos.get(env)
 	if (memo === undefined) {
-		walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id, env.chestZone ?? null), fields: new Map(), states: new WeakMap(), support: null })
+		walkMemos.set(env, memo = { grid: new WalkGrid(env.me.id, env.chestZone ?? null, env.budget), fields: new Map(), states: new WeakMap(), support: null })
 	}
 	const known = memo.states.get(state)
 	if (known !== undefined) return known

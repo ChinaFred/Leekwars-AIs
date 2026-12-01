@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
@@ -28,13 +28,14 @@ export function searchGlobalCap(): number {
 const BOOK_END_MARGIN_FROM = 1000000
 
 /**
- * Plafond du livre (`BookBudget`, poireau comme bulbe) : min(`SEARCH_GLOBAL_FRACTION`, 1 − `OPS_BUDGET.BOOK_END_MARGIN` / maximum) à
- * partir de 1 000 000 d'opérations (0,90 à 1 M ; 0,95 à 2 M et 3 M), sinon, hors jeu ou maximum non fini, `SEARCH_GLOBAL_FRACTION`.
+ * Plafond du livre (`BookBudget`, poireau comme bulbe) : 1 − marge / maximum, au plus `SEARCH_GLOBAL_FRACTION`, à partir de 1 000 000
+ * d'opérations ; marge max(`OPS_BUDGET.BOOK_END_MARGIN` ; maximum × `OPS_BUDGET.BOOK_END_SHARE`) (0,90 à 1 M ; 0,9167 à 2 M et 3 M).
+ * Sous 1 M, hors jeu ou maximum non fini : `SEARCH_GLOBAL_FRACTION`.
  */
 export function bookSearchCap(): number {
 	const maximum = typeof System === "undefined" ? Number.NaN : System.maxOperations
-	return Number.isFinite(maximum) && maximum >= BOOK_END_MARGIN_FROM
-		? Math.min(SEARCH_GLOBAL_FRACTION, 1 - OPS_BUDGET.BOOK_END_MARGIN / maximum) : SEARCH_GLOBAL_FRACTION
+	if (!Number.isFinite(maximum) || maximum < BOOK_END_MARGIN_FROM) return SEARCH_GLOBAL_FRACTION
+	return Math.min(SEARCH_GLOBAL_FRACTION, 1 - Math.max(OPS_BUDGET.BOOK_END_MARGIN, maximum * OPS_BUDGET.BOOK_END_SHARE) / maximum)
 }
 export const EXECUTION_BUDGET_POLICY =
 	"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed"
