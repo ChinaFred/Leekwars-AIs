@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-73 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+77 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -116,6 +116,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [132](132-cout-de-mort-d-un-bulbe.md) | Un bulbe ne meurt plus pour rien : sa mort coûte ce qu'il vaut encore | P1 | Opus | `xhigh` | non | 129, 131 | M | fait |
 | [133](133-valeur-du-second-bulbe.md) | Un deuxième bulbe vaut aussi son soin selon le besoin restant, et son caillou après le bouclier de la cible | P2 | Opus | `xhigh` | non | 124, 309, 132 | S | fait |
 | [134](134-decoupage-des-gros-fichiers-du-livre.md) | Découper les gros fichiers du livre (BookBeam, BookPlanner, CombatBook) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 133 | L | fait |
+| [135](135-garde-de-budget-du-livre.md) | La garde de budget du livre contrôle chaque étape et réserve la fin du tour | P1 | Opus | `xhigh` | non | 134 | M | à faire |
+| [137](137-progres-pese-par-zone.md) | Le progrès en marche est pesé par zone : chaque pas compte vers ce que chaque zone rapporte | P1 | Opus | `xhigh` | non | 126, 312, 135 | M | à faire |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -137,6 +139,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [214](214-deplacement-ennemi-selon-ses-approches.md) | L'ennemi simulé avance selon ses approches observées, pas selon son seul dernier tour | P1 | Opus | `xhigh` | non | 114, 123 | M | fait |
 | [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | fait |
 | [216](216-decoupage-des-gros-fichiers-de-la-carte.md) | Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 215 | M | fait |
+| [217](217-recul-de-l-ennemi-a-mon-approche.md) | L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait | P1 | Opus | `xhigh` | non | 214, 216 | M | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
@@ -155,6 +158,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [311](311-proteine-du-bulbe-et-pt-epargnes.md) | La protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne | P1 | Opus | `high` | non | 308 | S | fait |
 | [312](312-objectif-de-poireautecteur.md) | Poireautecteur reçoit lui aussi un objectif : soigner ou tirer, ses tirs nets des boucliers | P1 | Opus | `xhigh` | non | 308, 311, 302 | M | fait |
 | [313](313-panne-too-much-ops.md) | Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat | P1 | Opus | `max` | non | 304, 309, 132 | M | fait |
+| [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | à faire |
 
 ### Couloir REP — repli gelé
 

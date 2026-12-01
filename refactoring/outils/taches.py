@@ -916,3 +916,16 @@ _apres("215", id="216", slug="decoupage-des-gros-fichiers-de-la-carte", couloir=
 _fiche("117")["prio"] = "P2"
 for _i in ("134", "216"):
 	_fiche(_i)["etat"] = "fait"
+# ---------------------------------------------------------------- J7 (question 21)
+_apres("134", id="135", slug="garde-de-budget-du-livre", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="La garde de budget du livre contrôle chaque étape et réserve la fin du tour",
+	par="Non : même couloir, une fiche à la fois.", dep=["134"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("313", id="136", slug="soin-de-l-allie-dans-le-faisceau", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose",
+	par="Oui pour le développement : couloir EQP, fichiers du faisceau.", dep=["312", "132"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("216", id="217", slug="recul-de-l-ennemi-a-mon-approche", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait",
+	par="Non : même couloir, une fiche à la fois.", dep=["214", "216"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("135", id="137", slug="progres-pese-par-zone", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le progrès en marche est pesé par zone : chaque pas compte vers ce que chaque zone rapporte",
+	par="Non : même couloir, une fiche à la fois.", dep=["126", "312", "135"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

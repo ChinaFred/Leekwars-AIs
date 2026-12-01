@@ -278,6 +278,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+21. ~~Composition de J7 ?~~ **Réponse : « Vas-y »** (1er décembre) : J7 = découpage (134, 216, faits), 135 (garde de budget), 136 (soin de
+    l'allié dans le faisceau, N2), 217 (l'ennemi garde sa distance, N1), 137 (progrès pesé par zone) ; J8 = recalage des bulbes, 120, 119, 117.
+    Déploiement de J7 à demander.
 20. ~~J7 ?~~ **Réponse (1er décembre)** : pas de traduction `.js` ; **découper les gros fichiers** (fiches 134 FSC, 216 ENN, lancées) ; la 117
     (plus de parents) adaptée à chaque poireau : largeur calculée au début du combat (cœurs, catalogue) ou donnée par le profil (niveau
     nommé). Suite de J7 après le découpage : progrès pesé par zone, recalage des valeurs des bulbes, 120, 119, 117, et la cause du
