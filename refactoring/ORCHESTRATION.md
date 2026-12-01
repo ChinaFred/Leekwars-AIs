@@ -104,6 +104,27 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J7 (1er décembre, agent `stratege`)
+
+24 combats (20 seul : 19 V, 1 nul ; 4 d'éleveur, quota du jour atteint : 2 V, 2 D). Adversaires plus faibles qu'en J6.1 (talent moyen en jardin
+232 contre 310) : le bilan est un indice. Nos poireaux inchangés (force 220, agilité 70, 10 PT, 6 PM).
+- Chargement et opérations : 0 erreur de chargement, 0 dépassement (J6.1 : 1), 0 exécution arrêtée (1), 0 panne de temps ; fin de tour de
+  Kassbi médiane 72,0 %, maximum 93,2 % (99,0 %) ; tours de poireau au-delà de 92 % : 15 sur 336 (40 sur 342).
+- N2 (136) : Kassbi blessé hors de portée exacte du soin 18 fois sur 33 (13 sur 25) : pas d'amélioration mesurable sur 4 combats.
+- N1 (217) : avances à découvert pour peu de dégâts 9 sur 255 tours (20 sur 265), suivies d'un coup 4 fois pour 631 PV (17 pour 2 840).
+- 137 : PT de Poireautecteur employés 32,8 % (27,4 %), 0 tour à 0 PT dans le danger (2). Bulbes : 0,75 mort par combat (1,03), PT utiles
+  37,8 % (33,8 %), plus de protéine sur soi (8).
+- Nul 55176457 (Evoleektion, soigneur, 98 PV à la fin) : 41 tours d'aller-retour T24-T64 (avance, 3 étincelles, retour sur 378 à danger 0) ;
+  profondeur 1 sur 48 tours (coût du niveau 1 de 0,2 M à 1,0-1,3 M dès que deux bulbes presque morts deviennent des cibles, T17).
+- Défaites d'éleveur : Poireautecteur entre dans le danger pour soigner (55176520 T4, 55176524 T12), puis meurt bloqué ; Kassbi seul ensuite.
+
+Failles : (F1) **à score égal, le départage par le danger fait reculer Kassbi après ses tirs, même en duel** (risque ×0) : le progrès ne
+compte que sur une étape sans dégâts (`BookObjective`, `o.damage > 0 ? 0 : progress`), `betterStep` départage par le danger ; alternative :
+compter le progrès vers les zones de tir (137) aussi sur l'étape qui tire. (F2) **attrait binaire du soigneur** : crédit de 136 nul hors de
+sa zone, sans gradient ; alternative : une zone « soin reçu » dans la marche de Kassbi (≈ 24 points, 0,94 × min(PV manquants, 51) × 0,5),
+qui suppose F1. (F3, garde) **coût du niveau 1 qui triple avec des cibles presque mortes** (9e décile du nœud 1,13 M contre 0,49 M) :
+mesurer le coût par cible, puis borne chiffrée.
+
 ## Analyse des combats de J6.1 (1er décembre, agent `stratege`)
 
 27 combats (23 seul : 19 V, 4 D dont 3 contre SpaceGame à 920-930 ; 4 d'éleveur : 3 V, 1 D). Corrigé par le talent : 19 pour 19,0 attendus.
