@@ -6,7 +6,7 @@ globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, REL
 const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { advanceTowardMe, stayStill, nearestKnownOf, shieldAt } = await import("../dist/Classes/Plannification/BookEnemyModel.js")
-const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookShieldReading.js")
 const { TURN_WEIGHTS, FLEE_NO_SHOT_WEIGHT, HIT_LOSS_FRACTION } = await import("../dist/Classes/Plannification/BeamTypes.js")
 const { penalizeFleeNoShot } = await import("../dist/Classes/Plannification/BookBeam.js")
 const { expandTurn } = await import("../dist/Classes/Plannification/BeamExpand.js")
@@ -2616,7 +2616,7 @@ test("enemy heal (fiche 113): against a full-life healer the repeated poke is wo
 // Journal `[Book] unchosen with more damage` : le choix se fait sur le total de l'enchaînement, pas sur le score d'étape (avant : « lower
 // score (94.0 < 2.5) », inégalité fausse). Plan écarté qui ouvre un nœud du faisceau : son total ; sinon, son score d'étape.
 test("enemy heal (fiche 113): the unchosen line compares chain totals, or says the plan was not kept in the beam", async () => {
-	const { unchosen } = await import("../dist/Classes/Plannification/BookPlanner.js")
+	const { unchosen } = await import("../dist/Classes/Plannification/BookJournal.js")
 	const w = pokeWorld()
 	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
 	const line = (beam) => unchosen(run.result.best, beam, run.trace, run.catalog.book.items, w.me.mp)

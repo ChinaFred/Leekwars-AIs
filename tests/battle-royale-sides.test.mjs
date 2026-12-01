@@ -10,7 +10,7 @@ import { captureLines, installGlobals, makeTurnWorld, withNetwork } from "./help
 installGlobals()
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, ABSOLUTE_SHIELD: 3, RELATIVE_SHIELD: 4, POISON: 5, BUFF_STRENGTH: 6, BUFF_MP: 7 }
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
-const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { shieldReadingOf } = await import("../dist/Classes/Plannification/BookShieldReading.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const profiles = await import("../dist/Team/TeamProfiles.js")

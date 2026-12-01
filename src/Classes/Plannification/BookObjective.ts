@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -101,7 +101,7 @@ export interface BookObjective {
 	 * exposition ; `rate` : fraction de la case (`TurnOutcome.rate`, apprise par ennemi), absente : celle de l'objectif (`objectiveOf`). Ses
 	 * lecteurs la plafonnent à mes PV (fiche 131, `TurnOutcome.lossCap`).
 	 * Seule fonction de la perte attendue (le score l'écrit en ligne) ; ses lecteurs : le terme de défense du score, les dégâts encaissés par
-	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`) et le collatéral de mes amis (`BookPlanner.collateralOf`). Mes PV au tour simulé
+	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`) et le collatéral de mes amis (`BookEntities.collateralOf`). Mes PV au tour simulé
 	 * suivant lisent la perte quand l'ennemi tire (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
 	 */
 	expectedLoss(exposed: number, rate?: number): number
@@ -152,7 +152,7 @@ export interface PlanWeights {
 }
 
 /**
- * Ce que vaut ma vie dans le coût d'un tour mortel, quand elle a un prix (fiche 132 : un bulbe, `BookPlanner.ts`, `bulbLifeValue`) ; sans
+ * Ce que vaut ma vie dans le coût d'un tour mortel, quand elle a un prix (fiche 132 : un bulbe, `BookEntities.ts`, `bulbLifeValue`) ; sans
  * lui (un poireau), `LETHAL_PENALTY` + l'excès de l'exposition.
  */
 export interface LifeValue {

@@ -3,7 +3,8 @@ import test from "node:test"
 import { existsSync } from "node:fs"
 
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, RAW_BUFF_TP: 32, RAW_BUFF_STRENGTH: 38 }
-const { planBeam, planWithBook, unchosen } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { planBeam, planWithBook } = await import("../dist/Classes/Plannification/BookPlanner.js")
+const { unchosen } = await import("../dist/Classes/Plannification/BookJournal.js")
 const { StandoffTracker, STANDOFF_WINDOW, STANDOFF_MIN_NET_FRACTION, STANDOFF_ACCEPT_MAX } = await import("../dist/Classes/Plannification/BookStandoff.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")

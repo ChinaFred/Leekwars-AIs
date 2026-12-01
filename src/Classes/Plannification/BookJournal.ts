@@ -1,0 +1,152 @@
+// @version:5.8
+// file version: 1
+import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
+import { isSummon } from "../Context/Targets.js"
+import type { EnemyPart } from "../Context/ThreatMap.js"
+import { type BeamNode, type BeamResult, type BeamTrace, REFINE_KEEP, type SimState, type SummonEnv, type TurnStep } from "./BeamTypes.js"
+import type { SummonValue } from "./BookSummonValue.js"
+import type { Catalog } from "./BookCatalog.js"
+import type { BookObjective } from "./BookObjective.js"
+import type { TacticalContext } from "./TacticalTypes.js"
+
+/** Journal du livre : enchaînements (`describe`), invocation, danger par ennemi, prévision du tour 2 et étapes non choisies (`unchosen`). */
+
+export function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
+	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). `allies h (-p)` : PV que
+	// mes coups de zone retirent à mes entités amies et leur prix retranché du score (fiche 128). ` won` après le
+	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
+	const namesOf = (combo: TurnStep["combo"]): string =>
+		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
+	return node.steps.map((step) => {
+		// Suite : `flame+spark>#2 puis magnum>#3` (la cible achevée, puis la cible de la suite).
+		const follow = step.follow === null ? "" : `>#${step.target?.enemy.id ?? "-"} puis ${namesOf(step.follow.combo)}>#${step.follow.target.enemy.id}`
+		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}` +
+			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
+			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
+			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
+				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.outcome.allyBoost ?? 0).toFixed(1)}` : ""}` +
+			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
+			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
+			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}]`
+	}).join(" ")
+}
+
+/** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou, leurre par tour de bulbe, avec mes poids)`. */
+function bulbValueText(value: SummonValue): string {
+	return `bulb ${value.total.toFixed(1)} (${value.turns.toFixed(2)} x ${value.perTurn.toFixed(1)}: heal ${value.heal.toFixed(1)}, ` +
+		`boost ${value.boost.toFixed(1)}, pebble ${value.pebble.toFixed(1)}, decoy ${value.decoy.toFixed(1)})`
+}
+
+/**
+ * Danger de la case finale du plan retenu, ennemi par ennemi (relevé de la perte attendue, fiche 116) : part de chaque ennemi (`partsAt`),
+ * poireau ou invocation (`Entity.summoned`, classe `Bulb`), puis le danger retenu (`TurnStep.danger` : parts des morts retirées, coffres
+ * compris), l'exposition (`TurnOutcome.exposed`, sous mes boucliers) et la perte attendue (`expectedLoss`, à la fraction apprise de la case,
+ * `TurnOutcome.rate`, au plus mes PV : `TurnOutcome.lossCap`). Le jeu ne nomme pas l'auteur d'un coup instantané
+ * (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se relèvent hors ligne, dans `fight.json`.
+ */
+export function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: readonly Entity[], objective: BookObjective): string {
+	const shares = parts.map((part) => {
+		const enemy = living.find((entity) => entity.id === part.enemyId)
+		const kind = enemy !== undefined && (enemy.summoned === true || isSummon(enemy)) ? "summon" : "leek"
+		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}`
+	})
+	return `[Book] danger by enemy at ${step.finalCell.id}: ${shares.length === 0 ? "none" : shares.join(", ")}; ` +
+		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, ` +
+		`loss ${(step.outcome.lossCap ?? objective.expectedLoss(step.outcome.exposed, step.outcome.rate)).toFixed(1)}`
+}
+
+/**
+ * Diagnostic de l'invocation (une ligne par tour, puce d'invocation équipée) : pourquoi elle n'était pas candidate (cooldown, PT,
+ * limite de l'équipe, bulbe non modélisé), sinon la meilleure étape candidate du tour 1 et le nombre d'enchaînements du faisceau
+ * qui l'ouvrent.
+ */
+export function summonLine(
+	summon: SummonEnv, limit: number, notes: readonly string[], root: SimState, result: BeamResult, trace: BeamTrace, items: Catalog["book"]["items"]
+): string {
+	const parts = [...notes]
+	for (const { chip, chipIdx } of summon.options) {
+		const cooldown = root.cooldowns[chipIdx]!
+		let status: string
+		if (cooldown > 0) status = Number.isFinite(cooldown) ? `cooldown ${cooldown}` : "used (once per fight)"
+		else if (chip.cost > root.tp) status = `tp ${root.tp} < cost ${chip.cost}`
+		else if (summon.slots <= 0) status = `team summons at the limit (${limit})`
+		else {
+			let best: TurnStep | null = null
+			for (const step of trace.candidates) if (step.summon?.chip === chip && (best === null || step.score > best.score)) best = step
+			const inBeam = result.beam.filter((node) => node.steps[0]?.summon?.chip === chip).length
+			status = best === null ? "no candidate (no valid cell from a refined final cell)"
+				: `best candidate ${describe({ state: root, score: best.score, steps: [best], key: "", group: "" }, items)}, in beam ${inBeam}/${result.beam.length}`
+		}
+		parts.push(`${chip.name}: ${status}`)
+	}
+	return `[Book] summon: ${parts.join("; ")}; my bulbs ${summon.rootBulbs}, team slots ${summon.slots}`
+}
+
+/**
+ * Prévision du danger du tour 2 simulé de l'enchaînement retenu (fiche 114), par entité : le module est partagé par le poireau et ses
+ * bulbes. Case finale de cette étape, danger que le faisceau lui donne (`TurnStep.danger` : carte, coffres compris, sans la part des
+ * ennemis que l'enchaînement tue), ennemis morts dans l'état d'après ce tour 2. Relue au tour suivant de la même entité, puis oubliée ;
+ * aucune décision ne la lit.
+ */
+interface Forecast { readonly turn: number; readonly cell: Cell; readonly danger: number; readonly kills: readonly number[] }
+const forecasts = new Map<number, Forecast>()
+
+/** Garde la prévision du tour 2 simulé de `node` pour l'entité `id` ; rien si l'enchaînement n'a qu'un tour. */
+export function noteForecast(id: number, node: BeamNode): void {
+	const second = node.steps[1]
+	if (second === undefined) return
+	const after = node.steps[2]?.plan.state ?? node.state
+	const kills = after.enemies.filter((enemy) => !(enemy.life > 0)).map((enemy) => enemy.enemy.id)
+	forecasts.set(id, { turn: Fight.turn, cell: second.finalCell, danger: second.danger, kills })
+}
+
+/**
+ * Prévision du tour précédent de l'entité `id` relue sur la carte de son tour (`ThreatMap.dangerAt`, coffres compris comme le danger du
+ * faisceau) : ligne `[Book] turn-2 forecast`, puis oubliée. Une prévision plus ancienne est oubliée sans ligne ; une carte absente, d'une
+ * autre entité ou d'un autre tour, ou une case hors de la carte, n'a pas de valeur réelle.
+ */
+export function checkForecast(id: number, threat: TacticalContext["threat"]): void {
+	const forecast = forecasts.get(id)
+	if (forecast === undefined) return
+	forecasts.delete(id)
+	if (forecast.turn !== Fight.turn - 1) return
+	log(() => {
+		const map = threat !== null && threat !== undefined && threat.entityId === id && threat.turn === Fight.turn ? threat : null
+		const actual = map === null ? null : map.dangerAt(forecast.cell)
+		const kills = forecast.kills.length === 0 ? "none" : forecast.kills.map((enemy) => `#${enemy}`).join(" ")
+		const error = actual === null ? 0 : actual - forecast.danger
+		return `[Book] turn-2 forecast of turn ${forecast.turn} at cell ${forecast.cell.id}: predicted ${forecast.danger.toFixed(1)}, ` +
+			(map === null ? "actual unknown (no threat map of this turn)" : actual === null ? "actual unknown (cell not on this turn's map)"
+				: `actual ${actual.toFixed(1)}, error ${error >= 0 ? "+" : ""}${error.toFixed(1)}`) +
+			` (chests in both; enemies the chain kills by then: ${kills})`
+	}, LOG_CONTEXT.PLANNING)
+}
+
+/**
+ * Diagnostic : le meilleur plan du tour 1 NON retenu qui inflige plus que le plan choisi (tour 1 du nœud `node`), son danger final et
+ * pourquoi il n'a pas été retenu : létal avec la limite appliquée (pas de case de repli moins dangereuse à portée de PM, groupe hors des
+ * `REFINE_KEEP` meilleurs donc sans repli essayé), ou les totaux d'enchaînement (le choix se fait sur eux, pas sur le score d'étape) :
+ * celui du meilleur nœud du faisceau que le plan écarté ouvre, sinon son score d'étape, plan non gardé au faisceau.
+ */
+export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamTrace, items: Catalog["book"]["items"], mp: number): string {
+	const chosen = node.steps[0]!
+	let alt: TurnStep | null = null
+	for (const step of trace.candidates) {
+		if (step.key === chosen.key || !(step.outcome.damage > chosen.outcome.damage + 1e-9)) continue
+		if (alt === null || step.outcome.damage > alt.outcome.damage || (step.outcome.damage === alt.outcome.damage && step.score > alt.score)) alt = step
+	}
+	if (alt === null) return "[Book] unchosen with more damage: none"
+	const record = trace.groups.get(alt.group)
+	const key = alt.key
+	const opened = beam.find((other) => other.steps[0]?.key === key)
+	const total = node.score.toFixed(1)
+	const reason = alt.lethal
+		? `lethal (danger ${alt.danger.toFixed(1)} >= limit ${alt.limit.toFixed(1)})` + (record === undefined
+			? `; group outside the ${REFINE_KEEP} best: no retreat tried`
+			: !trace.retreat ? "; retreat disabled (no MP or hiding not allowed)"
+			: record.retreat === null ? `; no cell with a lower danger within ${mp} MP (farthest reached: ${record.reachedMp} MP)` : "")
+		: (chosen.outcome.won ? "the chosen turn wins the fight; " : "") + (opened === undefined
+			? `not kept in the beam (step score ${alt.score.toFixed(1)}; chosen: step score ${chosen.score.toFixed(1)}, chain total ${total})`
+			: `chain total ${opened.score.toFixed(1)} ${opened.score < node.score ? "<" : "vs"} ${total}`)
+	return `[Book] unchosen with more damage: ${describe({ state: chosen.plan.state, score: alt.score, steps: [alt], key: "", group: "" }, items)} reason: ${reason}`
+}

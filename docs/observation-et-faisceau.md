@@ -108,8 +108,8 @@ Ces lignes sont ce que lit `python LWGarden/src/FightSummary.py --fight <id> --t
 ## 2. Construction du faisceau et choix du plan
 
 Le « faisceau » (beam) est une recherche qui garde seulement les 5 meilleures suites d'actions à chaque niveau, au lieu
-d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `BookBeam.ts` (recherche, ses étapes dans `Beam*.ts`),
-`BookObjective.ts` (score), `CombatBook.ts` (table de combos).
+d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; entités, boucliers, journal et plan dans `BookEntities.ts`,
+`BookShieldReading.ts`, `BookJournal.ts`, `BookToPlan.ts`), `BookBeam.ts` (recherche, ses étapes dans `Beam*.ts`), `BookObjective.ts` (score), `CombatBook.ts` (table de combos).
 
 ### Préparation
 

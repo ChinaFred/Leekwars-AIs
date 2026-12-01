@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
@@ -51,7 +51,7 @@ export interface ShieldCast {
 	readonly parts: readonly ShieldPart[]
 }
 
-/** Boucliers d'un ennemi lus au tour réel (`BookPlanner.shieldReadingOf`, une fois par recherche) : valeurs en direct, effets, relances. */
+/** Boucliers d'un ennemi lus au tour réel (`BookShieldReading.shieldReadingOf`, une fois par recherche) : valeurs en direct, effets, relances. */
 export interface ShieldReading {
 	readonly relative: number
 	readonly absolute: number

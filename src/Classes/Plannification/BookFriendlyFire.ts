@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { AreaOffset, areaFactor, areaOffsets, infoOf } from "../Context/ShotPlan.js"
 import { BookItem, Shield, Stats, bookItemOf, castsNet } from "./CombatBook.js"
 
@@ -25,7 +25,7 @@ export interface FriendBody {
 	readonly shield: Shield
 	/**
 	 * Prix d'un PV perdu, en points de mon score : poids du soin d'un allié du profil pour un poireau (`PlanWeights.allyHeal`), valeur moyenne
-	 * du bulbe (`summonValue`, mes poids) divisée par ses PV pour un bulbe (`BookPlanner.ts`, `friendsOf`).
+	 * du bulbe (`summonValue`, mes poids) divisée par ses PV pour un bulbe (`BookEntities.ts`, `friendsOf`).
 	 */
 	readonly price: number
 }

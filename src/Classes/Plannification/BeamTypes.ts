@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
@@ -191,7 +191,7 @@ export interface BeamEnv {
 	readonly catalog: Catalog
 	readonly objective: BookObjective
 	/**
-	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookPlanner.ts`, `bulbLifeValue`) : un tour mortel coûte `deathCost(objective,
+	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookEntities.ts`, `bulbLifeValue`) : un tour mortel coûte `deathCost(objective,
 	 * excès, death)` au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
 	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : `LETHAL_PENALTY` + excès à chaque tour mortel.
 	 */
@@ -277,7 +277,7 @@ export interface BeamEnv {
 	readonly allies?: readonly AllyTarget[]
 	/**
 	 * Soutiens vers qui ma marche mène aussi (zone de soutien de `walkOf`, fiches 126 et 130) : les soins d'allié que le tour 1 sait noter
-	 * (`allyAidsOf`, recharges ignorées), si mon profil note le soin d'allié (`BookPlanner.ts`, `needyAids`). Vide ou absent : la zone de tir seule.
+	 * (`allyAidsOf`, recharges ignorées), si mon profil note le soin d'allié (`BookEntities.ts`, `needyAids`). Vide ou absent : la zone de tir seule.
 	 */
 	readonly needy?: readonly AllyAid[]
 	/**
@@ -292,7 +292,7 @@ export interface BeamEnv {
 	 */
 	readonly friends?: { readonly fire: FriendlyFire; readonly bodies: readonly FriendBody[] }
 	/**
-	 * Écart à mes entités amies (fiche 308, `BookPlanner.collateralOf`) : perte attendue, en points de mon score, des PV que les coups de zone des
+	 * Écart à mes entités amies (fiche 308, `BookEntities.collateralOf`) : perte attendue, en points de mon score, des PV que les coups de zone des
 	 * ennemis qui me visent sur cette case ôteraient à mes entités amies (`ThreatMap.collateralAt`, carte du tour réel) ; retranchée du score
 	 * d'une étape du tour joué qui ne gagne pas. Absente : non comptée.
 	 */
