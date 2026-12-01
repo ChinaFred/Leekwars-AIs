@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 84
+// file version: 85
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -35,7 +35,7 @@ import type { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { TACTICAL_LIMITS, type TacticalContext, type TacticalPlan } from "./TacticalTypes.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
-import { alliesOf, bookTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
+import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, noteForecast, summonLine, unchosen } from "./BookJournal.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
@@ -473,8 +473,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	const allies = alliesOf(me, options.allies, profile.allowHealing)
+	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141) : cibles des soutiens du tour 1 avec les poireaux alliés.
+	const bulbTargets = bulbAidTargets(me, catalog)
+	const aidTargets = bulbTargets.length === 0 ? allies : [...allies, ...bulbTargets]
 	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
-	const needy = needyAids(me, catalog, allies, profile.weights)
+	const needy = needyAids(me, catalog, aidTargets, profile.weights)
 	// Objectif de soin ou de boost du bulbe (fiche 308) : sa marche vise la zone d'où sa puce atteint l'allié nommé (`walkOf`).
 	const orderedAlly = order === undefined || order.chip === null ? undefined : allies.find((ally) => ally.entity.id === order.target)
 	// Poireaux alliés soigneurs (fiche 136) : leurs puces, sagesse et zone lues une fois par recherche ; leur soin me revient après mes tours simulés.
@@ -517,7 +520,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
-		allies, ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
+		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
 		...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
 		...(collateral === null ? {} : { collateral }),
 		...(order === undefined ? {} : {

@@ -118,3 +118,11 @@ test("enemies: no ferocity on itself, drip heals it from a cell 2 away (zone fac
 	assert.ok(Math.abs(drip - 42.5 * 0.6) < 1e-9, `drip: ${drip}`)
 	assert.equal(healModelOf([chipOf("cure")], 0).heal, 42 / 2, "cure (cooldown 2) as before: half of 42 per turn")
 })
+
+test("whip (BUFF_TP 0.6-0.7, targets 22) gives my bulb 1 TP, rounded as the engine (`EffectBuffTP`), and nothing to a leek", () => {
+	resetBookCache()
+	const whip = chipOf("whip")
+	assert.deepEqual(boostItemsOf(whip, 0, reach.allyBits(true)).map(({ stat, gain, turns }) => ({ stat, gain, turns })), [{ stat: "tp", gain: 1, turns: 2 }])
+	assert.deepEqual(boostItemsOf(whip, 0, reach.allyBits(false)), [])
+	assert.deepEqual(boostItemsOf(whip, 0), [], "nor on me")
+})

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
@@ -287,6 +287,11 @@ export interface BeamEnv {
 	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
 	 */
 	readonly allies?: readonly AllyTarget[]
+	/**
+	 * Cibles des soutiens d'allié du tour 1 (fiche 141) : `allies`, puis mes bulbes vivants à PV manquants 0 (aucun soin de bulbe), qui
+	 * reçoivent les boosts réservés aux invocations (`reservedForSummons` : Férocité, Fouet, cibles 22). Absent : `allies`.
+	 */
+	readonly aidTargets?: readonly AllyTarget[]
 	/**
 	 * Aides vers qui ma marche mène aussi (une zone de soutien par allié dans `walkOf`, fiches 126, 130 et 137) : les soins et boosts d'allié que
 	 * le tour 1 sait noter (`allyAidsOf`, recharges ignorées), chacun si mon profil note son terme (`BookEntities.ts`, `needyAids`). Vide ou

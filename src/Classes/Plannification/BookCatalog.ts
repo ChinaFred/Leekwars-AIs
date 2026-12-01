@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featureSum, featuresOf, infoOf, isAgilityBoostType, isMpBoostType,
@@ -30,7 +30,7 @@ export interface ShieldBuff { readonly absolute: number; readonly relative: numb
 export interface BoostItem {
 	readonly chip: Chip
 	readonly stat: Buff["stat"]
-	/** Force, PT ou PM (par tour d'effet, entiers) ou agilité ajoutés. */
+	/** Force, PT ou PM (par tour d'effet, entiers : PT arrondis comme le moteur, PM tronqués) ou agilité ajoutés. */
 	readonly gain: number
 	/** Durée de l'effet en tours, le tour du lancer compris : PARAMÈTRE non vérifié en combat (`docs/strategies.md`, « Limites connues »). */
 	readonly turns: number
@@ -67,6 +67,14 @@ export interface AidReach { readonly heal: number; readonly boosts: readonly Boo
  */
 export interface AidItem { readonly chip: Chip; readonly cost: number; readonly leek: AidReach; readonly summon: AidReach }
 
+/**
+ * Boost réservé aux invocations (fiche 141) : la puce apporte un boost à une invocation alliée et rien à un poireau allié (Férocité, Fouet :
+ * cibles 22). Seuls ceux-là vont sur mes bulbes ; un boost qu'un poireau peut aussi recevoir (protéine) n'y va pas (question à l'éleveur).
+ */
+export function reservedForSummons(aid: AidItem): boolean {
+	return aid.summon.boosts.length > 0 && aid.leek.boosts.length === 0 && aid.leek.heal === 0
+}
+
 export interface Catalog {
 	readonly book: CombatBook
 	/** Toutes mes puces (sans doublon) : l'indice sert aux tableaux de cooldowns. */
@@ -100,7 +108,9 @@ export function boostItemsOf(chip: Chip, science: number, bits = SELF_LEEK): Boo
 	const tp = tpBoostOf(chip, science, bits)
 	const agility = agilityBoostOf(chip, science, bits)
 	if (strength > 0) boosts.push({ chip, stat: "strength", gain: strength, turns: Math.max(1, strengthBoostTurns(chip, bits)), cost: chip.cost })
-	if (tp > 0) boosts.push({ chip, stat: "tp", gain: Math.floor(tp), turns: Math.max(1, tpBoostTurns(chip, bits)), cost: chip.cost })
+	// PT arrondis au plus proche, comme le moteur (`EffectBuffTP`, `EffectRawBuffTP`) : Fouet (0,6 à 0,7) donne 1 PT (fiche 141).
+	const tpGain = Math.round(tp)
+	if (tpGain >= 1) boosts.push({ chip, stat: "tp", gain: tpGain, turns: Math.max(1, tpBoostTurns(chip, bits)), cost: chip.cost })
 	const mp = Math.floor(mpBoostOf(chip, science, bits))
 	if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip, bits)), cost: chip.cost })
 	const resistance = resistanceBoostOf(chip, bits)

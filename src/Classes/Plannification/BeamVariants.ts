@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 4
-import type { BoostItem, Buff, Catalog, SupportItem } from "./BookCatalog.js"
+// file version: 5
+import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
 import { allyBoostValue } from "./AllySupport.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
 	type AllyAid, type AllyTarget, type BeamEnv, IDLE_BOOST_SHOT_WEIGHT, type PreparedVariant, type SimEnemy, type SimState, type Variant
 } from "./BeamTypes.js"
@@ -15,18 +16,23 @@ import { wisdomOf } from "./BeamFacts.js"
  * (`allyAidsOf`).
  */
 
+/** Rien pour cet allié (un bulbe et une puce non réservée aux invocations). */
+const NO_AID: AidReach = { heal: 0, boosts: [] }
+
 /**
  * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur × allié blessé, puis puce de
  * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`) ; soin et boosts : ce que la puce lui apporte selon sa sorte, poireau
- * ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141). Un bouclier d'allié n'est pas une option. `ready` : puce prête ;
- * `permitted` : soutien gardé (zone de soutien de la marche : soins seuls). Légalité depuis la case : `canCastFrom`, à l'appelant.
+ * ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141) ; mon bulbe : boosts réservés aux invocations seuls. Un bouclier d'allié
+ * n'est pas une option. `ready` : puce prête ; `permitted` : soutien gardé (zone de soutien de la marche : soins seuls). Légalité depuis la
+ * case : `canCastFrom`, à l'appelant.
  */
 export function allyAidsOf(
 	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
 	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean
 ): AllyAid[] {
 	const aids: AllyAid[] = []
-	const reachOf = (aid: Catalog["aids"][number], ally: AllyTarget) => ally.entity.summoned === true ? aid.summon : aid.leek
+	// Un bulbe ne reçoit que les boosts réservés aux invocations (`reservedForSummons`), jamais un soin.
+	const reachOf = (aid: Catalog["aids"][number], ally: AllyTarget) => !isAllySummon(ally.entity) ? aid.leek : reservedForSummons(aid) ? aid.summon : NO_AID
 	for (const aid of catalog.aids) {
 		if (!ready(aid.chip)) continue
 		for (const ally of allies) {

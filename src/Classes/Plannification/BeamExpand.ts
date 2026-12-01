@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -194,8 +194,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// allié, valeur > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et
 	// soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée
 	// par sa survie, `AllySupport.ts`).
-	const allyOptions: AllyAid[] = k === 0 && env.allies !== undefined && env.allies.length > 0
-		? allyAidsOf(env.catalog, env.allies, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
+	const aidTargets = env.aidTargets ?? env.allies
+	const allyOptions: AllyAid[] = k === 0 && aidTargets !== undefined && aidTargets.length > 0
+		? allyAidsOf(env.catalog, aidTargets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
 			() => true)
 		: []
 	const allyGroups = new Map<string, Group>()

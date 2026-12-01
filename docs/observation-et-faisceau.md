@@ -180,7 +180,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
    seule zone : ses pas). Une zone de tir par ennemi visé vivant (fiche 140) : cases d'où un item du livre (recharges et PT ignorés) le touche, comme
    la lecture de la table (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel sur lui (items prêts, boucliers), plafonné à ses PV, prime de mise à mort comprise.
-   Une zone de soutien par poireau allié (`BeamEnv.needy`) : cases d'où une aide notée au tour 1 (soin pur s'il est blessé, boost de gain positif)
+   Une zone de soutien par allié (`BeamEnv.needy`, `aidTargets` : poireau, ou mon bulbe pour un boost réservé aux invocations, fiche 141) : cases d'où une aide notée au tour 1 (soin pur s'il est blessé, boost de gain positif)
    se lance sur lui (`castsAt`), l'allié à sa case réelle ; valeur : sa meilleure aide. Blessé au tour réel, une zone « soin reçu » par allié soigneur (fiche 314, `healedZone`) : cases où l'un de ses soins prêts après ce tour simulé m'atteint (`AllyHealer.reach`, règle et mémoire de `allyHealAfter`) ; valeur : 0,94 × min(manquants au tour réel, son plus fort soin) × `selfHeal`.
    Un tir ne comptant que les pas d'après sa case de tir, elle ne départage pas deux cases de tir. Objectif de soin ou de boost (fiches 308, 312) : au tour joué, la seule zone d'où sa puce atteint l'allié. Un parcours en largeur par zone, paresseux, sur le terrain du tour réel (obstacles, entités à
    leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127 ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case
