@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 73
+// file version: 74
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -1038,7 +1038,8 @@ export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamT
 /**
  * Tours simulés après le tour 1 du meilleur enchaînement : leur nombre, la première arme qu'ils utilisent (suite comprise) et, pour
  * chacun, ses dégâts prévus (suite comprise), sa force (base, boosts actifs dont ceux de mes bulbes simulés, boosts lancés) et les
- * caractéristiques que je m'y booste moi-même (`own` : mes boosts lancés à ce tour ou avant, durée le tour du lancer compris, fiche 308) :
+ * caractéristiques que je m'y booste moi-même (`own` : mes boosts lancés à ce tour ou avant, durée le tour du lancer compris, fiche 308), ses
+ * PT (`tp` : début de tour + boost de PT lancé) et les boosts que je m'y lance (`cast` : caractéristique, coût en PT ; fiche 311) :
  * `TacticalPlan.later`.
  */
 function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<TacticalPlan["later"]> {
@@ -1049,7 +1050,11 @@ function laterOf(catalog: Catalog, steps: readonly TurnStep[]): NonNullable<Tact
 		for (const buff of step.plan.variant.buffs) if (buff.stat === "strength") strength += buff.value
 		const own = new Set<Buff["stat"]>()
 		for (let j = 0; j <= i + 1; j++) for (const boost of steps[j]!.boosts) if (boost.turns > i + 1 - j) own.add(boost.stat)
-		return { damage: step.outcome.damage, strength, ...(own.size === 0 ? {} : { own: [...own] }) }
+		const cast = step.boosts.map((boost) => ({ stat: boost.stat, cost: boost.cost }))
+		return {
+			damage: step.outcome.damage, strength, tp: step.plan.state.tp + step.tpGain,
+			...(own.size === 0 ? {} : { own: [...own] }), ...(cast.length === 0 ? {} : { cast })
+		}
 	})
 	for (const step of steps.slice(1)) {
 		const index = [...step.combo.items, ...(step.follow?.combo.items ?? [])].find((i) => items[i]!.isWeapon)

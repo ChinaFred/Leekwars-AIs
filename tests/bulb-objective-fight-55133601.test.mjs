@@ -12,14 +12,16 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // (`scripts/bench/` : état reconstruit de `fight.json` archivé, vrai `turn()` de Kassbi et l'IA que `me.summon` donne à ses bulbes) avec le
 // build testé (`dist/`). Table des items du combat : `data/items-55133601.json`, extraite de la table publique du jeu (`/api/chip/get-all`,
 // `/api/weapon/get-all`, `/api/summon/get-templates`). Tour du bulbe #12 à la manche 40 : le plan de Kassbi se lance sa propre protéine à son
-// tour suivant. Combat et build de départ (a44b1be) : le bulbe lançait la sienne sur Kassbi (72,8, empilement supposé). Après : sa protéine ne
-// vaut rien ce tour-là ; son objectif est le bandage de Kassbi blessé (2 x 31,6 = 63,2) et il le lance.
+// tour suivant (3 PT sur 12, 278,5 dégâts prévus). Combat et build de départ (a44b1be) : le bulbe lançait la sienne sur Kassbi (72,8, empilement
+// supposé). Fiche 308 : sa protéine ne valait rien ce tour-là ; son objectif était le bandage de Kassbi blessé (2 x 31,6 = 63,2). Fiche 311
+// (réécrit, décision de l'éleveur, question 17 : compter les PT épargnés) : sans empilement, elle vaut les 3 PT qu'elle épargne à Kassbi,
+// 0,88 x 278,5 / 12 x 3 = 61,3, plus le modèle de contact au 2e tour couvert : 80,6, devant le bandage ; le bulbe la lance sur Kassbi.
 const fight = readFight("55133601")
 const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
 const itemsFile = fileURLToPath(new URL("./data/items-55133601.json", import.meta.url))
 const BULB_TURN = 1590
 
-test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb's objective is his bandage, and it casts it (fiche 308)", async () => {
+test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb's protein is worth the PT it saves him (fiches 308, 311)", async () => {
 	const real = fight.turns.find((turn) => turn.start === BULB_TURN)
 	assert.ok(real.lines.some((line) => line.startsWith("[Book] chosen:") && line.includes("ally boost:protein>#0 72.8")), "the fight: protein on Kassbi")
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === kassbi.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
@@ -52,7 +54,8 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 	assert.ok(found !== null, "the bulb turn is replayed")
 	assert.deepEqual([found.entity, found.round], [12, 40])
 	assert.ok(found.planned?.[0]?.own?.includes("strength"), `Kassbi's plan boosts his strength at his next turn: ${JSON.stringify(found.planned)}`)
-	assert.ok(found.lines.includes("[Team] objective #12: heal:bandage #0 value 63.2"), found.lines.join("\n"))
+	assert.deepEqual(found.planned[0].cast, [{ stat: "strength", cost: 3 }], "he casts it at that turn: 3 PT")
+	assert.ok(found.lines.includes("[Team] objective #12: boost:protein #0 value 121.0"), found.lines.join("\n"))
 	const chosen = found.lines.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(found.lines.join("\n"))
-	assert.match(chosen, / ally heal:bandage>#0 31\.6 /, "the bandage on Kassbi, not the protein")
+	assert.match(chosen, / ally boost:protein>#0 80\.6 /, "the protein on Kassbi, at the value of the PT it saves him")
 })

@@ -10,7 +10,7 @@ depend_de: [308]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 311 · La protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne
 
