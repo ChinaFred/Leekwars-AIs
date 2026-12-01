@@ -10,13 +10,13 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 
 `observeTurn` (`src/Brain/TurnObservation.ts`) s'exécute au début du tour, avant toute décision. Ordre des étapes :
 
-1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory`) note les armes et puces qu'il vient de montrer, sa posture, le dernier coup qu'il m'a porté et le cumul des dégâts qui lui sont attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
+1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, le dernier coup qu'il m'a porté et le cumul des dégâts qui lui sont attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
    mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible). **Perte de la phase adverse** (fiche 116) : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale, sous mes boucliers (`endMyTurn`) ;
    au début du suivant, les PV perdus (nets des soins reçus, sans les ticks de mes poisons d'avant) lui sont rendus au prorata des annonces des vivants : une phase, et un tir si sa part est positive (`observeLosses`, `EnemyProfile.lossFraction`). Voir « Mémoire de l'adversaire ».
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.
 3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
-4. **Carte de danger** : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
+4. **Carte de danger** (`ThreatMap.ts` et ses modules, README) : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
    puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur `currentCooldownOf`
    ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours en largeur de plus) ; le
    danger des coffres s'y ajoute (« Carte de danger »). Un item multiplié par le nombre de cibles lit les entités et coffres à leur case

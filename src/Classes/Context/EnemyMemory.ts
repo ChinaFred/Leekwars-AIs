@@ -1,103 +1,39 @@
 // @version:5.8
-// file version: 43
-import { ChestView, chestDangerOf } from "./ChestDanger.js"
+// file version: 44
+import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { sideOf } from "./Targets.js"
+import { featuresOf, infoOf, mpBoostOf, multipliesTargets, strengthBoostOf, threatens, tpBoostOf } from "./ShotPlan.js"
 import {
-	featuresOf, infoOf, isMpBoostType, isPowerBoostType, isStrengthBoostType, isTpBoostType, mpBoostOf, multipliesTargets, strengthBoostOf, threatens,
-	tpBoostOf
-} from "./ShotPlan.js"
-import {
-	BodyRef, buildTargetZone, buildThreatMap, CountedEntity, EnemyThreat, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
+	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
+import { HealModel, healModelOf, HealTp, NO_HEAL } from "./HealModel.js"
+import {
+	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
+} from "./HitAttribution.js"
+import {
+	bodiesOf, countedOf, Departure, departureOf, livingCount, nextTurnStats, NO_DEPARTED, readyNextTurn, sightKeyOf, totalMp, totalTp
+} from "./ThreatInputs.js"
 
-/** Multiplicateur de coup critique : constante officielle CRITICAL_FACTOR = 1.3. */
-export const CRITICAL_FACTOR = 1.3
-
-/** Marge (en PV) sur les bornes de dégâts pour l'arrondi du moteur. */
-export const DAMAGE_TOLERANCE = 1
+/**
+ * Mémoire des ennemis (`EnemyMemory`) et point d'entrée de ses modules (fiche 216) : soin attendu `HealModel.ts` ; attribution des
+ * coups et des pertes `HitAttribution.ts` ; entrées de la carte de danger lues sur les entités `ThreatInputs.ts`. Aucun de ces
+ * modules n'importe ce fichier (pas de cycle).
+ */
+export { expectedHealOf, healModelOf } from "./HealModel.js"
+export type { HealModel, HealTp } from "./HealModel.js"
+export { CRITICAL_FACTOR, DAMAGE_TOLERANCE } from "./HitAttribution.js"
+export { nextTurnStats } from "./ThreatInputs.js"
+export type { NextTurnStats } from "./ThreatInputs.js"
 
 /**
  * Valeur de `aliveEnemies` pour `EnemyMemory.update` quand une perte de PV ne doit JAMAIS être imputée à l'entité
  * observée (un coffre) : elle reste journalisée « ambiguous », comme avec plusieurs ennemis vivants.
  */
 export const NEVER_ATTRIBUTE_DAMAGE = Number.POSITIVE_INFINITY
-
-type Item = Weapon | Chip
-
-/** PT qu'une phase adverse simulée retire des tirs d'un ennemi pour son soin (`less`), avec leur probabilité (`weight`, somme 1). */
-export interface HealTp { readonly less: number; readonly weight: number }
-
-/** Soin attendu d'un ennemi par tour et les PT qu'il prend à ses tirs, du même choix de lancers (`healModelOf`). */
-export interface HealModel {
-	readonly heal: number
-	readonly spent: readonly HealTp[]
-}
-
-const NO_SPENT: readonly HealTp[] = [{ less: 0, weight: 1 }]
-const NO_HEAL: HealModel = { heal: 0, spent: NO_SPENT }
-
-/** Puce de soin candidate d'un tour (`healModelOf`) : soin moyen d'un lancer, PT payés (0 : coût illisible), cadence, lancers par tour. */
-interface HealOption { readonly heal: number; readonly paid: number; readonly rate: number; readonly uses: number; readonly perTp: number }
-
-/**
- * Soin attendu d'un ennemi par tour (livre : phase adverse de chaque tour simulé, `BookBeam.nextState`) et les PT qu'il prend à ses tirs
- * (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`), tous deux du même choix de lancers. Puces de soin (features `HEAL`) : soin
- * moyen × (1 + sagesse / 100). Une puce est prête à une phase avec la probabilité 1 / max(1, cooldown de base), indépendamment des autres
- * (une puce ne se relance qu'à son cooldown) ; sans recharge (cooldown 0), elle se relance dans le tour jusqu'à `maxUses` fois (-1 : sans
- * limite ; moteur `State.useChip`), sinon une fois. Fiche 211 : à chaque phase, l'ennemi lance ses puces prêtes par soin par PT
- * décroissant (ordre des puces à égalité), autant de fois qu'elles tiennent dans ses PT du prochain tour (`tp`, `nextTurnStats`) ; une
- * puce à coût illisible (non fini ou ≤ 0) ne prend aucun PT ; PT inconnus (`tp` infini) : chaque puce une fois, sans borne. Sagesse de
- * BASE (`EnemyProfile.stats`) : ses boosts de sagesse ne sont pas modélisés (Leekay : cure 139 sous Connaissance, la surestimer ferait
- * attendre Kassbi). Ni critique (× 1,3 occasionnel), ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne
- * compte pas. Ryüku (sagesse 160, 1290bf4) : cure attendue 99-120, observée 105 en moyenne.
- */
-export function healModelOf(chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY): HealModel {
-	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
-	const options: HealOption[] = []
-	for (const chip of chips) {
-		const info = infoOf(chip)
-		const base = info.cooldown
-		const cooldown = base !== undefined && Number.isFinite(base) ? base : 0
-		if (cooldown < 0) continue
-		let mean = 0
-		for (const feature of featuresOf(chip)) if (feature.type === Effect.HEAL) mean += (feature.minValue + feature.maxValue) / 2
-		if (!(mean > 0)) continue
-		const maxUses = info.maxUses
-		const uses = cooldown !== 0 || typeof maxUses !== "number" ? 1 : maxUses === -1 ? Number.POSITIVE_INFINITY : maxUses
-		if (!(uses > 0)) continue
-		const paid = Number.isFinite(info.cost) && info.cost > 0 ? info.cost : 0
-		const heal = mean * scale
-		options.push({ heal, paid, rate: 1 / Math.max(1, cooldown), uses, perTp: paid > 0 ? heal / paid : Number.POSITIVE_INFINITY })
-	}
-	if (options.length === 0) return NO_HEAL
-	options.sort((a, b) => a.perTp === b.perTp ? 0 : b.perTp > a.perTp ? 1 : -1)
-	const bounded = Number.isFinite(tp)
-	// PT dépensés par le soin → probabilité, après chaque puce dans l'ordre : son choix ne dépend que des PT restants et de sa recharge.
-	let spread = new Map<number, number>([[0, 1]])
-	let heal = 0
-	for (const option of options) {
-		const next = new Map<number, number>()
-		for (const [spent, weight] of spread) {
-			const casts = !bounded ? 1 : option.paid === 0 ? (Number.isFinite(option.uses) ? option.uses : 1)
-				: Math.min(option.uses, Math.floor((tp - spent) / option.paid))
-			if (option.rate < 1) next.set(spent, (next.get(spent) ?? 0) + weight * (1 - option.rate))
-			heal += weight * option.rate * casts * option.heal
-			const after = spent + casts * option.paid
-			next.set(after, (next.get(after) ?? 0) + weight * option.rate)
-		}
-		spread = next
-	}
-	return { heal, spent: [...spread].map(([less, weight]) => ({ less, weight })) }
-}
-
-/** Soin attendu d'un ennemi par tour (`healModelOf`). */
-export function expectedHealOf(chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY): number {
-	return healModelOf(chips, wisdom, tp).heal
-}
 
 export interface EnemyUpdate {
 	/** Noms des armes/puces vues pour la première fois pendant cet appel. */
@@ -850,312 +786,4 @@ export class EnemyMemory {
 		if (aliveEnemies <= 1) profile.damageToMe += loss
 		return reported
 	}
-}
-
-/** Entité vue par la clé de ligne de vue : un coffre (`ChestView`) n'a pas d'id. */
-/** Ennemis vivants distincts de la liste (même filtre que `enemyInputs`), armés ou non : `ThreatMap.enemyCount`. */
-function livingCount(enemies: readonly Entity[]): number {
-	return new Set(enemies.filter((enemy) => enemy.life > 0).map((enemy) => enemy.id)).size
-}
-
-type Occupant = { readonly id?: number; readonly life: number; readonly cell: Cell | null }
-
-/** Corps partis d'un tireur (`departureOf`) : ceux qui ne bouchent plus sa vue ni ses chemins. */
-type Departure = (shooter: Entity) => readonly BodyRef[]
-
-const NO_DEPARTED: readonly BodyRef[] = []
-
-/** Rang lisible dans l'ordre de jeu (`Entity.turnOrder`) ; null : absent (mock), entité morte, valeur non entière ou ≤ 0. */
-function rankOf(entity: Entity): number | null {
-	const rank = entity.turnOrder
-	return typeof rank === "number" && Number.isInteger(rank) && rank > 0 ? rank : null
-}
-
-/**
- * Corps partis de la carte de `owner` (fiche 212) : pour un tireur, les entités vivantes de `entities` autres que `owner` et que lui qui
- * jouent après `owner` et avant lui (ordre cyclique : manche en cours ou suivante ; moteur : une invocation joue juste après son
- * invocateur, dès sa manche), sauf une entité statique (`isStatic` : ni déplacée ni déplaçable). Quand il tirera, elles auront joué : sa
- * zone et sa vue ignorent leur case. Majorant : la case où elles s'arrêtent n'est pas simulée (elle pourrait le gêner). Rang lu une fois
- * par entité (`turnOrder`, 30 opérations), `isStatic` (15) et la case seulement pour une entité qui joue avant un tireur. Rang illisible
- * (mock sans ordre, entité morte) : l'entité n'est ni corps parti ni tireur à corps partis ; celui de `owner` : aucun corps parti.
- */
-function departureOf(owner: Entity, entities: readonly Entity[]): Departure {
-	const mine = rankOf(owner)
-	if (mine === null) return () => NO_DEPARTED
-	const ranks = new Map<number, number | null>([[owner.id, null]])
-	const others: Entity[] = []
-	let last = mine
-	for (const entity of entities) {
-		if (ranks.has(entity.id) || !(entity.life > 0)) continue
-		const rank = rankOf(entity)
-		ranks.set(entity.id, rank === mine ? null : rank)
-		if (rank === null || rank === mine) continue
-		others.push(entity)
-		last = Math.max(last, rank)
-	}
-	// Places après `owner` : 1 pour l'entité qui le suit ; la manche suivante reprend après la dernière place.
-	const after = (rank: number): number => rank > mine ? rank - mine : rank - mine + last
-	const bodies = new Map<number, BodyRef | null>()
-	const bodyOf = (entity: Entity): BodyRef | null => {
-		let body = bodies.get(entity.id)
-		if (body === undefined) {
-			const cell = entity.isStatic === true ? null : entity.cell
-			bodies.set(entity.id, body = cell ? { id: entity.id, x: cell.x, y: cell.y } : null)
-		}
-		return body
-	}
-	return (shooter) => {
-		const rank = ranks.has(shooter.id) ? ranks.get(shooter.id)! : rankOf(shooter)
-		if (rank === null || rank === mine) return NO_DEPARTED
-		const limit = after(rank)
-		let gone: BodyRef[] | null = null
-		for (const entity of others) {
-			if (entity.id === shooter.id || after(ranks.get(entity.id)!) >= limit) continue
-			const body = bodyOf(entity)
-			if (body !== null) (gone ??= []).push(body)
-		}
-		return gone ?? NO_DEPARTED
-	}
-}
-
-/**
- * Corps de la carte de `ownerId` (`ThreatMapOptions.bodies`, fiche 210) : entités vivantes de `entities` autres que lui et que les ennemis
- * `enemyIds`, une fois chacune ; PV, invocation et boucliers lus maintenant (accesseurs, quelques entités).
- */
-function bodiesOf(ownerId: number, entities: readonly Entity[], enemyIds: ReadonlySet<number> | null = null): ThreatBody[] {
-	const bodies: ThreatBody[] = []
-	const seen = new Set<number>([ownerId])
-	for (const entity of entities) {
-		if (seen.has(entity.id) || !(entity.life > 0) || enemyIds?.has(entity.id) === true) continue
-		const cell = entity.cell
-		if (!cell) continue
-		seen.add(entity.id)
-		bodies.push({
-			id: entity.id, cell, x: cell.x, y: cell.y, life: entity.life, summoned: entity.summoned === true,
-			absoluteShield: entity.absoluteShield ?? 0, relativeShield: entity.relativeShield ?? 0
-		})
-	}
-	return bodies
-}
-
-/**
- * Entités comptées par un item multiplié par le nombre de cibles (`ThreatMapOptions.others`) : vivantes de `entities` (une fois chacune ;
- * camp lu, `sideOf`, fiche 213 : en battle royale, un autre ennemi n'est pas l'allié du tireur ; illisible : deux camps, celui des ennemis
- * étant `enemyIds`) et coffres (ennemis de tous, ids négatifs), à leur case actuelle. Undefined, sans lire une seule entité, si aucune arme
- * ni puce des `inputs` n'est multipliée (`multipliesTargets`).
- */
-function countedOf(
-	inputs: readonly ThreatEnemy[], entities: readonly Entity[], enemyIds: ReadonlySet<number>, chests: readonly ChestView[]
-): CountedEntity[] | undefined {
-	if (!inputs.some((input) => [input.weapon, ...input.otherWeapons ?? [], ...input.chips].some((item) => item !== null && multipliesTargets(item)))) {
-		return undefined
-	}
-	const counted: CountedEntity[] = []
-	const seen = new Set<number>()
-	for (const entity of entities) {
-		if (seen.has(entity.id) || !(entity.life > 0) || !entity.cell) continue
-		seen.add(entity.id)
-		const side = sideOf(entity)
-		counted.push({ id: entity.id, x: entity.cell.x, y: entity.cell.y, summoned: entity.summoned === true, enemy: enemyIds.has(entity.id),
-			...(side === null ? {} : { side }) })
-	}
-	chests.forEach((chest, i) => {
-		if (chest.life > 0) counted.push({ id: -1 - i, x: chest.cell.x, y: chest.cell.y, summoned: false, enemy: false })
-	})
-	return counted
-}
-
-/**
- * Clé du cache de ligne de vue : cases (id, triés) occupées par une entité vivante des `lists` autre que `ignoredId` (l'appelant, ou
- * l'entité ignorée par `Field.lineOfSight` : sa case ne bloque pas). Seule l'occupation compte pour la ligne de vue : mêmes cases
- * occupées, même clé, quelle que soit la façon de lister les entités (doublons compris).
- */
-function sightKeyOf(ignoredId: number, lists: readonly (readonly Occupant[] | null)[]): string {
-	const cells = new Set<number>()
-	for (const list of lists) {
-		for (const entity of list ?? []) {
-			if (entity.id !== ignoredId && entity.life > 0 && entity.cell) cells.add(entity.cell.id)
-		}
-	}
-	return [...cells].sort((a, b) => a - b).join(";")
-}
-
-/** PT, PM, force et puissance d'une entité au début de son prochain tour (`nextTurnStats`). */
-export interface NextTurnStats {
-	readonly tp: number
-	readonly mp: number
-	readonly strength: number
-	readonly power: number
-}
-
-/**
- * PT et PM totaux d'une entité lue hors de son tour : `maxTP`/`maxMP` (moteur `getTotalTP`/`getTotalMP`, boosts et entraves en cours
- * compris) s'ils sont lisibles, sinon `tp`/`mp`, qui valent ce total hors de son tour (`Entity.endTurn` remet à zéro les PT et PM
- * dépensés). Seul accesseur lu quand le total est lisible (15 opérations chacun).
- */
-function totalTp(entity: Entity): number {
-	const total = entity.maxTP
-	return typeof total === "number" && Number.isFinite(total) ? total : entity.tp ?? 0
-}
-
-function totalMp(entity: Entity): number {
-	const total = entity.maxMP
-	return typeof total === "number" && Number.isFinite(total) ? total : entity.mp ?? 0
-}
-
-/**
- * État d'une entité au début de son prochain tour, lue hors de son tour : PT et PM totaux (`totalTp`, `totalMp`), force et puissance
- * courantes (`power`, 15 opérations, absente des objets factices : 0), chacun diminué des boosts de la même caractéristique qu'elle s'est
- * lancés et dont `turns` vaut 1 (moteur `Entity.startTurn` : un effet non périodique perd un tour au début du tour de son lanceur et
- * disparaît à 0). Un boost lancé par une autre entité, ou à `turns` > 1, reste compté ; une entrave aussi. Une seule lecture de
- * `effects` (25 opérations). Pour le tour qu'elle vient de jouer (`suspect`, `isCompatible`), lire les totaux sans rien retrancher.
- */
-export function nextTurnStats(entity: Entity): NextTurnStats {
-	let tp = totalTp(entity)
-	let mp = totalMp(entity)
-	let strength = entity.strength ?? 0
-	const read = entity.power
-	let power = typeof read === "number" && Number.isFinite(read) ? read : 0
-	for (const effect of entity.effects ?? []) {
-		if (effect.turns !== 1 || idOf(effect.caster) !== entity.id) continue
-		if (isTpBoostType(effect.type)) tp -= effect.value
-		else if (isMpBoostType(effect.type)) mp -= effect.value
-		else if (isStrengthBoostType(effect.type)) strength -= effect.value
-		else if (isPowerBoostType(effect.type)) power -= effect.value
-	}
-	return { tp: Math.max(0, tp), mp: Math.max(0, mp), strength, power }
-}
-
-/**
- * Puce de `enemy` utilisable à son prochain tour : le moteur retire au début du tour du lanceur toute recharge ≤ 1. Valeur du moteur
- * (`currentCooldownOf`, 30 opérations) si elle est lisible, sinon recharge suivie par la mémoire (objets factices des tests).
- */
-function readyNextTurn(chip: Chip, enemy: Entity, profile: EnemyProfile): boolean {
-	const left = typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(enemy) : undefined
-	return typeof left === "number" ? left <= 1 : profile.isChipReadyNextTurn(chip)
-}
-
-function isChipItem(item: Item): item is Chip {
-	return "cooldown" in item || "currentCooldown" in item
-}
-
-/** Id d'une entité/item donné soit par un objet soit par un id numérique (forme non précisée par la doc). */
-function idOf(value: Entity | Item | number | null | undefined): number | null {
-	if (value === null || value === undefined) {
-		return null
-	}
-	return typeof value === "number" ? value : value.id
-}
-
-/** Poison en cours sur moi : lanceur, item et valeur d'un tick (`Effect.value`). */
-interface PoisonMark { readonly caster: number | null; readonly item: number | null; readonly value: number }
-
-function poisonsOn(me: Me): PoisonMark[] {
-	const marks: PoisonMark[] = []
-	for (const effect of me.effects ?? []) {
-		if (effect.type === Effect.POISON) marks.push({ caster: idOf(effect.caster), item: idOf(effect.item), value: effect.value })
-	}
-	return marks
-}
-
-/**
- * Ticks, au début de mon tour, de mes poisons posés avant la fin de mon tour précédent (`before`) : chaque poison encore sur moi (`now`) de
- * même lanceur et même item en compte un, au plus sa valeur d'alors (un poison empilé pendant la phase garde l'excédent dans la perte). Un
- * poison posé pendant la phase n'y est pas : son 1er tick est compté dans le danger annoncé (`EnemyThreat.damage`).
- */
-function oldTicks(before: readonly PoisonMark[], now: readonly PoisonMark[]): number {
-	const left = [...before]
-	let total = 0
-	for (const mark of now) {
-		const i = left.findIndex((old) => old.caster === mark.caster && old.item === mark.item)
-		if (i < 0) continue
-		total += Math.min(left[i]!.value, mark.value)
-		left.splice(i, 1)
-	}
-	return total
-}
-
-/**
- * Mon exposition à la part d'un ennemi sous mes boucliers (`absolute`, `relative` plafonné à 100), même règle que le livre
- * (`BookBeam.shieldedExposure`, moteur `EffectDamage`) : chaque coup connu (`EnemyThreat.hits`) perd le relatif puis l'absolu, moins la
- * vulnérabilité que son plan pose, plancher 0, le poison passe ; coups inconnus : la borne d'une déduction. Sous des boucliers positifs,
- * jamais plus que la part.
- */
-function exposureOf(part: EnemyThreat, absolute: number, relative: number): number {
-	const damage = part.damage
-	if (absolute === 0 && relative === 0) return damage
-	const hits = part.hits
-	if (hits === undefined) return damage - Math.min(damage, absolute + damage * relative / 100)
-	let exposed = 0
-	for (const hit of hits) {
-		exposed += hit.count * (!hit.shielded ? hit.amount
-			: Math.max(0, hit.amount * (1 - (relative - (hit.relative ?? 0)) / 100) - (absolute - (hit.absolute ?? 0))))
-	}
-	return absolute >= 0 && relative >= 0 ? Math.min(damage, exposed) : exposed
-}
-
-/**
- * Objet fourni : utilisé tel quel. Id numérique : retrouvé parmi les armes/puces connues de l'ennemi,
- * seulement si un unique item correspond (les espaces d'ids armes/puces peuvent se recouvrir).
- */
-function resolveItem(profile: EnemyProfile, raw: Item | number | null | undefined): Item | null {
-	if (raw === null || raw === undefined) {
-		return null
-	}
-	if (typeof raw === "object") {
-		return raw
-	}
-	const chips = profile.knownChips.filter((chip) => chip.id === raw)
-	const weapons = profile.knownWeapons.filter((weapon) => weapon.id === raw)
-	return chips.length + weapons.length === 1 ? (chips[0] ?? weapons[0] ?? null) : null
-}
-
-/**
- * Un effet déjà vu et toujours actif n'est pas un nouvel usage. Nouvel usage si : jamais vu,
- * ou expiré depuis, ou durée restante supérieure à celle attendue (relancé). Effet permanent (turns < 0) : une seule fois.
- * `turns` est la plus grande durée restante des effets de l'item sur cette cible dans l'appel courant.
- */
-function isNewEffect(profile: EnemyProfile, key: string, turn: number, turns: number): boolean {
-	const previous = profile.effectSeen.get(key)
-	profile.effectSeen.set(key, { turn, turns })
-	if (previous === undefined) {
-		return true
-	}
-	if (turns < 0 || previous.turns < 0) {
-		return false
-	}
-	const expected = previous.turns - (turn - previous.turn)
-	return expected <= 0 || turns > expected
-}
-
-function baseDamage(item: Item): { min: number, max: number } {
-	let min = 0
-	let max = 0
-	for (const feature of featuresOf(item)) {
-		if (feature.type === Effect.DAMAGE) {
-			min += feature.minValue
-			max += feature.maxValue
-		}
-	}
-	return { min, max }
-}
-
-/**
- * Plage de dégâts plausible : min = valeur min × (1 + force/100) pour 1 utilisation sans critique ;
- * max = valeur max × (1 + force/100) × CRITICAL_FACTOR × utilisations × tours écoulés.
- * Utilisations par tour : floor(PT du tour joué / coût) pour une arme ; 1 pour une puce à cooldown.
- * Les boucliers réduisent les dégâts reçus et peuvent faire sortir la perte observée de la plage.
- */
-function isCompatible(item: Item, amount: number, strength: number, tpBudget: number, elapsedTurns: number): boolean {
-	const base = baseDamage(item)
-	if (base.max <= 0) {
-		return false
-	}
-	const scale = 1 + strength / 100
-	const info = infoOf(item)
-	const limitedByCooldown = isChipItem(item) && (info.cooldown ?? 0) !== 0
-	const usesPerTurn = limitedByCooldown ? 1 : Math.max(1, Math.floor(tpBudget / Math.max(1, info.cost)))
-	const min = base.min * scale
-	const max = base.max * scale * CRITICAL_FACTOR * usesPerTurn * elapsedTurns
-	return amount + DAMAGE_TOLERANCE >= min && amount - DAMAGE_TOLERANCE <= max
 }

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Carte de danger et mémoire adverse découpées en fichiers de 50 Ko au plus, plus sûrs à transpiler sur le site ; banc : 0 tour changé (fiche 216).
 - 2026-12-01 — Livre découpé en 19 fichiers de 46 Ko au plus (BookBeam 230 Ko, BookPlanner 75, CombatBook 62) : chargement sûr sur le site, décisions inchangées au banc (fiche 134).
 - 2026-12-01 — Bulbes : un bulbe suivant vaut le soin que les vivants laissent et sa protéine hors de leurs tours ; caillou net du bouclier ; J6 rejoué : 11 invocations de moins, 4 de plus (133).
 - 2026-12-01 — Journal : sous le quota du moteur (500 000 caractères par éleveur), les lignes que lit l'analyse vont jusqu'au dernier tour ; J6 d'éleveur : journal fini au tour 43 (fiche 313).
@@ -50,8 +51,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : la protéine du bulbe invoqué vaut les dégâts que je prévois quand le bulbe la lance : 4,5 au lieu de 17,8 à 25 cases (fiche 124).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).
-- 2026-11-30 — Livre : le soin attendu d'un ennemi tient dans ses PT (meilleur soin par PT d'abord) ; un soigneur garde de quoi tirer (fiche 211).
-- 2026-11-30 — Livre : un ennemi que mon plan tue ne bouche plus le chemin ni la vue des autres, ma case finale est relue sans son corps (fiche 210).
+- 2026-11-30 — Livre : soin ennemi tenu dans ses PT, un soigneur garde de quoi tirer (211) ; un ennemi que mon plan tue ne bouche plus chemin ni vue (210).
 - 2026-11-30 — Carte de danger : les bottes prêtes de l'ennemi élargissent ses cases de tir ; un corps allié qu'il tue d'abord ne bouche plus sa vue ni son chemin (fiche 210).
 - 2026-11-30 — Livre : PV du tour simulé suivant moins 0,8 du danger exposé (J2 : 0,82) au lieu de 0,5 ; journal : part du danger de chaque ennemi sur la case retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).

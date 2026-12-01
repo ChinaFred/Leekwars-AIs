@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -255,7 +255,7 @@ const VULNERABILITY_ID = 26
 const ABSOLUTE_VULNERABILITY_ID = 27
 /**
  * Modificateurs d'une feature (`Effect.java`) : cumulable, appliquée au seul lanceur, non remplaçable (ignorée si l'effet de l'item est déjà
- * là). Les deux premiers servent aussi au bonus qu'une arme pose sur son lanceur (`CombatBook.bookItemOf`).
+ * là). Les deux premiers servent aussi au bonus qu'une arme pose sur son lanceur (`BookItem.bookItemOf`).
  */
 export const MODIFIER_STACKABLE = 1
 /** Effet multiplié par le nombre de cibles de la zone (`Attack.applyOnCell` : `targetCount`, lu par `EffectDamage` seul). */
@@ -320,7 +320,7 @@ export function countsEntity(mask: number, allied: boolean, summoned: boolean): 
 /**
  * La feature d'un item atteint-elle sa cible, un ennemi de son lanceur (moteur `Attack.applyOnCell`, `filterTarget`) ? Non si elle ne
  * s'applique qu'au lanceur (`ON_CASTER`), ou si ses cibles excluent les ennemis du lanceur, ou les invocations (`summoned` : la cible est
- * un bulbe), ou les non-invocations. Items ennemis (carte de danger) et les miens (livre, `CombatBook.bookItemOf`). `targets` ou
+ * un bulbe), ou les non-invocations. Items ennemis (carte de danger) et les miens (livre, `BookItem.bookItemOf`). `targets` ou
  * `modifiers` illisibles (objets factices des tests) : elle l'atteint.
  */
 export function reachesTarget(feature: Feature, summoned: boolean): boolean {
@@ -334,7 +334,7 @@ export function reachesTarget(feature: Feature, summoned: boolean): boolean {
 /**
  * La feature d'un de mes items atteint-elle une entité de MON camp (allié poireau, bulbe ; `summoned`) dans sa zone (moteur `filterTarget`) ?
  * Non si elle ne s'applique qu'au lanceur, ou si ses cibles excluent les alliés du lanceur ou cette sorte d'entité. `targets` ou `modifiers`
- * illisibles : elle l'atteint. Mes coups de zone sur mes alliés (fiche 128, `CombatBook.bookItemOf`).
+ * illisibles : elle l'atteint. Mes coups de zone sur mes alliés (fiche 128, `BookItem.bookItemOf`).
  */
 export function reachesAlly(feature: Feature, summoned: boolean): boolean {
 	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
