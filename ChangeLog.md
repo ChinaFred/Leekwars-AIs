@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Équipe : la cible du chef n'est plus imposée au livre d'un suiveur ni d'un bulbe (fiche 302) ; J5.1 rejoué : 3 tours de Poireautecteur changés, -159 000 ops par tour (modèle).
 - 2026-12-01 — Bulbes : leur case paie la perte attendue de leurs amis sous les coups de zone ennemis qui les visent (éclair : 3 cases d'écart, sans constante) ; J4, J5.1 : rien de changé (fiche 308).
 - 2026-12-01 — Bulbes : objectif du chef, l'action qui vaut le plus (soin, boost, tir), × 1,5 sur son poids ce tour ; marche vers sa zone ; pas de protéine si le chef lance la sienne (308).
 
@@ -174,12 +175,11 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Boost de PM (Bottes en cuir) lancé avant le plan s'il ouvre une case de tir d'arme ; plan conjoint jusqu'à 113 cases (7 PM), 16 000 paires de danger.
 - 2026-11-26 — Puces multi-usages : une puce offensive sans cooldown est lancée autant de fois que les PT le permettent (plans et carte de danger, maximum exact arme + puces) ; combat 54965081.
 - 2026-11-26 — Profil `AGGRESSIVE` par défaut (agressivité 50) : poids du risque 0,75 au lieu de 1 ; soin à ≤ 32,5 % de vie, bouclier à ≤ 37,5 %, repli à ≤ 22,5 %.
-- 2026-11-26 — `DEPLOYED.ts` allégé : version, date et origine du déploiement, ligne `Stratégie:` ; plus de message de fusion ni de détail du commit.
 - 2026-11-26 — Déploiement sans fichier à créer : l'historique des actions rejoint `StagnationTracker.ts` ; un PUSH par clé API refuse d'écrire s'il faudrait créer une IA.
 - 2026-11-26 — Historique des actions : la passivité vient des dégâts mesurés de mes actions, ligne `[History]` en fin de tour (PT/PM, résultats) ; marge de 75 % des PV à poids réduit.
 - 2026-11-26 — Fin du refus de combat : le poids du risque passe à 0,5 au 3e tour sans dégât infligé et à 0 au 4e (danger létal toujours refusé) ; visait 13 nuls de 64 tours sur 100.
 - 2026-11-26 — Stratège tour par tour : `FightSummary.py --turns` (distance, PM, actions payantes, décisions) ; l'agent juge ressources perdues, choix et chaîne d'actions.
-- 2026-11-26 — Version déployée lisible sur le site : chaque PUSH Garden écrit `DEPLOYED.ts` à la racine des IA (commit, branche, tag, résumé de la release).
+- 2026-11-26 — Version déployée lisible sur le site : chaque PUSH Garden écrit `DEPLOYED.ts` à la racine des IA, allégé ensuite (version, date, origine, ligne `Stratégie:`).
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.
 - 2026-11-26 — GitHub : `Garden.py archive` enchaîne archive, export et résumé (workflow manuel, committe `LWGarden/Data/`) ; `Garden.py push` sans menu, sur un tag `leek-*` après les tests.
 - 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.

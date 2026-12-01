@@ -89,37 +89,40 @@ test("channel: through Network only, the leader's order goes out as Message.Type
 		follower.me.id = 5
 		return captureLines(subordinate.turn)
 	})
-	assert.ok(lines.some((text) => text.includes(`[Team] follow leader #${leader.id}: focus #2 (message)`)), lines.join("\n"))
+	// Fiche 302 (réécrit) : avant, le suiveur visait la cible reçue (`[Team] follow leader #… : focus #2 (message)`). Après : il recopie
+	// l'ordre sur son tableau, que lisent ses bulbes (objectif, fiche 308) ; son propre livre n'en tient pas compte.
+	assert.deepEqual(orders.boardOrders(leader.id), { turn: 4, leader: leader.id, focus: 2 }, lines.join("\n"))
 	assert.ok(lines.includes(`[Team] message from #${leader.id} type ${MESSAGE_TYPE.CUSTOM}: ["${TAG}",4,${leader.id},2]`), lines.join("\n"))
 	assert.ok(!lines.some((text) => text.includes("[object Object]")))
 })
 
-// Deux ennemis à portée : sans ordre, le livre choisit lui-même ; l'ordre du chef impose sa cible au suiveur (les deux cas).
-test("follower: the book targets only the enemy designated by the leader when it can hit it", () => {
+// Deux ennemis à portée. Fiche 302 (réécrit, décision de l'éleveur du 1er décembre) : avant, l'ordre du chef imposait sa cible au suiveur
+// (les deux cas : seule la cible désignée touchée, ligne `[Team] follow leader #0: focus #… (message), in reach`). Après : quel que soit
+// l'ennemi désigné, le suiveur joue les tirs de son livre libre ; l'ordre reçu est recopié sur son tableau pour ses bulbes.
+test("follower: whichever enemy the leader designates, its book plays the free book's shots; the order is relayed to its board", () => {
+	const free = followerShots(undefined, () => {})
+	assert.equal(free.shots.length, 2, "two shots in reach")
 	for (const focusId of [2, 3]) {
-		orders.resetTeamOrders()
-		const world = makeTurnWorld({ turnNumber: 4, ally: leaderAlly(), allyAt: [2, 5] })
-		const other = addEnemy(world, 3, 8, 7)
-		const lines = []
-		withChannel([teamMessage(0, [TAG, 4, 0, focusId])], () => lines.push(...captureLines(subordinate.turn)))
-		const focus = focusId === 2 ? world.enemy : other
-		const spared = focusId === 2 ? other : world.enemy
-		assert.ok(focus.life < 300, `focus #${focusId} hit`)
-		assert.equal(spared.life, 300, "the other enemy is not targeted")
-		assert.ok(lines.some((text) => text.includes(`[Team] follow leader #0: focus #${focusId} (message), in reach`)))
+		const { shots, lines } = followerShots(focusId, () => {})
+		assert.deepEqual(shots, free.shots, `focus #${focusId}`)
+		assert.ok(!lines.some((text) => text.startsWith("[Team] follow leader")), lines.join("\n"))
+		assert.deepEqual(orders.boardOrders(0), { turn: 4, leader: 0, focus: focusId }, "relayed to the board of its bulbs")
 	}
 })
 
-test("follower: stale orders (two turns old) are ignored, the local rule designates the enemy nearest to the leader", () => {
+// Fiche 302 (réécrit) : avant, l'ordre périmé était ignoré et la règle locale désignait l'ennemi le plus proche du chef au suiveur. Le
+// suiveur n'a plus de cible désignée ; un ordre périmé n'est pas non plus recopié sur son tableau (ses bulbes n'ont alors pas d'objectif).
+test("follower: stale orders (two turns old) are ignored: not relayed to its board", () => {
 	orders.resetTeamOrders()
 	const world = makeTurnWorld({ turnNumber: 6, ally: leaderAlly(), allyAt: [9, 7] })
-	const other = addEnemy(world, 3, 5, 9)
-	const lines = []
-	withChannel([teamMessage(0, [TAG, 4, 0, other.id])], () => lines.push(...captureLines(subordinate.turn)))
-	assert.ok(lines.some((text) => text.includes(`focus #${world.enemy.id} (local rule)`)))
-	assert.equal(other.life, 300)
+	addEnemy(world, 3, 5, 9)
+	withChannel([teamMessage(0, [TAG, 4, 0, 3])], () => captureLines(subordinate.turn))
+	assert.equal(orders.boardOrders(0), null)
+	assert.ok(world.actions.includes("shoot"), "its book still plays")
 })
 
+// Fiche 302 : le bulbe ne filtre plus sa cible ; l'ordre lu sur le tableau donne son objectif (fiche 308 : tir sur la cible désignée, poids
+// de l'ordre × 1,5 au tour joué), que son livre combine avec ses poids. Ici, à PV égaux, l'objectif départage les deux ennemis.
 test("bulb: attacks the target published by its summoner on the board, not the enemy nearest to the leader", () => {
 	orders.resetTeamOrders()
 	const world = makeTurnWorld({ turnNumber: 2, meName: "Bulb", ally: leaderAlly(), allyAt: [9, 5] })
@@ -130,6 +133,88 @@ test("bulb: attacks the target published by its summoner on the board, not the e
 	bulbTurn.playBulbTurn(new LeekProfile({ defense: 0, selfHeal: 0, allyHeal: 1, survival: 0 }))
 	assert.ok(other.life < 300)
 	assert.equal(world.enemy.life, 300)
+})
+
+// ---- Fiche 302, commit 2 (décision de l'éleveur, 1er décembre) : l'ordre du chef n'impose plus sa cible au livre d'un poireau suiveur ;
+// son livre choisit par le score. Avant : `followerFocus` -> `focusInReach` (case de tir native sur la cible dans ma zone) -> `BookOptions.focus`.
+
+/** Cibles des tirs du tour (`useWeapon`), dans l'ordre ; dégâts du monde : 22 moins le bouclier absolu de la cible. */
+function recordShots(world) {
+	const shots = []
+	world.me.useWeapon = function (target) {
+		assert.ok(this.canUseWeapon(target), "shot must be legal")
+		this.tp -= this.weapon.cost
+		target.life -= Math.max(0, 22 - (target.absoluteShield ?? 0))
+		shots.push(target.id)
+		world.actions.push("shoot")
+		return 1
+	}
+	return shots
+}
+
+/**
+ * Tour du subalterne (#1) contre A (#2, en (10,5)) et B (#3, en (8,7)) : avec Kassbi chef (#0) et l'ordre `focus` reçu par message, ou seul
+ * (`focus` undefined : aucun chef, livre libre). `setup(world, b)` prépare les ennemis. Rend les cibles des tirs et les ennemis.
+ */
+function followerShots(focus, setup) {
+	orders.resetTeamOrders()
+	const led = focus !== undefined
+	const world = led ? makeTurnWorld({ turnNumber: 4, ally: leaderAlly(), allyAt: [2, 5] }) : makeTurnWorld({ turnNumber: 4 })
+	const other = addEnemy(world, 3, 8, 7)
+	setup(world, other)
+	const shots = recordShots(world)
+	const lines = []
+	withChannel(led ? [teamMessage(0, [TAG, 4, 0, focus])] : [], () => lines.push(...captureLines(subordinate.turn)))
+	return { shots, a: world.enemy, b: other, lines }
+}
+
+// Test A. A (10 PV) désignée, B (300 PV), les deux à portée (2 tirs de 4 PT, 20 à 25 dégâts). Sonde de la fiche (791ed05) : deux tirs sur A,
+// 10 dégâts utiles. Au commit de départ (16ee2d9), la suite « achever puis entamer » libérait déjà le 2e tir : A puis B (32,5 prévus, 32 réels),
+// alors que le livre libre, sur le même état, tire deux fois sur B (beam 84,0 contre 81,6 : A, presque inoffensive, ne vaut pas plus que ses
+// 10 PV). Après : le suiveur joue les tirs du livre libre.
+test("fiche 302 A: the leader designates A (10 PV): the follower never fires twice at A and plays the free book's shots", () => {
+	const setup = (world) => { world.enemy.life = 10 }
+	const free = followerShots(undefined, setup)
+	const { shots, a, b } = followerShots(2, setup)
+	assert.ok(shots.filter((id) => id === a.id).length <= 1, `shots: ${shots.join(",")}`)
+	const useful = (10 - Math.max(0, a.life)) + (300 - b.life)
+	assert.ok(useful > 10, `useful damage ${useful}, shots ${shots.join(",")}`)
+	assert.deepEqual(shots, free.shots, "the order does not change the follower's shots")
+})
+
+// Test B (sonde `refactoring/sondes/equipe-protocole/v2-plan-perime.mjs`, cas 3). A désignée sous un bouclier absolu de 30 (chaque tir de 20 à
+// 25 y fait 0), B à portée sans bouclier. Avant : « in reach: book targets it only », `[Book] chosen … dmg 0.0`, 0 action utile, 10 PT restants.
+test("fiche 302 B: the designated A is shielded beyond one shot, B in reach: the follower deals its damage to B", () => {
+	const { shots, a, b, lines } = followerShots(2, (world) => {
+		Object.assign(world.enemy, { absoluteShield: 30, effects: [{ type: 3, value: 30, turns: 3 }] })
+	})
+	assert.ok(b.life < 300, `B hit: shots ${shots.join(",")}\n${lines.filter((text) => /^\[(Team|Book)\]/.test(text)).join("\n")}`)
+	assert.equal(a.life, 300, "no shot wasted on the shielded A")
+})
+
+// Test C. `focusInReach` appelait `Fight.weaponCells` (arme payable) puis `me.chipCells` (puce de dégâts prête) : 25 834 opérations natives
+// par appel (coût officiel). Le tour du suiveur fait désormais autant d'appels que le même tour joué sans chef (livre libre) : le repli gelé et
+// le boost de force peuvent aussi les appeler, d'où la comparaison plutôt qu'un zéro.
+test("fiche 302 C: a follower turn calls Fight.weaponCells and me.chipCells as often as the same turn played without a leader", () => {
+	const count = (world) => {
+		const calls = { weaponCells: 0, chipCells: 0 }
+		const weaponCells = globalThis.Fight.weaponCells
+		globalThis.Fight.weaponCells = (...args) => { calls.weaponCells++; return weaponCells(...args) }
+		const chipCells = world.me.chipCells
+		world.me.chipCells = (...args) => { calls.chipCells++; return chipCells(...args) }
+		return calls
+	}
+	orders.resetTeamOrders()
+	const free = makeTurnWorld({ turnNumber: 4 })
+	addEnemy(free, 3, 8, 7)
+	const alone = count(free)
+	withChannel([], () => captureLines(subordinate.turn))
+	orders.resetTeamOrders()
+	const led = makeTurnWorld({ turnNumber: 4, ally: leaderAlly(), allyAt: [2, 5] })
+	addEnemy(led, 3, 8, 7)
+	const follower = count(led)
+	withChannel([teamMessage(0, [TAG, 4, 0, led.enemy.id])], () => captureLines(subordinate.turn))
+	assert.deepEqual(follower, alone)
 })
 
 // Doc officielle `leekwars.d.ts` : les messages passent par l'objet `Network`, un message est un `Message` (author, type, params).

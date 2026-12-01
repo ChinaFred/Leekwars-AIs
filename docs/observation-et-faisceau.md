@@ -118,11 +118,10 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation), `Bo
   bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV. Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
   soignables s'ils sont blessés, boostables sinon aussi ; au tour 1 seulement (« Équipe et bulbes »).
-- **Cible désignée** (équipe, `Team/TeamOrders.ts`) : un suiveur lit l'ordre du chef ; si une case de tir native sur cette cible est dans sa
-  zone atteignable (`focusInReach`), le livre ne vise qu'elle tant qu'elle vit dans l'état simulé (`BookOptions.focus`, `BeamEnv.focus`),
-  sinon il choisit librement. L'état de départ garde tous les ennemis éligibles ; morte, le ciblage redevient libre. Le chef, et Kassbi
-  seul, ne sont pas restreints. Lignes `[Team] follow leader #… : focus #… (message | local rule), in reach | out of reach`,
-  `[Team] follow leader … free targeting` et `[Book] team focus`. Borne `enemies bound` : ennemis visés au tour réel (la cible désignée seule).
+- **Cible désignée** (équipe, `Team/TeamOrders.ts`) : elle ne restreint plus le livre d'aucun allié (fiche 302). Un suiveur recopie l'ordre
+  du chef sur son tableau pour ses bulbes ; un bulbe n'en tire que l'objectif de tir (fiche 308, `BookOptions.order`). L'option du livre
+  `BookOptions.focus` (`BeamEnv.focus` : seule cible tant qu'elle vit, ligne `[Book] team focus`) n'a plus d'appelant ; plus de ligne
+  `[Team] follow leader`.
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; Kassbi : `DEFAULT_PLAN_WEIGHTS`). L'**état de départ**
   contient ma case, mes PV, PT, PM, recharges, bonus actifs, les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité avec leurs tours restants, puces de bouclier déjà employées qui les protègent, de lui ou d'un lanceur de son camp, et leur recharge), l'arme en main et mes bulbes vivants (ils jouent un
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
@@ -365,8 +364,8 @@ plus, indépendante du contexte `team_message`), dernière annonce de chaque aut
 recherche, avant l'exécution, envoi des 9 poids et des dégâts prévus de ma chaîne retenue (`announceProfile`, `kassbi-profile-1`, `sendAll`,
 40 opérations ; fiche 130). Les poids ne servent à aucun plan ; les dégâts prévus valent un boost lancé sur leur auteur (`AllySupport.ts`).
 
-Poireau suiveur (le chef élu est un autre poireau) : journal des messages reçus (`logTeamMessages`), puis ordre de cible (`followerFocus`) ;
-livre à chaque tour, sur l'état réel de son tour.
+Poireau suiveur (le chef élu est un autre poireau) : journal des messages reçus (`logTeamMessages`), puis ordre du chef recopié sur son
+tableau pour ses bulbes (`receiveOrders`, une lecture `Network.getMessages` ; son livre ne le lit pas, fiche 302) ; livre à chaque tour.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
 fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. Ensuite, si je suis le chef :
@@ -377,9 +376,9 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 **Tour d'un bulbe** (`Team/BulbTurn.ts`, fonction passée à `me.summon`, exécutée dans le module de l'invocateur), à chaque tour, sur l'état
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
-cible désignée (`followerFocus` : ordre lu sur le tableau de l'invocateur, sinon par message, sinon règle locale), objectif du tour (fiche
-308, `bulbObjective` : ordre du chef frais sur le tableau, `boardOrders`), livre avec le profil des bulbes, exécution comme ci-dessus (plan
-vide : immobile) ; plan B. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible|free>` et `[Team] objective` ; journal réduit à elles,
+ordre du chef frais sur le tableau de l'invocateur (`boardOrders`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
+(fiche 308, `bulbObjective`), livre avec le profil des bulbes, sans filtre de cible (fiche 302), exécution comme ci-dessus (plan vide :
+immobile) ; plan B. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles,
 `[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal

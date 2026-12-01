@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { isCellInLaunchPattern } from "../Classes/Context/LaunchPattern.js"
 import type { ReachableCells } from "../Classes/Context/ReachableCells.js"
 import { aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -13,9 +13,10 @@ import { isOurs } from "./TeamRoles.js"
  * Il publie l'ordre deux fois :
  *   - sur le TABLEAU du module (`board`) : ses bulbes jouent une fonction de son code et le lisent directement ;
  *   - par message (`TeamChannel.ts`) aux poireaux alliés, s'il existe un canal.
- * Le suiveur lit le message du chef (tour courant ou précédent : il peut jouer avant le chef dans le tour), le recopie sur son
- * propre tableau pour SES bulbes, et vise la cible désignée s'il peut la toucher ce tour. Sans ordre reçu, la règle locale
- * (ennemi le plus proche du chef, à égalité le plus petit `id`) donne la même cible à tous les alliés sans message.
+ * Le suiveur lit le message du chef (tour courant ou précédent : il peut jouer avant le chef dans le tour) et le recopie sur son
+ * propre tableau pour SES bulbes. L'ordre n'impose rien (fiche 302, décision de l'éleveur du 1er décembre) : le livre d'un poireau
+ * suiveur ne le lit pas ; un bulbe en tire son objectif (`BulbObjectives.ts`, fiche 308 : tir sur la cible désignée, combiné à ses poids).
+ * Cible de l'ordre morte : la règle locale (ennemi le plus proche du chef, à égalité le plus petit `id`, `designatedFocus`).
  * Les soins ne passent pas par l'ordre : le livre de chaque allié les choisit sur les PV visibles au moment de son tour.
  */
 export interface TeamOrders {

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -9,10 +9,11 @@ import { logRole } from "../Team/TeamRoles.js"
 
 /**
  * IA du poireau subalterne (combats d'équipe, Kassbi chef). Il joue le livre de Kassbi (`playBookTurn`, même faisceau) sur son
- * propre profil, sur l'état réel de son tour (aucun plan ne lui vient du chef). Suiveur, il lit l'ordre du chef (cible désignée,
- * `Team/TeamOrders.ts`) et ne vise qu'elle quand il peut la toucher ce tour ; comme Kassbi, son livre peut soigner un poireau allié (option notée par le score, `BookOptions.allies`) ;
- * chef (Kassbi mort, ou seul), il publie à son tour ses ordres. Chaque poireau exécute sa propre IA : l'état
- * du module (mémoire, historique, tableau d'ordres) est le sien, seul un message passe de l'un à l'autre.
+ * propre profil, sur l'état réel de son tour (aucun plan ne lui vient du chef). Suiveur, il recopie l'ordre du chef (cible désignée,
+ * `Team/TeamOrders.ts`) sur son tableau pour ses bulbes ; son livre choisit sa cible par le score (fiche 302 : aucune cible imposée) et,
+ * comme Kassbi, peut soigner un poireau allié (option notée par le score, `BookOptions.allies`) ; chef (Kassbi mort, ou seul), il publie
+ * à son tour ses ordres. Chaque poireau exécute sa propre IA : l'état du module (mémoire, historique, tableau d'ordres) est le sien,
+ * seul un message passe de l'un à l'autre.
  */
 /** Poids du choix des plans du subalterne (voir `Kassbi_Book.ts` pour le sens de chacun). */
 const leekProfile = new LeekProfile({
