@@ -2,20 +2,40 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## bc1df04 — docs(profil): niveaux de survie selon le coût de mort, version J5.2
+Compte Kassbi, publié le 2026-12-01T01:06:52Z.
+Stratégie : depuis J5.1 : livre : le risque de mourir est un coût du score pesé par la survie du profil (`deathCost`), sans tri « non mortel d'abord » ; bulbes (survie kamikaze 0) : rejeu de J5.1, casques sur soi 8 -> 0, bandages sur un allié 69 -> 78, protéines 67 -> 70, fins de tour sur case mortelle 30 -> 73 (129) ; mes coups de zone (éclair) comptent les dégâts sur mes alliés et mes bulbes, perte sûre au prix d'un PV ami (128) ; chaque poireau annonce les dégâts prévus de sa chaîne et un boost sur lui vaut ces dégâts, 0 s'il ne tire pas (rejeu : boosts sur Poireautecteur 31 -> 3) ; la zone de soutien ne garde que le soin d'un allié blessé (lignes « exposed » 63 -> 0) ; le soin de soi n'est crédité que sur les PV manquants réels (Poireautecteur à 0 PT dans le danger 20 -> 7) (130). Sans effet de jeu : collatéral des zones ennemies calculé à la demande (215, lu par la fiche 308 de J6) ; poids du profil en niveaux nommés (310, SURVIVAL.kamikaze, ALLY_HEAL.prioritaire...). Banc de rejeu sur les états de J5.1 (cumulé depuis ad5441b) : tour 1 changé dans 33 des 269 états (12,3 %), 4 sur 163 à mémoire fidèle ; Kassbi et Poireautecteur, fiche 129 seule : 17 sur 761 sur J3 à J5.1, tous avec un bulbe vivant. Coût modélisé : 128 +0,6 % en médiane, 129 x0,995, 130 Poireautecteur +1,8 % au total.
+Combats : 8 — 6 victoires, 2 défaites, 0 nuls (75 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 7 combats — 5 victoires, 2 défaites, 0 nuls (71 % de victoires).
+- Poireautecteur : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 94 % (combat 55154096), médiane des pics 89 %.
+Ressources : 91 tours joués, 17 sans aucune action payante (19 %), 25 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 28 % inutilisés sur 624 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55154089 (4/13, victoire), 55154093 (4/13, défaite), 55154090 (4/20, défaite), 55154091 (2/12, victoire), 55154083 (2/13, victoire).
+
+Défaites :
+- 55154090 : 9 tours · vs ThePoireauKiller · pic ops 90 %
+- 55154093 : 8 tours · vs Emotet · pic ops 93 %
+
 ## ad5441b — docs(ennemi): posture lue par le journal seul, version J5.1 à déployer
 Compte Kassbi, publié le 2026-11-30T22:05:29Z.
 Stratégie : depuis J5 : livre : aux tours simulés, l'ennemi avance de son avance nette moyenne sur ses deux derniers tours observés (0 à ses PM ; tous ses PM sans tour observé), au lieu de tous ses PM s'il s'est rapproché à son dernier tour (214 ; erreur sur sa distance 1,58 -> 1,36 case sur l'archive, attentes d'un contact qui ne vient pas 97 -> 83 sur les états de J4) ; la route du progrès en marche contourne la zone d'un coffre vivant (127) ; le caillou d'un bulbe ne compte qu'à partir du tour où un ennemi est à sa portée (309). Journal : un tour de bulbe n'écrit que son choix, ses opérations et sa cible (3 476 -> 251 caractères en médiane). Nettoyage : plans d'alliés et réserve du chef retirés, Probe_Team supprimé (305, aucun changement de décision). Banc de rejeu sur les états de J4, fiche par fiche (non cumulables) : 214 : tour 1 changé dans 36 des 242 ; 127 : 30, tous dans des combats avec coffre (0 sans coffre) ; 309 : 15, presque tous une invocation retirée ; 305 : 0 ; cumulé depuis J5 : 74 sur 242. Coût modélisé : 214 x0,971, 127 +4 % dans les combats avec coffre, 309 +0,3 %, 305 -84 opérations par tour en médiane.
-Combats : 27 — 26 victoires, 1 défaites, 0 nuls (96 % de victoires), 0 sans logs.
+Combats : 45 — 41 victoires, 4 défaites, 0 nuls (91 % de victoires), 0 sans logs.
 Par poireau :
-- Kassbi : 20 combats — 20 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi : 25 combats — 22 victoires, 3 défaites, 0 nuls (88 % de victoires).
 - Kassbi + Poireautecteur : 7 combats — 6 victoires, 1 défaites, 0 nuls (86 % de victoires).
-Ops : pic maximal 97 % (combat 55133601), médiane des pics 69 %.
-Ressources : 673 tours joués, 250 sans aucune action payante (37 %), 44 % des PM inutilisés, 1 tours interrompus ou en erreur.
-PT (ligne [History]) : 49 % inutilisés sur 3805 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55133602 (59/104, victoire), 55133601 (92/201, victoire), 55133568 (3/7, victoire), 55133558 (5/12, victoire), 55133580 (2/5, victoire).
+- Poireautecteur : 13 combats — 13 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 97 % (combat 55133601), médiane des pics 83 %.
+Ressources : 892 tours joués, 294 sans aucune action payante (33 %), 41 % des PM inutilisés, 1 tours interrompus ou en erreur.
+PT (ligne [History]) : 45 % inutilisés sur 5307 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55133602 (59/104, victoire), 55133997 (3/6, victoire), 55137417 (14/29, défaite), 55133601 (92/201, victoire), 55133568 (3/7, victoire).
 
 Défaites :
 - 55133599 : 15 tours · vs BulbiwanKenobi, YodAil · pic ops 94 %
+- 55134440 : 7 tours · vs KrazyKlick · pic ops 88 %
+- 55136119 : 20 tours · vs ThePoireauKiller · pic ops 93 %
+- 55137417 : 12 tours · vs ILOVEYOU · pic ops 94 %
 
 ## ccd531f — docs(equipe): isOurs lu sur les alliés par camp, version J5 à déployer
 Compte Kassbi, publié le 2026-11-30T20:52:13Z.
