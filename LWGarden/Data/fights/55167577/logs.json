@@ -1,0 +1,3759 @@
+{
+ "98285": {
+  "6": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 64ad7bd — Kassbi ne lit plus sa mémoire utilisée à chaque tour, ce qui faisait couper son IA dans les combats longs ; son journal tient tout le combat ; un deuxième bulbe vaut aussi son soin."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified BulbiwanKenobi (#2) lvl 72, 743 HP, 2 weapons, 10 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi observed: leather_boots"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified YodAil (#3) lvl 1, 100 HP, 1 weapons, 0 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:49 (6 MP), ally#1:28 (4 MP), enemy#2:49 (7 MP), enemy#3:19 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 49/49 cells, danger max 247.0 min 0.0, safest (-7,6), 2 armed enemies, 15 pairs, 5 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3072, reachable 22326, threat 83988"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=2629300/3000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 13926 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 51187, beam 2449560 (units are not ops), levels 1:1n/461048 (cand 246384, retreat 513, support 1152, summon 25075, rest 187924, LoS 1) 2:6n/880015 (cand 528996, retreat 67072, support 10368, summon 140151, rest 133428, LoS 5) 3:4n/1098909 (cand 664361, retreat 322115, support 12422, summon 2549, rest 97462, LoS 22), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 211.3: [302>302 - boost:motivation summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1] [200>200 spark+spark+spark+spark dmg 156.8 heal 0.0 danger 136.79999999999998 s 122.4] [133>133 flash>#3 puis spark+spark>#2 boost:protein dmg 200.5 heal 0.0 danger 0 s 192.7] bulb now 31.8 (boost 26.5) beyond 8.8 next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.9: [302>302 - boost:motivation summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1] [200>200 spark+spark+spark+spark dmg 156.8 heal 0.0 danger 136.79999999999998 s 122.4] [150>150 stalactite>#3 puis spark+spark>#2 dmg 178.4 heal 0.0 danger 0 s 170.7] bulb now 41.0 (boost 35.3) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 201.7: [302>302 - boost:motivation summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1] [200>200 spark+spark+spark boost:protein dmg 150.7 heal 0.0 danger 136.79999999999998 s 116.3] [133>133 flash>#3 puis spark+spark+spark>#2 dmg 250.7 heal 0.0 danger 0 s 242.9] bulb now 14.6 (boost 10.0) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 185.4: [302>302 - boost:motivation summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1] [200>200 spark+spark+spark+spark dmg 156.8 heal 0.0 danger 136.79999999999998 s 122.4] [237>237 double_gun+stalactite dmg 100.0 heal 0.0 danger 0 s 150.0] bulb now 31.8 (boost 26.5) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 185.4: [302>302 - boost:motivation summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1] [200>200 spark+spark+spark+spark dmg 156.8 heal 0.0 danger 136.79999999999998 s 122.4] [218>218 spark+spark+spark+spark dmg 100.0 heal 0.0 danger 0 s 150.0] bulb now 31.8 (boost 26.5) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [302>302 - summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1], in beam 5/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [302>302 - boost:motivation summon:puny_bulb@286 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 2.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 302: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2514353, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":2,\"position\":{\"x\":-4,\"y\":-12}},\"origin\":{\"x\":-7,\"y\":6},\"shotCell\":{\"x\":-4,\"y\":4},\"destination\":{\"x\":-4,\"y\":4},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":2,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":-3,\"y\":2}},\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":211.2797569324672,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":6},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-4,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "7": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-4,\"y\":4},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "9": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-4,\"y\":4},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":-3,\"y\":2},\"tpCost\":6}}"
+   ]
+  ],
+  "11": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (-3,2) -> 1 SUCCESS, tp left 2"
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [3..9] (distance 16, MP 6+7)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 9/10 MP 5/6 dealt 0 taken 0 passive 0 | move:5:-; motivation:1:-; puny_bulb:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Bonjour, voyageurs.\""
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #2 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2669175/3000000 (89.0%)"
+   ]
+  ],
+  "15": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #2"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: boost:protein #0 value 105.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [303>303 - ally boost:protein>#0 70.4 dmg 0.0 heal 0.0 danger 0 s 158.4]"
+   ]
+  ],
+  "18": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 223781, end 1115555/3000000 (37.2 %), leader ended at 2669144"
+   ]
+  ],
+  "23": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 64ad7bd — Kassbi ne lit plus sa mémoire utilisée à chaque tour, ce qui faisait couper son IA dans les combats longs ; son journal tient tout le combat ; un deuxième bulbe vaut aussi son soin."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified BulbiwanKenobi (#2) lvl 72, 743 HP, 2 weapons, 10 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi observed: leather_boots"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified YodAil (#3) lvl 1, 100 HP, 1 weapons, 0 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:28 (4 MP), ally#0:60 (6 MP), ally#4:21 (3 MP), enemy#2:49 (7 MP), enemy#3:25 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 28/28 cells, danger max 0.0 min 0.0, safest (2,13), 2 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3072, reachable 26878, threat 78491"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[156.8,220,200.5,310]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,2]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #2 value 92.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=877934/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 2123 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 16910, beam 683090 (units are not ops), levels 1:1n/204123 (cand 129301, retreat 184, support 1121, rest 73517, LoS 157) 2:5n/310800 (cand 180381, retreat 15364, support 4649, rest 110406, LoS 177) 3:1n/162050 (cand 89319, retreat 6456, support 4424, rest 61851, LoS 184), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [495>495 - dmg 0.0 heal 0.0 danger 0 s 5.0] [532>532 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [495>495 - dmg 0.0 heal 0.0 danger 0 s 5.0] [532>532 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [495>495 - dmg 0.0 heal 0.0 danger 0 s 5.0] [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [495>495 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [532>532 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [495>495 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [495>495 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 495: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 748966, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":4,\"y\":-8}},\"origin\":{\"x\":2,\"y\":13},\"shotCell\":{\"x\":2,\"y\":9},\"destination\":{\"x\":2,\"y\":9},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":8,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":13},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":2,\"y\":9},\"mpCost\":4}}"
+   ]
+  ],
+  "25": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: machine_gun (1 TP, 10 → 9, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [5..9] (distance 19, MP 4+3)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 1/10 MP 4/4 dealt 0 taken 0 passive 0 | move:4:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Salut à vous.\""
+   ]
+  ],
+  "26": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né au fond du potager, juste sous la fenêtre de la cuisine.\""
+   ]
+  ],
+  "27": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 898106/1000000 (89.8%)"
+   ]
+  ],
+  "37": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi observed: shield, protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] YodAil stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:60 (6 MP), ally#1:29 (4 MP), ally#4:21 (3 MP), enemy#2:36 (5 MP), enemy#3:25 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 60/60 cells, danger max 431.1 min 0.0, safest (-1,4), 2 armed enemies, 92 pairs, 78 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3639, reachable 24950, threat 144569"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 200: predicted 136.8, actual 431.1, error +294.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #4 0.44/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 59/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 6616 work units, 5 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 32609, beam 1524942 (units are not ops), levels 1:1n/289156 (cand 162946, retreat 7127, support 864, summon 181, rest 118038, LoS 10) 2:5n/1230481 (cand 741490, retreat 212564, support 5317, summon 1095, rest 270015, LoS 88), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 233.5: [200>200 double_gun+stalactite dmg 270.3 heal 0.0 danger 431.09999999999997 s 161.8] [182>182 laser+flash dmg 238.3 heal 0.0 danger 359.25 s 90.1] next summon 8.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 220.5: [200>200 double_gun+stalactite dmg 270.3 heal 0.0 danger 431.09999999999997 s 161.8] [97>97 spark+spark+spark>#3 puis flash>#2 dmg 182.3 heal 0.0 danger 359.24999999999994 s 84.1] next summon 8.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 215.2: [200>200 double_gun+stalactite dmg 270.3 heal 0.0 danger 431.09999999999997 s 161.8] [237>237 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 359.24999999999994 s 59.6] next summon 8.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 215.2: [200>200 double_gun+stalactite dmg 270.3 heal 0.0 danger 431.09999999999997 s 161.8] [273>273 double_gun+double_gun+flash dmg 100.0 heal 0.0 danger 359.24999999999994 s 59.6] next summon 8.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 215.2: [200>200 double_gun+stalactite dmg 270.3 heal 0.0 danger 431.09999999999997 s 161.8] [218>218 spark+spark+spark+spark dmg 100.0 heal 0.0 danger 359.24999999999994 s 59.6] next summon 8.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [200>200 double_gun+stalactite dmg 270.3 heal 0.0 danger 431.09999999999997 s 161.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 200: BulbiwanKenobi #2 leek 431.1; danger 431.1, exposed 431.1, loss 108.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1566592, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-6,\"y\":-7}},\"origin\":{\"x\":-4,\"y\":4},\"shotCell\":{\"x\":-4,\"y\":-2},\"destination\":{\"x\":-4,\"y\":-2},\"tp\":{\"available\":12,\"planned\":11,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":1}],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":270.29651,\"danger\":431.09999999999997,\"score\":233.49663315475522,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":4},\"tp\":12,\"mp\":6,\"details\":{\"to\":{\"x\":-4,\"y\":-2},\"mpCost\":6}}"
+   ]
+  ],
+  "38": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-4,\"y\":-2},\"tp\":12,\"mp\":0,\"details\":{\"weapon\":\"double_gun\",\"tpCost\":1}}"
+   ]
+  ],
+  "39": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-2},\"tp\":11,\"mp\":0,\"details\":{\"chip\":\"stalactite\",\"target\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "41": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-2},\"tp\":5,\"mp\":0,\"details\":{\"weapon\":\"double_gun\",\"target\":2,\"shot\":1,\"atMost\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "44": [
+   [
+    0,
+    1,
+    "[History] T2 TP 11/12 MP 6/6 dealt 250 taken 0 passive 0 | move:6:-; equip:true:-; stalactite:1:216; double_gun:1:34"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "45": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #2 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1773296/3000000 (59.1%)"
+   ]
+  ],
+  "47": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #2"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: none (no value)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [356>356 - dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 163984, end 1114243/3000000 (37.1 %), leader ended at 1773265"
+   ]
+  ],
+  "53": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi observed: shield, protein"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 3.0"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] YodAil stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:29 (4 MP), ally#0:58 (6 MP), ally#4:23 (3 MP), enemy#2:36 (5 MP), enemy#3:24 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 29/29 cells, danger max 0.0 min 0.0, safest (2,9), 2 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3439, reachable 24730, threat 40393"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[238.3,313]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,2]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #2 value 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 532: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 59/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=832571/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2306 work units, 2 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 16698, beam 721162 (units are not ops), levels 1:1n/196061 (cand 116623, retreat 153, support 1114, rest 78171, LoS 177) 2:5n/344656 (cand 211395, retreat 15458, support 4731, rest 113072, LoS 202) 3:2n/173008 (cand 99700, retreat 6386, support 1420, rest 65502, LoS 110), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.5: [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0] [498>498 - dmg 0.0 heal 0.0 danger 0 s 2.5] [535>535 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.5: [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0] [498>498 - dmg 0.0 heal 0.0 danger 0 s 2.5] [535>535 - support:helmet dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.5: [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0] [498>498 - support:helmet dmg 0.0 heal 0.0 danger 0 s 2.5] [535>535 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.0: [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0] [498>498 - dmg 0.0 heal 0.0 danger 0 s 2.5] [552>552 - dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.0: [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0] [498>498 - support:helmet dmg 0.0 heal 0.0 danger 0 s 2.5] [552>552 - dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [497>497 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 497: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 764994, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":3,\"y\":-6}},\"origin\":{\"x\":2,\"y\":9},\"shotCell\":{\"x\":4,\"y\":7},\"destination\":{\"x\":4,\"y\":7},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":7.5,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":9},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":4,\"y\":7},\"mpCost\":4}}"
+   ]
+  ],
+  "54": [
+   [
+    1,
+    1,
+    "[History] T2 TP 0/10 MP 4/4 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote.\""
+   ]
+  ],
+  "55": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Petit, je dormais sous la grande table des banquets.\""
+   ]
+  ],
+  "56": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 852721/1000000 (85.3%)"
+   ]
+  ],
+  "73": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance defensive over 2 turns (attack 0, approach 1 / flee 1, heal 1, shield 1), advance 0.5"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] YodAil stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 481 HP (old poison 0); BulbiwanKenobi #2 announced 431.1 share 481.0 fraction 0.362"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:58 (6 MP), ally#1:30 (4 MP), ally#4:23 (3 MP), enemy#2:24 (5 MP), enemy#3:24 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 58/58 cells, danger max 447.0 min 182.4, safest (-6,0), 2 armed enemies, 248 pairs, 233 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4661, reachable 22610, threat 211281"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 182: predicted 359.3, actual 342.0, error -17.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #4 0.52/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 11772 work units, 6 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 32457, beam 1859866 (units are not ops), levels 1:1n/418044 (cand 238154, retreat 65072, support 3596, summon 729, rest 110493, LoS 30) 2:5n/1436346 (cand 925288, retreat 264436, support 10445, summon 2423, rest 233754, LoS 66), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 65.4: [220>220 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 182.39999999999998 s 85.3] [238>310 spark+spark boost:protein dmg 2.4 heal 0.0 danger 136.79999999999998 s -49.5] beyond 0.9 next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 64.5: [220>220 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 182.39999999999998 s 85.3] [238>310 spark+spark+spark dmg 0.2 heal 0.0 danger 136.79999999999998 s -49.5] next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 61.5: [220>220 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 182.39999999999998 s 85.3] [310>310 - dmg 0.0 heal 0.0 danger 136.79999999999998 s -54.5] next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 61.5: [220>220 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 182.39999999999998 s 85.3] [310>310 - boost:protein dmg 0.0 heal 0.0 danger 136.79999999999998 s -54.5] next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -542.8: [220>220 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 182.39999999999998 s 85.3] [169>169 laser+flash dmg 158.1 heal 0.0 danger 285 s -1061.7] next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [115>98 laser+flash dmg 238.3 heal 0.0 danger 342 s 114.6] reason: not kept in the beam (step score 114.6; chosen: step score 85.3, chain total 65.4)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [220>220 double_gun+spark>#3 puis spark>#2 dmg 101.3 heal 0.0 danger 182.39999999999998 s 85.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 220: BulbiwanKenobi #2 leek 182.4, YodAil #3 leek 105.0; danger 182.4, exposed 182.4, loss 66.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1902678, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"follow-up\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":3,\"y\":-6}},\"origin\":{\"x\":-4,\"y\":-2},\"shotCell\":{\"x\":-1,\"y\":-4},\"destination\":{\"x\":-1,\"y\":-4},\"tp\":{\"available\":12,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"followUp\":{\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"weaponSegments\":[],\"usefulDamage\":1.2952898901098897},\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":101.29528989010988,\"danger\":182.39999999999998,\"score\":65.44489989761662,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-2},\"tp\":12,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":-4},\"mpCost\":5}}"
+   ]
+  ],
+  "74": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":12,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "76": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":9,\"mp\":1,\"details\":{\"weapon\":\"double_gun\",\"target\":3,\"shot\":1,\"atMost\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "79": [
+   [
+    0,
+    1,
+    "[Tactical] follow-up: #3 dead, actions on #2"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"follow-up chip\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":5,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "81": [
+   [
+    0,
+    1,
+    "[History] T3 TP 10/12 MP 5/6 dealt 100 taken 481 passive 0 | move:5:-; spark:1:62; double_gun:1:38; spark:1:0"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "82": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "83": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #2 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2176124/3000000 (72.5%)"
+   ]
+  ],
+  "86": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #2"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 62.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [320>320 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ]
+  ],
+  "87": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 160779, end 779845/3000000 (26.0 %), leader ended at 2176093"
+   ]
+  ],
+  "89": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance defensive over 2 turns (attack 0, approach 1 / flee 1, heal 1, shield 1), advance 0.5"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:30 (4 MP), ally#0:54 (6 MP), ally#4:20 (3 MP), enemy#2:24 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 30/30 cells, danger max 0.0 min 0.0, safest (4,7), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1655, reachable 19171, threat 30627"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[2.4,310]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,2]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: heal:bandage #0 value 102.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 498: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: Kassbi #0 missing 438"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2216 work units, 2 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 16810, beam 670739 (units are not ops), levels 1:1n/155863 (cand 120782, retreat 183, support 1046, rest 33852, LoS 61) 2:5n/253071 (cand 154161, retreat 15396, support 4352, rest 79162, LoS 69) 3:5n/251228 (cand 170768, retreat 15437, support 3582, rest 61441, LoS 76), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 9.0: [464>464 - dmg 0.0 heal 0.0 danger 0 s 5.0] [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 9.0: [464>464 - dmg 0.0 heal 0.0 danger 0 s 5.0] [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [362>362 - support:helmet dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 9.0: [464>464 - dmg 0.0 heal 0.0 danger 0 s 5.0] [396>396 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 9.0: [429>429 - dmg 0.0 heal 0.0 danger 0 s 5.0] [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 9.0: [464>464 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [464>464 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 464: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 700724, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"origin\":{\"x\":4,\"y\":7},\"shotCell\":{\"x\":5,\"y\":4},\"destination\":{\"x\":5,\"y\":4},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":9,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":7},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":5,\"y\":4},\"mpCost\":4}}"
+   ]
+  ],
+  "90": [
+   [
+    1,
+    1,
+    "[History] T3 TP 0/10 MP 4/4 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai appris à compter avec les plats d'un menu de fête.\""
+   ]
+  ],
+  "91": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon parrain était un chou farci, un sacré boute-en-train.\""
+   ]
+  ],
+  "92": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 770696/1000000 (77.1%)"
+   ]
+  ],
+  "113": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 3 turns (attack 1, approach 1 / flee 1, heal 2, shield 1), advance -1.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 158 HP (old poison 0); BulbiwanKenobi #2 announced 182.4 share 158.0 fraction 0.437"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:54 (6 MP), ally#1:28 (4 MP), ally#4:20 (3 MP), enemy#2:24 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 54/54 cells, danger max 342.0 min 0.0, safest (5,-4), 1 armed enemies, 134 pairs, 122 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3086, reachable 18723, threat 175390"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 310: predicted 136.8, actual 182.4, error +45.6 (chests in both; enemies the chain kills by then: #3)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #4 0.73/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 0/0 > 59.7/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11730 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 31715, beam 2096875 (units are not ops), levels 1:1n/283464 (cand 159748, retreat 26707, support 2255, summon 606, rest 94148, LoS 15) 2:5n/1151413 (cand 574468, retreat 134826, support 8459, summon 299063, rest 134597, LoS 10) 3:5n/652858 (cand 335964, retreat 48036, support 4761, summon 125848, rest 138249, LoS 2), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 148.5: [169>220 laser boost:protein dmg 154.5 heal 0.0 danger 182.39999999999998 s 74.9] [220>328 spark+spark+spark dmg 150.7 heal 0.0 danger 0 s 92.9] [277>277 - summon:puny_bulb@260 bulb 23.4 (3.14 x 7.5: heal 7.5, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 27.2] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 140.6: [169>220 laser boost:protein dmg 154.5 heal 0.0 danger 182.39999999999998 s 74.9] [220>328 spark+spark+spark dmg 150.7 heal 0.0 danger 0 s 92.9] [277>277 - dmg 0.0 heal 0.0 danger 0 s 3.8] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 132.2: [169>220 laser+flash dmg 158.1 heal 0.0 danger 182.39999999999998 s 78.4] [220>328 spark+spark+spark dmg 117.6 heal 0.0 danger 0 s 59.9] [277>277 - summon:puny_bulb@260 bulb 23.4 (3.14 x 7.5: heal 7.5, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 27.2] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 132.2: [169>220 laser+flash dmg 158.1 heal 0.0 danger 182.39999999999998 s 78.4] [220>328 spark+spark+spark dmg 117.6 heal 0.0 danger 0 s 59.9] [277>277 - boost:protein summon:puny_bulb@260 bulb 23.4 (3.14 x 7.5: heal 7.5, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 27.2] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 124.4: [169>220 laser+flash dmg 158.1 heal 0.0 danger 182.39999999999998 s 78.4] [220>328 spark+spark+spark dmg 117.6 heal 0.0 danger 0 s 59.9] [277>277 - dmg 0.0 heal 0.0 danger 0 s 3.8] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [169>220 laser+flash dmg 158.1 heal 0.0 danger 182.39999999999998 s 78.4] reason: chain total 132.2 < 148.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [169>220 laser boost:protein dmg 154.5 heal 0.0 danger 182.39999999999998 s 74.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 220: BulbiwanKenobi #2 leek 182.4; danger 182.4, exposed 182.4, loss 79.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2140803, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"origin\":{\"x\":-1,\"y\":-4},\"shotCell\":{\"x\":-1,\"y\":-7},\"destination\":{\"x\":-1,\"y\":-4},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":3,\"after\":3},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":1,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":154.49109999999996,\"danger\":182.39999999999998,\"score\":148.4636676892276,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":-7},\"mpCost\":3}}"
+   ]
+  ],
+  "114": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "116": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":7,\"mp\":3,\"details\":{\"weapon\":\"laser\",\"tpCost\":1}}"
+   ]
+  ],
+  "117": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":6,\"mp\":3,\"details\":{\"weapon\":\"laser\",\"target\":2,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "119": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":-1,\"y\":-4},\"mpCost\":3}}"
+   ]
+  ],
+  "120": [
+   [
+    0,
+    1,
+    "[History] T4 TP 10/10 MP 6/6 dealt 138 taken 158 passive 0 | move:3:-; protein:1:-; equip:true:-; laser:1:138; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #2 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2367389/3000000 (78.9%)"
+   ]
+  ],
+  "122": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #2"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 62.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [321>321 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ]
+  ],
+  "123": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 249496, end 804936/3000000 (26.8 %), leader ended at 2367358"
+   ]
+  ],
+  "125": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance defensive over 3 turns (attack 0, approach 1 / flee 1, heal 1, shield 1), advance -1.0"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:28 (4 MP), ally#0:54 (6 MP), ally#4:22 (3 MP), enemy#2:24 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 28/28 cells, danger max 0.0 min 0.0, safest (5,4), 1 armed enemies, 0 pairs, 12 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1579, reachable 19058, threat 47986"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[150.7,310,0,220]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,2]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: heal:bandage #0 value 102.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 396: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: Kassbi #0 missing 588"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 0/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2022 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 16547, beam 588415 (units are not ops), levels 1:1n/137722 (cand 104488, retreat 183, support 1039, rest 32012, LoS 61) 2:5n/252039 (cand 151763, retreat 15549, support 4400, rest 80327, LoS 66) 3:5n/191242 (cand 132400, retreat 15614, support 2836, rest 40392, LoS 0), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 5.0] [310>310 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.0: [396>396 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 5.0] [328>328 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [396>396 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 396: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 618113, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"origin\":{\"x\":5,\"y\":4},\"shotCell\":{\"x\":5,\"y\":0},\"destination\":{\"x\":5,\"y\":0},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":8,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":4},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":5,\"y\":0},\"mpCost\":4}}"
+   ]
+  ],
+  "126": [
+   [
+    1,
+    1,
+    "[History] T4 TP 0/10 MP 4/4 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À la fête du village, j'ai dansé jusqu'à l'aube avec les radis.\""
+   ]
+  ],
+  "127": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Le cuisinier voulait me mettre en vinaigrette ; j'ai filé à l'arène.\""
+   ]
+  ],
+  "128": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 705033/1000000 (70.5%)"
+   ]
+  ],
+  "145": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 4 turns (attack 2, approach 1 / flee 1, heal 3, shield 1), advance 0.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 211 HP (old poison 0); BulbiwanKenobi #2 announced 182.4 share 211.0 fraction 0.501"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:54 (6 MP), ally#1:33 (4 MP), ally#4:22 (3 MP), enemy#2:24 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 54/54 cells, danger max 423.9 min 169.6, safest (5,-4), 1 armed enemies, 159 pairs, 146 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3250, reachable 19705, threat 194535"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 328: predicted 0.0, actual 169.6, error +169.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #4 0.31/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 0/0 > 59.7/0 > 59.7/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 12172 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 31407, beam 1836067 (units are not ops), levels 1:1n/303709 (cand 153360, retreat 17868, support 1352, summon 65558, rest 65571, LoS 24) 2:5n/969360 (cand 479945, retreat 123563, support 5664, summon 208265, rest 151923, LoS 6) 3:5n/556108 (cand 303892, retreat 139794, support 8159, summon 2183, rest 102080, LoS 0), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -742.2: [169>188 flash+stalactite dmg 417.5 heal 0.0 danger 226.07999999999998 s -808.6] [205>277 laser+flash dmg 121.3 heal 0.0 danger 113.03999999999999 s 95.3 won] next summon 9.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -748.3: [205>188 laser+flash dmg 356.3 heal 0.0 danger 226.07999999999998 s -869.8] [169>188 flash+stalactite dmg 182.4 heal 0.0 danger 169.56 s 187.0 won] next summon 9.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1416.1: [169>188 flash+stalactite dmg 417.5 heal 0.0 danger 226.07999999999998 s -808.6] [205>277 flash summon:puny_bulb@223 bulb 24.6 (3.14 x 7.8: heal 7.5, boost 0.0, pebble 0.4, decoy 0.0) dmg 49.7 heal 0.0 danger 113.03999999999999 s -1088.4] [205>188 laser+flash dmg 129.3 heal 0.0 danger 169.56 s 95.3 won] bulb now 24.6 (boost 0.0) next summon 7.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1416.1: [169>188 flash+stalactite dmg 417.5 heal 0.0 danger 226.07999999999998 s -808.6] [205>277 flash summon:puny_bulb@223 bulb 24.6 (3.14 x 7.8: heal 7.5, boost 0.0, pebble 0.4, decoy 0.0) dmg 49.7 heal 0.0 danger 113.03999999999999 s -1088.4] [205>188 laser boost:protein dmg 129.3 heal 0.0 danger 169.56 s 95.3 won] bulb now 24.6 (boost 0.0) next summon 7.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1880.4: [169>188 flash+stalactite dmg 417.5 heal 0.0 danger 226.07999999999998 s -808.6] [205>277 flash summon:puny_bulb@223 bulb 24.6 (3.14 x 7.8: heal 7.5, boost 0.0, pebble 0.4, decoy 0.0) dmg 49.7 heal 0.0 danger 113.03999999999999 s -1088.4] [223>277 flash+spark boost:protein dmg 81.5 heal 0.0 danger 113.03999999999999 s -1097.3] bulb now 24.6 (boost 0.0) beyond 12.7 next summon 7.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [169>188 flash summon:puny_bulb@187 bulb 26.3 (3.14 x 8.4: heal 7.5, boost 0.0, pebble 0.9, decoy 0.0) dmg 141.3 heal 0.0 danger 226.07999999999998 s -1058.5], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [169>188 flash+stalactite dmg 417.5 heal 0.0 danger 226.07999999999998 s -808.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 188: BulbiwanKenobi #2 leek 226.1; danger 226.1, exposed 226.1, loss 3.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1878052, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"origin\":{\"x\":-1,\"y\":-4},\"shotCell\":{\"x\":-1,\"y\":-7},\"destination\":{\"x\":1,\"y\":-8},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":3,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"flash\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":417.45626999999996,\"danger\":226.07999999999998,\"score\":-742.17038853664,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":-7},\"mpCost\":3}}"
+   ]
+  ],
+  "146": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"flash\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "148": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":7,\"mp\":3,\"details\":{\"chip\":\"stalactite\",\"target\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "150": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":-7},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":1,\"y\":-8},\"mpCost\":3}}"
+   ]
+  ],
+  "151": [
+   [
+    0,
+    1,
+    "[History] T5 TP 9/10 MP 6/6 dealt 401 taken 211 passive 0 | move:3:-; flash:1:135; stalactite:1:266; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "152": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #2 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2123386/3000000 (70.8%)"
+   ]
+  ],
+  "154": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #2"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 62.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [356>356 - dmg 0.0 heal 0.0 danger 0 s -2.5]"
+   ]
+  ],
+  "155": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 215185, end 889015/3000000 (29.6 %), leader ended at 2123354"
+   ]
+  ],
+  "157": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance defensive over 4 turns (attack 0, approach 1 / flee 1, heal 1, shield 1), advance 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:33 (4 MP), ally#0:71 (6 MP), ally#4:23 (3 MP), enemy#2:24 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 33/33 cells, danger max 169.6 min 0.0, safest (5,0), 1 armed enemies, 5 pairs, 18 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1711, reachable 21907, threat 108162"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[121.3,220]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,2]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #2 value 120.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 328: predicted 0.0, actual 169.6, error +169.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: Kassbi #0 missing 788"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 0/0 > 59.7/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 1960 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 17003, beam 557399 (units are not ops), levels 1:1n/144983 (cand 84006, retreat 153, support 1038, rest 59786, LoS 139) 2:6n/241770 (cand 156698, retreat 18458, support 6900, rest 59714, LoS 0) 3:5n/159976 (cand 105519, retreat 15534, support 5104, rest 33819, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 2.5: [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 2.5: [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0] [362>362 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 2.5: [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5] [362>362 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 2.5: [362>362 - support:helmet dmg 0.0 heal 0.0 danger 0 s 2.5] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -39.2: [328>328 - dmg 0.0 heal 0.0 danger 169.56 s -37.7] [362>362 - support:bandage dmg 0.0 heal 0.0 danger 0 s -2.5] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [362>362 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 362: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 604275, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"origin\":{\"x\":5,\"y\":0},\"shotCell\":{\"x\":5,\"y\":-2},\"destination\":{\"x\":5,\"y\":-2},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":2,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":2.5,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":0},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":5,\"y\":-2},\"mpCost\":2}}"
+   ]
+  ],
+  "158": [
+   [
+    1,
+    1,
+    "[History] T5 TP 0/10 MP 2/4 dealt 0 taken 0 passive 0 | move:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Il me cherche encore, sa louche à la main.\""
+   ]
+  ],
+  "159": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne me bats pas pour la gloire : je me bats pour le buffet.\""
+   ]
+  ],
+  "160": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 751920/1000000 (75.2%)"
+   ]
+  ],
+  "175": [
+   [
+    1,
+    1,
+    "[Team] succession: leader #0 -> #1"
+   ],
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance defensive over 5 turns (attack 0, approach 1 / flee 1, heal 2, shield 2), advance 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:26 (4 MP), enemy#2:24 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 26/26 cells, danger max 228.0 min 0.0, safest (5,-2), 1 armed enemies, 13 pairs, 3 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1795, reachable 7866, threat 64705"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 362: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 59/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2207 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 15772, beam 590087 (units are not ops), levels 1:1n/128133 (cand 89054, retreat 184, support 1029, rest 37866, LoS 66) 2:6n/255002 (cand 168275, retreat 18683, support 6913, rest 61131, LoS 0) 3:5n/196026 (cand 126283, retreat 15643, support 5134, rest 48966, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 5.0: [360>360 - dmg 0.0 heal 0.0 danger 0 s 0.0] [288>288 - dmg 0.0 heal 0.0 danger 0 s 5.0] [217>217 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 5.0: [360>360 - dmg 0.0 heal 0.0 danger 0 s 0.0] [288>288 - dmg 0.0 heal 0.0 danger 0 s 5.0] [217>217 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 5.0: [360>360 - dmg 0.0 heal 0.0 danger 0 s 0.0] [288>288 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [217>217 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 0.0: [362>362 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0] [362>362 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -111.3: [292>292 - dmg 0.0 heal 0.0 danger 228 s -109.8] [364>364 - support:bandage dmg 0.0 heal 0.0 danger 0 s -5.0] [313>313 - dmg 0.0 heal 0.0 danger 0 s 3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [360>360 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 360: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 613306, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-8,\"y\":-7}},\"origin\":{\"x\":5,\"y\":-2},\"shotCell\":{\"x\":3,\"y\":0},\"destination\":{\"x\":3,\"y\":0},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":5,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":-2},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":3,\"y\":0},\"mpCost\":4}}"
+   ]
+  ],
+  "176": [
+   [
+    1,
+    1,
+    "[History] T6 TP 0/10 MP 4/4 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Une arme dans une feuille, une fourchette dans l'autre.\""
+   ]
+  ],
+  "177": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Une bonne bagarre, ça creuse l'appétit.\""
+   ]
+  ],
+  "178": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 702521/1000000 (70.3%)"
+   ]
+  ],
+  "187": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance defensive over 5 turns (attack 0, approach 1 / flee 1, heal 2, shield 1), advance 3.5"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:25 (4 MP), enemy#2:70 (7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 25/25 cells, danger max 342.0 min 182.4, safest (4,2), 1 armed enemies, 266 pairs, 263 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1814, reachable 14489, threat 194791"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 288: predicted 0.0, actual 342.0, error +342.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 5) ops=818262/1000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=822082/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 1818 work units, 3 tables, skipped level 3: remaining ops 77935 < 92228"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 15667, beam 590991 (units are not ops), levels 1:1n/128086 (cand 75575, retreat 183, support 1132, rest 51196, LoS 108) 2:5n/457402 (cand 309222, retreat 18670, support 16472, rest 113038, LoS 222), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -112.0: [432>432 - support:helmet dmg 0.0 heal 0.0 danger 182.39999999999998 s -61.6] [503>503 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -84.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -112.0: [432>432 - support:helmet dmg 0.0 heal 0.0 danger 182.39999999999998 s -61.6] [503>503 - support:bandage dmg 0.0 heal 0.0 danger 191.89999999999998 s -84.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -142.2: [432>432 - dmg 0.0 heal 0.0 danger 182.39999999999998 s -91.8] [503>503 - support:helmet dmg 0.0 heal 0.0 danger 191.89999999999998 s -84.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -151.3: [432>432 - dmg 0.0 heal 0.0 danger 182.39999999999998 s -91.8] [503>503 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -99.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -196.6: [397>397 - dmg 0.0 heal 0.0 danger 247 s -121.8] [345>345 rock support:helmet dmg 0.0 heal 0.0 danger 285 s -124.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [432>432 - support:helmet dmg 0.0 heal 0.0 danger 182.39999999999998 s -61.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 432: BulbiwanKenobi #2 leek 182.4; danger 182.4, exposed 122.4, loss 61.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 613722, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":-2,\"y\":-6}},\"origin\":{\"x\":3,\"y\":0},\"shotCell\":{\"x\":7,\"y\":0},\"destination\":{\"x\":7,\"y\":0},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":182.39999999999998,\"score\":-112.01160611999998,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":0},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":7,\"y\":0},\"mpCost\":4}}"
+   ]
+  ],
+  "188": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":0},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "190": [
+   [
+    1,
+    1,
+    "[History] T7 TP 3/10 MP 4/4 dealt 0 taken 0 passive 0 | move:4:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je protège les miens comme on protège le dernier morceau de fromage.\""
+   ]
+  ],
+  "191": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Personne ne touche à mes amis, ni à mon plateau de charcuterie.\""
+   ]
+  ],
+  "192": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 843950/1000000 (84.4%)"
+   ]
+  ],
+  "206": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 1, approach 2 / flee 0, heal 2, shield 1), advance 6.0"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 50 HP (old poison 0); BulbiwanKenobi #2 announced 122.4 share 50.0 fraction 0.524"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:30 (4 MP), enemy#2:36 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 30/30 cells, danger max 342.0 min 0.0, safest (10,1), 1 armed enemies, 169 pairs, 161 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3240, reachable 9841, threat 146245"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 503: predicted 191.9, actual 0.0, error -191.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 0/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=858448/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2329 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 16293, beam 679578 (units are not ops), levels 1:1n/136978 (cand 84869, retreat 184, support 1011, rest 50914, LoS 108) 2:5n/350973 (cand 240024, retreat 22827, support 7819, rest 80303, LoS 116) 3:3n/184826 (cand 130905, retreat 11558, support 11642, rest 30721, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 45.2: [503>503 - support:bandage dmg 0.0 heal 47.0 danger 0 s 91.5] [556>556 - dmg 0.0 heal 0.0 danger 136.79999999999998 s -75.5] [592>592 - dmg 0.0 heal 0.0 danger 0 s -2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 45.2: [503>503 - support:bandage dmg 0.0 heal 47.0 danger 0 s 91.5] [556>556 - dmg 0.0 heal 0.0 danger 136.79999999999998 s -75.5] [592>592 - support:bandage dmg 0.0 heal 0.0 danger 0 s -2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.6: [503>503 - dmg 0.0 heal 0.0 danger 0 s -2.5] [556>556 - support:bandage dmg 0.0 heal 47.0 danger 136.79999999999998 s 18.5] [592>592 - dmg 0.0 heal 0.0 danger 0 s -2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.6: [503>503 - dmg 0.0 heal 0.0 danger 0 s -2.5] [556>556 - support:bandage dmg 0.0 heal 47.0 danger 136.79999999999998 s 18.5] [592>592 - support:bandage dmg 0.0 heal 0.0 danger 0 s -2.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -50.0: [503>503 - support:bandage dmg 0.0 heal 47.0 danger 0 s 91.5] [449>449 ice+ice dmg 43.7 heal 0.0 danger 285 s -149.4] [449>449 - support:bandage+helmet dmg 0.0 heal 0.0 danger 285 s -129.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [503>503 - support:bandage dmg 0.0 heal 47.0 danger 0 s 91.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 503: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 703778, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":0,\"y\":-3}},\"origin\":{\"x\":7,\"y\":0},\"shotCell\":{\"x\":10,\"y\":1},\"destination\":{\"x\":10,\"y\":1},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":45.22931781475937,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":0},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":10,\"y\":1},\"mpCost\":4}}"
+   ]
+  ],
+  "207": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":10,\"y\":1},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "209": [
+   [
+    1,
+    1,
+    "[History] T8 TP 2/10 MP 4/4 dealt 0 taken 50 passive 0 | move:4:-; bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma devise : on cogne d'abord, on trinque ensuite.\""
+   ]
+  ],
+  "210": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Chaque victoire mérite son banquet, chaque défaite son goûter.\""
+   ]
+  ],
+  "211": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 882790/1000000 (88.3%)"
+   ]
+  ],
+  "222": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 1, approach 3 / flee 0, heal 2, shield 1), advance 4.0"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (4 MP), enemy#2:47 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 422.1 min 225.1, safest (12,2), 1 armed enemies, 99 pairs, 94 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1714, reachable 9920, threat 106070"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 556: predicted 136.8, actual 225.1, error +88.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 0/0 > 59.7/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=838608/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 2820 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 15186, beam 701350 (units are not ops), levels 1:1n/134363 (cand 80794, retreat 150, support 252, rest 53167, LoS 117) 2:6n/480287 (cand 303417, retreat 26969, support 28633, rest 121268, LoS 202) 3:1n/79536 (cand 32587, retreat 6466, support 2667, rest 37816, LoS 105), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -187.5: [556>556 - dmg 0.0 heal 0.0 danger 225.11999999999998 s -121.7] [607>607 - support:helmet dmg 0.0 heal 0.0 danger 236.84499999999997 s -109.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -197.0: [556>556 - dmg 0.0 heal 0.0 danger 225.11999999999998 s -121.7] [607>607 - dmg 0.0 heal 0.0 danger 236.84499999999997 s -125.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -220.6: [556>556 - dmg 0.0 heal 0.0 danger 225.11999999999998 s -121.7] [484>484 rock support:bandage+helmet dmg 0.0 heal 0.0 danger 351.75 s -164.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -868.9: [556>556 - dmg 0.0 heal 0.0 danger 225.11999999999998 s -121.7] [484>484 rock dmg 0.0 heal 0.0 danger 351.75 s -1245.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1006.5: [433>433 - dmg 0.0 heal 0.0 danger 422.09999999999997 s -216.2] [399>399 - support:bandage+helmet dmg 0.0 heal 0.0 danger 351.75 s -1317.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [556>556 - dmg 0.0 heal 0.0 danger 225.11999999999998 s -121.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 556: BulbiwanKenobi #2 leek 225.1; danger 225.1, exposed 225.1, loss 118.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 723606, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":4,\"y\":-4}},\"origin\":{\"x\":10,\"y\":1},\"shotCell\":{\"x\":12,\"y\":2},\"destination\":{\"x\":12,\"y\":2},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":4,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":225.11999999999998,\"score\":-187.54073803003206,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":10,\"y\":1},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":12,\"y\":2},\"mpCost\":3}}"
+   ]
+  ],
+  "223": [
+   [
+    1,
+    1,
+    "[History] T9 TP 0/10 MP 3/4 dealt 0 taken 0 passive 1 | move:3:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai le fût blanc et le cœur en fête.\""
+   ]
+  ],
+  "224": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai fêté mon premier niveau avec trois gâteaux et une fanfare.\""
+   ]
+  ],
+  "225": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 854505/1000000 (85.5%)"
+   ]
+  ],
+  "243": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 2, approach 4 / flee 0, heal 3, shield 1), advance 3.5"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 186 HP (old poison 0); BulbiwanKenobi #2 announced 225.1 share 186.0 fraction 0.569"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:26 (4 MP), enemy#2:43 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 26/26 cells, danger max 342.0 min 182.4, safest (13,1), 1 armed enemies, 117 pairs, 110 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3132, reachable 10401, threat 122742"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 9 at cell 607: predicted 236.8, actual 247.0, error +10.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=766655/1000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 2735 work units, 3 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 14975, beam 613406 (units are not ops), levels 1:1n/155276 (cand 86284, retreat 3124, support 14485, rest 51383, LoS 110) 2:4n/454140 (cand 232280, retreat 65484, support 47570, rest 108806, LoS 216), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 38.8: [572>572 - support:bandage+helmet dmg 0.0 heal 51.0 danger 182.39999999999998 s 31.1] [535>535 machine_gun+machine_gun support:bandage dmg 91.1 heal 60.1 danger 285 s 12.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 22.6: [572>572 - support:bandage+helmet dmg 0.0 heal 51.0 danger 182.39999999999998 s 31.1] [538>538 rock+pebble support:bandage dmg 68.6 heal 57.9 danger 285 s -14.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 14.7: [572>572 - support:bandage+helmet dmg 0.0 heal 51.0 danger 182.39999999999998 s 31.1] [555>555 shock+rock support:bandage dmg 56.5 heal 56.6 danger 285 s -27.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 13.1: [572>572 - support:bandage+helmet dmg 0.0 heal 51.0 danger 182.39999999999998 s 31.1] [590>590 ice+ice support:bandage dmg 43.7 heal 55.4 danger 285 s -30.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.9: [572>572 - support:bandage+helmet dmg 0.0 heal 51.0 danger 182.39999999999998 s 31.1] [572>572 - support:bandage dmg 0.0 heal 51.0 danger 285 s -38.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [484>484 ice+rock dmg 68.6 heal 6.9 danger 342 s -1162.3] reason: lethal (danger 342.0 >= limit 291.9); no cell with a lower danger within 4 MP (farthest reached: 4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [572>572 - support:bandage+helmet dmg 0.0 heal 51.0 danger 182.39999999999998 s 31.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 572: BulbiwanKenobi #2 leek 182.4; danger 182.4, exposed 122.4, loss 69.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 636555, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":5,\"y\":-1}},\"origin\":{\"x\":12,\"y\":2},\"shotCell\":{\"x\":11,\"y\":4},\"destination\":{\"x\":11,\"y\":4},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":4,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":182.39999999999998,\"score\":38.81431044751381,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":12,\"y\":2},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":11,\"y\":4},\"mpCost\":3}}"
+   ]
+  ],
+  "244": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":11,\"y\":4},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "246": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":11,\"y\":4},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "248": [
+   [
+    1,
+    1,
+    "[History] T10 TP 5/10 MP 3/4 dealt 0 taken 186 passive 2 | move:3:-; bandage:1:-; helmet:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je garde toujours une place pour le dessert.\""
+   ]
+  ],
+  "249": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon rêve : une tarte aux poireaux… sans moi dedans.\""
+   ]
+  ],
+  "250": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 795184/1000000 (79.5%)"
+   ]
+  ],
+  "266": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 3, approach 4 / flee 1, heal 3, shield 1), advance 1.0"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 58 HP (old poison 0); BulbiwanKenobi #2 announced 102.4 share 58.0 fraction 0.582"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (4 MP), enemy#2:44 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 342.0 min 182.4, safest (11,4), 1 armed enemies, 82 pairs, 71 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3227, reachable 9382, threat 187964"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 10 at cell 535: predicted 285.0, actual 342.0, error +57.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 59/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=843857/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 1843 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 15220, beam 625475 (units are not ops), levels 1:1n/131076 (cand 80548, retreat 153, support 1113, rest 49262, LoS 114) 2:6n/338731 (cand 230514, retreat 18975, support 5675, rest 83567, LoS 111) 3:3n/147286 (cand 75537, retreat 9814, support 8910, rest 53025, LoS 109), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 46.1: [553>553 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s 43.7] [607>607 - support:bandage dmg 0.0 heal 51.0 danger 171 s -1.2] [607>607 - support:bandage+helmet dmg 0.0 heal 51.0 danger 191.89999999999998 s 7.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -414.8: [553>553 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s 43.7] [607>607 - support:bandage dmg 0.0 heal 51.0 danger 171 s -1.2] [607>607 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1144.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -414.8: [553>553 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s 43.7] [607>607 - support:bandage dmg 0.0 heal 51.0 danger 171 s -1.2] [608>608 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1144.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -422.2: [553>553 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s 43.7] [607>607 - dmg 0.0 heal 0.0 danger 171 s -103.2] [607>607 - support:bandage+helmet dmg 0.0 heal 51.0 danger 191.89999999999998 s -1009.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -495.0: [553>553 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s 43.7] [607>607 - dmg 0.0 heal 0.0 danger 171 s -103.2] [607>607 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1191.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [553>553 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s 43.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 553: BulbiwanKenobi #2 leek 182.4; danger 182.4, exposed 102.4, loss 59.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 648800, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":5,\"y\":-3}},\"origin\":{\"x\":11,\"y\":4},\"shotCell\":{\"x\":9,\"y\":5},\"destination\":{\"x\":9,\"y\":5},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":4,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":182.39999999999998,\"score\":46.05840556244669,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":11,\"y\":4},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":9,\"y\":5},\"mpCost\":3}}"
+   ]
+  ],
+  "267": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":9,\"y\":5},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "269": [
+   [
+    1,
+    1,
+    "[History] T11 TP 2/10 MP 3/4 dealt 0 taken 58 passive 3 | move:3:-; bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Après le combat, c'est moi qui apporte les petits fours.\""
+   ]
+  ],
+  "270": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Sonnez les trompettes : ce soir, on fait ripaille !\""
+   ]
+  ],
+  "271": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 867074/1000000 (86.7%)"
+   ]
+  ],
+  "291": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 4, approach 3 / flee 1, heal 4, shield 1), advance -1.0"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 100 HP (old poison 0); BulbiwanKenobi #2 announced 102.4 share 100.0 fraction 0.608"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:22 (4 MP), enemy#2:44 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 22/22 cells, danger max 342.0 min 182.4, safest (9,5), 1 armed enemies, 141 pairs, 69 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3162, reachable 9707, threat 206166"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 11 at cell 607: predicted 171.0, actual 182.4, error +11.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=873112/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2681 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 15301, beam 635345 (units are not ops), levels 1:1n/126636 (cand 78066, retreat 153, support 954, rest 47463, LoS 114) 2:5n/264583 (cand 171806, retreat 19804, support 22423, rest 50550, LoS 0) 3:3n/237630 (cand 112205, retreat 56437, support 42701, rest 26287, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 51.0: [516>516 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s -3.9] [481>481 - support:bandage+helmet dmg 0.0 heal 51.0 danger 136.79999999999998 s 48.7] [447>481 machine_gun+machine_gun support:bandage dmg 91.1 heal 60.1 danger 136.79999999999998 s 64.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 47.2: [516>516 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s -3.9] [481>481 - support:bandage+helmet dmg 0.0 heal 51.0 danger 136.79999999999998 s 48.7] [481>481 ice+ice support:bandage dmg 43.7 heal 55.4 danger 136.79999999999998 s 54.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 43.2: [516>516 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s -3.9] [481>481 - support:bandage+helmet dmg 0.0 heal 51.0 danger 136.79999999999998 s 48.7] [463>463 - support:bandage dmg 0.0 heal 51.0 danger 136.79999999999998 s 44.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -389.1: [516>516 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s -3.9] [481>481 - support:bandage+helmet dmg 0.0 heal 51.0 danger 136.79999999999998 s 48.7] [447>481 machine_gun+machine_gun+shock dmg 100.8 heal 10.1 danger 136.79999999999998 s -1035.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -393.5: [516>516 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s -3.9] [481>481 - support:bandage+helmet dmg 0.0 heal 51.0 danger 136.79999999999998 s 48.7] [464>481 pistol+pistol+pistol dmg 63.8 heal 6.4 danger 136.79999999999998 s -1046.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [516>516 - support:bandage dmg 0.0 heal 51.0 danger 182.39999999999998 s -3.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 516: BulbiwanKenobi #2 leek 182.4; danger 182.4, exposed 182.4, loss 110.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 659404, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":5,\"y\":-3}},\"origin\":{\"x\":9,\"y\":5},\"shotCell\":{\"x\":6,\"y\":6},\"destination\":{\"x\":6,\"y\":6},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":182.39999999999998,\"score\":50.99728107151137,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":9,\"y\":5},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":6,\"y\":6},\"mpCost\":4}}"
+   ]
+  ],
+  "292": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":6},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "294": [
+   [
+    1,
+    1,
+    "[History] T12 TP 2/10 MP 4/4 dealt 0 taken 100 passive 4 | move:4:-; bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Qui veut une part ? Il en restera pour les vaincus.\""
+   ]
+  ],
+  "295": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Vous êtes tous invités au banquet… après votre défaite.\""
+   ]
+  ],
+  "296": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 897365/1000000 (89.7%)"
+   ]
+  ],
+  "313": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 4, approach 2 / flee 1, heal 4, shield 1), advance 0.0"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 159 HP (old poison 0); BulbiwanKenobi #2 announced 182.4 share 159.0 fraction 0.631"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:32 (4 MP), enemy#2:47 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 32/32 cells, danger max 424.8 min 169.9, safest (7,9), 1 armed enemies, 87 pairs, 71 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3318, reachable 11063, threat 173175"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 12 at cell 481: predicted 136.8, actual 424.8, error +288.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 0/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 1475 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 16479, beam 527619 (units are not ops), levels 1:1n/155180 (cand 103774, retreat 183, support 2809, rest 48414, LoS 109) 2:5n/209122 (cand 132451, retreat 17575, support 13136, rest 45960, LoS 0) 3:5n/154638 (cand 93520, retreat 17509, support 7139, rest 36470, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -342.4: [585>585 - support:bandage+helmet dmg 0.0 heal 51.0 danger 169.92000000000002 s 18.1] [585>585 - support:bandage dmg 0.0 heal 51.0 danger 113.28000000000002 s 49.4] [585>585 - support:bandage dmg 0.0 heal 51.0 danger 113.28000000000002 s -975.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -397.5: [585>585 - support:bandage+helmet dmg 0.0 heal 51.0 danger 169.92000000000002 s 18.1] [585>585 - support:bandage dmg 0.0 heal 51.0 danger 113.28000000000002 s 49.4] [585>585 - dmg 0.0 heal 0.0 danger 113.28000000000002 s -1113.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1033.7: [585>585 - support:bandage+helmet dmg 0.0 heal 51.0 danger 169.92000000000002 s 18.1] [585>585 - dmg 0.0 heal 0.0 danger 113.28000000000002 s -1078.8] [585>585 - support:bandage dmg 0.0 heal 51.0 danger 113.28000000000002 s -1011.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1074.5: [585>585 - support:bandage+helmet dmg 0.0 heal 51.0 danger 169.92000000000002 s 18.1] [585>585 - dmg 0.0 heal 0.0 danger 113.28000000000002 s -1078.8] [585>585 - dmg 0.0 heal 0.0 danger 113.28000000000002 s -1113.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2157.5: [585>585 - dmg 0.0 heal 0.0 danger 169.92000000000002 s -1161.2] [585>585 - support:bandage+helmet dmg 0.0 heal 51.0 danger 113.28000000000002 s -996.3] [585>585 - support:bandage dmg 0.0 heal 51.0 danger 113.28000000000002 s -996.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [585>585 - support:bandage+helmet dmg 0.0 heal 51.0 danger 169.92000000000002 s 18.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 585: BulbiwanKenobi #2 leek 169.9; danger 169.9, exposed 124.9, loss 78.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 552521, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":6,\"y\":-4}},\"origin\":{\"x\":6,\"y\":6},\"shotCell\":{\"x\":7,\"y\":9},\"destination\":{\"x\":7,\"y\":9},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":4,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":169.92000000000002,\"score\":-342.35475142439026,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":6},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":7,\"y\":9},\"mpCost\":4}}"
+   ]
+  ],
+  "314": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":9},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "316": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":9},\"tp\":8,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "318": [
+   [
+    1,
+    1,
+    "[History] T13 TP 5/10 MP 4/4 dealt 0 taken 159 passive 5 | move:4:-; bandage:1:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Allez, un dernier tour de piste et on passe à table !\""
+   ]
+  ],
+  "319": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né au fond du potager, juste sous la fenêtre de la cuisine.\""
+   ]
+  ],
+  "320": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 764244/1000000 (76.4%)"
+   ]
+  ],
+  "330": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 4, approach 2 / flee 1, heal 4, shield 1), advance 0.5"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); BulbiwanKenobi #2 announced 124.9 share 0.0 fraction 0.568"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (4 MP), enemy#2:82 (7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 342.0 min 0.0, safest (6,11), 1 armed enemies, 74 pairs, 65 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2543, reachable 15980, threat 117529"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 13 at cell 585: predicted 113.3, actual 247.0, error +133.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 0/0 > 59.7/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 1817 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 15259, beam 666054 (units are not ops), levels 1:1n/148287 (cand 102556, retreat 153, support 1011, rest 44567, LoS 102) 2:5n/269903 (cand 173465, retreat 16330, support 4739, rest 75369, LoS 108) 3:5n/238557 (cand 142964, retreat 16049, support 13537, rest 66007, LoS 117), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 135.8: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 0 s 98.3] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 191.89999999999998 s -2.0] [494>494 - support:bandage dmg 0.0 heal 51.0 danger 0 s 97.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 95.0: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 0 s 98.3] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 191.89999999999998 s -2.0] [494>494 - dmg 0.0 heal 0.0 danger 0 s -5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 74.6: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 0 s 98.3] [531>531 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -104.0] [494>494 - support:bandage dmg 0.0 heal 51.0 danger 0 s 97.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 33.8: [601>601 - dmg 0.0 heal 0.0 danger 0 s -3.8] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 191.89999999999998 s -2.0] [494>494 - support:bandage dmg 0.0 heal 51.0 danger 0 s 97.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 33.8: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 0 s 98.3] [531>531 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -104.0] [494>494 - dmg 0.0 heal 0.0 danger 0 s -5.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 0 s 98.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 601: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 689147, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":7,\"y\":-4}},\"origin\":{\"x\":7,\"y\":9},\"shotCell\":{\"x\":6,\"y\":11},\"destination\":{\"x\":6,\"y\":11},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":4,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":135.8278513392195,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":9},\"tp\":10,\"mp\":4,\"details\":{\"to\":{\"x\":6,\"y\":11},\"mpCost\":3}}"
+   ]
+  ],
+  "331": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":11},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "333": [
+   [
+    1,
+    1,
+    "[History] T14 TP 2/10 MP 3/4 dealt 0 taken 0 passive 6 | move:3:-; bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote.\""
+   ]
+  ],
+  "334": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Petit, je dormais sous la grande table des banquets.\""
+   ]
+  ],
+  "335": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 842718/1000000 (84.3%)"
+   ]
+  ],
+  "345": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 3, approach 2 / flee 1, heal 3, shield 2), advance 3.0"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:10 (4 MP), enemy#2:40 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 10/10 cells, danger max 342.0 min 247.0, safest (6,11), 1 armed enemies, 40 pairs, 40 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1834, reachable 8312, threat 95973"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 14 at cell 531: predicted 191.9, actual 342.0, error +150.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 59/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=831974/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2220 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 14057, beam 708405 (units are not ops), levels 1:1n/104083 (cand 57278, retreat 154, support 954, rest 45697, LoS 110) 2:5n/363861 (cand 216145, retreat 19787, support 22312, rest 105617, LoS 216) 3:3n/234550 (cand 144038, retreat 26302, support 12005, rest 52205, LoS 106), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1203.3: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -38.3] [531>531 - support:bandage+helmet dmg 0.0 heal 51.0 danger 285 s -1163.0] [531>531 rock support:bandage dmg 0.0 heal 51.0 danger 285 s -1168.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1203.3: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -38.3] [531>531 - support:bandage+helmet dmg 0.0 heal 51.0 danger 285 s -1163.0] [512>512 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1168.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1244.1: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -38.3] [531>531 - support:bandage+helmet dmg 0.0 heal 51.0 danger 285 s -1163.0] [531>531 rock dmg 0.0 heal 0.0 danger 285 s -1270.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1244.1: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -38.3] [531>531 - support:bandage+helmet dmg 0.0 heal 51.0 danger 285 s -1163.0] [512>512 - dmg 0.0 heal 0.0 danger 285 s -1270.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1273.5: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -38.3] [531>531 - dmg 0.0 heal 0.0 danger 285 s -1280.0] [531>531 rock support:bandage+helmet dmg 0.0 heal 51.0 danger 285 s -1168.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -38.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 601: BulbiwanKenobi #2 leek 247.0; danger 247.0, exposed 247.0, loss 140.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 730582, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":7,\"y\":1}},\"origin\":{\"x\":6,\"y\":11},\"shotCell\":{\"x\":6,\"y\":11},\"destination\":{\"x\":6,\"y\":11},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":4,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":247,\"score\":-1203.3411513317074,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":11},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "347": [
+   [
+    1,
+    1,
+    "[History] T15 TP 2/10 MP 0/4 dealt 0 taken 0 passive 7 | bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai appris à compter avec les plats d'un menu de fête.\""
+   ]
+  ],
+  "348": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon parrain était un chou farci, un sacré boute-en-train.\""
+   ]
+  ],
+  "349": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 850917/1000000 (85.1%)"
+   ]
+  ],
+  "369": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 3, approach 2 / flee 0, heal 3, shield 1), advance 2.5"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 213 HP (old poison 0); BulbiwanKenobi #2 announced 247.0 share 213.0 fraction 0.592"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:10 (4 MP), enemy#2:40 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 10/10 cells, danger max 342.0 min 247.0, safest (6,11), 1 armed enemies, 40 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3130, reachable 8202, threat 93863"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 15 at cell 531: predicted 285.0, actual 342.0, error +57.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 59/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=860981/1000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2450 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 14015, beam 738341 (units are not ops), levels 1:1n/105974 (cand 57242, retreat 154, support 2857, rest 45721, LoS 110) 2:5n/365563 (cand 218427, retreat 20926, support 20542, rest 105668, LoS 216) 3:3n/260934 (cand 129531, retreat 51903, support 24520, rest 54980, LoS 106), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2293.7: [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 247 s -1130.0] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1163.0] [549>549 machine_gun+machine_gun support:bandage dmg 91.1 heal 60.1 danger 285 s -1164.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2295.5: [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 247 s -1130.0] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1163.0] [531>531 rock+pebble support:bandage dmg 68.6 heal 57.9 danger 285 s -1169.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2296.5: [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 247 s -1130.0] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1163.0] [513>513 shock+rock support:bandage dmg 56.5 heal 56.6 danger 285 s -1171.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2297.5: [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 247 s -1130.0] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1163.0] [512>512 ice+ice support:bandage dmg 43.7 heal 55.4 danger 285 s -1174.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2301.5: [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 247 s -1130.0] [531>531 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1163.0] [495>495 - support:bandage dmg 0.0 heal 51.0 danger 285 s -1184.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 247 s -1130.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 601: BulbiwanKenobi #2 leek 247.0; danger 247.0, exposed 217.0, loss 118.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 760825, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":7,\"y\":1}},\"origin\":{\"x\":6,\"y\":11},\"shotCell\":{\"x\":6,\"y\":11},\"destination\":{\"x\":6,\"y\":11},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":4,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":247,\"score\":-2293.7136,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":11},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "371": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":11},\"tp\":8,\"mp\":4,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "373": [
+   [
+    1,
+    1,
+    "[History] T16 TP 5/10 MP 0/4 dealt 0 taken 213 passive 8 | bandage:1:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À la fête du village, j'ai dansé jusqu'à l'aube avec les radis.\""
+   ]
+  ],
+  "374": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Le cuisinier voulait me mettre en vinaigrette ; j'ai filé à l'arène.\""
+   ]
+  ],
+  "375": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 884597/1000000 (88.5%)"
+   ]
+  ],
+  "394": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BulbiwanKenobi stance mixed over 5 turns (attack 3, approach 2 / flee 0, heal 3, shield 1), advance 0.0"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 121 HP (old poison 0); BulbiwanKenobi #2 announced 217.0 share 121.0 fraction 0.593"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:10 (4 MP), enemy#2:40 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 10/10 cells, danger max 342.0 min 247.0, safest (6,11), 1 armed enemies, 40 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3167, reachable 8256, threat 93918"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 16 at cell 531: predicted 285.0, actual 342.0, error +57.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: BulbiwanKenobi #2 57.8 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: BulbiwanKenobi #2 59/0 > 0/0 > 59.7/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 1580 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 14104, beam 477077 (units are not ops), levels 1:1n/104210 (cand 58701, retreat 153, support 1140, rest 44216, LoS 110) 2:5n/212417 (cand 125303, retreat 24615, support 14066, rest 48433, LoS 0) 3:5n/151474 (cand 73071, retreat 21895, support 18753, rest 37755, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2213.9: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -1130.0] [601>601 - support:bandage dmg 0.0 heal 51.0 danger 191.89999999999998 s -1089.9] [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 191.89999999999998 s -1074.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2260.7: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -1130.0] [601>601 - support:bandage dmg 0.0 heal 51.0 danger 191.89999999999998 s -1089.9] [601>601 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1191.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2275.1: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -1130.0] [601>601 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1191.9] [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 191.89999999999998 s -1074.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2315.9: [601>601 - dmg 0.0 heal 0.0 danger 247 s -1232.0] [601>601 - support:bandage dmg 0.0 heal 51.0 danger 191.89999999999998 s -1089.9] [601>601 - support:bandage+helmet dmg 0.0 heal 51.0 danger 191.89999999999998 s -1074.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2321.9: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -1130.0] [601>601 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1191.9] [601>601 - dmg 0.0 heal 0.0 danger 191.89999999999998 s -1191.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [601>601 - support:bandage dmg 0.0 heal 51.0 danger 247 s -1130.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 601: BulbiwanKenobi #2 leek 247.0; danger 247.0, exposed 217.0, loss 53.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 499207, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":2,\"position\":{\"x\":7,\"y\":1}},\"origin\":{\"x\":6,\"y\":11},\"shotCell\":{\"x\":6,\"y\":11},\"destination\":{\"x\":6,\"y\":11},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":4,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":247,\"score\":-2213.9,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":11},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "396": [
+   [
+    1,
+    1,
+    "[History] T17 TP 2/10 MP 0/4 dealt 0 taken 121 passive 9 | bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Il me cherche encore, sa louche à la main.\""
+   ]
+  ],
+  "397": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne me bats pas pour la gloire : je me bats pour le buffet.\""
+   ]
+  ],
+  "398": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 618767/1000000 (61.9%)"
+   ]
+  ]
+ }
+}
