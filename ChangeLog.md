@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Équipe : Poireautecteur reçoit aussi l'objectif qui vaut le plus (soin, ou tir net des boucliers) ; 55154146 T22 : il va vers Kassbi blessé ; J5.2 rejoué : 16 -> 23 sur 44 (fiche 312).
 - 2026-12-01 — Bulbes : leur protéine sur Kassbi vaut les PT qu'elle lui épargne s'il comptait lancer la sienne ; J5.2, J5.1 rejoués : sur soi à l'ouverture 6 -> 1, 7 bandages cédés (fiche 311).
 - 2026-12-01 — Livre : perte attendue apprise par ennemi (part de ses phases où il me touche × part du danger qu'il prend alors), a priori de J3 à J5.1 : 0,503 seul, 0,252 à deux (fiche 116).
 - 2026-12-01 — Code mort retiré : cible et soutien imposés du livre (`BookOptions.focus`, `allyAid`) et `focusInReach`, sans appelant depuis la fiche 302 ; 0 tour changé au banc.
@@ -187,8 +188,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
 - 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
 - 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
-- 2026-11-25 — Anticipation tactique : futurs tirs et replis préparés, boucliers et boosts adverses estimés ; puce de PT avant celle de force, la carte compte celles de l'ennemi.
-- 2026-11-25 — Boost de force : puce lancée en contact si PV ≥ 50 % et gain net positif, ou avec les PT restants (combats 54932471/491/503).
+- 2026-11-25 — Anticipation tactique : futurs tirs et replis, boucliers et boosts adverses estimés (la carte aussi) ; puce de PT avant la force, lancée au contact si PV ≥ 50 % et gain net.
 - 2026-11-25 — Carte de danger plus rapide (précalculs, caches de lignes de vue, boosts de force adverses) ; arme du tour 1 équipée avec 1 PT restant ; coffres hors des ennemis.
 - 2026-11-25 — Danger multi-armes et survie : 4 armes ennemies au plus, 1 PT de changement ; pénalité létale de 1000 (54932503) ; archives Garden, contrôle des messages de commit.
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.

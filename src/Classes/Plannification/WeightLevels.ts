@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -84,9 +84,10 @@ export const SURVIVAL = {
 } as const
 
 /**
- * Ordre du chef à un bulbe (fiche 308, `LeekProfile.orderFactor`) : facteur du poids du profil de l'action demandée (soin ou boost du poireau
- * nommé, tir sur la cible désignée), ce tour seulement ; l'action reste jugée par le score, avec les autres. Réglé à la main, à mesurer en
- * combat (part des tours de bulbe où l'objectif est rempli quand il est possible, PV soignés et dégâts gagnés par les protéines).
+ * Ordre du chef à un allié qui le suit, bulbe ou poireau (fiches 308 et 312, `LeekProfile.orderFactor`) : facteur du poids du profil de
+ * l'action demandée (soin ou boost du poireau nommé, tir sur la cible désignée), ce tour seulement ; l'action reste jugée par le score, avec
+ * les autres. Réglé à la main, à mesurer en combat (part des tours où l'objectif est rempli quand il est possible, PV soignés et dégâts
+ * gagnés par les protéines).
  */
 export const ORDER = {
 	/** L'action demandée vaut 1,5 fois son poids ce tour : elle passe devant une option proche, pas devant une option qui vaut bien plus. */
