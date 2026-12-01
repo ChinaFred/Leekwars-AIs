@@ -1,0 +1,757 @@
+{
+ "98285": {
+  "11": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : bc1df04 — Les bulbes soignent et boostent Kassbi même sous un danger qui peut les tuer, Poireautecteur ne reste plus planté et ne reçoit plus de boosts inutiles, et l'éclair de Kassbi compte les dégâts sur ses alliés."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified DoubleDécimètre (#1) lvl 63, 486 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DoubleDécimètre observed: broadsword, shield, helmet, protein"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:54 (6 MP), enemy#1:30 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 54/54 cells, danger max 135.0 min 0.0, safest (2,11), 1 armed enemies, 16 pairs, 12 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2534, reachable 12666, threat 73859"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DoubleDécimètre #1 125.6 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DoubleDécimètre #1 77/0 > 77/0 > 44/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11429 work units, 4 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 50970, beam 2301846 (units are not ops), levels 1:1n/434411 (cand 214425, retreat 2265, support 1428, summon 40175, rest 176118, LoS 4) 2:6n/1131278 (cand 635212, retreat 291355, support 6902, summon 95152, rest 102657, LoS 17) 3:5n/725626 (cand 450344, retreat 177395, support 5236, summon 1328, rest 91323, LoS 7), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.2: [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9] [371>371 - dmg 0.0 heal 0.0 danger 0 s -6.3] [317>317 - dmg 0.0 heal 0.0 danger 0 s -3.8] bulb now 14.5 (boost 10.0) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.2: [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9] [371>371 - dmg 0.0 heal 0.0 danger 0 s -6.3] [317>317 - boost:protein dmg 0.0 heal 0.0 danger 0 s -3.8] bulb now 14.5 (boost 10.0) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.2: [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9] [371>371 - dmg 0.0 heal 0.0 danger 0 s -6.3] [317>317 - boost:motivation dmg 0.0 heal 0.0 danger 0 s -3.8] bulb now 14.5 (boost 10.0) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.2: [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9] [371>371 - dmg 0.0 heal 0.0 danger 0 s -6.3] [317>317 - boost:motivation+protein dmg 0.0 heal 0.0 danger 0 s -3.8] bulb now 14.5 (boost 10.0) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.2: [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9] [371>371 - boost:protein dmg 0.0 heal 0.0 danger 0 s -6.3] [317>317 - dmg 0.0 heal 0.0 danger 0 s -3.8] bulb now 14.5 (boost 10.0) next summon 13.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9], in beam 5/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [427>427 spark+spark boost:protein dmg 0.1 heal 0.0 danger 103.19999999999999 s -51.5] reason: not kept in the beam (step score -51.5; chosen: step score 29.9, chain total 28.2)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [461>461 - summon:puny_bulb@443 bulb 24.9 (3.14 x 7.9: heal 0.0, boost 19.9, pebble 1.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 29.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 461: none; danger 0.0, exposed 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2364370, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":2,\"y\":-5}},\"origin\":{\"x\":2,\"y\":11},\"shotCell\":{\"x\":2,\"y\":7},\"destination\":{\"x\":2,\"y\":7},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":6,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":1,\"y\":7}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":28.16792279881281,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":11},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":2,\"y\":7},\"mpCost\":4}}"
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":2,\"y\":7},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":1,\"y\":7},\"tpCost\":6}}"
+   ]
+  ],
+  "14": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (1,7) -> 1 SUCCESS, tp left 4"
+   ]
+  ],
+  "15": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 4 → 3, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [2..8] (distance 12, MP 6+4)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 7/10 MP 4/6 dealt 0 taken 0 passive 0 | move:4:-; puny_bulb:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Salutations!\""
+   ]
+  ],
+  "16": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2490635/3000000 (83.0%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15016608/96000000 (15.6%)"
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #free"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [427>427 - dmg 0.0 heal 0.0 danger 103.19999999999999 s 3.8]"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 171708, end 957475/3000000 (31.9 %), leader ended at 2490617"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DoubleDécimètre observed: motivation, solidification"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DoubleDécimètre stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:69 (6 MP), ally#2:22 (3 MP), enemy#1:24 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 69/69 cells, danger max 137.4 min 0.0, safest (-1,7), 1 armed enemies, 290 pairs, 148 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2299, reachable 16419, threat 271250"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 371: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.66/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DoubleDécimètre #1 125.6 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DoubleDécimètre #1 77/0 > 44/0 > 63.1/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 18031 work units, 6 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 29767, beam 2456750 (units are not ops), levels 1:1n/513098 (cand 250424, retreat 28255, support 2856, summon 729, rest 230834, LoS 14) 2:6n/1123346 (cand 583286, retreat 257329, support 10869, summon 2727, rest 269135, LoS 41) 3:5n/809899 (cand 467824, retreat 169255, support 8761, summon 2179, rest 161880, LoS 15), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 291.6: [446>428 stalactite boost:motivation dmg 137.0 heal 0.0 danger 118.56 s 77.7] [446>374 laser+laser dmg 339.0 heal 0.0 danger 43.199999999999996 s 191.8] [446>410 laser+laser dmg 261.1 heal 0.0 danger 90 s 203.3 won] next summon 2.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 237.2: [480>461 laser+flash dmg 122.1 heal 0.0 danger 57.599999999999994 s 93.3] [446>446 flash+stalactite dmg 326.4 heal 0.0 danger 94.19999999999999 s 157.2] [446>374 laser+flash dmg 227.6 heal 0.0 danger 43.199999999999996 s 80.4] next summon 2.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 226.5: [446>428 stalactite boost:protein dmg 197.2 heal 0.0 danger 118.56 s 137.9] [446>374 laser+flash dmg 265.7 heal 0.0 danger 43.199999999999996 s 118.6] [269>269 - dmg 0.0 heal 0.0 danger 0 s 0.0] next summon 2.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 226.5: [446>428 stalactite boost:protein dmg 197.2 heal 0.0 danger 118.56 s 137.9] [446>374 laser+flash dmg 265.7 heal 0.0 danger 43.199999999999996 s 118.6] [269>269 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 0.0] next summon 2.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 226.5: [446>428 stalactite boost:protein dmg 197.2 heal 0.0 danger 118.56 s 137.9] [446>374 laser+flash dmg 265.7 heal 0.0 danger 43.199999999999996 s 118.6] [357>303 spark+spark+spark dmg 0.0 heal 0.0 danger 0 s 0.0] next summon 2.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [446>428 stalactite boost:protein dmg 197.2 heal 0.0 danger 118.56 s 137.9] reason: chain total 226.5 < 291.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [446>428 stalactite boost:motivation dmg 137.0 heal 0.0 danger 118.56 s 77.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 428: DoubleDécimètre #1 leek 118.6; danger 118.6, exposed 118.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2497853, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-3}},\"origin\":{\"x\":2,\"y\":7},\"shotCell\":{\"x\":4,\"y\":4},\"destination\":{\"x\":3,\"y\":4},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":2,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":5,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":137.00160000000002,\"danger\":118.56,\"score\":291.5880770106144,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":7},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":4,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":4},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":4},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "35": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":4,\"y\":4},\"tp\":2,\"mp\":1,\"details\":{\"to\":{\"x\":3,\"y\":4},\"mpCost\":1}}"
+   ]
+  ],
+  "36": [
+   [
+    0,
+    1,
+    "[History] T2 TP 8/10 MP 6/6 dealt 131 taken 0 passive 0 | move:5:-; motivation:1:-; stalactite:1:131; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "37": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "38": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2816314/3000000 (93.9%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15460600/96000000 (16.1%)"
+   ]
+  ],
+  "40": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #free"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [376>376 - ally boost:protein>#0 101.6 dmg 0.0 heal 0.0 danger 118.19999999999999 s 156.1]"
+   ]
+  ],
+  "43": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 206797, end 977113/3000000 (32.6 %), leader ended at 2816296"
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DoubleDécimètre stance mixed over 2 turns (attack 1, approach 0 / flee 0, heal 1, shield 0), advance 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:69 (6 MP), ally#2:22 (3 MP), enemy#1:24 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 69/69 cells, danger max 196.4 min 75.6, safest (0,4), 1 armed enemies, 484 pairs, 404 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2528, reachable 16326, threat 436066"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 374: predicted 43.2, actual 75.6, error +32.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.48/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DoubleDécimètre #1 125.6 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DoubleDécimètre #1 44/0 > 63.1/0 > 146.6/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 13215 work units, 10 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28835, beam 1957798 (units are not ops), levels 1:1n/257849 (cand 151261, retreat 17957, support 952, summon 242, rest 87437, LoS 27) 2:5n/832248 (cand 520786, retreat 148327, support 4843, summon 1211, rest 157081, LoS 25) 3:5n/859556 (cand 435198, retreat 84664, support 5881, summon 173802, rest 160011, LoS 10), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 455.8: [446>374 laser+laser dmg 346.3 heal 0.0 danger 75.60000000000001 s 308.5] [446>410 laser+laser dmg 258.3 heal 0.0 danger 99 s 199.1 won] next summon 3.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 350.6: [446>374 laser+laser dmg 346.3 heal 0.0 danger 75.60000000000001 s 308.5] [374>374 - dmg 0.0 heal 0.0 danger 52.2 s -26.1] [446>410 stalactite dmg 67.4 heal 0.0 danger 99 s -49.5] beyond 49.9 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 350.6: [446>374 laser+laser dmg 346.3 heal 0.0 danger 75.60000000000001 s 308.5] [392>374 spark+spark+spark+spark dmg 2.5 heal 0.0 danger 52.2 s -26.1] [446>410 stalactite dmg 67.4 heal 0.0 danger 99 s -49.5] beyond 49.9 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 320.3: [446>374 laser+laser dmg 346.3 heal 0.0 danger 75.60000000000001 s 308.5] [447>447 double_gun+double_gun+spark dmg 100.4 heal 0.0 danger 118.80000000000001 s -59.4] [447>535 stalactite boost:protein dmg 127.6 heal 0.0 danger 52.2 s -26.1] beyond 24.1 next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 316.7: [446>374 laser+laser dmg 346.3 heal 0.0 danger 75.60000000000001 s 308.5] [374>374 - dmg 0.0 heal 0.0 danger 52.2 s -26.1] [287>287 - boost:protein dmg 0.0 heal 0.0 danger 52.2 s -24.9] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [446>374 laser+laser dmg 346.3 heal 0.0 danger 75.60000000000001 s 308.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 374: DoubleDécimètre #1 leek 75.6; danger 75.6, exposed 75.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1996342, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-3}},\"origin\":{\"x\":3,\"y\":4},\"shotCell\":{\"x\":4,\"y\":4},\"destination\":{\"x\":0,\"y\":4},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":1,\"after\":4},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":346.27214000000004,\"danger\":75.60000000000001,\"score\":455.7604195776896,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":4},\"tp\":12,\"mp\":6,\"details\":{\"to\":{\"x\":4,\"y\":4},\"mpCost\":1}}"
+   ]
+  ],
+  "61": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":4,\"y\":4},\"tp\":12,\"mp\":5,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "63": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":4,\"y\":4},\"tp\":6,\"mp\":5,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":4,\"y\":4},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":4},\"mpCost\":4}}"
+   ]
+  ],
+  "66": [
+   [
+    0,
+    1,
+    "[History] T3 TP 12/12 MP 5/6 dealt 316 taken 59 passive 0 | move:1:-; laser:1:150; laser:1:166; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2479972/3000000 (82.7%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15625008/96000000 (16.3%)"
+   ]
+  ],
+  "68": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [412>394 pebble ally heal:bandage>#0 30.9 dmg 0.0 heal 0.0 danger 182.28 s 61.7]"
+   ]
+  ],
+  "74": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 231004, end 1013912/3000000 (33.8 %), leader ended at 2479954"
+   ]
+  ],
+  "94": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DoubleDécimètre stance mixed over 3 turns (attack 2, approach 0 / flee 1, heal 2, shield 1), advance -1.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DoubleDécimètre hit 18 with spark (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:78 (6 MP), ally#2:22 (3 MP), enemy#1:27 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 78/78 cells, danger max 216.2 min 0.0, safest (-2,4), 1 armed enemies, 335 pairs, 195 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3054, reachable 18068, threat 371797"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 410: predicted 99.0, actual 101.8, error +2.8 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.41/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DoubleDécimètre #1 125.6 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DoubleDécimètre #1 62/0 > 145.5/0 > 83.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1138 work units, 11 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 30483, beam 268060 (units are not ops), levels 1:1n/266865 (cand 173176, retreat 10604, support 970, summon 243, rest 81872, LoS 18), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 381.9: [446>410 laser+laser dmg 242.0 heal 0.0 danger 101.76 s 363.0 won] next summon 3.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 381.9: [446>446 laser+laser dmg 242.0 heal 0.0 danger 216.24 s 363.0 won] next summon 3.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 6.5: [463>445 flash+spark+spark+spark dmg 83.0 heal 0.0 danger 190.8 s -12.4] next summon 3.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -28.8: [393>393 spark+spark+spark+spark dmg 3.2 heal 0.0 danger 101.76 s -47.7] next summon 3.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -29.5: [410>410 - dmg 0.0 heal 0.0 danger 101.76 s -48.4] next summon 3.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [446>410 laser+laser dmg 242.0 heal 0.0 danger 101.76 s 363.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 410: DoubleDécimètre #1 leek 101.8; danger 101.8, exposed 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 306282, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-5}},\"origin\":{\"x\":0,\"y\":4},\"shotCell\":{\"x\":4,\"y\":4},\"destination\":{\"x\":2,\"y\":4},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":4,\"after\":2},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":242,\"danger\":101.76,\"score\":381.86641607922724,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":4},\"tp\":12,\"mp\":6,\"details\":{\"to\":{\"x\":4,\"y\":4},\"mpCost\":4}}"
+   ]
+  ],
+  "95": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":4,\"y\":4},\"tp\":12,\"mp\":2,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "97": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":4,\"y\":4},\"tp\":6,\"mp\":2,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "104": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":4,\"y\":4},\"tp\":0,\"mp\":2,\"details\":{\"to\":{\"x\":2,\"y\":4},\"mpCost\":2}}"
+   ]
+  ],
+  "105": [
+   [
+    0,
+    1,
+    "[History] T4 TP 12/12 MP 6/6 dealt 242 taken 18 passive 0 | move:4:-; laser:1:176; laser:1:66; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #none (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 729421/3000000 (24.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15625008/96000000 (16.3%)"
+   ]
+  ]
+ }
+}
