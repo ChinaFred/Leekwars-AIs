@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -76,8 +76,15 @@ export interface TurnOutcome {
 	 * de ma case de départ moins celle de la case finale (négative si je m'en éloigne) ; zones : cases d'où un item du livre touche un ennemi
 	 * visé (à sa case simulée aux tours simulés), et par allié à aider (`BeamEnv.needy`, fiches 126 et 137) cases d'où une de ses aides (soin,
 	 * boost) l'atteint. Plusieurs zones : moyenne pesée par ce que chacune rapporte (score de son action) ; une seule : ses pas. 0 sans zone ni route.
+	 * Une étape qui inflige des dégâts n'en compte que la part gagnée après son tir (`shotProgress`, fiche 138).
 	 */
 	readonly progress: number
+	/**
+	 * Progrès (`progress`) de la case de tir, quand l'étape inflige des dégâts et finit ailleurs (repli après le tir, fiche 138) : le score
+	 * compte `progress − shotProgress`, les pas gagnés ou perdus de la case de tir à la case finale ; l'approche de la case de tir est payée par
+	 * les dégâts. Absent : une étape qui tire finit sur sa case de tir, ou gagne le combat (rien ne vaut après), son progrès compté est 0.
+	 */
+	readonly shotProgress?: number
 	readonly kills: boolean
 	/**
 	 * Base de la prime de mise à mort : dégâts utiles sur les seules cibles TUÉES (plan avec suite, `BookBeam.ts`, « achever puis entamer »),
@@ -140,7 +147,10 @@ export interface PlanWeights {
 	readonly allyHeal: number
 	/** Boost d'un poireau allié : gain de dégâts estimé de l'allié (force, PT, agilité) sur la durée du boost. */
 	readonly allyBoost: number
-	/** Progrès vers les zones de l'état, pesé par zone (`TurnOutcome.progress`), compté seulement quand le tour n'inflige aucun dégât (`damage`). */
+	/**
+	 * Progrès vers les zones de l'état, pesé par zone (`TurnOutcome.progress`) : sans dégâts, depuis ma case de départ ; avec dégâts, depuis
+	 * la case de tir (`TurnOutcome.shotProgress`, fiche 138) : un repli après le tir paie les pas qu'il perd, l'approche est payée par le tir.
+	 */
 	readonly progress: number
 	/**
 	 * Survie : poids du coût d'un tour mortel (`deathCost` : ce que vaut ma vie), retranché de son score ; aucun rang ne classe les tours
@@ -244,7 +254,8 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 		survival: w.survival,
 		expectedLoss: (exposed, rate) => (rate ?? fraction) * exposed,
 		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress) +
+			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) +
+			w.progress * (o.damage > 0 ? o.progress - (o.shotProgress ?? o.progress) : o.progress) +
 			ordered * (o.ordered ?? 0),
 		sureLoss: (self) => w.defense * self
 	}

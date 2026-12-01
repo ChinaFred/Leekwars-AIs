@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -19,7 +19,9 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
  * Meilleure case finale d'un groupe d'actions, sur TOUTES les cases de tir du groupe (`cells` : indices dans la zone, `costs` : PM
  * d'approche, dans l'ordre d'arrivée des candidats) : parcours à sources multiples dans la zone (départ = case de tir au coût
  * d'approche, un PM par pas, au plus `mp` en tout, boost de PM du groupe compris). La case de moindre danger (puis de moindre coût)
- * est retenue : à actions égales le score ne croît qu'avec la baisse du danger exposé. Danger de l'état (`dangers`, même indice que la
+ * est retenue ; le score la compare à la case de tir elle-même, déjà candidate : à actions égales, le repli gagne le danger exposé qu'il
+ * évite et paie le progrès qu'il perd depuis la case de tir (`TurnOutcome.shotProgress`, fiche 138). Une case entre les deux (moins de danger
+ * que la case de tir, moins de progrès perdu que le repli) n'est pas candidate. Danger de l'état (`dangers`, même indice que la
  * zone : le `stateDanger` que la boucle des candidats d'`expandTurn` vient de calculer) et, pour un groupe qui tue sans gagner (`spared`,
  * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles (part réduite par son soin pour un ennemi de
  * `healing`), plus ce que leurs corps libèrent pour les survivants (`withFreed`, morts de l'état `facts`) ; pour un groupe qui blesse un

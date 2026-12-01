@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -273,6 +273,10 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	const shields: readonly ShieldBuff[] = hurt === null ? kept
 		: [...kept, ...hurt.marks.map((mark) => ({ absolute: -mark.absolute, relative: -mark.relative, turns: mark.turns }))]
 	const progress = view === undefined ? progressOf(walkOf(env, state, p.k), p.finalCell) : view.progress
+	// Étape qui tire puis se déplace (fiche 138) : le score compte le progrès de la case de tir à la case finale (`TurnOutcome.shotProgress`) ;
+	// un tour gagné n'en compte pas, comme il n'expose rien (le combat s'arrête).
+	const moved = !won && damage > 0 && p.finalCell !== p.shotCell
+	const shotProgress = moved ? progressOf(walkOf(env, state, p.k), p.shotCell) : 0
 	const distance = view === undefined ? nearestAlive(state.enemies, p.finalCell)?.distance ?? null : view.distance
 	// Fraction de la perte attendue de la case finale (fiche 116) : celle des ennemis qui la menacent encore (sans les morts de l'état ni les
 	// cibles tuées) ; sans fraction apprise, celle de l'objectif.
@@ -297,7 +301,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	let outcome: TurnOutcome = {
 		damage, heal: Math.min(heal, unhealedOf(env, state)), shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
 		...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won,
-		progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
+		progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(ordered > 0 ? { ordered } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
 		...(regained > 0 ? {

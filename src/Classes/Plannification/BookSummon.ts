@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
@@ -289,7 +289,8 @@ function castSubsets(casts: readonly BulbCast[], tp: number): BulbCast[][] {
  * la sienne, celle atteinte en avançant vers chaque cible, celle atteinte en avançant vers moi (`world.move`). Sur chacune : chaque
  * sous-ensemble de soins et boosts lançables d'ici sur un poireau allié (soin si blessé, plafonné à ses PV manquants ; boost de valeur
  * positive), puis le meilleur combo des puces à dégâts avec les PT restants. Classement comme son livre (`betterStep`) : score (dégâts
- * plafonnés + prime de mise à mort, soin et boost d'allié, progrès sans dégâts, moins le coût de mort d'une case où le danger atteint ses
+ * plafonnés + prime de mise à mort, soin et boost d'allié, progrès (nul pour un tir : il finit sur sa case de tir, `objectiveOf`, fiche 138),
+ * moins le coût de mort d'une case où le danger atteint ses
  * PV, `deathCost` pesé par la survie de son profil, ce qu'il vaut encore × le risque d'en mourir : même règle que le premier tour de son vrai
  * enchaînement, fiches 129 et 132), puis moindre danger, moins de PT, moins de
  * PM, ordre des cases. Écarts au vrai livre : pas de tir suivi d'un recul, pas d'autre case que ces candidates, un tour au lieu de 2 ou 3,
@@ -358,7 +359,7 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 				const tp = spent + combo.tp
 				const score = world.objective.score({
 					damage, heal: 0, shield: 0, exposed: 0, kills: foe !== null && damage > 0 && damage >= foe.life, won: false,
-					progress: damage > 0 ? 0 : progress, tpSpent: tp, boostsCast: 0, allyHeal, allyBoost
+					progress, tpSpent: tp, boostsCast: 0, allyHeal, allyBoost
 				}) - death
 				if (best === null || (best.score - score || danger - best.danger || tp - best.tp || mp - best.mp || order - best.order) < 0) {
 					best = { cell, order, danger, lethal, score, tp, mp, target: damage > 0 ? target : -1, combo, damage, casts: capped }

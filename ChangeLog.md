@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Livre : un repli après un tir paie les pas qu'il perd vers la zone de tir ; en duel, Kassbi reste sur sa case de tir ; J6 à J7 : 41 tours sur 771 changés (fiche 138).
 - 2026-12-01 — Équipe : le faisceau compte le soin d'un poireau allié soigneur (0,94 × son soin) quand ma case finale est à sa portée ; J6.1 rejoué : 4 tours de Kassbi changés sur 40 (fiche 136).
 - 2026-12-01 — Livre : un ennemi que Kassbi presse peut garder sa distance ; son tour 2 compte aussi ce monde, pesé par ses reculs (a priori 38 %) ; J6.1 : 6 tours sur 176 changés (fiche 217).
 - 2026-12-01 — Marche : chaque pas compte vers chaque zone (tir, soutien de chaque allié), pesé par ce qu'elle rapporte ; J5.2 sans ordre : Poireautecteur vers Kassbi blessé 12 fois, 0 loin (137).
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Plans tactiques et replis fiables : plan complet affiché avant exécution, budgets de recherche et d'exécution distincts ; Raccourci Windows pour Garden : ajout de `garden.cmd`.
 - 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement selon la carte de danger ; journal par contexte (16, textes paresseux, `ERROR` en rouge, zones marquées).
 - 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire adverse, cases atteignables (500 au plus), `Operations:` en fin de tour ; repli loin de l'ennemi, tir en ordre critique.
-- 2026-11-24 — Défense, soin et repli plus réactifs ; déplacement selon qui peut tirer au tour suivant ; Kassbi parle (salut, provocation sous 15 % de PV) ; journal à la racine, agents Copilot.
-- 2026-11-24 — TypeScript 5.8 (profils, actions, `planAct`, `turn()`, danger ; 31 modules, `.leek` archivés) ; Garden : PUSH et PULL des `.ts`, sous 5 requêtes/s, sans suppression distante.
+- 2026-11-24 — TypeScript 5.8 (31 modules, `.leek` archivés), Garden PUSH/PULL des `.ts` ; défense, soin et repli plus réactifs ; Kassbi parle (salut, provocation sous 15 % de PV).

@@ -172,7 +172,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
-   seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), fraction × danger exposé, au plus mes PV à la fin de mon tour (`TurnOutcome.lossCap`, fiche 131) ; fraction de la case (`TurnOutcome.rate`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des ennemis vivants qui la menacent, pondérée par leur part (`BookOptions.lossRateOf`,
+   (tir : depuis sa case de tir, fiche 138). **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), fraction × danger exposé, au plus mes PV à la fin de mon tour (`TurnOutcome.lossCap`, fiche 131) ; fraction de la case (`TurnOutcome.rate`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des ennemis vivants qui la menacent, pondérée par leur part (`BookOptions.lossRateOf`,
    `EnemyMemory.lossFraction`), un coffre à celle de l'objectif ; sans fraction apprise, 0,5 (`DAMAGE_TAKEN_FRACTION`). Ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
@@ -188,7 +188,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
    par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
-   restants, sans la part des cibles tuées), le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
+   restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus), le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
    A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne. Le
    bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est
    provisoire (modèle de contact) : à chacun de mes tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés
