@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 44
+// file version: 45
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -114,7 +114,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
 				healOf: (id) => enemyMemory.expectedHeal(id),
 				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf: (id) => enemyMemory.lossFraction(id, leeks),
-				allies,
+				allies, reachableOf: (id) => enemyMemory.getReachable(id),
 				bulbProfile, ...(order === undefined ? {} : { order })
 			})
 		})

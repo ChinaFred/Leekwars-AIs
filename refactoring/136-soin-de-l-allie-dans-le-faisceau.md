@@ -10,7 +10,7 @@ depend_de: [312, 132]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 136 · Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose
 

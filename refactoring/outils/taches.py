@@ -929,3 +929,6 @@ _apres("216", id="217", slug="recul-de-l-ennemi-a-mon-approche", couloir="ENN", 
 _apres("135", id="137", slug="progres-pese-par-zone", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Le progrès en marche est pesé par zone : chaque pas compte vers ce que chaque zone rapporte",
 	par="Non : même couloir, une fiche à la fois.", dep=["126", "312", "135"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- J7 intégré (135, 136, 137, 217), déploiement à demander
+for _i in ("135", "136", "137", "217"):
+	_fiche(_i)["etat"] = "fait"

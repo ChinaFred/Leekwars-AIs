@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { BoostItem, Buff, Catalog, SupportItem } from "./BookCatalog.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
@@ -17,10 +17,11 @@ import { wisdomOf } from "./BeamFacts.js"
  */
 
 /**
- * Effet d'une puce de soin ou de bouclier qui atteint un allié autre que moi (moteur `Attack.filterTarget` : bit des alliés, sorte de
+ * Effet d'une puce de soin ou de bouclier qui atteint un allié autre que son lanceur (moteur `Attack.filterTarget` : bit des alliés, sorte de
  * l'entité, `summoned` pour un bulbe ; `ON_CASTER` : le lanceur seul). Cibles ou modificateurs illisibles (objets factices) : il l'atteint.
+ * Mes soutiens d'allié, et le soin qu'un poireau allié soigneur me donne (fiche 136, `BeamAllyHeal.ts`).
  */
-function aidsAlly(chip: Chip, summoned: boolean): boolean {
+export function aidsAlly(chip: Chip, summoned: boolean): boolean {
 	return featuresOf(chip).some((feature) => {
 		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
 		return (modifiers & MODIFIER_ON_CASTER) === 0 && countsEntity(Number.isInteger(feature.targets) ? feature.targets : -1, true, summoned)
