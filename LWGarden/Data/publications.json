@@ -1100,5 +1100,24 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "64ad7bd",
+  "account": "Kassbi",
+  "published_at": 1796127814,
+  "published_at_iso": "2026-12-01T12:23:34Z",
+  "commit": "64ad7bd0199c2b32dec5c62bb05037a59d0e715b",
+  "committed_at": 1796127747,
+  "subject": "docs(tour): journal remis entier, panne too_much_ops, version J6.1",
+  "message": "docs(tour): journal remis entier, panne too_much_ops, version J6.1\n\nPourquoi : jalon J6.1 du plan de bataille (refactoring/), déploiement validé par l'éleveur (question 19). Le dernier commit de src/ de\nla branche est une fusion : ce commit, le dernier à toucher src/, décrit tout le delta depuis la publication J6 (fc4719c).\nChangement propre : le commentaire de la remise du journal entier en début de tour dit qu'après too_much_ops le moteur neutralise\nl'IA jusqu'à la fin du combat (fiche 313).\nVersion: Kassbi ne lit plus sa mémoire utilisée à chaque tour, ce qui faisait couper son IA dans les combats longs ; son journal tient tout le combat ; un deuxième bulbe vaut aussi son soin.\nStratégie: depuis J6 : budget : plus de lecture de System.usedRAM en fin de tour : le moteur y parcourt tout le tas (0,25 à 0,33 s pour 1 opération) et ce temps non payé use le budget de 15 s par combat dont l'épuisement neutralise l'IA et tous ses bulbes jusqu'à la fin (too_much_ops ; 3 pannes sur 6 combats longs depuis J4) (313) ; journal : quota de 500 000 caractères par éleveur partagé entre ses poireaux, lignes lues par l'analyse gardées jusqu'à la dernière manche (313). Livre : le bulbe suivant vaut le soin que les bulbes vivants laissent à faire et sa protéine sur les tours qu'ils ne couvrent pas, et le caillou de tout bulbe est net du bouclier de sa cible (133 ; banc sur J6 : 21 des 341 tours changés, 11 invocations de moins contre des cibles très protégées, 4 de plus quand Kassbi est blessé). Banc de rejeu de la 313 : 0 tour changé sur 341 (J6) et 287 (J5.2). Coût modélisé : 313 +0,15 %, 133 +0,3 % par tour.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
