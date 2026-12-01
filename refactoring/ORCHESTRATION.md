@@ -23,7 +23,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J6.1 est déployé** : `Master
 | J5.2 | `bc1df04` | J5.1 + 215, 128, 310, 129, 130 | **Déployé le 1er décembre** (`leek-20261201-0106`) ; banc cumulé sur J5.1 : 33 des 269 états changés ; combats à jouer |
 | J6 | `fc4719c` | J5.2 + 308, 302 commit 2, 116 passe 2, 311, 312, 131, 132 | **Déployé le 1er décembre** (`leek-20261201-0916`) ; banc sur J5.2 : 6 des 280 états changés ; combats à jouer |
 | J6.1 | `64ad7bd` | J6 + 313 (plus de lecture de `System.usedRAM` : budget de temps de 15 s par combat ; journal sous budget), 133 | **Déployé le 1er décembre** (`leek-20261201-1223`) ; joué et analysé |
-| J7 | voir `git log` | J6.1 + découpage (134, 216 : aucun fichier actif au-dessus de 50 Ko, sauf le repli gelé), 135 (garde de budget), 137 (progrès pesé par zone), 217 (l'ennemi pressé garde sa distance), 136 (soin de l'allié soigneur) | Intégré, validé ; **déploiement à demander** |
+| J7 | `b473dad` | J6.1 + découpage (134, 216 : aucun fichier actif au-dessus de 50 Ko, sauf le repli gelé), 135 (garde de budget), 137 (progrès pesé par zone), 217 (l'ennemi pressé garde sa distance), 136 (soin de l'allié soigneur) | **Déployé le 1er décembre** (`leek-20261201-1700`, 53 IA créées ou mises à jour) ; banc sur J6.1 : 8 des 176 états changés ; combats à jouer |
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
   J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
@@ -279,6 +279,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+22. ~~Déployer J7 ?~~ **Réponse : « Oui go »** (1er décembre) : publication `b473dad`.
 21. ~~Composition de J7 ?~~ **Réponse : « Vas-y »** (1er décembre) : J7 = découpage (134, 216, faits), 135 (garde de budget), 136 (soin de
     l'allié dans le faisceau, N2), 217 (l'ennemi garde sa distance, N1), 137 (progrès pesé par zone) ; J8 = recalage des bulbes, 120, 119, 117.
     Déploiement de J7 à demander.
