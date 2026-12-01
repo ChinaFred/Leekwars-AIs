@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 85
+// file version: 86
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -519,7 +519,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		aim: aimer.bits,
 		enemyHeal: options.healOf ?? (() => 0),
 		...(healers.size === 0 ? {} : { healers, healingAt }),
-		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < me.maxLife, shield: profile.allowShielding }),
+		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
 		...(chestZone === null ? {} : { chestZone }), ...(friends === null ? {} : { friends }),
 		...(collateral === null ? {} : { collateral }),

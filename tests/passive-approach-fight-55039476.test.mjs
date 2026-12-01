@@ -68,12 +68,15 @@ test("turn(): from the old threshold on, the book still plays every turn and wal
 // Fiche 214 : l'ennemi de `turn()` alterne deux cases voisines ; observé, son avance nette est nulle et il tient sa distance aux tours
 // simulés. Avant, il était simulé en marche de ses 4 PM un tour sur deux : la marche portait le casque (danger 0 sur sa case) et
 // l'enchaînement des boosts pour un contact qui ne venait pas. Après : la marche vers la zone de tir ne dépense aucun PT en puce.
+// Fiche 142 (critique espéré sur mes boucliers : casque 16,5 → 16,55 à l'agilité 10) : l'égalité entre « marche + protéine », puis Motivation et
+// casque, et « marche + protéine + casque » se rompt (90,286 → 90,390) ; la marche porte la protéine et le casque, le boost est au tour 1 de
+// l'enchaînement, plus aux tours suivants : la vérification porte sur tout l'enchaînement.
 test("turn(), boosts ready: the walk carries a ready chip and the chain a ready boost when the enemy comes; none against the fight's enemy that holds (fiche 214)", async () => {
 	const coming = world({ turn: 11, k: KASSBI_STUCK, e: OTHER, enemyLife: 189, boosts: true })
 	const [walk, ...later] = quiet(() => planBeam(coming.me, coming.context, KASSBI, {})).result.best.steps
 	assert.ok(walkOf(OTHER).get(walk.finalCell.id) < walkOf(OTHER).get(KASSBI_STUCK) && walk.supports.length + walk.boosts.length > 0,
 		`turn 1: a walk carrying a ready chip (${walk.key})`)
-	assert.ok(later.some((step) => step.boosts.length > 0), "a ready boost in the chain")
+	assert.ok([walk, ...later].some((step) => step.boosts.length > 0), "a ready boost in the chain")
 	const played = await turns({ boosts: true, enemyLife: 189 })
 	const observed = played.filter((m) => m.passive >= 3 && m.advance !== null)
 	assert.ok(observed.length >= 4, JSON.stringify(played.map(({ t, passive, advance, events }) => ({ t, passive, advance, events }))))

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -10,8 +10,8 @@ import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, castsAny, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, nearestAlive, shieldedExposure, signatureOf, stateDanger,
-	stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
+	blowOf, castsAny, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
 import { allyAidsOf, boostVariants, prepareVariants } from "./BeamVariants.js"
@@ -63,7 +63,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
 	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`) ; crédité, au plus `unhealed` (fiche 130, `stepOf`).
-	const missing = Math.max(0, env.me.maxLife - state.life)
+	const missing = Math.max(0, maxLifeOf(env, state) - state.life)
 	const creditable = unhealedOf(env, state)
 	const startNearest = nearestAlive(state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers les zones de l'état, pesés par leur valeur (`walkOf`, `progressOf`).

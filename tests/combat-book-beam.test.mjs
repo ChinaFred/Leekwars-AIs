@@ -1741,15 +1741,17 @@ test("summon in the beam: its score rises with the average value and decides aga
 	assert.equal(at(300, healthy).summoned && !at(300, healthy + 1).summoned, true, "one threshold, no hole")
 })
 
-// (c) Soin : jamais au-delà de mes PV manquants (plus les dégâts que j'encaisse). Intact et sans exposition : 0.
+// (c) Soin : jamais au-delà de mes PV manquants (plus les dégâts que j'encaisse). Intact et sans exposition : 0. Bandage du bulbe : 29,58 × 1,0048
+// de critique espéré à son agilité 16 (fiche 142).
+const BULB_BANDAGE = 29.58 * 1.0048
 test("summon value: intact, no heal value; wounded, the heal follows what I miss; exposed, the damage to come counts", () => {
 	const turns = effectiveBulbTurns()
 	const heal = (options) => topSummon(summonBeam(15, options).run).summon.value.heal
 	assert.equal(heal({}), 0, "intact and nothing exposed")
 	near(heal({ life: 270 }), 0.5 * BULB_BEHAVIOR.heal * 30 / turns, "30 missing, shared over the turns of the bulb")
-	near(heal({ life: 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "a wound over the bandage: one bandage per turn at most")
+	near(heal({ life: 100 }), 0.5 * BULB_BEHAVIOR.heal * BULB_BANDAGE, "a wound over the bandage: one bandage per turn at most")
 	// Intact mais exposé (danger 100 sur chaque case, rien de bloqué) : le faisceau compte 50 % du danger exposé comme dégâts du tour.
-	near(heal({ danger: () => 100 }), 0.5 * BULB_BEHAVIOR.heal * 29.58, "intact, 50 damage taken per turn: a bandage is useful")
+	near(heal({ danger: () => 100 }), 0.5 * BULB_BEHAVIOR.heal * BULB_BANDAGE, "intact, 50 damage taken per turn: a bandage is useful")
 })
 
 // Fiche 108 : le caillou et la protéine du bulbe ne font pas perdre aux ennemis plus de PV qu'il ne leur en reste après mon tour. Dernier
@@ -1861,8 +1863,8 @@ test("summon value (fiche 133): with a bulb already alive, the second candidate 
 	const top = topSummon(summonBeam(15, { life: 200, bulbs: [[20, [5, 4]]] }).run)
 	const second = top.summon.value
 	assert.ok(first.heal > 0 && first.boost > 0, "alone, the bulb heals and boosts")
-	// 100 PV manquants : besoin 100 / N_eff = 31,8 par tour de bulbe ; le bulbe vivant en prend 0,48 × 29,58 = 14,2, il en reste 17,6.
-	near(second.heal, 0.5 * BULB_BEHAVIOR.heal * (100 / effectiveBulbTurns() - BULB_BEHAVIOR.heal * 29.58))
+	// 100 PV manquants : besoin 100 / N_eff = 31,8 par tour de bulbe ; le bulbe vivant en prend 0,48 × 29,72 = 14,3, il en reste 17,5.
+	near(second.heal, 0.5 * BULB_BEHAVIOR.heal * (100 / effectiveBulbTurns() - BULB_BEHAVIOR.heal * BULB_BANDAGE))
 	assert.ok(second.heal > 0 && second.heal < first.heal)
 	assert.equal(top.summon.facts.bulbs.length, 1)
 	assert.equal(second.boost, 0, "its protein is ready (cooldown read 0): it casts it on the same turn, then every 3 turns")
@@ -1884,7 +1886,7 @@ test("summon value (fiche 133): with a bulb already alive, the second candidate 
 // de soin, un bandage entier (100 − 14,2 = 85,8 restent). Avant : 0, le caillou seul (8,6 sur l'horizon).
 test("summon value (fiche 133): I lose about 100 HP a turn with a bulb alive: the next bulb's heal term is a whole bandage", () => {
 	const value = topSummon(summonBeam(15, { danger: () => 200, bulbs: [[20, [5, 4]]] }).run).summon.value
-	near(value.heal, 0.5 * BULB_BEHAVIOR.heal * 29.58)
+	near(value.heal, 0.5 * BULB_BEHAVIOR.heal * BULB_BANDAGE)
 	assert.equal(value.decoy, 0, "the living bulb is already the decoy")
 	assert.ok(value.total > effectiveBulbTurns() * BULB_BEHAVIOR.pebble * 18 * 1.16 * 1.0048, `${value.total}: more than its pebble`)
 })
@@ -1928,14 +1930,15 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 	near(Math.max(...credit(cooling)), Math.max(...credit(ready)), "the next summon reads the living bulb as ready")
 })
 
-// Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290).
+// Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290) ; fiche 142 :
+// soin du bulbe × 1,0048 de critique espéré, valeurs relevées de nouveau, enchaînement inchangé.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
-	assert.deepEqual(at({ life: 200 }), ["30.855615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "177.753901"])
-	assert.deepEqual(at({ danger: () => 200 }), ["49.067615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-1074.497651"])
+	assert.deepEqual(at({ life: 200 }), ["30.962615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "177.846919"])
+	assert.deepEqual(at({ danger: () => 200 }), ["49.174615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-1074.404633"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,

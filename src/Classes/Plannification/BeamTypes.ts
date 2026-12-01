@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 8
+// file version: 9
+import type { CareBase } from "../Context/ItemCare.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
@@ -87,6 +88,13 @@ export interface SimState {
 	 * défense la paie déjà ; la soigner rend des PV à l'état, sans crédit. Absent : `maxLife − life` (état de départ).
 	 */
 	readonly unhealed?: number
+	/** Ma vie max à cet état, gagnée dans l'enchaînement par mes soutiens (`BOOST_MAX_LIFE`, `NOVA_VITALITY`, `ItemCare.ts`). Absent : `me.maxLife`. */
+	readonly maxLife?: number
+	/**
+	 * Soin sur la durée de mes soutiens encore à venir sur moi (`ItemCare.CareBase.ticks`, moteur `EffectHeal.applyStartTurn`) : `healing[0]`
+	 * tombe au début de mon prochain tour simulé, plafonné à mes PV manquants, puis un par tour (`nextState`). Absent : aucun.
+	 */
+	readonly healing?: readonly number[]
 	/** PT disponibles au début du tour simulé (boosts de PT actifs compris). */
 	readonly tp: number
 	/** PM disponibles au début du tour simulé (boosts de PM actifs compris). */
@@ -181,8 +189,9 @@ export interface AllyTarget {
 }
 
 /**
- * Soutien d'un poireau allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin moyen de BASE, × sagesse au tour, plafonné
- * par ses PV manquants) ou boost (`boost` : gain de dégâts estimé de l'allié sur la durée du boost, `AllySupport.ts`).
+ * Soutien d'un poireau allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
+ * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants) ou boost (`boost` : gain de dégâts estimé de
+ * l'allié sur la durée du boost, `AllySupport.ts`).
  */
 export interface AllyAid {
 	readonly chip: Chip
@@ -190,6 +199,7 @@ export interface AllyAid {
 	readonly ally: AllyTarget
 	readonly kind: "heal" | "boost"
 	readonly heal: number
+	readonly care: CareBase
 	readonly boost: number
 }
 
@@ -280,8 +290,11 @@ export interface BeamEnv {
 	 * la part de la carte reste.
 	 */
 	healingAt?(cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): HealingPart | null
-	/** Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). */
-	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
+	/**
+	 * Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). `life` : soin sur la
+	 * durée et vie max (`SupportItem.lasting`), qui valent aussi à PV pleins ; absent : comme `heal`.
+	 */
+	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean }
 	/**
 	 * Poireaux alliés que je peux soigner (blessés) ou booster au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
 	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
@@ -483,10 +496,16 @@ export interface TurnStep {
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
 	/**
-	 * PV que mon soin et mon vol de vie me rendent ce tour (au plus mes PV manquants de l'état) : mes PV simulés suivants et ma limite létale.
-	 * `outcome.heal` en est la part créditée (au plus `SimState.unhealed`).
+	 * PV que mon soin et mon vol de vie me rendent ce tour (au plus mes PV manquants de l'état), plus ceux de mes gains de vie max (`vitality`) :
+	 * mes PV simulés suivants et ma limite létale. `outcome.heal` en est la part créditée (soin au plus `SimState.unhealed`, vie max en entier).
 	 */
 	readonly restored: number
+	/** Vie max que mes soutiens du tour m'ajoutent (`BOOST_MAX_LIFE` et `NOVA_VITALITY`, `ItemCare.careAt`). Absent : 0. */
+	readonly lifted?: number
+	/** PV de mes gains de vie max (`BOOST_MAX_LIFE`), compris dans `restored` et `outcome.heal` : ils ne rendent aucun PV manquant. Absent : 0. */
+	readonly vitality?: number
+	/** Soin sur la durée de mes soutiens du tour, aux statistiques du tour : il passe à `SimState.healing`. Absent : aucun. */
+	readonly ticks?: readonly number[]
 	/**
 	 * La case finale est plus loin à vol d'oiseau de l'ennemi vivant le plus proche que ma case de départ (`nearestAlive`) : le recul que lit la
 	 * pénalité de fuite (`penalizeFleeNoShot`). Ce n'est pas le progrès (`outcome.progress`, en marche vers la zone de tir) : quitter une case

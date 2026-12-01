@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
@@ -120,7 +120,7 @@ export function followerObjective(me: Me, allies: readonly Entity[], focus: Enti
 			if (!(ally.life > 0)) continue
 			// Ses effets qui atteignent cet allié seuls, poireau ou bulbe (fiche 141).
 			const bits = allyBits(isAllySummon(ally))
-			const heal = pureHealOf(chip, wisdom, bits)
+			const heal = pureHealOf(chip, wisdom, bits, me.agility || 0)
 			if (heal > 0) {
 				const credit = Math.min(healing ? Math.max(0, ally.maxLife - ally.life) : 0, heal)
 				if (credit > 0) consider("heal", ally, chip, { allyHeal: credit })

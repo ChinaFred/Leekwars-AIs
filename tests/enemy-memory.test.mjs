@@ -176,7 +176,8 @@ test("expected heal follows a heal chip learned during the fight (memo keyed on 
 	assert.equal(memory.expectedHeal(2), 0)
 	memory.update(makeEnemy({ launchedEffects: [effectOf(cure, 2, 2, 1, 2)] }), makeMe(), 2)
 	assert.deepEqual(memory.observedChips(2), [cure])
-	assert.ok(Math.abs(memory.expectedHeal(2) - 40 * 1.3 / 2) < 1e-9, "cure : 40 x (1 + 30/100) / cooldown 2")
+	// Critique espéré à son agilité 20 (fiche 142) : x (1 + 0,3 x 0,02).
+	assert.ok(Math.abs(memory.expectedHeal(2) - 40 * 1.3 * 1.006 / 2) < 1e-9, "cure : 40 x (1 + 30/100) x 1,006 / cooldown 2")
 })
 
 // Fiche 211 : les lancers de soin d'un tour sont choisis sous ses PT, par soin par PT décroissant ; le soin attendu et les PT qu'il prend
@@ -206,8 +207,8 @@ test("expected heal reads the TP of the enemy's next turn from the last threat m
 	try {
 		const two = [healChip(30, 6, 1, 30), healChip(31, 6, 1, 60)]
 		const me = { ...makeMe(100), mp: 0, cell: { id: 0, x: 0, y: 0 } }
-		// Sans arme : il n'entre pas dans la carte, ses PT sont lus quand même.
-		const enemy = (tp) => makeEnemy({ tp, wisdom: 0, chips: two, weapons: [], cell: { id: 9, x: 9, y: 0 } })
+		// Sans arme : il n'entre pas dans la carte, ses PT sont lus quand même. Sagesse et agilité 0 : soins bruts, sans critique (fiche 142).
+		const enemy = (tp) => makeEnemy({ tp, wisdom: 0, agility: 0, chips: two, weapons: [], cell: { id: 9, x: 9, y: 0 } })
 		const memory = new EnemyMemory()
 		memory.identify(enemy(10), 1)
 		assert.equal(memory.expectedHeal(2), 90, "PT pas encore lus : sans borne")

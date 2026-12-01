@@ -14,7 +14,7 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // comme en J5.2 (aucun objectif de suiveur), ou quand Kassbi ne publie pas d'ordre. Les entités portent leur éleveur (`farmerID`, absent du
 // simulacre). Table des items : celle de 55154146 (`data/items-55154146.json`, mêmes équipements des quatre poireaux).
 // Tour 10 : Kassbi a 571 PV manquants, à 23 cases ; la zone de tir est à 1 pas mais n'y rapporte rien sous le bouclier de Gudrun (0,4), la zone
-// du bandage de Kassbi (2 x 25,5 x 2 = 102) est à 19 pas. Avant (zone la plus proche seule) : il marchait vers la zone de tir, en 249, à 24 cases
+// du bandage de Kassbi (2 x 25,5 x 2 = 102 ; × 1,012 de critique espéré à l'agilité 40 depuis la fiche 142 : 103,2) est à 19 pas. Avant (zone la plus proche seule) : il marchait vers la zone de tir, en 249, à 24 cases
 // de Kassbi (combat : de 12 à 32 cases du tour 7 au tour 17, Kassbi mort du poison). Après : chaque pas vers une zone pèse ce qu'elle rapporte,
 // il va vers Kassbi.
 const fight = readFight("55154153")
@@ -63,7 +63,7 @@ test("fight 55154153, turn 10 of Poireautecteur without an order: the firing zon
 	assert.deepEqual([start.id, gap(start, patient)], [267, 23])
 	assert.ok(played.includes("[Team] objective #1: none (no order)"), played.filter((line) => line.startsWith("[Team]")).join("\n"))
 	assert.ok(played.includes("[Book] support walk: Kassbi #0 missing 571"), played.join("\n"))
-	assert.ok(played.includes("[Book] walk zones: fire>#2 0.4 at 1, heal:bandage>#0 102.0 at 19"), played.filter((line) => line.startsWith("[Book]")).join("\n"))
+	assert.ok(played.includes("[Book] walk zones: fire>#2 0.4 at 1, heal:bandage>#0 103.2 at 19"), played.filter((line) => line.startsWith("[Book]")).join("\n"))
 	const chosen = played.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(played.join("\n"))
 	const final = replay.grid.cells[Number(/^\[Book\] chosen: \[\d+>(\d+) /.exec(chosen)[1])]
 	assert.ok(gap(final, patient) < gap(start, patient), `it walks toward Kassbi (before: 249, 24 cells from him): ${chosen}`)

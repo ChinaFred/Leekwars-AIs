@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 46
+// file version: 47
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
@@ -305,7 +305,7 @@ export class EnemyMemory {
 		const tp = this.nextTp.get(enemyId) ?? Number.POSITIVE_INFINITY
 		const known = this.heals.get(enemyId)
 		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model
-		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, profile.summoned)
+		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, profile.summoned, profile.stats.agility)
 		this.heals.set(enemyId, { chips: profile.knownChips.length, tp, model })
 		return model
 	}

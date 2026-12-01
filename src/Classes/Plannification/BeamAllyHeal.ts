@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import type { ReachableCell, ReachableCells } from "../Context/ReachableCells.js"
 import { infoOf } from "../Context/ShotPlan.js"
@@ -73,8 +73,8 @@ export function allyHealersOf(
 		let tp: number | null = null
 		const heals: AllyHeal[] = []
 		for (const chip of ally.chips ?? []) {
-			// Ses soins qui atteignent un poireau allié (moi) seuls (`pureHealOf`, fiche 141).
-			const heal = pureHealOf(chip, wisdom, allyBits(false))
+			// Ses soins qui atteignent un poireau allié (moi) seuls (`pureHealOf`, fiche 141), sa sagesse et son critique (fiche 142).
+			const heal = pureHealOf(chip, wisdom, allyBits(false), ally.agility || 0)
 			if (!(heal > 0)) continue
 			tp ??= nextTurnStats(ally).tp
 			const info = infoOf(chip)

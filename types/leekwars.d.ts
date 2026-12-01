@@ -319,6 +319,14 @@ declare const Effect: {
 	readonly RAW_ABSOLUTE_SHIELD?: number
 	readonly RAW_RELATIVE_SHIELD?: number
 	readonly STEAL_ABSOLUTE_SHIELD?: number
+	/**
+	 * Soin brut (`EFFECT_RAW_HEAL` = 57, `EffectRawHeal` : sans sagesse), gain de vie max (`EFFECT_BOOST_MAX_LIFE` = 12, `EffectVitality` : vie
+	 * max et PV) et nova vitalité (`EFFECT_NOVA_VITALITY` = 45, vie max seule) : `constant/get-all`, moteur `Effect.java`. Noms de l'objet `Effect`
+	 * de l'API non vérifiés : optionnels, lus avec l'identifiant officiel en repli (`ItemCare.ts`).
+	 */
+	readonly RAW_HEAL?: number
+	readonly BOOST_MAX_LIFE?: number
+	readonly NOVA_VITALITY?: number
 	readonly DEBUFF: number
 	/** `EFFECT_SUMMON` = 14 (types et constantes officiels). */
 	readonly SUMMON: number

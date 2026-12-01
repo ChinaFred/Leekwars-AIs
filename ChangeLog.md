@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Soins, vie et boucliers lus comme le moteur (`ItemCare.ts`) : vaccin en 3 ticks, Mur × résistance, critique espéré, Armure-vie lue ; GrosPoivreau J8 : 6 tours sur 119 changés (142).
 - 2026-12-01 — Mes bulbes reçoivent les boosts réservés aux invocations (Férocité, Fouet) selon leurs dégâts prévus ; PT d'un boost arrondis comme le moteur (141).
 - 2026-12-01 — Lancer légal, cibles exactes (`ItemReach.ts`) : ni Férocité, ni Rempart, ni Goutte sur soi ; GrosPoivreau J8 : 38 plans à lancer illégal → 0, 43 tours sur 119 changés (141).
 - 2026-12-01 — Livre : une zone de tir par ennemi visé, pesée par le meilleur tir sur lui ; 55176457 : Kassbi ne revient plus sur 378 en duel ×0 (27 fois) ; J6 à J7 : 48 tours changés sur 2 028 (140).
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
 - 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
 - 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
-- 2026-11-25 — Anticipation tactique : futurs tirs et replis, boucliers et boosts adverses estimés (la carte aussi) ; puce de PT avant la force, lancée au contact si PV ≥ 50 % et gain net.
-- 2026-11-25 — V1 tactique : plan conjoint (attaque, protection, déplacement par la carte de danger), carte plus rapide et multi-armes ; pénalité létale 1000 ; journal par contexte.
+- 2026-11-25 — V1 tactique : plan conjoint (attaque, protection, déplacement par la carte), anticipation des tirs, replis, boucliers et boosts adverses ; pénalité létale 1000 ; journal par contexte.
 - 2026-11-24 — TypeScript 5.8, Garden PUSH/PULL des `.ts` ; collecte : carte de danger, mémoire adverse, cases atteignables, `Operations:` ; repli loin de l'ennemi ; Kassbi parle.

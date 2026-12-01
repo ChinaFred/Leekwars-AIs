@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
+import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
 import { allyBoostValue } from "./AllySupport.js"
@@ -17,7 +18,7 @@ import { wisdomOf } from "./BeamFacts.js"
  */
 
 /** Rien pour cet allié (un bulbe et une puce non réservée aux invocations). */
-const NO_AID: AidReach = { heal: 0, boosts: [] }
+const NO_AID: AidReach = { heal: 0, care: NO_CARE, boosts: [] }
 
 /**
  * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur × allié blessé, puis puce de
@@ -36,8 +37,8 @@ export function allyAidsOf(
 	for (const aid of catalog.aids) {
 		if (!ready(aid.chip)) continue
 		for (const ally of allies) {
-			const heal = reachOf(aid, ally).heal
-			if (heal > 0 && ally.missing > 0 && permitted(ally, "heal")) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "heal", heal, boost: 0 })
+			const { heal, care } = reachOf(aid, ally)
+			if (heal > 0 && ally.missing > 0 && permitted(ally, "heal")) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "heal", heal, care, boost: 0 })
 		}
 	}
 	for (const aid of catalog.aids) {
@@ -46,7 +47,7 @@ export function allyAidsOf(
 			const boosts = reachOf(aid, ally).boosts
 			if (boosts.length === 0 || !permitted(ally, "boost")) continue
 			const value = allyBoostValue(ally.entity, boosts, caster)
-			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, boost: value })
+			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, care: NO_CARE, boost: value })
 		}
 	}
 	return aids
@@ -120,12 +121,15 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 	return variants
 }
 
-/** Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin seulement si des PV manquent), abordables avec `tp` PT. */
+/**
+ * Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin rendu au lancer seulement si des PV manquent ; soin sur la
+ * durée et vie max, `SupportItem.lasting`, aussi à PV pleins : `life`), abordables avec `tp` PT.
+ */
 export function supportSubsets(env: BeamEnv, state: SimState, tp: number): SupportItem[][] {
 	const allowed = env.supportAllowed(state)
 	const ready = env.catalog.supports.filter((support) =>
 		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= tp &&
-		(!support.heals || allowed.heal) && (!support.shields || allowed.shield))
+		(support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield))
 	const subsets: SupportItem[][] = []
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const subset = ready.filter((_, i) => (bits & (1 << i)) !== 0)

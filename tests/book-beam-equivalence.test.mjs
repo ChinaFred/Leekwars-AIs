@@ -61,6 +61,11 @@
 // (hachages). « two enemies, three levels » : groupes du tour 1 et travail 3 444 → 4 003 ; « hard: … four boosts » : scores − 1,25 (rangs 1 à
 // 4) et − 2 (rang 5), travail 52 075 → 52 091 ; « hard: … duel » : scores − 0,24 à + 0,27, travail 27 731 → 28 245 ; « two weak enemies » :
 // hachage des candidats seul. Les 9 cas à un ennemi sont identiques.
+// Fiche 142 (soins, vie et boucliers lus aux formules du moteur, `ItemCare.ts` : critique espéré, bouclier relatif × résistance) : 4 cas
+// relevés de nouveau. Meilleur enchaînement, tour 1, profondeurs, travail, nombres de candidats et groupes inchangés ; hachages des candidats
+// changés (soin et boucliers × 1,03 à l'agilité 100 des cas). Scores : « support, shield… » + 2,16 aux rangs 1 à 4 (Mur 5 % × 1,03,
+// bouclier 30 × 1,03), rang 5 nouveau (119,43) ; « active shield… » rangs 2 à 5 + 0,36 à + 0,6, rangs 3 et 4 échangés ; « duel » rangs 2 à 5
+// + 0,36 à + 0,69 ; « hard: … duel » rangs 2 et 5 + 0,24.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -372,39 +377,39 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   "work": 1994,
   "best": {
    "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
-   "score": 136.8064,
-   "steps": "61d4aa4ce6428abc"
+   "score": 138.9664,
+   "steps": "9e85893c9f9173d9"
   },
   "beam": [
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x3:0:0",
-    "score": 136.8064,
-    "steps": "61d4aa4ce6428abc"
+    "score": 138.9664,
+    "steps": "9e85893c9f9173d9"
    },
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x2:0:2",
-    "score": 131.2396,
-    "steps": "6f43f8550ef61a33"
+    "score": 133.3996,
+    "steps": "1faddc7791c3d443"
    },
    {
     "key": "/128:128:-::2:3/128:128:2:0x2+1:0:0",
-    "score": 126.6172,
-    "steps": "91f8adf79646f182"
+    "score": 128.7772,
+    "steps": "0064b00114dde527"
    },
    {
     "key": "/128:129:2:1:2:1/128:128:2:0x2:1:0",
-    "score": 122.8396,
-    "steps": "76ee233ebe8353bb"
+    "score": 124.9996,
+    "steps": "0820ebc835804209"
    },
    {
-    "key": "/128:129:2:0+1:2:0/128:128:2:0x2:0:1",
-    "score": 117.3176,
-    "steps": "bff65c10a8d739a9"
+    "key": "/128:129:2:1:2:1/128:128:2:0:1:2",
+    "score": 119.4328,
+    "steps": "df49d55678c6a494"
    }
   ],
   "candidates": {
    "count": 110,
-   "hash": "2cdcbe751ed79603"
+   "hash": "62d7b9352da483c6"
   },
   "groups": "71ad36b405a457e3"
  },
@@ -425,8 +430,13 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/131:131:2:0x2:0:0/128:128:2:0:0:1/128:128:2:0:1:0",
-    "score": 104.7,
-    "steps": "1de8b16e7c8bf58e"
+    "score": 105.06,
+    "steps": "e889c7338f7c1b1f"
+   },
+   {
+    "key": "/131:131:2:0:0:1/128:128:2:0x2:0:0/128:128:2:0:1:0",
+    "score": 102.58800000000001,
+    "steps": "76dddce19280be96"
    },
    {
     "key": "/131:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0x2:0:0",
@@ -434,19 +444,14 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
     "steps": "3f0171336a7f2621"
    },
    {
-    "key": "/131:131:2:0:0:1/128:128:2:0x2:0:0/128:128:2:0:1:0",
-    "score": 101.988,
-    "steps": "f0882c677545f83a"
-   },
-   {
     "key": "/131:131:2:0x2:0:0/128:128:2:0x2:0:0/128:128:2:0:0:1",
-    "score": 101.936,
-    "steps": "1df1ffa930ff076f"
+    "score": 102.176,
+    "steps": "7a7ae47b2f491d7a"
    }
   ],
   "candidates": {
    "count": 28,
-   "hash": "fd18feffbcca83fc"
+   "hash": "828acd79413b79cc"
   },
   "groups": "f2809b43ab417241"
  },
@@ -509,28 +514,28 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/128:129:2:0+1:0:0/128:128:2:0:0:2",
-    "score": 75.31,
-    "steps": "b099049024728965"
+    "score": 75.67,
+    "steps": "c294b1628c1efa88"
    },
    {
     "key": "/128:129:2:1:0:2/128:128:2:0x2:0:0",
-    "score": 75.07000000000001,
-    "steps": "9403422aaf5579f4"
+    "score": 75.67,
+    "steps": "c3879a8c94f81a14"
    },
    {
     "key": "/128:129:2:1:0:2/128:128:2:0:0:4",
-    "score": 65.71000000000001,
-    "steps": "453aa0ddf2d4d462"
+    "score": 66.4,
+    "steps": "91af1ba002e00530"
    },
    {
     "key": "/128:129:2:0+1:0:0/125:125:-::0:6",
-    "score": 65.2,
-    "steps": "5cd7692f60b90dd6"
+    "score": 65.65,
+    "steps": "5cf740c57df13dba"
    }
   ],
   "candidates": {
    "count": 28,
-   "hash": "cead03e899ddba34"
+   "hash": "e4d54d409f7e8560"
   },
   "groups": "092b484f4840dce8"
  },
@@ -677,8 +682,8 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/176:183:3:1+2x4:0:4>2:2",
-    "score": 346.390151080102,
-    "steps": "ea28a8a0e279ae04"
+    "score": 346.630151080102,
+    "steps": "db0c3e6d8da86b71"
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/232:232:3:2x6:0:0>2:1+2",
@@ -692,13 +697,13 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
    },
    {
     "key": "/228:228:3:1+2x5:3:0/182:183:2:1+2x6:1:0/201:203:3:1+2x5:0:4",
-    "score": 340.46830216020396,
-    "steps": "5d452529308b3758"
+    "score": 340.70830216020397,
+    "steps": "946909d34a0926ff"
    }
   ],
   "candidates": {
    "count": 356,
-   "hash": "a2290ba6c2e0b3e3"
+   "hash": "54bcdcadfbb1082c"
   },
   "groups": "a00211009320a796"
  },

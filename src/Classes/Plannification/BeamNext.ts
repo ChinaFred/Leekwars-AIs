@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -8,7 +8,9 @@ import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import {
 	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
-import { type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, regainedPart, targetOf, unhealedOf } from "./BeamFacts.js"
+import {
+	type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf
+} from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
 
@@ -147,8 +149,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
 	// Soin d'un poireau allié soigneur (fiche 136, `allyHealAfter`) : il joue après mes bulbes, sur mes PV manquants après leur soin ; même règle que
 	// leur soin sur moi (PV de l'état suivant, PV manquants du tour réel, valeur au poids de mon soin personnel). Rien si mon tour gagne le combat.
+	// Ma vie max après mon tour : celle de l'état, plus les gains de vie max de mes soutiens (`ItemCare.ts`, jamais plafonnés).
+	const maxLife = maxLifeOf(env, state) + (step.lifted ?? 0)
 	const aided = env.allyHealers === undefined || step.outcome.won ? 0 : allyHealAfter(env, step.finalCell, step.plan.k,
-		env.me.maxLife - Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + round.heal))
+		maxLife - Math.min(maxLife, state.life + step.restored - (step.outcome.self ?? 0) + round.heal))
 	const received = round.heal + aided
 	// Mon poison (posé avant et ce tour) : un tick au début du tour de chaque ennemi, après mes bulbes, avant qu'il joue et se soigne
 	// (`Entity.startTurn`) ; le reste à venir passe à l'état suivant (`SimEnemy.poisoned`).
@@ -248,11 +252,18 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	}
 	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − risque ; une fois.
 	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - env.death.risk : undefined)
+	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due)))
+	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
+	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).
+	const ticks = step.outcome.won ? null : mergeTicks(state.healing, step.ticks)
+	if (ticks !== null) life = Math.min(maxLife, life + ticks[0]!)
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
-			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - received),
+			life,
+			// Les PV d'un gain de vie max ne rendent aucun PV manquant (`TurnStep.vitality`).
+			unhealed: Math.max(0, unhealedOf(env, state) - (step.outcome.heal - (step.vitality ?? 0)) - received),
+			...(maxLife !== env.me.maxLife ? { maxLife } : {}), ...(ticks !== null && ticks.length > 1 ? { healing: ticks.slice(1) } : {}),
 			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
 			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
 			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),

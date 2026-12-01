@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { Buff } from "./BookCatalog.js"
 import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
 import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, TURN_WEIGHTS, type TurnStep } from "./BeamTypes.js"
-import { dangerWithout, enemyShieldAt, healingAfter, killSummonsOfDead, regainedPart } from "./BeamFacts.js"
+import { dangerWithout, enemyShieldAt, healingAfter, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
 
 /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
 
@@ -52,11 +52,11 @@ function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: B
 /**
  * Ce que voit mon bulbe juste après mon tour `k` : ennemis aux PV `lives`, cible désignée (celle de mon tour si elle vit, sinon la
  * règle locale : l'ennemi vivant le plus proche de ma case finale, à égalité le plus petit id, `TeamOrders.ts`), danger de ma carte
- * sans la part des ennemis morts après mon tour (PV `lives` <= 0), moi d'abord (ma case finale, PV `leaderLife`, boosts `boosted`) puis, au tour 1 seulement, les autres poireaux alliés (`env.allies`,
+ * sans la part des ennemis morts après mon tour (PV `lives` <= 0), moi d'abord (ma case finale, PV manquants `leaderMissing`, boosts `boosted`) puis, au tour 1 seulement, les autres poireaux alliés (`env.allies`,
  * PV manquants après mon soin d'allié et ceux déjà soignés par mes bulbes, `healed`).
  */
 function sceneOf(
-	env: BeamEnv, state: SimState, k: number, leaderCell: Cell, lives: readonly number[], targetIdx: number, leaderLife: number,
+	env: BeamEnv, state: SimState, k: number, leaderCell: Cell, lives: readonly number[], targetIdx: number, leaderMissing: number,
 	boosted: ReadonlySet<Buff["stat"]>, aided: { readonly aid: AllyAid | null; readonly heal: number }, healed: ReadonlyMap<number, number>
 ): BulbScene {
 	const summon = env.summon!
@@ -74,7 +74,7 @@ function sceneOf(
 		})
 	}
 	const allies: BulbAlly[] = [{
-		id: env.me.id, cell: leaderCell, missing: Math.max(0, env.me.maxLife - leaderLife),
+		id: env.me.id, cell: leaderCell, missing: Math.max(0, leaderMissing),
 		boostValue: (aid) => aid.boosts.some((boost) => VALUED_BOOSTS.has(boost.stat) && boost.gain > 0 && boosted.has(boost.stat)) ? 0 : summon.leaderBoost(aid)
 	}]
 	if (k === 0) {
@@ -154,7 +154,7 @@ export function summonOf(
 	const aimed = targetIdx >= 0 && lives[targetIdx]! > 0 ? targetIdx : followIdx >= 0 && lives[followIdx]! > 0 ? followIdx : nearestIdx(state.enemies, lives, from)
 	const regained = aimed < 0 ? 0 : regainedPart(state.enemies[aimed]!, lives[aimed]!)
 	const facts: SummonFacts = {
-		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
+		missing: Math.max(0, maxLifeOf(env, state) - Math.min(maxLifeOf(env, state), state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
 		contact: contactOf(env, state.enemies, lives, from), discount, ...(state.bulbs.length > 0 ? { bulbs: livingOf(state) } : {}), enemyLife,
 		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {}),
 		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, state.enemies[aimed]!.enemy, k) })
@@ -275,8 +275,10 @@ export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives:
 		if (bulb.id < 0) { bulbs.push(bulb); continue }
 		// Une unité par bulbe simulé (fiche 135) : la garde du budget contrôle chaque tour de bulbe des états suivants (`childOf`).
 		env.budget.tick(1)
-		const leaderLife = Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + heal)
-		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderLife, boosted, aided, healed)
+		// Ma vie max après mon tour : gains de vie max de mes soutiens compris (`TurnStep.lifted`).
+		const leaderMax = maxLifeOf(env, state) + (step.lifted ?? 0)
+		const leaderLife = Math.min(leaderMax, state.life + step.restored - (step.outcome.self ?? 0) + heal)
+		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderMax - leaderLife, boosted, aided, healed)
 		const turn = playSimBulb(env.summon!.world, bulb, scene)
 		// Soin ennemi simulé : ses dégâts retirent d'abord ce qu'il reste des PV regagnés de sa cible (`regainedPart`), sans crédit.
 		let left = 0

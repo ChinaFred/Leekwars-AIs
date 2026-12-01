@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { deathCost } from "./BookObjective.js"
 import type { Combo } from "./CombatBook.js"
@@ -42,6 +42,14 @@ export function wisdomOf(env: BeamEnv, state: SimState, variant: Variant): numbe
 	for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
 	for (const buff of variant.buffs) if (buff.stat === "wisdom") wisdom += buff.value
 	return wisdom
+}
+
+/** Agilité du tour (critique de mes lancers), comme `wisdomOf`. */
+export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): number {
+	let agility = env.catalog.base.agility
+	for (const buff of state.buffs) if (buff.stat === "agility") agility += buff.value
+	for (const buff of variant.buffs) if (buff.stat === "agility") agility += buff.value
+	return agility
 }
 
 /**
@@ -392,6 +400,11 @@ export function finishedOf(p: Plan, facts: StateFacts): readonly number[] {
 /** Plafond de mon soin crédité à cet état (`SimState.unhealed`) : à l'état de départ, mes PV manquants. */
 export function unhealedOf(env: BeamEnv, state: SimState): number {
 	return state.unhealed ?? Math.max(0, env.me.maxLife - state.life)
+}
+
+/** Ma vie max à cet état (`SimState.maxLife` : gains de vie max de l'enchaînement) : plafond de mes PV et de mes soins. */
+export function maxLifeOf(env: BeamEnv, state: SimState): number {
+	return state.maxLife ?? env.me.maxLife
 }
 
 /**

@@ -208,7 +208,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 ### Passage au tour simulé suivant
 
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
-− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + ce que mon soin rend, `TurnStep.restored`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes : plafond de mon soin crédité, fiche 130),
+− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + mon soin, `TurnStep.restored`, puis un tick de mon soin sur la durée, `SimState.healing`, fiche 142), ma vie max (`SimState.maxLife`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
 large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiches 214 et 217) et regagne son soin attendu
@@ -218,7 +218,7 @@ comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers 
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche sur mon état) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Puis chaque poireau allié
-soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du tour réel, puce prête à ce tour, portée, motif, vue), il me rend `ALLY_HEAL_CHANCE` (0,94) × min(manquants après mes bulbes, soin moyen × (1 + sagesse / 100)), comme leur soin : PV, `unhealed`, poids `selfHeal`.
+soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du tour réel, puce prête à ce tour, portée, motif, vue), il me rend `ALLY_HEAL_CHANCE` (0,94) × min(manquants après mes bulbes, son soin, `ItemCare.healAt` : sagesse, critique, fiche 142), comme leur soin : PV, `unhealed`, poids `selfHeal`.
 
 **Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa
 **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d

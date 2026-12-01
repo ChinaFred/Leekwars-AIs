@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
+import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featureSum, featuresOf, infoOf, isAgilityBoostType, isMpBoostType,
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, isAgilityBoostType, isMpBoostType,
 	isResistanceBoostType, isStrengthBoostType, isTpBoostType, isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns,
 	strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
@@ -37,17 +38,17 @@ export interface BoostItem {
 	readonly cost: number
 }
 
-export interface SupportItem {
+/**
+ * Puce de soutien lancée sur moi (`supportOf`) : sa lecture de BASE sur moi (`ItemCare.CareBase` : soin, soin sur la durée, vie max, boucliers),
+ * relue aux statistiques du tour simulé (`ItemCare.careAt` : sagesse et résistance boostées, Connaissance, Solidification ; critique espéré).
+ */
+export interface SupportItem extends CareBase {
 	readonly chip: Chip
 	readonly cost: number
-	/** Soin moyen de BASE : × (1 + sagesse / 100) au moment du tour simulé (la sagesse peut être boostée, Connaissance). */
-	readonly heal: number
-	/** Bouclier absolu moyen de BASE : × (1 + résistance / 100) au moment du tour simulé (Solidification). */
-	readonly absolute: number
-	readonly relative: number
-	/** Durée du bouclier en tours, le tour du lancer compris (1 sans durée). */
-	readonly turns: number
+	/** Soin rendu au lancer (`heal`, `rawHeal`) : rien à rendre à PV pleins. */
 	readonly heals: boolean
+	/** Soin sur la durée ou vie max (`ticks`, `vitality`, `nova`) : vaut aussi à PV pleins (`BeamVariants.supportSubsets`). */
+	readonly lasting: boolean
 	readonly shields: boolean
 	/**
 	 * Relance pendant son effet (moteur `Effect.createEffect`) : cumulable (`STACKABLE` sur ses effets de bouclier), le nouveau bouclier
@@ -58,8 +59,11 @@ export interface SupportItem {
 	readonly locked: boolean
 }
 
-/** Ce qu'une puce apporte à un allié autre que moi, lancée sur sa case : soin pur moyen de BASE (0 : aucun, `pureHealOf`) et boosts. */
-export interface AidReach { readonly heal: number; readonly boosts: readonly BoostItem[] }
+/**
+ * Ce qu'une puce apporte à un allié autre que moi, lancée sur sa case : soin pur de BASE (sagesse et agilité à 0, 0 : aucun, `pureCareOf`), sa
+ * lecture (`care`, relue à la sagesse et l'agilité du tour : `ItemCare.healAt`) et boosts.
+ */
+export interface AidReach { readonly heal: number; readonly care: CareBase; readonly boosts: readonly BoostItem[] }
 
 /**
  * Puce lançable sur un allié (fiche 141) : ce qu'elle apporte à un poireau allié (`leek`) et à une invocation alliée (`summon`), effets qui
@@ -89,6 +93,8 @@ export interface Catalog {
 	readonly base: {
 		readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number
 		readonly resistance: number; readonly wisdom: number
+		/** Science (nova vitalité de mes soutiens, `ItemCare.careAt`) : aucun boost ne la change dans le livre. */
+		readonly science: number
 	}
 	readonly buffs: readonly Buff[]
 	/** Boucliers déjà actifs au début du tour. */
@@ -122,38 +128,42 @@ export function boostItemsOf(chip: Chip, science: number, bits = SELF_LEEK): Boo
 }
 
 /**
- * Soin moyen d'une puce de soin pur (toutes ses features `HEAL`) lancée par un lanceur de sagesse `wisdom` sur une entité de bits `bits`
- * (défaut : un poireau allié), comme le moteur (`EffectHeal` : (valeur1 + jet × valeur2) × (1 + sagesse / 100), critique non compté) : ses
- * features qui l'atteignent (`featureSum`) ; 0 pour une autre puce. Une seule règle pour mes aides d'allié (`catalogFor`), les soins de mes
- * bulbes (`BookSummon.ts`), ceux d'un poireau allié soigneur (fiche 136) et l'objectif d'un suiveur (`BulbObjectives.ts`). Un soin sur
- * plusieurs tours (`turns` > 0) compte une fois : son premier tick, au début du tour de sa cible.
+ * Lecture d'une puce de soin pur (toutes ses features `HEAL` ou `RAW_HEAL`) sur une entité de bits `bits` (`ItemCare.careBaseOf` : ses effets
+ * qui l'atteignent, lancée sur sa case) ; `NO_CARE` pour une autre puce ou si aucun soin ne l'atteint.
  */
-export function pureHealOf(chip: Chip, wisdom: number, bits = allyBits(false)): number {
+export function pureCareOf(chip: Chip, bits: number): CareBase {
 	const features = featuresOf(chip)
-	if (features.length === 0 || !features.every((feature) => feature.type === Effect.HEAL)) return 0
-	return featureSum(chip, bits, Effect.HEAL) * (1 + (Number.isFinite(wisdom) ? wisdom : 0) / 100)
+	if (features.length === 0 || !features.every((feature) => isHealType(feature.type))) return NO_CARE
+	return careBaseOf(chip, bits)
 }
 
-const isGuard = (feature: Feature): boolean => feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD
+/**
+ * Soin d'une puce de soin pur lancée par un lanceur de sagesse `wisdom` et d'agilité `agility` sur une entité de bits `bits` (défaut : un
+ * poireau allié), comme le moteur (`ItemCare.healAt` : × (1 + sagesse / 100), critique espéré, soin sur la durée compté en entier) ; 0 pour
+ * une autre puce. Une seule règle pour les soins de mes bulbes (`BookSummon.ts`), ceux d'un poireau allié soigneur (fiche 136) et l'objectif
+ * d'un suiveur (`BulbObjectives.ts`) ; mes aides d'allié gardent la lecture (`AidReach.care`).
+ */
+export function pureHealOf(chip: Chip, wisdom: number, bits = allyBits(false), agility = 0): number {
+	return healAt(pureCareOf(chip, bits), wisdom, agility)
+}
+
+const isGuard = (feature: Feature): boolean => isShieldType(feature.type)
 
 /**
- * Soin et boucliers d'une puce de soutien (seulement des soins et des boucliers) lancée sur moi, sur ma case (`castsOnSelf`) : ses effets qui
- * m'atteignent (`bits` : `selfBits`) ; null sans effet sur moi. Rempart (portée 2-7) : null ; une version lançable sur soi n'y compterait
- * que son effet de cibles 14 (moteur `filterTarget`), pas celui de cibles 22.
+ * Puce de soutien (seulement des soins, des gains de vie max et des boucliers : `ItemCare.isCareType`) lancée sur moi, sur ma case
+ * (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) ; null sans effet sur moi. Rempart (portée 2-7) : null ;
+ * une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur `filterTarget`), pas celui de cibles 22.
  */
 function supportOf(chip: Chip, bits: number): SupportItem | null {
 	const features = featuresOf(chip)
-	if (features.length === 0 || !features.every((feature) => feature.type === Effect.HEAL || isGuard(feature)) || !castsOnSelf(infoOf(chip))) return null
-	const reaching = features.filter((feature) => featureReaches(feature, bits))
-	const guards = reaching.filter(isGuard)
-	const heals = reaching.some((feature) => feature.type === Effect.HEAL)
-	if (!heals && guards.length === 0) return null
+	if (features.length === 0 || !features.every((feature) => isCareType(feature.type)) || !castsOnSelf(infoOf(chip))) return null
+	const care = careBaseOf(chip, bits)
+	if (care === NO_CARE) return null
+	const guards = features.filter((feature) => isGuard(feature) && featureReaches(feature, bits))
 	const modifiers = (feature: Feature): number => Number.isInteger(feature.modifiers) ? feature.modifiers : 0
 	return {
-		chip, cost: chip.cost, heal: featureSum(chip, bits, Effect.HEAL), absolute: featureSum(chip, bits, Effect.ABSOLUTE_SHIELD),
-		relative: Math.min(100, featureSum(chip, bits, Effect.RELATIVE_SHIELD)),
-		turns: Math.max(1, ...guards.map((feature) => Number.isFinite(feature.turns) ? feature.turns : 0)), heals, shields: guards.length > 0,
-		stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
+		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
+		shields: care.turns > 0, stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
 		locked: guards.some((feature) => (modifiers(feature) & MODIFIER_NOT_REPLACEABLE) !== 0)
 	}
 }
@@ -161,8 +171,9 @@ function supportOf(chip: Chip, bits: number): SupportItem | null {
 /** Ce que `chip` apporte à un allié poireau et à un allié invocation (`AidItem`) ; null si elle n'aide aucun des deux. */
 function aidOf(chip: Chip, science: number): AidItem | null {
 	const reach = (summoned: boolean): AidReach => {
-		const heal = pureHealOf(chip, 0, allyBits(summoned))
-		return { heal, boosts: heal > 0 ? [] : boostItemsOf(chip, science, allyBits(summoned)) }
+		const care = pureCareOf(chip, allyBits(summoned))
+		const heal = healAt(care, 0, 0)
+		return { heal, care, boosts: heal > 0 ? [] : boostItemsOf(chip, science, allyBits(summoned)) }
 	}
 	const leek = reach(false)
 	const summon = reach(true)
@@ -281,7 +292,7 @@ export function catalogFor(me: Me): Catalog {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),
 			mp: Math.max(0, Math.max(me.mp, me.maxMP ?? me.mp) - removed.mp),
-			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom)
+			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom), science
 		},
 		buffs, shields: shieldBuffs
 	}

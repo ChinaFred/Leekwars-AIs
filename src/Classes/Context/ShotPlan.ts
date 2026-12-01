@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { type AreaOffset, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
 
 export {
@@ -113,16 +113,6 @@ function statTurnsOf(chip: Chip, bits: number, is: (type: number) => boolean): n
 		if (is(feature.type) && featureReaches(feature, bits)) turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
 	}
 	return turns
-}
-
-/**
- * Somme des valeurs moyennes des features de type `type` d'un item qui atteignent une entité de bits `bits` (`featureReaches`), jamais
- * négative : soin, bouclier absolu ou relatif de mes soutiens (`BookCatalog`), soin d'un allié ou d'un ennemi (`HealModel`).
- */
-export function featureSum(item: ShotItem, bits: number, type: number): number {
-	let value = 0
-	for (const feature of featuresOf(item)) if (feature.type === type && featureReaches(feature, bits)) value += (feature.minValue + feature.maxValue) / 2
-	return Math.max(0, value)
 }
 
 /** Identifiants officiels (`Effect.java`, `constant/get-all`) des effets bruts si l'API ne les nomme pas : PM 31, PT 32, force 38, agilité 41. */

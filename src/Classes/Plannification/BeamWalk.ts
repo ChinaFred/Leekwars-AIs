@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
@@ -7,6 +7,7 @@ import { WalkField, WalkGrid } from "./BookWalk.js"
 import { targetOf, unhealedOf } from "./BeamFacts.js"
 import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.js"
 import { launchAllowed } from "../Context/ItemReach.js"
+import { healAt } from "../Context/ItemCare.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import type { AllyAid, AllyTarget, BeamEnv, SimEnemy, SimState } from "./BeamTypes.js"
 
@@ -280,12 +281,16 @@ function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fired: readon
 		}
 	}
 	let wisdom = catalog.base.wisdom
-	for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+	let agility = catalog.base.agility
+	for (const buff of state.buffs) {
+		if (buff.stat === "wisdom") wisdom += buff.value
+		else if (buff.stat === "agility") agility += buff.value
+	}
 	for (const zone of zones) {
 		let best = 0
 		for (const aid of zone.aids) {
 			best = Math.max(best, aid.kind === "heal"
-				? objective.score({ ...NOTHING, allyHeal: Math.min(aid.ally.missing, aid.heal * (1 + wisdom / 100)) })
+				? objective.score({ ...NOTHING, allyHeal: Math.min(aid.ally.missing, healAt(aid.care, wisdom, agility)) })
 				: objective.score({ ...NOTHING, allyBoost: aid.boost }))
 		}
 		values.push(best)

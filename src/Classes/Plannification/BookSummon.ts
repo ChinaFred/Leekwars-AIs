@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
@@ -39,7 +39,7 @@ export interface BulbAid {
 	readonly chip: Chip
 	readonly slot: number
 	readonly kind: "heal" | "boost"
-	/** Soin moyen × (1 + sagesse du bulbe / 100) ; 0 pour un boost. */
+	/** Soin moyen × (1 + sagesse du bulbe / 100), critique espéré compris (`pureHealOf`) ; 0 pour un boost. */
 	readonly heal: number
 	/** Boosts de la puce, gains à la science du bulbe (`boostItemsOf`) ; vide pour un soin. */
 	readonly boosts: readonly BoostItem[]
@@ -78,8 +78,8 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 			if (item !== null) { items.push(item); refs.push(chip) }
 			continue
 		}
-		// Sur un poireau allié (moi, mes alliés) : ses effets qui l'atteignent (fiche 141).
-		const heal = pureHealOf(chip, stats.wisdom, allyBits(false))
+		// Sur un poireau allié (moi, mes alliés) : ses effets qui l'atteignent (fiche 141), sagesse et critique du bulbe (fiche 142).
+		const heal = pureHealOf(chip, stats.wisdom, allyBits(false), stats.agility)
 		if (heal > 0) { aids.push({ chip, kind: "heal", heal, boosts: [] }); continue }
 		const boosts = boostItemsOf(chip, stats.science, allyBits(false))
 		if (boosts.length > 0) aids.push({ chip, kind: "boost", heal: 0, boosts })

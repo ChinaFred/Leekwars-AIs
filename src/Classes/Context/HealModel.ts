@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 3
+// file version: 4
+import { careBaseOf, healAt } from "./ItemCare.js"
 import { selfBits, selfLaunchFactor } from "./ItemReach.js"
-import { featureSum, infoOf } from "./ShotPlan.js"
+import { infoOf } from "./ShotPlan.js"
 
 /** Soin attendu d'un ennemi par tour et PT qu'il prend à ses tirs (fiche 211 ; fiche 216 : découpage de `EnemyMemory.ts`). */
 
@@ -22,32 +23,33 @@ interface HealOption { readonly heal: number; readonly paid: number; readonly ra
 
 /**
  * Soin attendu d'un ennemi par tour (livre : phase adverse de chaque tour simulé, `BeamNext.nextState`) et les PT qu'il prend à ses tirs
- * (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`), tous deux du même choix de lancers. Puces de soin : soin moyen de ses features
- * `HEAL` qui l'atteignent, poireau ou invocation (`summoned`, fiche 141) × facteur du meilleur lancer qui l'atteint (`selfLaunchFactor` :
- * Goutte, portée 2 et zone cercle 2 : 0,6 ; Sucre, portée 1 sans zone : 0) × (1 + sagesse / 100). Une puce est prête à une phase avec la probabilité 1 / max(1, cooldown de base), indépendamment des autres
+ * (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`), tous deux du même choix de lancers. Puces de soin : soin de ses features de soin
+ * qui l'atteignent, poireau ou invocation (`summoned`, fiche 141), lu par `ItemCare.healAt` (fiche 142 : × (1 + sagesse / 100), critique espéré
+ * à son agilité `agility`, soin sur la durée compté en entier : vaccin, 3 ticks) × facteur du meilleur lancer qui l'atteint (`selfLaunchFactor` :
+ * Goutte, portée 2 et zone cercle 2 : 0,6 ; Sucre, portée 1 sans zone : 0). Une puce est prête à une phase avec la probabilité 1 / max(1, cooldown de base), indépendamment des autres
  * (une puce ne se relance qu'à son cooldown) ; sans recharge (cooldown 0), elle se relance dans le tour jusqu'à `maxUses` fois (-1 : sans
  * limite ; moteur `State.useChip`), sinon une fois. Fiche 211 : à chaque phase, l'ennemi lance ses puces prêtes par soin par PT
  * décroissant (ordre des puces à égalité), autant de fois qu'elles tiennent dans ses PT du prochain tour (`tp`, `nextTurnStats`) ; une
  * puce à coût illisible (non fini ou ≤ 0) ne prend aucun PT ; PT inconnus (`tp` infini) : chaque puce une fois, sans borne. Sagesse de
  * BASE (`EnemyProfile.stats`) : ses boosts de sagesse ne sont pas modélisés (Leekay : cure 139 sous Connaissance, la surestimer ferait
- * attendre Kassbi). Ni critique (× 1,3 occasionnel), ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne
- * compte pas. Ryüku (sagesse 160, 1290bf4) : cure attendue 99-120, observée 105 en moyenne.
+ * attendre Kassbi). Ni soins de ses bulbes ; une puce à cooldown infini (< 0, une fois par combat) ne compte pas. Ryüku (sagesse 160,
+ * 1290bf4) : cure attendue 99-120, observée 105 en moyenne.
  */
-export function healModelOf(chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false): HealModel {
-	const scale = 1 + (Number.isFinite(wisdom) && wisdom > 0 ? wisdom : 0) / 100
+export function healModelOf(
+	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0
+): HealModel {
 	const options: HealOption[] = []
 	for (const chip of chips) {
 		const info = infoOf(chip)
 		const base = info.cooldown
 		const cooldown = base !== undefined && Number.isFinite(base) ? base : 0
 		if (cooldown < 0) continue
-		const mean = featureSum(chip, selfBits(summoned), Effect.HEAL) * selfLaunchFactor(info)
-		if (!(mean > 0)) continue
+		const heal = healAt(careBaseOf(chip, selfBits(summoned), selfLaunchFactor(info)), wisdom, agility)
+		if (!(heal > 0)) continue
 		const maxUses = info.maxUses
 		const uses = cooldown !== 0 || typeof maxUses !== "number" ? 1 : maxUses === -1 ? Number.POSITIVE_INFINITY : maxUses
 		if (!(uses > 0)) continue
 		const paid = Number.isFinite(info.cost) && info.cost > 0 ? info.cost : 0
-		const heal = mean * scale
 		options.push({ heal, paid, rate: 1 / Math.max(1, cooldown), uses, perTp: paid > 0 ? heal / paid : Number.POSITIVE_INFINITY })
 	}
 	if (options.length === 0) return NO_HEAL

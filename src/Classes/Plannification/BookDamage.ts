@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { STEP_ABSOLUTE, STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { type BookItem, NOT_POSED, type Posed, STEP_LIFE, type SelfBoost } from "./BookItem.js"
+import { CRITICAL_FACTOR, criticalChanceOf, criticalFactorOf } from "../Context/ItemCare.js"
 
 /**
  * Dégâts d'un lancer : statistiques du lanceur (`Stats`), boucliers de la cible (`Shield`), critique, jet et plancher par coup
@@ -93,18 +94,8 @@ export function selfHurtOf(
 /** Vulnérabilité qu'un lancer de l'item `item` a posée sur moi (`selfHurtOf`) : sorte, valeur, durée (le tour du lancer compris). */
 export interface SelfMark { readonly item: number; readonly kind: number; readonly turns: number; readonly relative: number; readonly absolute: number }
 
-/** Multiplicateur d'un coup critique (CRITICAL_FACTOR officiel = 1,3), chance = agilité / 1000 : partagé par mes tirs et ceux d'un bulbe simulé. */
-export const CRITICAL_FACTOR = 1.3
-
-/** Chance de critique d'un tireur d'agilité `agility` : agilité / 1000, entre 0 et 1. */
-export function criticalChanceOf(agility: number): number {
-	return Math.min(1, Math.max(0, Number.isFinite(agility) ? agility : 0) / 1000)
-}
-
-/** Facteur des dégâts moyens BRUTS d'un tireur d'agilité `agility` (critiques espérés, sans bouclier de la cible). */
-export function criticalFactorOf(agility: number): number {
-	return 1 + (CRITICAL_FACTOR - 1) * criticalChanceOf(agility)
-}
+/** Critique d'un lancer (`ItemCare.ts`, le même pour dégâts, soins, boucliers et vie) : partagé par mes tirs et ceux d'un bulbe simulé. */
+export { CRITICAL_FACTOR, criticalChanceOf, criticalFactorOf }
 
 /** Boost de statistique : `turns` = tours restants (1 = actif ce tour seulement). */
 export interface Boost { readonly stat: "strength" | "magic"; readonly value: number; readonly turns: number }
