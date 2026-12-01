@@ -96,6 +96,12 @@ l'onglet Actions (ou sur un tag `leek-*` poussé), lance les tests, déploie, po
 `LEEKWARS_LOGIN` et `LEEKWARS_PASSWORD` du dépôt GitHub, ou à défaut `LEEKWARS_API_KEY`.
 La case « supprimer » du lancement manuel active la mise à la corbeille.
 
+Comptes supplémentaires : le secret optionnel `LEEKWARS_ACCOUNTS` (JSON
+`[{"login":"...","password":"..."}]`, connexion par login) reçoit le même code après le principal,
+avec création des IA absentes mais jamais de suppression. `push` et `archive` traitent chaque compte ;
+un échec n'arrête pas les autres, le code de sortie est `1` à la fin et le récapitulatif ne cite que les
+logins. JSON invalide : code `2`, rien n'est déployé.
+
 Après chaque PUSH réussi (menu ou `push`), Garden écrit `DEPLOYED.ts` à la racine des IA
 sur Leek Wars : un fichier de commentaires, généré et absent de Git, réduit à l'essentiel : la
 version (dernier commit qui modifie les sources, identifiant de l'archive des combats),

@@ -1,6 +1,7 @@
 # Récupère les combats récents et leurs logs (options 7 et 8 de Garden), puis les committe.
 # Lancement à la main : Actions > « Archive des combats » > Run workflow.
-# Secret requis : LEEKWARS_API_KEY.
+# Secret requis : LEEKWARS_API_KEY. Optionnel : LEEKWARS_ACCOUNTS, JSON `[{"login":"...","password":"..."}]`
+# (combats de chaque compte supplémentaire archivés aussi ; un compte en échec fait échouer l'étape à la fin).
 name: Archive des combats
 
 on:
@@ -29,6 +30,7 @@ jobs:
       - name: Archive, export et résumé
         env:
           LEEKWARS_API_KEY: ${{ secrets.LEEKWARS_API_KEY }}
+          LEEKWARS_ACCOUNTS: ${{ secrets.LEEKWARS_ACCOUNTS }}
         run: |
           python -m pip install --quiet -r LWGarden/src/requirements.txt
           python LWGarden/src/Garden.py archive
