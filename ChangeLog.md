@@ -7,7 +7,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-01 — Livre : le tour joué ne construit plus que les candidats qu'il lit ; cibles presque mortes : niveau 1 au 9e décile 960k → 830k (modélisé) ; 0 tour changé à profondeur égale (139).
 - 2026-12-01 — Équipe : Kassbi blessé marche aussi vers la portée de son soigneur (zone « soin reçu », 0,94 × son soin × 0,5) ; J5.2 à J7 rejoués : 3 tours de Kassbi changés sur 815 (fiche 314).
 - 2026-12-01 — Livre : un repli après un tir paie les pas qu'il perd vers la zone de tir ; en duel, Kassbi reste sur sa case de tir ; J6 à J7 : 41 tours sur 771 changés (fiche 138).
-- 2026-12-01 — IA : trois points d'entrée de plus, GrosPoivreau (combattant, poids de Kassbi), Alcoleek (soigneur, poids de Poireautecteur), Psumykedeleek (booster : boost d'allié 1,5, attaque 0,4).
+- 2026-12-01 — IA de GrosPoivreau (combattant, poids de Kassbi), Alcoleek (soigneur, de Poireautecteur), Psykedeleek (booster : boost d'allié 1,5, attaque 0,4) ; chacun son récit de fin de tour.
 - 2026-12-01 — Équipe : le faisceau compte le soin d'un poireau allié soigneur (0,94 × son soin) quand ma case finale est à sa portée ; J6.1 rejoué : 4 tours de Kassbi changés sur 40 (fiche 136).
 - 2026-12-01 — Livre : un ennemi que Kassbi presse peut garder sa distance ; son tour 2 compte aussi ce monde, pesé par ses reculs (a priori 38 %) ; J6.1 : 6 tours sur 176 changés (fiche 217).
 - 2026-12-01 — Marche : chaque pas compte vers chaque zone (tir, soutien de chaque allié), pesé par ce qu'elle rapporte ; J5.2 sans ordre : Poireautecteur vers Kassbi blessé 12 fois, 0 loin (137).

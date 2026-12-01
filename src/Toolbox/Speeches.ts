@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -61,12 +61,105 @@ export const SPEECH_POIREAUTECTEUR_LIFE = [
   "Vous êtes tous invités au banquet… après votre défaite.",
   "Allez, un dernier tour de piste et on passe à table !"
 ];
+/** Récit d'Alcoleek : la bibine, la gueule de bois et les coups de boule au comptoir. */
+export const SPEECH_ALCOLEEK_LIFE = [
+  "Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.",
+  "Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.",
+  "J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.",
+  "À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.",
+  "On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.",
+  "Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.",
+  "Ma respiration sent le fût de chêne et le coup de poing mal placé.",
+  "J'ai déjà mis KO un tonneau de cidre rien qu'en le regardant de travers.",
+  "Le soir, je tourne dans l'arène comme une toupie bourrée.",
+  "Mes feuilles titubent, mais mon crochet du gauche tape toujours juste.",
+  "Un adversaire qui sent la lavande, ça me donne envie de vomir.",
+  "Je bois ta défaite cul sec ; pas besoin de glaçons.",
+  "Chaque coup que je prends me réveille ; chaque coup que je donne me fait trinquer.",
+  "J'ai perdu mon bouchon dans une rixe derrière la taverne.",
+  "Ne me parle pas de régime ; je ne mange que des cacahuètes et des dents.",
+  "Quand mon vert vire au violet, c'est que la tournée générale commence.",
+  "J'ai oublié mon nom hier soir ; je me souviens juste d'avoir cassé une chaise.",
+  "Tu as la tête d'un apéro tiède qui va finir par terre.",
+  "Dans ce tournoi, je suis le seul poireau qui a besoin d'une rampe pour frapper.",
+  "Ma gueule de bois est plus lourde que ton arbre généalogique.",
+  "Allez, approche que je te serve une rasade de torgnoles.",
+  "Je cogne comme un ivrogne qui veut rentrer payer sa dette.",
+  "Sers-moi un dernier verre ; ce sera ton enterrement.",
+  "Hic ; pardon, c'était ton fût qui est passé devant mon poing."
+];
+
+/** Récit de Psykedeleek : les spores hallucinogènes, le cosmos et la folie furieuse. */
+export const SPEECH_PSYKEDELEEK_LIFE = [
+  "Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune.",
+  "Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo.",
+  "J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale.",
+  "Les murs du potager ondulent quand je cligne des feuilles.",
+  "Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire.",
+  "J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée.",
+  "Le ciel est violet, le sol est mou, et ta garde est complètement absurde.",
+  "Je ne combats pas avec des muscles ; je combats avec des spirales cosmiques.",
+  "Regarde mes stries ; elles tournent jusqu'à te faire perdre l'équilibre.",
+  "J'ai croisé mon propre double dans une flaque ; on s'est foutu sur la gueule.",
+  "Ta réalité est trop plate ; je vais la plier en quatre avec un coup de pied.",
+  "Les couleurs hurlent quand je charge ; tu vas entendre le bruit d'une supernova.",
+  "J'ai goûté une spore bizarre au fond du jardin ; depuis, tout est possible.",
+  "Ne cherche pas de logique dans mes coups ; même mes rêves sont en vrac.",
+  "Ton ombre a essayé de s'enfuir ; je lui ai marché dessus.",
+  "Je suis un éclair de chlorophylle dans un crâne en surchauffe.",
+  "Quand je frappe, les étoiles font des claquettes autour de ta tête.",
+  "J'ai dansé avec des lucioles géantes avant de venir te casser en deux.",
+  "Mon esprit est un kaléidoscope cassé ; tes coups passent à travers le vide.",
+  "Tu as l'air tellement sérieux pour quelqu'un qui va se faire écraser par un rêve.",
+  "La dimension parallèle m'a envoyé ici pour te faire la peau.",
+  "Sens-tu cette odeur de soufre et de fraise écrasée ; c'est la fin de ton round.",
+  "Je flotte, je vrille, et je te tombe dessus comme une météorite verte.",
+  "Réveille-toi ; le cauchemar ne fait que commencer."
+];
+
+/** Récit de Grospoivreau : la masse brute, la famine chronique et la brutalité pure. */
+export const SPEECH_GROSPOIVREAU_LIFE = [
+  "Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.",
+  "J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.",
+  "Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.",
+  "Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.",
+  "J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.",
+  "La faim me rend colérique ; et j'ai faim en permanence.",
+  "Je ne fais pas dans la finesse ; je fais dans le fracas.",
+  "Un seul de mes coups de boule peut aplatir une rangée de carottes.",
+  "Les petits adversaires me servent de cure-dents après le repas.",
+  "J'ai mangé le compost, les cailloux et la pelle du jardinier.",
+  "Plus je grossis, plus mon humeur est exécrable ; et je n'ai pas fini de gonfler.",
+  "Tu es si maigre qu'un courant d'air suffirait à te plier en deux.",
+  "Je n'esquive jamais ; j'encaisse et je te roule dessus comme un bulldozer.",
+  "Le sol tremble quand je pose une racine ; prépare tes os.",
+  "J'ai la masse d'une enclume et le caractère d'un sanglier affamé.",
+  "Ne compte pas sur ta vitesse ; je bloque tout avec mon tour de taille.",
+  "Chaque gramme de muscle sur moi a été gagné à coup de baffes.",
+  "Tu vas finir aplati comme une crêpe oubliée sous une brique.",
+  "Ma silhouette bouche l'horizon ; il n'y a plus de place pour toi ici.",
+  "Je mange au petit-déjeuner des gaillards qui te feraient peur.",
+  "Quand je charge, même les arbitres se planquent derrière les barrières.",
+  "Tu n'es pas un adversaire ; tu es une mise en bouche.",
+  "Je vais te faire passer à travers le plancher de l'arène.",
+  "Pousse-toi de là ; tu me caches la vue sur le prochain pigeon."
+];
+
+/** Récits propres, par nom de poireau en minuscules (`lifeLinesOf`) : une `Map`, pour qu'un nom comme `constructor` ne lise rien d'hérité. */
+const LIFE_BY_NAME: ReadonlyMap<string, readonly string[]> = new Map([
+	["poireautecteur", SPEECH_POIREAUTECTEUR_LIFE],
+	["alcoleek", SPEECH_ALCOLEEK_LIFE],
+	["psykedeleek", SPEECH_PSYKEDELEEK_LIFE],
+	["grospoivreau", SPEECH_GROSPOIVREAU_LIFE]
+])
+
 /**
- * Récit du poireau qui parle, choisi par son NOM et non par le fichier d'IA exécuté (un test ou une affectation du site peut mettre
- * n'importe quelle IA sur un poireau) : Poireautecteur a le sien, Kassbi `SPEECH_LEEK_LIFE`, tout autre nom (subalterne) aussi.
+ * Récit du poireau qui parle, choisi par son NOM (sans tenir compte des majuscules) et non par le fichier d'IA exécuté (un test ou une
+ * affectation du site peut mettre n'importe quelle IA sur un poireau) : Poireautecteur, Alcoleek, Psykedeleek et GrosPoivreau ont le leur,
+ * Kassbi `SPEECH_LEEK_LIFE`, tout autre nom (subalterne) aussi.
  */
 export function lifeLinesOf(leekName: string): readonly string[] {
-	return leekName === "Poireautecteur" ? SPEECH_POIREAUTECTEUR_LIFE : SPEECH_LEEK_LIFE
+	return LIFE_BY_NAME.get(leekName.toLowerCase()) ?? SPEECH_LEEK_LIFE
 }
 export const SPEECH_GREETINGS = [
   "Salut à vous.",

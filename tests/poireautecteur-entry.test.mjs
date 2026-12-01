@@ -5,7 +5,13 @@ import { captureLines, installGlobals, makeTurnWorld } from "./helpers/turn-worl
 installGlobals()
 const poireautecteur = await import("../dist/Main/Poireautecteur_Book.js")
 const kassbi = await import("../dist/Main/Kassbi_Book.js")
-const { SPEECH_GREETINGS, SPEECH_LEEK_LIFE, SPEECH_POIREAUTECTEUR_LIFE } = await import("../dist/Toolbox/Speeches.js")
+const alcoleek = await import("../dist/Main/Alcoleek_Book.js")
+const psykedeleek = await import("../dist/Main/Psykedeleek_Book.js")
+const grosPoivreau = await import("../dist/Main/GrosPoivreau_Book.js")
+const {
+	SPEECH_GREETINGS, SPEECH_LEEK_LIFE, SPEECH_POIREAUTECTEUR_LIFE, SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE,
+	lifeLinesOf
+} = await import("../dist/Toolbox/Speeches.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 
 // Tour complet : 2 tirs de 4 PT sur 10, il reste 2 PT pour le récit (2 `say` au plus par tour).
@@ -38,6 +44,18 @@ test("the story follows the leek's name, whichever AI file plays it", () => {
 	assert.deepEqual(play(kassbi, 6, "Poireautecteur").said, SPEECH_POIREAUTECTEUR_LIFE.slice(0, 2))
 	// Un nom inconnu (subalterne) dit le récit de Kassbi.
 	assert.deepEqual(play(kassbi, 7, "Subalterne").said, SPEECH_LEEK_LIFE.slice(0, 2))
+})
+
+// Récits d'Alcoleek, de Psykedeleek et de GrosPoivreau (demande de l'éleveur) : chacun dit le sien, sous son IA ou une autre, quelle que
+// soit la casse du nom ; un nom qui est aussi une propriété héritée d'un objet (`constructor`) reste un nom inconnu.
+test("Alcoleek, Psykedeleek and GrosPoivreau tell their own stories, whatever the case of their name", () => {
+	assert.deepEqual(play(alcoleek, 8, "Alcoleek").said, SPEECH_ALCOLEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(psykedeleek, 9, "Psykedeleek").said, SPEECH_PSYKEDELEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(grosPoivreau, 10, "GrosPoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 2))
+	assert.deepEqual(play(kassbi, 11, "Grospoivreau").said, SPEECH_GROSPOIVREAU_LIFE.slice(0, 2))
+	assert.equal(lifeLinesOf("ALCOLEEK"), SPEECH_ALCOLEEK_LIFE)
+	assert.equal(lifeLinesOf("constructor"), SPEECH_LEEK_LIFE)
+	for (const lines of [SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE]) assert.equal(lines.length, 24)
 })
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)

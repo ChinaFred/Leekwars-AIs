@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -8,7 +8,7 @@ import { guarded } from "../Toolbox/Debug.js"
 import { logRole } from "../Team/TeamRoles.js"
 
 /**
- * IA de Psumykedeleek, booster. Il joue le livre de Kassbi (`playBookTurn`) avec ses propres armes et puces, lues à chaque tour : boost
+ * IA de Psykedeleek, booster. Il joue le livre de Kassbi (`playBookTurn`) avec ses propres armes et puces, lues à chaque tour : boost
  * d'allié prioritaire (1,5 : un point de dégât que l'allié gagne passe devant un tir), attaque d'appoint (0,4), le reste comme Kassbi (sens :
  * `WeightLevels.ts`). Armure en devenir : le livre ne lance aucun bouclier sur un allié (fiche 126, `BeamVariants.ts`), ses boucliers ne
  * servent que lui ; ses boosts d'allié valent le gain de dégâts estimé de l'allié (`AllySupport.ts`). En équipe, le chef est élu à chaque
@@ -32,6 +32,6 @@ const bulbProfile = new LeekProfile(BULB_WEIGHTS)
 /** Point d'entrée appelé par le jeu à chaque tour. */
 export function turn(): void {
 	// Rôle du tour (chef ou suiveur) et succession du chef : journal ; les ordres sont lus et publiés par `playBookTurn`.
-	guarded("src/Main/Psumykedeleek_Book.ts", "logRole", () => logRole(Fight.me))
+	guarded("src/Main/Psykedeleek_Book.ts", "logRole", () => logRole(Fight.me))
 	playBookTurn(leekProfile, bulbProfile)
 }
