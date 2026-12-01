@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 94
+// file version: 95
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -1325,6 +1325,8 @@ interface CellTerms {
 	readonly exposed: number
 	readonly judged: number
 	readonly lethal: boolean
+	/** Perte attendue de l'exposé coup par coup à la fraction de la case, avant le plafond de mes PV (`TurnOutcome.lossCap`, fiche 131). */
+	readonly loss: number
 }
 
 /** Ce qui ne dépend que de la case finale : lu une fois par case au lieu d'une fois par candidat. */
@@ -1485,10 +1487,14 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	// cibles tuées) ; sans fraction apprise, celle de l'objectif.
 	const rate = won || env.lossRateAt === undefined ? undefined
 		: env.lossRateAt(p.finalCell, p.k, facts.enemies, fallen.length === 0 ? facts.dead : [...facts.dead, ...fallen])
+	// Perte attendue (fiche 131) : au plus mes PV à la fin de mon tour (`standing`), le reste est la mort (`TurnOutcome.lossCap`).
+	const standing = Math.max(0, state.life + heal - self)
+	const loss = env.objective.expectedLoss(exposed, rate)
+	const capped = loss > standing
 	// Invocation (dernière action) : valeur moyenne du bulbe sur mes PV après mon soin ; sans case valide, ou si le tour gagne (le bulbe ne
 	// sert plus), pas d'invocation (`bestSummon` écarte l'étape).
 	const summon = p.summon === undefined || won ? null : summonOf(env, p, p.target === null ? 0 : Math.max(0, p.target.life - first), heal - self,
-		follow === undefined ? 0 : Math.max(0, follow.target.life - second), env.objective.expectedLoss(exposed, rate))
+		follow === undefined ? 0 : Math.max(0, follow.target.life - second), capped ? standing : loss)
 	const tpUsed = p.combo.tp + (follow === undefined ? 0 : follow.combo.tp) + variant.cost + supportCost + (summon === null ? 0 : summon.chip.cost)
 	// Duel (AGGRESSIVE) : limite létale élargie, jamais sous le seuil de PV des boosts ni à 2 x mes PV ou plus. Mes tirs qui me blessent
 	// (`self`) la baissent ; s'ils me tuent, le tour est mortel, même gagné (les deux camps meurent).
@@ -1498,7 +1504,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
 	// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130) ; `heal` reste ce que l'état regagne.
 	let outcome: TurnOutcome = {
-		damage, heal: Math.min(heal, unhealedOf(env, state)), shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }), kills: kills || followKills, won,
+		damage, heal: Math.min(heal, unhealedOf(env, state)), shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
+		...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won,
 		progress, tpSpent: tpUsed, boostsCast: variant.boosts.length,
 		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(ordered > 0 ? { ordered } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
@@ -1512,7 +1519,8 @@ function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): Tur
 	if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
 	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
 	const certain = won && p.k === 0 && minRollKills(env, p)
-	const judged = duel !== null && duel.riskScale !== 1 ? { ...outcome, exposed: exposed * duel.riskScale } : outcome
+	const judged = duel !== null && duel.riskScale !== 1
+		? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
 	let score = env.objective.score(judged) - (lethal ? deathCost(env.objective, bound - limit) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
@@ -1856,11 +1864,12 @@ export function selectTop<T extends { key: string; group: string }>(
 
 /**
  * Score d'une étape si son danger final était nul : le plafond de ce que ses actions peuvent valoir (hors repli, soin, bouclier), moins ce que
- * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse) et ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`).
+ * mes tirs m'infligent (`TurnOutcome.self`, sûr où que je finisse) et ce qu'ils coûtent à mes entités amies (`TurnOutcome.allyLoss`). Sans
+ * exposition, pas de perte attendue : le plafond de mes PV de la case (`TurnOutcome.lossCap`, fiche 131) ne compte pas.
  */
-function ceilingOf(env: BeamEnv, step: TurnStep): number {
+export function ceilingOf(env: BeamEnv, step: TurnStep): number {
 	const self = step.outcome.self
-	return env.objective.score({ ...step.outcome, exposed: 0, shield: 0 }) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
+	return env.objective.score({ ...step.outcome, exposed: 0, shield: 0, lossCap: undefined }) - (self === undefined ? 0 : env.objective.sureLoss(self)) -
 		(step.outcome.allyLoss ?? 0)
 }
 
@@ -2627,11 +2636,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const paying = k > 0 && env.healers !== undefined
 	// Tours simulés : `scratch` (champs de `TurnOutcome`) et `probe` (rang) notent un candidat sans allocation ; `top` : les `keep` meilleurs.
 	const scratch = {
-		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, kills: false, won: false, progress: 0, tpSpent: 0, boostsCast: 0, regained: 0,
-		killed: undefined as number | undefined
+		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, lossCap: undefined as number | undefined, kills: false, won: false, progress: 0,
+		tpSpent: 0, boostsCast: 0, regained: 0, killed: undefined as number | undefined
 	}
 	const followScratch = {
-		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, kills: true, won: false, progress: 0, tpSpent: 0, boostsCast: 0, killed: 0, regained: 0
+		damage: 0, heal: 0, shield: 0, exposed: 0, rate: undefined as number | undefined, lossCap: undefined as number | undefined, kills: true, won: false, progress: 0,
+		tpSpent: 0, boostsCast: 0, killed: 0, regained: 0
 	}
 	const probe = { score: 0, danger: 0, tpUsed: 0, beforeMp: 0, afterMp: 0, seq: 0 }
 	const top: Pending[] = []
@@ -2654,6 +2664,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const shielded = facts.absolute !== 0 || relative !== 0
 	const accept = facts.duel === null ? 1 : facts.duel.accept
 	const limit = state.life * accept
+	// Plafond de la perte attendue d'un candidat (fiche 131, `TurnOutcome.lossCap`) : mes PV de l'état plus son soin (`ClassRead.heal`), au
+	// facteur de risque du duel de l'exposé jugé. Le soin est positif : une perte sous `life` n'atteint jamais le plafond.
+	const life = state.life
+	const riskScale = facts.duel !== null && facts.duel.riskScale !== 1 ? facts.duel.riskScale : 1
 	// Limite létale relevée par le vol de vie d'une lecture (`ClassRead.heal`), comme `stepOf` : (PV + soin) × acceptation du duel.
 	const lethalOf = (bare: number, healed: number): boolean => bare >= (state.life + healed) * accept ||
 		(facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life)
@@ -2689,8 +2703,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			let exposed = 0
 			let judged = 0
 			let lethal = false
-			// Fraction de la perte attendue de la case (fiche 116), sans les morts de l'état : un soigneur blessé garde sa part (`hurt`).
+			// Fraction de la perte attendue de la case (fiche 116), sans les morts de l'état : un soigneur blessé garde sa part (`hurt`). Perte
+			// attendue à cette fraction (`loss`), plafonnée par mes PV de chaque candidat (fiche 131, `TurnOutcome.lossCap`).
 			let rate: number | undefined
+			let loss = 0
 			if (prune) {
 				// Borne pour la létalité (`exposed`), coups des plans retenus pour le score (`felt`), comme `stepOf`.
 				const bounded = Math.min(danger, facts.absolute + danger * relative / 100)
@@ -2701,6 +2717,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				judged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 				lethal = exposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && exposed >= STANDOFF_NEVER_EXPOSED * state.life)
 				rate = env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies, facts.dead)
+				loss = env.objective.expectedLoss(felt, rate)
 			}
 			let idleScore: number | null = null
 			for (let enemyIdx = 0; enemyIdx < alive.length; enemyIdx++) {
@@ -2713,6 +2730,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				let killJudged = 0
 				let killLethal = false
 				let killRate: number | undefined
+				let killLoss = 0
 				// Tir qui blesse sans le tuer un soigneur à PV pleins (`hurtHealer`) : mêmes termes moins ce que son soin lui prend, au premier besoin.
 				let hurt: CellTerms | null = null
 				const distance = distances[enemyIdx]!
@@ -2793,6 +2811,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 							killLethal = killExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && killExposed >= STANDOFF_NEVER_EXPOSED * state.life)
 							killRate = env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies, [...facts.dead, ...fallenWith(facts, enemy)])
+							killLoss = env.objective.expectedLoss(felt, killRate)
 						}
 						// Termes du candidat : ceux de la case ; sans la part de la cible qu'il tue (`kill*`) ; ou moins ce que son soin prend à un
 						// soigneur à PV pleins qu'il blesse sans le tuer (`hurtHealer`, `hurt`, une fois par case et cible). Sur ce danger, comme
@@ -2803,8 +2822,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						let cellJudged = judged
 						let cellLethal = lethal
 						let cellRate = rate
+						let cellLoss = loss
 						if (finishes) {
 							rankDanger = killDanger; cellCredit = killCredit; cellExposed = killExposed; cellJudged = killJudged; cellLethal = killLethal; cellRate = killRate
+							cellLoss = killLoss
 						} else if (paying && shot && !read.won && hurtHealer(env, facts, enemy, enemy.life - read.before, k)) {
 							if (hurt === null) {
 								const hurtDanger = Math.max(0, danger - healCut(env, cell, enemy.enemy.id, k, facts.enemies))
@@ -2816,10 +2837,12 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 								hurt = {
 									danger: hurtDanger, credit: hits === null ? bounded : hurtDanger - hits, exposed: hurtExposed,
 									judged: facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt,
-									lethal: hurtExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && hurtExposed >= STANDOFF_NEVER_EXPOSED * state.life)
+									lethal: hurtExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && hurtExposed >= STANDOFF_NEVER_EXPOSED * state.life),
+									loss: env.objective.expectedLoss(felt, rate)
 								}
 							}
 							rankDanger = hurt.danger; cellCredit = hurt.credit; cellExposed = hurt.exposed; cellJudged = hurt.judged; cellLethal = hurt.lethal
+							cellLoss = hurt.loss
 						}
 						const heal = read.heal
 						const atLethal = !read.won && (heal > 0 ? lethalOf(cellExposed, heal) : cellLethal)
@@ -2830,6 +2853,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.shield = read.won ? 0 : cellCredit
 							scratch.exposed = read.won ? 0 : cellJudged
 							scratch.rate = cellRate
+							scratch.lossCap = cellLoss > life && cellLoss > life + heal ? (life + heal) * riskScale : undefined
 							scratch.kills = read.kills
 							scratch.won = read.won
 							scratch.progress = progress
@@ -2923,6 +2947,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.exposed = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
 						followScratch.rate = won || env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies,
 							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])])
+						const followLoss = env.objective.expectedLoss(felt, followScratch.rate)
+						followScratch.lossCap = followLoss > life && followLoss > life + heal ? (life + heal) * riskScale : undefined
 						followScratch.won = won
 						followScratch.progress = progress
 						followScratch.killed = followRead.killed!
@@ -3461,9 +3487,8 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
 /**
  * Valeur d'une invocation future de chaque puce d'invocation (`env.summon.options`, même rang), pour le crédit au-delà de l'horizon
  * (`nextSummonCredit`, fiche 124) : la valeur moyenne d'un bulbe (`summonValue`) sur l'état du tour réel, mes bonus tombés (force de base,
- * non boostée), dégâts encaissés lus sur ma case, contact depuis elle (caillou : `bulbContactOf`, la case d'invocation à la portée de la
- * puce). La même pour tout enchaînement. Vide sans puce d'invocation ni place
- * d'équipe.
+ * non boostée), dégâts encaissés lus sur ma case (perte attendue, au plus mes PV : fiche 131), contact depuis elle (caillou : `bulbContactOf`,
+ * la case d'invocation à la portée de la puce). La même pour tout enchaînement. Vide sans puce d'invocation ni place d'équipe.
  */
 function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const summon = env.summon
@@ -3473,7 +3498,8 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	for (const life of lives) if (life > 0) enemyLife += life
 	const force = env.catalog.base.strength
 	const facts: SummonFacts = {
-		missing: Math.max(0, env.me.maxLife - root.life), taken: env.objective.expectedLoss(env.dangerAt(root.cell, 0, root.enemies), env.lossRateAt?.(root.cell, 0, root.enemies, NO_DEAD)), force,
+		missing: Math.max(0, env.me.maxLife - root.life),
+		taken: Math.min(root.life, env.objective.expectedLoss(env.dangerAt(root.cell, 0, root.enemies), env.lossRateAt?.(root.cell, 0, root.enemies, NO_DEAD))), force,
 		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell), hasBulb: root.bulbs.length > 0,
 		enemyLife
 	}

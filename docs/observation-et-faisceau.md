@@ -166,7 +166,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
-   seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), fraction × danger exposé ; fraction de la case (`TurnOutcome.rate`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des ennemis vivants qui la menacent, pondérée par leur part (`BookOptions.lossRateOf`,
+   seulement si le tour n'inflige aucun dégât. **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), fraction × danger exposé, au plus mes PV à la fin de mon tour (`TurnOutcome.lossCap`, fiche 131) ; fraction de la case (`TurnOutcome.rate`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des ennemis vivants qui la menacent, pondérée par leur part (`BookOptions.lossRateOf`,
    `EnemyMemory.lossFraction`), un coffre à celle de l'objectif ; sans fraction apprise, 0,5 (`DAMAGE_TAKEN_FRACTION`). Ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
@@ -301,7 +301,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
   (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>` (juste après `[Book] chosen`) : part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`), danger retenu (morts retirés, coffres compris), exposition et perte attendue
-  (`expectedLoss` à la fraction de la case, fiche 116). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
+  (`expectedLoss` à la fraction de la case, fiche 116 ; au plus mes PV, fiche 131). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
   then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2
   simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux

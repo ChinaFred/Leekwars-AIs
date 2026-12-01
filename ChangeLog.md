@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Livre : ma perte attendue ne dépasse plus mes PV, la mort se paie à part ; 55154104 T10 : Kassbi tire double_gun ×3 au lieu de fuir sans tirer (fiche 131).
 - 2026-12-01 — Livre : perte attendue apprise par ennemi (part de ses phases où il me touche × part du danger qu'il prend alors), a priori de J3 à J5.1 : 0,503 seul, 0,252 à deux (fiche 116).
 - 2026-12-01 — Code mort retiré : cible et soutien imposés du livre (`BookOptions.focus`, `allyAid`) et `focusInReach`, sans appelant depuis la fiche 302 ; 0 tour changé au banc.
 - 2026-12-01 — Équipe : la cible du chef n'est plus imposée au livre d'un suiveur ni d'un bulbe (fiche 302) ; J5.1 rejoué : 3 tours de Poireautecteur changés, -159 000 ops par tour (modèle).
@@ -51,9 +52,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : le progrès d'un tour sans tir se compte en pas de marche vers la zone de tir, plus à vol d'oiseau vers l'ennemi (contourner un mur avance).
 - 2026-11-30 — Livre : au tour 1, un éclaireur (l'avance sans tir la plus longue) est développé en plus des 5 plans : une approche par le danger qui tire au tour 2 est jugée.
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).
-- 2026-11-30 — Livre : un bouclier relancé pendant son effet (rempart, carapace) remplace celui de la même puce, sauf s'il est cumulable.
 - 2026-11-30 — Carte de danger : avec un boost de PM prêt, la carte de la zone élargie reprend les cases déjà connues (moins d'opérations, même danger).
-- 2026-11-30 — Livre : enchaînements et lignes de table exacts au-delà de 13 items ; au-delà de 31 items, le livre cède au repli.
+- 2026-11-30 — Livre : un bouclier relancé pendant son effet remplace celui de la même puce, sauf cumulable ; enchaînements et table exacts au-delà de 13 items (31 : repli).
 - 2026-11-30 — Livre : mon bouclier arrête chaque coup des plans ennemis (mitrailleuse, pistolet : un casque protège bien plus) ; la létalité garde la borne sûre.
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.
 - 2026-11-30 — Livre : un poison ne tue plus tout de suite ; la cible empoisonnée joue tant que ses ticks ne l'ont pas tuée ; un poison déjà posé est lu.

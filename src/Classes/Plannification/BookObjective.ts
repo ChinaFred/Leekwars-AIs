@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -42,6 +42,13 @@ export interface TurnOutcome {
 	 * l'objectif. Absente : la fraction de l'objectif.
 	 */
 	readonly rate?: number
+	/**
+	 * Plafond de la perte attendue (fiche 131) : présent quand fraction × exposition dépasse mes PV à la fin de mon tour (après mon soin, moins
+	 * ce que mes tirs m'ôtent) ; il vaut ces PV, à l'échelle d'`exposed` (× le facteur de risque du duel quand l'exposition l'est), et le terme
+	 * de défense le lit à la place. Je ne perds pas plus que mes PV : la mort se paie à part (`deathCost`, sur l'excès de l'exposition).
+	 * Combat 55154104, tour 10 : le tour 11 mortel de la chaîne qui tire payait 0,602 × 282,4 = 170 PV attendus sur 148,6. Absent : aucun plafond.
+	 */
+	readonly lossCap?: number
 	/**
 	 * Dégâts que mes propres tirs m'infligent ce tour (effets sur le lanceur : dark_katana, `CombatBook.selfHurtOf`) : une perte sûre, au prix
 	 * plein d'un PV perdu (`BookObjective.sureLoss`, retranchée du score de l'étape hors de `score` : les autres candidats ne la lisent pas),
@@ -91,7 +98,8 @@ export interface BookObjective {
 	readonly survival?: number
 	/**
 	 * Perte attendue : PV que je m'attends à perdre d'ici mon prochain tour pour une exposition (`TurnOutcome.exposed`), fraction ×
-	 * exposition ; `rate` : fraction de la case (`TurnOutcome.rate`, apprise par ennemi), absente : celle de l'objectif (`objectiveOf`).
+	 * exposition ; `rate` : fraction de la case (`TurnOutcome.rate`, apprise par ennemi), absente : celle de l'objectif (`objectiveOf`). Ses
+	 * lecteurs la plafonnent à mes PV (fiche 131, `TurnOutcome.lossCap`).
 	 * Seule fonction de la perte attendue (le score l'écrit en ligne) ; ses lecteurs : le terme de défense du score, les dégâts encaissés par
 	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`) et le collatéral de mes amis (`BookPlanner.collateralOf`). Mes PV au tour simulé
 	 * suivant lisent la perte quand l'ennemi tire (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
@@ -120,8 +128,8 @@ export interface PlanWeights {
 	/** Prime de mise à mort, en part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`) : un mort ne frappe plus. */
 	readonly kill: number
 	/**
-	 * Défense : prix d'un PV que je m'attends à perdre (`BookObjective.expectedLoss` de l'exposition de la case finale), retranché ; un PV que
-	 * mes tirs m'enlèvent (`TurnOutcome.self`, perte sûre) le coûte en entier.
+	 * Défense : prix d'un PV que je m'attends à perdre (`BookObjective.expectedLoss` de l'exposition de la case finale, au plus mes PV :
+	 * `TurnOutcome.lossCap`), retranché ; un PV que mes tirs m'enlèvent (`TurnOutcome.self`, perte sûre) le coûte en entier.
 	 */
 	readonly defense: number
 	/** Danger évité par mes boucliers. */
@@ -210,7 +218,7 @@ export interface OrderWeight { readonly kind: OrderKind; readonly factor: number
 export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight): BookObjective {
 	const w = weights
 	// Terme de défense : w.defense × expectedLoss(exposition, fraction de la case), écrit en ligne (aucun appel par note) ; sans fraction de
-	// la case, prix et fraction de l'objectif sont multipliés une fois.
+	// la case, prix et fraction de l'objectif sont multipliés une fois. Perte attendue au-delà de mes PV : w.defense × mes PV (`lossCap`).
 	const price = w.defense * fraction
 	const factor = order === undefined || !Number.isFinite(order.factor) || order.factor < 0 ? 1 : order.factor
 	const ordered = order === undefined ? 0 : (factor - 1) * (order.kind === "heal" ? w.allyHeal : order.kind === "boost" ? w.allyBoost : w.attack)
@@ -220,7 +228,7 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 		survival: w.survival,
 		expectedLoss: (exposed, rate) => (rate ?? fraction) * exposed,
 		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
-			(o.rate === undefined ? price : w.defense * o.rate) * o.exposed + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress) +
+			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) + (o.damage > 0 ? 0 : w.progress * o.progress) +
 			ordered * (o.ordered ?? 0),
 		sureLoss: (self) => w.defense * self
 	}

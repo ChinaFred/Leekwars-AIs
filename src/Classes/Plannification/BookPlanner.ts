@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 73
+// file version: 74
 import { cutOperations, log, LOG_CONTEXT, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -329,8 +329,9 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
  * jamais moi) à leur case, leurs PV et leurs boucliers du tour réel. Prix d'un PV perdu, en points de mon score : poireau, le poids du soin
  * d'un allié de mon objectif (`allyHeal`, Kassbi 0,5) ; bulbe (le mien ou celui d'un allié), sa valeur moyenne avec mes poids (`summonValue`,
  * `BookSummonValue.ts`) divisée par ses PV, sur les faits du tour réel : mes PV manquants, la perte attendue de ma case (`danger`, à sa
- * fraction apprise `rate`, fiche 116), ma force et ses boosts actifs, mes dégâts par tour à cette force (`damageAt`), un autre bulbe vivant
- * du même invocateur (rendements décroissants), les PV des ennemis visés (`enemyLife`). Mes bulbes gardent le modèle de l'état (`rootBulbs`).
+ * fraction apprise `rate`, fiche 116 ; au plus mes PV, fiche 131), ma force et ses boosts actifs, mes dégâts par tour à cette force
+ * (`damageAt`), un autre bulbe vivant du même invocateur (rendements décroissants), les PV des ennemis visés (`enemyLife`). Mes bulbes gardent
+ * le modèle de l'état (`rootBulbs`).
  */
 function friendsOf(
 	me: Me, objective: BookObjective, catalog: Catalog, rootBulbs: readonly SimBulb[], danger: number, rate: number | undefined, enemyLife: number,
@@ -353,7 +354,7 @@ function friendsOf(
 			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
 			const owner = entity.summoner?.id
 			const value = summonValue(bulbWorthOf(model), weights, {
-				missing: Math.max(0, me.maxLife - me.life), taken: objective.expectedLoss(danger, rate), force, boosted, damage: damageAt(force),
+				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force),
 				hasBulb: summoned.some((other) => other.id !== entity.id && owner !== undefined && other.summoner?.id === owner), enemyLife
 			})
 			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
@@ -861,8 +862,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
  * Danger de la case finale du plan retenu, ennemi par ennemi (relevé de la perte attendue, fiche 116) : part de chaque ennemi (`partsAt`),
  * poireau ou invocation (`Entity.summoned`, classe `Bulb`), puis le danger retenu (`TurnStep.danger` : parts des morts retirées, coffres
  * compris), l'exposition (`TurnOutcome.exposed`, sous mes boucliers) et la perte attendue (`expectedLoss`, à la fraction apprise de la case,
- * `TurnOutcome.rate`). Le jeu ne nomme pas l'auteur d'un coup instantané (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se
- * relèvent hors ligne, dans `fight.json`.
+ * `TurnOutcome.rate`, au plus mes PV : `TurnOutcome.lossCap`). Le jeu ne nomme pas l'auteur d'un coup instantané
+ * (`EnemyMemory.attributeDamage`) : les dégâts subis par ennemi se relèvent hors ligne, dans `fight.json`.
  */
 function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: readonly Entity[], objective: BookObjective): string {
 	const shares = parts.map((part) => {
@@ -871,7 +872,8 @@ function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], living: read
 		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}`
 	})
 	return `[Book] danger by enemy at ${step.finalCell.id}: ${shares.length === 0 ? "none" : shares.join(", ")}; ` +
-		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, loss ${objective.expectedLoss(step.outcome.exposed, step.outcome.rate).toFixed(1)}`
+		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, ` +
+		`loss ${(step.outcome.lossCap ?? objective.expectedLoss(step.outcome.exposed, step.outcome.rate)).toFixed(1)}`
 }
 
 /**
