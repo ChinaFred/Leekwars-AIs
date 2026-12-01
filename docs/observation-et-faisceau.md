@@ -146,8 +146,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV), on lit le combo
    dans la table, une fois par classe de case (distance, ligne de vue, alignement). Sans tir possible, un candidat par case et par variante
    (contre l'ennemi le plus proche).
-   Au tour 1, chaque candidat est construit en étape. Aux tours simulés, ils sont notés sans être construits (même calcul) et seuls sont
-   construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) ; le repli relit
+   Les candidats sont notés sans être construits (même calcul que `stepOf`) ; seuls sont construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) et, au tour 1, ceux que lisent la pénalité de fuite et l'éclaireur (sans dégâts), le rang de victoire (gagnants) et `unchosen` (le plus riche en dégâts) ;
+   plancher de la pénalité relevé sur tous (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M, chaque tir qui achève une invocation presque morte et chaque suite construits ; `everyCandidate` : tout construire, tests). Le repli relit
    le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1 aussi, le candidat « soin » ou
    « boost » d'un poireau allié, dans son propre groupe d'actions (valeur : `AllySupport.ts`). **Achever puis entamer** (`FollowUp`, à
    tous les tours simulés) : un tir qui tue A avec la marge de 10 % sans gagner donne, pour chaque autre ennemi B touché de la même case,
@@ -252,8 +252,8 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
   couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
-  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé garde ses étapes
-  déjà construites, sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
+  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé construit les retenus
+  de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
 
 ### Choix du meilleur plan
 

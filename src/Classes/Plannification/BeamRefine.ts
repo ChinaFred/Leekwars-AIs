@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -171,10 +171,40 @@ function bestSummon(
 }
 
 /**
+ * Meilleurs membres (`Group.best`) des `keep` meilleurs groupes (`rankOrder`) : la 1re passe de `selectTop` ne prend qu'un meilleur de groupe.
+ * Un groupe dont le meilleur est versé au puits de toute façon (`Pending.direct`, tour joué) n'y prend pas de place.
+ */
+export function leadersOf(groups: readonly Group[], keep: number): Pending[] {
+	const leaders: Pending[] = []
+	for (const group of groups) if (group.best!.direct !== true) insertTop(leaders, group.best!, keep)
+	return leaders
+}
+
+/**
+ * Construit (`stepOf`, ou l'étape déjà construite pour la notation) et verse au puits, dans leur ordre d'arrivée (`Pending.seq` : celui du
+ * puits complet, qui départage le tri stable de `selectTop`), les candidats retenus pas encore versés ; un candidat présent deux fois l'est une.
+ */
+export function retain(
+	env: BeamEnv, sink: TurnStep[], retained: Pending[],
+	planOf: (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp) => Plan,
+	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView
+): void {
+	retained.sort((a, b) => a.seq - b.seq)
+	for (const pending of retained) {
+		if (pending.step !== null) continue
+		const { entry, read, group } = pending
+		pending.step = pending.built ?? stepOf(env, planOf(entry, pending.enemyIdx, group.pv, read.combo, read.net, undefined, read.follow),
+			viewOf(entry.cell, pending.cellDanger, pending.nearest, pending.progress), group.name)
+		sink.push(pending.step)
+	}
+}
+
+/**
  * Raffinement des groupes d'actions d'un tour (`expandTurn`, après la lecture des candidats) : les `REFINE_KEEP` meilleurs groupes,
  * classés sur leur potentiel, reçoivent une case finale de repli (`bestRetreat`), un soin/bouclier (`bestSupport`) et une invocation
- * (`bestSummon`). Tours simulés (`prune`) : les candidats que `selectTop` ou le raffinement peuvent lire sont d'abord construits, à leur
- * rang d'arrivée. `mark` : opérations à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`.
+ * (`bestSummon`). Candidats notés sans étape (`prune`) : ceux que `selectTop` ou le raffinement peuvent lire sont d'abord construits, à leur
+ * rang d'arrivée ; `top` porte aussi, au tour joué, les candidats versés d'office et le plus riche en dégâts (journal). `mark` : opérations
+ * à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`.
  */
 export function refineGroups(
 	env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep: number | undefined, prune: boolean, groups: readonly Group[],
@@ -193,28 +223,20 @@ export function refineGroups(
 			return { group, tpUsed: stay.tpUsed, ceiling: stay.target === null ? stay.score : ceilingOf(env, stay) }
 		}
 		const best = group.best!
-		if (best.built !== undefined) return { group, tpUsed: best.tpUsed, ceiling: ceilingOf(env, best.built) }
+		// Étape déjà construite : même plafond que la construction complète (sans tir : son score).
+		const built = best.built
+		if (built !== undefined) return { group, tpUsed: best.tpUsed, ceiling: built.target === null ? built.score : ceilingOf(env, built) }
 		const { damage, kills, won, killed, regained, heal } = best.read
 		return {
 			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
 				damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
-				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {})
+				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
+				...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered })
 			})
 		}
 	}).sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
-	if (prune) {
-		// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
-		const leaders: Pending[] = []
-		for (const group of groups) insertTop(leaders, group.best!, keep!)
-		const retained = [...top, ...leaders, ...ranked.map(({ group }) => group.best!)].sort((a, b) => a.seq - b.seq)
-		for (const pending of retained) {
-			if (pending.step !== null) continue
-			const { entry, read, group } = pending
-			pending.step = pending.built ?? stepOf(env, planOf(entry, pending.enemyIdx, group.pv, read.combo, read.net, undefined, read.follow),
-				viewOf(entry.cell, pending.cellDanger, pending.nearest, pending.progress), group.name)
-			sink.push(pending.step)
-		}
-	}
+	// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
+	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
 	for (const { group } of ranked) {
 		budget.tick(4)
 		const stay = prune ? group.best!.step! : group.stay!

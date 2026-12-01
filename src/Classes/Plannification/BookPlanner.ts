@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 83
+// file version: 84
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -107,6 +107,8 @@ export interface BookOptions {
 	readonly standoff?: StandoffTracker
 	/** Impose ou interdit le niveau 2 (tests) ; sinon `worthDeepening`. */
 	readonly deepen?: boolean
+	/** Tour joué : chaque candidat construit en étape (tests, diagnostic complet, `BeamEnv.everyCandidate`) ; sinon ceux que la recherche lit. */
+	readonly everyCandidate?: boolean
 	/** Budget fourni (tests : opérations simulées) ; sinon créé ici avec la part de `BOOK_SEARCH_FRACTION` ou du duel. */
 	readonly budget?: BookBudget
 }
@@ -488,7 +490,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
 		...(options.keepOf === undefined ? {} : { keepOf: options.keepOf }),
-		allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon,
+		allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon, ...(options.everyCandidate === true ? { everyCandidate: true } : {}),
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp

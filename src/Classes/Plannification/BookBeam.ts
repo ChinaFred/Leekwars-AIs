@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 100
+// file version: 101
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
@@ -42,11 +42,11 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
  * dégâts, en recul (`retreat`), qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
  * juge l'action lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée :
- * rien n'est changé.
+ * rien n'est changé. `floor` : dégâts du meilleur candidat non létal que le puits ne garde pas en étape (fiche 139, `expandTurn`).
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
-export function penalizeFleeNoShot(sink: TurnStep[]): void {
-	let lost = 0
+export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
+	let lost = floor
 	for (const step of sink) if (!step.lethal && step.outcome.damage > lost) lost = step.outcome.damage
 	const penalty = FLEE_NO_SHOT_WEIGHT * lost
 	if (penalty <= 0) return
@@ -231,9 +231,11 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let kept = 0
 		let dearest = 0
 		let stopped = false
-		// Tour 1 : pénalité de fuite faite, étapes retenues (une coupure pendant leur état suivant ne les refait pas).
+		// Tour 1 : pénalité de fuite faite, étapes retenues (une coupure pendant leur état suivant ne les refait pas), dégâts du meilleur
+		// candidat non létal lu (`expandTurn` : plancher de la pénalité, tenu à jour pendant la lecture, coupure comprise).
 		let penalized = false
 		let chosen: TurnStep[] | null = null
+		const flee = { lost: 0 }
 		try {
 			later ??= laterSummonValues(env, root)
 			for (const node of beam) {
@@ -243,8 +245,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				if (!node.state.enemies.some((enemy) => enemy.life > 0)) next.push(node)
 				else {
 					sink = []
-					expandTurn(env, node.state, k, sink, width)
-					if (k === 0) { penalizeFleeNoShot(sink); penalized = true }
+					expandTurn(env, node.state, k, sink, width, flee)
+					if (k === 0) { penalizeFleeNoShot(sink, flee.lost); penalized = true }
 					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
 					if (k === 0) chosen = kept
 					// Tour simulé 2 après un tour joué qui presse un ennemi : chaque étape notée aussi dans le monde où il garde sa distance (fiche 217).
@@ -267,7 +269,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// déjà faites ne sont pas refaites, et les enfants déjà construits sont retirés (sinon la même étape deux fois au faisceau).
 			// Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
 			if (k === 0) {
-				if (!penalized) penalizeFleeNoShot(sink)
+				if (!penalized) penalizeFleeNoShot(sink, flee.lost)
 				next.length = 0
 				for (const step of chosen ?? selectTop(sink, width, betterPlayedStep)) {
 					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })

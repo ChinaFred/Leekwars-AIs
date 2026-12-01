@@ -243,8 +243,9 @@ const lossWorld = ({ life = 300, near = 100 } = {}) => {
 	w.profile.allowHiding = false
 	return w
 }
+// Fiche 139 : les tests de perte attendue lisent chaque candidat du tour joué : construction complète (`everyCandidate`).
 const lossRun = (w, fraction) =>
-	planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill, objective: objectiveOf(w.profile.weights, undefined, fraction) })
+	planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, mover: stayStill, objective: objectiveOf(w.profile.weights, undefined, fraction), everyCandidate: true })
 
 test("expected loss: the fraction moves the plan and the defense term; the next simulated HP reads the loss if the enemy shoots", () => {
 	const firstOf = (fraction) => { const run = lossRun(lossWorld(), fraction); return names(run, run.result.best.steps[0]).sort() }
@@ -313,7 +314,7 @@ test("expected loss learned per enemy: the plan ends where the enemy whose fract
 test("expected loss learned per enemy: the fraction of a cell is the part-weighted mean of the living enemies, a target killed by the step leaves it", () => {
 	const rates = { 2: 0.8, 3: 0.1 }
 	const w = world({ enemies: [[10, 5, 30], [10, 6, 1000]], threats: () => [[2, 60], [3, 60]] })
-	const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: (id) => rates[id] })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: (id) => rates[id], everyCandidate: true })
 	const objective = objectiveOf(w.profile.weights)
 	const kills = run.trace.candidates.filter((step) => step.target?.enemy.id === 2 && step.outcome.kills)
 	const spares = run.trace.candidates.filter((step) => step.outcome.damage > 0 && !step.outcome.kills && step.outcome.exposed === 120)
@@ -329,7 +330,7 @@ test("expected loss learned per enemy: the fraction of a cell is the part-weight
 		assert.ok(Math.abs(objective.expectedLoss(step.outcome.exposed, step.outcome.rate) - 54) < 1e-9)
 	}
 	// Sans fraction apprise : la fraction de l'objectif.
-	const plain = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	const plain = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 	assert.ok(plain.trace.candidates.every((step) => step.outcome.rate === undefined))
 })
 
@@ -342,7 +343,7 @@ test("expected loss learned per enemy: the flat danger of a chest keeps the frac
 		const near = (cell) => Math.abs(cell.x - chest[0]) + Math.abs(cell.y - chest[1]) <= 7
 		// La carte du jeu compte le coffre (le livre l'en retire, puis l'ajoute à toute case) ; la part de l'ennemi n'en compte pas.
 		const w = world({ chests: [[...chest, 500]], enemies: [[14, 5, 1000]], threats: () => [[2, 60]], danger: (cell) => near(cell) ? 1000 : 0 })
-		const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: () => 0.1 })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: () => 0.1, everyCandidate: true })
 		const steps = run.trace.candidates.filter((step) => !step.outcome.won)
 		assert.ok(steps.some((step) => near(step.finalCell)) && steps.some((step) => !near(step.finalCell)), "cells on both sides of the chest zone")
 		for (const step of steps) {
@@ -409,6 +410,47 @@ test("simulated turn, learned fractions: pruned scoring identical to the built s
 		} else assert.ok(full.every((step) => step.outcome.rate === undefined), label)
 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
+	}
+})
+
+// Fiche 139 : le tour joué est noté sans étape lui aussi ; la pénalité de fuite y lit les dégâts du meilleur candidat non létal, construit
+// ou non (`flee.lost`, plancher de `penalizeFleeNoShot`) : le même maximum que le puits complet, et le même tour 1 retenu, pénalité comprise.
+test("played turn pruned (fiche 139): the flee penalty reads the best non-lethal damage of every candidate, built or not", async () => {
+	const { betterPlayedStep } = await import("../dist/Classes/Plannification/BeamRank.js")
+	const parts = (cell) => ({ 2: cell.y >= 6 ? 0 : 100, 3: cell.y <= 3 ? 10 : cell.y >= 6 ? 30 : 20, 4: 80 })
+	for (const life of [120, 260]) for (const allowRetreat of [true, false]) {
+		const w = world({ life, tp: 12, chips: [cure()], enemies: [[10, 5, 20], [10, 7, 25], [12, 5, 1000]] })
+		const catalog = catalogFor(w.me)
+		const toZone = (cells) => ({ cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) })
+		const env = () => {
+			const budget = new BookBudget()
+			budget.link(catalog.book)
+			return {
+				me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat, summon: null, duel: null,
+				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]),
+				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+			}
+		}
+		const state = {
+			cell: w.me.cell, life, tp: 12, mp: 3, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+			enemies: w.foes.map((enemy) => ({ enemy, cell: enemy.cell, life: enemy.life })), held: catalog.book.items.findIndex((item) => item.ref === w.me.weapon)
+		}
+		const full = []
+		const pruned = []
+		const flee = { lost: 0 }
+		expandTurn(env(), state, 0, full)
+		expandTurn(env(), state, 0, pruned, 5, flee)
+		const label = `life ${life}, retreat ${allowRetreat}`
+		const best = (sink) => sink.reduce((most, step) => !step.lethal && step.outcome.damage > most ? step.outcome.damage : most, 0)
+		assert.ok(pruned.length < full.length, `${label}: ${pruned.length} steps built, ${full.length} with every candidate`)
+		assert.ok(flee.lost > 0, `${label}: the best non-lethal damage read`)
+		assert.equal(Math.max(flee.lost, best(pruned)), best(full), label)
+		penalizeFleeNoShot(full)
+		penalizeFleeNoShot(pruned, flee.lost)
+		const top = (sink) => selectTop(sink, 5, betterPlayedStep).map((step) => [step.key, step.score, step.fleePenalty])
+		assert.deepEqual(top(pruned), top(full), label)
 	}
 })
 

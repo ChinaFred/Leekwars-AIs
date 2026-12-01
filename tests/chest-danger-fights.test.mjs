@@ -143,7 +143,8 @@ for (const id of [55005891, 55005881]) {
 
 	test(`combat ${id}: BookPlanner does not end its turn within the reach of the armed chest`, () => {
 		const w = replay(id)
-		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		// Fiche 139 : la boucle lit chaque candidat du tour joué : construction complète (`everyCandidate`).
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 		const step = first(run)
 		assert.ok(reach(w, step.finalCell) > CHEST_REACH, `final cell ${step.finalCell.id} is ${reach(w, step.finalCell)} from the chest`)
 		assert.equal(step.lethal, false)

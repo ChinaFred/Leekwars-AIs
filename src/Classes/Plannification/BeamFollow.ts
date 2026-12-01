@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
@@ -23,13 +23,14 @@ export interface FollowReaders {
  * Lectures des suites du nœud `state` d'`expandTurn`, sur ses ennemis vivants `alive`, ses variantes préparées `prepared`, ses masques d'items
  * prêts (`mask`, `readySplash`) et ses faits (`facts`, `missing` : PV manquants, plafond du vol de vie). Géométrie de la case courante :
  * `distances` (remplie par la boucle des candidats), `geometry` (forme, ligne de vue et éclaboussure d'un ennemi au premier besoin, dans
- * `shapes`, `sights`, `splashes`). Groupes : ceux du nœud (`shotGroups`, `newGroup`).
+ * `shapes`, `sights`, `splashes`). Groupes : ceux du nœud (`shotGroups`, `newGroup`). `orderTarget` : cible désignée par un ordre de tir du
+ * tour joué (fiche 308), dont la suite crédite les dégâts de son combo qui l'achève (`ClassRead.ordered`, comme `stepOf`) ; null sans ordre.
  */
 export function followReaders(
 	env: BeamEnv, state: SimState, alive: readonly SimEnemy[], prepared: readonly PreparedVariant[], mask: number, readySplash: number, facts: StateFacts,
 	missing: number, shieldOf: (enemy: SimEnemy) => Shield, distances: readonly number[], shapes: readonly number[], sights: readonly boolean[],
 	splashes: readonly number[], geometry: (e: number, cell: Cell, cellIdx: number, distance: number) => void, shotGroups: Map<string, Group>,
-	newGroup: (name: string, pv: PreparedVariant, enemyIdx: number) => Group
+	newGroup: (name: string, pv: PreparedVariant, enemyIdx: number) => Group, orderTarget: number | null
 ): FollowReaders {
 	const { budget } = env
 	const book = env.catalog.book
@@ -187,7 +188,8 @@ export function followReaders(
 				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
 				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom)),
-				follow: { target: other, enemyIdx: b, combo, net, query: followQuery }
+				follow: { target: other, enemyIdx: b, combo, net, query: followQuery },
+				...(orderTarget !== null && orderTarget === target.enemy.id ? { ordered: first - (facts.regaining ? eatenOf(target, first) : 0) } : {})
 			}
 		}
 		finisher.follows.set(slot, found)

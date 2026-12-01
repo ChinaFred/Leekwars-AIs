@@ -58,7 +58,9 @@ import test from "node:test"
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { betterPlayedStep } = await import("../dist/Classes/Plannification/BeamRank.js")
+const { unchosen } = await import("../dist/Classes/Plannification/BookJournal.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
@@ -94,7 +96,11 @@ const blockedBy = (walls) => (from, to) => {
 	return true
 }
 
-function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, walls = [], sight = () => true, effects = [] } = {}) {
+// `parts` (fiche 139) : parts du danger par ennemi de chaque case (`breakdown`), pour que la mise à mort retire la part de la cible ;
+// `allies` : poireaux alliés `[x, y, PV, PV max]` (soutien d'allié du tour 1) ; `collateral` : PV que mes alliés perdraient par les coups
+// ennemis sur ma case (`ThreatMap.collateralAt`, option `collateral` d'un bulbe). Défauts : ceux des 13 cas figés.
+function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, chips = [], enemies = [[10, 5, 1000]], danger = () => 0, walls = [], sight = () => true, effects = [],
+	parts = null, allies = [], collateral = null } = {}) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
@@ -112,12 +118,20 @@ function world({ me: at = [6, 5], tp = 10, mp = 3, life = 300, chips = [], enemi
 		enemy.cell.entity = enemy
 		return enemy
 	})
-	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes, getAllies: () => [me] }
+	const friends = allies.map(([x, y, hp, max], i) => {
+		const ally = { id: 50 + i, name: `ally${i}`, level: 25, life: hp, maxLife: max, mp: 3, tp: 10, weapons: [], chips: [], absoluteShield: 0, relativeShield: 0,
+			effects: [], launchedEffects: [], cell: cells.get(`${x},${y}`) }
+		ally.cell.entity = ally
+		return ally
+	})
+	globalThis.Fight = { turn: 1, me, getAliveEnemies: () => foes.filter((e) => e.life > 0), getNearestEnemy: () => foes[0], getEnemies: () => foes,
+		getAllies: () => [me, ...friends] }
 	const reachable = computeReachableCells(me, me.mp, 1)
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) =>
-		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: [] }])),
-	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSight: 0, lineOfSightCalls: 0 })
-	return { me, context: { reachable, threat }, profile: new LeekProfile() }
+		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: danger(cell), breakdown: parts === null ? [] : parts(cell, foes) }])),
+	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSight: 0, lineOfSightCalls: 0 },
+	undefined, undefined, undefined, collateral === null ? undefined : (cell) => collateral(cell, friends))
+	return { me, foes, friends, context: { reachable, threat }, profile: new LeekProfile() }
 }
 
 const stepJson = (step) => JSON.stringify([step.key, step.group, step.shotCell.id, step.finalCell.id, step.beforeMp, step.afterMp, step.combo.items, step.net,
@@ -722,15 +736,290 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
  }
 }`)
 
+// Fiche 139 : le tour joué ne construit plus en étape que les candidats que lisent la sélection (`selectTop`), le raffinement, l'éclaireur,
+// la pénalité de fuite, le rang de victoire et le journal (`unchosen`) ; les autres sont notés sans étape, comme aux tours simulés. Les
+// valeurs figées sont relevées avec la construction complète de tout candidat du tour joué (`everyCandidate`, option des tests et du
+// diagnostic), inchangées. La recherche élaguée doit rendre la même profondeur, le même faisceau, les mêmes groupes du tour 1 et le même
+// travail ; son puits (`trace.candidates`) est une sous-suite du puits complet, aux mêmes étapes (même empreinte), pénalité de fuite comprise.
+const keyed = (run) => run.trace.candidates.map((step) => [step.key, stepJson(step)])
+/** Le puits élagué est-il une sous-suite du puits complet (mêmes clés dans le même ordre, mêmes étapes) ? Rend la première différence. */
+function subsequenceGap(pruned, full) {
+	let at = 0
+	for (const [key, json] of pruned) {
+		while (at < full.length && full[at][0] !== key) at++
+		if (at === full.length) return `pruned step ${key} missing from the full sink, or out of order`
+		if (full[at][1] !== json) return `step ${key} differs:\n${json}\n${full[at][1]}`
+		at++
+	}
+	return null
+}
+/** Compare la recherche élaguée (options par défaut) à la construction complète du tour joué, sur deux mondes identiques. */
+function samePlayedTurn(make, label) {
+	const [w1, options] = make()
+	const full = planBeam(w1.me, w1.context, w1.profile, { ...options, everyCandidate: true })
+	const [w2] = make()
+	const pruned = planBeam(w2.me, w2.context, w2.profile, options)
+	const { candidates: fullSink, ...fullRest } = snapshot(full)
+	const { candidates: prunedSink, ...prunedRest } = snapshot(pruned)
+	assert.deepEqual(prunedRest, fullRest, `${label}: depth, cut, work, best, beam and turn-1 groups`)
+	assert.equal(subsequenceGap(keyed(pruned), keyed(full)), null, label)
+	// Journal : le plan non retenu qui infligeait plus (`unchosen`) est le même.
+	const why = (run, w) => run.result.best === null ? null : unchosen(run.result.best, run.result.beam, run.trace, run.catalog.book.items, w.me.mp)
+	assert.equal(why(pruned, w2), why(full, w1), `${label}: unchosen`)
+	return { full: fullSink.count, pruned: prunedSink.count }
+}
+
 if (process.env.DUMP_BOOK_BEAM) {
 	const out = {}
-	for (const [name, make] of Object.entries(CASES)) { const [w, options] = make(); out[name] = snapshot(planBeam(w.me, w.context, w.profile, options)) }
+	for (const [name, make] of Object.entries(CASES)) { const [w, options] = make(); out[name] = snapshot(planBeam(w.me, w.context, w.profile, { ...options, everyCandidate: true })) }
 	console.log(JSON.stringify(out, null, 1))
 } else {
 	for (const [name, make] of Object.entries(CASES)) {
 		test(`book beam equivalence: ${name}`, () => {
 			const [w, options] = make()
-			assert.deepEqual(snapshot(planBeam(w.me, w.context, w.profile, options)), EXPECTED[name])
+			assert.deepEqual(snapshot(planBeam(w.me, w.context, w.profile, { ...options, everyCandidate: true })), EXPECTED[name])
 		})
+		test(`book beam equivalence (fiche 139, played turn pruned): ${name}`, () => { samePlayedTurn(make, name) })
 	}
 }
+
+/** Générateur pseudo-aléatoire reproductible (LCG) : entier de [0, n). */
+function random(seed) {
+	let state = seed >>> 0
+	return (n) => { state = (state * 1664525 + 1013904223) >>> 0; return state % n }
+}
+const pick = (next, list) => list[next(list.length)]
+/** Parts du danger par ennemi : chaque ennemi menace sa couronne (`ring`), ses coups connus (bouclier coup par coup) si `hits`. */
+const ringParts = (scale, hits) => (cell, foes) => foes.map((foe) => {
+	const reach = Math.abs(cell.x - foe.cell.x) + Math.abs(cell.y - foe.cell.y)
+	const damage = reach <= 8 ? scale * (9 - reach) : 0
+	return { enemyId: foe.id, name: foe.name, damage, shotCell: cell, weapon: null, weaponShots: 0, chips: [], swapTp: 0, boostTp: 0, strengthGain: 0,
+		tpGain: 0, ...(hits && damage > 0 ? { hits: [{ amount: damage / 2, count: 2, shielded: true }] } : {}) }
+}).filter((part) => part.damage > 0)
+/**
+ * Monde aléatoire (fiche 139) : 1 à 4 ennemis, dont souvent des cibles presque mortes (3 à 9 PV, comme les bulbes du combat 55176457) ;
+ * puces tirées parmi tir, boost, soin, bouclier ; murs ; parts du danger par ennemi ; parfois un allié blessé (soin d'allié), mes boucliers
+ * actifs, un duel, ou un ordre de tir (crédit de l'ordre, fiche 308).
+ */
+function randomCase(seed) {
+	return () => {
+		const next = random(seed)
+		const lives = [3, 9, 30, 90, 400, 1000]
+		const enemies = []
+		for (let i = 1 + next(4); i > 0; i--) {
+			const [x, y] = [8 + next(10), 1 + next(9)]
+			const life = pick(next, lives)
+			if (!enemies.some(([a, b]) => a === x && b === y)) enemies.push([x, y, life])
+		}
+		const scales = enemies.map(() => 3 + next(4))
+		const pool = [rock, () => protein(2), motivation, () => cure(), spark, () => shield(2, 20), wall, flash, pebble, leather, boots]
+		const chips = []
+		for (const make of pool) if (next(3) === 0) chips.push(make())
+		if (!chips.some((c) => c.features[0].type === 1)) chips.push(spark())
+		// Murs de x 7 à 14, hors des cases des ennemis ; moi et l'allié (x 2 à 6) n'y sont jamais.
+		const walls = []
+		for (let i = next(5); i > 0; i--) {
+			const [x, y] = [7 + next(8), next(11)]
+			if (!enemies.some(([a, b]) => a === x && b === y)) walls.push([x, y])
+		}
+		const me = [2 + next(5), 1 + next(9)]
+		const allies = next(3) === 0 ? [[me[0], me[1] === 10 ? 9 : me[1] + 1, 120, 300]] : []
+		const effects = next(4) === 0 ? [{ type: 6, value: 15, turns: 2 }, { type: 5, value: 10, turns: 2 }] : []
+		const w = world({ me, tp: 8 + next(7), mp: 2 + next(4), life: 80 + next(220), chips, enemies,
+			danger: (c) => enemies.reduce((sum, [x, y], i) => sum + ring(x, y, scales[i])(c), 0), walls, sight: blockedBy(walls),
+			parts: ringParts(4, effects.length > 0), allies, effects })
+		const options = { deepen: true, depth: 2, ...(w.friends.length > 0 ? { allies: w.friends } : {}), ...(next(5) === 0 ? { standoff: duel } : {}),
+			...(next(5) === 0 ? { order: { kind: "attack", target: w.foes[next(w.foes.length)].id, chip: null, factor: 2 } } : {}) }
+		return [w, options]
+	}
+}
+
+/**
+ * Monde aléatoire dense (fiche 139) : 2 à 4 ennemis, une puce sur deux, danger partout (30 à 90 de base), un poireau allié blessé et la puce
+ * de soin : soins d'allié sans tir au tour 1, construits en étape, dont le groupe se classe au raffinement par son score comme à la
+ * construction complète (le plafond d'un tir, danger mis à part, le faisait passer devant d'autres groupes : combat 55167575, tour 4, J6.1).
+ */
+function denseAllyCase(seed) {
+	return () => {
+		const next = random(seed)
+		const lives = [3, 9, 30, 90, 400, 1000]
+		const enemies = []
+		for (let i = 2 + next(3); i > 0; i--) {
+			const [x, y] = [8 + next(8), 1 + next(9)]
+			const life = pick(next, lives)
+			if (!enemies.some(([a, b]) => a === x && b === y)) enemies.push([x, y, life])
+		}
+		const pool = [rock, () => protein(2), motivation, () => cure(), spark, () => shield(2, 20), wall, flash, pebble, leather, boots]
+		const chips = []
+		for (const make of pool) if (next(2) === 0) chips.push(make())
+		if (!chips.some((c) => c.features[0].type === 1)) chips.push(spark())
+		const me = [2 + next(5), 1 + next(9)]
+		const base = 30 * (1 + next(3))
+		if (!chips.some((c) => c.name === "cure")) chips.push(cure())
+		const allies = [[me[0], me[1] === 10 ? 9 : me[1] + 1, 60 + next(100), 300]]
+		const w = world({ me, tp: 10 + next(6), mp: 3 + next(4), life: 120 + next(200), chips, enemies, allies,
+			danger: (c) => base + enemies.reduce((sum, [x, y]) => sum + ring(x, y, 4)(c), 0), parts: ringParts(4, false) })
+		return [w, { deepen: true, depth: 2, allies: w.friends }]
+	}
+}
+
+/** Même monde, faisceau de largeur `width` : moins de candidats lus d'office, la notation sans étape décide plus souvent seule. */
+const widened = (make, width) => () => { const [w, options] = make(); return [w, { ...options, width }] }
+
+test("book beam equivalence (fiche 139, played turn pruned): 30 dense worlds with a wounded ally, every cell in danger (width 5 and 1)", () => {
+	for (const width of [5, 1]) for (let seed = 1; seed <= 30; seed++) samePlayedTurn(widened(denseAllyCase(seed), width), `dense seed ${seed}, width ${width}`)
+})
+
+// Peu de groupes (une puce) : la 2e passe de `selectTop` prend des membres non meilleurs de leur groupe, rangés par la notation sans étape.
+// Ordre de tir (fiche 308) sur l'une des deux cibles : son crédit compte dans la notation comme dans `stepOf`.
+function orderFewCase(seed) {
+	return () => {
+		const next = random(seed)
+		const enemies = [[9 + next(5), 1 + next(9), 1000], [9 + next(5), 1 + next(9), 1000]]
+		if (enemies[0][0] === enemies[1][0] && enemies[0][1] === enemies[1][1]) enemies[1][1] = enemies[1][1] === 10 ? 9 : enemies[1][1] + 1
+		const chips = [pick(next, [spark, pebble, flash])()]
+		const scale = 2 + next(8)
+		const w = world({ me: [3 + next(4), 1 + next(9)], tp: 3 * (1 + next(3)), mp: 2 + next(4), life: 200 + next(200), chips, enemies,
+			danger: (c) => enemies.reduce((sum, [x, y]) => sum + ring(x, y, scale)(c), 0), parts: ringParts(scale / 2, false) })
+		return [w, { deepen: true, depth: 2, order: { kind: "attack", target: w.foes[next(2)].id, chip: null, factor: 2 + next(3) } }]
+	}
+}
+// Une cible faible seule : chaque tir gagne ; `betterPlayedStep` range les gagnants par marge (puis PM), la notation par PT : ils sont
+// versés au puits d'office.
+function winFewCase(seed) {
+	return () => {
+		const next = random(seed)
+		const enemy = [9 + next(6), 1 + next(9), pick(next, [3, 9, 20])]
+		const chips = [pick(next, [spark, pebble, flash])()]
+		const flat = next(3) * 20
+		const w = world({ me: [4 + next(4), 1 + next(9)], tp: 3 * (1 + next(3)), mp: 2 + next(4), life: 200 + next(200), chips, enemies: [enemy],
+			danger: () => flat, parts: (cell, foes) => flat === 0 ? [] : [{ enemyId: foes[0].id, name: foes[0].name, damage: flat, shotCell: cell, weapon: null,
+				weaponShots: 0, chips: [], swapTp: 0, boostTp: 0, strengthGain: 0, tpGain: 0 }] })
+		return [w, { deepen: true, depth: 2 }]
+	}
+}
+// Collatéral (fiche 308, option d'un bulbe) : PV que mon allié perdrait par les coups ennemis sur ma case, retranchés comme dans `stepOf`.
+function collateralCase(seed) {
+	return () => {
+		const next = random(seed)
+		const enemies = []
+		for (let i = 1 + next(3); i > 0; i--) {
+			const [x, y] = [8 + next(8), 1 + next(9)]
+			const life = pick(next, [9, 30, 400, 1000])
+			if (!enemies.some(([a, b]) => a === x && b === y)) enemies.push([x, y, life])
+		}
+		const chips = []
+		for (const make of [rock, () => protein(2), spark, flash, pebble, () => cure()]) if (next(2) === 0) chips.push(make())
+		if (!chips.some((c) => c.features[0].type === 1)) chips.push(spark())
+		const me = [2 + next(5), 1 + next(9)]
+		const w = world({ me, tp: 9 + next(6), mp: 3 + next(4), life: 150 + next(150), chips, enemies, allies: [[me[0], me[1] === 10 ? 9 : me[1] + 1, 100 + next(150), 300]],
+			danger: (c) => enemies.reduce((sum, [x, y]) => sum + ring(x, y, 5)(c), 0), parts: ringParts(4, false),
+			collateral: (cell, friends) => friends.map((f) => ({ id: f.id, damage: Math.abs(cell.x - f.cell.x) + Math.abs(cell.y - f.cell.y) <= 2 ? 40 + 5 * cell.y : 0 })) })
+		return [w, { deepen: true, depth: 2, allies: w.friends, collateral: true }]
+	}
+}
+
+test("book beam equivalence (fiche 139, played turn pruned): few groups with an order of fire, winning shots only, collateral on an ally", () => {
+	for (let seed = 1; seed <= 30; seed++) {
+		samePlayedTurn(orderFewCase(seed), `order seed ${seed}`)
+		samePlayedTurn(winFewCase(seed), `win seed ${seed}`)
+		for (const width of [5, 1]) samePlayedTurn(widened(collateralCase(seed), width), `collateral seed ${seed}, width ${width}`)
+	}
+})
+
+test("book beam equivalence (fiche 139, played turn pruned): 40 random worlds with weak targets, walls, allies, shields, duel and orders", () => {
+	let full = 0, pruned = 0
+	for (let seed = 1; seed <= 40; seed++) {
+		const counts = samePlayedTurn(randomCase(seed), `seed ${seed}`)
+		full += counts.full
+		pruned += counts.pruned
+	}
+	assert.ok(pruned < full, `steps built at turn 1: ${pruned} pruned, ${full} with every candidate`)
+})
+
+// Fiche 139 : monde du combat 55176457, tour 24 (J7) : un poireau à 460 PV et deux cibles presque mortes (9 et 3 PV) à portée. Chaque tir qui
+// les achève, et chaque suite « achever puis entamer », était construit en étape au tour joué : le niveau 1 y coûtait 1,17 M d'opérations
+// (journal), le niveau 2 ne gardait qu'un parent et le livre restait en profondeur 1. Compteur simulé : 250 opérations par unité de travail,
+// plus `STEP_OPS` par étape construite (chaque étape du tour joué lit une fois mes PV max, `unhealedOf`), l'ordre de grandeur mesuré d'une
+// étape du niveau 1 sur ces cibles (1 100 à 1 650 opérations modélisées, `bench:ops`, tour 26).
+const STEP_OPS = 1500
+const weakTargets = () => world({ me: [6, 5], tp: 10, mp: 6, life: 600, chips: [flash(), spark(), rock(), protein(2)],
+	enemies: [[12, 5, 460], [11, 3, 9], [11, 7, 3]], danger: (c) => ring(12, 5, 12)(c) + ring(11, 3, 2)(c) + ring(11, 7, 2)(c), parts: ringParts(4, false) })
+function countedRun(options, maximum) {
+	const w = weakTargets()
+	let reads = 0
+	let budget
+	Object.defineProperty(w.me, "maxLife", { get() { reads++; return 600 } })
+	globalThis.System = { get operations() { return (budget?.work ?? 0) * 250 + reads * STEP_OPS }, maxOperations: maximum }
+	try {
+		budget = new BookBudget()
+		const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, budget, ...options })
+		return { run, reads }
+	} finally { delete globalThis.System }
+}
+
+// Suite notée sans étape après un tir ordinaire noté par son étape (sa zone touche un allié voisin de la cible) : le danger sans la cible
+// achevée (`killDanger`) est lu par la suite elle-même, comme `stepOf` (avant : resté à -1, le tir ordinaire ne l'ayant pas lu).
+const zoneFlash = () => chip(19, "zone flash", 3, 0, [feature(1, 30, 30)], { minRange: 1, maxRange: 8, area: 3 })
+/** Monde aléatoire : une cible faible (3 à 20 PV) dont le voisin est mon allié (puce de zone : cercle 1), un ou deux autres ennemis. */
+function zoneAllyCase(seed) {
+	return () => {
+		const next = random(seed)
+		const weak = [9 + next(4), 2 + next(7)]
+		const enemies = [[weak[0], weak[1], pick(next, [3, 9, 20])], [12 + next(4), 1 + next(9), pick(next, [90, 400, 1000])]]
+		if (next(2) === 0) enemies.push([10 + next(5), 1 + next(9), pick(next, [3, 9, 400])])
+		const unique = enemies.filter(([x, y], i) => enemies.findIndex(([a, b]) => a === x && b === y) === i)
+		const chips = [zoneFlash()]
+		for (const make of [() => protein(2), motivation, spark, rock, pebble, () => cure()]) if (next(2) === 0) chips.push(make())
+		if (!chips.some((c) => c.name === "spark")) chips.push(spark())
+		const w = world({ me: [3 + next(4), 2 + next(7)], tp: 9 + next(6), mp: 2 + next(4), life: 150 + next(150), chips, enemies: unique,
+			allies: [[weak[0], weak[1] + 1, 200, 300]], danger: (c) => unique.reduce((sum, [x, y], i) => sum + ring(x, y, 3 + i * 2)(c), 0),
+			parts: ringParts(4, false) })
+		return [w, { deepen: true, depth: 2, allies: w.friends }]
+	}
+}
+
+test("book beam equivalence (fiche 139, played turn pruned): 30 worlds where a plain shot is built for its zone on an ally, its follow-ups noted", () => {
+	for (let seed = 1; seed <= 30; seed++) samePlayedTurn(zoneAllyCase(seed), `zone seed ${seed}`)
+})
+
+// Tour 1 coupé pendant la lecture des candidats (plafond d'unités de travail, le même travail dans les deux modes) : la recherche élaguée
+// construit les retenus de ce qu'elle a lu et choisit comme la construction complète parmi toutes les étapes lues.
+test("played turn pruned (fiche 139): a turn 1 cut while reading its candidates keeps the choice of every step read", () => {
+	const makes = { "weak targets": () => [weakTargets(), {}], "two weak enemies": CASES["hard: two weak enemies (kill, then win), 6 MP"] }
+	for (const [name, make] of Object.entries(makes)) {
+		const [w0, base] = make()
+		const level1 = planBeam(w0.me, w0.context, w0.profile, { ...base, depth: 1, everyCandidate: true }).work
+		for (const fraction of [0.3, 0.6, 0.9]) {
+			const workLimit = Math.floor(level1 * fraction)
+			const runs = [true, false].map((every) => {
+				const [w] = make()
+				const { candidates, groups, ...rest } = snapshot(planBeam(w.me, w.context, w.profile, { ...base, depth: 2, deepen: true, workLimit, everyCandidate: every }))
+				return rest
+			})
+			assert.equal(runs[0].cut, "work limit", `${name} at ${fraction}: cut during turn 1`)
+			assert.deepEqual(runs[1], runs[0], `${name} at ${fraction} of the turn-1 work`)
+		}
+	}
+})
+
+test("played turn pruned (fiche 139): with two nearly dead targets, turn 1 builds a fraction of the steps it reads", () => {
+	const full = countedRun({ everyCandidate: true }, Infinity)
+	const pruned = countedRun({}, Infinity)
+	assert.ok(pruned.run.trace.candidates.length * 3 <= full.run.trace.candidates.length,
+		`turn-1 steps: ${pruned.run.trace.candidates.length} pruned, ${full.run.trace.candidates.length} with every candidate`)
+	assert.ok(pruned.reads * 2 <= full.reads, `max-life reads (one per step built): ${pruned.reads} pruned, ${full.reads} full`)
+	assert.equal(pruned.run.result.best.key, full.run.result.best.key, "same chain at the same depth")
+	assert.equal(pruned.run.work, full.run.work, "same work units")
+})
+
+// Maximum simulé de 3,6 M (plafond du livre 0,9167, soit 3,3 M) : construction complète, niveau 1 à 2,26 M, le reste ne couvre pas un nœud
+// de ce coût (niveau 2 ouvert à partir d'environ 4,9 M) ; élagué, niveau 1 à 1,11 M et deux parents d'environ 0,75 M gardés dès 2,9 M.
+test("played turn pruned (fiche 139): the weak-targets turn reaches depth 2 within a budget where every candidate built stays at depth 1", () => {
+	const maximum = 3600000
+	const full = countedRun({ everyCandidate: true }, maximum)
+	assert.equal(full.run.result.depth, 1, `every candidate built: ${JSON.stringify(full.run.result.levels.map((l) => [l.nodes, l.ops, l.cut]))}`)
+	const pruned = countedRun({}, maximum)
+	assert.ok(pruned.run.result.depth >= 2, `pruned: ${JSON.stringify(pruned.run.result.levels.map((l) => [l.nodes, l.ops, l.cut]))}`)
+	assert.equal(pruned.run.result.cut, null)
+})

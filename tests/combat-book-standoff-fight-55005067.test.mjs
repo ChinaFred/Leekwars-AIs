@@ -158,7 +158,8 @@ test("duel counter: acceptance grows by 0.25 per turn beyond the window, capped 
 test("step 1: T5 and T36 - rock + spark then back to 444 is NOT feasible: the only shot cells cost all 5 MP (cause: MP, not generation)", () => {
 	for (const turn of [5, 36]) {
 		const w = replay(turn)
-		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		// Fiche 139 : les cases de tir du groupe sont lues parmi chaque candidat du tour joué : construction complète (`everyCandidate`).
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 		const rock = [...run.trace.groups.values()].find((g) => g.stay.combo.items.length === 2)
 		assert.ok(rock, `${turn}: the rock + spark group is refined (it was, in the old code, only through the group diversity of the beam)`)
 		const shots = run.trace.candidates.filter((c) => c.group === rock.stay.group && c.afterMp === 0 && c.supports.length === 0).map((c) => [c.shotCell.id, c.beforeMp])
@@ -175,7 +176,7 @@ const CLOSER = [25, 8]
 test("step 1: generation bug fixed - a lethal shot cell whose group can retreat is refined (same map, enemy closer)", () => {
 	{
 		const w = replay(5, { enemyAt: CLOSER })
-		const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
 		const step = first(run)
 		assert.match(names(run, step), /rock/)
 		assert.equal(step.danger, 0, "final cell is safe (hit and run)")

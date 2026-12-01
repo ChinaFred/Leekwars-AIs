@@ -22,7 +22,8 @@ test("walk progress: the no-shot candidate on 151 gains 2 steps toward the firin
 	const w = world({ turn: 16, e: OTHER })
 	const walk = walkOf(OTHER)
 	assert.deepEqual([w.me.cell.id, walk.get(KASSBI_STUCK), walk.get(151)], [KASSBI_STUCK, 7, 5])
-	const run = quiet(() => planBeam(w.me, w.context, KASSBI, {}))
+	// Fiche 139 : le test lit chaque candidat du tour joué : construction complète (`everyCandidate`).
+	const run = quiet(() => planBeam(w.me, w.context, KASSBI, { everyCandidate: true }))
 	const idle = run.trace.candidates.filter((step) => step.finalCell.id === 151 && step.target === null && step.boosts.length === 0 && step.supports.length === 0)
 	assert.ok(idle.length > 0, "a no-shot candidate ends on 151")
 	for (const step of idle) {
