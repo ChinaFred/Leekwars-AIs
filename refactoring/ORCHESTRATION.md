@@ -259,7 +259,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
 20. ~~J7 ?~~ **Réponse (1er décembre)** : pas de traduction `.js` ; **découper les gros fichiers** (fiches 134 FSC, 216 ENN, lancées) ; la 117
-    plus de parents) adaptée à chaque poireau : largeur calculée au début du combat (cœurs, catalogue) ou donnée par le profil (niveau
+    (plus de parents) adaptée à chaque poireau : largeur calculée au début du combat (cœurs, catalogue) ou donnée par le profil (niveau
     nommé). Suite de J7 après le découpage : progrès pesé par zone, recalage des valeurs des bulbes, 120, 119, 117, et la cause du
     dépassement d'opérations de 55167566 (analyse de J6.1 en cours).
 19. ~~Déployer J6.1 ?~~ **Réponse : oui** (1er décembre). L'éleveur signale aussi des erreurs de chargement (`SyntaxError … does not provide
