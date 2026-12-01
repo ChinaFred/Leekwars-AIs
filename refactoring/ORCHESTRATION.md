@@ -26,8 +26,11 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J5.2 est déployé** : `Master
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
   J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
 - **J6 en cours** : 308 et 302 commit 2 intégrées (plus de filtre de cible : l'objectif de la 308 le remplace pour les bulbes ;
-  options `focus` et `allyAid` retirées ; Poireautecteur suiveur −159 000 opérations natives par tour, modélisé). FSC 116 passe 2 relancée
-  après un redémarrage de la machine (reprise du travail non commité). Déploiement de J6 seulement après les combats de J5.2.
+  options `focus` et `allyAid` retirées ; Poireautecteur suiveur −159 000 opérations natives par tour, modélisé). FSC 116 passe 2 intégrée
+  (perte attendue par ennemi : erreur moyenne 56,5 -> 50,2 PV sur J3 à J5.1 ; a priori 0,503 seul, 0,252 à deux ; coût +2,6 %).
+  **J6 complet** (308, 302 commit 2, 116) ; déploiement seulement après les combats de J5.2.
+- Questions de la 116 : PV simulés du tour suivant sur la part apprise plutôt que 0,8 ; soins de mes bulbes relevés à leur tour ;
+  partage des tirs entre poireaux (bulbes non comptés).
 - Questions de la 302 : bulbe simulé par Kassbi qui pèse l'ordre au lieu de filtrer (fiche FSC ?) ; terme de remplacement à juger sur
   des combats d'éleveur de J6 ; relais de l'ordre par le suiveur pour ses bulbes (gardé : une lecture de messages par tour).
 - **Questions des agents à poser à l'éleveur, une à une** : 310 (noms `SHIELD.inclus`, `ATTACK.appoint`) ; 129 Q1 (survie du bulbe :

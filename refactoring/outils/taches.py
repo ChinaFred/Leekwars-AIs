@@ -879,3 +879,4 @@ for _i in ("215", "128"):
 for _i in ("310", "129", "130", "308"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("302")["etat"] = "fait (commit 2 et retrait des options focus et allyAid, J6)"
+_fiche("116")["etat"] = "fait (passe 2 : perte attendue apprise par ennemi ; garde du tour joué à part)"
