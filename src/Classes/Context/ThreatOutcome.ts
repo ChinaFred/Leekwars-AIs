@@ -1,0 +1,488 @@
+// @version:5.8
+// file version: 1
+import { isLaser } from "./LaserLine.js"
+import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
+import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
+import { GeometricShotCells } from "./GeometricShotCells.js"
+import { MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, SplashLevel, WEAPON_SLOTS } from "./ThreatPrepared.js"
+import { EnemyPart, EnemyReach, EnemyThreat, ShotCellsProvider } from "./ThreatTypes.js"
+
+/** Carte de danger : plan d'une paire (case de tir, cible), capacité par distance (`reachOf`) et meilleur tir sur une case (fiche 216). */
+
+/** Dégâts du meilleur plan de l'option si tous ses items directs touchaient (un niveau d'éclaboussure ne bat jamais le tir direct). */
+export function topOf(prepared: PreparedEnemy): number {
+	const { hits, items } = prepared
+	for (let i = 0; i < hits.length; i++) hits[i] = i < items.length
+	return pairOutcome(prepared)?.plan.damage ?? 0
+}
+
+/**
+ * Plan de l'ennemi pour une configuration, une arme (`slot` 0 = aucune) et un masque de puces qui touchent ; `less` PT de moins que ceux de
+ * la configuration (soin payé avant de tirer, `withFewerTp`) : plan non gardé (`fewerTpPlan` garde le meilleur de la paire).
+ */
+function planFor(
+	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number, less = 0
+): ShotPlan {
+	const variant = prepared.variants[variantIndex]!
+	const key = (variantIndex * WEAPON_SLOTS + weaponIndex + 1) * MASK_RADIX + mask
+	const cached = less === 0 ? prepared.plans.get(key) : undefined
+	if (cached !== undefined) {
+		return cached
+	}
+	const usable: ShotCandidate[] = []
+	for (let i = 0; i < variant.chips.length; i++) {
+		if ((mask & (1 << i)) !== 0) {
+			usable.push(variant.chips[i]!.candidate)
+		}
+	}
+	const weapon = weaponIndex < 0 ? null : variant.weapons[weaponIndex]!
+	const plan = weapon === null
+		? planShots(variant.tpLeft - less, null, usable)
+		: planShots(variant.tpLeft - less - weapon.swapTp, weapon.candidate, usable)
+	if (less === 0) prepared.plans.set(key, plan)
+	return plan
+}
+
+/**
+ * Meilleur plan d'une paire (S, X) d'après `prepared.hits` (items qui touchent depuis S) : le premier maximum
+ * strictement positif dans l'ordre configurations, armes, puces seules (toujours essayées) ; null si aucun plan
+ * ne fait de dégâts. `less` : PT retirés à chaque configuration (`withFewerTp`).
+ */
+export function pairOutcome(prepared: PreparedEnemy, less = 0): PairOutcome | null {
+	const { variants, hits } = prepared
+	let best: ShotPlan = EMPTY_PLAN
+	let bestSwap = 0
+	let bestVariant = 0
+	let found = false
+	for (let v = 0; v < variants.length; v++) {
+		const variant = variants[v]!
+		let mask = 0
+		for (let c = 0; c < variant.chips.length; c++) {
+			if (hits[variant.chips[c]!.index]) {
+				mask |= 1 << c
+			}
+		}
+		for (let w = 0; w < variant.weapons.length; w++) {
+			if (!hits[variant.weapons[w]!.index]) {
+				continue
+			}
+			const plan = planFor(prepared, v, w, mask, less)
+			if (plan.damage > best.damage) {
+				best = plan
+				bestSwap = variant.weapons[w]!.swapTp
+				bestVariant = v
+				found = true
+			}
+		}
+		// Puces seules, même si une arme touche : un plan qui ne tire pas à l'arme ne paie pas son changement
+		// (`WEAPON_SWAP_TP`, déduit du budget de `planShots` dès que l'arme est proposée).
+		if (mask !== 0) {
+			const plan = planFor(prepared, v, -1, mask, less)
+			if (plan.damage > best.damage) {
+				best = plan
+				bestSwap = 0
+				bestVariant = v
+				found = true
+			}
+		}
+	}
+	return found ? { plan: best, swap: bestSwap, variant: bestVariant } : null
+}
+
+/** Remplit `prepared.hits` d'après une signature (somme des 2^i) : exact tant que les items ne dépassent pas `MAX_SIGNATURE_ITEMS`. */
+function hitsFromSignature(prepared: PreparedEnemy, signature: number): void {
+	const { hits, weights } = prepared
+	for (let i = 0; i < hits.length; i++) {
+		hits[i] = Math.floor(signature / weights[i]!) % 2 === 1
+	}
+}
+
+/**
+ * Données par distance de Manhattan, calculées une fois par ennemi : signature des items CIRCLE à portée (sans et avec
+ * ligne de vue ; jamais un laser, qui ne touche que les cases alignées, quel que soit son motif) et majorant de dégâts de la distance
+ * (tous les items à portée touchent, lasers compris). Écrase `prepared.hits` : à
+ * n'appeler qu'entre deux paires, jamais entre le remplissage de `hits` et `pairOutcome`.
+ */
+export function distanceInfo(prepared: PreparedEnemy, distance: number): number {
+	return distanceOutcome(prepared, distance)?.plan.damage ?? 0
+}
+
+/** `distanceInfo` avec son plan majorant ; `prepared.hits` reste celui de la distance (items à portée, meilleur niveau d'éclaboussure). */
+function distanceOutcome(prepared: PreparedEnemy, distance: number): PairOutcome | null {
+	const { infos, hits, weights } = prepared
+	let plain = 0
+	let sight = 0
+	for (let i = 0; i < infos.length; i++) {
+		const info = infos[i]!
+		const inRange = distance >= info.minRange && distance <= info.maxRange
+		hits[i] = inRange
+		if (inRange && info.launchType === LAUNCH_TYPE.CIRCLE && !isLaser(info)) {
+			if (info.needsLos) sight += weights[i]!
+			else plain += weights[i]!
+		}
+	}
+	// Item de zone hors de portée directe : son meilleur niveau d'éclaboussure possible à cette distance.
+	for (const entry of prepared.splash) {
+		for (const level of entry.levels) hits[level.index] = false
+		const level = hits[entry.item] ? null : reachableLevel(entry, infos[entry.item]!, distance)
+		if (level !== null) hits[level.index] = true
+	}
+	prepared.plainByDistance[distance] = plain
+	prepared.sightByDistance[distance] = sight
+	const outcome = pairOutcome(prepared)
+	prepared.boundByDistance[distance] = outcome?.plan.damage ?? 0
+	return outcome
+}
+
+/**
+ * Part majorante de l'option contre une case à `distance` de sa case de tir (`distanceOutcome` : tous ses items à portée touchent, sans
+ * ligne de vue ni motif exigés) : dégâts, poison à venir et coups du plan, items qui touchent (`hit`, relu par `withFewerTp`) ; null : aucun
+ * dégât. À n'appeler qu'une fois la carte bâtie (`hits` réécrits).
+ */
+function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null {
+	const outcome = distanceOutcome(prepared, distance)
+	if (outcome === null || !(outcome.plan.damage > 0)) return null
+	const { hits, weights, enemy } = prepared
+	let signature = 0
+	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
+	if (memoizable) for (let i = 0; i < hits.length; i++) if (hits[i]) signature += weights[i]!
+	const plan = outcome.plan
+	return {
+		enemyId: enemy.id, name: enemy.name, damage: plan.damage, ...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
+		...(plan.later === undefined ? {} : { later: plan.later }), hit: memoizable ? signature : hits.slice(),
+		...(plan.hits === undefined ? {} : { hits: plan.hits })
+	}
+}
+
+/**
+ * Capacité d'un ennemi (fiche 114) contre une case à `distance` de la case d'où il part : sa meilleure part (`reachPart`, la première à
+ * égalité) sur ses options sans corps tué (`bodyOption` : mêmes items, moins de PT et de lancers, jamais plus) et sur les distances de tir
+ * r de max(1, distance − PM de l'option) à distance + PM (inégalité triangulaire : une case de tir est à ses PM de son départ, jamais sur
+ * la case visée), dans la portée de l'option. Mémoïsée par option et distance de tir, puis par distance.
+ */
+export function reachOfOptions(options: readonly PreparedEnemy[]): EnemyReach {
+	const parts = options.map(() => new Map<number, EnemyPart | null>())
+	const byDistance = new Map<number, EnemyPart | null>()
+	return (distance) => {
+		let best = byDistance.get(distance)
+		if (best === undefined) {
+			let found: EnemyPart | null = null
+			options.forEach((option, i) => {
+				const memo = parts[i]!
+				const mp = option.zone.mp
+				const last = Math.min(distance + mp, option.maxRange)
+				for (let r = Math.max(1, distance - mp, option.minRange); r <= last; r++) {
+					let part = memo.get(r)
+					if (part === undefined) memo.set(r, part = reachPart(option, r))
+					if (part !== null && part.damage > (found?.damage ?? 0)) found = part
+				}
+			})
+			byDistance.set(distance, best = found)
+		}
+		return best
+	}
+}
+
+/**
+ * Premier niveau d'éclaboussure possible pour une case de tir S à `distance` de ma case X : une case visée T à k de X est à
+ * d(S, T) ∈ [d − k, d + k] (inégalité triangulaire), qui doit couper la portée de l'item. Null : aucun niveau possible.
+ */
+function reachableLevel(entry: PreparedSplash, info: ItemInfo, distance: number): SplashLevel | null {
+	const gap = distance < info.minRange ? info.minRange - distance : distance > info.maxRange ? distance - info.maxRange : 0
+	for (const level of entry.levels) {
+		if (level.distance >= gap) return level
+	}
+	return null
+}
+
+/**
+ * Meilleur plan des items `hit` (part de la carte, `EnemyThreat.hit`) avec `less` PT de moins (`withFewerTp`) : `pairOutcome` à PT réduits,
+ * mémoïsé par (PT retirés, signature) ; un tableau (signature inexacte) est relu à chaque appel. À n'appeler qu'une fois la carte bâtie
+ * (`hits` réécrits).
+ */
+export function fewerTpPlan(prepared: PreparedEnemy, hit: number | readonly boolean[], less: number): ShotPlan {
+	if (typeof hit !== "number") {
+		for (let i = 0; i < prepared.hits.length; i++) prepared.hits[i] = hit[i] === true
+		return pairOutcome(prepared, less)?.plan ?? EMPTY_PLAN
+	}
+	let memo = prepared.fewer.get(less)
+	if (memo === undefined) prepared.fewer.set(less, memo = new Map())
+	let outcome = memo.get(hit)
+	if (outcome === undefined) {
+		hitsFromSignature(prepared, hit)
+		memo.set(hit, outcome = pairOutcome(prepared, less))
+	}
+	return outcome?.plan ?? EMPTY_PLAN
+}
+
+/** Meilleur plan d'une signature, mémoïsé (`hits` réécrits d'après elle) ; seulement si la signature est exacte (`MAX_SIGNATURE_ITEMS`). */
+function outcomeOf(prepared: PreparedEnemy, signature: number): PairOutcome | null {
+	if (signature === 0) return null
+	let outcome = prepared.outcomes.get(signature)
+	if (outcome === undefined) {
+		hitsFromSignature(prepared, signature)
+		outcome = pairOutcome(prepared)
+		prepared.outcomes.set(signature, outcome)
+	}
+	return outcome
+}
+
+/** Case de la grille, mémoïsée pour la carte (`Field.cellFromXY` : null hors carte). */
+export function cellAt(cells: Map<number, Cell | null>, x: number, y: number): Cell | null {
+	const key = x * 4096 + y
+	let cell = cells.get(key)
+	if (cell === undefined) cells.set(key, cell = Field.cellFromXY(x, y))
+	return cell
+}
+
+/**
+ * Éclaboussure de la paire (S, X) : poids des niveaux qui touchent X, à ajouter à la signature directe `direct`. Pour chaque item
+ * de zone qui ne touche pas X en direct, le premier niveau (distance croissante de T à X, facteur décroissant) où une case visée
+ * T = X + décalage convient : sur la carte, non obstacle, et `provider.canHit(S, T)` (portée, motif, ligne de vue S → T si l'item
+ * l'exige). Avant toute géométrie (signature exacte seulement) : la paire est d'abord majorée en mettant chaque item de zone à son
+ * meilleur niveau possible (`reachableLevel`) ; −1 si ce majorant ne bat pas le meilleur plan connu (`floor`, et `tieWins` : à
+ * dégâts égaux la paire gagne-t-elle ?), 0 sans aucune case visée examinée si le tir direct atteint déjà ce majorant (à dégâts
+ * égaux, le plan direct est gardé). Sans signature exacte, `hits` des niveaux est réécrit. (fx, fy), (tx, ty) : coordonnées de S et X ;
+ * `geometric` : le fournisseur s'il est géométrique (`canHitAt`, coordonnées de T calculées), null sinon (`provider.canHit`).
+ */
+function splashSignature(
+	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, fx: number, fy: number, tx: number, ty: number,
+	provider: ShotCellsProvider, geometric: GeometricShotCells | null, cells: Map<number, Cell | null>, memoizable: boolean, floor: number,
+	tieWins: boolean
+): number {
+	const { items, infos, splash, weights, hits } = prepared
+	const touches = (i: number): boolean => memoizable ? Math.floor(direct / weights[i]!) % 2 === 1 : hits[i]!
+	if (memoizable) {
+		let optimistic = direct
+		for (const entry of splash) {
+			const level = touches(entry.item) ? null : reachableLevel(entry, infos[entry.item]!, distance)
+			if (level !== null) optimistic += weights[level.index]!
+		}
+		if (optimistic === direct) return 0
+		const top = outcomeOf(prepared, optimistic)
+		if (top === null || top.plan.damage < floor || (top.plan.damage === floor && !tieWins)) return -1
+		if ((outcomeOf(prepared, direct)?.plan.damage ?? 0) >= top.plan.damage) return 0
+	}
+	let extra = 0
+	for (const entry of splash) {
+		for (const level of entry.levels) hits[level.index] = false
+		if (touches(entry.item)) continue
+		const item = items[entry.item]!
+		const first = reachableLevel(entry, infos[entry.item]!, distance)
+		if (first === null) continue
+		search:
+		for (const level of entry.levels) {
+			if (level.distance < first.distance) continue
+			for (const [dx, dy] of level.offsets) {
+				const cx = tx + dx
+				const cy = ty + dy
+				const center = cellAt(cells, cx, cy)
+				if (center !== null && !center.obstacle && (geometric !== null
+					? geometric.canHitAt(from, fx, fy, center, cx, cy, item, prepared.shooter) : provider.canHit(from, center, item, prepared.shooter))) {
+					extra += weights[level.index]!
+					hits[level.index] = true
+					break search
+				}
+			}
+		}
+	}
+	return extra
+}
+
+/**
+ * Meilleur plan de l'ennemi contre la case `target` : MAX sur ses cases de tir S (pas de somme entre cases),
+ * sur ses configurations de force (boosts payés en PT) et sur ses armes (une seule par plan ; hors équipée,
+ * elle coûte `WEAPON_SWAP_TP` PT). Hypothèse « se déplace puis tire tout » : un plan = une case S, pas de
+ * tir-déplacement-tir. L'ennemi ne peut pas se tenir sur la case X (je l'occupe si j'y vais). Consomme
+ * `budget.pairs` (une unité par paire réellement examinée) ; retourne "aborted" si le garde-fou est atteint
+ * (calcul de la case abandonné).
+ *
+ * Économies sans changer le résultat : une case X hors de portée de toute case de tir est écartée sans
+ * parcours (distance au départ de l'ennemi − PM > portée maximale) ; les cases de tir hors de toutes les portées
+ * ne sont pas examinées ; le meilleur plan d'une paire ne dépend que de l'ensemble des items qui touchent
+ * (signature) : calculé une fois par signature et par carte, une paire dont aucun item ne touche est écartée.
+ * Avec `GeometricShotCells`, sans ligne de vue la signature ne dépend que de la distance (table par distance) et
+ * des items à motif de lancer ≠ CIRCLE et des lasers (testés par paire) ; la ligne de vue n'est demandée que si un item `needsLos`
+ * autre qu'un laser figure dans la signature (une fois par paire, comme avant).
+ *
+ * Arrêt anticipé : à chaque distance d, le plan de tous les items à portée est un majorant des dégâts de toute paire
+ * à cette distance. Les cases de tir sont parcourues par distance de majorant décroissant (ordre de `shotCells` à
+ * l'intérieur d'une distance) et le parcours s'arrête quand le majorant restant est strictement inférieur au meilleur
+ * plan, ou, à majorant égal, une fois dépassé l'indice de la case retenue (une case d'indice plus grand ne peut que
+ * l'égaler). Le gagnant est donc exactement l'ancien : le premier maximum dans l'ordre de `shotCells` (à dégâts égaux,
+ * l'indice d'origine le plus petit).
+ *
+ * Zone d'effet (`splashSignature`) : un item de zone qui ne touche pas X en direct menace X depuis S s'il peut être lancé sur une
+ * case visée T dont la zone contient X (T non obstacle, portée et motif depuis S, ligne de vue S → T, pas S → X), aux dégâts ×
+ * `areaFactor(d(T, X))` (moteur : `1 − 0,2 × distance`, Éclair sur une case voisine : × 0,8). Chaque niveau de distance est un item
+ * de la signature ; le majorant par distance compte chaque item de zone à son meilleur niveau possible (portées élargies du plus
+ * grand niveau) : l'arrêt anticipé reste exact. Les cases T ne sont examinées (lignes de vue comprises) que si ce majorant de la
+ * paire bat le meilleur plan connu et dépasse le tir direct ; les cases T ne comptent pas dans `budget.pairs`.
+ *
+ * `floor` > 0 (autre option du même ennemi, `prepareOptions`) : dégâts déjà atteints par une option précédente, qui garde l'égalité ; seule
+ * une paire qui fait STRICTEMENT plus est retenue (null sinon), et le parcours s'arrête dès que le majorant restant ne dépasse plus `floor`.
+ */
+export function bestThreat(
+	prepared: PreparedEnemy,
+	target: Cell,
+	tx: number,
+	ty: number,
+	provider: ShotCellsProvider,
+	budget: { pairs: number, max: number },
+	cells: Map<number, Cell | null>,
+	floor = 0
+): EnemyThreat | null | "aborted" {
+	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, sx, sy, buckets, distances, boundByDistance, shaped, lasers, splash } = prepared
+	// Coordonnées : (tx, ty) celles de la case X, lues une fois par l'appelant ; celles des cases de tir et de la case de départ de l'ennemi
+	// sont rangées (`sx`, `sy`, `shooter`).
+	if (Math.abs(prepared.shooter.x - tx) + Math.abs(prepared.shooter.y - ty) - prepared.zone.mp > prepared.maxRange) {
+		return null
+	}
+	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
+	const fast = provider instanceof GeometricShotCells ? provider : null
+	const geometric = memoizable ? fast : null
+
+	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
+	distances.length = 0
+	for (let k = 0; k < sx.length; k++) {
+		const distance = Math.abs(sx[k]! - tx) + Math.abs(sy[k]! - ty)
+		if (distance === 0 || distance < prepared.minRange || distance > prepared.maxRange) {
+			continue
+		}
+		const bound = boundByDistance[distance] ?? distanceInfo(prepared, distance)
+		if (bound <= 0) {
+			continue
+		}
+		let bucket = buckets[distance]
+		if (bucket === undefined) {
+			bucket = []
+			buckets[distance] = bucket
+		}
+		if (bucket.length === 0) {
+			let at = distances.length
+			distances.push(distance)
+			while (at > 0 && boundByDistance[distances[at - 1]!]! < bound) {
+				distances[at] = distances[at - 1]!
+				at--
+			}
+			distances[at] = distance
+		}
+		bucket.push(k)
+	}
+
+	// Plancher d'une option précédente : un meilleur fictif d'indice -1, que l'égalité ne déloge pas.
+	let best: ShotPlan = floor > 0 ? { ...EMPTY_PLAN, damage: floor } : EMPTY_PLAN
+	let bestSwap = 0
+	let bestVariant = 0
+	let bestIndex = floor > 0 ? -1 : Number.POSITIVE_INFINITY
+	let bestHit: number | readonly boolean[] = 0
+	let aborted = false
+	scan:
+	for (const distance of distances) {
+		const bound = boundByDistance[distance]!
+		if (bound < best.damage) {
+			break
+		}
+		const bucket = buckets[distance]!
+		for (const k of bucket) {
+			// Au majorant déjà atteint, une case d'indice plus grand que la retenue ne peut que l'égaler : sans effet.
+			if (best.damage >= bound && k > bestIndex) {
+				break
+			}
+			if (budget.pairs >= budget.max) {
+				aborted = true
+				break scan
+			}
+			budget.pairs++
+			const from = shotCells[k]!
+			const fx = sx[k]!
+			const fy = sy[k]!
+			let signature = 0
+			if (geometric !== null) {
+				const dx = tx - fx
+				const dy = ty - fy
+				signature = prepared.plainByDistance[distance]!
+				let sight = prepared.sightByDistance[distance]!
+				for (const i of shaped) {
+					const info = infos[i]!
+					if (distance >= info.minRange && distance <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy)) {
+						if (info.needsLos) sight += weights[i]!
+						else signature += weights[i]!
+					}
+				}
+				if (sight > 0 && geometric.visibleAt(from, fx, fy, target, tx, ty, prepared.shooter)) {
+					signature += sight
+				}
+				for (const i of lasers) {
+					if (geometric.laser(fx, fy, dx, dy, infos[i]!)) signature += weights[i]!
+				}
+			} else if (provider.hitSignature !== undefined) {
+				signature = provider.hitSignature(from, target, items, weights, hits, prepared.shooter)
+			} else {
+				for (let i = 0; i < items.length; i++) {
+					const info = infos[i]!
+					const hit = distance >= info.minRange && distance <= info.maxRange && provider.canHit(from, target, items[i]!, prepared.shooter)
+					hits[i] = hit
+					if (hit) {
+						signature += weights[i]!
+					}
+				}
+			}
+			if (splash.length > 0) {
+				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, cells, memoizable, best.damage, k < bestIndex)
+				if (extra < 0) {
+					continue
+				}
+				signature += extra
+			}
+			if (signature === 0) {
+				continue
+			}
+			let outcome: PairOutcome | null | undefined = memoizable ? outcomes.get(signature) : undefined
+			if (outcome === undefined) {
+				if (memoizable) {
+					hitsFromSignature(prepared, signature)
+				}
+				outcome = pairOutcome(prepared)
+				if (memoizable) {
+					outcomes.set(signature, outcome)
+				}
+			}
+			if (outcome !== null && (outcome.plan.damage > best.damage || (outcome.plan.damage === best.damage && k < bestIndex))) {
+				best = outcome.plan
+				bestSwap = outcome.swap
+				bestVariant = outcome.variant
+				bestIndex = k
+				bestHit = memoizable ? signature : hits.slice()
+			}
+		}
+	}
+	for (const distance of distances) {
+		buckets[distance]!.length = 0
+	}
+	if (aborted) {
+		return "aborted"
+	}
+	if (bestIndex === Number.POSITIVE_INFINITY || bestIndex < 0) {
+		return null
+	}
+	return {
+		enemyId: enemy.id,
+		name: enemy.name,
+		damage: best.damage,
+		shotCell: shotCells[bestIndex]!,
+		weapon: best.weapon,
+		weaponShots: best.weaponShots,
+		chips: best.chips,
+		swapTp: best.weapon === null ? 0 : bestSwap,
+		boostTp: variants[bestVariant]!.boostTp,
+		strengthGain: variants[bestVariant]!.strengthGain,
+		tpGain: variants[bestVariant]!.tpGain,
+		...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
+		...(prepared.killed === null ? {} : { killed: prepared.killed.id, killTp: variants[bestVariant]!.killTp }),
+		...(best.later === undefined ? {} : { later: best.later }),
+		hit: bestHit,
+		...(best.hits === undefined ? {} : { hits: best.hits }),
+		...(prepared.countKey === "" ? {} : { countKey: prepared.countKey })
+	}
+}

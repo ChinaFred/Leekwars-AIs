@@ -16,7 +16,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.
 3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
-4. **Carte de danger** : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
+4. **Carte de danger** (`ThreatMap.ts` et ses modules, README) : pour chaque case atteignable, les dégâts que les ennemis pourraient m'y infliger au tour suivant (PT, force et
    puissance de leur prochain tour, leurs cases atteignables, leurs armes et puces connues prêtes : recharge du moteur `currentCooldownOf`
    ≤ 1, sinon recharge suivie ≤ 1 ; ligne de vue ; une puce de PM prête ajoute ses cases à PM + gain, un parcours en largeur de plus) ; le
    danger des coffres s'y ajoute (« Carte de danger »). Un item multiplié par le nombre de cibles lit les entités et coffres à leur case
