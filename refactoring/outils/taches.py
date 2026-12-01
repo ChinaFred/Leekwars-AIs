@@ -903,3 +903,6 @@ _apres("312", id="313", slug="panne-too-much-ops", couloir="EQP", prio="P1", mot
 _apres("132", id="133", slug="valeur-du-second-bulbe", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="S",
 	titre="Un deuxième bulbe vaut aussi son soin selon le besoin restant, et son caillou après le bouclier de la cible",
 	par="Non : même couloir, une fiche à la fois.", dep=["124", "309", "132"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- J6.1 déployé (313, 133)
+for _i in ("313", "133"):
+	_fiche(_i)["etat"] = "fait"

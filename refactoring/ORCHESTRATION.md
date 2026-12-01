@@ -5,8 +5,8 @@ Dernière mise à jour : 30 novembre 2026, au déploiement de J5.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J6 est déployé** : `Master` = `fc4719c` puis sa publication `76e2481`, tag
-`leek-20261201-0916` (1er décembre, 20 IA mises à jour, `BulbObjectives.ts` créée).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J6.1 est déployé** : `Master` = `64ad7bd` puis sa publication `cbe1ec8`, tag
+`leek-20261201-1223` (1er décembre, 10 IA mises à jour).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -22,6 +22,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J6 est déployé** : `Master` 
 | J5.1 | `ad5441b` | J5 + 214 (avance nette observée), 127 (coffre), 309 (caillou au contact, journal des bulbes), 305 (code mort) | Intégré, validé ; banc cumulé sur J4 depuis J5 : tour 1 changé dans 74 des 242 états (15 sur 65 à mémoire fidèle) ; **Déployé le 30 novembre** (`leek-20261130-2205`, 26 IA mises à jour) ; combats à jouer |
 | J5.2 | `bc1df04` | J5.1 + 215, 128, 310, 129, 130 | **Déployé le 1er décembre** (`leek-20261201-0106`) ; banc cumulé sur J5.1 : 33 des 269 états changés ; combats à jouer |
 | J6 | `fc4719c` | J5.2 + 308, 302 commit 2, 116 passe 2, 311, 312, 131, 132 | **Déployé le 1er décembre** (`leek-20261201-0916`) ; banc sur J5.2 : 6 des 280 états changés ; combats à jouer |
+| J6.1 | `64ad7bd` | J6 + 313 (plus de lecture de `System.usedRAM` : budget de temps de 15 s par combat ; journal sous budget), 133 | **Déployé le 1er décembre** (`leek-20261201-1223`) ; combats à jouer |
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
   J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
@@ -245,6 +246,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+19. ~~Déployer J6.1 ?~~ **Réponse : oui** (1er décembre). L'éleveur signale aussi des erreurs de chargement (`SyntaxError … does not provide
+    an export named 'planWithBook'`, `BulbTurn.js:1:1`) sur un autre compte, au 10e combat d'une série de 20 puis plus tard, sans
+    déploiement en cours : à étudier (même type que 55129215 en J4, `BEAM_DEPTH`).
 18. ~~Après J6 : panne `too_much_ops` et 2e bulbe ?~~ **Réponse : « Oui vas-y »** (1er décembre) : fiches 313 (panne, EQP) et 133 (valeur
     du 2e bulbe, FSC) ; déploiement à demander à l'éleveur.
 17. ~~Corriger avant de déployer J6 ?~~ **Réponse : « Oui corrige et déploie »** (1er décembre) : fiches 311 (protéine du bulbe = PT
