@@ -914,3 +914,5 @@ _apres("215", id="216", slug="decoupage-des-gros-fichiers-de-la-carte", couloir=
 	titre="Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus",
 	par="Non : même couloir, une fiche à la fois.", dep=["215"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("117")["prio"] = "P2"
+for _i in ("134", "216"):
+	_fiche(_i)["etat"] = "fait"
