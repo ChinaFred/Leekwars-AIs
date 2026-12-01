@@ -2,6 +2,20 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 64ad7bd — docs(tour): journal remis entier, panne too_much_ops, version J6.1
+Compte Kassbi, publié le 2026-12-01T12:23:34Z.
+Stratégie : depuis J6 : budget : plus de lecture de System.usedRAM en fin de tour : le moteur y parcourt tout le tas (0,25 à 0,33 s pour 1 opération) et ce temps non payé use le budget de 15 s par combat dont l'épuisement neutralise l'IA et tous ses bulbes jusqu'à la fin (too_much_ops ; 3 pannes sur 6 combats longs depuis J4) (313) ; journal : quota de 500 000 caractères par éleveur partagé entre ses poireaux, lignes lues par l'analyse gardées jusqu'à la dernière manche (313). Livre : le bulbe suivant vaut le soin que les bulbes vivants laissent à faire et sa protéine sur les tours qu'ils ne couvrent pas, et le caillou de tout bulbe est net du bouclier de sa cible (133 ; banc sur J6 : 21 des 341 tours changés, 11 invocations de moins contre des cibles très protégées, 4 de plus quand Kassbi est blessé). Banc de rejeu de la 313 : 0 tour changé sur 341 (J6) et 287 (J5.2). Coût modélisé : 313 +0,15 %, 133 +0,3 % par tour.
+Combats : 12 — 11 victoires, 1 défaites, 0 nuls (92 % de victoires), 0 sans logs.
+Par poireau :
+- Kassbi : 12 combats — 11 victoires, 1 défaites, 0 nuls (92 % de victoires).
+Ops : pic maximal 99 % (combat 55167566), médiane des pics 91 %.
+Ressources : 436 tours joués, 168 sans aucune action payante (39 %), 36 % des PM inutilisés, 1 tours interrompus ou en erreur.
+PT (ligne [History]) : 37 % inutilisés sur 1530 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55167564 (118/245, victoire), 55167566 (23/55, défaite), 55167556 (8/20, victoire), 55167559 (5/16, victoire), 55167555 (1/5, victoire).
+
+Défaites :
+- 55167566 : 18 tours · vs ThePoireauKiller · pic ops 99 %
+
 ## fc4719c — docs(equipe): le subalterne reçoit aussi l'objectif, version J6
 Compte Kassbi, publié le 2026-12-01T09:17:19Z.
 Stratégie : depuis J5.2 : équipe : le chef donne à chaque bulbe et au poireau suiveur l'objectif qui vaut le plus selon ses poids (soin, boost, tir net des boucliers), combiné au profil (ORDER.suivi 1,5 au tour joué, marche vers sa zone ; 308, 312) ; plus de cible imposée au livre d'un allié (302) ; la protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne (311 : protéines sur soi à l'ouverture 6 -> 1 au rejeu). Livre : perte attendue apprise par ennemi pendant le combat, a priori 0,503 seul et 0,252 à deux (116 ; erreur moyenne par ennemi 56,5 -> 50,2 PV sur J3 à J5.1) ; ma perte attendue ne dépasse plus mes PV, la mort étant payée par deathCost (131 : 55154104 T10, double_gun x3 retrouvé) ; la mort d'un bulbe coûte sa valeur restante x 0,24 (risque mesuré), une fois par enchaînement, survie des bulbes SURVIVAL.important (132 : rejeu J5.2, tours vides sur case mortelle 32 -> 12, morts attendues 19,4 -> 14,6, casques sur soi 2 -> 4). Rejeu des nuls de J5.2 : cases de Poireautecteur plus proches de Kassbi blessé 16 -> 23 sur 44. Banc de rejeu sur les états de J5.2 (cumulé depuis bc1df04) : tour 1 de Kassbi changé dans 6 des 280 (2,1 %), 2 sur 198 à mémoire fidèle. Coût modélisé : 116 +2,6 % par tour, 131 +0,8 %, 312 +0,9 % pour Poireautecteur, 302 -159 000 opérations natives par tour de suiveur.
