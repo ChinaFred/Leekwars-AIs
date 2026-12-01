@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 96
+// file version: 97
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookBudget, BookCut } from "./BookBudget.js"
@@ -10,7 +10,9 @@ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import {
 	BulbAid, BulbAlly, BulbFoe, BulbModel, BulbScene, BulbTurn, BulbWorld, SimBulb, SummonOption, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
-import { FIGHT_ONGOING, SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, summonValue } from "./BookSummonValue.js"
+import {
+	FIGHT_ONGOING, LivingBulb, SUMMON_HORIZON, SummonFacts, SummonValue, ValueWeights, bulbWorthOf, livingBulbOf, pebbleNet, summonValue
+} from "./BookSummonValue.js"
 import {
 	BookItem, BookQuery, Boost, CRITICAL_FACTOR, CombatTable, Combo, EMPTY_COMBO, SHAPE, Shield, Stats, criticalChanceOf, selfGain, selfGainOf, selfHurtOf,
 	shapeOf
@@ -970,6 +972,8 @@ interface StateFacts {
 }
 
 const NO_DEAD: readonly number[] = []
+/** Aucune recharge lue : puces prêtes (`livingBulbOf`). */
+const NO_COOLDOWNS: readonly number[] = []
 const NO_SUMMONS: ReadonlyMap<number, readonly number[]> = new Map()
 
 function factsOf(env: BeamEnv, state: SimState): StateFacts {
@@ -2079,12 +2083,13 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * (`chooseSummonCell` : non mortelle, proche d'un ennemi vivant ; danger de ma carte sans les morts de mon tour), mémoïsée par état sur
  * les ennemis VIVANTS. Valeur : moyenne `N_eff × V̄` (`summonValue`, `BookSummonValue.ts`) sur ce que je laisse : mes PV après mon soin
  * (`heal`), les dégâts que j'encaisse par tour (`taken`), ma force boostée ou non, mes dégâts par tour à PT pleins (`SummonEnv.damageAt`)
- * et la présence d'un bulbe vivant, plafonnée par les PV que les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
+ * et mes autres bulbes vivants (`livingOf` : leurs soins attendus et leurs protéines passent d'abord, fiche 133), plafonnée par les PV que
+ * les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
  * (`contactOf` depuis ma case finale), mes tours suivants pondérés comme dans le faisceau
  * relativement à ce tour (`TURN_WEIGHTS`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
  * Caillou (fiche 309) : compté à partir du premier tour du bulbe où un ennemi vivant est à sa portée depuis la case d'invocation
- * (`bulbContactOf`).
+ * (`bulbContactOf`), net des boucliers de sa cible à chacun de ses tours (fiche 133, `pebblesOf`).
  */
 function summonOf(
 	env: BeamEnv, p: Plan, left: number, heal: number, followLeft: number, taken: number
@@ -2134,8 +2139,9 @@ function summonOf(
 	const regained = aimed < 0 ? 0 : regainedPart(state.enemies[aimed]!, lives[aimed]!)
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - Math.min(env.me.maxLife, state.life + heal)), taken, force, boosted, damage: summon.damageAt(force),
-		contact: contactOf(env, state.enemies, lives, from), discount, hasBulb: state.bulbs.length > 0, enemyLife,
-		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {})
+		contact: contactOf(env, state.enemies, lives, from), discount, ...(state.bulbs.length > 0 ? { bulbs: livingOf(state) } : {}), enemyLife,
+		bulbContact: bulbContactOf(option.model, cell, state.enemies, lives, 0), ...(regained > 0 ? { regained } : {}),
+		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, state.enemies[aimed]!.enemy, k) })
 	}
 	const value = summonValue(option.worth, summon.weights, facts)
 	// Prix d'un de ses PV pour mes coups de zone des tours suivants (fiche 128) : sa valeur à l'invocation répartie sur ses PV.
@@ -2143,7 +2149,42 @@ function summonOf(
 	return { chip: option.chip, cell, bulb: { model: option.model, id: -1, cell, cooldowns: [], life: option.model.life, price }, value, facts }
 }
 
-/** Indice de l'ennemi vivant (`lives` > 0) le plus proche de `from` à vol d'oiseau ; -1 sans ennemi vivant. */
+/** Bulbes vivants de `livingOf`, mémoïsés par état simulé : chaque candidat « invoquer » de l'état lit la même liste. */
+const livingMemo = new WeakMap<SimState, readonly LivingBulb[]>()
+
+/**
+ * Mes bulbes de l'état (terrain et invoqués dans l'enchaînement) tels que la valeur d'un bulbe suivant les lit (fiche 133) : ce que vaut
+ * chacun (`bulbWorthOf`, son modèle) et la recharge de sa puce de boost (`SimBulb.cooldowns` ; vides pour un bulbe de l'enchaînement : prête).
+ */
+function livingOf(state: SimState): readonly LivingBulb[] {
+	let living = livingMemo.get(state)
+	if (living === undefined) livingMemo.set(state, living = state.bulbs.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns)))
+	return living
+}
+
+/** Cailloux nets de `pebblesOf` par recherche, modèle de bulbe puis (ennemi, mon tour) : les boucliers d'un tour ne dépendent pas de l'état. */
+const pebblesMemo = new WeakMap<BeamEnv, Map<BulbModel, Map<number, readonly number[]>>>()
+
+/**
+ * Caillou du bulbe `model` sur l'ennemi `enemy` à chacun de ses tours k = 0 à R − 1 (fiche 133, `pebbleNet`) : il joue juste après mon tour
+ * `at` + k, face aux boucliers de ce tour (`enemyShieldAt`, fiche 118), comme mes bulbes du terrain (`sceneOf` ; sans mes vulnérabilités posées).
+ */
+function pebblesOf(env: BeamEnv, model: BulbModel, enemy: Entity, at: number): readonly number[] {
+	let byModel = pebblesMemo.get(env)
+	if (byModel === undefined) pebblesMemo.set(env, byModel = new Map())
+	let byTarget = byModel.get(model)
+	if (byTarget === undefined) byModel.set(model, byTarget = new Map())
+	const key = (enemy.id ?? 0) * 64 + at
+	let pebbles = byTarget.get(key)
+	if (pebbles === undefined) {
+		const read: number[] = []
+		for (let k = 0; k < SUMMON_HORIZON; k++) read.push(pebbleNet(model, enemyShieldAt(env, enemy, at + k)))
+		byTarget.set(key, pebbles = read)
+	}
+	return pebbles
+}
+
+/** Indice de l'ennemi vivant (`lives`) le plus proche de `from` à vol d'oiseau ; -1 sans ennemi vivant. */
 function nearestIdx(enemies: readonly SimEnemy[], lives: readonly number[], from: Cell): number {
 	let best = -1
 	let distance = Number.POSITIVE_INFINITY
@@ -3512,7 +3553,9 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
  * Valeur d'une invocation future de chaque puce d'invocation (`env.summon.options`, même rang), pour le crédit au-delà de l'horizon
  * (`nextSummonCredit`, fiche 124) : la valeur moyenne d'un bulbe (`summonValue`) sur l'état du tour réel, mes bonus tombés (force de base,
  * non boostée), dégâts encaissés lus sur ma case (perte attendue, au plus mes PV : fiche 131), contact depuis elle (caillou : `bulbContactOf`,
- * la case d'invocation à la portée de la puce). La même pour tout enchaînement. Vide sans puce d'invocation ni place d'équipe.
+ * la case d'invocation à la portée de la puce), mes bulbes du tour réel avant lui (fiche 133 ; leur protéine lue prête : leurs recharges au tour,
+ * inconnu, de cette invocation ne sont pas celles d'aujourd'hui) et son caillou net des boucliers de l'ennemi le plus proche. La même pour
+ * tout enchaînement. Vide sans puce d'invocation ni place d'équipe.
  */
 function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const summon = env.summon
@@ -3524,12 +3567,15 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - root.life),
 		taken: Math.min(root.life, env.objective.expectedLoss(env.dangerAt(root.cell, 0, root.enemies), env.lossRateAt?.(root.cell, 0, root.enemies, NO_DEAD))), force,
-		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell), hasBulb: root.bulbs.length > 0,
-		enemyLife
+		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell),
+		...(root.bulbs.length > 0 ? { bulbs: root.bulbs.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), NO_COOLDOWNS)) } : {}), enemyLife
 	}
+	// Caillou net des boucliers de l'ennemi vivant le plus proche de ma case (fiche 133), à partir du tour réel.
+	const aimed = nearestIdx(root.enemies, lives, root.cell)
 	// Contact du caillou (fiche 309) depuis ma case, la case d'invocation au plus à la portée de la puce plus près.
 	return summon.options.map((option) => summonValue(option.worth, summon.weights, {
-		...facts, bulbContact: bulbContactOf(option.model, root.cell, root.enemies, lives, option.chip.maxRange)
+		...facts, bulbContact: bulbContactOf(option.model, root.cell, root.enemies, lives, option.chip.maxRange),
+		...(aimed < 0 ? {} : { pebbles: pebblesOf(env, option.model, root.enemies[aimed]!.enemy, 0) })
 	}).total)
 }
 
@@ -3556,17 +3602,17 @@ function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnSte
 }
 
 /**
- * Valeur du bulbe invoqué dans l'enchaînement corrigée par l'étape `step` du tour simulé `k` (fiche 124). Une étape qui invoque le premier
- * bulbe, ma force non boostée, ouvre la correction (valeur de l'étape, aucun gain relu). Ensuite, tant qu'un lancer de sa protéine peut
- * couvrir le tour (avant R − 1 + cover tours après l'invocation), son gain sur cette étape (`proteinGain`) remplace celui du modèle de
- * contact : la valeur est relue (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`). Un bulbe qui n'est pas le
- * premier, ou ma force déjà boostée, n'a pas de protéine : rien à corriger.
+ * Valeur du bulbe invoqué dans l'enchaînement corrigée par l'étape `step` du tour simulé `k` (fiche 124). Une étape qui invoque un bulbe à
+ * protéine, ma force non boostée, ouvre la correction (valeur de l'étape, aucun gain relu) ; un bulbe suivant aussi (fiche 133 : sa protéine
+ * vaut les tours que celle de mes bulbes vivants ne couvre pas). Ensuite, tant qu'un lancer de sa protéine peut couvrir le tour (avant
+ * R − 1 + cover tours après l'invocation), son gain sur cette étape (`proteinGain`) remplace celui du modèle de contact : la valeur est relue
+ * (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`). Ma force déjà boostée : pas de protéine, rien à corriger.
  */
 function summonCredit(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): { credit?: SummonCredit; delta: number } {
 	const credit = node.summoned
 	if (credit === undefined) {
 		const summon = step.summon
-		const opens = summon !== null && !summon.facts.hasBulb && !summon.facts.boosted && step.plan.summon!.option.worth.boost > 0
+		const opens = summon !== null && !summon.facts.boosted && step.plan.summon!.option.worth.boost > 0
 		return opens ? { credit: { at: k, planned: [], value: summon.value }, delta: 0 } : { delta: 0 }
 	}
 	const origin = node.steps[credit.at]!

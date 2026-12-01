@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { BoostItem, boostItemsOf, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
-import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bookItemOf, criticalChanceOf, criticalFactorOf, shapeOf } from "./CombatBook.js"
+import { BookItem, CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, Shield, bookItemOf, criticalChanceOf, shapeOf } from "./CombatBook.js"
 
 /**
  * Le bulbe dans le faisceau du livre : son modèle (données officielles), le tour simulé d'un bulbe DÉJÀ sur le terrain (une évaluation
@@ -50,9 +50,7 @@ export interface BulbModel {
 	readonly aids: readonly BulbAid[]
 	readonly strength: number
 	readonly magic: number
-	/** Facteur des critiques espérés sur ses dégâts BRUTS (agilité du bulbe, `criticalFactorOf`) : valeur d'un caillou (`BookSummonValue.ts`). */
-	readonly critical: number
-	/** Chance de critique (`criticalChanceOf`) : dans la table de ses tirs, avant les boucliers de la cible (moteur `EffectDamage`). */
+	/** Chance de critique (`criticalChanceOf`) : dans la table de ses tirs et son caillou net (`pebbleNet`), avant les boucliers de la cible (moteur `EffectDamage`). */
 	readonly criticalChance: number
 	readonly tp: number
 	readonly mp: number
@@ -86,7 +84,7 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 	}
 	return {
 		name, book: new CombatBook(items, Math.max(1, stats.tp)), chips: refs, aids: aids.map((aid, i) => ({ ...aid, slot: refs.length + i })),
-		strength: stats.strength, magic: stats.magic, critical: criticalFactorOf(stats.agility), criticalChance: criticalChanceOf(stats.agility), tp: stats.tp, mp: stats.mp, life: stats.life,
+		strength: stats.strength, magic: stats.magic, criticalChance: criticalChanceOf(stats.agility), tp: stats.tp, mp: stats.mp, life: stats.life,
 		tables: new Map()
 	}
 }

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-01 — Bulbes : un bulbe suivant vaut le soin que les vivants laissent et sa protéine hors de leurs tours ; caillou net du bouclier ; J6 rejoué : 11 invocations de moins, 4 de plus (133).
 - 2026-12-01 — Bulbes : un tour mortel coûte ce que le bulbe vaut encore × 0,24 (risque mesuré), une fois par enchaînement ; J5.2 rejoué : fins vides sur case mortelle 32 -> 12 (fiche 132).
 - 2026-12-01 — Livre : ma perte attendue ne dépasse plus mes PV, la mort se paie à part ; 55154104 T10 : Kassbi tire double_gun ×3 au lieu de fuir sans tirer (fiche 131).
 - 2026-12-01 — Équipe : Poireautecteur reçoit aussi l'objectif qui vaut le plus (soin, ou tir net des boucliers) ; 55154146 T22 : il va vers Kassbi blessé ; J5.2 rejoué : 16 -> 23 sur 44 (fiche 312).
@@ -51,7 +52,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : les bottes prêtes de l'ennemi élargissent ses cases de tir ; un corps allié qu'il tue d'abord ne bouche plus sa vue ni son chemin (fiche 210).
 - 2026-11-30 — Livre : PV du tour simulé suivant moins 0,8 du danger exposé (J2 : 0,82) au lieu de 0,5 ; journal : part du danger de chaque ennemi sur la case retenue.
 - 2026-11-30 — Livre : une seule fonction de perte attendue (0,5 × danger exposé) ; le poids `defense` devient le prix d'un PV perdu (valeurs doublées, même comportement).
-- 2026-11-30 — Tour : après 3 tours passifs, le livre joue toujours ; l'approche passive, qui marchait sans un PT à sa place, est retirée.
+- 2026-11-30 — Tour : après 3 tours passifs, le livre joue toujours (approche passive retirée) ; Livre : sous 50 % de PV, les boosts redeviennent candidats, jugés par le score.
 - 2026-11-30 — Livre : le progrès d'un tour sans tir se compte en pas de marche vers la zone de tir, plus à vol d'oiseau vers l'ennemi (contourner un mur avance).
 - 2026-11-30 — Livre : au tour 1, un éclaireur (l'avance sans tir la plus longue) est développé en plus des 5 plans : une approche par le danger qui tire au tour 2 est jugée.
 - 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).
@@ -66,7 +67,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : la case qu'un ennemi quitte pour tirer ne bloque plus sa vue (recul en couloir) ; son laser touche toute sa ligne, à travers les corps, seul un obstacle l'arrête.
 - 2026-11-30 — Livre : le bonus de force qu'une arme pose sur son lanceur (épée large : +40 par tir) compte pour les tirs suivants et le tour suivant.
 - 2026-11-30 — Livre : après avoir achevé une cible, la suite sur l'ennemi suivant garde un item tiré tant qu'il lui reste des lancers (une étincelle qui tue un bulbe sert encore sur le poireau).
-- 2026-11-30 — Livre : sous 50 % de PV, les boosts de force, PT, agilité et PM redeviennent candidats ; le score les juge, plus un seuil.
 - 2026-11-30 — Carte de danger : un poison ne compte que son tick d'avant mon prochain tour ; le livre retire les ticks suivants de mes PV simulés, sauf si leur lanceur est tué.
 - 2026-11-30 — Carte de danger : poison des armes mixtes et des armes de poison, puissance de l'ennemi ; force et magie négatives à 0 ; seuls les effets qui m'atteignent comptent.
 - 2026-11-30 — Carte de danger : la vulnérabilité que pose l'ennemi (fusil à pompe, neutrino, shuriken) relève ses coups suivants, au meilleur ordre ; le livre lit un bouclier négatif de la cible.

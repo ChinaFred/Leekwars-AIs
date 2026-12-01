@@ -4,7 +4,7 @@ import test from "node:test"
 // Valeur MOYENNE d'un bulbe invoqué (`BookSummonValue.ts`) : `N_eff × V̄`, sans jouer le tour du bulbe. Les constantes (survie, taux de
 // comportement, horizon) sont des mesures d'archive et un choix de politique, à recalibrer : les attendus sont écrits avec elles.
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
-const { BULB_BEHAVIOR, BULB_SURVIVAL, SUMMON_HORIZON, bulbWorthOf, effectiveBulbTurns, summonValue, valueWeights } =
+const { BULB_BEHAVIOR, BULB_SURVIVAL, SUMMON_HORIZON, bulbWorthOf, effectiveBulbTurns, livingBulbOf, pebbleNet, summonValue, valueWeights } =
 	await import("../dist/Classes/Plannification/BookSummonValue.js")
 const { bulbModelOf, chooseSummonCell } = await import("../dist/Classes/Plannification/BookSummon.js")
 const { DEFAULT_PLAN_WEIGHTS, OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
@@ -20,10 +20,14 @@ const kit = () => [
 const puny = () => chip(73, "puny_bulb", 6, 4, [feature(14, 1, 1)], {
 	minRange: 1, maxRange: 3, needsLos: true, bulbChips: kit(), bulbStats: { 0: [50, 300], 1: [4, 7], 2: [3, 5], 3: [0, 100], 4: [0, 100], 6: [0, 100], 12: [0, 100], 13: [0, 0] }
 })
-const worth = bulbWorthOf(bulbModelOf(puny(), 49))
+const model = bulbModelOf(puny(), 49)
+const worth = bulbWorthOf(model)
 const weights = valueWeights(objectiveOf(DEFAULT_PLAN_WEIGHTS))
 // Moi intact, sans exposition, force 160 non boostée, 78 de dégâts par tour à PT pleins, pas de bulbe.
-const facts = { missing: 0, taken: 0, force: 160, boosted: false, damage: 78, hasBulb: false }
+const facts = { missing: 0, taken: 0, force: 160, boosted: false, damage: 78 }
+// Un autre bulbe chétif vivant (fiche 133) : ses recharges (`SimBulb.cooldowns` : caillou, bandage, protéine ; le casque, sur lui seul, n'est
+// pas modélisé), protéine prête à son prochain tour par défaut (0).
+const living = (protein = 0) => livingBulbOf(worth, [0, 0, protein])
 const turns = effectiveBulbTurns()
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message ?? ""} ${actual} != ${expected}`)
 
@@ -134,7 +138,7 @@ test("decoy (fiche 124): a bulb diverts 5.8 % of the damage I take per turn, nev
 		"over the turns of the bulb, on top of the rest of its value")
 	assert.ok(exposed.decoy <= 200 && turns * exposed.decoy <= 200, "never more than the danger of my cell")
 	assert.equal(at({}).decoy, 0, "nothing exposed: nothing to divert")
-	assert.equal(at({ taken: 100, hasBulb: true }).decoy, 0, "a bulb already alive: it is already the decoy")
+	assert.equal(at({ taken: 100, bulbs: [living()] }).decoy, 0, "a bulb already alive: it is already the decoy")
 	assert.equal(summonValue(worth, { attack: 1, selfHeal: 0.5 }, { ...facts, taken: 100 }).decoy, 0, "weights without a defense price: 0")
 })
 
@@ -151,7 +155,8 @@ test("pebble net of the enemy heal (fiche 124): the regained HP left after my tu
 // 7 bulbes vivants (seul le caillou compte), ennemi hors d'atteinte pendant tout l'horizon (4 tours de bulbe) : 0. Avant : 0,13 × 20,98 =
 // 2,73 par tour de bulbe, 8,6 sur l'horizon (combat 55129193 : 8 bulbes, aucun ennemi à portée de toute leur vie, 8,8 chacun).
 test("pebble (fiche 309): it counts from the first bulb turn with an enemy in reach; out of reach over the horizon, 0", () => {
-	const crowd = { ...facts, hasBulb: true }
+	// Un bulbe vivant à protéine prête, au contact : il me couvre (fiche 133), le candidat ne vaut que son caillou.
+	const crowd = { ...facts, bulbs: [living()] }
 	const pebbleOf = (bulbContact) => summonValue(worth, weights, { ...crowd, ...(bulbContact === undefined ? {} : { bulbContact }) })
 	const full = BULB_BEHAVIOR.pebble * worth.pebble
 	for (const far of [4, 5, Number.POSITIVE_INFINITY]) {
@@ -186,14 +191,87 @@ test("heal: never beyond what I miss (plus the damage I take): intact, the heal 
 	assert.ok(heal({ missing: 10 }) < heal({ missing: 40 }) && heal({ missing: 40 }) <= heal({ missing: 400 }))
 })
 
-test("diminishing returns: with a bulb already alive, only the pebble remains (one protein, heal capped by what I miss)", () => {
+// Fiche 133 (réécrit : avant, avec un bulbe vivant, soin et protéine valaient 0 et il restait le caillou). Rendements décroissants sans double
+// compte : le soin d'un bulbe suivant vaut le besoin que les bulbes vivants laissent, sa protéine les tours que la leur ne couvre pas.
+// J4 à J6 (243 invocations, ligne `chosen` et `fight.json`, script hors dépôt) : 55 bulbes suivants prévus à 7,7 points (caillou seul) ont
+// soigné Kassbi de 83 PV en moyenne et lancé 0,77 protéine.
+test("diminishing returns (fiche 133): the next bulb heals what the living bulbs leave, its protein the turns theirs does not cover", () => {
 	const wounded = { ...facts, missing: 120, taken: 20 }
 	const first = summonValue(worth, weights, wounded)
-	const second = summonValue(worth, weights, { ...wounded, hasBulb: true })
+	const second = summonValue(worth, weights, { ...wounded, bulbs: [living()] })
+	// Besoin par tour de bulbe : 120 / N_eff + 20 = 58,2 ; le bulbe vivant en prend 0,48 × 29,58 = 14,2 ; il en reste 44, plus qu'un bandage.
 	assert.ok(first.heal > 0 && first.boost > 0)
-	assert.deepEqual([second.heal, second.boost], [0, 0])
-	near(second.total, turns * weights.attack * BULB_BEHAVIOR.pebble * worth.pebble)
+	near(second.heal, first.heal, "the need left is more than a bandage: the same heal")
+	assert.equal(second.boost, 0, "the living bulb casts its protein now and on every cycle: my turns 1, 2, 4 and 5 are covered")
+	assert.equal(second.decoy, 0, "the living bulb is already the decoy")
 	assert.ok(second.total < first.total, "the second candidate is worth less than the first")
+	// Petit besoin (30 manquants, rien d'exposé) : 30 / N_eff = 9,55 ; le bulbe vivant en prend 0,48 × 9,55, le suivant 0,48 × le reste.
+	const need = 30 / turns
+	const small = summonValue(worth, weights, { ...facts, missing: 30, bulbs: [living()] })
+	near(small.heal, weights.selfHeal * BULB_BEHAVIOR.heal * (need - BULB_BEHAVIOR.heal * need))
+	// Aucun double compte : les soins attendus de tous les bulbes ne dépassent jamais le besoin.
+	for (const missing of [0, 30, 120, 500]) for (const taken of [0, 20, 100]) for (const count of [1, 2, 5]) {
+		const bulbs = Array.from({ length: count }, () => living())
+		let expected = 0
+		let left = missing / turns + taken
+		for (const _ of bulbs) { const each = BULB_BEHAVIOR.heal * Math.min(worth.heal, left); expected += each; left -= each }
+		const next = summonValue(worth, weights, { ...facts, missing, taken, bulbs }).heal / weights.selfHeal
+		assert.ok(expected + next <= missing / turns + taken + 1e-9, `missing ${missing}, taken ${taken}, ${count} bulbs: ${expected} + ${next}`)
+	}
+})
+
+// Fiche 133, étape 4 : Kassbi perd environ 100 PV par tour (perte attendue de sa case), un bulbe vivant : le bulbe suivant a un terme de soin.
+test("next bulb (fiche 133): I lose about 100 HP a turn with a bulb already alive: its heal term is positive", () => {
+	const heal = (count) => summonValue(worth, weights, { ...facts, taken: 100, bulbs: Array.from({ length: count }, () => living()) }).heal
+	const full = weights.selfHeal * BULB_BEHAVIOR.heal * worth.heal
+	near(heal(1), full, "100 - 0.48 x 29.58 = 85.8 left: a whole bandage")
+	near(heal(5), weights.selfHeal * BULB_BEHAVIOR.heal * (100 - 5 * BULB_BEHAVIOR.heal * worth.heal), "five bulbs alive: 29.0 left")
+	assert.ok(heal(1) > 0 && heal(5) < heal(1))
+})
+
+// Fiche 133 : la protéine d'un bulbe vivant me couvre à son premier tour prêt, au plus tôt la veille de mon premier tir, puis à chaque cycle
+// (3 tours, durée 2). Le bulbe suivant joue avant lui : il ne lance pas la sienne quand je suis déjà boosté, et un tour couvert ne gagne rien.
+test("next bulb protein (fiche 133): nothing on a turn a living bulb covers; on cooldown, the turns before; no protein in its kit, all", () => {
+	const shot = BULB_BEHAVIOR.boost * facts.damage * worth.boost / (100 + facts.force)
+	const boostOf = (extra) => summonValue(worth, weights, { ...facts, ...extra }).boost
+	near(boostOf({}), 2 * shot, "alone: my next 2 turns")
+	assert.equal(boostOf({ bulbs: [living(0)] }), 0, "ready: it casts it on the same turn (my turns 1-2, then 4-5)")
+	near(boostOf({ bulbs: [living(2)] }), 2 * shot, "ready on its 3rd turn (my turns 3-4): mine covers my turns 1 and 2")
+	near(boostOf({ bulbs: [living(1)] }), shot, "ready on its 2nd turn (my turns 2-3): mine gains my turn 1 only")
+	// Premier tir à mon 4e tour : le bulbe vivant la lance la veille (son 4e tour, mes tours 4 et 5) ; le suivant n'a plus de tour utile.
+	assert.equal(boostOf({ contact: 4, bulbs: [living(0)] }), 0, "far: the living bulb casts it the turn before my first shot")
+	const noProtein = bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: [kit()[1], kit()[2]] }, 49))
+	near(boostOf({ bulbs: [livingBulbOf(noProtein, [0, 0])] }), 2 * shot, "a living bulb without protein covers nothing")
+	assert.equal(boostOf({ boosted: true, bulbs: [living(2)] }), 0, "my strength already boosted: no protein, as before")
+})
+
+// Fiche 133, étape 4 : le caillou est net du bouclier de sa cible, comme mes tirs (`itemNet` : jet uniforme × force × critique, puis boucliers
+// par coup, plancher 0). J6 : 42 des 45 invocations au caillou seul visaient une cible sous un bouclier absolu d'au moins 21 (BulbiwanKenobi 59).
+test("pebble net of the target's shield (fiche 133): one cast like my shots; 0 under an absolute shield of 59", () => {
+	near(pebbleNet(model, { relative: 0, absolute: 0 }), worth.pebble, "no shield: the raw pebble")
+	assert.equal(worth.pebble.toFixed(2), "20.98", "18 x 1.16 x 1.0048, as before")
+	assert.equal(pebbleNet(model, { relative: 0, absolute: 59 }), 0, "its best hit, 34 x 1.16 x 1.3 = 51.3, is under 59")
+	const floor = (low, high, shield) => (high - shield) ** 2 / (2 * (high - low))
+	const at21 = 0.984 * floor(2 * 1.16, 34 * 1.16, 21) + 0.016 * floor(2 * 1.16 * 1.3, 34 * 1.16 * 1.3, 21)
+	near(pebbleNet(model, { relative: 0, absolute: 21 }), at21, "absolute 21: the floor is taken on the roll")
+	assert.equal(at21.toFixed(2), "4.66")
+	near(pebbleNet(model, { relative: 50, absolute: 0 }), worth.pebble / 2, "relative 50 %")
+	// Valeur : le caillou de chacun de ses tours, net du bouclier de sa cible à ce tour (`pebbles`).
+	const valueOf = (pebbles) => summonValue(worth, weights, { ...facts, pebbles })
+	assert.equal(valueOf([0, 0, 0, 0]).pebble, 0, "a shield of 59 on all its turns: no pebble")
+	near(valueOf([at21, at21, at21, at21]).pebble, weights.attack * BULB_BEHAVIOR.pebble * at21)
+	near(valueOf([0, worth.pebble, worth.pebble, worth.pebble]).pebble,
+		weights.attack * BULB_BEHAVIOR.pebble * worth.pebble * (BULB_SURVIVAL[1] + BULB_SURVIVAL[2] + BULB_SURVIVAL[3]) / turns, "the shield falls after its 1st turn")
+	near(valueOf(undefined).pebble, weights.attack * BULB_BEHAVIOR.pebble * worth.pebble, "no target read: the raw pebble")
+})
+
+// Fiche 133, garde : sans autre bulbe vivant, la valeur d'avant (relevée sur le build 3f53290).
+test("first bulb (fiche 133, guard): no other bulb alive, the value of before", () => {
+	const at = (extra) => summonValue(worth, weights, { ...facts, ...extra })
+	assert.equal(at({}).total.toFixed(6), "24.361018")
+	assert.equal(at({ missing: 120, taken: 20 }).total.toFixed(6), "42.864410")
+	assert.equal(at({ missing: 300, taken: 100, contact: 3, regained: 5, bulbContact: 1, enemyLife: 40 }).total.toFixed(6), "47.787299")
+	assert.deepEqual(at({ bulbs: [] }), at({}), "an empty list: the first bulb")
 })
 
 // Fiche 108 : le caillou et la protéine ne peuvent pas faire perdre aux ennemis plus de PV qu'il ne leur en reste après mon tour. Avant :
@@ -216,7 +294,7 @@ test("enemy HP left: the damage terms never exceed what the living enemies can s
 	assert.ok(at(0, wounded).decoy > 0 && at(0, wounded).decoy === at(600, wounded).decoy, "the decoy does not read the enemy HP")
 	near(at(600, wounded).total, summonValue(worth, weights, { ...facts, ...wounded }).total)
 	// Jamais au-dessus de la valeur d'aujourd'hui, jamais croissante quand les PV ennemis baissent.
-	for (const extra of [{}, wounded, { boosted: true }, { hasBulb: true }]) {
+	for (const extra of [{}, wounded, { boosted: true }, { bulbs: [living()] }]) {
 		const free = summonValue(worth, weights, { ...facts, ...extra }).total
 		let previous = Infinity
 		for (const life of [1000, 100, 30, 24, 20, 12, 8, 5, 2, 1, 0]) {
