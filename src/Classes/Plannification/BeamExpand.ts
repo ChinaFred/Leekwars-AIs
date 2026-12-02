@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 9
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -10,8 +10,8 @@ import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, castsAny, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, nearestAlive, shieldedExposure, signatureOf, stateDanger,
-	stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
+	blowOf, castsAny, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
 import { allyAidsOf, boostVariants, prepareVariants } from "./BeamVariants.js"
@@ -63,7 +63,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const alive = state.enemies.filter((enemy) => enemy.life > 0)
 	const facts = factsOf(env, state)
 	// PV manquants au début du tour : plafond du vol de vie des lectures (`ClassRead.heal`) ; crédité, au plus `unhealed` (fiche 130, `stepOf`).
-	const missing = Math.max(0, env.me.maxLife - state.life)
+	const missing = Math.max(0, maxLifeOf(env, state) - state.life)
 	const creditable = unhealedOf(env, state)
 	const startNearest = nearestAlive(state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers les zones de l'état, pesés par leur valeur (`walkOf`, `progressOf`).
@@ -138,6 +138,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const sparing = hurting !== 0 || harmful.some((bits) => bits !== 0)
 	/** Lecture sur l'ennemi `enemyIdx` qui me blesse (`hurtsMe`) ou dont un item de zone touche une entité amie (`harmful`). */
 	const harms = (combo: Combo, enemyIdx: number): boolean => (hurting !== 0 && hurtsMe(env, combo)) || castsAny(combo, harmful[enemyIdx]!)
+	// Items qui entravent leur cible (fiche 143, `BookItem.shackles`) : le danger de la phase adverse dépend du combo, noté par son étape (`stepOf`).
+	const binding = book.shackling
+	const binds = (combo: Combo): boolean => castsAny(combo, binding)
 	/**
 	 * Combos de rechange d'une lecture qui me blesse ou touche une entité amie : la table donne le plus de dégâts, le score retire ce que je
 	 * m'inflige et ce que je leur inflige (et un tour où mes tirs me tuent est mortel). Sont aussi examinés : les combos qui blessent à moins de
@@ -194,8 +197,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// allié, valeur > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et
 	// soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée
 	// par sa survie, `AllySupport.ts`).
-	const allyOptions: AllyAid[] = k === 0 && env.allies !== undefined && env.allies.length > 0
-		? allyAidsOf(env.catalog, env.allies, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
+	const aidTargets = env.aidTargets ?? env.allies
+	const allyOptions: AllyAid[] = k === 0 && aidTargets !== undefined && aidTargets.length > 0
+		? allyAidsOf(env.catalog, aidTargets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
 			() => true)
 		: []
 	const allyGroups = new Map<string, Group>()
@@ -357,7 +361,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					} else if (played && (read.won || read.damage === 0)) {
 						noteDirect(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
-					} else if (wounds) {
+					} else if (wounds || (binding !== 0 && shot && binds(read.combo))) {
 						noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
 					} else {
@@ -526,7 +530,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (followGroup.stay === null || betterStep(step, followGroup.stay) < 0) followGroup.stay = step
 							continue
 						}
-						const harmed = sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))
+						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo)))
 						if (harmed || (played && (followRead.won || followRead.damage === 0))) {
 							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view ??= viewOf(cell, danger, nearest, progress),
 								followGroup.name)

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 5
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -153,6 +153,8 @@ export interface ThreatEnemy {
 	readonly magic?: number
 	/** Puissance de l'ennemi à son prochain tour (× (1 + puissance / 100) sur ses dégâts et son poison, `threatCandidate`) ; absente = 0. */
 	readonly power?: number
+	/** Sagesse de l'ennemi : soin que ses tirs me rendent (b_laser, `ShotCandidate.heal`, fiche 142) ; absente = 0. */
+	readonly wisdom?: number
 	/**
 	 * PV courants de l'ennemi : ses dégâts selon les PV (`LIFE_DAMAGE`, `threatCandidate`) en dépendent ; absents = 0. Majorant tant qu'il
 	 * ne se soigne pas avant de tirer (ses poisons et ses dégâts sur lui-même ne font que les baisser).
@@ -253,11 +255,16 @@ export interface FriendHit {
 /**
  * Ce que le livre lit d'une part d'un ennemi (`KnownDanger.parts`) : une part de la carte (`EnemyThreat`), ou sa capacité contre une case
  * à une distance donnée (`ThreatMap.reachOf`), sans case de tir. `hit`, `mpGain` et `killed` la font relire à PT réduits (`withFewerTp`).
+ * Arme, tirs et puces du plan (absents : inconnus, carte faite à la main) : ses entraves sur moi (fiche 143, `BeamShackle.enemyShacklesOn`).
  */
-export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey">
+export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey"> &
+	Partial<Pick<EnemyThreat, "weapon" | "weaponShots" | "chips">>
 
-/** Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`) ; null : aucun dégât. */
-export type EnemyReach = (distance: number) => EnemyPart | null
+/**
+ * Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`), avec `less` PM de moins (entrave,
+ * fiche 143 ; défaut 0) ; null : aucun dégât.
+ */
+export type EnemyReach = (distance: number, less?: number) => EnemyPart | null
 
 /** Une case que je peux atteindre, avec son danger. */
 export interface ThreatCell {

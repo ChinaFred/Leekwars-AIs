@@ -1,25 +1,29 @@
 // @version:5.8
-// file version: 14
+// file version: 18
+import { SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
+import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, isAgilityBoostType, isMpBoostType, isResistanceBoostType, isStrengthBoostType, isTpBoostType,
-	isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns, shieldTurnsOf, strengthBoostOf,
-	strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, resistanceBoostOf,
+	resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
+import { signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
 import { CombatBook } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
 /**
- * Boost actif sur moi : `turns` = tours restants, le tour courant compte (1 = dernier tour). `item` : arme (indice dans `book.items`) dont
- * les tirs simulés ont posé ce bonus de force (`BookItem.self`, `nextState`) ; ce n'est pas une puce de boost déjà lancée (le moteur cumule
- * les effets d'items différents). Absent : puce de boost, bulbe, ou effet lu au tour réel (`catalogFor`).
+ * Boost actif sur moi, ou entrave (`value` < 0, fiche 143 : lue au tour réel, `catalogFor`, ou attendue d'un ennemi) : `turns` = tours restants,
+ * le tour courant compte (1 = dernier tour). `item` : arme (indice dans `book.items`) dont les tirs simulés ont posé ce bonus de force
+ * (`BookItem.self`, `nextState`) ; ce n'est pas une puce de boost déjà lancée (le moteur cumule les effets d'items différents). Absent : puce de
+ * boost, bulbe, ou effet lu au tour réel (`catalogFor`). Une entrave n'est pas un boost actif : elle n'empêche pas d'en lancer un.
  */
 export interface Buff {
 	readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom"; readonly value: number; readonly turns: number; readonly item?: number
 }
 
 /**
- * Bouclier actif sur moi : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
+ * Bouclier actif sur moi (négatif : vulnérabilité, fiche 143) : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
  * tours restants (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit). `item` :
  * identifiant de la puce qui l'a posé (relance : `SupportItem.stacks`) ; absent : inconnu, jamais remplacé.
  */
@@ -28,24 +32,24 @@ export interface ShieldBuff { readonly absolute: number; readonly relative: numb
 export interface BoostItem {
 	readonly chip: Chip
 	readonly stat: Buff["stat"]
-	/** Force, PT ou PM (par tour d'effet, entiers) ou agilité ajoutés. */
+	/** Force, PT ou PM (par tour d'effet, entiers : PT arrondis comme le moteur, PM tronqués) ou agilité ajoutés. */
 	readonly gain: number
 	/** Durée de l'effet en tours, le tour du lancer compris : PARAMÈTRE non vérifié en combat (`docs/strategies.md`, « Limites connues »). */
 	readonly turns: number
 	readonly cost: number
 }
 
-export interface SupportItem {
+/**
+ * Puce de soutien lancée sur moi (`supportOf`) : sa lecture de BASE sur moi (`ItemCare.CareBase` : soin, soin sur la durée, vie max, boucliers),
+ * relue aux statistiques du tour simulé (`ItemCare.careAt` : sagesse et résistance boostées, Connaissance, Solidification ; critique espéré).
+ */
+export interface SupportItem extends CareBase {
 	readonly chip: Chip
 	readonly cost: number
-	/** Soin moyen de BASE : × (1 + sagesse / 100) au moment du tour simulé (la sagesse peut être boostée, Connaissance). */
-	readonly heal: number
-	/** Bouclier absolu moyen de BASE : × (1 + résistance / 100) au moment du tour simulé (Solidification). */
-	readonly absolute: number
-	readonly relative: number
-	/** Durée du bouclier en tours, le tour du lancer compris (1 sans durée). */
-	readonly turns: number
+	/** Soin rendu au lancer (`heal`, `rawHeal`) : rien à rendre à PV pleins. */
 	readonly heals: boolean
+	/** Soin sur la durée ou vie max (`ticks`, `vitality`, `nova`) : vaut aussi à PV pleins (`BeamVariants.supportSubsets`). */
+	readonly lasting: boolean
 	readonly shields: boolean
 	/**
 	 * Relance pendant son effet (moteur `Effect.createEffect`) : cumulable (`STACKABLE` sur ses effets de bouclier), le nouveau bouclier
@@ -56,48 +60,125 @@ export interface SupportItem {
 	readonly locked: boolean
 }
 
+/**
+ * Ce qu'une puce apporte à un allié autre que moi, lancée sur sa case : soin pur de BASE (sagesse et agilité à 0, 0 : aucun, `pureCareOf`), sa
+ * lecture (`care`, relue à la sagesse et l'agilité du tour : `ItemCare.healAt`) et boosts.
+ */
+export interface AidReach { readonly heal: number; readonly care: CareBase; readonly boosts: readonly BoostItem[] }
+
+/**
+ * Puce lançable sur un allié (fiche 141) : ce qu'elle apporte à un poireau allié (`leek`) et à une invocation alliée (`summon`), effets qui
+ * les atteignent seuls (`ItemReach.allyBits`). Légalité depuis ma case : `BeamWalk.canCastFrom`.
+ */
+export interface AidItem { readonly chip: Chip; readonly cost: number; readonly leek: AidReach; readonly summon: AidReach }
+
+/**
+ * Boost réservé aux invocations (fiche 141) : la puce apporte un boost à une invocation alliée et rien à un poireau allié (Férocité, Fouet :
+ * cibles 22). Seuls ceux-là vont sur mes bulbes ; un boost qu'un poireau peut aussi recevoir (protéine) n'y va pas (question à l'éleveur).
+ */
+export function reservedForSummons(aid: AidItem): boolean {
+	return aid.summon.boosts.length > 0 && aid.leek.boosts.length === 0 && aid.leek.heal === 0
+}
+
 export interface Catalog {
 	readonly book: CombatBook
 	/** Toutes mes puces (sans doublon) : l'indice sert aux tableaux de cooldowns. */
 	readonly chips: readonly Chip[]
 	readonly chipIndex: ReadonlyMap<Chip, number>
+	/** Boosts et soutiens sur moi : lancés sur ma case (`castsOnSelf`), effets qui m'atteignent seuls (`ItemReach.selfBits`). */
 	readonly boosts: readonly BoostItem[]
 	readonly supports: readonly SupportItem[]
+	/** Mes puces de soin pur ou de boost lançables sur un allié (`AidItem`). */
+	readonly aids: readonly AidItem[]
 	/** Statistiques SANS les boosts actifs, et les boosts actifs à part (ils expirent). */
 	readonly base: {
 		readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number
 		readonly resistance: number; readonly wisdom: number
+		/** Science (nova vitalité de mes soutiens, `ItemCare.careAt`) : aucun boost ne la change dans le livre. */
+		readonly science: number
 	}
 	readonly buffs: readonly Buff[]
 	/** Boucliers déjà actifs au début du tour. */
 	readonly shields: readonly ShieldBuff[]
 }
 
-function featureMean(chip: Chip, type: number): number {
-	let value = 0
-	for (const feature of chip.features) if (feature.type === type) value += (feature.minValue + feature.maxValue) / 2
-	return Math.max(0, value)
+/**
+ * Boosts d'une puce lancée par un lanceur de science `science` sur une entité de bits `bits` (`ItemReach.targetBits` ; défaut : le lanceur
+ * poireau) : force, PT, PM, résistance, sagesse, agilité (gains par tour d'effet, PT et PM entiers ; durée `turns` ≥ 1), ses effets qui
+ * l'atteignent seuls (`featureReaches`). Sur le lanceur (bit `TARGET_CASTER`) : lancée sur sa case, rien si sa portée min l'interdit
+ * (`castsOnSelf` : Férocité, Rempart). Mes boosts (`catalogFor`), mes aides d'allié, celles d'un bulbe simulé (`BookSummon.ts`).
+ */
+export function boostItemsOf(chip: Chip, science: number, bits = SELF_LEEK): BoostItem[] {
+	if ((bits & TARGET_CASTER) !== 0 && !castsOnSelf(infoOf(chip))) return []
+	const boosts: BoostItem[] = []
+	const strength = strengthBoostOf(chip, science, bits)
+	const tp = tpBoostOf(chip, science, bits)
+	const agility = agilityBoostOf(chip, science, bits)
+	if (strength > 0) boosts.push({ chip, stat: "strength", gain: strength, turns: Math.max(1, strengthBoostTurns(chip, bits)), cost: chip.cost })
+	// PT arrondis au plus proche, comme le moteur (`EffectBuffTP`, `EffectRawBuffTP`) : Fouet (0,6 à 0,7) donne 1 PT (fiche 141).
+	const tpGain = Math.round(tp)
+	if (tpGain >= 1) boosts.push({ chip, stat: "tp", gain: tpGain, turns: Math.max(1, tpBoostTurns(chip, bits)), cost: chip.cost })
+	const mp = Math.floor(mpBoostOf(chip, science, bits))
+	if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip, bits)), cost: chip.cost })
+	const resistance = resistanceBoostOf(chip, bits)
+	const wisdom = wisdomBoostOf(chip, bits)
+	if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip, bits)), cost: chip.cost })
+	if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip, bits)), cost: chip.cost })
+	if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip, bits)), cost: chip.cost })
+	return boosts
 }
 
 /**
- * Boosts d'une puce lancée par un lanceur de science `science` : force, PT, PM, résistance, sagesse, agilité (gains par tour d'effet,
- * PT et PM entiers ; durée `turns` ≥ 1). Mes boosts (`catalogFor`) et ceux d'un bulbe simulé (`BookSummon.ts`).
+ * Lecture d'une puce de soin pur (toutes ses features `HEAL` ou `RAW_HEAL`) sur une entité de bits `bits` (`ItemCare.careBaseOf` : ses effets
+ * qui l'atteignent, lancée sur sa case) ; `NO_CARE` pour une autre puce ou si aucun soin ne l'atteint.
  */
-export function boostItemsOf(chip: Chip, science: number): BoostItem[] {
-	const boosts: BoostItem[] = []
-	const strength = strengthBoostOf(chip, science)
-	const tp = tpBoostOf(chip, science)
-	const agility = agilityBoostOf(chip, science)
-	if (strength > 0) boosts.push({ chip, stat: "strength", gain: strength, turns: Math.max(1, strengthBoostTurns(chip)), cost: chip.cost })
-	if (tp > 0) boosts.push({ chip, stat: "tp", gain: Math.floor(tp), turns: Math.max(1, tpBoostTurns(chip)), cost: chip.cost })
-	const mp = Math.floor(mpBoostOf(chip, science))
-	if (mp >= 1) boosts.push({ chip, stat: "mp", gain: mp, turns: Math.max(1, mpBoostTurns(chip)), cost: chip.cost })
-	const resistance = resistanceBoostOf(chip)
-	const wisdom = wisdomBoostOf(chip)
-	if (resistance > 0) boosts.push({ chip, stat: "resistance", gain: resistance, turns: Math.max(1, resistanceBoostTurns(chip)), cost: chip.cost })
-	if (wisdom > 0) boosts.push({ chip, stat: "wisdom", gain: wisdom, turns: Math.max(1, wisdomBoostTurns(chip)), cost: chip.cost })
-	if (agility > 0) boosts.push({ chip, stat: "agility", gain: agility, turns: Math.max(1, agilityBoostTurns(chip)), cost: chip.cost })
-	return boosts
+export function pureCareOf(chip: Chip, bits: number): CareBase {
+	const features = featuresOf(chip)
+	if (features.length === 0 || !features.every((feature) => isHealType(feature.type))) return NO_CARE
+	return careBaseOf(chip, bits)
+}
+
+/**
+ * Soin d'une puce de soin pur lancée par un lanceur de sagesse `wisdom` et d'agilité `agility` sur une entité de bits `bits` (défaut : un
+ * poireau allié), comme le moteur (`ItemCare.healAt` : × (1 + sagesse / 100), critique espéré, soin sur la durée compté en entier) ; 0 pour
+ * une autre puce. Une seule règle pour les soins de mes bulbes (`BookSummon.ts`), ceux d'un poireau allié soigneur (fiche 136) et l'objectif
+ * d'un suiveur (`BulbObjectives.ts`) ; mes aides d'allié gardent la lecture (`AidReach.care`).
+ */
+export function pureHealOf(chip: Chip, wisdom: number, bits = allyBits(false), agility = 0): number {
+	return healAt(pureCareOf(chip, bits), wisdom, agility)
+}
+
+const isGuard = (feature: Feature): boolean => isShieldType(feature.type)
+
+/**
+ * Puce de soutien (seulement des soins, des gains de vie max et des boucliers : `ItemCare.isCareType`) lancée sur moi, sur ma case
+ * (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) ; null sans effet sur moi. Rempart (portée 2-7) : null ;
+ * une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur `filterTarget`), pas celui de cibles 22.
+ */
+function supportOf(chip: Chip, bits: number): SupportItem | null {
+	const features = featuresOf(chip)
+	if (features.length === 0 || !features.every((feature) => isCareType(feature.type)) || !castsOnSelf(infoOf(chip))) return null
+	const care = careBaseOf(chip, bits)
+	if (care === NO_CARE) return null
+	const guards = features.filter((feature) => isGuard(feature) && featureReaches(feature, bits))
+	const modifiers = (feature: Feature): number => Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+	return {
+		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
+		shields: care.turns > 0, stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
+		locked: guards.some((feature) => (modifiers(feature) & MODIFIER_NOT_REPLACEABLE) !== 0)
+	}
+}
+
+/** Ce que `chip` apporte à un allié poireau et à un allié invocation (`AidItem`) ; null si elle n'aide aucun des deux. */
+function aidOf(chip: Chip, science: number): AidItem | null {
+	const reach = (summoned: boolean): AidReach => {
+		const care = pureCareOf(chip, allyBits(summoned))
+		const heal = healAt(care, 0, 0)
+		return { heal, care, boosts: heal > 0 ? [] : boostItemsOf(chip, science, allyBits(summoned)) }
+	}
+	const leek = reach(false)
+	const summon = reach(true)
+	return leek.heal > 0 || summon.heal > 0 || leek.boosts.length > 0 || summon.boosts.length > 0 ? { chip, cost: chip.cost, leek, summon } : null
 }
 
 /**
@@ -166,59 +247,63 @@ export function currentCooldownOf(chip: Chip): number {
 /** Oublie les livres (tests ; un nouveau combat repart d'un module neuf). */
 export function resetBookCache(): void { books.clear() }
 
-/** Inventaire du tour : le livre d'attaque, les boosts, les puces de soin et de bouclier, et les boosts déjà actifs. */
+/**
+ * Inventaire du tour : le livre d'attaque, les boosts et les puces de soin et de bouclier sur moi, mes aides d'allié, et les boosts déjà
+ * actifs. Moi : un poireau, ou un bulbe (il exécute le module de son invocateur) : cibles des effets selon ma sorte (`selfBits`).
+ */
 export function catalogFor(me: Me): Catalog {
 	const chips = [...new Set(me.chips)]
 	const science = Number.isFinite(me.science) ? me.science : 0
+	const self = selfBits(isAllySummon(me))
 	const boosts: BoostItem[] = []
 	const supports: SupportItem[] = []
+	const aids: AidItem[] = []
 	let bestTp = 0
 	for (const chip of chips) {
 		if (!validCost(chip.cost)) continue
-		for (const boost of boostItemsOf(chip, science)) {
+		for (const boost of boostItemsOf(chip, science, self)) {
 			boosts.push(boost)
 			if (boost.stat === "tp") bestTp = Math.max(bestTp, boost.gain)
 		}
-		const heal = featureMean(chip, Effect.HEAL)
-		const absolute = featureMean(chip, Effect.ABSOLUTE_SHIELD)
-		const relative = featureMean(chip, Effect.RELATIVE_SHIELD)
-		const heals = chip.features.some((feature) => feature.type === Effect.HEAL)
-		const shields = chip.features.some((feature) => feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)
-		if (chip.features.length > 0 && (heals || shields) && chip.features.every((feature) =>
-			feature.type === Effect.HEAL || feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)) {
-			const guards = chip.features.filter((feature) => feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD)
-			const modifiers = (feature: Feature): number => Number.isInteger(feature.modifiers) ? feature.modifiers : 0
-			supports.push({
-				chip, cost: chip.cost, heal, absolute, relative: Math.min(100, relative), turns: shieldTurnsOf(chip), heals, shields,
-				stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
-				locked: guards.some((feature) => (modifiers(feature) & MODIFIER_NOT_REPLACEABLE) !== 0)
-			})
-		}
+		const support = supportOf(chip, self)
+		if (support !== null) supports.push(support)
+		const aid = aidOf(chip, science)
+		if (aid !== null) aids.push(aid)
 	}
 	const buffs: Buff[] = []
 	const shieldBuffs: ShieldBuff[] = []
 	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
+	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris ;
+	// boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés. Magie, science et
+	// puissance restent lues au tour réel (le livre ne les fait pas varier).
 	for (const effect of me.effects ?? []) {
 		if (!(effect.turns > 0)) continue
-		// Puce qui l'a posé (objet ou identifiant selon l'API, `Effect.item`) : une relance non cumulable de la même puce le remplace.
-		const source = typeof effect.item === "number" ? effect.item : effect.item?.id
-		const item = typeof source === "number" ? { item: source } : {}
-		if (effect.type === Effect.ABSOLUTE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: effect.value, relative: 0, turns: effect.turns, ...item }); continue }
-		if (effect.type === Effect.RELATIVE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: 0, relative: effect.value, turns: effect.turns, ...item }); continue }
-		const stat = isStrengthBoostType(effect.type) ? "strength" : isTpBoostType(effect.type) ? "tp" :
-			isAgilityBoostType(effect.type) ? "agility" : isMpBoostType(effect.type) ? "mp" :
-			isResistanceBoostType(effect.type) ? "resistance" : isWisdomBoostType(effect.type) ? "wisdom" : null
-		if (stat === null) continue
-		buffs.push({ stat, value: effect.value, turns: effect.turns })
-		removed[stat] += effect.value
+		const line = statEffectOf(effect.type)
+		const value = signedValueOf(effect)
+		if (line === null || value === 0) continue
+		if (line.stat === "absolute" || line.stat === "relative") {
+			// Puce qui a posé un bouclier (objet ou identifiant selon l'API, `Effect.item`) : une relance non cumulable de la même puce le remplace.
+			// Vulnérabilité posée par un autre (un ennemi) : sans item ; elle perd un tour au début du tour de son lanceur, AVANT qu'il me tire
+			// dessus à la phase qui suit : elle couvre une phase de moins (shotgun, 1 tour : aucune ; neutrino, 2 tours : la prochaine).
+			const source = typeof effect.item === "number" ? effect.item : effect.item?.id
+			const item = value > 0 && typeof source === "number" ? { item: source } : {}
+			const caster = typeof effect.caster === "number" ? effect.caster : effect.caster?.id
+			const turns = value < 0 && caster !== me.id ? effect.turns - 1 : effect.turns
+			if (turns > 0) shieldBuffs.push({ absolute: line.stat === "absolute" ? value : 0, relative: line.stat === "relative" ? value : 0, turns, ...item })
+			continue
+		}
+		const stat = line.stat
+		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
+		buffs.push({ stat, value, turns: effect.turns })
+		removed[stat] += value
 	}
 	return {
-		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports,
+		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids,
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),
 			mp: Math.max(0, Math.max(me.mp, me.maxMP ?? me.mp) - removed.mp),
-			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom)
+			resistance: Math.max(0, (me.resistance || 0) - removed.resistance), wisdom: Math.max(0, (me.wisdom || 0) - removed.wisdom), science
 		},
 		buffs, shields: shieldBuffs
 	}

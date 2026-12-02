@@ -4,6 +4,13 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-02 — Effets ennemis attendus : sa hache ôte des PM à mes tours suivants ; sa libération (2,9 %) et son antidote (36 %), chances mesurées, réduisent mes boucliers et mon poison (143).
+- 2026-12-02 — Effets sur la durée (table du moteur) : hache et destructeur ôtent PM et force à l'ennemi simulé, son danger relu ; vulnérabilité, entrave sur moi lues à leur durée (143).
+- 2026-12-01 — Soin ennemi : les bulbes ennemis soignent leur poireau blessé dans les tours simulés (archive : 777 bandages) ; Kassbi J7 et J6.1 : 8 tours changés sur 303 (142).
+- 2026-12-01 — Le soin qu'un tir rend à sa cible (b_laser) est retranché de ses dégâts, rien s'il tue ; idem le b_laser ennemi sur moi ; GrosPoivreau J8 : 9 tours sur 119 changés (142).
+- 2026-12-01 — Soins, vie et boucliers lus comme le moteur (`ItemCare.ts`) : vaccin en 3 ticks, Mur × résistance, critique espéré, Armure-vie lue ; GrosPoivreau J8 : 6 tours sur 119 changés (142).
+- 2026-12-01 — Mes bulbes reçoivent les boosts réservés aux invocations (Férocité, Fouet) selon leurs dégâts prévus ; PT d'un boost arrondis comme le moteur (141).
+- 2026-12-01 — Lancer légal, cibles exactes (`ItemReach.ts`) : ni Férocité, ni Rempart, ni Goutte sur soi ; GrosPoivreau J8 : 38 plans à lancer illégal → 0, 43 tours sur 119 changés (141).
 - 2026-12-01 — Livre : une zone de tir par ennemi visé, pesée par le meilleur tir sur lui ; 55176457 : Kassbi ne revient plus sur 378 en duel ×0 (27 fois) ; J6 à J7 : 48 tours changés sur 2 028 (140).
 - 2026-12-01 — Livre : le tour joué ne construit plus que les candidats qu'il lit ; cibles presque mortes : niveau 1 au 9e décile 960k → 830k (modélisé) ; 0 tour changé à profondeur égale (139).
 - 2026-12-01 — Équipe : Kassbi blessé marche aussi vers la portée de son soigneur (zone « soin reçu », 0,94 × son soin × 0,5) ; J5.2 à J7 rejoués : 3 tours de Kassbi changés sur 815 (fiche 314).
@@ -185,16 +192,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Déploiement sans fichier à créer : l'historique des actions rejoint `StagnationTracker.ts` ; un PUSH par clé API refuse d'écrire s'il faudrait créer une IA.
 - 2026-11-26 — Historique des actions : la passivité vient des dégâts mesurés de mes actions, ligne `[History]` en fin de tour (PT/PM, résultats) ; marge de 75 % des PV à poids réduit.
 - 2026-11-26 — Fin du refus de combat : le poids du risque passe à 0,5 au 3e tour sans dégât infligé et à 0 au 4e (danger létal toujours refusé) ; visait 13 nuls de 64 tours sur 100.
-- 2026-11-26 — Stratège tour par tour : `FightSummary.py --turns` (distance, PM, actions payantes, décisions) ; l'agent juge ressources perdues, choix et chaîne d'actions.
-- 2026-11-26 — Version déployée lisible sur le site : chaque PUSH Garden écrit `DEPLOYED.ts` à la racine des IA, allégé ensuite (version, date, origine, ligne `Stratégie:`).
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.
-- 2026-11-26 — GitHub : `Garden.py archive` enchaîne archive, export et résumé (workflow manuel, committe `LWGarden/Data/`) ; `Garden.py push` sans menu, sur un tag `leek-*` après les tests.
-- 2026-11-26 — Aide au dev : agents développeur, testeur, stratège, 4 skills et hooks Claude, agents Copilot générés, docs allégées, combats archivés suivis dans Git avec `resume.md`.
+- 2026-11-26 — Outillage : `Garden.py archive` et `push` (tag `leek-*`, `DEPLOYED.ts`), `FightSummary.py --turns` ; agents développeur, testeur, stratège ; combats archivés dans Git (`resume.md`).
 - 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
-- 2026-11-25 — Sortie de stagnation : après 2 tours sans progrès, plan bloqué et ennemis immobiles, Kassbi marche vers une zone de tir sans augmenter son danger (combat 54940819).
-- 2026-11-25 — Plafonds : recherche tactique à 30 % (repli sûr du tour 5 de 54939649 gardé, 15 % avant) ; global à 80 % (recherche et plan B : 800 000 ops sur 1 000 000, 70 % avant).
-- 2026-11-25 — Anticipation tactique : futurs tirs et replis, boucliers et boosts adverses estimés (la carte aussi) ; puce de PT avant la force, lancée au contact si PV ≥ 50 % et gain net.
-- 2026-11-25 — Carte de danger plus rapide (précalculs, caches de vue) et multi-armes (4 au plus, 1 PT de changement) ; pénalité létale de 1000 (54932503) ; archives Garden, contrôle des commits.
-- 2026-11-25 — V1 tactique : plan conjoint attaque, protection, déplacement par la carte de danger, affiché avant exécution ; budgets distincts ; journal par contexte ; `garden.cmd` pour Windows.
-- 2026-11-25 — Collecte seule : carte de danger (8 000 paires au plus), mémoire adverse, cases atteignables (500 au plus), `Operations:` en fin de tour ; repli loin de l'ennemi, tir en ordre critique.
-- 2026-11-24 — TypeScript 5.8 (31 modules, `.leek` archivés), Garden PUSH/PULL des `.ts` ; défense, soin et repli plus réactifs ; Kassbi parle (salut, provocation sous 15 % de PV).
+- 2026-11-25 — Sortie de stagnation : 2 tours sans progrès, ennemis immobiles : marche vers une zone de tir (54940819) ; plafonds : tactique 30 %, global 80 % (repli sûr de 54939649).
+- 2026-11-25 — V1 tactique : plan conjoint (attaque, protection, déplacement par la carte), anticipation des tirs, replis, boucliers et boosts adverses ; pénalité létale 1000 ; journal par contexte.
+- 2026-11-24 — TypeScript 5.8, Garden PUSH/PULL des `.ts` ; collecte : carte de danger, mémoire adverse, cases atteignables, `Operations:` ; repli loin de l'ennemi ; Kassbi parle.

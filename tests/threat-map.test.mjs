@@ -102,7 +102,8 @@ function dangerOf(grid, enemyOptions, at = [10, 10], enemyAt = [7, 10]) {
 // --- géométrie ---------------------------------------------------------------
 
 test("launch pattern table: line / diagonal / other as a bit mask, absent or invalid = CIRCLE", () => {
-	const line = [[3, 0], [0, -2], [0, 0]]
+	// Fiche 141 : la case du lanceur (0, 0) n'est plus une case « en ligne » ; le moteur la permet toujours (test ci-dessous).
+	const line = [[3, 0], [0, -2]]
 	const diagonal = [[2, 2], [-3, 3], [1, -1]]
 	const other = [[1, 2], [3, 1], [-2, 5]]
 	const expected = {
@@ -128,6 +129,8 @@ test("launch pattern table: line / diagonal / other as a bit mask, absent or inv
 			assert.equal(isCellInLaunchPattern(invalid, dx, dy), true, `invalid ${invalid}`)
 		}
 	}
+	// Moteur `Map.verifyRange` : « Même cellule, OK » avant le motif ; le prisme (motif 4, portée 0-6) se lance sur soi (fiche 141).
+	for (const type of Object.values(LAUNCH_TYPE)) assert.equal(isCellInLaunchPattern(type, 0, 0), true, `own cell, type ${type}`)
 })
 
 test("geometric provider: Manhattan range bounds are inclusive, launch type filters the pattern", () => {
@@ -578,8 +581,9 @@ test("pair cap: the map is truncated, unevaluated cells are absent (never shown 
 	assert.ok(capped.safestCells().every((cell) => capped.has(cell)))
 })
 
+// Fiche 141 : un boost que l'ennemi se lance se lance sur sa case, portée min 0 (protéine 0-4, motivation 0-5) ; portée min 1 : aucun effet sur lui.
 const boostChip = (cost, gain, extra = {}) =>
-	chip({ id: 300 + cost * 10 + gain, name: `boost${gain}`, cost, features: [{ type: 6, minValue: gain, maxValue: gain }], ...extra })
+	chip({ id: 300 + cost * 10 + gain, name: `boost${gain}`, cost, minRange: 0, features: [{ type: 6, minValue: gain, maxValue: gain }], ...extra })
 
 test("a ready strength boost is cast before shooting when it pays, with its TP deducted", () => {
 	const grid = makeGrid(21, 21)
@@ -708,7 +712,7 @@ test("an enemy TP boost raises its shot budget: cost paid, TP gained, only when 
 	const { me, myReach } = setupMe(grid, [10, 10])
 	const gun = weapon({ id: 77, cost: 3, min: 10, max: 10 })
 	const { input } = addEnemy(grid, me, 2, [7, 10], { weaponItem: gun, tp: 7 })
-	const tpChip = (cost, gain) => chip({ id: 400 + cost * 10 + gain, name: `tp${gain}`, cost, features: [{ type: 32, minValue: gain, maxValue: gain }] })
+	const tpChip = (cost, gain) => chip({ id: 400 + cost * 10 + gain, name: `tp${gain}`, cost, minRange: 0, features: [{ type: 32, minValue: gain, maxValue: gain }] })
 	assert.equal(buildThreatMap(me, myReach, [input], 1).dangerAt(me.cell), 20) // 7 PT : 2 tirs
 	const boosted = buildThreatMap(me, myReach, [{ ...input, boosts: [tpChip(2, 4)] }], 1)
 	assert.equal(boosted.dangerAt(me.cell), 30) // 7 − 2 + 4 = 9 PT : 3 tirs
@@ -732,7 +736,7 @@ function withBuffTp(body) {
 }
 
 const tpBoostChip = (cost, gain, extra = {}) =>
-	chip({ id: 500 + cost * 10 + gain, name: `tpboost${gain}`, cost, features: [{ type: 32, minValue: gain, maxValue: gain, turns: 3 }], ...extra })
+	chip({ id: 500 + cost * 10 + gain, name: `tpboost${gain}`, cost, minRange: 0, features: [{ type: 32, minValue: gain, maxValue: gain, turns: 3 }], ...extra })
 
 test("tpBoostOf / tpBoostTurns / isTpBoostType: BUFF_TP is amplified by science, RAW_BUFF_TP (32) is not, no confusion with force", () => {
 	const raw = chip({ id: 90, features: [{ type: 32, minValue: 3, maxValue: 5, turns: 3 }] })
@@ -795,7 +799,7 @@ test("enemy TP boost: science amplifies BUFF_TP (floor of the TP after the cast)
 	const gun = weapon({ id: 86, cost: 4, min: 10, max: 10 })
 	const { input } = addEnemy(grid, me, 2, [7, 10], { weaponItem: gun, tp: 7 })
 	const make = (type, science) => buildThreatMap(me, myReach, [{
-		...input, science, boosts: [chip({ id: 87, cost: 2, features: [{ type, minValue: 2, maxValue: 3 }] })] // moyenne 2,5
+		...input, science, boosts: [chip({ id: 87, cost: 2, minRange: 0, features: [{ type, minValue: 2, maxValue: 3 }] })] // moyenne 2,5
 	}], 1).breakdownAt(me.cell)[0]
 	withBuffTp(() => {
 		assert.equal(make(8, 0).boostTp, 0) // 2,5 PT : floor(7,5) = 7 → 1 tir
@@ -859,7 +863,7 @@ test("enemy boost subsets cannot spend TP from a boost omitted from the subset",
 	const { input } = addEnemy(grid, me, 2, [7, 10], { weaponItem: weapon({ cost: 1, min: 10, max: 10 }), tp: 4 })
 	const first = tpBoostChip(4, 8)
 	const second = tpBoostChip(8, 12)
-	const last = chip({ id: 920, cost: 11, features: [
+	const last = chip({ id: 920, cost: 11, minRange: 0, features: [
 		{ type: 32, minValue: 20, maxValue: 20 },
 		{ type: 6, minValue: 1000, maxValue: 1000 }
 	] })

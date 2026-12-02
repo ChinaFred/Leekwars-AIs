@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 5
+// file version: 8
 import { SHAPE, shapeOf } from "./CombatBook.js"
 import { type Boost, criticalChanceOf } from "./BookDamage.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { WalkField, WalkGrid } from "./BookWalk.js"
 import { targetOf, unhealedOf } from "./BeamFacts.js"
 import { ALLY_HEAL_CHANCE, type AllyHealer, healReadyAt } from "./BeamAllyHeal.js"
-import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
+import { launchAllowed } from "../Context/ItemReach.js"
+import { healAt } from "../Context/ItemCare.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import type { AllyAid, AllyTarget, BeamEnv, SimEnemy, SimState } from "./BeamTypes.js"
 
@@ -235,12 +236,14 @@ function bestShotOn(env: BeamEnv, state: SimState, enemy: SimEnemy, mask: number
 	const { catalog, budget } = env
 	const book = catalog.book
 	let agility = catalog.base.agility
+	let wisdom = catalog.base.wisdom
 	const boosts: Boost[] = []
 	for (const buff of state.buffs) {
 		if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
 		else if (buff.stat === "agility") agility += buff.value
+		else if (buff.stat === "wisdom") wisdom += buff.value
 	}
-	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life, critical: criticalChanceOf(agility) }
+	const stats = { strength: catalog.base.strength, magic: catalog.base.magic, life: state.life, critical: criticalChanceOf(agility), wisdom }
 	const resolved = book.resolveBoost(stats, boosts, 0, targetOf(env, state, enemy, 0))
 	const sets: number[] = []
 	for (let distance = 0; distance <= book.maxDistance; distance++) sets.push(book.usableAt(distance, true, SHAPE.LINE) & mask)
@@ -280,12 +283,16 @@ function zoneValues(env: BeamEnv, memo: WalkMemo, state: SimState, fired: readon
 		}
 	}
 	let wisdom = catalog.base.wisdom
-	for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
+	let agility = catalog.base.agility
+	for (const buff of state.buffs) {
+		if (buff.stat === "wisdom") wisdom += buff.value
+		else if (buff.stat === "agility") agility += buff.value
+	}
 	for (const zone of zones) {
 		let best = 0
 		for (const aid of zone.aids) {
 			best = Math.max(best, aid.kind === "heal"
-				? objective.score({ ...NOTHING, allyHeal: Math.min(aid.ally.missing, aid.heal * (1 + wisdom / 100)) })
+				? objective.score({ ...NOTHING, allyHeal: Math.min(aid.ally.missing, healAt(aid.care, wisdom, agility)) })
 				: objective.score({ ...NOTHING, allyBoost: aid.boost }))
 		}
 		values.push(best)
@@ -419,8 +426,8 @@ export function walkLine(env: BeamEnv, state: SimState): string | null {
 }
 
 /**
- * Puce lançable de `from` sur la case `to` : portée (Manhattan), forme de lancer, ligne de vue si la puce l'exige. La permission
- * native (`canUseChip`) est revérifiée à l'exécution.
+ * Puce lançable de `from` sur la case `to` : portée et motif (`ItemReach.launchAllowed`, moteur `Map.verifyRange`), ligne de vue si la puce
+ * l'exige. La permission native (`canUseChip`) est revérifiée à l'exécution.
  */
 export function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boolean {
 	return castsAt(env, chip, to.x - from.x, to.y - from.y, from, to)
@@ -429,7 +436,5 @@ export function canCastFrom(env: BeamEnv, chip: Chip, from: Cell, to: Cell): boo
 /** `canCastFrom` pour l'écart (`dx`, `dy`) de `from` à `to`, déjà connu ; portées, motif et vue lus une fois par puce (`infoOf`). */
 function castsAt(env: BeamEnv, chip: Chip, dx: number, dy: number, from: Cell, to: Cell): boolean {
 	const info = infoOf(chip)
-	const range = Math.abs(dx) + Math.abs(dy)
-	return range >= info.minRange && range <= info.maxRange && isCellInLaunchPattern(info.launchType, dx, dy) &&
-		(!info.needsLos || env.lineOfSight(from, to))
+	return launchAllowed(info, dx, dy) && (!info.needsLos || env.lineOfSight(from, to))
 }

@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 5
-import { areaOffsets, countsEntity, infoOf, multipliedTargets, reachesAlly } from "../Classes/Context/ShotPlan.js"
+// file version: 8
+import { allyBits } from "../Classes/Context/ItemReach.js"
+import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { allyBoostValue } from "../Classes/Plannification/AllySupport.js"
-import { boostItemsOf, bookFor, currentCooldownOf } from "../Classes/Plannification/BookCatalog.js"
+import { boostItemsOf, bookFor, currentCooldownOf, pureHealOf } from "../Classes/Plannification/BookCatalog.js"
 import { objectiveOf, type BookObjective, type OrderKind, type TurnOutcome } from "../Classes/Plannification/BookObjective.js"
 import type { BookOptions } from "../Classes/Plannification/BookPlanner.js"
 import { ANY, type CombatBook, NONE, SHAPE } from "../Classes/Plannification/CombatBook.js"
@@ -22,9 +23,9 @@ import { isAllySummon } from "./TeamRoles.js"
  * ses bulbes, un suiveur y recopie celui qu'il reçoit), sinon aucun. Les bulbes d'une manche jouent l'un après l'autre : une protéine déjà
  * posée par l'un vaut 0 pour le suivant, un soin déjà reçu baisse les PV manquants. Valeurs, termes du score existant, à portée (la distance
  * est le travail de la marche) :
- * - soigner un poireau allié : puce de soin pur prête et payable dont un effet l'atteint (`reachesAlly`), min(PV manquants, soin moyen ×
- *   (1 + sagesse / 100)), au poids `allyHeal` ; même crédit que le soin d'allié du livre (`TurnOutcome.allyHeal`) ;
- * - le booster : puce de boost prête et payable dont un effet l'atteint, gain de ses dégâts prévus (`allyBoostValue` : rien sur une
+ * - soigner un poireau allié : puce de soin pur prête et payable, min(PV manquants, soin moyen de ses effets qui l'atteignent × (1 + sagesse /
+ *   100), `pureHealOf`), au poids `allyHeal` ; même crédit que le soin d'allié du livre (`TurnOutcome.allyHeal`) ;
+ * - le booster : puce de boost prête et payable, ses boosts qui l'atteignent (`boostItemsOf`), gain de ses dégâts prévus (`allyBoostValue` : rien sur une
  *   caractéristique déjà boostée ; les tours où son plan se la lance lui-même, les PT qu'elle lui épargne), au poids `allyBoost` ;
  * - tirer sur la cible désignée : dégâts du meilleur combo sur elle à la meilleure distance, nets de ses boucliers (`contactDamage`), plafonnés
  *   à ses PV, au poids `attack` (et la prime de mise à mort s'il la tue). Sous un bouclier qui absorbe chaque coup, le tir ne vaut rien.
@@ -43,13 +44,6 @@ export interface FollowerObjective {
 }
 
 const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
-
-/** Soin moyen d'une puce de soin pur (tous ses effets sont des soins, la règle du soin d'allié du livre) ; 0 sinon. */
-function pureHealOf(chip: Chip): number {
-	const features = chip.features ?? []
-	if (features.length === 0 || !features.every((feature) => feature.type === Effect.HEAL)) return 0
-	return features.reduce((sum, feature) => sum + (feature.minValue + feature.maxValue) / 2, 0)
-}
 
 /**
  * Cibles de la zone de chaque item du livre dont un coup est multiplié par leur nombre (`BookItem.multiplied`), lancé sur `target` : elle et
@@ -91,7 +85,7 @@ function contactDamage(me: Me, target: Entity): number {
 	if (book.items.length === 0) return 0
 	const mask = book.maskOf((item) => item.isWeapon || currentCooldownOf(item.ref as Chip) === 0)
 	const counts = book.multiplies ? countsAround(book, me, target) : null
-	const table = book.at({ strength: me.strength || 0, magic: me.magic || 0, critical: criticalChanceOf(me.agility || 0), life: me.life }, {
+	const table = book.at({ strength: me.strength || 0, magic: me.magic || 0, critical: criticalChanceOf(me.agility || 0), life: me.life, wisdom: me.wisdom || 0 }, {
 		relative: target.relativeShield || 0, absolute: target.absoluteShield || 0, ...(isSummon(target) ? { summoned: true } : {}),
 		...(counts === null ? {} : { counts })
 	})
@@ -122,18 +116,19 @@ export function followerObjective(me: Me, allies: readonly Entity[], focus: Enti
 	const caster = { bulb: isAllySummon(me) }
 	for (const chip of me.chips ?? []) {
 		if (currentCooldownOf(chip) !== 0 || !(chip.cost <= me.tp)) continue
-		const heal = pureHealOf(chip)
-		const boosts = heal > 0 ? [] : boostItemsOf(chip, science)
-		if (heal <= 0 && boosts.length === 0) continue
 		for (const ally of allies) {
-			if (!(ally.life > 0) || !chip.features.some((feature) => reachesAlly(feature, isAllySummon(ally)))) continue
+			if (!(ally.life > 0)) continue
+			// Ses effets qui atteignent cet allié seuls, poireau ou bulbe (fiche 141).
+			const bits = allyBits(isAllySummon(ally))
+			const heal = pureHealOf(chip, wisdom, bits, me.agility || 0)
 			if (heal > 0) {
-				const credit = Math.min(healing ? Math.max(0, ally.maxLife - ally.life) : 0, heal * (1 + wisdom / 100))
+				const credit = Math.min(healing ? Math.max(0, ally.maxLife - ally.life) : 0, heal)
 				if (credit > 0) consider("heal", ally, chip, { allyHeal: credit })
-			} else {
-				const credit = allyBoostValue(ally, boosts, caster)
-				if (credit > 0) consider("boost", ally, chip, { allyBoost: credit })
+				continue
 			}
+			const boosts = boostItemsOf(chip, science, bits)
+			const credit = boosts.length === 0 ? 0 : allyBoostValue(ally, boosts, caster)
+			if (credit > 0) consider("boost", ally, chip, { allyBoost: credit })
 		}
 	}
 	if (focus !== null && focus.life > 0) {

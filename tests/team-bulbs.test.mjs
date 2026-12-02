@@ -119,7 +119,8 @@ test("bulb model: official template scaled by the summoner level (archived fight
 	assert.equal((combo.total * (1 + 0.3 * kassbi.criticalChance)).toFixed(2), "20.98", "18 x 1.16 strength x 1.0048 agility")
 	// Soins et boosts sur un poireau allié (son livre) ; le casque ne protège que lui, à poids nul : absent du modèle.
 	assert.deepEqual(kassbi.aids.map((aid) => [aid.chip.name, aid.kind, aid.heal.toFixed(2), aid.boosts.map((b) => `${b.stat}+${b.gain}/${b.turns}`).join()]),
-		[["bandage", "heal", "29.58", ""], ["protein", "boost", "0.00", "strength+90/2"]], "bandage 25.5 x 1.16 wisdom ; protein 90 raw strength")
+		[["bandage", "heal", "29.72", ""], ["protein", "boost", "0.00", "strength+90/2"]],
+		"bandage 25.5 x 1.16 wisdom x 1.0048 critical (fiche 142) ; protein 90 raw strength")
 	assert.equal(bookSummon.bulbModelOf(bulbChip({ bulbStats: undefined }), 49), null, "no official data: no model, no summon")
 })
 
@@ -135,7 +136,7 @@ test("bulb model: the same object for the same chip and level, another for anoth
 })
 
 // Tour simulé du bulbe (`playSimBulb`) : SES poids (profil des bulbes) choisissent. Bulbe en (7,5), moi en (5,5), ennemi en (10,5) :
-// caillou à portée (20,98) ; protéine sur moi : 27 de gain estimé (ma valeur `boostValue`), bandage : 29,58 si je suis blessé. Fiche 129 :
+// caillou à portée (20,98) ; protéine sur moi : 27 de gain estimé (ma valeur `boostValue`), bandage : 29,72 si je suis blessé (critique espéré, fiche 142). Fiche 129 :
 // une case mortelle n'a plus de rang à part, son coût de mort (`deathCost`, survie de SON profil) est dans le score, comme dans son vrai
 // tour (avant : il restait sur sa case sûre quel que soit son profil).
 test("simulated bulb turn: its own weights pick protein on me, pebble, bandage + pebble; a lethal cell costs its death, weighed by its survival", async () => {
@@ -158,7 +159,7 @@ test("simulated bulb turn: its own weights pick protein on me, pebble, bandage +
 	assert.deepEqual(play({}), ["9,5", "0.00", "protein>0:0.00", false],
 		"protein on me (27) + progress without damage (1.25 x 2) beats the pebble (20.98); 1 TP left, still in range of me (4)")
 	assert.deepEqual(play({ boost: 0 }), ["7,5", "20.98", "", false], "already boosted: pebble from its cell")
-	assert.deepEqual(play({ missing: 100 }), ["7,5", "20.98", "bandage>0:29.58", false], "wounded: bandage (29.58) + pebble (20.98) beat the protein (27)")
+	assert.deepEqual(play({ missing: 100 }), ["7,5", "20.98", "bandage>0:29.72", false], "wounded: bandage (29.72) + pebble (20.98) beat the protein (27)")
 	const far = { enemyAt: [14, 5], boost: 0 }
 	assert.deepEqual(play(far), ["10,5", "20.98", "", false], "safe: it advances 3 MP and strikes")
 	const lethal = (cell) => cell.x >= 9 ? 200 : 0

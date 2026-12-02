@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { ShotPlan } from "./ShotPlan.js"
 import { BodyRef, cellKey, EnemyPart, EnemyReach, EnemyThreat, FriendHit, ThreatCell } from "./ThreatTypes.js"
 
@@ -40,6 +40,8 @@ export class ThreatMap {
 	private readonly reach: ((enemyId: number) => EnemyReach | null) | null
 	/** Collatéral d'une case (`collateralAt`) : donné par `buildThreatMap` ; absent (carte faite à la main) : null. */
 	private readonly collateral: ((cell: Cell) => readonly FriendHit[]) | null
+	/** Relecture d'une part à PM réduits (`withFewerMp`) : donnée par `buildThreatMap` ; absente (carte faite à la main) : null. */
+	private readonly hobbled: ((cell: Cell, enemyId: number, less: number) => EnemyThreat | null | undefined) | null
 	/** Collatéral déjà calculé, par case. */
 	private readonly collaterals = new Map<number, readonly FriendHit[]>()
 
@@ -60,8 +62,10 @@ export class ThreatMap {
 		replan?: (threat: EnemyPart, less: number) => ShotPlan | null,
 		freed?: (cell: Cell, gone: readonly BodyRef[]) => readonly EnemyThreat[] | null,
 		reach?: (enemyId: number) => EnemyReach | null,
-		collateral?: (cell: Cell) => readonly FriendHit[]
+		collateral?: (cell: Cell) => readonly FriendHit[],
+		hobbled?: (cell: Cell, enemyId: number, less: number) => EnemyThreat | null | undefined
 	) {
+		this.hobbled = hobbled ?? null
 		this.replan = replan ?? null
 		this.freed = freed ?? null
 		this.reach = reach ?? null
@@ -132,6 +136,15 @@ export class ThreatMap {
 	 */
 	withFewerTp(threat: EnemyPart, less: number): ShotPlan | null {
 		return this.replan === null ? null : this.replan(threat, less)
+	}
+
+	/**
+	 * Part de l'ennemi `enemyId` sur la case quand il a `less` PM de moins (entrave que je pose, fiche 143) : ses options relues sur ses seules cases
+	 * de tir à PM − `less` de son départ (`fewerMpOption`), la meilleure ; null : aucun dégât à PM réduits. Undefined : carte faite à la main,
+	 * ennemi sans option, ou `less` ≤ 0 (la part de la carte reste). Mémoïsée par (case, ennemi, PM retirés).
+	 */
+	withFewerMp(cell: Cell, enemyId: number, less: number): EnemyThreat | null | undefined {
+		return this.hobbled === null || !(less > 0) ? undefined : this.hobbled(cell, enemyId, less)
 	}
 
 	/**

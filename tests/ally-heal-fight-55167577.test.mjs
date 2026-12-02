@@ -15,7 +15,8 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // Table des items : `data/items-55167577.json`, extraite de la table publique du jeu (`/api/chip/get-all`, `/api/weapon/get-all`,
 // `/api/summon/get-templates`, 1er décembre 2026). Kassbi finit ses tours 1 à 5 à 15, 17, 16, 14 et 12 cases de Poireautecteur ; au T6 il
 // meurt. Avant la fiche 136, le faisceau ne simulait que mes bulbes après mon tour. Depuis : Poireautecteur est lu comme soigneur (bandage
-// 25,5 x 2 = 51 PV, depuis sa zone) et son soin entre dans l'état suivant de toute étape finie à sa portée.
+// 25,5 x 2 = 51 PV, × 1,012 de critique espéré à son agilité 40 depuis la fiche 142 : 51,6, depuis sa zone) et son soin entre dans l'état suivant
+// de toute étape finie à sa portée.
 // Tour 2 (Kassbi à PV pleins, à 11 cases) : la fiche demandait « case finale à 10 cases ou moins, ou crédit visible dans une ligne du
 // faisceau » ; aucun des deux (case 200 à 17 cases, tir de 270 dégâts) : à PV pleins rien n'est à soigner au tour joué, et les seules
 // étapes du tour 2 simulé finies à sa portée (case 316) ne restent pas dans le faisceau. Tour 4 (588 PV manquants, à 14 cases) : le
@@ -59,10 +60,10 @@ test("fight 55167577: Poireautecteur is read as an ally healer and its heal is c
 		const real = fight.turns.find((entry) => entry.entity === kassbi.id && entry.round === round)
 		const chosen = own.find((line) => line.startsWith("[Book] chosen"))
 		assert.equal(decision(chosen), decision(real.lines.find((line) => line.startsWith("[Book] chosen"))), `turn ${round}: the decision of the fight`)
-		assert.ok(own.some((line) => /^\[Book\] ally healers \(chance [\d.]+\): Poireautecteur #1 bandage 51\.0 from \d+ cells$/.test(line)),
+		assert.ok(own.some((line) => /^\[Book\] ally healers \(chance [\d.]+\): Poireautecteur #1 bandage 51\.6 from \d+ cells$/.test(line)),
 			own.filter((line) => line.startsWith("[Book]")).join("\n"))
 	}
 	const beam = played.get(4).lines.filter((line) => line.startsWith("[Book] beam"))
-	assert.ok(beam.some((line) => / ally heal 47\.9$/.test(line)), `turn 4: the heal of a bandage (0.94 x 51) in the chains: ${beam.join("\n")}`)
+	assert.ok(beam.some((line) => / ally heal 48\.5$/.test(line)), `turn 4: the heal of a bandage (0.94 x 51.6) in the chains: ${beam.join("\n")}`)
 	assert.ok(played.get(2).lines.filter((line) => line.startsWith("[Book] beam")).every((line) => !/ ally heal /.test(line)), "turn 2: no kept chain is healed")
 })

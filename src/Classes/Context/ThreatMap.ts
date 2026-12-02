@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 52
+// file version: 53
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "./ReachableCells.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
 import { collateralReader } from "./ThreatCollateral.js"
 import { ThreatMap } from "./ThreatMapView.js"
-import { enemyOptions, logPrepareCuts, NO_COUNTS, prepareOptions, sightMatters, withoutBodiesOption } from "./ThreatOptions.js"
+import { enemyOptions, fewerMpOption, logPrepareCuts, NO_COUNTS, prepareOptions, sightMatters, withoutBodiesOption } from "./ThreatOptions.js"
 import { bestThreat, fewerTpPlan, reachOfOptions } from "./ThreatOutcome.js"
 import { EnemyOptions, FreedOption, PrepareCuts, PreparedEnemy } from "./ThreatPrepared.js"
 import {
@@ -119,6 +119,10 @@ export function buildThreatMap(
 	}
 	// Capacité par distance de chaque ennemi (`reachOf`), bâtie à la première demande du livre ; la carte ne la lit pas.
 	const reaches = new Map<number, EnemyReach | null>()
+	// Parts à PM réduits (`withFewerMp`, fiche 143) : options de l'ennemi sur ses cases de tir à PM − PM retirés, par (ennemi, clé de ses options,
+	// PM retirés), et part relue par (case, ennemi, PM retirés).
+	const fewerOptions = new Map<string, Array<PreparedEnemy | null>>()
+	const fewerParts = new Map<string, EnemyThreat | null>()
 	return new ThreatMap(me.id, turn, byKey, {
 		truncated,
 		inputsTruncated,
@@ -178,7 +182,32 @@ export function buildThreatMap(
 			reaches.set(enemyId, found = options.length === 0 ? null : reachOfOptions(options))
 		}
 		return found
-	}, bodies.length > 0 && provider instanceof GeometricShotCells ? collateralReader(prepared, byKey, bodies, provider, budget.max, cells) : undefined)
+	}, bodies.length > 0 && provider instanceof GeometricShotCells ? collateralReader(prepared, byKey, bodies, provider, budget.max, cells) : undefined,
+	(cell, enemyId, less) => {
+		const enemy = prepared.find((entry) => entry.base[0]!.enemy.id === enemyId)
+		if (enemy === undefined) return undefined
+		const tx = cell.x
+		const ty = cell.y
+		const key = `${keyAt(tx, ty)}:${enemyId}:${less}`
+		let found = fewerParts.get(key)
+		if (found !== undefined) return found
+		const options = enemy.at(cell)
+		const optionsKey = `${enemyId}:${options[0]?.countKey ?? ""}:${less}`
+		let reduced = fewerOptions.get(optionsKey)
+		if (reduced === undefined) fewerOptions.set(optionsKey, reduced = options.map((option) => fewerMpOption(option, less)))
+		const extra = { pairs: 0, max: budget.max }
+		found = null
+		for (const option of reduced) {
+			if (option === null) continue
+			const floor = found?.damage ?? 0
+			if (found !== null && option.top <= floor) continue
+			const threat = bestThreat(option, cell, tx, ty, provider, extra, cells, floor)
+			if (threat === "aborted") break
+			if (threat !== null) found = threat
+		}
+		fewerParts.set(key, found)
+		return found
+	})
 }
 
 /**

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 45
+// file version: 47
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
@@ -112,8 +112,9 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile)) ?? undefined
 			return planWithBook(me, context, leekProfile, {
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
-				healOf: (id) => enemyMemory.expectedHeal(id),
+				healOf: (id) => enemyMemory.expectedHeal(id), ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
 				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf: (id) => enemyMemory.lossFraction(id, leeks),
+				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self),
 				allies, reachableOf: (id) => enemyMemory.getReachable(id),
 				bulbProfile, ...(order === undefined ? {} : { order })
 			})

@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type Boost, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { keptCellOf } from "./BookEnemyModel.js"
 import { selfGainOf } from "./BookItem.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { BeamEnv, BeamNode, KeptWorld, Plan, SimEnemy, SimState, TurnStep, Variant } from "./BeamTypes.js"
-import { nearestAlive, targetOf } from "./BeamFacts.js"
+import { nearestAlive, targetOf, wisdomOf } from "./BeamFacts.js"
 import { stepOf } from "./BeamStep.js"
 import { bestReadyBoost } from "./BeamVariants.js"
 
@@ -169,7 +169,9 @@ function readAt(
 		else if (buff.stat === "agility") agility += buff.value
 	}
 	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })
-	const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility), life: state.life }
+	const own: Stats = {
+		strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility), life: state.life, wisdom: wisdomOf(env, state, plan.variant)
+	}
 	const resolved = book.resolveBoost(own, boosts, 0, targetOf(env, state, target, k))
 	const shape = shapeOf(dx, dy)
 	const los = book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape) && env.lineOfSight(shot, cell)

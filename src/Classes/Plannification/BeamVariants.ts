@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 3
-import type { BoostItem, Buff, Catalog, SupportItem } from "./BookCatalog.js"
+// file version: 8
+import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
+import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
-import { MODIFIER_ON_CASTER, countsEntity, featuresOf } from "../Context/ShotPlan.js"
 import { allyBoostValue } from "./AllySupport.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
 	type AllyAid, type AllyTarget, type BeamEnv, IDLE_BOOST_SHOT_WEIGHT, type PreparedVariant, type SimEnemy, type SimState, type Variant
 } from "./BeamTypes.js"
@@ -16,47 +17,37 @@ import { wisdomOf } from "./BeamFacts.js"
  * (`allyAidsOf`).
  */
 
-/**
- * Effet d'une puce de soin ou de bouclier qui atteint un allié autre que son lanceur (moteur `Attack.filterTarget` : bit des alliés, sorte de
- * l'entité, `summoned` pour un bulbe ; `ON_CASTER` : le lanceur seul). Cibles ou modificateurs illisibles (objets factices) : il l'atteint.
- * Mes soutiens d'allié, et le soin qu'un poireau allié soigneur me donne (fiche 136, `BeamAllyHeal.ts`).
- */
-export function aidsAlly(chip: Chip, summoned: boolean): boolean {
-	return featuresOf(chip).some((feature) => {
-		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
-		return (modifiers & MODIFIER_ON_CASTER) === 0 && countsEntity(Number.isInteger(feature.targets) ? feature.targets : -1, true, summoned)
-	})
-}
+/** Rien pour cet allié (un bulbe et une puce non réservée aux invocations). */
+const NO_AID: AidReach = { heal: 0, care: NO_CARE, boosts: [] }
 
 /**
- * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur (ni bouclier) × poireau allié
- * blessé que ses effets atteignent (`aidsAlly`), puis puce de boost × poireau allié de valeur positive (`allyBoostValue`, lanceur `caster`).
- * Un bouclier d'allié n'est pas une option. `ready` : puce prête ; `permitted` : soutien gardé (zone de soutien de la marche : soins seuls).
+ * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur × allié blessé, puis puce de
+ * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`) ; soin et boosts : ce que la puce lui apporte selon sa sorte, poireau
+ * ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141) ; mon bulbe : boosts réservés aux invocations seuls. Un bouclier d'allié
+ * n'est pas une option. `ready` : puce prête ; `permitted` : soutien gardé (zone de soutien de la marche : soins seuls). Légalité depuis la
+ * case : `canCastFrom`, à l'appelant.
  */
 export function allyAidsOf(
 	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
 	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean
 ): AllyAid[] {
 	const aids: AllyAid[] = []
-	for (const support of catalog.supports) {
-		if (!support.heals || support.shields || !ready(support.chip)) continue
+	// Un bulbe ne reçoit que les boosts réservés aux invocations (`reservedForSummons`), jamais un soin.
+	const reachOf = (aid: Catalog["aids"][number], ally: AllyTarget) => !isAllySummon(ally.entity) ? aid.leek : reservedForSummons(aid) ? aid.summon : NO_AID
+	for (const aid of catalog.aids) {
+		if (!ready(aid.chip)) continue
 		for (const ally of allies) {
-			if (ally.missing > 0 && permitted(ally, "heal") && aidsAlly(support.chip, ally.entity.summoned === true)) {
-				aids.push({ chip: support.chip, cost: support.cost, ally, kind: "heal", heal: support.heal, boost: 0 })
-			}
+			const { heal, care } = reachOf(aid, ally)
+			if (heal > 0 && ally.missing > 0 && permitted(ally, "heal")) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "heal", heal, care, boost: 0 })
 		}
 	}
-	const byChip = new Map<Chip, BoostItem[]>()
-	for (const boost of catalog.boosts) {
-		if (!ready(boost.chip)) continue
-		const items = byChip.get(boost.chip)
-		if (items === undefined) byChip.set(boost.chip, [boost]); else items.push(boost)
-	}
-	for (const [chip, items] of byChip) {
+	for (const aid of catalog.aids) {
+		if (!ready(aid.chip)) continue
 		for (const ally of allies) {
-			if (!permitted(ally, "boost")) continue
-			const value = allyBoostValue(ally.entity, items, caster)
-			if (value > 0) aids.push({ chip, cost: chip.cost, ally, kind: "boost", heal: 0, boost: value })
+			const boosts = reachOf(aid, ally).boosts
+			if (boosts.length === 0 || !permitted(ally, "boost")) continue
+			const value = allyBoostValue(ally.entity, boosts, caster)
+			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, care: NO_CARE, boost: value })
 		}
 	}
 	return aids
@@ -68,7 +59,7 @@ export function allyAidsOf(
  * (`Buff.item`) ne compte pas comme effet actif : le moteur le cumule avec celui d'une puce.
  */
 export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
-	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0 && buff.item === undefined)) return undefined
+	if (state.buffs.some((buff) => buff.stat === stat && buff.value > 0 && buff.turns > 0 && buff.item === undefined)) return undefined
 	let best: BoostItem | undefined
 	for (const boost of env.catalog.boosts) {
 		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost > state.tp) continue
@@ -84,7 +75,7 @@ export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimS
  * Aucun effet du même type déjà actif.
  */
 function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
-	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
+	if (state.buffs.some((buff) => buff.stat === stat && buff.value > 0 && buff.turns > 0)) return undefined
 	const allowed = env.supportAllowed(state)
 	const wanted = stat === "resistance" ? allowed.shield : allowed.heal && state.life < env.me.maxLife
 	if (!wanted) return undefined
@@ -130,12 +121,15 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 	return variants
 }
 
-/** Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin seulement si des PV manquent), abordables avec `tp` PT. */
+/**
+ * Sous-ensembles non vides de puces de soin/bouclier prêtes, permis par le profil (soin rendu au lancer seulement si des PV manquent ; soin sur la
+ * durée et vie max, `SupportItem.lasting`, aussi à PV pleins : `life`), abordables avec `tp` PT.
+ */
 export function supportSubsets(env: BeamEnv, state: SimState, tp: number): SupportItem[][] {
 	const allowed = env.supportAllowed(state)
 	const ready = env.catalog.supports.filter((support) =>
 		state.cooldowns[env.catalog.chipIndex.get(support.chip)!] === 0 && support.cost <= tp &&
-		(!support.heals || allowed.heal) && (!support.shields || allowed.shield))
+		(support.lasting ? allowed.life ?? allowed.heal : !support.heals || allowed.heal) && (!support.shields || allowed.shield))
 	const subsets: SupportItem[][] = []
 	for (let bits = 1; bits < 1 << ready.length; bits++) {
 		const subset = ready.filter((_, i) => (bits & (1 << i)) !== 0)
@@ -164,10 +158,12 @@ export function prepareVariants(
 			if (buff.stat === "strength") boosts.push({ stat: "strength", value: buff.value, turns: Math.max(1, buff.turns) })
 			else if (buff.stat === "agility") agility += buff.value
 		}
-		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique.
-		const own: Stats = { ...stats, critical: criticalChanceOf(agility) }
+		// Critiques dans la table (avant les boucliers de la cible, moteur `EffectDamage`) : une table par chance de critique. Sagesse : soin que
+		// mes tirs rendent à leur cible (b_laser, fiche 142), lue par la table seulement si un item en a.
+		const wisdom = wisdomOf(env, state, variant)
+		const own: Stats = { ...stats, critical: criticalChanceOf(agility), wisdom }
 		return {
-			variant, variantIdx, boosts, stats: own, wisdom: wisdomOf(env, state, variant),
+			variant, variantIdx, boosts, stats: own, wisdom,
 			resolved: alive.map((enemy) => book.resolveBoost(own, boosts, 0, shieldOf(enemy)))
 		}
 	})

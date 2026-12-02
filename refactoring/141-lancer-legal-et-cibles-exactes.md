@@ -10,7 +10,7 @@ depend_de: [140]
 parallele_avec_precedente: non
 autres_couloirs: [EQP, ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 141 · Lancer légal et cibles exactes : un seul prédicat dit où un item se lance et quels effets atteignent quelle entité
 

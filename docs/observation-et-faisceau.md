@@ -127,11 +127,11 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
   du chef sur son tableau ; ses bulbes et lui n'en tirent que l'objectif du tour (fiches 308, 312, `BookOptions.order`). Le livre n'a plus
   d'option de cible imposée (`BookOptions.focus`) ni de soutien imposé (`allyAid`), ni les lignes `[Team] follow leader` et `[Book] team focus`.
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; Kassbi : `DEFAULT_PLAN_WEIGHTS`). L'**état de départ**
-  contient ma case, mes PV, PT, PM, recharges, bonus actifs, les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité avec leurs tours restants, puces de bouclier déjà employées qui les protègent, de lui ou d'un lanceur de son camp, et leur recharge), l'arme en main et mes bulbes vivants (ils jouent un
+  contient ma case, mes PV, PT, PM, recharges, bonus et entraves actifs (fiche 143), les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité et leurs tours, puces de bouclier employées qui les protègent, de lui ou d'un lanceur de son camp, et leur recharge), l'arme en main et mes bulbes vivants (ils jouent un
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
   poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
-  de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible
+  de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible, moins le soin qu'ils lui rendent (b_laser : par sagesse, fiche 142 ; `blowOf` le plafonne à ses PV manquants après le coup, rien s'il la tue)
   (critique espéré avant le bouclier, plancher à 0 pris sur le jet : une table par chance de critique ; par sorte de cible si les cibles d'un item distinguent invocation et poireau, `reachesTarget` ; par mes PV avec un item à dégâts selon mes PV ; par nombre de cibles de la zone d'un item multiplié, `countsOf`). Le
   faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`) n'est lu que si le tir direct est refusé (`BookAim.ts` ;
@@ -164,12 +164,12 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      chemins ni la vue des survivants, dont la part est relue sans lui (`ThreatMap.withoutBodies`, `BeamEnv.freedAt`, mémoïsé par case
      connue et morts ; repli, notation élaguée et poison à venir compris ; case d'invocation et bulbes non). C'est le danger affiché
      (`TurnStep.danger`, plan, messages d'équipe) ; soin, bouclier et invocation ajoutés relisent celui d'avant la mise à mort ;
-   - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, valeurs entières : rien
+   - danger exposé = ce danger sous les boucliers lancés ce tour et ceux encore actifs (`SimState.shields`, vulnérabilités en négatif ; rien
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
      `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
      changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × ce que vaut ma vie, sans rang à part (fiche 129) : poireau, 1000 + excès à chaque tour mortel ; bulbe (fiche 132, `BeamEnv.death`), ce qu'il vaut encore × 0,24, au premier tour mortel de l'enchaînement seulement (`deathOf`). Un tour gagné n'est létal que si mes tirs me tuent ;
-   - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition.
+   - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition, un bouclier brut sur moi (épée) la baisse.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
    (tir : depuis sa case de tir, fiche 138). **Perte attendue** : une seule fonction (`BookObjective.expectedLoss`), fraction × danger exposé, au plus mes PV à la fin de mon tour (`TurnOutcome.lossCap`, fiche 131) ; fraction de la case (`TurnOutcome.rate`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des ennemis vivants qui la menacent, pondérée par leur part (`BookOptions.lossRateOf`,
@@ -180,7 +180,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
    seule zone : ses pas). Une zone de tir par ennemi visé vivant (fiche 140) : cases d'où un item du livre (recharges et PT ignorés) le touche, comme
    la lecture de la table (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel sur lui (items prêts, boucliers), plafonné à ses PV, prime de mise à mort comprise.
-   Une zone de soutien par poireau allié (`BeamEnv.needy`) : cases d'où une aide notée au tour 1 (soin pur s'il est blessé, boost de gain positif)
+   Une zone de soutien par allié (`BeamEnv.needy`, `aidTargets` : poireau, ou mon bulbe pour un boost réservé aux invocations, fiche 141) : cases d'où une aide notée au tour 1 (soin pur s'il est blessé, boost de gain positif)
    se lance sur lui (`castsAt`), l'allié à sa case réelle ; valeur : sa meilleure aide. Blessé au tour réel, une zone « soin reçu » par allié soigneur (fiche 314, `healedZone`) : cases où l'un de ses soins prêts après ce tour simulé m'atteint (`AllyHealer.reach`, règle et mémoire de `allyHealAfter`) ; valeur : 0,94 × min(manquants au tour réel, son plus fort soin) × `selfHeal`.
    Un tir ne comptant que les pas d'après sa case de tir, elle ne départage pas deux cases de tir. Objectif de soin ou de boost (fiches 308, 312) : au tour joué, la seule zone d'où sa puce atteint l'allié. Un parcours en largeur par zone, paresseux, sur le terrain du tour réel (obstacles, entités à
    leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127 ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case
@@ -208,24 +208,22 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 ### Passage au tour simulé suivant
 
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
-− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + ce que mon soin rend, `TurnStep.restored`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes : plafond de mon soin crédité, fiche 130),
+− 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + mon soin, `TurnStep.restored`, puis un tick de mon soin sur la durée, `SimState.healing`, fiche 142), ma vie max (`SimState.maxLife`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
-large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
+large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143),
+les entraves des plans ennemis sur ma case finale (× 0,8, `enemyShacklesOn`), la chance qu'un ennemi à antidote prêt retire mon poison (`SimEnemy.cleanse`), la part de mes boucliers sous sa libération prête (`SimState.debuff`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiches 214 et 217) et regagne son soin attendu
-(`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
+(`EnemyMemory.expectedHeal`, lancers choisis sous ses PT du prochain tour lus à la carte de danger, fiche 211 ; encore blessé, celui de ses bulbes vivants, qui ne se soignent pas alors : `bulbHeals`, fiche 142) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
 comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
 (`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
 vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
 ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche sur mon état) : leurs dégâts retirent des PV aux ennemis, leur
 soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Puis chaque poireau allié
-soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du tour réel, puce prête à ce tour, portée, motif, vue), il me rend `ALLY_HEAL_CHANCE` (0,94) × min(manquants après mes bulbes, soin moyen × (1 + sagesse / 100)), comme leur soin : PV, `unhealed`, poids `selfHeal`.
+soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du tour réel, puce prête à ce tour, portée, motif, vue), il me rend `ALLY_HEAL_CHANCE` (0,94) × min(manquants après mes bulbes, son soin, `ItemCare.healAt` : sagesse, critique, fiche 142), comme leur soin : PV, `unhealed`, poids `selfHeal`.
 
-**Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa
-**capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d
-− PM) à d + PM, options de PM comprises, item multiplié à 1 cible ; majorant : ni obstacle, ni chemin, ni vue) ; un ennemi resté sur sa case
-garde sa part de la carte, lue sur la case connue la plus proche hors de la carte réelle (`nearestKnownOf`). Une entrée par (état, case)
-(`followedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) et à PT
-réduits d'un soigneur (`withFewerTp`) la lisent toutes. Tour 1, ou carte faite à la main : la carte.
+**Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d − PM) à d + PM, options de PM comprises, item multiplié à 1 cible ; majorant : ni obstacle, ni chemin, ni vue) ;
+un ennemi resté sur sa case garde sa part de la carte, lue sur la case connue la plus proche hors de la carte réelle (`nearestKnownOf`). **Entravé** (fiche 143, `SimEnemy.shackled`) : sa part est relue à PM réduits (`withFewerMp` : cases de tir à max(0, PM − n) ; déplacé : `reachOf` à PM − n), à PT réduits (`withFewerTp`), force et magie réduites (coups × (1 + (stat − n)/100) / (1 + stat/100)).
+Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) et à PT réduits d'un soigneur la lisent toutes. L'étape qui pose une entrave lit les ennemis qui la portent (`phaseEnemiesOf`), notée par son étape. Tour 1, ou carte faite à la main : la carte.
 
 Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − 0,24 (`SimState.alive`, fiche 132) : le tour réel compte plus que
 les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
@@ -275,7 +273,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
-- `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur.
+- `[Book] enemy heal per simulated turn: <nom> #id <soin>[ for <PT> TP]` : ennemis de l'état dont le soin attendu est simulé, avec les PT moyens qu'il prend à leurs tirs (`EnemyMemory.healSpent`) ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
 - `[Book] support walk: <nom> #id missing N, …` (126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire>#1 112.9 at 5, fire>#5 13.5 at 0, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (137, 140, 314) : zones de la marche du tour joué (`fire>#id` : tir sur cet ennemi ; `healed` : soin reçu d'un soigneur), valeur et pas de ma case (`no route`) ; une seule zone : aucune ligne.
 - `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,

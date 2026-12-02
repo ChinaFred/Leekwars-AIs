@@ -12,7 +12,8 @@ const { DEFAULT_PLAN_WEIGHTS, OBJECTIVES, objectiveOf } = await import("../dist/
 const feature = (type, min, max, turns = 0) => ({ type, minValue: min, maxValue: max, turns, targets: 31, modifiers: 0 })
 const chip = (id, name, cost, cooldown, features, extra = {}) =>
 	({ id, name, cost, cooldown, currentCooldown: 0, minRange: 0, maxRange: 6, needsLos: false, launchType: 7, maxUses: -1, area: 1, features, ...extra })
-// Bulbe chétif officiel (puny_bulb), invocateur niveau 49 : bandage 29,58, protéine +90 force sur 2 tours (recharge 3), caillou 20,98.
+// Bulbe chétif officiel (puny_bulb), invocateur niveau 49 : bandage 29,72 (25,5 × 1,16 de sagesse × 1,0048 de critique espéré à son agilité 16,
+// fiche 142), protéine +90 force sur 2 tours (recharge 3), caillou 20,98.
 const kit = () => [
 	chip(21, "helmet", 3, 3, [feature(6, 15, 15, 2)], { maxRange: 4 }), chip(19, "pebble", 2, 1, [feature(1, 2, 34)], { needsLos: true, maxRange: 5 }),
 	chip(3, "bandage", 2, 1, [feature(2, 23, 28)], { needsLos: true, maxRange: 6 }), chip(8, "protein", 3, 3, [feature(38, 80, 100, 2)], { maxRange: 4 })
@@ -43,8 +44,8 @@ test("N_eff: sum of the survival of the bulb over R turns = 3.1 with the default
 })
 
 test("bulb worth: heal, protein (gain, turns covered, cycle) and pebble read from the official model", () => {
-	assert.deepEqual([worth.heal.toFixed(2), worth.boost, worth.cover, worth.cycle, worth.pebble.toFixed(2)], ["29.58", 90, 2, 3, "20.98"],
-		"bandage 25.5 x 1.16, protein 90 raw strength over 2 turns (cooldown 3), pebble 18 x 1.16 x 1.0048")
+	assert.deepEqual([worth.heal.toFixed(2), worth.boost, worth.cover, worth.cycle, worth.pebble.toFixed(2)], ["29.72", 90, 2, 3, "20.98"],
+		"bandage 25.5 x 1.16 x 1.0048, protein 90 raw strength over 2 turns (cooldown 3), pebble 18 x 1.16 x 1.0048")
 	const noBoost = bulbWorthOf(bulbModelOf({ ...puny(), bulbChips: [kit()[1], kit()[2]] }, 49))
 	assert.deepEqual([noBoost.boost, noBoost.cover], [0, 0], "no protein in the kit: no boost value")
 })
@@ -199,7 +200,7 @@ test("diminishing returns (fiche 133): the next bulb heals what the living bulbs
 	const wounded = { ...facts, missing: 120, taken: 20 }
 	const first = summonValue(worth, weights, wounded)
 	const second = summonValue(worth, weights, { ...wounded, bulbs: [living()] })
-	// Besoin par tour de bulbe : 120 / N_eff + 20 = 58,2 ; le bulbe vivant en prend 0,48 × 29,58 = 14,2 ; il en reste 44, plus qu'un bandage.
+	// Besoin par tour de bulbe : 120 / N_eff + 20 = 58,2 ; le bulbe vivant en prend 0,48 × 29,72 = 14,3 ; il en reste 44, plus qu'un bandage.
 	assert.ok(first.heal > 0 && first.boost > 0)
 	near(second.heal, first.heal, "the need left is more than a bandage: the same heal")
 	assert.equal(second.boost, 0, "the living bulb casts its protein now and on every cycle: my turns 1, 2, 4 and 5 are covered")
@@ -224,7 +225,7 @@ test("diminishing returns (fiche 133): the next bulb heals what the living bulbs
 test("next bulb (fiche 133): I lose about 100 HP a turn with a bulb already alive: its heal term is positive", () => {
 	const heal = (count) => summonValue(worth, weights, { ...facts, taken: 100, bulbs: Array.from({ length: count }, () => living()) }).heal
 	const full = weights.selfHeal * BULB_BEHAVIOR.heal * worth.heal
-	near(heal(1), full, "100 - 0.48 x 29.58 = 85.8 left: a whole bandage")
+	near(heal(1), full, "100 - 0.48 x 29.72 = 85.7 left: a whole bandage")
 	near(heal(5), weights.selfHeal * BULB_BEHAVIOR.heal * (100 - 5 * BULB_BEHAVIOR.heal * worth.heal), "five bulbs alive: 29.0 left")
 	assert.ok(heal(1) > 0 && heal(5) < heal(1))
 })
@@ -265,12 +266,13 @@ test("pebble net of the target's shield (fiche 133): one cast like my shots; 0 u
 	near(valueOf(undefined).pebble, weights.attack * BULB_BEHAVIOR.pebble * worth.pebble, "no target read: the raw pebble")
 })
 
-// Fiche 133, garde : sans autre bulbe vivant, la valeur d'avant (relevée sur le build 3f53290).
+// Fiche 133, garde : sans autre bulbe vivant, la valeur d'avant (relevée sur le build 3f53290 ; fiche 142 : bandage × 1,0048 de critique
+// espéré, relevée de nouveau sur les cas où le bulbe soigne).
 test("first bulb (fiche 133, guard): no other bulb alive, the value of before", () => {
 	const at = (extra) => summonValue(worth, weights, { ...facts, ...extra })
 	assert.equal(at({}).total.toFixed(6), "24.361018")
-	assert.equal(at({ missing: 120, taken: 20 }).total.toFixed(6), "42.864410")
-	assert.equal(at({ missing: 300, taken: 100, contact: 3, regained: 5, bulbContact: 1, enemyLife: 40 }).total.toFixed(6), "47.787299")
+	assert.equal(at({ missing: 120, taken: 20 }).total.toFixed(6), "42.935743")
+	assert.equal(at({ missing: 300, taken: 100, contact: 3, regained: 5, bulbContact: 1, enemyLife: 40 }).total.toFixed(6), "47.858632")
 	assert.deepEqual(at({ bulbs: [] }), at({}), "an empty list: the first bulb")
 })
 

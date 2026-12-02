@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 3
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -150,7 +150,7 @@ function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null 
 	return {
 		enemyId: enemy.id, name: enemy.name, damage: plan.damage, ...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
 		...(plan.later === undefined ? {} : { later: plan.later }), hit: memoizable ? signature : hits.slice(),
-		...(plan.hits === undefined ? {} : { hits: plan.hits })
+		...(plan.hits === undefined ? {} : { hits: plan.hits }), weapon: plan.weapon, weaponShots: plan.weaponShots, chips: plan.chips
 	}
 }
 
@@ -158,18 +158,20 @@ function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null 
  * Capacité d'un ennemi (fiche 114) contre une case à `distance` de la case d'où il part : sa meilleure part (`reachPart`, la première à
  * égalité) sur ses options sans corps tué (`bodyOption` : mêmes items, moins de PT et de lancers, jamais plus) et sur les distances de tir
  * r de max(1, distance − PM de l'option) à distance + PM (inégalité triangulaire : une case de tir est à ses PM de son départ, jamais sur
- * la case visée), dans la portée de l'option. Mémoïsée par option et distance de tir, puis par distance.
+ * la case visée), dans la portée de l'option. `less` PM de moins (entrave, fiche 143) : PM de l'option moins `less`, au moins 0. Mémoïsée par
+ * option et distance de tir, puis par (distance, PM retirés).
  */
 export function reachOfOptions(options: readonly PreparedEnemy[]): EnemyReach {
 	const parts = options.map(() => new Map<number, EnemyPart | null>())
 	const byDistance = new Map<number, EnemyPart | null>()
-	return (distance) => {
-		let best = byDistance.get(distance)
+	return (distance, less = 0) => {
+		const key = distance * 64 + Math.min(63, Math.max(0, Math.floor(less)))
+		let best = byDistance.get(key)
 		if (best === undefined) {
 			let found: EnemyPart | null = null
 			options.forEach((option, i) => {
 				const memo = parts[i]!
-				const mp = option.zone.mp
+				const mp = Math.max(0, option.zone.mp - Math.max(0, less))
 				const last = Math.min(distance + mp, option.maxRange)
 				for (let r = Math.max(1, distance - mp, option.minRange); r <= last; r++) {
 					let part = memo.get(r)
@@ -177,7 +179,7 @@ export function reachOfOptions(options: readonly PreparedEnemy[]): EnemyReach {
 					if (part !== null && part.damage > (found?.damage ?? 0)) found = part
 				}
 			})
-			byDistance.set(distance, best = found)
+			byDistance.set(key, best = found)
 		}
 		return best
 	}

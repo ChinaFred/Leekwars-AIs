@@ -1,5 +1,11 @@
 // @version:5.8
-// file version: 23
+// file version: 26
+import { type AreaOffset, SELF_LEEK, TARGET_CASTER, areaOffsets, featureReaches, reachesTarget, selfBits, selfLaunchFactor } from "./ItemReach.js"
+
+export {
+	type AreaOffset, MODIFIER_ON_CASTER, TARGET_ALLIES, TARGET_CASTER, TARGET_ENEMIES, TARGET_NON_SUMMONS, TARGET_SUMMONS, areaFactor, areaOffsets,
+	countsEntity, reachesAlly, reachesTarget
+} from "./ItemReach.js"
 
 /** Arme ou puce : les deux ont coût, portées, `features` ; seule la puce a un cooldown. */
 export type ShotItem = Weapon | Chip
@@ -82,173 +88,103 @@ function statFactor(value: number): number {
 	return 1 + (Number.isFinite(value) && value > 0 ? value : 0) / 100
 }
 
-/** Identifiant officiel de l'effet « force brute » (EFFECT_RAW_BUFF_STRENGTH = 38) si l'API ne le nomme pas. */
-const RAW_BUFF_STRENGTH_ID = 38
-
 /**
- * Force supplémentaire qu'apporte une puce de boost de force lancée sur soi : moyenne des features
- * `BUFF_STRENGTH` (amplifiée par la science du lanceur : × (1 + science / 100)) et `RAW_BUFF_STRENGTH`
- * (non amplifiable). 0 si la puce ne boost pas la force. Durée et ciblage non vérifiés : on suppose un
- * lancer sur soi, effectif dès le tir qui suit.
+ * Gain moyen d'une caractéristique qu'apporte une puce à une entité de bits `bits` (`ItemReach.targetBits` ; défaut : son lanceur poireau,
+ * `SELF_LEEK`) : ses features qui l'atteignent (`featureReaches` : cibles, « sur le lanceur »), de type `amplified` (× (1 + science du
+ * lanceur / 100), moteur `EffectBuffStrength`, `EffectBuffTP`…) ou `raw` (non amplifiable) ; 0 si aucune. Sans le facteur de zone ni la
+ * légalité du lancer (`ItemReach.castsOnSelf`, `launchAllowed`) : à l'appelant. Durées : `statTurnsOf`.
  */
-export function strengthBoostOf(chip: Chip, science: number): number {
-	const raw = Effect.RAW_BUFF_STRENGTH ?? RAW_BUFF_STRENGTH_ID
-	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
+function statGainOf(chip: Chip, science: number, bits: number, amplified: number | undefined, raw: number): number {
+	const amplifier = statFactor(science)
 	let gain = 0
 	for (const feature of featuresOf(chip)) {
+		if (!featureReaches(feature, bits)) continue
 		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.BUFF_STRENGTH) {
-			gain += mean * amplifier
-		} else if (feature.type === raw) {
-			gain += mean
-		}
+		if (feature.type === amplified) gain += mean * amplifier
+		else if (feature.type === raw) gain += mean
 	}
 	return gain > 0 ? gain : 0
 }
+
+/** Durée en tours (la plus longue) des features `is` d'une puce qui atteignent une entité de bits `bits` ; 0 sans. */
+function statTurnsOf(chip: Chip, bits: number, is: (type: number) => boolean): number {
+	let turns = 0
+	for (const feature of featuresOf(chip)) {
+		if (is(feature.type) && featureReaches(feature, bits)) turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
+	}
+	return turns
+}
+
+/** Identifiants officiels (`Effect.java`, `constant/get-all`) des effets bruts si l'API ne les nomme pas : PM 31, PT 32, force 38, agilité 41. */
+const RAW_BUFF_MP_ID = 31
+const RAW_BUFF_TP_ID = 32
+const RAW_BUFF_STRENGTH_ID = 38
+const RAW_BUFF_AGILITY_ID = 41
+/** Identifiant officiel de l'effet « puissance brute » (TYPE_RAW_BUFF_POWER = 52, `Effect.java`) si l'API ne le nomme pas. */
+const RAW_BUFF_POWER_ID = 52
 
 /** La feature est-elle un boost de force (`BUFF_STRENGTH` ou `RAW_BUFF_STRENGTH`) ? */
 export function isStrengthBoostType(type: number): boolean {
 	return type === Effect.BUFF_STRENGTH || type === (Effect.RAW_BUFF_STRENGTH ?? RAW_BUFF_STRENGTH_ID)
 }
 
-/** Identifiant officiel de l'effet « puissance brute » (TYPE_RAW_BUFF_POWER = 52, `Effect.java`) si l'API ne le nomme pas. */
-const RAW_BUFF_POWER_ID = 52
-
 /** La feature est-elle un boost de puissance (`RAW_BUFF_POWER` : × (1 + puissance / 100) sur dégâts et poison, `EffectDamage`) ? */
 export function isPowerBoostType(type: number): boolean {
 	return type === (Effect.RAW_BUFF_POWER ?? RAW_BUFF_POWER_ID)
 }
-
-/** Identifiant officiel de l'effet « PT bruts » (EFFECT_RAW_BUFF_TP = 32) si l'API ne le nomme pas. */
-const RAW_BUFF_TP_ID = 32
 
 /** La feature est-elle un boost de PT (`BUFF_TP`, amplifié par la science, ou `RAW_BUFF_TP`, non amplifiable) ? */
 export function isTpBoostType(type: number): boolean {
 	return type === Effect.BUFF_TP || type === (Effect.RAW_BUFF_TP ?? RAW_BUFF_TP_ID)
 }
 
-/**
- * PT supplémentaires qu'apporte une puce de boost de PT lancée sur soi (par tour d'effet) : moyenne des features
- * `BUFF_TP` (× (1 + science / 100)) et `RAW_BUFF_TP`. 0 si la puce ne donne pas de PT. Hypothèse non vérifiée :
- * les PT s'ajoutent immédiatement au lancer, puis à chaque tour où l'effet reste actif.
- */
-export function tpBoostOf(chip: Chip, science: number): number {
-	const raw = Effect.RAW_BUFF_TP ?? RAW_BUFF_TP_ID
-	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
-	let gain = 0
-	for (const feature of featuresOf(chip)) {
-		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.BUFF_TP) {
-			gain += mean * amplifier
-		} else if (feature.type === raw) {
-			gain += mean
-		}
-	}
-	return gain > 0 ? gain : 0
-}
-
-/** Identifiant officiel de l'effet « PM bruts » (TYPE_RAW_BUFF_MP = 31, `Effect.java` du générateur) si l'API ne le nomme pas. */
-const RAW_BUFF_MP_ID = 31
-
 /** La feature est-elle un boost de PM (`BUFF_MP`, amplifié par la science, ou `RAW_BUFF_MP`, non amplifiable) ? */
 export function isMpBoostType(type: number): boolean {
 	return type === Effect.BUFF_MP || type === (Effect.RAW_BUFF_MP ?? RAW_BUFF_MP_ID)
 }
 
-/**
- * PM supplémentaires qu'apporte une puce de boost de PM lancée sur soi : moyenne des features `BUFF_MP`
- * (× (1 + science / 100)) et `RAW_BUFF_MP`. 0 si la puce ne donne pas de PM. Le moteur arrondit au plus proche ;
- * l'appelant prend la partie entière (sous-estimation prudente).
- */
-export function mpBoostOf(chip: Chip, science: number): number {
-	const raw = Effect.RAW_BUFF_MP ?? RAW_BUFF_MP_ID
-	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
-	let gain = 0
-	for (const feature of featuresOf(chip)) {
-		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.BUFF_MP) {
-			gain += mean * amplifier
-		} else if (feature.type === raw) {
-			gain += mean
-		}
-	}
-	return gain > 0 ? gain : 0
-}
-
-/** Durée en tours (la plus longue) des features de boost de PM d'une puce ; 0 si elle n'en a pas. */
-export function mpBoostTurns(chip: Chip): number {
-	let turns = 0
-	for (const feature of featuresOf(chip)) {
-		if (isMpBoostType(feature.type)) {
-			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
-		}
-	}
-	return turns
-}
-
-/**
- * Identifiant officiel de l'effet « agilité brute » (TYPE_RAW_BUFF_AGILITY = 41, `Effect.java` du générateur ;
- * c'est l'effet de la puce Étirement) si l'API ne le nomme pas.
- */
-const RAW_BUFF_AGILITY_ID = 41
-
-/** La feature est-elle un boost d'agilité (`BUFF_AGILITY`, amplifié par la science, ou `RAW_BUFF_AGILITY`, non amplifiable) ? */
+/** La feature est-elle un boost d'agilité (`BUFF_AGILITY`, amplifié par la science, ou `RAW_BUFF_AGILITY` : Étirement, non amplifiable) ? */
 export function isAgilityBoostType(type: number): boolean {
 	return type === Effect.BUFF_AGILITY || type === (Effect.RAW_BUFF_AGILITY ?? RAW_BUFF_AGILITY_ID)
 }
 
+/** Force qu'une puce apporte à l'entité `bits` (`statGainOf` : `BUFF_STRENGTH` amplifié, `RAW_BUFF_STRENGTH`), effective dès le tir qui suit. */
+export function strengthBoostOf(chip: Chip, science: number, bits = SELF_LEEK): number {
+	return statGainOf(chip, science, bits, Effect.BUFF_STRENGTH, Effect.RAW_BUFF_STRENGTH ?? RAW_BUFF_STRENGTH_ID)
+}
+
+/** PT par tour d'effet qu'une puce apporte à l'entité `bits` (`BUFF_TP`, `RAW_BUFF_TP`) ; hypothèse : ajoutés dès le lancer. */
+export function tpBoostOf(chip: Chip, science: number, bits = SELF_LEEK): number {
+	return statGainOf(chip, science, bits, Effect.BUFF_TP, Effect.RAW_BUFF_TP ?? RAW_BUFF_TP_ID)
+}
+
+/** PM qu'une puce apporte à l'entité `bits` (`BUFF_MP`, `RAW_BUFF_MP`) ; le moteur arrondit au plus proche, l'appelant tronque. */
+export function mpBoostOf(chip: Chip, science: number, bits = SELF_LEEK): number {
+	return statGainOf(chip, science, bits, Effect.BUFF_MP, Effect.RAW_BUFF_MP ?? RAW_BUFF_MP_ID)
+}
+
+/** Agilité qu'une puce apporte à l'entité `bits` (`BUFF_AGILITY`, `RAW_BUFF_AGILITY`) ; critique : agilité / 1000, × 1,3 (`CRITICAL_FACTOR`). */
+export function agilityBoostOf(chip: Chip, science: number, bits = SELF_LEEK): number {
+	return statGainOf(chip, science, bits, Effect.BUFF_AGILITY, Effect.RAW_BUFF_AGILITY ?? RAW_BUFF_AGILITY_ID)
+}
+
 /**
- * Agilité supplémentaire qu'apporte une puce de boost d'agilité lancée sur soi : moyenne des features `BUFF_AGILITY`
- * (× (1 + science / 100)) et `RAW_BUFF_AGILITY`. 0 si la puce ne donne pas d'agilité. Moteur officiel : chance de
- * critique = agilité / 1000, un critique multiplie l'effet par 1,3 (`CRITICAL_FACTOR`).
+ * Force, PT et PM qu'une puce apporte à son lanceur, poireau ou invocation (`summoned`), quand il se la lance (ennemi : carte de danger,
+ * `EnemyMemory`, `ThreatOptions`) : ses effets qui l'atteignent (`selfBits`) × le facteur du meilleur lancer qui l'atteint (`selfLaunchFactor` :
+ * 0 si portée et zone l'excluent, Férocité). PM non arrondis (le moteur arrondit au plus proche).
  */
-export function agilityBoostOf(chip: Chip, science: number): number {
-	const raw = Effect.RAW_BUFF_AGILITY ?? RAW_BUFF_AGILITY_ID
-	const amplifier = 1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100
-	let gain = 0
-	for (const feature of featuresOf(chip)) {
-		const mean = (feature.minValue + feature.maxValue) / 2
-		if (feature.type === Effect.BUFF_AGILITY) {
-			gain += mean * amplifier
-		} else if (feature.type === raw) {
-			gain += mean
-		}
-	}
-	return gain > 0 ? gain : 0
+export function selfBoostOf(chip: Chip, science: number, summoned: boolean): { readonly strength: number; readonly tp: number; readonly mp: number } {
+	const factor = selfLaunchFactor(infoOf(chip))
+	if (factor === 0) return { strength: 0, tp: 0, mp: 0 }
+	const bits = selfBits(summoned)
+	return { strength: strengthBoostOf(chip, science, bits) * factor, tp: tpBoostOf(chip, science, bits) * factor, mp: mpBoostOf(chip, science, bits) * factor }
 }
 
-/** Durée en tours (la plus longue) des features de boost d'agilité d'une puce ; 0 si elle n'en a pas. */
-export function agilityBoostTurns(chip: Chip): number {
-	let turns = 0
-	for (const feature of featuresOf(chip)) {
-		if (isAgilityBoostType(feature.type)) {
-			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
-		}
-	}
-	return turns
-}
-
-/** Durée en tours (la plus longue) des features de boost de PT d'une puce ; 0 si elle n'en a pas. */
-export function tpBoostTurns(chip: Chip): number {
-	let turns = 0
-	for (const feature of featuresOf(chip)) {
-		if (isTpBoostType(feature.type)) {
-			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
-		}
-	}
-	return turns
-}
-
-/** Durée en tours (la plus longue) des features de boost de force d'une puce ; 0 si elle n'en a pas. */
-export function strengthBoostTurns(chip: Chip): number {
-	let turns = 0
-	for (const feature of featuresOf(chip)) {
-		if (isStrengthBoostType(feature.type)) {
-			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
-		}
-	}
-	return turns
-}
+/** Durées (la plus longue, 0 sans) des boosts de PM, d'agilité, de PT et de force d'une puce sur l'entité `bits`. */
+export const mpBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isMpBoostType)
+export const agilityBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isAgilityBoostType)
+export const tpBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isTpBoostType)
+export const strengthBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isStrengthBoostType)
 
 /** Identifiants officiels des vulnérabilités relative (TYPE_VULNERABILITY = 26) et absolue (27), `Effect.java`, si l'API ne les nomme pas. */
 const VULNERABILITY_ID = 26
@@ -260,19 +196,21 @@ const ABSOLUTE_VULNERABILITY_ID = 27
 export const MODIFIER_STACKABLE = 1
 /** Effet multiplié par le nombre de cibles de la zone (`Attack.applyOnCell` : `targetCount`, lu par `EffectDamage` seul). */
 export const MODIFIER_MULTIPLIED_BY_TARGETS = 2
-export const MODIFIER_ON_CASTER = 4
 export const MODIFIER_NOT_REPLACEABLE = 8
-/** Cibles d'une feature (`Effect.java`, filtre `Attack.filterTarget`) : ennemis et alliés du lanceur, lanceur, non-invocations, invocations. */
-export const TARGET_ENEMIES = 1
-export const TARGET_ALLIES = 2
-export const TARGET_NON_SUMMONS = 8
-export const TARGET_SUMMONS = 16
 /** Identifiant officiel des dégâts selon les PV du lanceur (TYPE_LIFE_DAMAGE = 28, `Effect.java`) si l'API ne le nomme pas. */
 const LIFE_DAMAGE_ID = 28
 
 /** La feature fait-elle des dégâts directs : `DAMAGE` ou `LIFE_DAMAGE` (dégâts selon les PV du lanceur) ? */
 function isHitType(type: number): boolean {
 	return type === Effect.DAMAGE || type === (Effect.LIFE_DAMAGE ?? LIFE_DAMAGE_ID)
+}
+
+/** Identifiant officiel du soin brut (`constant/get-all` : EFFECT_RAW_HEAL = 57, `EffectRawHeal` : sans sagesse) si l'API ne le nomme pas. */
+const RAW_HEAL_ID = 57
+
+/** La feature est-elle un soin (`HEAL`, `RAW_HEAL`) ? Carte de danger, livre et lecteur de soin (`ItemCare.ts`). */
+export function isHealType(type: number): boolean {
+	return type === Effect.HEAL || type === (Effect.RAW_HEAL ?? RAW_HEAL_ID)
 }
 
 /** La feature fait-elle des dégâts selon les PV du lanceur (`LIFE_DAMAGE`, `EffectLifeDamage`) ? Carte de danger et livre. */
@@ -309,40 +247,6 @@ export function multipliedTargets(item: ShotItem, summoned: boolean): number[] {
 }
 
 /**
- * Une feature multipliée de cibles `mask` (`multipliedTargets`) compte-t-elle une entité du camp du tireur (`allied`) ou de l'autre,
- * invocation ou non (`summoned`) ? Moteur `Attack.filterTarget` ; `mask` < 0 (cibles illisibles) : toute entité. Le tireur à part
- * (`TARGET_CASTER`). Carte de danger (`ThreatMap.targetCount`) et livre (`BookBeam.ts`, `countsOf`).
- */
-export function countsEntity(mask: number, allied: boolean, summoned: boolean): boolean {
-	return mask < 0 || ((mask & (allied ? TARGET_ALLIES : TARGET_ENEMIES)) !== 0 && (mask & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0)
-}
-
-/**
- * La feature d'un item atteint-elle sa cible, un ennemi de son lanceur (moteur `Attack.applyOnCell`, `filterTarget`) ? Non si elle ne
- * s'applique qu'au lanceur (`ON_CASTER`), ou si ses cibles excluent les ennemis du lanceur, ou les invocations (`summoned` : la cible est
- * un bulbe), ou les non-invocations. Items ennemis (carte de danger) et les miens (livre, `BookItem.bookItemOf`). `targets` ou
- * `modifiers` illisibles (objets factices des tests) : elle l'atteint.
- */
-export function reachesTarget(feature: Feature, summoned: boolean): boolean {
-	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
-	if ((modifiers & MODIFIER_ON_CASTER) !== 0) return false
-	const targets = feature.targets
-	if (!Number.isInteger(targets)) return true
-	return (targets & TARGET_ENEMIES) !== 0 && (targets & (summoned ? TARGET_SUMMONS : TARGET_NON_SUMMONS)) !== 0
-}
-
-/**
- * La feature d'un de mes items atteint-elle une entité de MON camp (allié poireau, bulbe ; `summoned`) dans sa zone (moteur `filterTarget`) ?
- * Non si elle ne s'applique qu'au lanceur, ou si ses cibles excluent les alliés du lanceur ou cette sorte d'entité. `targets` ou `modifiers`
- * illisibles : elle l'atteint. Mes coups de zone sur mes alliés (fiche 128, `BookItem.bookItemOf`).
- */
-export function reachesAlly(feature: Feature, summoned: boolean): boolean {
-	const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
-	if ((modifiers & MODIFIER_ON_CASTER) !== 0) return false
-	return countsEntity(Number.isInteger(feature.targets) ? feature.targets : -1, true, summoned)
-}
-
-/**
  * Un nouveau lancer du même item augmente-t-il l'effet déjà posé ? Moteur (`Effect.createEffect`, `Attack.applyOnCell`) : cumulable
  * (`STACKABLE`) oui ; sinon il remplace celui du même item ; non remplaçable (`NOT_REPLACEABLE`) : il n'est pas reposé. Modificateurs
  * illisibles (objets factices) : cumulable.
@@ -373,50 +277,6 @@ export function threatens(item: ShotItem): boolean {
 	return false
 }
 
-/** Décalage (dx, dy) d'une case de la zone d'effet par rapport à la case visée. */
-export type AreaOffset = readonly [number, number]
-
-/** Décalages non nuls du carré de rayon `radius` gardés par `keep`, par distance de Manhattan croissante (tri stable). */
-function areaMask(radius: number, keep: (dx: number, dy: number) => boolean): AreaOffset[] {
-	const offsets: AreaOffset[] = []
-	for (let dx = -radius; dx <= radius; dx++) {
-		for (let dy = -radius; dy <= radius; dy++) {
-			if ((dx !== 0 || dy !== 0) && keep(dx, dy)) offsets.push([dx, dy])
-		}
-	}
-	return offsets.sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]))
-}
-
-const circleMask = (radius: number): AreaOffset[] => areaMask(radius, (dx, dy) => Math.abs(dx) + Math.abs(dy) <= radius)
-const plusMask = (radius: number): AreaOffset[] => areaMask(radius, (dx, dy) => dx === 0 || dy === 0)
-const crossMask = (radius: number): AreaOffset[] => areaMask(radius, (dx, dy) => Math.abs(dx) === Math.abs(dy))
-
-/**
- * Zones d'effet du moteur (leek-wars-generator : `Area.getArea`, masques de `MaskAreaCell`) : cercles 1-3 (`area` 3, 4, 5 ;
- * `generateCircleMask(0, r)` : |dx| + |dy| ≤ r, cercle 1 = centre et ses 4 voisins), plus 2-3 (6, 7 ; `generatePlusMask` :
- * (±k, 0), (0, ±k)), X 1-3 (8, 9, 10 ; `generateXMask` : (±k, ±k)), carrés 1-2 (11, 12 ; `generateSquareMask` : |dx|, |dy| ≤ r).
- * Case seule (1), laser (2), premier en ligne (13), alliés et ennemis (14, 15), `area` absent ou inconnu : aucune case autour.
- * `MaskArea.getArea` ne garde que les cases de la carte praticables.
- */
-const AREA_OFFSETS: Readonly<Record<number, readonly AreaOffset[]>> = {
-	3: circleMask(1), 4: circleMask(2), 5: circleMask(3), 6: plusMask(2), 7: plusMask(3),
-	8: crossMask(1), 9: crossMask(2), 10: crossMask(3), 11: areaMask(1, () => true), 12: areaMask(2, () => true)
-}
-
-/** Cases de la zone d'effet autour de la case visée, centre exclu, par distance de Manhattan croissante ; vide sans zone. */
-export function areaOffsets(area: number | undefined): readonly AreaOffset[] {
-	return AREA_OFFSETS[area ?? 1] ?? []
-}
-
-/**
- * Facteur de dégâts du moteur sur une entité à `distance` (Manhattan, `Pathfinding.getCaseDistance`) de la case visée :
- * `1 − 0,2 × distance` (`Attack.getPowerForCell`, « 100% at center » ; `EffectDamage` multiplie les dégâts par ce facteur `aoe`
- * avant les boucliers et borne le résultat à 0). Laser, premier en ligne, alliés, ennemis : 1, sans zone autour (`areaOffsets`).
- */
-export function areaFactor(distance: number): number {
-	return Math.max(0, 1 - 0.2 * distance)
-}
-
 /**
  * Rayon d'auto-touche d'une puce de zone : distance de Manhattan à la cible jusqu'à laquelle le lanceur peut se trouver dans la
  * zone centrée sur la cible (la plus grande distance des cases de `areaOffsets`) ; une puce n'est jamais lancée d'une case à cette
@@ -427,7 +287,6 @@ export function areaFactor(distance: number): number {
  * Kassbi pour 50 sur la cible). `targets` illisible : lanceur supposé touché. Non vérifié en combat : valeurs de `area` et `targets`
  * lues par l'API TypeScript.
  */
-export const TARGET_CASTER = 4
 export function selfHitRadius(chip: Chip): number {
 	const offsets = areaOffsets(infoOf(chip).area)
 	const last = offsets[offsets.length - 1]
@@ -515,6 +374,12 @@ export interface ShotCandidate {
 	readonly later?: readonly number[]
 	/** Ticks suivants du poison non cumulable, une fois par plan ; absent : aucun. */
 	readonly laterOnce?: readonly number[]
+	/**
+	 * Soin qu'un lancer rend à sa cible après ses coups (b_laser ennemi sur moi, fiche 142 ; `EffectHeal` × (1 + sagesse du lanceur / 100), sans
+	 * critique comme le reste de la carte) : retranché de `damage` ; son dernier lancer du plan n'en rend pas (il peut me tuer : rien si le tir
+	 * tue), compté une fois comme `poisonOnce` ; dans les coups (`addHits`), un bouclier en plus sur le dernier coup des autres lancers. Absent : 0.
+	 */
+	readonly heal?: number
 }
 
 /** Ajoute `times` × `ticks` à `into`, tick par tick (tableaux de longueurs différentes). */
@@ -545,10 +410,11 @@ export function toCandidate(item: ShotItem, isChip: boolean, strength: number): 
  *   fois (`poisonOnce`, `laterOnce`) ;
  * - vulnérabilités (`steps`) : moyenne, sans caractéristique (`EffectVulnerability`, `EffectAbsoluteVulnerability`).
  * Un item qui ne fait que poser une vulnérabilité ou un poison non cumulable est un candidat (`damage` peut valoir 0).
- * `strength`, `magic`, `power`, `life` non finis : 0 ; `targets` ≤ 1 : 1 (entier fini, `targetCount`).
+ * - `HEAL` qui atteint la cible (b_laser) : moyenne × (1 + sagesse / 100) × ses tours (`heal`) ; `RAW_HEAL` : moyenne.
+ * `strength`, `magic`, `power`, `life`, `wisdom` non finis : 0 ; `targets` ≤ 1 : 1 (entier fini, `targetCount`).
  */
 export function threatCandidate(
-	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0, life = 0, targets = 1
+	item: ShotItem, isChip: boolean, strength: number, summoned: boolean, magic = 0, power = 0, life = 0, targets = 1, wisdom = 0
 ): ShotCandidate | null {
 	const amplified = 1 + (Number.isFinite(power) ? power : 0) / 100
 	const factor = statFactor(strength) * amplified
@@ -561,6 +427,7 @@ export function threatCandidate(
 	let direct = 0
 	let poison = 0
 	let poisonOnce = 0
+	let heal = 0
 	let vulnerable = false
 	for (const feature of featuresOf(item)) {
 		if (!reachesTarget(feature, summoned)) continue
@@ -586,15 +453,20 @@ export function threatCandidate(
 			addTicks(cumulative ? later : laterOnce, new Array<number>(ticks - 1).fill(tick))
 			continue
 		}
+		if (isHealType(feature.type)) {
+			heal += feature.type !== Effect.HEAL ? mean
+				: mean * Math.max(0, 1 + (Number.isFinite(wisdom) ? wisdom : 0) / 100) * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+			continue
+		}
 		const kind = vulnerabilityKind(feature.type)
 		if (kind === STEP_HIT) continue
 		steps.push({ kind, value: mean, stacks: featureStacks(feature) })
 		vulnerable = true
 	}
-	const candidate = candidateOf(item, isChip, direct + poison, vulnerable || poisonOnce > 0)
+	const candidate = candidateOf(item, isChip, direct + poison - heal, vulnerable || poisonOnce > 0)
 	if (candidate === null) return null
 	return {
-		...candidate, hits, amounts, ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {}),
+		...candidate, hits, amounts, ...(heal > 0 ? { heal } : {}), ...(vulnerable ? { steps } : {}), ...(poison > 0 ? { poison } : {}), ...(poisonOnce > 0 ? { poisonOnce } : {}),
 		...(later.length > 0 ? { later } : {}), ...(laterOnce.length > 0 ? { laterOnce } : {})
 	}
 }
@@ -655,7 +527,15 @@ function addHits(into: ShotHit[], candidate: ShotCandidate, times: number, relat
 	if (candidate.amounts === undefined) return false
 	if (times <= 0) return true
 	const vulnerable = relative !== 0 || absolute !== 0 ? { relative, absolute } : {}
-	for (const amount of candidate.amounts) into.push({ amount, count: times, shielded: true, ...vulnerable })
+	const heal = candidate.heal ?? 0
+	const amounts = candidate.amounts
+	amounts.forEach((amount, j) => {
+		// Soin du lancer sur moi après ses coups (`ShotCandidate.heal`) : un bouclier de plus sur son dernier coup, sauf au dernier lancer.
+		if (heal > 0 && j === amounts.length - 1 && times > 1) {
+			into.push({ amount, count: times - 1, shielded: true, relative, absolute: absolute - heal })
+			into.push({ amount, count: 1, shielded: true, ...vulnerable })
+		} else into.push({ amount, count: times, shielded: true, ...vulnerable })
+	})
 	if ((candidate.poison ?? 0) > 0) into.push({ amount: candidate.poison!, count: times, shielded: false })
 	if ((candidate.poisonOnce ?? 0) > 0) into.push({ amount: candidate.poisonOnce!, count: 1, shielded: false })
 	return true
@@ -688,6 +568,9 @@ export function planShots(tp: number, weapon: ShotCandidate | null, chips: reado
 	return plainPlan(budget, weapon, chips)
 }
 
+/** Ce qu'un candidat compte une fois s'il est lancé : poison non cumulable, soin que son dernier lancer ne rend pas (`ShotCandidate.heal`). */
+const onceOf = (candidate: ShotCandidate): number => (candidate.poisonOnce ?? 0) + (candidate.heal ?? 0)
+
 /**
  * Sac à dos de `planShots` sans vulnérabilité : dégâts additifs, un lancer vaut `damage` quel que soit l'ordre, plus `poisonOnce` une
  * fois pour un item lancé au moins une fois (sac à dos par groupe : chaque item est traité une fois, tous ses nombres de lancers).
@@ -697,7 +580,7 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 	states[0] = { damage: 0, shots: 0, source: null, casts: 0, previous: null }
 	if (weapon !== null && Number.isInteger(weapon.cost)) {
 		const limit = Math.min(Math.floor(budget / weapon.cost), weapon.uses)
-		const once = weapon.poisonOnce ?? 0
+		const once = onceOf(weapon)
 		for (let shots = 1; shots <= limit; shots++) {
 			states[shots * weapon.cost] = { damage: shots * weapon.damage + once, shots, source: null, casts: 0, previous: null }
 		}
@@ -708,7 +591,7 @@ function plainPlan(budget: number, weapon: ShotCandidate | null, chips: readonly
 			continue
 		}
 		const limit = Math.min(Math.floor(budget / cost), chip.uses)
-		const once = chip.poisonOnce ?? 0
+		const once = onceOf(chip)
 		const next = states.slice()
 		for (let spent = cost; spent <= budget; spent++) {
 			let best = states[spent]
@@ -804,7 +687,8 @@ function posingEntry(candidate: ShotCandidate, weapon: boolean, limit: number): 
 function exposedCandidate(candidate: ShotCandidate, absolute: number, relative: number): ShotCandidate {
 	if (absolute === 0 && relative === 0) return candidate
 	const poison = candidate.poison ?? 0
-	const damage = (candidate.damage - poison) * (1 + relative / 100) + absolute * (candidate.hits ?? 1) + poison
+	const heal = candidate.heal ?? 0
+	const damage = (candidate.damage - poison + heal) * (1 + relative / 100) + absolute * (candidate.hits ?? 1) + poison - heal
 	return { ...candidate, damage, ratio: damage / candidate.cost }
 }
 
@@ -878,7 +762,7 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 				let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
 				let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
 				// Poison du lancer : hors vulnérabilité ; non cumulable, compté au premier lancer seulement.
-				let damage = value[v - strides[j]!]! + (entry.candidate.poison ?? 0) + (counts[j] === 0 ? entry.candidate.poisonOnce ?? 0 : 0)
+				let damage = value[v - strides[j]!]! + (entry.candidate.poison ?? 0) + (counts[j] === 0 ? onceOf(entry.candidate) : 0) - (entry.candidate.heal ?? 0)
 				counts[j]!++
 				for (const step of entry.candidate.steps!) {
 					if (step.kind === STEP_HIT) damage += step.value * (1 + relative / 100) + absolute
@@ -931,8 +815,12 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 		let relative = exposure(false)
 		let onceAbsolute = counts[j]! > 0 ? entry.onceAbsolute : 0
 		let onceRelative = counts[j]! > 0 ? entry.onceRelative : 0
-		for (const step of entry.candidate.steps!) {
-			if (step.kind === STEP_HIT) hits.push({ amount: step.value, count: 1, shielded: true, ...(relative !== 0 || absolute !== 0 ? { relative, absolute } : {}) })
+		// Soin sur moi après les coups du lancer (`ShotCandidate.heal`) : sur son dernier coup, sauf au premier lancer de l'item (compté une fois).
+		const steps = entry.candidate.steps!
+		const lastHit = counts[j]! > 0 && (entry.candidate.heal ?? 0) > 0 ? steps.reduce((at, step, i) => step.kind === STEP_HIT ? i : at, -1) : -1
+		for (const [i, step] of steps.entries()) {
+			const healed = i === lastHit ? entry.candidate.heal! : 0
+			if (step.kind === STEP_HIT) hits.push({ amount: step.value, count: 1, shielded: true, ...(relative !== 0 || absolute !== 0 || healed > 0 ? { relative, absolute: absolute - healed } : {}) })
 			else if (step.kind === STEP_ABSOLUTE) {
 				if (step.stacks) absolute += step.value
 				else { absolute += step.value - onceAbsolute; onceAbsolute = step.value }
@@ -955,11 +843,7 @@ function vulnerablePlan(budget: number, weapon: ShotCandidate | null, chips: rea
 	}
 }
 
-/**
- * Identifiants des effets de résistance et de sagesse brutes (TYPE_RAW_BUFF_RESISTANCE = 42, TYPE_RAW_BUFF_WISDOM = 44) : déduits
- * des données de l'API (`chip/get-all` : solidification = effet 42, 180-200 sur 3 tours ; knowledge = effet 44, 250-270 sur
- * 2 tours). Les NOMS de ces deux types ne sont pas confirmés par une doc : hypothèse non vérifiée en combat.
- */
+/** Identifiants officiels des effets de résistance et de sagesse brutes (`constant/get-all` : EFFECT_RAW_BUFF_RESISTANCE = 42, _WISDOM = 44). */
 const RAW_BUFF_RESISTANCE_ID = 42
 const RAW_BUFF_WISDOM_ID = 44
 
@@ -973,34 +857,8 @@ export function isWisdomBoostType(type: number): boolean {
 	return type === (Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
 }
 
-function rawBoostOf(chip: Chip, is: (type: number) => boolean): number {
-	let gain = 0
-	for (const feature of featuresOf(chip)) if (is(feature.type)) gain += (feature.minValue + feature.maxValue) / 2
-	return gain > 0 ? gain : 0
-}
-
-function rawBoostTurns(chip: Chip, is: (type: number) => boolean): number {
-	let turns = 0
-	for (const feature of featuresOf(chip)) if (is(feature.type)) turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
-	return turns
-}
-
-/** Résistance moyenne ajoutée par une puce lancée sur soi (Solidification) ; 0 sinon. */
-export function resistanceBoostOf(chip: Chip): number { return rawBoostOf(chip, isResistanceBoostType) }
-/** Durée en tours (la plus longue) du boost de résistance d'une puce ; 0 si elle n'en a pas. */
-export function resistanceBoostTurns(chip: Chip): number { return rawBoostTurns(chip, isResistanceBoostType) }
-/** Sagesse moyenne ajoutée par une puce lancée sur soi (Connaissance) ; 0 sinon. */
-export function wisdomBoostOf(chip: Chip): number { return rawBoostOf(chip, isWisdomBoostType) }
-/** Durée en tours (la plus longue) du boost de sagesse d'une puce ; 0 si elle n'en a pas. */
-export function wisdomBoostTurns(chip: Chip): number { return rawBoostTurns(chip, isWisdomBoostType) }
-
-/** Durée en tours (la plus longue) des features de bouclier d'une puce ; 1 (tour du lancer seul) si elle n'en donne pas ou sans durée. */
-export function shieldTurnsOf(chip: Chip): number {
-	let turns = 0
-	for (const feature of featuresOf(chip)) {
-		if (feature.type === Effect.ABSOLUTE_SHIELD || feature.type === Effect.RELATIVE_SHIELD) {
-			turns = Math.max(turns, Number.isFinite(feature.turns) ? feature.turns : 0)
-		}
-	}
-	return Math.max(1, turns)
-}
+/** Résistance moyenne (Solidification) et sagesse moyenne (Connaissance) qu'une puce apporte à l'entité `bits` ; leurs durées (0 sans). */
+export const resistanceBoostOf = (chip: Chip, bits = SELF_LEEK): number => statGainOf(chip, 0, bits, undefined, Effect.RAW_BUFF_RESISTANCE ?? RAW_BUFF_RESISTANCE_ID)
+export const resistanceBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isResistanceBoostType)
+export const wisdomBoostOf = (chip: Chip, bits = SELF_LEEK): number => statGainOf(chip, 0, bits, undefined, Effect.RAW_BUFF_WISDOM ?? RAW_BUFF_WISDOM_ID)
+export const wisdomBoostTurns = (chip: Chip, bits = SELF_LEEK): number => statTurnsOf(chip, bits, isWisdomBoostType)

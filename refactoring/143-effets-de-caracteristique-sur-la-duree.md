@@ -10,7 +10,7 @@ depend_de: [141, 142]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 143 · Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus
 

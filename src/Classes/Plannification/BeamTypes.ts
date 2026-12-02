@@ -1,5 +1,7 @@
 // @version:5.8
-// file version: 7
+// file version: 12
+import type { CareBase } from "../Context/ItemCare.js"
+import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
@@ -73,10 +75,27 @@ export interface SimEnemy {
 	 * cible les retire de ses boucliers (`targetOf`). Absent : aucune.
 	 */
 	readonly exposed?: readonly ExposedMark[]
+	/**
+	 * Entraves que mes tirs ont posées sur lui et qui couvrent encore la phase adverse qui suit mon tour (fiche 143, `BookItem.shackles`,
+	 * `BeamShackle.ts`) : sa part du danger de cette phase est relue à PM, PT, force et magie réduits (`BookEnemyModel.weakenedDangerOf`). Absent :
+	 * aucune.
+	 */
+	readonly shackled?: readonly ShackleMark[]
+	/**
+	 * Chance qu'il retire mes poisons pendant sa prochaine phase (fiche 143 : antidote prêt, `ANTIDOTE_CAST_CHANCE`) : les ticks d'un poison que je
+	 * pose et qui tombent après le premier sont crédités à (1 − chance) (`blowOf`). Absent : 0.
+	 */
+	readonly cleanse?: number
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
 export interface ExposedMark { readonly item: number; readonly relative: number; readonly absolute: number; readonly turns: number; readonly stacks: boolean }
+
+/**
+ * Entrave posée par l'item `item` (`book.items`) sur un ennemi (fiche 143) : caractéristique, valeur moyenne posée (arrondi et critique du
+ * moteur compris, `StatEffects.castValueOf`), phases adverses qu'elle couvre encore (la prochaine comprise), cumulable ou non.
+ */
+export interface ShackleMark { readonly item: number; readonly stat: EffectStat; readonly value: number; readonly turns: number; readonly stacks: boolean }
 
 export interface SimState {
 	readonly cell: Cell
@@ -87,6 +106,13 @@ export interface SimState {
 	 * défense la paie déjà ; la soigner rend des PV à l'état, sans crédit. Absent : `maxLife − life` (état de départ).
 	 */
 	readonly unhealed?: number
+	/** Ma vie max à cet état, gagnée dans l'enchaînement par mes soutiens (`BOOST_MAX_LIFE`, `NOVA_VITALITY`, `ItemCare.ts`). Absent : `me.maxLife`. */
+	readonly maxLife?: number
+	/**
+	 * Soin sur la durée de mes soutiens encore à venir sur moi (`ItemCare.CareBase.ticks`, moteur `EffectHeal.applyStartTurn`) : `healing[0]`
+	 * tombe au début de mon prochain tour simulé, plafonné à mes PV manquants, puis un par tour (`nextState`). Absent : aucun.
+	 */
+	readonly healing?: readonly number[]
 	/** PT disponibles au début du tour simulé (boosts de PT actifs compris). */
 	readonly tp: number
 	/** PM disponibles au début du tour simulé (boosts de PM actifs compris). */
@@ -118,6 +144,11 @@ export interface SimState {
 	 * seulement (`[Book] beam … ally heal`). Absent : 0.
 	 */
 	readonly aided?: number
+	/**
+	 * Part de mes boucliers (et de mes vulnérabilités) qui reste, en espérance, pendant la phase adverse qui suit ce tour (fiche 143) : réduction
+	 * d'effets d'un ennemi vivant prête à cette phase (`BeamEnv.debuffers`, `debuffKeepOf`). Absent : 1.
+	 */
+	readonly debuff?: number
 }
 
 /** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */
@@ -181,8 +212,9 @@ export interface AllyTarget {
 }
 
 /**
- * Soutien d'un poireau allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin moyen de BASE, × sagesse au tour, plafonné
- * par ses PV manquants) ou boost (`boost` : gain de dégâts estimé de l'allié sur la durée du boost, `AllySupport.ts`).
+ * Soutien d'un poireau allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
+ * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants) ou boost (`boost` : gain de dégâts estimé de
+ * l'allié sur la durée du boost, `AllySupport.ts`).
  */
 export interface AllyAid {
 	readonly chip: Chip
@@ -190,6 +222,7 @@ export interface AllyAid {
 	readonly ally: AllyTarget
 	readonly kind: "heal" | "boost"
 	readonly heal: number
+	readonly care: CareBase
 	readonly boost: number
 }
 
@@ -270,23 +303,43 @@ export interface BeamEnv {
 	/** Soin attendu de l'ennemi à chaque phase adverse simulée, avant plafond (`EnemyMemory.expectedHeal`) ; 0 sans donnée. */
 	enemyHeal(enemyId: number): number
 	/**
+	 * Bulbes ennemis vivants qui soignent leur invocateur (`BookOptions.ownerHealOf`, fiche 142), par invocateur : identifiant et soin par tour. À
+	 * une phase adverse simulée où tous deux vivent (un bulbe hors de l'état n'est jamais tué) et où l'invocateur est encore blessé après son propre
+	 * soin, il le reçoit au lieu du soin du bulbe sur lui-même (`nextState`). Absent : aucun.
+	 */
+	readonly nurses?: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>
+	/**
 	 * Ennemis de l'état dont le soin simulé coûte des PT (identifiant → PV max) : à une phase adverse simulée où l'un d'eux se soigne
 	 * (vivant et blessé après mon tour, comme le soin de `nextState`), sa part du danger de ma case aux tours simulés (k ≥ 1) est celle de
 	 * son plan avec ses PT moins ceux du soin (`healingAt`, `healCut`). Absent : le soin ne coûte rien.
 	 */
 	readonly healers?: ReadonlyMap<number, number>
+	/** Ennemis à antidote (fiche 143) : identifiant → première phase adverse où il est prêt (`EffectChips.antidote`). Absent : aucun. */
+	readonly cleansers?: ReadonlyMap<number, number>
+	/** Ennemis à réduction d'effets sur moi (fiche 143, libération) : réduction et première phase où elle est prête. Absent : aucun. */
+	readonly debuffers?: ReadonlyArray<{ readonly id: number; readonly reduction: number; readonly ready: number }>
+	/** Un ennemi vivant porte une entrave sur moi (fiche 143, `EffectChips.shackles`) : ses plans sur ma case finale sont lus (`nextState`). */
+	readonly shacklers?: true
 	/**
 	 * Part de l'ennemi sur la case quand il paie son soin avant de tirer (`BookEnemyModel.healingPartOf`, même entrée que `dangerAt`) ; null :
 	 * la part de la carte reste.
 	 */
 	healingAt?(cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): HealingPart | null
-	/** Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). */
-	supportAllowed(state: SimState): { heal: boolean; shield: boolean }
+	/**
+	 * Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). `life` : soin sur la
+	 * durée et vie max (`SupportItem.lasting`), qui valent aussi à PV pleins ; absent : comme `heal`.
+	 */
+	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean }
 	/**
 	 * Poireaux alliés que je peux soigner (blessés) ou booster au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
 	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
 	 */
 	readonly allies?: readonly AllyTarget[]
+	/**
+	 * Cibles des soutiens d'allié du tour 1 (fiche 141) : `allies`, puis mes bulbes vivants à PV manquants 0 (aucun soin de bulbe), qui
+	 * reçoivent les boosts réservés aux invocations (`reservedForSummons` : Férocité, Fouet, cibles 22). Absent : `allies`.
+	 */
+	readonly aidTargets?: readonly AllyTarget[]
 	/**
 	 * Aides vers qui ma marche mène aussi (une zone de soutien par allié dans `walkOf`, fiches 126, 130 et 137) : les soins et boosts d'allié que
 	 * le tour 1 sait noter (`allyAidsOf`, recharges ignorées), chacun si mon profil note son terme (`BookEntities.ts`, `needyAids`). Vide ou
@@ -478,10 +531,16 @@ export interface TurnStep {
 	readonly cellDanger: number
 	readonly outcome: TurnOutcome
 	/**
-	 * PV que mon soin et mon vol de vie me rendent ce tour (au plus mes PV manquants de l'état) : mes PV simulés suivants et ma limite létale.
-	 * `outcome.heal` en est la part créditée (au plus `SimState.unhealed`).
+	 * PV que mon soin et mon vol de vie me rendent ce tour (au plus mes PV manquants de l'état), plus ceux de mes gains de vie max (`vitality`) :
+	 * mes PV simulés suivants et ma limite létale. `outcome.heal` en est la part créditée (soin au plus `SimState.unhealed`, vie max en entier).
 	 */
 	readonly restored: number
+	/** Vie max que mes soutiens du tour m'ajoutent (`BOOST_MAX_LIFE` et `NOVA_VITALITY`, `ItemCare.careAt`). Absent : 0. */
+	readonly lifted?: number
+	/** PV de mes gains de vie max (`BOOST_MAX_LIFE`), compris dans `restored` et `outcome.heal` : ils ne rendent aucun PV manquant. Absent : 0. */
+	readonly vitality?: number
+	/** Soin sur la durée de mes soutiens du tour, aux statistiques du tour : il passe à `SimState.healing`. Absent : aucun. */
+	readonly ticks?: readonly number[]
 	/**
 	 * La case finale est plus loin à vol d'oiseau de l'ennemi vivant le plus proche que ma case de départ (`nearestAlive`) : le recul que lit la
 	 * pénalité de fuite (`penalizeFleeNoShot`). Ce n'est pas le progrès (`outcome.progress`, en marche vers la zone de tir) : quitter une case

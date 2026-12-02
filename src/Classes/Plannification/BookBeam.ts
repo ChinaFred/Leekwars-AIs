@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 101
+// file version: 102
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
@@ -164,7 +164,7 @@ function summonCredit(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): 
  */
 function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number): number {
 	if (step.target === null || step.plan.variant.buffs.some((buff) => buff.stat === "strength") ||
-		state.buffs.some((buff) => buff.stat === "strength" && buff.item === undefined && buff.turns > 0)) return 0
+		state.buffs.some((buff) => buff.stat === "strength" && buff.value > 0 && buff.item === undefined && buff.turns > 0)) return 0
 	const read = stepReader(env, state, step)
 	if (read === null) return 0
 	// Cible relue (`stepReader`) : celle de la suite s'il y en a une.

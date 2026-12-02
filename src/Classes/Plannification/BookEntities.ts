@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 4
 import { livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
@@ -12,7 +12,7 @@ import {
 import type { FriendBody } from "./BookFriendlyFire.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyTp, allyTurnDamage } from "./AllySupport.js"
-import type { Catalog } from "./BookCatalog.js"
+import { type Catalog, reservedForSummons } from "./BookCatalog.js"
 import type { BookObjective, LifeValue } from "./BookObjective.js"
 import type { TacticalContext } from "./TacticalTypes.js"
 
@@ -78,7 +78,7 @@ export function friendsOf(
 	let weights: ValueWeights | null = null
 	let force = catalog.base.strength
 	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
-	const boosted = catalog.buffs.some((buff) => buff.stat === "strength")
+	const boosted = catalog.buffs.some((buff) => buff.stat === "strength" && buff.value > 0)
 	const summoned = friends.filter(isAllySummon)
 	return friends.map((entity) => {
 		const bulb = isAllySummon(entity)
@@ -173,8 +173,18 @@ export function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing:
 }
 
 /**
+ * Mes bulbes vivants (invoqués par moi) comme cibles des boosts du tour 1 (fiche 141, `BeamEnv.aidTargets`) : PV manquants 0, aucun soin de
+ * bulbe. Seulement si une de mes puces porte un boost réservé aux invocations (`reservedForSummons`) : sinon, aucune lecture des alliés.
+ */
+export function bulbAidTargets(me: Me, catalog: Catalog): AllyTarget[] {
+	if (!catalog.aids.some(reservedForSummons)) return []
+	return Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && isAllySummon(ally) && ally.summoner?.id === me.id)
+		.map((bulb) => ({ entity: bulb, cell: bulb.cell, missing: 0 }))
+}
+
+/**
  * Aides des zones de soutien de ma marche (fiches 126, 130 et 137, `BeamEnv.needy`) : les soutiens d'allié que le tour 1 sait noter
- * (`allyAidsOf` : puce de soin pur × poireau allié blessé, puce de boost × poireau allié de gain positif), recharges ignorées comme pour la zone
+ * (`allyAidsOf` : puce de soin pur × poireau allié blessé, puce de boost × allié de gain positif, mon bulbe compris), recharges ignorées comme pour la zone
  * de tir, chacun si mon profil note son terme (`allyHeal`, `allyBoost` > 0). Un allié indemne seulement exposé n'y entre pas : aucun bouclier
  * d'allié n'est une option. Chaque zone pèse ce que son aide rapporte (`walkOf`, fiche 137) : un boost de faible gain ne détourne pas un tireur.
  */

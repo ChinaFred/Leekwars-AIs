@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 8
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -8,9 +8,13 @@ import { STEP_RELATIVE } from "../Context/ShotPlan.js"
 import {
 	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
-import { type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, regainedPart, targetOf, unhealedOf } from "./BeamFacts.js"
+import {
+	type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+} from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
+import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
+import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 
 /** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
 
@@ -73,15 +77,17 @@ function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readon
 /**
  * Case d'un ennemi après son tour, mémoïsée par (case de l'ennemi, ses PM, son id, ma case finale) pour la durée du faisceau :
  * plusieurs étapes d'un même nœud finissent sur la même case, et les nœuds d'un niveau partagent leurs ennemis. L'hypothèse
- * (`env.mover`) ne lit que ces quatre valeurs et le terrain, immobile pendant la planification.
+ * (`env.mover`) ne lit que ces quatre valeurs et le terrain, immobile pendant la planification. `less` : PM que mes entraves lui ôtent
+ * pendant cette phase (fiche 143).
  */
 const moved = new WeakMap<BeamEnv, Map<number, Cell>>()
-function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell): Cell {
+function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
 	let memo = moved.get(env)
 	if (memo === undefined) moved.set(env, memo = new Map())
-	const key = (((enemy.enemy.id ?? 0) * 4096 + enemy.cell.id) * 4096 + me.id) * 128 + enemy.enemy.mp
+	const mp = Math.max(0, enemy.enemy.mp - less)
+	const key = (((enemy.enemy.id ?? 0) * 4096 + enemy.cell.id) * 4096 + me.id) * 128 + mp
 	let cell = memo.get(key)
-	if (cell === undefined) memo.set(key, cell = env.mover({ cell: enemy.cell, mp: enemy.enemy.mp, id: enemy.enemy.id }, me))
+	if (cell === undefined) memo.set(key, cell = env.mover({ cell: enemy.cell, mp, id: enemy.enemy.id }, me))
 	return cell
 }
 
@@ -121,6 +127,32 @@ function healingPoison(
 }
 
 /**
+ * Soin de chaque ennemi à une phase adverse simulée quand des bulbes ennemis soignent leur invocateur (fiche 142, `BeamEnv.nurses` ; archive :
+ * 777 bandages de bulbes ennemis sur leur poireau, 26 sur eux-mêmes) : son soin attendu (`enemyHeal`), plus celui de chacun de ses bulbes vivants
+ * (PV `lives` après mon tour ; hors de l'état : vivant) tant qu'il lui manque des PV après les soins d'avant ; un bulbe qui soigne son invocateur
+ * ne se soigne pas. Null sans bulbe qui soigne son invocateur : le soin attendu seul (`nextState`). Plafond aux PV manquants : à l'appelant.
+ */
+function bulbHeals(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[]): number[] | null {
+	const nurses = env.nurses
+	if (nurses === undefined) return null
+	let gains: number[] | null = null
+	enemies.forEach((owner, o) => {
+		const list = nurses.get(owner.enemy.id)
+		const max = owner.enemy.maxLife
+		if (list === undefined || !(lives[o]! > 0) || !Number.isFinite(max)) return
+		for (const nurse of list) {
+			const j = enemies.findIndex((enemy) => enemy.enemy.id === nurse.id)
+			if (j >= 0 && !(lives[j]! > 0)) continue
+			const own = gains ??= enemies.map((enemy) => Math.max(0, env.enemyHeal(enemy.enemy.id)))
+			if (!(max - lives[o]! - own[o]! > 0)) break
+			own[o] += nurse.heal
+			if (j >= 0) own[j] = 0
+		}
+	})
+	return gains
+}
+
+/**
  * État simulé après `step` (mon tour, celui de mes bulbes, le soin de mes poireaux alliés soigneurs, la phase adverse) ; `allies` : valeur du tour
  * de mes bulbes et de ce soin pour moi ; `beyond` : dégâts pondérés que mes bonus encore actifs apportent au-delà de ce tour (`beyondDamage`).
  */
@@ -147,8 +179,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
 	// Soin d'un poireau allié soigneur (fiche 136, `allyHealAfter`) : il joue après mes bulbes, sur mes PV manquants après leur soin ; même règle que
 	// leur soin sur moi (PV de l'état suivant, PV manquants du tour réel, valeur au poids de mon soin personnel). Rien si mon tour gagne le combat.
+	// Ma vie max après mon tour : celle de l'état, plus les gains de vie max de mes soutiens (`ItemCare.ts`, jamais plafonnés).
+	const maxLife = maxLifeOf(env, state) + (step.lifted ?? 0)
 	const aided = env.allyHealers === undefined || step.outcome.won ? 0 : allyHealAfter(env, step.finalCell, step.plan.k,
-		env.me.maxLife - Math.min(env.me.maxLife, state.life + step.restored - (step.outcome.self ?? 0) + round.heal))
+		maxLife - Math.min(maxLife, state.life + step.restored - (step.outcome.self ?? 0) + round.heal))
 	const received = round.heal + aided
 	// Mon poison (posé avant et ce tour) : un tick au début du tour de chaque ennemi, après mes bulbes, avant qu'il joue et se soigne
 	// (`Entity.startTurn`) ; le reste à venir passe à l'état suivant (`SimEnemy.poisoned`).
@@ -194,24 +228,34 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const casts = enemy === step.target ? step.combo.items : follow !== null && enemy === follow.target ? follow.combo.items : []
 		return exposedAfter(enemy, items, casts, critical)
 	}
+	const gains = bulbHeals(env, state.enemies, lives)
+	// Entraves de la phase (fiche 143, `phaseEnemiesOf`) : celles que l'ennemi porte et celles que mes tirs du tour posent ; il marche de ses PM
+	// réduits, et celles qui durent encore couvrent la phase suivante (`shackledAfter`). Les lectures de la phase lisent ces ennemis.
+	const phase = phaseEnemiesOf(env, step.plan)
+	const during = phase ?? state.enemies
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
 		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
-		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort.
+		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le soin de ses
+		// bulbes vivants s'il est encore blessé (`bulbHeals`, fiche 142).
 		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
-		const life = hurt > 0 ? Math.min(max, hurt + Math.max(0, env.enemyHeal(enemy.enemy.id))) : 0
+		const life = hurt > 0 ? Math.min(max, hurt + (gains?.[i] ?? Math.max(0, env.enemyHeal(enemy.enemy.id)))) : 0
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
-		const cell = moveEnemy(env, enemy, step.finalCell)
+		const marks = during[i]!.shackled
+		const cell = moveEnemy(env, enemy, step.finalCell, marks === undefined ? 0 : weakeningOf(marks).mp)
 		const poisoned = later[i]
 		const exposed = exposedOf(enemy)
-		if (life === hurt && enemy.regained === undefined && exposed === undefined) {
+		const shackled = shackledAfter(marks)
+		// Antidote prêt à sa phase suivante (fiche 143, `BeamEnv.cleansers`) : mon poison du tour suivant sur lui vaut moins (`blowOf`).
+		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
+		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
-			...(exposed === undefined ? {} : { exposed })
+			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse })
 		}
 	})
 	let held = state.held
@@ -222,13 +266,13 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
-	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, state.enemies)
+	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, during)
 	let facts: StateFacts | null = null
 	// Morts de l'état et tués par l'étape : poison des plans des survivants relus sans leurs corps (fiche 210, `BeamEnv.freedAt`).
 	if (env.freedAt !== undefined && !step.outcome.won) {
 		facts = factsOf(env, state)
 		const gone = [...facts.dead, ...finishedOf(step.plan, facts)]
-		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, state.enemies)
+		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, during)
 		if (freed !== null) {
 			const ticks: Array<{ readonly enemyId: number; readonly later: readonly number[] }> = []
 			for (const part of freed.parts) if (part.later !== undefined && part.later.length > 0) ticks.push({ enemyId: part.enemyId, later: part.later })
@@ -238,7 +282,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Aux tours simulés, le poison d'un ennemi qui se soigne vient de son plan à PT réduits, comme sa part du danger (`healingPoison`).
 	if (env.healers !== undefined && step.plan.k > 0 && !step.outcome.won) {
 		facts ??= factsOf(env, state)
-		fresh = healingPoison(env, step.finalCell, step.plan.k, state.enemies, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
+		fresh = healingPoison(env, step.finalCell, step.plan.k, during, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
 	}
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		facts ??= factsOf(env, state)
@@ -246,16 +290,33 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		due = next.due
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
+	// Entraves des plans ennemis sur ma case finale pendant leur phase (fiche 143, `enemyShacklesOn`) : mes tours suivants les portent pour leur
+	// durée (hache ennemie : 1 PM de moins au tour suivant, × 0,8 s'il tire, arrondi). Réduction d'effets prête à la phase suivante : `debuff`.
+	let hobbled: readonly Buff[] = NO_BUFFS
+	if (env.shacklers === true && !step.outcome.won && env.partsAt !== undefined) {
+		facts ??= factsOf(env, state)
+		hobbled = enemyShacklesOn(env.partsAt(step.finalCell, step.plan.k, during), during, [...facts.dead, ...finishedOf(step.plan, facts)], env.me.summoned === true)
+	}
+	const carriedBuffs = hobbled.length === 0 ? buffs : [...buffs, ...hobbled]
+	const debuff = debuffAt(env.debuffers, enemies, step.plan.k + 1)
 	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − risque ; une fois.
 	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - env.death.risk : undefined)
+	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due)))
+	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
+	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).
+	const ticks = step.outcome.won ? null : mergeTicks(state.healing, step.ticks)
+	if (ticks !== null) life = Math.min(maxLife, life + ticks[0]!)
 	return {
 		state: {
 			cell: step.finalCell,
-			life: Math.min(env.me.maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due))),
-			unhealed: Math.max(0, unhealedOf(env, state) - step.outcome.heal - received),
-			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
-			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
+			life,
+			// Les PV d'un gain de vie max ne rendent aucun PV manquant (`TurnStep.vitality`).
+			unhealed: Math.max(0, unhealedOf(env, state) - (step.outcome.heal - (step.vitality ?? 0)) - received),
+			...(maxLife !== env.me.maxLife ? { maxLife } : {}), ...(ticks !== null && ticks.length > 1 ? { healing: ticks.slice(1) } : {}),
+			tp: Math.max(0, catalog.base.tp + carriedBuffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0)),
+			mp: Math.max(0, catalog.base.mp + carriedBuffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0)),
+			cooldowns, buffs: carriedBuffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
+			...(debuff === undefined ? {} : { debuff }),
 			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {})
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
@@ -298,6 +359,7 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
 	const target = followed ? follow.target : step.target
 	const shield = targetOf(env, state, target, step.plan.k)
+	const wisdom = wisdomOf(env, state, variant)
 	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
 	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0
 	if (fired !== 0) boosts.push({ stat: "strength", value: fired, turns: 1 })
@@ -322,7 +384,9 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 		env.budget.tick(1)
 		const read = tp + delta.tp
 		if (read <= 0) return { damage: 0, tp: read, used: 0 }
-		const own: Stats = { strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility), life: state.life }
+		const own: Stats = {
+			strength: catalog.base.strength, magic: catalog.base.magic, critical: criticalChanceOf(agility + delta.agility), life: state.life, wisdom
+		}
 		const resolved = book.resolveBoost(own, delta.strength === 0 ? boosts : [...boosts, { stat: "strength", value: delta.strength, turns: 1 }], 0, shield)
 		const combo = resolved.table.read(read === query.tp ? query : { ...query, tp: read })
 		return { damage: blowOf(target, combo, combo.total * resolved.netFactor).damage, tp: read, used: combo.tp }

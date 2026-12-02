@@ -109,7 +109,16 @@ interface Feature {
 	readonly minValue: number
 	readonly maxValue: number
 	readonly turns: number
+	/**
+	 * Masque des entités que l'effet atteint (`constant/get-all` : EFFECT_TARGET_ENEMIES = 1, _ALLIES = 2, _CASTER = 4, _NON_SUMMONS = 8,
+	 * _SUMMONS = 16 ; moteur `Attack.filterTarget` : il exige le bit de chaque critère que l'entité remplit). EFFECT_TARGET_ALWAYS_CASTER = 32
+	 * figure dans les constantes, mais aucun item ne le porte et le moteur lu ne le traite pas (non vérifié). Lu par `ItemReach.ts`.
+	 */
 	readonly targets: number
+	/**
+	 * Modificateurs (`constant/get-all` : EFFECT_MODIFIER_STACKABLE = 1, _MULTIPLIED_BY_TARGETS = 2, _ON_CASTER = 4, _NOT_REPLACEABLE = 8,
+	 * _IRREDUCTIBLE = 16 : non réductible par un débuff). Lus par `ItemReach.ts` et `ShotPlan.ts`.
+	 */
 	readonly modifiers: number
 }
 
@@ -310,6 +319,14 @@ declare const Effect: {
 	readonly RAW_ABSOLUTE_SHIELD?: number
 	readonly RAW_RELATIVE_SHIELD?: number
 	readonly STEAL_ABSOLUTE_SHIELD?: number
+	/**
+	 * Soin brut (`EFFECT_RAW_HEAL` = 57, `EffectRawHeal` : sans sagesse), gain de vie max (`EFFECT_BOOST_MAX_LIFE` = 12, `EffectVitality` : vie
+	 * max et PV) et nova vitalité (`EFFECT_NOVA_VITALITY` = 45, vie max seule) : `constant/get-all`, moteur `Effect.java`. Noms de l'objet `Effect`
+	 * de l'API non vérifiés : optionnels, lus avec l'identifiant officiel en repli (`ItemCare.ts`).
+	 */
+	readonly RAW_HEAL?: number
+	readonly BOOST_MAX_LIFE?: number
+	readonly NOVA_VITALITY?: number
 	readonly DEBUFF: number
 	/** `EFFECT_SUMMON` = 14 (types et constantes officiels). */
 	readonly SUMMON: number

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 5
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { deathCost } from "./BookObjective.js"
 import type { Combo } from "./CombatBook.js"
@@ -18,21 +18,40 @@ import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./Be
  * les PV qui ne sont pas déjà promis à un poison crédité : `SimEnemy.poisoned`) ; `now` = dégâts directs du tour (sans le poison, qui
  * ne retire rien au lancer) ; `before` = ce qu'il a perdu avant de jouer son prochain tour (direct + 1er tick du combo + tick déjà
  * posé) : mise à mort, victoire et part du danger retirée se lisent sur lui ; `ticks` : ticks du combo (null sans poison).
+ * Soin que le combo rend à sa cible (`Combo.heal`, b_laser, fiche 142 ; moteur `EffectHeal` après les dégâts du même lancer) : `net` l'a déjà
+ * retranché en entier ; il ne lui rend que ses PV manquants après les coups (min(soin, PV manquants + dégâts directs)), et rien du dernier
+ * lancer qui soigne s'il la tue. Les PV de la cible ne remontent jamais au-dessus de ce qu'elle avait (`now` ≥ 0).
  */
 interface Blow { readonly damage: number; readonly now: number; readonly before: number; readonly ticks: readonly number[] | null }
 
 export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
-	const dealt = net
 	const pending = enemy.poisoned
-	if (combo.poison === undefined && pending === undefined) return { damage: Math.min(enemy.life, dealt), now: dealt, before: dealt, ticks: null }
+	const heal = combo.heal ?? 0
+	if (combo.poison === undefined && pending === undefined && heal === 0) return { damage: Math.min(enemy.life, net), now: net, before: net, ticks: null }
 	// Poison du combo à la lecture (`net` / `total` : facteur des boosts), critiques espérés compris comme le reste du combo (table).
 	const scale = combo.total > 0 ? net / combo.total : 0
-	const ticks = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
+	const read = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
 	let total = 0
-	if (ticks !== null) for (const tick of ticks) total += tick
+	if (read !== null) for (const tick of read) total += tick
+	// Antidote prêt (fiche 143, `SimEnemy.cleanse`) : son 1er tick tombe au début de son tour, avant qu'il le lance ; les suivants, à (1 − chance).
+	let ticks = read
+	let kept = total
+	const cleanse = enemy.cleanse
+	if (cleanse !== undefined && read !== null && read.length > 1) {
+		ticks = read.map((tick, i) => i === 0 ? tick : tick * (1 - cleanse))
+		kept = read[0]! + (total - read[0]!) * (1 - cleanse)
+	}
 	let credited = 0
 	if (pending !== undefined) for (const tick of pending) credited += tick
-	const now = Math.max(0, dealt - total)
+	let now = Math.max(0, net - total)
+	if (heal > 0) {
+		// Dégâts directs avant le soin ; le dernier lancer qui soigne tue-t-il ? Sinon, le soin plafonné aux PV manquants après les coups.
+		const gross = net - total + heal
+		const before = gross - heal + (combo.healLast ?? heal)
+		const max = enemy.enemy.maxLife
+		now = before >= enemy.life ? before : Math.max(0, gross - Math.min(heal, (Number.isFinite(max) ? Math.max(0, max - enemy.life) : 0) + gross))
+	}
+	const dealt = now + kept
 	return { damage: Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
 }
 
@@ -42,6 +61,14 @@ export function wisdomOf(env: BeamEnv, state: SimState, variant: Variant): numbe
 	for (const buff of state.buffs) if (buff.stat === "wisdom") wisdom += buff.value
 	for (const buff of variant.buffs) if (buff.stat === "wisdom") wisdom += buff.value
 	return wisdom
+}
+
+/** Agilité du tour (critique de mes lancers), comme `wisdomOf`. */
+export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): number {
+	let agility = env.catalog.base.agility
+	for (const buff of state.buffs) if (buff.stat === "agility") agility += buff.value
+	for (const buff of variant.buffs) if (buff.stat === "agility") agility += buff.value
+	return agility
 }
 
 /**
@@ -130,6 +157,8 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let absolute = 0
 	let relative = 0
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
+	// Réduction d'effets ennemie prête à la phase de cet état (fiche 143) : mes boucliers y valent `debuff` en espérance.
+	if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
 	let alive = 0
 	let dead: number[] | null = null
 	let summons: Map<number, number[]> | null = null
@@ -392,6 +421,11 @@ export function finishedOf(p: Plan, facts: StateFacts): readonly number[] {
 /** Plafond de mon soin crédité à cet état (`SimState.unhealed`) : à l'état de départ, mes PV manquants. */
 export function unhealedOf(env: BeamEnv, state: SimState): number {
 	return state.unhealed ?? Math.max(0, env.me.maxLife - state.life)
+}
+
+/** Ma vie max à cet état (`SimState.maxLife` : gains de vie max de l'enchaînement) : plafond de mes PV et de mes soins. */
+export function maxLifeOf(env: BeamEnv, state: SimState): number {
+	return state.maxLife ?? env.me.maxLife
 }
 
 /**

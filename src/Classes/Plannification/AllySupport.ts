@@ -1,17 +1,20 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
+import { isAllySummon } from "../../Team/TeamRoles.js"
 import type { BoostItem, Buff } from "./BookCatalog.js"
 import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
 
 /**
- * Valeur d'un BOOST lancé sur un poireau allié (option du tour 1 du livre, `BookBeam.ts` ; choix d'un bulbe simulé, `BookSummon.ts`) :
+ * Valeur d'un BOOST lancé sur un poireau allié ou sur mon bulbe (option du tour 1 du livre, `BookBeam.ts`, fiche 141 ; choix d'un bulbe simulé,
+ * `BookSummon.ts`) :
  * dégâts que le boost lui fait gagner, sommés sur ses tours couverts. Modèle (hypothèses non vérifiées en combat) :
  * - tours couverts = durée : le moteur retire un effet au début du tour de son LANCEUR, lancé sur un autre il couvre `durée` tours de
  *   la cible (la cible n'est jamais le lanceur : mes propres boosts sont dans l'état du faisceau). Lanceur bulbe : chaque tour couvert t
  *   est pondéré par sa survie S(t) (`BULB_SURVIVAL`), le moteur retirant les effets d'un lanceur mort (`Entity.die`) ;
- * - dégâts prévus connus (`notePlannedDamage` : le livre de la cible a rendu son plan dans ce module ce tour, le chef pour ses bulbes, ou
+ * - dégâts prévus connus (`notePlannedDamage` : le livre de la cible a rendu son plan dans ce module ce tour, le chef pour ses bulbes, mon
+ *   bulbe à la manche précédente (il joue juste après moi : son 1er tour simulé est celui de cette manche), ou
  *   la cible, un poireau allié, les a annoncés avec son profil et je les ai lus ce tour, `TeamProfiles.ts`, fiche 130) :
  *   le tour couvert t vaut les dégâts prévus de son t-ième tour simulé suivant × gain relatif du boost à la force qui les a donnés
  *   (force : gain / (100 + force) ; PT et agilité : rapport des tours modélisés ci-dessous). Un chef qui ne prévoit pas de tir : 0 ; une
@@ -77,10 +80,10 @@ export function notePlannedDamage(entityId: number, turns: readonly PlannedTurn[
 	planned.set(entityId, { turn: Fight.turn, turns, announced })
 }
 
-/** Plan de `entityId` laissé ou lu CE tour ; undefined sinon. */
-function plannedEntry(entityId: number): { readonly turns: readonly PlannedTurn[]; readonly announced: boolean } | undefined {
+/** Plan de `entityId` laissé ou lu CE tour (`lag` 0) ou à la manche précédente (`lag` 1) ; undefined sinon. */
+function plannedEntry(entityId: number, lag = 0): { readonly turns: readonly PlannedTurn[]; readonly announced: boolean } | undefined {
 	const entry = planned.get(entityId)
-	return entry === undefined || entry.turn !== Fight.turn ? undefined : entry
+	return entry === undefined || entry.turn !== Fight.turn - lag ? undefined : entry
 }
 
 /** Dégâts prévus de `entityId` laissés par son plan de CE tour ou annoncés et lus ce tour ; null sinon. */
@@ -143,7 +146,9 @@ export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[], caste
 	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
 	if ((valued("strength") && boosted(ally, isStrengthBoostType)) || (valued("tp") && boosted(ally, isTpBoostType)) ||
 		(valued("agility") && boosted(ally, isAgilityBoostType))) return 0
-	const entry = plannedEntry(ally.id)
+	// Mon bulbe joue juste après moi (moteur `Order.addSummon`) : sans plan de cette manche, celui de la précédente prévoit ses tours qui viennent
+	// (son 1er tour simulé est celui de cette manche, le 1er que mon boost couvre ; fiche 141).
+	const entry = plannedEntry(ally.id) ?? (isAllySummon(ally) && ally.summoner?.id === Fight.me?.id ? plannedEntry(ally.id, 1) : undefined)
 	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true)
 }
 

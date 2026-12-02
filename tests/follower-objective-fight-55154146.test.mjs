@@ -16,7 +16,8 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // (`/api/chip/get-all`, `/api/weapon/get-all`, `/api/summon/get-templates`, 1er décembre 2026).
 // Tour 22 : Kassbi blessé (217 PV manquants) à 18 cases ; aucun tir de Poireautecteur n'entame le bouclier de Gudrun. Combat (J5.2) et J6 :
 // sa marche vise la zone la plus proche, zone de tir comprise ; rien n'y rapporte sans danger : il reste en 433 (`[433>433 … s 0.0]`), 0 PT.
-// Après : son objectif est le bandage de Kassbi (2 x min(217, 25,5 x 2) = 102) ; la marche du tour joué vise la seule zone de soutien.
+// Après : son objectif est le bandage de Kassbi (2 x min(217, 25,5 x 2) = 102 ; × 1,012 de critique espéré à son agilité 40 depuis la fiche
+// 142 : 103,2) ; la marche du tour joué vise la seule zone de soutien.
 const fight = readFight("55154146")
 const leek = fight.leeks.find((entry) => entry.name === "Poireautecteur")
 const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
@@ -67,7 +68,7 @@ test("fight 55154146, turn 22 of Poireautecteur: Kassbi wounded far away, Gudrun
 	assert.ok(found !== null, "the turn is replayed")
 	const { lines: played, start, patient } = found
 	assert.equal(start.id, 433)
-	assert.ok(played.includes("[Team] objective #1: heal:bandage #0 value 102.0"), played.filter((line) => line.startsWith("[Team]")).join("\n"))
+	assert.ok(played.includes("[Team] objective #1: heal:bandage #0 value 103.2"), played.filter((line) => line.startsWith("[Team]")).join("\n"))
 	const chosen = played.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(played.join("\n"))
 	const final = replay.grid.cells[Number(/^\[Book\] chosen: \[\d+>(\d+) /.exec(chosen)[1])]
 	assert.ok(gap(final, patient) < gap(start, patient), `it walks toward Kassbi (${gap(start, patient)} cells): ${chosen}`)

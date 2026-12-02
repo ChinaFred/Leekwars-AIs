@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 45
+// file version: 50
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { sideOf } from "./Targets.js"
-import { featuresOf, infoOf, mpBoostOf, multipliesTargets, strengthBoostOf, threatens, tpBoostOf } from "./ShotPlan.js"
+import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from "./ShotPlan.js"
 import {
 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
@@ -15,8 +15,9 @@ import {
 	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
 } from "./HitAttribution.js"
 import {
-	bodiesOf, countedOf, Departure, departureOf, livingCount, nextTurnStats, NO_DEPARTED, readyNextTurn, sightKeyOf, totalMp, totalTp
+	bodiesOf, countedOf, Departure, departureOf, livingCount, nextTurnStats, NO_DEPARTED, readyNextTurn, readyPhaseOf, sightKeyOf, totalMp, totalTp
 } from "./ThreatInputs.js"
+import { EffectChips, effectChipsOf } from "./StatEffects.js"
 
 /**
  * Mémoire des ennemis (`EnemyMemory`) et point d'entrée de ses modules (fiche 216) : soin attendu `HealModel.ts` ; attribution des
@@ -123,6 +124,10 @@ export class EnemyMemory {
 	 * état simulé du livre, il ne change que si `knownChips` grandit (`observeChip`) ou si ses PT changent ; sagesse et puces sont fixes.
 	 */
 	private readonly heals = new Map<number, { chips: number; tp: number; model: HealModel }>()
+	/** Soin attendu d'un bulbe ennemi sur son invocateur (`ownerHealOf`, fiche 142), même mémo que `heals`. */
+	private readonly ownerHeals = new Map<number, { chips: number; tp: number; model: HealModel }>()
+	/** Lecture des puces d'effet (`effectChipsOf`, fiche 143) : items connus lus, et s'ils en portent une. */
+	private readonly effectScans = new Map<number, { chips: number; weapons: number; mine: boolean; any: boolean }>()
 	/** PT du prochain tour de chaque ennemi (`nextTurnStats`), lus à la dernière carte de danger (`enemyInputs`) ; absents : inconnus. */
 	private readonly nextTp = new Map<number, number>()
 	/** Poisons sur moi à la fin de mon dernier tour (`endMyTurn`) : leurs ticks au début du suivant ne sont pas des coups de la phase. */
@@ -294,6 +299,45 @@ export class EnemyMemory {
 		return this.healModel(enemyId).heal
 	}
 
+	/**
+	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur (fiche 142 ; archive : 777 bandages de bulbes ennemis sur leur poireau, 26 sur
+	 * eux-mêmes) : `healModelOf` sur ses puces connues, sur un poireau allié, sous ses PT du prochain tour ; 0 pour un ennemi inconnu, qui n'est
+	 * pas une invocation ou dont l'invocateur est illisible. Ses PT ne sont pas ceux de son poireau : ce soin n'en prend aucun à ses tirs.
+	 */
+	expectedOwnerHeal(bulbId: number): number {
+		const profile = this.profiles.get(bulbId)
+		if (profile === undefined || profile.summoner === null) return 0
+		const tp = this.nextTp.get(bulbId) ?? Number.POSITIVE_INFINITY
+		const known = this.ownerHeals.get(bulbId)
+		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model.heal
+		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility, true)
+		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, model })
+		return model.heal
+	}
+
+	/** Invocateur d'un bulbe ennemi et son soin attendu sur lui (`expectedOwnerHeal`) ; null sans invocateur connu ni soin. */
+	ownerHealOf(bulbId: number): { readonly owner: number; readonly heal: number } | null {
+		const owner = this.profiles.get(bulbId)?.summoner ?? null
+		const heal = owner === null ? 0 : this.expectedOwnerHeal(bulbId)
+		return owner !== null && heal > 0 ? { owner, heal } : null
+	}
+
+	/**
+	 * Puces d'effet de l'ennemi `enemy` (fiche 143, `StatEffects.effectChipsOf`) : antidote sur lui, réduction d'effets sur moi (`me`), chacune avec
+	 * la première phase où elle est prête (`readyPhaseOf`) ; null pour un ennemi inconnu ou sans telle puce. Une lecture par recherche (livre).
+	 */
+	effectChipsOf(enemy: Entity, me: Entity): EffectChips | null {
+		const profile = this.profiles.get(enemy.id)
+		if (profile === undefined) return null
+		// Items sans effet de ce genre (le cas courant) : relus seulement si ses items connus changent.
+		const mine = me.summoned === true
+		const scan = this.effectScans.get(enemy.id)
+		if (scan !== undefined && !scan.any && scan.mine === mine && scan.chips === profile.knownChips.length && scan.weapons === profile.knownWeapons.length) return null
+		const read = effectChipsOf(profile.knownChips, (chip) => readyPhaseOf(chip, enemy, profile), profile.summoned, mine, profile.knownWeapons)
+		this.effectScans.set(enemy.id, { chips: profile.knownChips.length, weapons: profile.knownWeapons.length, mine, any: read !== null })
+		return read
+	}
+
 	/** PT que ce soin prend à ses tirs (`healModelOf`, même choix de lancers et même mémo que `expectedHeal`) ; aucun pour un ennemi inconnu. */
 	healSpent(enemyId: number): readonly HealTp[] {
 		return this.healModel(enemyId).spent
@@ -305,7 +349,7 @@ export class EnemyMemory {
 		const tp = this.nextTp.get(enemyId) ?? Number.POSITIVE_INFINITY
 		const known = this.heals.get(enemyId)
 		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model
-		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp)
+		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, profile.summoned, profile.stats.agility)
 		this.heals.set(enemyId, { chips: profile.knownChips.length, tp, model })
 		return model
 	}
@@ -468,9 +512,12 @@ export class EnemyMemory {
 			const otherWeapons = profile.knownWeapons.filter((known) => threatens(known) && known.id !== weapon?.id)
 			const chips = profile.knownChips.filter((chip) => threatens(chip) && readyNextTurn(chip, enemy, profile))
 			const science = enemy.science ?? 0
-			// Boosts de force, de PT et de PM (fiche 210 : ses PM gagnés élargissent ses cases de tir, `ThreatEnemy.boosts`).
-			const boosts = profile.knownChips.filter((chip) =>
-				(strengthBoostOf(chip, science) > 0 || tpBoostOf(chip, science) > 0 || mpBoostOf(chip, science) > 0) && readyNextTurn(chip, enemy, profile))
+			// Boosts de force, de PT et de PM qu'il se lance (fiche 210 : ses PM gagnés élargissent ses cases de tir, `ThreatEnemy.boosts`) : ses
+			// effets qui l'atteignent, poireau ou invocation, et un lancer qui l'atteint (`selfBoostOf`, fiche 141 : pas de Férocité sur un poireau).
+			const boosts = profile.knownChips.filter((chip) => {
+				const gain = selfBoostOf(chip, science, profile.summoned)
+				return (gain.strength > 0 || gain.tp > 0 || gain.mp > 0) && readyNextTurn(chip, enemy, profile)
+			})
 			// PT de son prochain tour, armé ou non : ils bornent son soin attendu (`healModel`, fiche 211).
 			const stats = nextTurnStats(enemy)
 			this.nextTp.set(enemy.id, stats.tp)
@@ -478,7 +525,7 @@ export class EnemyMemory {
 				continue
 			}
 			const gone = departed(enemy)
-			// Lus seulement pour un item multiplié par le nombre de cibles (ses cibles le comptent-elles, lesquelles sont ses alliées : `targetCount`).
+			// Lu seulement pour un item multiplié par le nombre de cibles (lesquelles sont ses alliées : `targetCount`).
 			const multiplied = [weapon, ...otherWeapons, ...chips].some((item) => item !== null && multipliesTargets(item))
 			const side = multiplied ? sideOf(enemy) : null
 			inputs.push({
@@ -493,8 +540,9 @@ export class EnemyMemory {
 				science,
 				magic: enemy.magic ?? 0,
 				power: stats.power,
+				wisdom: enemy.wisdom ?? 0,
 				life,
-				summoned: multiplied && enemy.summoned === true,
+				summoned: profile.summoned,
 				...(side === null ? {} : { side }),
 				...(gone.length === 0 ? {} : { departed: gone }),
 				reachable: computeReachableCells(enemy, stats.mp, turn,

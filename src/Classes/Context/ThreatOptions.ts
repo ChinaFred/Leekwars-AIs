@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 1
+// file version: 5
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCell, ReachableCells } from "./ReachableCells.js"
 import {
-	areaFactor, AreaOffset, areaOffsets, countsEntity, infoOf, mpBoostOf, multipliedTargets, multipliesTargets, ShotCandidate, ShotItem,
-	sortByRatio, strengthBoostOf, TARGET_CASTER, threatCandidate, tpBoostOf
+	areaFactor, AreaOffset, areaOffsets, countsEntity, infoOf, multipliedTargets, multipliesTargets, selfBoostOf, ShotCandidate, ShotItem,
+	sortByRatio, TARGET_CASTER, threatCandidate
 } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
 import { topOf } from "./ThreatOutcome.js"
@@ -64,10 +64,10 @@ function boostVariants(enemy: ThreatEnemy, tp: number, cuts: PrepareCuts): Boost
 		if (!Number.isInteger(cost) || cost <= 0) {
 			continue
 		}
-		const gain = strengthBoostOf(chip, enemy.science ?? 0)
-		const tpGain = tpBoostOf(chip, enemy.science ?? 0)
+		// Sur lui-même, effets qui l'atteignent et facteur du lancer qui l'atteint (`selfBoostOf`, fiche 141).
+		const { strength: gain, tp: tpGain, mp } = selfBoostOf(chip, enemy.science ?? 0, enemy.summoned === true)
 		// Moteur (`EffectBuffMP`, `EffectRawBuffMP`) : PM gagnés arrondis au plus proche, effet par effet.
-		const mpGain = Math.round(mpBoostOf(chip, enemy.science ?? 0))
+		const mpGain = Math.round(mp)
 		if (gain > 0 || tpGain > 0 || mpGain > 0) {
 			candidates.push({ cost, gain, tpGain, mpGain })
 		}
@@ -130,9 +130,10 @@ function prepareVariant(
 	const magic = enemy.magic ?? 0
 	const power = enemy.power ?? 0
 	const life = enemy.life ?? 0
+	const wisdom = enemy.wisdom ?? 0
 	const counted = counts.size > 0
 	const candidateOf = (item: ShotItem, isChip: boolean): ShotCandidate | null =>
-		threatCandidate(item, isChip, strength, summoned, magic, power, life, counted ? counts.get(item) ?? 1 : 1)
+		threatCandidate(item, isChip, strength, summoned, magic, power, life, counted ? counts.get(item) ?? 1 : 1, wisdom)
 	const found: PreparedWeapon[] = []
 	if (enemy.weapon !== null) {
 		const candidate = candidateOf(enemy.weapon, false)
@@ -588,6 +589,20 @@ export function enemyOptions(
 }
 
 const multiplierOf = (item: ShotItem, summoned: boolean): boolean => multipliesTargets(item) && multipliedTargets(item, summoned).length > 0
+
+/**
+ * Option `option` à `less` PM de moins (entrave, fiche 143 ; `ThreatMap.withFewerMp`) : les cases de sa zone à au plus max(0, PM − `less`) de son
+ * départ (coût de sa zone ; à 0 PM, sa case : il tire sans bouger), toute la zone pour une option de PM réduite à ses cases en plus
+ * (`prepareOptions`) ; le reste de l'option tel quel (items, plans mémoïsés : ils ne dépendent pas des cases). La même sans PM retiré ; null si
+ * aucune case ne reste.
+ */
+export function fewerMpOption(option: PreparedEnemy, less: number): PreparedEnemy | null {
+	if (!(less > 0)) return option
+	const zone = option.zone
+	const reach = Math.max(0, zone.mp - less)
+	const kept = shotsOf(zone, (entry) => entry.cost <= reach)
+	return kept.shotCells.length === 0 ? null : { ...option, ...kept, buckets: [], distances: [] }
+}
 
 /**
  * Option `option` sans les corps de `gone` qui peuvent la gêner (`ThreatMap.withoutBodies`) : ceux à sa portée (distance à son départ ≤

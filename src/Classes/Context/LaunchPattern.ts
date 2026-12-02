@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
  * Types de lancer (constantes officielles LAUNCH_TYPE_*, `Item.LaunchType.*` en TypeScript). Les valeurs
@@ -16,7 +16,7 @@ export const LAUNCH_TYPE = {
 	CIRCLE: 7
 } as const
 
-/** Bits du masque (hypothèse, voir `isCellInLaunchPattern`). */
+/** Bits du masque (moteur `Map.verifyRange`, voir `isCellInLaunchPattern`). */
 const BIT_LINE = 1
 const BIT_DIAGONAL = 2
 const BIT_OTHER = 4
@@ -27,12 +27,11 @@ export const DEFAULT_LAUNCH_TYPE = LAUNCH_TYPE.CIRCLE
 /**
  * Le décalage (dx, dy) de la cible par rapport au lanceur est-il permis par le type de lancer ?
  *
- * HYPOTHÈSE NON VÉRIFIÉE : `launchType` se lit comme un masque de bits : 1 = cases alignées en ligne
- * (dx == 0 ou dy == 0, le décalage nul inclus), 2 = diagonales (|dx| == |dy| ≠ 0), 4 = toutes les autres
- * cases. LINE=1 → lignes ; DIAGONAL=2 → diagonales ; STAR=3 → lignes + diagonales ; STAR_INVERTED=4 →
- * autres cases seulement ; DIAGONAL_INVERTED=5 → lignes + autres (pas les diagonales) ; LINE_INVERTED=6 →
- * diagonales + autres (pas les lignes) ; CIRCLE=7 → tout. Seule la valeur de LAUNCH_TYPE_LINE est confirmée
- * par la doc officielle ; cette table est le seul endroit à corriger si l'hypothèse est fausse.
+ * Moteur officiel (`Map.verifyRange`, leek-wars-generator, lu) : `launchType` est un masque de bits : 1 = cases alignées en ligne
+ * (dx == 0 ou dy == 0), 2 = diagonales (|dx| == |dy|), 4 = toutes les autres cases ; la case du lanceur (0, 0) est TOUJOURS permise,
+ * quel que soit le motif (« Même cellule, OK »), la portée restant vérifiée à part (`ItemReach.launchAllowed`). LINE=1 → lignes ;
+ * DIAGONAL=2 → diagonales ; STAR=3 → lignes + diagonales ; STAR_INVERTED=4 → autres cases (prisme : lancé sur soi) ; DIAGONAL_INVERTED=5 →
+ * lignes + autres ; LINE_INVERTED=6 → diagonales + autres ; CIRCLE=7 → tout.
  *
  * `launchType` absent, non entier ou hors de 1..7 : traité comme CIRCLE (tout permis), sans lever.
  */
@@ -40,6 +39,9 @@ export function isCellInLaunchPattern(launchType: number | null | undefined, dx:
 	const mask = Number.isInteger(launchType) && (launchType as number) >= 1 && (launchType as number) <= 7
 		? (launchType as number)
 		: DEFAULT_LAUNCH_TYPE
+	if (dx === 0 && dy === 0) {
+		return true
+	}
 	if (dx === 0 || dy === 0) {
 		return (mask & BIT_LINE) !== 0
 	}
