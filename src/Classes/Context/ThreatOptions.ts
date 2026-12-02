@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
+import { type MoveCast, computeLeapCells, leapOf, pullOf } from "./Movement.js"
 import { computeReachableCells, MOVE_NEIGHBOR_OFFSETS, ReachableCell, ReachableCells } from "./ReachableCells.js"
 import {
 	areaFactor, AreaOffset, areaOffsets, countsEntity, infoOf, multipliedTargets, multipliesTargets, selfBoostOf, ShotCandidate, ShotItem,
@@ -186,6 +187,9 @@ export function logPrepareCuts(origin: string, cuts: PrepareCuts): void {
 	if (cuts.boosts > 0) logSearchCut(origin, `threat boosts bound (${cuts.boosts} > ${MAX_THREAT_BOOSTS})`, `${cutOperations()} repli=puces en trop ignorées`)
 }
 
+/** Cases de la carte (fiche 144) : sa case de départ et la distance de Manhattan maximale d'une de ses cases (`ReachableCells.reach`). */
+export interface NearArea { readonly x: number; readonly y: number; readonly reach: number }
+
 /** Nombres de cibles d'une option (`targetCount`) : par item multiplié, leur clé, et les entités comptées (corps tués d'abord, `bodyOption`). */
 interface TargetCounts {
 	readonly counts: ReadonlyMap<ShotItem, number>
@@ -296,10 +300,13 @@ function shotsOf(
  * sans eux). Puis, pour chacune et chaque corps de `bodies` (hors corps partis) qu'il peut tuer avant de tirer, l'option « corps tué
  * d'abord » (`bodyOption`, lignes de vue demandées à `provider`). Items, éclaboussure et portées sont communs. Vide : aucun item offensif utilisable.
  * `withSplashLevels` faux (zone visée) : tir direct seulement, sans éclaboussure ni portées élargies. `summoned` : la cible est un bulbe.
+ * Fiche 144 : une option par saut prêt (`ThreatEnemy.leaps` : zone du saut hors de la zone de base, configurations sans gain de PM qui paient
+ * le saut) et par attraction prête (`ThreatEnemy.pulls` : zone de base, configurations qui la paient, tir direct seul ; lue par `ThreatPull.ts`),
+ * jamais avec un corps tué d'abord ni dans la zone visée.
  */
 export function prepareOptions(
 	enemy: ThreatEnemy, cuts: PrepareCuts, summoned: boolean, ownerId: number, withSplashLevels = true, bodies: readonly ThreatBody[] = [],
-	provider: ShotCellsProvider | null = null, targets: TargetCounts = NO_COUNTS
+	provider: ShotCellsProvider | null = null, targets: TargetCounts = NO_COUNTS, near: NearArea | null = null
 ): PreparedEnemy[] {
 	const tp = Number.isFinite(enemy.tp) && enemy.tp > 0 ? Math.floor(enemy.tp) : 0
 	const items: ShotItem[] = []
@@ -312,7 +319,8 @@ export function prepareOptions(
 		return items.length - 1
 	}
 	const variants: PreparedVariant[] = []
-	for (const config of boostVariants(enemy, tp, cuts)) {
+	const configs = boostVariants(enemy, tp, cuts)
+	for (const config of configs) {
 		const variant = prepareVariant(enemy, config, tp, indexOf, cuts, summoned, targets.counts)
 		if (variant !== null) {
 			variants.push(variant)
@@ -321,6 +329,29 @@ export function prepareOptions(
 	if (variants.length === 0) {
 		return []
 	}
+	// Saut et attraction prêts (fiche 144) : les configurations sans gain de PM, le coût de la puce payé en plus (lancée après les boosts).
+	const castVariants = (cast: MoveCast): PreparedVariant[] => {
+		const found: PreparedVariant[] = []
+		for (const config of configs) {
+			if (config.mpGain !== 0) continue
+			const variant = prepareVariant(enemy, { ...config, cost: config.cost + cast.cost }, tp, indexOf, cuts, summoned, targets.counts)
+			if (variant !== null) found.push(variant)
+		}
+		return found
+	}
+	const moves = (chips: readonly Chip[] | undefined, read: (chip: Chip) => MoveCast | null): Array<{ cast: MoveCast; own: PreparedVariant[] }> => {
+		const found: Array<{ cast: MoveCast; own: PreparedVariant[] }> = []
+		if (!withSplashLevels) return found
+		for (const chip of chips ?? []) {
+			const cast = read(chip)
+			if (cast === null || cast.cost > tp) continue
+			const own = castVariants(cast)
+			if (own.length > 0) found.push({ cast, own })
+		}
+		return found
+	}
+	const leaps = moves(enemy.leaps, leapOf)
+	const pulls = moves(enemy.pulls, pullOf)
 	// Niveaux d'éclaboussure des items de zone, numérotés après les items directs.
 	const splash: PreparedSplash[] = []
 	let slots = items.length
@@ -370,8 +401,8 @@ export function prepareOptions(
 		const known = base
 		const ring = known !== null && prepared.every((variant) => known.variants.some((rival) => covers(rival, variant)))
 		const option: PreparedEnemy = {
-			enemy, shooter, mpGain, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: 0,
-			variants: prepared, items, infos, splash, minRange, maxRange,
+			enemy, shooter, mpGain, leap: null, pull: null, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false,
+			top: 0, variants: prepared, items, infos, splash, minRange, maxRange,
 			...shotsOf(zone, ring ? (entry) => known.zone.costAt(entry.x, entry.y) === null : null),
 			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
 			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
@@ -380,9 +411,34 @@ export function prepareOptions(
 		if (mpGain === 0) base = option
 		return option
 	})
+	// Fiche 144 : saut (zone du saut, seules ses cases hors de la zone de base : les configurations de base, plus riches en PT, y font au moins
+	// autant) et attraction (zone de base, tir direct seul).
+	const fresh = (zone: ReachableCells, own: PreparedVariant[], leap: MoveCast | null, pull: MoveCast | null, keep: ((entry: ReachableCell) => boolean) | null): PreparedEnemy => {
+		const option: PreparedEnemy = {
+			enemy, shooter, mpGain: 0, leap, pull, countKey: targets.key, counts: targets.counts, zone, killed: null, removed: departed, moved: false, top: 0,
+			variants: pull === null && splash.length > 0 ? own.map((variant) => withSplash(variant, splash)) : own, items, infos, splash: pull === null ? splash : [],
+			minRange, maxRange, ...shotsOf(zone, keep),
+			plans: new Map(), hits: new Array<boolean>(slots).fill(false), weights, outcomes: new Map(), fewer: new Map(),
+			shaped, lasers, plainByDistance: [], sightByDistance: [], boundByDistance: [], buckets: [], distances: []
+		}
+		option.top = topOf(option)
+		return option
+	}
+	const known = base as PreparedEnemy | null
+	for (const { cast, own } of leaps) {
+		const zone = computeLeapCells({ id: enemy.id, cell: start }, enemy.reachable.mp, enemy.reachable.turn, cast,
+			gone.length === 0 ? { ignoreEntityId: ownerId } : { ignoreEntityId: ownerId, ignoreEntityIds: gone }, enemy.reachable)
+		// Seules les cases d'où il peut toucher une case de la carte (`near`) : à au plus sa portée de l'une d'elles.
+		const option = fresh(zone, own, cast, null, (entry) => (known === null || known.zone.costAt(entry.x, entry.y) === null) &&
+			(near === null || Math.abs(entry.x - near.x) + Math.abs(entry.y - near.y) <= near.reach + maxRange))
+		// Gardée même sans case de tir près de la carte : la capacité des tours simulés (`reachOf`) lit sa portée.
+		options.push(option)
+	}
+	for (const { cast, own } of pulls) options.push(fresh(enemy.reachable, own, null, cast, null))
 	if (bodies.length === 0 || provider === null) return options
 	const killing: PreparedEnemy[] = []
 	for (const option of options) {
+		if (option.leap !== null || option.pull !== null) continue
 		for (const body of bodies) {
 			if (gone.includes(body.id)) continue
 			const found = bodyOption(option, body, provider, ownerId, targets.others)
@@ -410,12 +466,12 @@ function bodyOption(
 	const { enemy, zone, items } = option
 	const start = zone.startCell
 	const { x: ox, y: oy } = option.shooter
-	if (Math.abs(ox - body.x) + Math.abs(oy - body.y) > zone.mp + option.maxRange) return null
+	if (Math.abs(ox - body.x) + Math.abs(oy - body.y) > zone.reach + option.maxRange) return null
 	const magic = enemy.magic ?? 0
 	const power = enemy.power ?? 0
 	const life = enemy.life ?? 0
 	// Nombre de cibles de chaque item sur la case du corps (1 sans feature multipliée), par position dans `items` ; null : aucune entité lue.
-	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: ox, y: oy, mp: zone.mp, summoned: enemy.summoned === true, side: enemy.side }
+	const caster: Caster | null = others.length === 0 ? null : { id: enemy.id, x: ox, y: oy, mp: zone.reach, summoned: enemy.summoned === true, side: enemy.side }
 	const counts = caster === null ? null
 		: items.map((item) => multipliesTargets(item) ? targetCount(item, body.summoned, body.x, body.y, caster, others, body.id) : 1)
 	const relative = Math.min(100, Number.isFinite(body.relativeShield) ? body.relativeShield : 0)
@@ -493,7 +549,7 @@ function bodyOption(
  */
 export function sightMatters(option: PreparedEnemy, near: readonly BodyRef[], tx: number, ty: number): boolean {
 	// Case hors d'atteinte de toute case de tir : `bestThreat` la rejette aussitôt, rien à parcourir ici.
-	if (Math.abs(option.shooter.x - tx) + Math.abs(option.shooter.y - ty) - option.zone.mp > option.maxRange) return false
+	if (Math.abs(option.shooter.x - tx) + Math.abs(option.shooter.y - ty) - option.zone.reach > option.maxRange) return false
 	let reach = 0
 	for (const entry of option.splash) reach = Math.max(reach, entry.levels[entry.levels.length - 1]?.distance ?? 0)
 	const { sx, sy } = option
@@ -558,14 +614,14 @@ function covers(rival: PreparedVariant, variant: PreparedVariant): boolean {
 }
 
 export function enemyOptions(
-	base: PreparedEnemy[], me: Entity, provider: ShotCellsProvider, bodies: readonly ThreatBody[], others: readonly CountedEntity[]
+	base: PreparedEnemy[], me: Entity, provider: ShotCellsProvider, bodies: readonly ThreatBody[], others: readonly CountedEntity[], near: NearArea | null = null
 ): EnemyOptions {
 	const summoned = me.summoned === true
 	const counted = base[0]!.items.filter((item) => multiplierOf(item, summoned))
 	if (counted.length === 0) return { base, at: () => base, of: () => base }
 	const enemy = base[0]!.enemy
-	let mp = enemy.reachable.mp
-	for (const option of base) mp = Math.max(mp, option.zone.mp)
+	let mp = enemy.reachable.reach
+	for (const option of base) mp = Math.max(mp, option.zone.reach)
 	const start = enemy.reachable.startCell
 	const caster: Caster = { id: enemy.id, x: start.x, y: start.y, mp, summoned: enemy.summoned === true, side: enemy.side }
 	const byKey = new Map<string, PreparedEnemy[]>([["", base]])
@@ -574,7 +630,7 @@ export function enemyOptions(
 		if (found === undefined) {
 			const values = key.split(",").map(Number)
 			const counts = new Map(counted.map((item, i) => [item, values[i] ?? 1]))
-			found = prepareOptions(enemy, { weapons: 0, boosts: 0 }, summoned, me.id, true, bodies, provider, { counts, key, others })
+			found = prepareOptions(enemy, { weapons: 0, boosts: 0 }, summoned, me.id, true, bodies, provider, { counts, key, others }, near)
 			byKey.set(key, found)
 		}
 		return found
@@ -614,18 +670,20 @@ export function withoutBodiesOption(option: PreparedEnemy, gone: readonly BodyRe
 	const { enemy, zone } = option
 	const start = zone.startCell
 	const { x: ox, y: oy } = option.shooter
-	const near = gone.filter((body) => Math.abs(ox - body.x) + Math.abs(oy - body.y) <= zone.mp + option.maxRange &&
+	const near = gone.filter((body) => Math.abs(ox - body.x) + Math.abs(oy - body.y) <= zone.reach + option.maxRange &&
 		!option.removed.some((removed) => removed.id === body.id))
 	if (near.length === 0) return null
 	const removed = [...option.removed, ...near]
 	const ignored = removed.map((body) => body.id)
-	const borders = near.some((body) => MOVE_NEIGHBOR_OFFSETS.some(([dx, dy]) => {
-		const cost = zone.costAt(body.x + dx, body.y + dy)
-		return cost !== null && cost < zone.mp
-	}))
-	const freed = borders
-		? computeReachableCells({ id: enemy.id, cell: start }, zone.mp, zone.turn, { ignoreEntityId: ownerId, ignoreEntityIds: ignored })
-		: zone
+	// Une zone de saut (fiche 144) est refaite si un corps est à portée de saut d'une de ses cases : sa case d'atterrissage se libère.
+	const borders = near.some((body) => option.leap !== null ? option.zone.costAt(body.x, body.y) === null && Math.abs(ox - body.x) + Math.abs(oy - body.y) <= zone.reach
+		: MOVE_NEIGHBOR_OFFSETS.some(([dx, dy]) => {
+			const cost = zone.costAt(body.x + dx, body.y + dy)
+			return cost !== null && cost < zone.mp
+		}))
+	const freed = !borders ? zone : option.leap !== null
+		? computeLeapCells({ id: enemy.id, cell: start }, zone.mp, zone.turn, option.leap, { ignoreEntityId: ownerId, ignoreEntityIds: ignored })
+		: computeReachableCells({ id: enemy.id, cell: start }, zone.mp, zone.turn, { ignoreEntityId: ownerId, ignoreEntityIds: ignored })
 	return {
 		near, moved: freed !== zone,
 		option: {

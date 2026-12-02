@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 1
+// file version: 2
+import type { MoveCast } from "./Movement.js"
 import { ReachableCells } from "./ReachableCells.js"
 import { AreaOffset, ItemInfo, ShotCandidate, ShotItem, ShotPlan } from "./ShotPlan.js"
 import { BodyRef, Shooter, ThreatBody, ThreatEnemy } from "./ThreatTypes.js"
@@ -68,6 +69,13 @@ export interface PreparedEnemy {
 	readonly shooter: Shooter
 	/** PM gagnés par les configurations de l'option (toutes le même gain) ; 0 : option de base. */
 	readonly mpGain: number
+	/**
+	 * Saut de l'option (fiche 144) : sa zone est celle du saut (`Movement.computeLeapCells`, réduite aux cases hors de la zone de base), ses
+	 * configurations le paient ; null : aucun.
+	 */
+	readonly leap: MoveCast | null
+	/** Attraction de l'option (fiche 144, `ThreatPull.ts`) : ses configurations la paient ; null : aucune. */
+	readonly pull: MoveCast | null
 	/** Nombres de cibles de ses items multipliés lus par ses candidats (`targetCount`, `EnemyThreat.countKey`) ; "" : 1 chacun. */
 	readonly countKey: string
 	/** Ces nombres par item (absent : 1), relus pour ses coups sur mes entités amies (`friendAmounts`, fiche 215). */

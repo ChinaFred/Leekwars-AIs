@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 47
+// file version: 48
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
 import { planAct } from "./PlanActScenario.js"
 import { greetOnce, startTurnSpeech, tellLeekLife } from "./TurnSpeech.js"
-import { enemyMemory, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation, teamLeeks } from "./TurnObservation.js"
+import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation, teamLeeks } from "./TurnObservation.js"
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
@@ -90,7 +90,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		const hitMe = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 		const context = {
 			reachable: enemyMemory.getReachable(me.id), threat: enemyMemory.getThreatMap(), stagnation,
-			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), hitMe
+			mpBoost: mpBoostCandidate(me), mpZone: mpZoneFor(me), leapZone: leapZoneFor(me), hitMe
 		}
 		// Duel compté sur les cibles : les PV d'un bulbe qui n'a jamais pu me toucher masqueraient une baisse réelle des PV du poireau.
 		guarded(FILE, "standoff", () => standoff.observe(Fight.turn, me.life, livingTargets(hitMe).targets, dealtLastTurn))

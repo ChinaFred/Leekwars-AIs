@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { computeReachableCells } from "../Context/ReachableCells.js"
 import { isLaser } from "../Context/LaserLine.js"
 import { laserRefusal } from "../Context/LaserShot.js"
@@ -50,7 +50,7 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 	const segments = weaponSegmentsOf(plan)
 	log(() => `[Tactical] plan before execution ${JSON.stringify({
 		mode: "complete intent; native checks may cancel actions",
-		order: [...(plan.mpBoost ? ["mp boost"] : []), "approach", "boost", "protection", ...(plan.allySupports ? ["ally support"] : []),
+		order: [...(plan.mpBoost ? ["mp boost"] : []), ...(plan.leap ? ["leap"] : []), "approach", "boost", "protection", ...(plan.allySupports ? ["ally support"] : []),
 			"equipment if needed", "offensive chips", "weapon shots", ...(plan.followUp ? ["follow-up"] : []), "final move", ...(plan.summon ? ["summon"] : [])],
 		target: { id: plan.target.id, position: { x: plan.target.cell.x, y: plan.target.cell.y } },
 		origin: { x: me.cell.x, y: me.cell.y },
@@ -68,6 +68,7 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			return aim === null ? { name: chip.name, cost: chip.cost } : { name: chip.name, cost: chip.cost, aim: { x: aim.x, y: aim.y } }
 		}),
 		mpBoost: plan.mpBoost === undefined ? null : { name: plan.mpBoost.chip.name, cost: plan.mpBoost.chip.cost, gain: plan.mpBoost.gain },
+		...(plan.leap ? { leap: { name: plan.leap.chip.name, cost: plan.leap.chip.cost, from: { x: plan.leap.from.x, y: plan.leap.from.y }, to: { x: plan.leap.to.x, y: plan.leap.to.y } } } : {}),
 		...(plan.summon ? { summon: { name: plan.summon.chip.name, cost: plan.summon.chip.cost, cell: { x: plan.summon.cell.x, y: plan.summon.cell.y } } } : {}),
 		boost: (plan.boost?.chips ?? []).map((chip) => ({ name: chip.name, cost: chip.cost })),
 		protection: plan.protection.map((chip) => ({ name: chip.name, cost: chip.cost })),
@@ -113,6 +114,29 @@ function execute(me: Me, plan: TacticalPlan, bulbAI: (() => void) | null): void 
 			interrupted(`MP boost failed: ${chip.name}, result ${result}, MP ${mpBefore} -> ${me.mp}; plan stopped`)
 			return
 		}
+	}
+	// Saut (fiche 144) : marcher jusqu'à sa case de départ, le lancer sur sa case d'arrivée, puis l'approche. Un échec arrête le plan : la case
+	// de tir n'est peut-être plus atteignable.
+	if (plan.leap !== undefined) {
+		const { chip, from, to } = plan.leap
+		if (!same(me.cell, from)) {
+			const cost = computeReachableCells(me, Math.min(me.mp, plan.beforeMp), Fight.turn).costTo(from)
+			if (!available()) return
+			if (cost === null) { interrupted("leap start blocked"); return }
+			phase(me, "approach", () => ({ to: { x: from.x, y: from.y }, mpCost: cost }))
+			if (!available()) return
+			track(me, "move", null, () => me.moveToward(from, cost))
+			if (!same(me.cell, from)) { interrupted("leap start not reached"); return }
+		}
+		if (!available()) return
+		if (!(me.life > 0 && me.chips.includes(chip) && chip.currentCooldown === 0 && me.tp >= chip.cost && me.canUseChipOnCell(chip, to))) {
+			interrupted(`leap unavailable: ${chip.name} on (${to.x},${to.y}); plan stopped`)
+			return
+		}
+		phase(me, "leap", () => ({ chip: chip.name, cell: { x: to.x, y: to.y }, tpCost: chip.cost }))
+		if (!available()) return
+		const result = track(me, chip, null, () => me.useChipOnCell(chip, to))
+		if (!(result > 0) || !same(me.cell, to)) { interrupted(`leap failed: ${chip.name}, result ${result}; plan stopped`); return }
 	}
 	if (!same(me.cell, plan.shotCell)) {
 		// Seules les cases à au plus `beforeMp` pas comptent (au-delà : « shot cell blocked », comme avec `me.mp`).

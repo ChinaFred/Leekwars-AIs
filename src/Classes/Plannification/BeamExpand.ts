@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+import type { LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -21,6 +22,8 @@ import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
+
+const NO_PREPARED: readonly PreparedVariant[] = []
 
 const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, before: 0, regained: 0, heal: 0 }
 
@@ -55,7 +58,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	if (!state.enemies.some((enemy) => enemy.life > 0)) return
 	const variants = boostVariants(env, state, k)
 	// Une seule zone, à PM + meilleur gain : une variante sans boost de PM en ignore les cases au-delà de ses PM (le coût est celui du trajet).
-	const zone = env.zone(state, k, state.mp + Math.max(...variants.map((variant) => variant.mpGain)))
+	let zone = env.zone(state, k, state.mp + Math.max(...variants.map((variant) => variant.mpGain)))
+	// Sauts des variantes (fiche 144) : la zone reçoit les cases que chacun atteint (`ZoneCell.leap`), lues par ses seules variantes.
+	const leaping = variants.some((variant) => variant.leap !== undefined)
+	for (const leap of leaping ? new Set(variants.flatMap((variant) => variant.leap === undefined ? [] : [variant.leap])) : []) {
+		const merged = env.leapZone?.(state, k, zone, leap) ?? null
+		if (merged !== null) zone = merged
+	}
 	const ready = (item: { readonly ref?: unknown }): boolean => state.cooldowns[catalog.chipIndex.get(item.ref as Chip)!] === 0
 	const mask = book.maskOf(ready)
 	// Items d'éclaboussure de puces prêtes : ajoutés au masque couple (case, ennemi) par couple, quand la géométrie le permet (`env.aim`).
@@ -70,6 +79,18 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const walk = walkOf(env, state, k)
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
 	const prepared = prepareVariants(env, state, k, variants, alive, startNearest, mask, shieldOf)
+	// Fiche 144 : une case atteinte par un saut n'est lue que par les variantes de ce saut, une case de marche par celles sans saut.
+	const plainPrepared = leaping ? prepared.filter((pv) => pv.variant.leap === undefined) : prepared
+	const leapPrepared = new Map<LeapItem, PreparedVariant[]>()
+	if (leaping) {
+		for (const pv of prepared) {
+			const leap = pv.variant.leap
+			if (leap === undefined) continue
+			const list = leapPrepared.get(leap)
+			if (list === undefined) leapPrepared.set(leap, [pv])
+			else list.push(pv)
+		}
+	}
 	const query = { distance: 0, los: false, shape: 0, tp: 0, mask, held: state.held }
 	// Nom du groupe : une chaîne par (variante, cible, combo), pas par candidat (les combos d'une table sont des objets stables).
 	const groupNames: Array<Map<Combo, string>> = []
@@ -167,7 +188,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const planOf = (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp): Plan => ({
 		state, k, target: combo.items.length > 0 ? alive[enemyIdx]! : null, enemyIdx, variantIdx: pv.variantIdx, shotCell: entry.cell,
 		finalCell: entry.cell, beforeMp: entry.cost, afterMp: 0, combo, net, variant: pv.variant, supports: [],
-		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid }), ...(follow === undefined ? {} : { follow })
+		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid }), ...(follow === undefined ? {} : { follow }),
+		...(entry.leap === undefined ? {} : { leap: entry.leap })
 	})
 	// Géométrie (forme, ligne de vue, éclaboussure) de chaque ennemi vivant depuis la case courante, calculée au premier besoin : par la
 	// boucle des ennemis, ou plus tôt par une suite qui vise un ennemi pas encore parcouru (mêmes appels, une fois par case et ennemi).
@@ -295,6 +317,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				if (distances[e]! < distances[closest]!) closest = e
 			}
 			const nearest = distances[closest]!
+			// Variantes de la case : celles sans saut, ou celles de son saut (fiche 144, `ZoneCell.leap`).
+			const variantsAt = entry.leap === undefined ? plainPrepared : leapPrepared.get(entry.leap.item) ?? NO_PREPARED
 			const progress = progressOf(walk, cell)
 			const danger = stateDanger(env, facts, cell, k)
 			dangers[cellIdx] = danger
@@ -333,7 +357,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				const los = sights[enemyIdx]!
 				const splash = splashes[enemyIdx]!
 				let row: Array<ClassRead | undefined> | undefined
-				for (const pv of prepared) {
+				for (const pv of variantsAt) {
 					if (entry.cost > state.mp + pv.variant.mpGain) continue
 					let read = NO_READ
 					if (inRange && pv.variant.tp > 0) {

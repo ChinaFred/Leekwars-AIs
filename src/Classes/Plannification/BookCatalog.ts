@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 18
-import { SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
+// file version: 19
+import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
 	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, resistanceBoostOf,
 	resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
-import { signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+import { castValueOf, scaleFactorOf, signedValueOf, statEffectOf } from "../Context/StatEffects.js"
+import { type MoveCast, leapOf } from "../Context/Movement.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
 import { CombatBook } from "./CombatBook.js"
@@ -80,6 +81,29 @@ export function reservedForSummons(aid: AidItem): boolean {
 	return aid.summon.boosts.length > 0 && aid.leek.boosts.length === 0 && aid.leek.heal === 0
 }
 
+/**
+ * Saut (fiche 144, `Movement.leapOf`) : sa géométrie de lancer et les effets de caractéristique qu'il pose sur moi, son lanceur (Saut : agilité
+ * +100, 2 tours ; moteur : un effet « sur le lanceur » l'atteint où que la puce soit lancée). Variante du faisceau (`Variant.leap`).
+ */
+export interface LeapItem { readonly chip: Chip; readonly cast: MoveCast; readonly cost: number; readonly buffs: readonly Buff[] }
+
+/** Effets « sur le lanceur » d'une puce de saut, en bonus (valeur espérée arrondie comme le moteur, science pour les boosts non bruts). */
+function leapItemOf(chip: Chip, science: number): LeapItem | null {
+	const cast = leapOf(chip)
+	if (cast === null) return null
+	const buffs: Buff[] = []
+	for (const feature of featuresOf(chip)) {
+		const modifiers = Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+		const line = (modifiers & MODIFIER_ON_CASTER) !== 0 ? statEffectOf(feature.type) : null
+		if (line === null || line.sign < 0) continue
+		const stat = line.stat
+		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
+		const value = castValueOf(feature, scaleFactorOf(line, { science }))
+		if (value > 0) buffs.push({ stat, value, turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1) })
+	}
+	return { chip, cast, cost: cast.cost, buffs }
+}
+
 export interface Catalog {
 	readonly book: CombatBook
 	/** Toutes mes puces (sans doublon) : l'indice sert aux tableaux de cooldowns. */
@@ -90,6 +114,8 @@ export interface Catalog {
 	readonly supports: readonly SupportItem[]
 	/** Mes puces de soin pur ou de boost lançables sur un allié (`AidItem`). */
 	readonly aids: readonly AidItem[]
+	/** Mes puces de saut (fiche 144, `LeapItem`) ; vide sans elles. */
+	readonly leaps: readonly LeapItem[]
 	/** Statistiques SANS les boosts actifs, et les boosts actifs à part (ils expirent). */
 	readonly base: {
 		readonly strength: number; readonly magic: number; readonly agility: number; readonly tp: number; readonly mp: number
@@ -258,6 +284,7 @@ export function catalogFor(me: Me): Catalog {
 	const boosts: BoostItem[] = []
 	const supports: SupportItem[] = []
 	const aids: AidItem[] = []
+	const leaps: LeapItem[] = []
 	let bestTp = 0
 	for (const chip of chips) {
 		if (!validCost(chip.cost)) continue
@@ -269,6 +296,8 @@ export function catalogFor(me: Me): Catalog {
 		if (support !== null) supports.push(support)
 		const aid = aidOf(chip, science)
 		if (aid !== null) aids.push(aid)
+		const leap = leapItemOf(chip, science)
+		if (leap !== null) leaps.push(leap)
 	}
 	const buffs: Buff[] = []
 	const shieldBuffs: ShieldBuff[] = []
@@ -298,7 +327,7 @@ export function catalogFor(me: Me): Catalog {
 		removed[stat] += value
 	}
 	return {
-		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids,
+		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids, leaps,
 		base: {
 			strength: Math.max(0, me.strength - removed.strength), magic: me.magic || 0,
 			agility: Math.max(0, (me.agility || 0) - removed.agility), tp: Math.max(0, turnTp(me) - removed.tp),

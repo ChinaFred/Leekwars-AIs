@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "../Context/ReachableCells.js"
+import type { LeapCells } from "../Context/Movement.js"
 import { ThreatMap } from "../Context/ThreatMap.js"
 import { searchGlobalCap } from "./ExecutionBudget.js"
 import { StagnationTracker } from "../Context/StagnationTracker.js"
@@ -25,6 +26,11 @@ export interface TacticalContext {
 	 * null = indisponible (zone tronquée, carte de danger tronquée, plafond d'opérations). Absent : le livre ne lance pas de boost de PM.
 	 */
 	readonly mpZone?: (gain: number) => { readonly reachable: ReachableCells; readonly threat: ThreatMap } | null
+	/**
+	 * Livre (fiche 144) : zone atteinte avec le saut `chip` et mes PM (`Movement.computeLeapCells`) et sa carte de danger, calculées À LA
+	 * DEMANDE, lecture seule ; null : indisponibles. Absent : aucun saut au tour joué.
+	 */
+	readonly leapZone?: (chip: Chip) => { readonly reachable: LeapCells; readonly threat: ThreatMap } | null
 	/** Un dégât sur moi lui a été attribué (`EnemyMemory.hasHitMe`) ; absent : jamais. Lu pour les invocations (`livingTargets`). */
 	readonly hitMe?: (enemyId: number) => boolean
 	/**
@@ -118,6 +124,8 @@ export interface TacticalPlan {
 	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number }
 	/** Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. */
 	readonly mpBoost?: { readonly chip: Chip; readonly gain: number }
+	/** Livre, saut (fiche 144) : marcher jusqu'à `from`, lancer `chip` sur `to`, puis l'approche jusqu'à la case de tir ; un échec arrête le plan. */
+	readonly leap?: { readonly chip: Chip; readonly from: Cell; readonly to: Cell }
 	/** Livre : invocation d'un bulbe, DERNIÈRE action exécutée, sur `cell` (choisie par le faisceau depuis `destination`, `BookSummon.ts`). */
 	readonly summon?: { readonly chip: Chip; readonly cell: Cell }
 	/** Livre : suite sur un 2e ennemi après la mise à mort de `target` (`TacticalExecution.ts`) ; absente : tout sur `target`. */

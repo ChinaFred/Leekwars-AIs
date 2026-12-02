@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
@@ -22,7 +22,9 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	return node.steps.map((step) => {
 		// Suite : `flame+spark>#2 puis magnum>#3` (la cible achevée, puis la cible de la suite).
 		const follow = step.follow === null ? "" : `>#${step.target?.enemy.id ?? "-"} puis ${namesOf(step.follow.combo)}>#${step.follow.target.enemy.id}`
-		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}` +
+		// Saut (fiche 144) : ` leap:jump@<départ>><arrivée>` (cases du saut, avant l'approche de la case de tir).
+		const leap = step.plan.leap === undefined ? "" : ` leap:${step.plan.leap.item.chip.name}@${step.plan.leap.route.from.id}>${step.plan.leap.route.to.id}`
+		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
@@ -51,7 +53,8 @@ export function dangerByEnemy(step: TurnStep, parts: readonly EnemyPart[], livin
 	const shares = parts.map((part) => {
 		const enemy = living.find((entity) => entity.id === part.enemyId)
 		const kind = enemy !== undefined && (enemy.summoned === true || isSummon(enemy)) ? "summon" : "leek"
-		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}`
+		// Fiche 144 : ` leap` (part lue sur une case de tir que son saut ouvre), ` pull` (il m'attire avant de tirer).
+		return `${enemy?.name ?? part.name} #${part.enemyId} ${kind} ${part.damage.toFixed(1)}${part.leap ? " leap" : ""}${part.pull ? " pull" : ""}`
 	})
 	return `[Book] danger by enemy at ${step.finalCell.id}: ${shares.length === 0 ? "none" : shares.join(", ")}; ` +
 		`danger ${step.danger.toFixed(1)}, exposed ${step.outcome.exposed.toFixed(1)}, ` +

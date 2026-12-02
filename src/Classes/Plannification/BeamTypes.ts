@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
-import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
+import type { BoostItem, Buff, Catalog, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
+import type { LeapRoute } from "../Context/Movement.js"
 import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
 import type { BookObjective, LifeValue, OrderKind, TurnOutcome } from "./BookObjective.js"
 import type { BulbAid, BulbWorld, SimBulb, SummonOption } from "./BookSummon.js"
@@ -163,7 +164,10 @@ export interface FreedParts {
 	readonly parts: ReadonlyArray<{ readonly enemyId: number; readonly damage: number; readonly hits?: readonly ShotHit[]; readonly later?: readonly number[] }>
 }
 
-export interface ZoneCell { readonly cell: Cell; readonly cost: number }
+/** Saut d'une case de zone (fiche 144) : la puce et sa route (marcher jusqu'à `route.from`, sauter sur `route.to`, marcher jusqu'à la case). */
+export interface ZoneLeap { readonly item: LeapItem; readonly route: LeapRoute }
+/** Case d'une zone et son coût en PM ; `leap` : case atteinte avec ce saut, au coût de sa route (lue par les seules variantes de ce saut). */
+export interface ZoneCell { readonly cell: Cell; readonly cost: number; readonly leap?: ZoneLeap }
 export interface Zone {
 	readonly cells: readonly ZoneCell[]
 	readonly byKey: ReadonlyMap<number, number>
@@ -253,6 +257,13 @@ export interface BeamEnv {
 	readonly keepOf?: (enemyId: number) => number
 	/** Cases atteignables avec `mp` PM au tour simulé `k` (0 = tour courant) depuis la case de l'état ; `cost` = PM du trajet. */
 	zone(state: SimState, k: number, mp: number): Zone
+	/**
+	 * Zone `base` complétée des cases atteintes avec le saut `leap` et les PM de l'état (fiche 144, `Movement.computeLeapCells`), entrées
+	 * `ZoneCell.leap` après celles de `base` ; null : saut non lu (tour 0 sans sa carte de danger, `rootLeaps`). Absente : aucun saut.
+	 */
+	leapZone?(state: SimState, k: number, base: Zone, leap: LeapItem): Zone | null
+	/** Sauts dont la zone et le danger du tour réel sont lus (fiche 144) : seuls ceux-là sont des variantes au tour 0. Absent : aucun. */
+	readonly rootLeaps?: ReadonlySet<Chip>
 	/**
 	 * Danger de la case au tour simulé `k` (somme des ennemis vivants au tour réel, coffres compris) : carte du jeu au tour 0 ; ensuite
 	 * hypothèse de `BookEnemyModel` sur les ennemis de l'état `enemies` : un ennemi que l'état a déplacé menace par sa capacité depuis sa
@@ -475,6 +486,8 @@ export interface Plan {
 	readonly allyAid?: AllyAid
 	/** Distance à vol d'oiseau de ma case de départ à l'ennemi vivant le plus proche (`nearestAlive`) : recul de l'étape (`TurnStep.retreat`). */
 	readonly startDistance: number
+	/** Saut de l'étape (fiche 144) : la route de sa case de tir (`ZoneCell.leap`) ; absent : aucun. */
+	readonly leap?: ZoneLeap
 	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
 	/** Invocation en dernière action du tour, depuis `finalCell` (`bestSummon`) : la case est choisie par `stepOf` ; absente sinon. */
@@ -631,6 +644,11 @@ export interface Variant {
 	readonly boosts: readonly BoostItem[]; readonly cost: number; readonly tpGain: number; readonly buffs: readonly Buff[]; readonly tp: number
 	/** PM gagnés dès le lancer (boost de PM) : la zone du tour s'élargit d'autant. */
 	readonly mpGain: number
+	/**
+	 * Saut de la variante (fiche 144) : son coût est dans `cost`, ses effets sur moi dans `buffs` ; elle ne tire que des cases que ce saut atteint
+	 * (`ZoneCell.leap`). Absent : aucun.
+	 */
+	readonly leap?: LeapItem
 }
 
 /**

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 53
+// file version: 54
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -8,6 +8,7 @@ import { collateralReader } from "./ThreatCollateral.js"
 import { ThreatMap } from "./ThreatMapView.js"
 import { enemyOptions, fewerMpOption, logPrepareCuts, NO_COUNTS, prepareOptions, sightMatters, withoutBodiesOption } from "./ThreatOptions.js"
 import { bestThreat, fewerTpPlan, reachOfOptions } from "./ThreatOutcome.js"
+import { pullThreat } from "./ThreatPull.js"
 import { EnemyOptions, FreedOption, PrepareCuts, PreparedEnemy } from "./ThreatPrepared.js"
 import {
 	EnemyReach, EnemyThreat, keyAt, MAX_THREAT_PAIRS, operationsCeiling, overCeiling, ShotCellsProvider, ThreatCell, ThreatEnemy,
@@ -54,16 +55,22 @@ export function buildThreatMap(
 ): ThreatMap {
 	const provider = options.provider ?? new GeometricShotCells()
 	const budget = { pairs: 0, max: options.maxPairs ?? MAX_THREAT_PAIRS }
+	// Id de l'entité de la carte, lu une fois (accesseur facturé) : les attractions ennemies (fiche 144) la laissent passer sur leur ligne.
+	const ownerId = me.id
 	const prepared: EnemyOptions[] = []
 	const cuts: PrepareCuts = { weapons: 0, boosts: 0 }
 	let inputsTruncated = myReachable.truncated
 	const bodies = options.bodies ?? []
 	const others = options.others ?? []
+	// Cases de la carte (fiche 144) : une case de tir que seul un saut ouvre n'est gardée que si elle peut en toucher une ; lues seulement si
+	// un ennemi a un saut prêt.
+	const start = enemies.some((enemy) => (enemy.leaps?.length ?? 0) > 0) ? myReachable.startCell : null
+	const near = start === null ? null : { x: start.x, y: start.y, reach: myReachable.reach }
 	for (const enemy of enemies) {
-		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, true, bodies, provider, { ...NO_COUNTS, others })
+		const item = prepareOptions(enemy, cuts, me.summoned === true, me.id, true, bodies, provider, { ...NO_COUNTS, others }, near)
 		inputsTruncated = inputsTruncated || enemy.reachable.truncated || item.some((option) => option.zone.truncated)
 		if (item.length > 0) {
-			prepared.push(enemyOptions(item, me, provider, bodies, others))
+			prepared.push(enemyOptions(item, me, provider, bodies, others, near))
 		}
 	}
 	const label = "carte de danger"
@@ -99,7 +106,7 @@ export function buildThreatMap(
 		let danger = 0
 		const breakdown: EnemyThreat[] = []
 		for (const item of prepared) {
-			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, tx, ty, provider, budget, cells)
+			const threat = optionsThreat(item.at(candidate.cell), candidate.cell, tx, ty, provider, budget, cells, ownerId)
 			if (threat === "aborted") {
 				truncated = true
 				cause = "pairs cap"
@@ -132,7 +139,8 @@ export function buildThreatMap(
 		candidateCells: myReachable.size
 	}, (threat, less) => {
 		const item = prepared.find((entry) => entry.base[0]!.enemy.id === threat.enemyId)?.of(threat.countKey ?? "")
-			.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1))
+			.find((option) => option.mpGain === (threat.mpGain ?? 0) && (option.killed?.id ?? -1) === (threat.killed ?? -1) &&
+				(option.leap?.chip.id ?? 0) === (threat.leap ?? 0) && (option.pull?.chip.id ?? 0) === (threat.pull ?? 0))
 		return item === undefined || threat.hit === undefined ? null : fewerTpPlan(item, threat.hit, less)
 	}, (cell, gone) => {
 		const tx = cell.x
@@ -165,8 +173,8 @@ export function buildThreatMap(
 				for (const { option, near, moved } of freed) {
 					const floor = best?.damage ?? 0
 					// Même zone : seule la vue change, et seulement si un corps retiré peut être entre une case de tir et la case (`sightMatters`).
-					if (option.top <= floor || (!moved && !sightMatters(option, near, tx, ty))) continue
-					const threat = bestThreat(option, cell, tx, ty, provider, extra, cells, floor)
+					if (option.top <= floor || (!moved && option.pull === null && !sightMatters(option, near, tx, ty))) continue
+					const threat = threatOf(option, cell, tx, ty, provider, extra, cells, ownerId, floor)
 					if (threat === "aborted") break
 					if (threat !== null) { best = threat; changed = true }
 				}
@@ -201,7 +209,7 @@ export function buildThreatMap(
 			if (option === null) continue
 			const floor = found?.damage ?? 0
 			if (found !== null && option.top <= floor) continue
-			const threat = bestThreat(option, cell, tx, ty, provider, extra, cells, floor)
+			const threat = threatOf(option, cell, tx, ty, provider, extra, cells, ownerId, floor)
 			if (threat === "aborted") break
 			if (threat !== null) found = threat
 		}
@@ -217,17 +225,27 @@ export function buildThreatMap(
  */
 function optionsThreat(
 	options: readonly PreparedEnemy[], target: Cell, tx: number, ty: number, provider: ShotCellsProvider, budget: { pairs: number, max: number },
-	cells: Map<number, Cell | null>
+	cells: Map<number, Cell | null>, ownerId: number
 ): EnemyThreat | null | "aborted" {
 	let best: EnemyThreat | null = null
 	for (const option of options) {
-		const floor = best?.damage ?? 0
+		const floor: number = best?.damage ?? 0
 		if (best !== null && option.top <= floor) continue
 		// Corps tué d'abord, même zone : moins de PT pour la même géométrie, sauf si le corps peut être entre une case de tir et la case.
 		if (option.killed !== null && !option.moved && !sightMatters(option, [option.killed], tx, ty)) continue
-		const threat = bestThreat(option, target, tx, ty, provider, budget, cells, floor)
+		const threat: EnemyThreat | null | "aborted" = option.pull === null ? bestThreat(option, target, tx, ty, provider, budget, cells, floor)
+			: pullThreat(option, target, tx, ty, provider, budget, cells, ownerId, floor)
 		if (threat === "aborted") return threat
 		if (threat !== null) best = threat
 	}
 	return best
+}
+
+/** Part d'une option sur la case : son meilleur tir (`bestThreat`), ou, pour une attraction (fiche 144), son tir sur ma case d'arrivée (`pullThreat`). */
+function threatOf(
+	option: PreparedEnemy, target: Cell, tx: number, ty: number, provider: ShotCellsProvider, budget: { pairs: number, max: number },
+	cells: Map<number, Cell | null>, ownerId: number, floor: number
+): EnemyThreat | null | "aborted" {
+	return option.pull === null ? bestThreat(option, target, tx, ty, provider, budget, cells, floor)
+		: pullThreat(option, target, tx, ty, provider, budget, cells, ownerId, floor)
 }
