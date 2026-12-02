@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { STEP_ABSOLUTE, STEP_RELATIVE } from "../Context/ShotPlan.js"
 import { type BookItem, NOT_POSED, type Posed, STEP_LIFE, type SelfBoost } from "./BookItem.js"
 import { CRITICAL_FACTOR, criticalChanceOf, criticalFactorOf } from "../Context/ItemCare.js"
+import { KILL_DAMAGE } from "../Context/RareEffects.js"
 
 /**
  * Dégâts d'un lancer : statistiques du lanceur (`Stats`), boucliers de la cible (`Shield`), critique, jet et plancher par coup
@@ -24,6 +25,11 @@ export interface Shield {
 	 * dans `relative` et `absolute`) : un nouveau lancer la remplace sans l'augmenter (`Effect.createEffect`). Absent : aucun.
 	 */
 	readonly posedItems?: number
+	/**
+	 * La cible est invincible à ce tour (fiche 145, état `STATE_INVINCIBLE`, `RareEffects.invincibleEnd`) : dégâts, dégâts selon mes PV et
+	 * poison valent 0 (moteur `EffectDamage`, `EffectLifeDamage`, `EffectPoison`) ; seule la mise à mort (`BookItem.kill`) la touche. Absent : non.
+	 */
+	readonly invincible?: boolean
 }
 export const NO_SHIELD: Shield = { relative: 0, absolute: 0 }
 
@@ -173,12 +179,15 @@ export function castOf(item: BookItem, stats: Stats, shield: Shield, count = 1, 
 			after = { relative: after.relative + added.relative, absolute: after.absolute + added.absolute }
 		}
 	}
+	// Mise à mort (fiche 145) : tous les PV de la cible, sans bouclier, même invincible ; une cible invincible ne perd rien d'autre.
+	const killed = item.kill === true ? KILL_DAMAGE : 0
+	if (shield.invincible === true) return { net: killed, direct: 0, poison: 0, once: 0, after }
 	if (item.poison === true) {
 		const raw = itemRaw(item, stats)
-		return item.poisonOnce === true ? { net: 0, direct: 0, poison: 0, once: raw, after } : { net: raw, direct: raw, poison: 0, once: 0, after }
+		return item.poisonOnce === true ? { net: killed, direct: 0, poison: 0, once: raw, after } : { net: raw + killed, direct: raw, poison: 0, once: 0, after }
 	}
 	// Soin rendu à la cible (b_laser) : retranché du lancer (fiche 142) ; plafond aux PV manquants et mise à mort : `BeamFacts.blowOf`.
-	const direct = directNet(item, stats, shield, count, posed, own) - healOnTarget(item, stats)
+	const direct = directNet(item, stats, shield, count, posed, own) - healOnTarget(item, stats) + killed
 	const poison = mixedPoison(item, stats)
 	return item.poisonOnce === true ? { net: direct, direct: itemRaw(item, stats, count), poison: 0, once: poison, after }
 		: { net: direct + poison, direct: itemRaw(item, stats, count), poison, once: 0, after }
@@ -242,8 +251,10 @@ export function floorMean(low: number, high: number, shield: number): number {
  * Un lancer du caillou d'un bulbe invoqué sur sa cible (fiche 133, `BookSummonValue.ts`, `pebbleNet`).
  */
 export function itemNet(item: BookItem, stats: Stats, shield: Shield): number {
-	if (item.poison === true) return itemRaw(item, stats)
-	return directNet(item, stats, shield) - healOnTarget(item, stats) + mixedPoison(item, stats)
+	const killed = item.kill === true ? KILL_DAMAGE : 0
+	if (shield.invincible === true) return killed
+	if (item.poison === true) return itemRaw(item, stats) + killed
+	return directNet(item, stats, shield) - healOnTarget(item, stats) + mixedPoison(item, stats) + killed
 }
 
 /**

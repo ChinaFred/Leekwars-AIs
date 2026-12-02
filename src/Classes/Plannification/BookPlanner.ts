@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 90
+// file version: 92
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -17,6 +17,8 @@ import { runBeam } from "./BookBeam.js"
 import { type BulbAid, type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { bulbWorthOf, livingBulbOf, valueWeights } from "./BookSummonValue.js"
 import { type FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
+import { ZoneSum, zoneSumOf } from "./BookZoneSum.js"
+import { criticalHealOf, invincibleEnd } from "../Context/RareEffects.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
@@ -128,6 +130,8 @@ export interface BookOptions {
 
 /** Aucun ennemi retiré d'une case (fraction de la perte attendue du tour réel, `rateOfEntry`). */
 const NO_REMOVED: readonly number[] = []
+/** Aucun item de zone lu sur les autres ennemis (un seul ennemi). */
+const NO_ZONE = new ZoneSum([])
 
 export interface BeamRun {
 	readonly result: BeamResult
@@ -138,7 +142,7 @@ export interface BeamRun {
 	/** Part du total d'opérations accordée au faisceau (`BOOK_SEARCH_FRACTION`, `BOOK_DUEL_SEARCH_FRACTION` en duel). */
 	readonly budgetFraction: number
 	/** Case visée d'un item d'éclaboussure lu pour ce couple (case de tir, case ennemie) pendant le faisceau ; null sinon. */
-	readonly aimCell: (shot: Cell, enemy: Cell, index: number) => Cell | null
+	readonly aimCell: (shot: Cell, enemy: Cell, index: number, others?: readonly Cell[]) => Cell | null
 	/** Parts du danger par ennemi de la case connue de `cell` (`ThreatMap.breakdownAt`, zone du boost de PM comprise) : journal. */
 	readonly partsAt: (cell: Cell) => readonly EnemyPart[]
 	/** Objectif de la recherche (perte attendue de la case finale retenue : journal). */
@@ -250,9 +254,15 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			shacklers ||= chips?.shackles === true
 		}
 	}
+	// Ennemis invincibles (fiche 145, `invincibleEnd`) : à mon tour simulé k < fin, seule ma mise à mort les touche (`Shield.invincible`).
+	const invincibleUntil = new Map<number, number>()
+	// Moi invincible (fiche 145) : la phase adverse qui suit mon tour simulé k < fin ne me retire rien (`entryAt`, `dangerAt`).
+	const meInvincible = invincibleEnd(me)
 	const rootEnemies = enemies.map((enemy) => {
 		const effects = enemy.effects ?? []
 		shieldReadings.set(enemy.id, shieldReadingOf(enemy, effects, foeIds))
+		const end = invincibleEnd(enemy, effects)
+		if (end > 0) invincibleUntil.set(enemy.id, end)
 		const read = poisonedOf({ enemy, cell: enemy.cell, life: enemy.life }, effects)
 		return cleansers.get(enemy.id) === 0 ? { ...read, cleanse: ANTIDOTE_CAST_CHANCE } : read
 	})
@@ -272,6 +282,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		if (shield === undefined) {
 			const reading = shieldReadings.get(enemy.id)
 			byTurn[k] = shield = reading === undefined ? { relative: enemy.relativeShield || 0, absolute: enemy.absoluteShield || 0 } : shieldAt(reading, k)
+			if (k < (invincibleUntil.get(enemy.id) ?? 0)) byTurn[k] = shield = { ...shield, invincible: true }
 		}
 		return shield
 	}
@@ -358,6 +369,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Tour réel sans item qui entrave (fiche 143) : la carte, sans suiveur (les ennemis y sont à leur case, aucun n'est entravé).
 	const shackling = catalog.book.shackling !== 0
 	const entryAt = (cell: Cell, k: number, enemies: readonly SimEnemy[] | undefined): KnownDanger | null => {
+		// Moi invincible pendant la phase adverse qui suit mon tour simulé k (fiche 145) : aucun coup, aucun poison ne me retire rien.
+		if (k < meInvincible) return null
 		if (enemies === undefined || (k === 0 && !shackling)) return nearestKnown(cell)
 		if (enemies !== lastEnemies) { lastEnemies = enemies; lastFollower = followerOf(enemies) }
 		return lastFollower === null ? nearestKnown(cell) : lastFollower(cell)
@@ -454,6 +467,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const aimer = bookAimer(catalog.book, {
 		lineOfSight, cellAt: (x, y) => Field.cellFromXY(x, y), kindOf: laserKinds(me), tick: (units) => budget.tick(units)
 	})
+	// Fiche 145 : soin de mes coups critiques (passif `CRITICAL_TO_HEAL` de mes armes) ; mes tours simulés où je suis invincible.
+	const criticalHeal = criticalHealOf(me.weapons ?? [])
+	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : seulement avec un item de zone au livre et deux ennemis au moins.
+	const zone = enemies.length > 1 ? zoneSumOf(catalog.book.items) : NO_ZONE
 	// Cases d'invocation et pas du bulbe : une case de la zone du tour (déjà lue) évite l'appel natif ; sinon `Field.cellFromXY`, une
 	// fois par case pour tout le faisceau. Déplacements du bulbe (`moveToward` : pas de `advanceTowardMe`) mémoïsés. `known` est indexé
 	// par identifiant de case : sa table par coordonnées est bâtie au premier appel, sur les coordonnées rangées dans ses entrées.
@@ -568,7 +585,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			return zone
 		},
 		shieldAt: shieldsAt,
-		dangerAt: (cell, k, enemies) => (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
+		dangerAt: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
 		partsAt: (cell, k, enemies) => partsOf(entryAt(cell, k, enemies)),
@@ -579,6 +596,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(threat.rereadsBodies ? { freedAt } : {}),
 		lineOfSight,
 		aim: aimer.bits,
+		...(criticalHeal > 0 ? { criticalHeal } : {}),
+		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
 		enemyHeal: options.healOf ?? (() => 0),
 		...(nurses.size === 0 ? {} : { nurses }),
 		...(healers.size === 0 ? {} : { healers, healingAt }), ...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),

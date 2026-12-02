@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-02 — Effets rares (145) : mon KILL tue malgré boucliers et invincibilité ; ennemi invincible : 0 ; moi invincible : danger 0 ; NOVA ôte sa vie max ; soin de mes critiques (passif).
+- 2026-12-02 — Zone (145) : un lancer de zone compte les autres ennemis de sa zone ; case visée la plus riche, cible jusqu’à portée + rayon ; GrosPoivreau J8 : 41 tours sur 119 changés.
 - 2026-12-02 — Sauts et attractions (144) : le danger compte le saut ennemi prêt (cases qu'il ouvre) et son Grappin (ma case d'arrivée) ; mon saut ouvre des cases de tir ; J8 : 13 tours changés.
 - 2026-12-02 — Effets ennemis attendus : sa hache ôte des PM à mes tours suivants ; sa libération (2,9 %) et son antidote (36 %), chances mesurées, réduisent mes boucliers et mon poison (143).
 - 2026-12-02 — Effets sur la durée (table du moteur) : hache et destructeur ôtent PM et force à l'ennemi simulé, son danger relu ; vulnérabilité, entrave sur moi lues à leur durée (143).
@@ -194,7 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Fin du refus de combat : le poids du risque passe à 0,5 au 3e tour sans dégât infligé et à 0 au 4e (danger létal toujours refusé) ; visait 13 nuls de 64 tours sur 100.
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.
 - 2026-11-26 — Outillage : `Garden.py archive` et `push` (tag `leek-*`, `DEPLOYED.ts`), `FightSummary.py --turns` ; agents développeur, testeur, stratège ; combats archivés dans Git (`resume.md`).
-- 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.
-- 2026-11-25 — Sortie de stagnation : 2 tours sans progrès, ennemis immobiles : marche vers une zone de tir (54940819) ; plafonds : tactique 30 %, global 80 % (repli sûr de 54939649).
-- 2026-11-25 — V1 tactique : plan conjoint (attaque, protection, déplacement par la carte), anticipation des tirs, replis, boucliers et boosts adverses ; pénalité létale 1000 ; journal par contexte.
-- 2026-11-24 — TypeScript 5.8, Garden PUSH/PULL des `.ts` ; collecte : carte de danger, mémoire adverse, cases atteignables, `Operations:` ; repli loin de l'ennemi ; Kassbi parle.
+- 2026-11-25 — Garden : client API résilient au 401 ; sortie de stagnation : 2 tours sans progrès, marche vers une zone de tir (54940819) ; plafonds : tactique 30 %, global 80 %.
+- 2026-11-24/25 — V1 : TypeScript 5.8, Garden PUSH/PULL ; carte de danger, mémoire adverse, cases ; plan conjoint (attaque, protection, déplacement), replis, boucliers et boosts adverses.

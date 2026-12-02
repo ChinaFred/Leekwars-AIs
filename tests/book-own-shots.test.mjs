@@ -177,7 +177,9 @@ test("multiplied by targets (plasma): cast on an enemy with another one in its z
 	near(alone.outcome.damage, 38)
 	const pair = run(world({ tp: 9, chips: [plasma()], enemies: [[10, 5, 1000], [11, 5, 1000]] }))
 	const onFirst = pair.trace.candidates.find((s) => s.combo.items.length > 0 && s.target.enemy.id === 2)
-	near(onFirst.outcome.damage, 2 * 38, "the second enemy is in the plus zone of the first")
+	// Fiche 145 : le second ennemi, à 1 case, reçoit aussi le coup multiplié à 0,8 (somme de zone) ; la cible garde 2 × 38.
+	near(onFirst.outcome.damage - onFirst.zone[1], 2 * 38, "the second enemy is in the plus zone of the first")
+	near(onFirst.zone[1], 0.8 * 2 * 38, "the second enemy receives the multiplied hit at 0.8")
 	const apart = run(world({ tp: 9, chips: [plasma()], enemies: [[10, 5, 1000], [12, 6, 1000]] }))
 	const single = apart.trace.candidates.find((s) => s.combo.items.length > 0 && s.target.enemy.id === 2)
 	near(single.outcome.damage, 38, "(12, 6) is outside the plus zone of (10, 5)")

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 12
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -11,7 +11,7 @@ import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, castsAny, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	blowOf, castsAny, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
 	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
@@ -20,6 +20,7 @@ import { type CellTerms, type CellView, bodiesOf, hurtsMe, stepOf } from "./Beam
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
+import { otherCells } from "./BookZoneSum.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
 
@@ -136,7 +137,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const sure = blow.before >= target.life * KILL_MARGIN
 		const won = sure && wins(facts, target)
 		const kills = blow.before >= target.life
-		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom))
+		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
 		const before = blow.before
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
 		if (target.regained === undefined) {
@@ -162,6 +163,29 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Items qui entravent leur cible (fiche 143, `BookItem.shackles`) : le danger de la phase adverse dépend du combo, noté par son étape (`stepOf`).
 	const binding = book.shackling
 	const binds = (combo: Combo): boolean => castsAny(combo, binding)
+	// Somme de zone (fiche 145, `BookZoneSum.ts`) : autres ennemis vivants de chaque cible (cases, pour `BookAim`), items de zone prêts dont la zone
+	// visée sur elle touche un autre ennemi (`touching`), et, par case, items d'éclaboussure dont la case visée en touche un (`splashTouch`) ou
+	// qui visent une case qui en touche un (`spreading`, lus en combo de rechange). Un combo qui en lance un est noté par son étape (`stepOf`).
+	const zoneSum = env.zoneSum
+	const others: ReadonlyArray<readonly Cell[]> | null = zoneSum === undefined || alive.length < 2 ? null : alive.map((enemy) => otherCells(alive, enemy))
+	const otherBodies = others === null ? null
+		: alive.map((enemy) => alive.filter((other) => other !== enemy).map((other) => ({ cell: other.cell, summoned: other.enemy.summoned === true })))
+	const touching: readonly number[] = otherBodies === null ? alive.map(() => 0) : alive.map((enemy, e) => zoneSum!.touching(mask, enemy.cell, otherBodies[e]!))
+	const splashTouch: number[] = new Array(alive.length).fill(0)
+	const spreading: number[] = new Array(alive.length).fill(0)
+	const spreads = (combo: Combo, enemyIdx: number): boolean =>
+		others !== null && castsAny(combo, touching[enemyIdx]! | splashTouch[enemyIdx]! | spreading[enemyIdx]!)
+	// Famille d'items d'éclaboussure (`bits`) : leurs puces et tous leurs niveaux, retirés du masque du combo de rechange.
+	const familyOf = (bits: number): number => {
+		let family = 0
+		for (const group of book.splashGroups) {
+			if (!group.levels.some((index) => (bits & (1 << index)) !== 0)) continue
+			family |= 1 << group.of
+			for (const index of group.levels) family |= 1 << index
+		}
+		return family
+	}
+	const spreadReads = new Map<number, Array<ClassRead | undefined>>()
 	/**
 	 * Combos de rechange d'une lecture qui me blesse ou touche une entité amie : la table donne le plus de dégâts, le score retire ce que je
 	 * m'inflige et ce que je leur inflige (et un tour où mes tirs me tuent est mortel). Sont aussi examinés : les combos qui blessent à moins de
@@ -209,6 +233,20 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		sights[e] = los
 		// Puce de zone visée sur une case voisine de l'ennemi : la lecture de la classe dépend aussi des items d'éclaboussure permis.
 		splashes[e] = readySplash === 0 || !inRange ? 0 : env.aim(cell, enemy.cell, distance, los, shape) & readySplash
+		// Somme de zone (fiche 145) : cases visées qui touchent un autre ennemi.
+		if (others !== null && readySplash !== 0 && inRange) {
+			let touched = 0
+			for (let index = 0; splashes[e] !== 0 && index < book.items.length; index++) {
+				if ((splashes[e]! & (1 << index)) === 0) continue
+				const center = env.aimCell?.(cell, enemy.cell, index, others[e]!) ?? null
+				if (center !== null && zoneSum!.touching(1 << index, center, otherBodies![e]!) !== 0) touched |= 1 << index
+			}
+			splashTouch[e] = touched
+			spreading[e] = (env.spread?.(cell, enemy.cell, others[e]!) ?? 0) & readySplash
+		} else {
+			splashTouch[e] = 0
+			spreading[e] = 0
+		}
 	}
 	// Distance à chaque ennemi vivant depuis la case courante (remplie par la boucle des candidats, lue par les suites).
 	const distances: number[] = new Array(alive.length)
@@ -385,7 +423,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					} else if (played && (read.won || read.damage === 0)) {
 						noteDirect(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
-					} else if (wounds || (binding !== 0 && shot && binds(read.combo))) {
+					} else if (wounds || (binding !== 0 && shot && binds(read.combo)) || (shot && spreads(read.combo, enemyIdx))) {
 						noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
 					} else {
@@ -516,6 +554,33 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						} else if (healed.outcome.won) noteDirect(healed, read, healGroup, entry, enemyIdx, nearest, progress, danger)
 						else noteBuilt(healed, read, healGroup, entry, enemyIdx, nearest, progress, danger)
 					}
+					// Somme de zone (fiche 145) : combo de rechange qui vise la case touchant le plus d'ennemis (`spreading`), sans le tir direct de sa
+					// puce (ses lancers sont ceux de la puce) ; noté par son étape, le score tranche contre le tir ordinaire.
+					const spread = spreading[enemyIdx]!
+					if (spread !== 0 && inRange && pv.variant.tp > 0) {
+						const slot = ((spread * alive.length + enemyIdx) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape)
+						let spreadRow = spreadReads.get(slot)
+						if (spreadRow === undefined) spreadReads.set(slot, spreadRow = new Array(prepared.length))
+						let alt = spreadRow[pv.variantIdx]
+						if (alt === undefined) {
+							budget.tick(1)
+							const resolved = pv.resolved[enemyIdx]!
+							const combo = resolved.table.read({ distance, los, shape, tp: pv.variant.tp, mask: ((mask | splash) & ~familyOf(spread)) | spread, held: state.held })
+							alt = spreadRow[pv.variantIdx] = readOf(pv, enemyIdx, combo, combo.total * resolved.netFactor)
+						}
+						if (alt.group !== null && castsAny(alt.combo, spread) && signatureOf(alt.combo) !== signatureOf(read.combo)) {
+							candidates++
+							arrival++
+							const altGroup = alt.group
+							if (env.allowRetreat) { altGroup.cells.push(cellIdx); altGroup.costs.push(entry.cost); altGroup.combos.push(alt.combo) }
+							const step = stepOf(env, planOf(entry, enemyIdx, pv, alt.combo, alt.net), view ??= viewOf(cell, danger, nearest, progress), altGroup.name)
+							if (!prune) {
+								sink.push(step)
+								if (altGroup.stay === null || betterStep(step, altGroup.stay) < 0) altGroup.stay = step
+							} else if (played && settled(step)) noteDirect(step, alt, altGroup, entry, enemyIdx, nearest, progress, danger)
+							else noteBuilt(step, alt, altGroup, entry, enemyIdx, nearest, progress, danger)
+						}
+					}
 					// Tir qui me blesse ou touche un ami : ses combos de rechange (`alternativesOf`), chacun noté par son étape, comme un candidat de la case.
 					if (wounds) {
 						for (const alt of alternativesOf(read, pv, enemyIdx, distance, los, shape, splash)) {
@@ -554,7 +619,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (followGroup.stay === null || betterStep(step, followGroup.stay) < 0) followGroup.stay = step
 							continue
 						}
-						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo)))
+						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo))) ||
+							spreads(followRead.combo, enemyIdx) || spreads(follow.combo, other)
 						if (harmed || (played && (followRead.won || followRead.damage === 0))) {
 							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view ??= viewOf(cell, danger, nearest, progress),
 								followGroup.name)

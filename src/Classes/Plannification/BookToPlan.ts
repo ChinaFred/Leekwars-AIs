@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
 import { toCandidate } from "../Context/ShotPlan.js"
-import type { TurnStep } from "./BeamTypes.js"
+import type { SimEnemy, TurnStep } from "./BeamTypes.js"
+import { otherCells } from "./BookZoneSum.js"
 import type { Buff, Catalog } from "./BookCatalog.js"
 import { netDamage } from "./TacticalScore.js"
 import { type TacticalPlan, type WeaponSegment, weaponSegmentsOf } from "./TacticalTypes.js"
@@ -92,16 +93,18 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 	const items = catalog.book.items
 	const segments = segmentsOf(items, step.combo)
 	const nearest = [...enemies].sort((a, b) => me.distance(a) - me.distance(b))[0]!
-	// Puce de zone visée sur une case voisine de la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie).
-	const chipsOn = (combo: TurnStep["combo"], target: Cell): { chips: Chip[]; aims: Array<Cell | null> | undefined } => {
+	// Puce de zone visée sur une autre case que la cible : la case retenue par le faisceau pour ce couple (case de tir, case ennemie) et les
+	// autres ennemis vivants de l'état (fiche 145 : la plus riche en ennemis touchés).
+	const chipsOn = (combo: TurnStep["combo"], target: SimEnemy): { chips: Chip[]; aims: Array<Cell | null> | undefined } => {
 		const chipItems = combo.items.filter((i) => !items[i]!.isWeapon)
-		const aims = chipItems.map((i) => items[i]!.splash !== undefined ? aimCell(step.shotCell, target, i) : null)
+		const others = otherCells(step.plan.state.enemies, target)
+		const aims = chipItems.map((i) => items[i]!.splash !== undefined ? aimCell(step.shotCell, target.cell, i, others) : null)
 		return { chips: chipItems.map((i) => items[i]!.ref as Chip), aims: aims.some((cell) => cell !== null) ? aims : undefined }
 	}
 	const own = step.target === null ? { chips: step.combo.items.filter((i) => !items[i]!.isWeapon).map((i) => items[i]!.ref as Chip), aims: undefined }
-		: chipsOn(step.combo, step.target.cell)
+		: chipsOn(step.combo, step.target)
 	// Suite (cible achevée, puis un 2e ennemi depuis la même case) : ses puces, leurs cases visées et ses segments d'arme.
-	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target.cell), segments: segmentsOf(items, step.follow.combo) }
+	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target), segments: segmentsOf(items, step.follow.combo) }
 	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
 	return {

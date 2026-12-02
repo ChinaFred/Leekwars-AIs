@@ -130,13 +130,13 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 - L'**objectif** de score est fait des poids du profil (`LeekProfile`, `objectiveOf` ; Kassbi : `DEFAULT_PLAN_WEIGHTS`). L'**état de départ**
   contient ma case, mes PV, PT, PM, recharges, bonus et entraves actifs (fiche 143), les ennemis (case, PV, poison posé ; boucliers lus une fois, `shieldReadingOf`, fiche 118 : valeurs, effets de bouclier et de vulnérabilité et leurs tours, puces de bouclier employées qui les protègent, de lui ou d'un lanceur de son camp, et leur recharge), l'arme en main et mes bulbes vivants (ils jouent un
   tour simulé par tour). **Bulbe** (`BookSummon.ts`, avec une puce d'invocation) : modèle tiré de la puce (`bulbStats`, `bulbChips`) et
-  poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`).
+  poids du profil des bulbes (« Invocation ») ; sans eux, pas d'invocation candidate (`[Book] summon: … not modeled`). **Effets rares** (145, `RareEffects.ts`) : fin d’invincibilité des ennemis et de moi (`ADD_STATE` 3, `states`) ; invincible au tour k, l’ennemi ne reçoit que ma mise à mort, moi rien de la phase qui suit (`entryAt`).
 - La **table de combos** est calculée une fois par état de statistiques : pour une distance, une ligne de vue, un alignement, un nombre
   de PT et les puces disponibles, elle donne le meilleur enchaînement d'armes et de puces et ses dégâts nets des boucliers de la cible, moins le soin qu'ils lui rendent (b_laser : par sagesse, fiche 142 ; `blowOf` le plafonne à ses PV manquants après le coup, rien s'il la tue)
   (critique espéré avant le bouclier, plancher à 0 pris sur le jet : une table par chance de critique ; par sorte de cible si les cibles d'un item distinguent invocation et poireau, `reachesTarget` ; par mes PV avec un item à dégâts selon mes PV ; par nombre de cibles de la zone d'un item multiplié, `countsOf`). Le
   faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
-  sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`) n'est lu que si le tir direct est refusé (`BookAim.ts` ;
-  « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
+  sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`, cible jusqu'à portée + rayon) n'est lu que si le tir direct est
+  impossible, ou en combo de rechange (fiche 145, `BookAim.ts` ; « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
   épée large +40 par tir, cumulable) : son n-ième tir lit la force de ses tirs d'avant, la 2e arme et la suite celle de tous ; les puces,
   lancées avant les tirs, aucune (ordre joué). Un boost de force lit alors la table de l'état boosté, pas un facteur. Un item qui pose une **vulnérabilité** sur la cible (`BookItem.poses`, fiche 125 : shotgun, shuriken) relève les coups qui le suivent : puces qui en posent jouées d'abord, nombres de lancers et ordre exacts (`posingOption`), puis les autres puces et les armes tir par tir.
 
@@ -155,6 +155,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    un candidat de plus (combo le moins cher qui achève A, puis le meilleur sur B avec les PT restants ; un item tiré sur A y reste permis
    tant que ses lancers, A compris, ne dépassent pas `uses` ; « Candidats et combos »), lectures mémoïsées par (lecture de A, classe de
    case de B). Le candidat ordinaire reste en concurrence. Un tir qui me blesse (`BookItem.onMe`, fiche 125) ou dont la zone touche un ami (fiche 128) ajoute ses combos de rechange (`alternativesOf` : ceux qui blessent à moins de PT ; le meilleur sans ces items, à défaut sans tir), notés par leur étape.
+   Somme de zone (145, `BookZoneSum.ts`) : un combo dont une zone touche un autre ennemi est noté par son étape (ses PV ôtés comptent en dégâts, ôtés à l'état suivant) ; une puce dont une case visée touche la cible et un autre ennemi (`BeamEnv.spread`) ajoute le combo qui la vise, sans son tir direct.
 2. **Évaluation** d'un candidat (`stepOf`) :
    - dégâts utiles = dégâts du combo (critiques compris), plafonnés par les PV de la cible ; avec une suite, A + B, chacun plafonné
      (`TurnOutcome.killed` : la part des cibles tuées, base de la prime de mise à mort) ; tour gagné (`wins`) si la cible (et B) meurt
@@ -300,8 +301,8 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon.
-- `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case voisine de la
-  cible ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
+- `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case dont la zone contient la
+  cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
   l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
   (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.

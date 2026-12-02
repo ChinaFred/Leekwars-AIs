@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget } from "./BookDamage.js"
@@ -128,6 +128,10 @@ export class CombatBook {
 	/** Items sans effet sur un poireau (`inertOf`), sur une invocation : jamais proposés par leur table. */
 	readonly inertLeek: number
 	readonly inertSummon: number
+	/** Un item au moins retire de la vie max à sa cible (`BookItem.nova`, fiche 145) : `nextState` la relit. */
+	readonly novas: boolean
+	/** Items sans mise à mort (`BookItem.kill`, fiche 145), bits : retirés des utilisables contre une cible invincible (`Shield.invincible`). */
+	readonly mortal: number
 	private readonly classUsable: Int32Array
 	private readonly weaponBits: number
 	private readonly splashBits: number
@@ -144,12 +148,15 @@ export class CombatBook {
 		this.lifeScaled = all.some((item) => item.life !== undefined)
 		this.multiplies = all.some((item) => item.multiplied !== undefined)
 		this.healsTarget = all.some((item) => item.heal !== undefined || item.rawHeal !== undefined)
+		this.novas = all.some((item) => item.nova !== undefined)
 		const inert = (list: readonly BookItem[]): number =>
-			list.reduce((bits, item, i) => item.hits.length === 0 && item.poses === undefined ? bits | (1 << i) : bits, 0)
+			list.reduce((bits, item, i) => item.hits.length === 0 && item.poses === undefined && item.kill !== true ? bits | (1 << i) : bits, 0)
 		this.posing = all.reduce((bits, item, i) => item.poses !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
 		this.shackling = all.reduce((bits, item, i) => item.shackles !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
 		this.inertLeek = inert(items)
 		this.inertSummon = this.summonItems === undefined ? this.inertLeek : inert(this.summonItems)
+		// Fiche 145 : contre une cible invincible, seuls les items qui la tuent (`BookItem.kill`) agissent.
+		this.mortal = all.reduce((bits, item, i) => item.kill === true ? bits : bits | (1 << (i % items.length)), 0)
 		this.maxTp = Math.max(0, Math.floor(maxTp))
 		this.key = CombatBook.keyOf(items, this.maxTp)
 		this.rowRadix = items.length + 3
@@ -209,7 +216,8 @@ export class CombatBook {
 			(item.life === undefined ? "" : `L${item.life.map(Number).join("")}`) + (item.multiplied === undefined ? "" : `X${item.multiplied.map(Number).join("")}`) +
 			(item.poses === undefined ? "" : `V${item.poses.map((step) => `${step.kind}:${step.value}:${step.low}:${step.stacks ? 1 : 0}:${step.turns}:${step.at}`).join("+")}`) +
 			(item.heal === undefined && item.rawHeal === undefined ? "" : `H${item.heal ?? 0}/${item.rawHeal ?? 0}`) +
-			(item.shackles === undefined ? "" : `E${item.shackles.map((step) => `${step.stat}:${step.min}:${step.max}:${step.scaled ? 1 : 0}:${step.turns}:${step.stacks ? 1 : 0}`).join("+")}`)
+			(item.shackles === undefined ? "" : `E${item.shackles.map((step) => `${step.stat}:${step.min}:${step.max}:${step.scaled ? 1 : 0}:${step.turns}:${step.stacks ? 1 : 0}`).join("+")}`) +
+			(item.kill === true ? "K" : "") + (item.nova === undefined ? "" : `N${item.nova}`)
 		].join(",")).join(";")
 	}
 
@@ -238,7 +246,7 @@ export class CombatBook {
 		const key = `${STATS_KEY(stats)}|${shield.relative}|${shield.absolute}` + (this.lifeScaled ? `|L${stats.life ?? 0}` : "") +
 			(this.healsTarget ? `|W${stats.wisdom ?? 0}` : "") +
 			(this.summonItems !== undefined && shield.summoned === true ? "|S" : "") + (this.multiplies && shield.counts !== undefined ? `|C${shield.counts.join(",")}` : "") +
-			(this.posing !== 0 && (shield.posedItems ?? 0) !== 0 ? `|P${shield.posedItems}` : "")
+			(this.posing !== 0 && (shield.posedItems ?? 0) !== 0 ? `|P${shield.posedItems}` : "") + (shield.invincible === true ? "|I" : "")
 		let table = this.tables.get(key)
 		if (table === undefined) {
 			this.tables.set(key, table = new CombatTable(this, stats, shield))
@@ -557,7 +565,7 @@ export class CombatTable {
 	constructor(private readonly book: CombatBook, readonly stats: Stats, readonly shield: Shield) {
 		const summon = shield.summoned === true && book.summonItems !== undefined
 		this.items = summon ? book.summonItems! : book.items
-		this.inert = summon ? book.inertSummon : book.inertLeek
+		this.inert = (summon ? book.inertSummon : book.inertLeek) | (shield.invincible === true ? book.mortal : 0)
 	}
 
 	read(query: BookQuery): Combo {

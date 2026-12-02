@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 11
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -138,7 +138,7 @@ function bulbHeals(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly n
 	let gains: number[] | null = null
 	enemies.forEach((owner, o) => {
 		const list = nurses.get(owner.enemy.id)
-		const max = owner.enemy.maxLife
+		const max = owner.maxLife ?? owner.enemy.maxLife
 		if (list === undefined || !(lives[o]! > 0) || !Number.isFinite(max)) return
 		for (const nurse of list) {
 			const j = enemies.findIndex((enemy) => enemy.enemy.id === nurse.id)
@@ -175,8 +175,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// mon poison ne retire rien au lancer (`blowOf`).
 	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net)
 	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net)
-	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
-		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : enemy.life)
+	// Les autres ennemis des zones de mes lancers perdent ce que la somme de zone leur retire (fiche 145, `TurnStep.zone`).
+	const zone = step.zone
+	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : Math.max(0, enemy.life - (zone?.[i] ?? 0)))
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
@@ -236,13 +238,29 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// réduits, et celles qui durent encore couvrent la phase suivante (`shackledAfter`). Les lectures de la phase lisent ces ennemis.
 	const phase = phaseEnemiesOf(env, step.plan)
 	const during = phase ?? state.enemies
+	// Vie max que mes lancers du tour retirent (fiche 145, `BookItem.nova`) : critique espéré, au plus les PV manquants après mes dégâts,
+	// rien sur une cible invincible ; elle plafonne son soin simulé (`SimEnemy.maxLife`).
+	const novaOf = (enemy: SimEnemy, hurt: number): number | undefined => {
+		const base = enemy.maxLife ?? enemy.enemy.maxLife
+		const combo = enemy === step.target ? step.combo : follow !== null && enemy === follow.target ? follow.combo : null
+		if (combo === null || !catalog.book.novas || !Number.isFinite(base) || targetOf(env, state, enemy, step.plan.k).invincible === true) return enemy.maxLife
+		const items = catalog.book.summonItems !== undefined && enemy.enemy.summoned === true ? catalog.book.summonItems : catalog.book.items
+		let nova = 0
+		for (const index of combo.items) nova += items[index]!.nova ?? 0
+		if (!(nova > 0)) return enemy.maxLife
+		let agility = catalog.base.agility
+		for (const buff of [...state.buffs, ...step.plan.variant.buffs]) if (buff.stat === "agility") agility += buff.value
+		nova *= 1 + (CRITICAL_FACTOR - 1) * criticalChanceOf(agility)
+		return base - Math.min(nova, Math.max(0, base - hurt))
+	}
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
+		const maxLife = novaOf(enemy, hurt)
 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
 		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
 		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le soin de ses
 		// bulbes vivants s'il est encore blessé (`bulbHeals`, fiche 142).
-		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
+		const max = Number.isFinite(maxLife ?? enemy.enemy.maxLife) ? Math.max(hurt, maxLife ?? enemy.enemy.maxLife) : hurt
 		const life = hurt > 0 ? Math.min(max, hurt + (gains?.[i] ?? Math.max(0, env.enemyHeal(enemy.enemy.id)))) : 0
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
 		const marks = during[i]!.shackled
@@ -252,13 +270,14 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const shackled = shackledAfter(marks)
 		// Antidote prêt à sa phase suivante (fiche 143, `BeamEnv.cleansers`) : mon poison du tour suivant sur lui vaut moins (`blowOf`).
 		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
-		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined) {
+		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined && maxLife === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
-			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse })
+			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse }),
+			...(maxLife === undefined ? {} : { maxLife })
 		}
 	})
 	let held = state.held
