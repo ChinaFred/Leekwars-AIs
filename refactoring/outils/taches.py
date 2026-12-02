@@ -975,3 +975,6 @@ for _i in ("141", "142"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("143")["etat"] = "fait sauf les puces sans dégâts lancées par moi (nouveau type de candidat : question de l'agent)"
 _fiche("144")["etat"] = "fait sauf mon grappin (attraction lancée par moi : question de l'agent)"
+# ---------------------------------------------------------------- 145 et 146 intégrées : J9 complet
+_fiche("145")["etat"] = "fait sauf KILL, NOVA_DAMAGE et soin critique de l'ennemi (question de l'agent)"
+_fiche("146")["etat"] = "fait"

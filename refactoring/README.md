@@ -125,7 +125,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [142](142-soins-vie-et-protections-selon-le-moteur.md) | Soins, vie et protections selon les formules du moteur : un seul lecteur, pour moi, mes bulbes, mes alliés et l'ennemi | P1 | Opus | `xhigh` | non | 141 | L | fait |
 | [143](143-effets-de-caracteristique-sur-la-duree.md) | Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus | P2 | Opus | `xhigh` | non | 141, 142 | L | fait sauf les puces sans dégâts lancées par moi (nouveau type de candidat : question de l'agent) |
 | [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | fait sauf mon grappin (attraction lancée par moi : question de l'agent) |
-| [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | à faire |
+| [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | fait sauf KILL, NOVA_DAMAGE et soin critique de l'ennemi (question de l'agent) |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -166,7 +166,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [311](311-proteine-du-bulbe-et-pt-epargnes.md) | La protéine d'un bulbe vaut les PT qu'elle épargne au chef qui comptait lancer la sienne | P1 | Opus | `high` | non | 308 | S | fait |
 | [312](312-objectif-de-poireautecteur.md) | Poireautecteur reçoit lui aussi un objectif : soigner ou tirer, ses tirs nets des boucliers | P1 | Opus | `xhigh` | non | 308, 311, 302 | M | fait |
 | [313](313-panne-too-much-ops.md) | Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat | P1 | Opus | `max` | non | 304, 309, 132 | M | fait |
-| [146](146-boucliers-et-vie-sur-un-allie.md) | Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent | P1 | Opus | `xhigh` | non | 141, 142, 145 | M | à faire |
+| [146](146-boucliers-et-vie-sur-un-allie.md) | Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent | P1 | Opus | `xhigh` | non | 141, 142, 145 | M | fait |
 | [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | fait |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 
