@@ -322,6 +322,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+27. ~~Déployer J9 ?~~ **Réponse : « Déploie »** (2 décembre).
 25. ~~Fiches de l'audit des effets ?~~ **Réponse : « Oui go »** (1er décembre) : fiches 141 à 145 lancées à la suite (un couloir).
 26. ~~Boucliers et vie max sur un allié ou un bulbe ?~~ **Réponse : « Oui »** (1er décembre) : options notées par le score (perte évitée) ;
     fiche 146, lancée après l'intégration de 141 à 145 (lève l'exclusion de la fiche 126, question 4).
