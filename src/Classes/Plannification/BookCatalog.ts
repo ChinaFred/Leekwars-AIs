@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { MODIFIER_ON_CASTER, SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
@@ -63,9 +63,14 @@ export interface SupportItem extends CareBase {
 
 /**
  * Ce qu'une puce apporte à un allié autre que moi, lancée sur sa case : soin pur de BASE (sagesse et agilité à 0, 0 : aucun, `pureCareOf`), sa
- * lecture (`care`, relue à la sagesse et l'agilité du tour : `ItemCare.healAt`) et boosts.
+ * lecture (`care`, relue à la sagesse et l'agilité du tour : `ItemCare.healAt`), boosts, et protection (`guard`, fiche 146 : boucliers et vie
+ * max de BASE, `guardCareOf` ; `NO_CARE` : aucune) avec ses règles de relance sur un allié qui porte encore son bouclier (`relaunch`, mêmes
+ * règles que `SupportItem.stacks` et `locked`).
  */
-export interface AidReach { readonly heal: number; readonly care: CareBase; readonly boosts: readonly BoostItem[] }
+export interface AidReach {
+	readonly heal: number; readonly care: CareBase; readonly boosts: readonly BoostItem[]; readonly guard: CareBase
+	readonly relaunch: { readonly stacks: boolean; readonly locked: boolean }
+}
 
 /**
  * Puce lançable sur un allié (fiche 141) : ce qu'elle apporte à un poireau allié (`leek`) et à une invocation alliée (`summon`), effets qui
@@ -177,6 +182,28 @@ export function pureHealOf(chip: Chip, wisdom: number, bits = allyBits(false), a
 const isGuard = (feature: Feature): boolean => isShieldType(feature.type)
 
 /**
+ * Protection d'une puce de soutien (seulement des soins, des gains de vie max et des boucliers, `ItemCare.isCareType`) lancée sur la case d'une
+ * entité de bits `bits` (fiche 146) : sa lecture (`careBaseOf`) si un bouclier ou un gain de vie qui rend des PV (`BOOST_MAX_LIFE`) l'atteint ;
+ * `NO_CARE` sinon (soin pur : `pureCareOf` ; vie max seule, `NOVA_VITALITY` : aucun PV gardé face au danger).
+ */
+export function guardCareOf(chip: Chip, bits: number): CareBase {
+	const features = featuresOf(chip)
+	if (features.length === 0 || !features.every((feature) => isCareType(feature.type))) return NO_CARE
+	const care = careBaseOf(chip, bits)
+	return care.absolute + care.rawAbsolute + care.relative + care.rawRelative + care.vitality > 0 ? care : NO_CARE
+}
+
+/** Règles de relance des boucliers d'une puce (`SupportItem.stacks`, `locked`) : ses features de bouclier qui atteignent `bits`. */
+export function relaunchOf(chip: Chip, bits: number): { readonly stacks: boolean; readonly locked: boolean } {
+	const guards = featuresOf(chip).filter((feature) => isGuard(feature) && featureReaches(feature, bits))
+	const modifiers = (feature: Feature): number => Number.isInteger(feature.modifiers) ? feature.modifiers : 0
+	return {
+		stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
+		locked: guards.some((feature) => (modifiers(feature) & MODIFIER_NOT_REPLACEABLE) !== 0)
+	}
+}
+
+/**
  * Puce de soutien (seulement des soins, des gains de vie max et des boucliers : `ItemCare.isCareType`) lancée sur moi, sur ma case
  * (`castsOnSelf`) : sa lecture sur moi (`ItemCare.careBaseOf`, `bits` : `selfBits`) ; null sans effet sur moi. Rempart (portée 2-7) : null ;
  * une version lançable sur soi n'y compterait que son effet de cibles 14 (moteur `filterTarget`), pas celui de cibles 22.
@@ -186,12 +213,9 @@ function supportOf(chip: Chip, bits: number): SupportItem | null {
 	if (features.length === 0 || !features.every((feature) => isCareType(feature.type)) || !castsOnSelf(infoOf(chip))) return null
 	const care = careBaseOf(chip, bits)
 	if (care === NO_CARE) return null
-	const guards = features.filter((feature) => isGuard(feature) && featureReaches(feature, bits))
-	const modifiers = (feature: Feature): number => Number.isInteger(feature.modifiers) ? feature.modifiers : 0
 	return {
 		...care, chip, cost: chip.cost, heals: care.heal > 0 || care.rawHeal > 0, lasting: care.ticks.length > 0 || care.vitality > 0 || care.nova > 0,
-		shields: care.turns > 0, stacks: guards.length > 0 && guards.every((feature) => (modifiers(feature) & MODIFIER_STACKABLE) !== 0),
-		locked: guards.some((feature) => (modifiers(feature) & MODIFIER_NOT_REPLACEABLE) !== 0)
+		shields: care.turns > 0, ...relaunchOf(chip, bits)
 	}
 }
 
@@ -200,11 +224,40 @@ function aidOf(chip: Chip, science: number): AidItem | null {
 	const reach = (summoned: boolean): AidReach => {
 		const care = pureCareOf(chip, allyBits(summoned))
 		const heal = healAt(care, 0, 0)
-		return { heal, care, boosts: heal > 0 ? [] : boostItemsOf(chip, science, allyBits(summoned)) }
+		const bits = allyBits(summoned)
+		return {
+			heal, care, boosts: heal > 0 ? [] : boostItemsOf(chip, science, bits), guard: heal > 0 ? NO_CARE : guardCareOf(chip, bits), relaunch: relaunchOf(chip, bits)
+		}
 	}
 	const leek = reach(false)
 	const summon = reach(true)
-	return leek.heal > 0 || summon.heal > 0 || leek.boosts.length > 0 || summon.boosts.length > 0 ? { chip, cost: chip.cost, leek, summon } : null
+	const helps = (aid: AidReach): boolean => aid.heal > 0 || aid.boosts.length > 0 || aid.guard !== NO_CARE
+	return helps(leek) || helps(summon) ? { chip, cost: chip.cost, leek, summon } : null
+}
+
+/**
+ * Boucliers actifs sur l'entité `ownerId` (effets `effects`, lus une fois ; vulnérabilités : négatives), par la table du moteur (`StatEffects.ts`,
+ * fiche 143) : mes boucliers (`catalogFor`) et ceux d'un allié que je protège (fiche 146). Puce qui l'a posé (objet ou identifiant selon l'API,
+ * `Effect.item`) : une relance non cumulable de la même puce le remplace. Vulnérabilité posée par un autre (un ennemi) : sans item ; elle perd un
+ * tour au début du tour de son lanceur, AVANT qu'il tire à la phase qui suit : elle couvre une phase de moins (shotgun, 1 tour : aucune ;
+ * neutrino, 2 tours : la prochaine). `playsFirst` : l'entité joue avant la phase adverse qui vient (mon bulbe, lu à mon tour) : les effets
+ * qu'elle s'est posés perdent aussi un tour avant elle.
+ */
+export function shieldBuffsOf(effects: readonly Effect[], ownerId: number, playsFirst = false): ShieldBuff[] {
+	const shields: ShieldBuff[] = []
+	for (const effect of effects) {
+		if (!(effect.turns > 0)) continue
+		const line = statEffectOf(effect.type)
+		if (line === null || (line.stat !== "absolute" && line.stat !== "relative")) continue
+		const value = signedValueOf(effect)
+		if (value === 0) continue
+		const source = typeof effect.item === "number" ? effect.item : effect.item?.id
+		const item = value > 0 && typeof source === "number" ? { item: source } : {}
+		const caster = typeof effect.caster === "number" ? effect.caster : effect.caster?.id
+		const turns = (value < 0 && caster !== ownerId) || (playsFirst && caster === ownerId) ? effect.turns - 1 : effect.turns
+		if (turns > 0) shields.push({ absolute: line.stat === "absolute" ? value : 0, relative: line.stat === "relative" ? value : 0, turns, ...item })
+	}
+	return shields
 }
 
 /**
@@ -300,27 +353,17 @@ export function catalogFor(me: Me): Catalog {
 		if (leap !== null) leaps.push(leap)
 	}
 	const buffs: Buff[] = []
-	const shieldBuffs: ShieldBuff[] = []
+	const effects = me.effects ?? []
+	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris
+	// (`shieldBuffsOf`) ; boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés.
+	// Magie, science et puissance restent lues au tour réel (le livre ne les fait pas varier).
+	const shieldBuffs = shieldBuffsOf(effects, me.id)
 	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
-	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris ;
-	// boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés. Magie, science et
-	// puissance restent lues au tour réel (le livre ne les fait pas varier).
-	for (const effect of me.effects ?? []) {
+	for (const effect of effects) {
 		if (!(effect.turns > 0)) continue
 		const line = statEffectOf(effect.type)
 		const value = signedValueOf(effect)
-		if (line === null || value === 0) continue
-		if (line.stat === "absolute" || line.stat === "relative") {
-			// Puce qui a posé un bouclier (objet ou identifiant selon l'API, `Effect.item`) : une relance non cumulable de la même puce le remplace.
-			// Vulnérabilité posée par un autre (un ennemi) : sans item ; elle perd un tour au début du tour de son lanceur, AVANT qu'il me tire
-			// dessus à la phase qui suit : elle couvre une phase de moins (shotgun, 1 tour : aucune ; neutrino, 2 tours : la prochaine).
-			const source = typeof effect.item === "number" ? effect.item : effect.item?.id
-			const item = value > 0 && typeof source === "number" ? { item: source } : {}
-			const caster = typeof effect.caster === "number" ? effect.caster : effect.caster?.id
-			const turns = value < 0 && caster !== me.id ? effect.turns - 1 : effect.turns
-			if (turns > 0) shieldBuffs.push({ absolute: line.stat === "absolute" ? value : 0, relative: line.stat === "relative" ? value : 0, turns, ...item })
-			continue
-		}
+		if (line === null || value === 0 || line.stat === "absolute" || line.stat === "relative") continue
 		const stat = line.stat
 		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
 		buffs.push({ stat, value, turns: effect.turns })

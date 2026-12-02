@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -12,9 +12,10 @@ import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, boundExposure, castsAny, countsOf, deathOf, eatenOf, factsOf, finishedOf, healCut, hurtHealersOf, maxLifeOf,
-	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+	NO_DEAD, type StateFacts, agilityOf, blowOf, boundExposure, careStatsOf, castsAny, countsOf, deathOf, eatenOf, factsOf, finishedOf, healCut, hurtHealersOf,
+	maxLifeOf, nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
+import { guardValueOf } from "./BeamVariants.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
@@ -180,6 +181,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	let heal = 0
 	let allyHeal = 0
 	let allyBoost = 0
+	let allyGuard = 0
 	let absolute: number
 	let relative: number
 	let supportCost = 0
@@ -196,7 +198,9 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		if (aid.kind === "heal") {
 			// Sagesse et critique du tour comme pour mon soin.
 			allyHeal = Math.min(aid.ally.missing, healAt(aid.care, wisdomOf(env, state, variant), agilityOf(env, state, variant)))
-		} else allyBoost = aid.boost
+		} else if (aid.kind === "boost") allyBoost = aid.boost
+		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points.
+		else allyGuard = guardValueOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant))
 		supportCost += aid.cost
 		supportMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
 	}
@@ -209,10 +213,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		relative = 0
 		cast = []
 		// Résistance, sagesse et agilité du tour : base + boosts actifs + boosts lancés CE tour (ils partent avant les soins et boucliers).
-		let resistance = env.catalog.base.resistance
-		for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
-		for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
-		const stats: CareStats = { wisdom: wisdomOf(env, state, variant), resistance, science: env.catalog.base.science, agility: agilityOf(env, state, variant) }
+		const stats: CareStats = careStatsOf(env, state, variant)
 		// Relance d'une puce dont le bouclier est encore sur moi (moteur `Effect.createEffect`) : non cumulable, il remplace l'effet de la
 		// même puce ; cumulable, il s'y ajoute ; non remplaçable, il n'est pas posé.
 		active = state.shields
@@ -269,7 +270,8 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	const order = env.order
 	const ordered = order === undefined || p.k !== 0 ? 0
 		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? first - (facts.regaining ? eatenOf(p.target, first) : 0) : 0)
-		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target ? (order.kind === "heal" ? allyHeal : allyBoost) : 0
+		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target
+			? (order.kind === "heal" ? allyHeal : order.kind === "boost" ? allyBoost : allyGuard) : 0
 	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure` ; plan à PT réduits d'un soigneur qui paie
 	// son soin, comme son danger) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
 	// carte n'optimise pas le plan ennemi sous mon bouclier.
@@ -326,7 +328,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		damage, heal: Math.min(heal + pending, unhealedOf(env, state)) + vitality, shield: won ? 0 : credit, exposed, ...(rate === undefined ? {} : { rate }),
 		...(capped ? { lossCap: standing } : {}), kills: kills || followKills, won,
 		progress, ...(moved ? { shotProgress } : {}), tpSpent: tpUsed, boostsCast: variant.boosts.length,
-		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(ordered > 0 ? { ordered } : {}),
+		...(allyHeal > 0 ? { allyHeal } : {}), ...(allyBoost > 0 ? { allyBoost } : {}), ...(allyGuard > 0 ? { allyGuard } : {}), ...(ordered > 0 ? { ordered } : {}),
 		...(follow === undefined ? {} : { killed: (kills ? first : 0) + (followKills ? second : 0) }),
 		...(regained > 0 ? {
 			regained, ...(kills || followKills ? {

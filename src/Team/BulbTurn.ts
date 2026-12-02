@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
+import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
@@ -48,8 +49,11 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const designated = leaderId === null ? null : guarded(FILE, "designatedOf", () => designatedOf(me, leaderId)) ?? null
 			log(() => `[Team] bulb #${me.id}: leader #${leaderId ?? "none"}, focus #${designated?.focus?.id ?? "none"}`, LOG_CONTEXT.STRATEGY, { essential: true })
 			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
-			// L'objectif se combine avec le profil : son action vaut `orderFactor` fois son poids ce tour, le livre la juge avec les autres.
-			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile)) ?? undefined
+			// L'objectif se combine avec le profil : son action vaut `orderFactor` fois son poids ce tour, le livre la juge avec les autres. Protection
+			// d'un allié (fiche 146) : danger de sa case sur ma carte du tour.
+			const threat = context.threat
+			const dangerOf = threat === null ? undefined : (cell: Cell) => mapGuardDanger(threat, cell)
+			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf)) ?? undefined
 			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
 				...enemyModelOptions(), allies, collateral: true, ...(order === undefined ? {} : { order })
 			}))

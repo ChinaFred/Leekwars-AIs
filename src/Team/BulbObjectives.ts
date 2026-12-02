@@ -1,11 +1,14 @@
 // @version:5.8
-// file version: 8
+// file version: 9
+import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
 import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
+import { type GuardDanger, type GuardFacts, guardCredit } from "../Classes/Plannification/AllyGuard.js"
 import { allyBoostValue } from "../Classes/Plannification/AllySupport.js"
-import { boostItemsOf, bookFor, currentCooldownOf, pureHealOf } from "../Classes/Plannification/BookCatalog.js"
+import { guardFactsOf } from "../Classes/Plannification/BookEntities.js"
+import { boostItemsOf, bookFor, currentCooldownOf, guardCareOf, pureHealOf, relaunchOf } from "../Classes/Plannification/BookCatalog.js"
 import { objectiveOf, type BookObjective, type OrderKind, type TurnOutcome } from "../Classes/Plannification/BookObjective.js"
 import type { BookOptions } from "../Classes/Plannification/BookPlanner.js"
 import { ANY, type CombatBook, NONE, SHAPE } from "../Classes/Plannification/CombatBook.js"
@@ -27,9 +30,11 @@ import { isAllySummon } from "./TeamRoles.js"
  *   100), `pureHealOf`), au poids `allyHeal` ; même crédit que le soin d'allié du livre (`TurnOutcome.allyHeal`) ;
  * - le booster : puce de boost prête et payable, ses boosts qui l'atteignent (`boostItemsOf`), gain de ses dégâts prévus (`allyBoostValue` : rien sur une
  *   caractéristique déjà boostée ; les tours où son plan se la lance lui-même, les PT qu'elle lui épargne), au poids `allyBoost` ;
+ * - le protéger (fiche 146, décision de l'éleveur, question 26) : puce de bouclier ou de vie max prête et payable dont un effet l'atteint
+ *   (`guardCareOf`), la perte attendue qu'elle lui évite au poids `allyHeal` (`AllyGuard.guardCredit`, danger de sa case lu sur ma carte du tour,
+ *   `dangerOf`), même valeur que la protection du livre au tour 1 (`TurnOutcome.allyGuard`) ; sans carte, aucune ;
  * - tirer sur la cible désignée : dégâts du meilleur combo sur elle à la meilleure distance, nets de ses boucliers (`contactDamage`), plafonnés
  *   à ses PV, au poids `attack` (et la prime de mise à mort s'il la tue). Sous un bouclier qui absorbe chaque coup, le tir ne vaut rien.
- * Le bouclier d'un allié n'est pas un objectif : le livre ne lance aucun bouclier sur un allié (fiche 126, question 4).
  */
 export type ObjectiveKind = OrderKind
 
@@ -102,10 +107,13 @@ function contactDamage(me: Me, target: Entity): number {
 
 /**
  * Objectif de `me` à son tour : le meilleur des objectifs de valeur > 0 sur les poireaux alliés `allies` et la cible désignée `focus` ; à
- * valeur égale le premier trouvé (puces dans leur ordre, alliés dans leur ordre, le tir en dernier). Null si aucun ne vaut rien.
- * `healing` : soin permis par le profil (`LeekProfile.allowHealing`).
+ * valeur égale le premier trouvé (puces dans leur ordre, alliés dans leur ordre ; pour une puce et un allié : soin, boost, protection ; le tir en
+ * dernier). Null si aucun ne vaut rien. `healing` : soin permis par le profil (`LeekProfile.allowHealing`) ; `dangerOf` : danger d'une case sur ma
+ * carte du tour (`AllyGuard.mapGuardDanger`), absent : aucune protection.
  */
-export function followerObjective(me: Me, allies: readonly Entity[], focus: Entity | null, objective: BookObjective, healing: boolean): FollowerObjective | null {
+export function followerObjective(
+	me: Me, allies: readonly Entity[], focus: Entity | null, objective: BookObjective, healing: boolean, dangerOf?: (cell: Cell) => GuardDanger | null
+): FollowerObjective | null {
 	let best: FollowerObjective | null = null
 	const consider = (kind: ObjectiveKind, target: Entity, chip: Chip | null, outcome: Partial<TurnOutcome>): void => {
 		const value = objective.score({ ...NOTHING, ...outcome })
@@ -114,6 +122,10 @@ export function followerObjective(me: Me, allies: readonly Entity[], focus: Enti
 	const wisdom = Number.isFinite(me.wisdom) ? Math.max(0, me.wisdom) : 0
 	const science = Number.isFinite(me.science) ? me.science : 0
 	const caster = { bulb: isAllySummon(me) }
+	// Statistiques de mes protections (résistance, sagesse, critique : `ItemCare.careAt`), lues une fois ; danger et faits de chaque allié au premier besoin.
+	let stats: CareStats | null = null
+	const dangers = new Map<number, GuardDanger | null>()
+	const facts = new Map<number, GuardFacts>()
 	for (const chip of me.chips ?? []) {
 		if (currentCooldownOf(chip) !== 0 || !(chip.cost <= me.tp)) continue
 		for (const ally of allies) {
@@ -129,6 +141,16 @@ export function followerObjective(me: Me, allies: readonly Entity[], focus: Enti
 			const boosts = boostItemsOf(chip, science, bits)
 			const credit = boosts.length === 0 ? 0 : allyBoostValue(ally, boosts, caster)
 			if (credit > 0) consider("boost", ally, chip, { allyBoost: credit })
+			const care = dangerOf === undefined ? NO_CARE : guardCareOf(chip, bits)
+			if (care === NO_CARE) continue
+			let danger = dangers.get(ally.id)
+			if (danger === undefined) dangers.set(ally.id, danger = dangerOf!(ally.cell))
+			if (danger === null) continue
+			let known = facts.get(ally.id)
+			if (known === undefined) facts.set(ally.id, known = guardFactsOf(ally, me, objective, aliveEnemies()))
+			stats ??= { wisdom: me.wisdom || 0, resistance: me.resistance || 0, science, agility: me.agility || 0 }
+			const guard = guardCredit({ chip, care, ...relaunchOf(chip, bits) }, known, danger, stats, objective, caster.bulb)
+			if (guard > 0) consider("protect", ally, chip, { allyGuard: guard })
 		}
 	}
 	if (focus !== null && focus.life > 0) {
@@ -138,7 +160,7 @@ export function followerObjective(me: Me, allies: readonly Entity[], focus: Enti
 	return best
 }
 
-/** Objectif pour le journal : `heal:bandage #0 value 59.2`, `attack #2 value 8.4`. */
+/** Objectif pour le journal : `heal:bandage #0 value 59.2`, `protect:helmet #0 value 31.0`, `attack #2 value 8.4`. */
 export function objectiveText(objective: FollowerObjective): string {
 	return `${objective.kind}${objective.chip === null ? "" : `:${objective.chip.name}`} #${objective.target.id} value ${objective.value.toFixed(1)}`
 }
@@ -157,11 +179,15 @@ export function designatedOf(me: Me, leaderId: number): { readonly focus: Entity
 /**
  * Objectif du tour d'un allié qui suit le chef (bulbe, `BulbTurn.ts` ; poireau suiveur, `Brain/BookTurn.ts`), avec l'ordre `designated`
  * (`designatedOf`, null : aucun) et ses poids ; ligne `[Team] objective #<moi>: …`. Rend l'ordre que son livre combine avec ses poids
- * (`BookOptions.order` : l'action vaut `profile.orderFactor` fois son poids au tour joué ; soin ou boost, la marche de ce tour vise la seule
- * zone d'où sa puce atteint l'allié) ; undefined sans ordre ou sans objectif qui vaille.
+ * (`BookOptions.order` : l'action vaut `profile.orderFactor` fois son poids au tour joué ; soin, boost ou protection, la marche de ce tour vise
+ * la seule zone d'où sa puce atteint l'allié) ; undefined sans ordre ou sans objectif qui vaille. `dangerOf` : danger d'une case sur ma carte du
+ * tour (protection, fiche 146).
  */
-export function followerOrder(me: Me, designated: { readonly focus: Entity | null } | null, allies: readonly Entity[], profile: LeekProfile): BookOptions["order"] {
-	const objective = designated === null ? null : followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing)
+export function followerOrder(
+	me: Me, designated: { readonly focus: Entity | null } | null, allies: readonly Entity[], profile: LeekProfile, dangerOf?: (cell: Cell) => GuardDanger | null
+): BookOptions["order"] {
+	const objective = designated === null ? null
+		: followerObjective(me, allies, designated.focus, objectiveOf(profile.weights), profile.allowHealing, dangerOf)
 	log(() => `[Team] objective #${me.id}: ${designated === null ? "none (no order)" : objective === null ? "none (no value)" : objectiveText(objective)}`,
 		LOG_CONTEXT.STRATEGY, { essential: true })
 	return objective === null ? undefined : { kind: objective.kind, target: objective.target.id, chip: objective.chip, factor: profile.orderFactor }

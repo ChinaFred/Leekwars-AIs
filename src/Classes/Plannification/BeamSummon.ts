@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { Buff } from "./BookCatalog.js"
+import { careAt } from "../Context/ItemCare.js"
 import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
 import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, TURN_WEIGHTS, type TurnStep } from "./BeamTypes.js"
-import { dangerWithout, enemyShieldAt, healingAfter, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
+import { careStatsOf, dangerWithout, enemyShieldAt, healingAfter, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
 
 /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
 
@@ -279,7 +280,7 @@ export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives:
 		const leaderMax = maxLifeOf(env, state) + (step.lifted ?? 0)
 		const leaderLife = Math.min(leaderMax, state.life + step.restored - (step.outcome.self ?? 0) + heal)
 		const scene = sceneOf(env, state, step.plan.k, step.finalCell, lives, targetIdx, leaderMax - leaderLife, boosted, aided, healed)
-		const turn = playSimBulb(env.summon!.world, bulb, scene)
+		const turn = playSimBulb(env.summon!.world, guardedBulb(env, state, step, bulb), scene)
 		// Soin ennemi simulé : ses dégâts retirent d'abord ce qu'il reste des PV regagnés de sa cible (`regainedPart`), sans crédit.
 		let left = 0
 		if (turn.target >= 0) {
@@ -297,7 +298,32 @@ export function bulbsRound(env: BeamEnv, state: SimState, step: TurnStep, lives:
 				buffs.push({ stat: boost.stat, value: boost.gain, turns: boost.turns })
 			}
 		}
-		bulbs.push(turn.bulb)
+		bulbs.push(elapsed(turn.bulb))
 	}
 	return { bulbs, allies, heal, buffs }
+}
+
+/**
+ * Le bulbe `bulb` avant son tour, avec ma protection de l'étape s'il en est la cible (fiche 146, `TurnStep.allyAid`) : boucliers aux statistiques
+ * de mon tour (`careStatsOf`, `careAt`), pour leur durée, posés comme le moteur (`Effect.createEffect` : non cumulable, il remplace celui de la même
+ * puce ; non remplaçable, rien tant que l'ancien dure) ; vie max gagnée ajoutée à ses PV. Sinon le bulbe tel quel.
+ */
+function guardedBulb(env: BeamEnv, state: SimState, step: TurnStep, bulb: SimBulb): SimBulb {
+	const aid = step.allyAid
+	if (aid === null || aid.kind !== "protect" || aid.ally.entity.id !== bulb.id) return bulb
+	const care = careAt(aid.care, careStatsOf(env, state, step.plan.variant))
+	const id = aid.chip.id
+	const kept = bulb.shields ?? []
+	const posed = kept.some((shield) => shield.item === id && shield.turns > 0)
+	const shields = care.turns > 0 && (care.absolute !== 0 || care.relative !== 0) && !(aid.guard!.locked && posed)
+		? [...(posed && !aid.guard!.stacks ? kept.filter((shield) => shield.item !== id) : kept), { absolute: care.absolute, relative: care.relative, turns: care.turns, item: id }]
+		: kept
+	return { ...bulb, life: bulb.life + care.vitality, ...(shields.length === 0 ? {} : { shields }) }
+}
+
+/** Le bulbe après la manche : ses boucliers perdent un tour, retirés à 0 (seule la durée les fait tomber, fiche 146). */
+function elapsed(bulb: SimBulb): SimBulb {
+	const shields = bulb.shields
+	if (shields === undefined) return bulb
+	return { ...bulb, shields: shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0) }
 }

@@ -1,7 +1,9 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
+import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { deathCost } from "./BookObjective.js"
+import type { CareStats } from "../Context/ItemCare.js"
 import type { Combo } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
@@ -69,6 +71,17 @@ export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): numb
 	for (const buff of state.buffs) if (buff.stat === "agility") agility += buff.value
 	for (const buff of variant.buffs) if (buff.stat === "agility") agility += buff.value
 	return agility
+}
+
+/**
+ * Statistiques de mes soins, boucliers et protections d'allié du tour (`ItemCare.careAt`) : base + boosts actifs + boosts lancés CE tour par la
+ * variante `variant` (ils partent avant les soins et boucliers) ; sagesse et agilité comme `wisdomOf` et `agilityOf`.
+ */
+export function careStatsOf(env: BeamEnv, state: SimState, variant: Variant): CareStats {
+	let resistance = env.catalog.base.resistance
+	for (const buff of state.buffs) if (buff.stat === "resistance") resistance += buff.value
+	for (const buff of variant.buffs) if (buff.stat === "resistance") resistance += buff.value
+	return { wisdom: wisdomOf(env, state, variant), resistance, science: env.catalog.base.science, agility: agilityOf(env, state, variant) }
 }
 
 /**
@@ -276,10 +289,11 @@ export function withoutPart(
 	return part > 0 ? Math.max(0, danger - part) : danger
 }
 
-/** Borne sûre d'une déduction : mes boucliers retirés une fois du danger total de la case (la létalité la garde ; `shieldCredit` du repli gelé). */
-export function boundExposure(danger: number, absolute: number, relative: number): number {
-	return danger - Math.min(danger, absolute + danger * relative / 100)
-}
+/**
+ * Borne sûre d'une déduction : mes boucliers retirés une fois du danger total de la case (la létalité la garde ; `shieldCredit` du repli gelé).
+ * Même fonction pour les boucliers d'un allié (`AllyGuard.ts`, fiche 146).
+ */
+export { boundExposure }
 
 /**
  * Danger exposé sous mes boucliers (`absolute`, `relative` % plafonné à 100). Moteur (`EffectDamage`) : chaque coup perd le relatif puis
@@ -308,15 +322,12 @@ export function shieldedExposure(
 		const hits = reduced === null ? part.hits : reduced.hits
 		if (hits === undefined) continue
 		known += reduced === null ? part.damage : reduced.damage
-		for (const hit of hits) {
-			exposed += hit.count * (!hit.shielded ? hit.amount
-				: Math.max(0, hit.amount * (1 - (relative - (hit.relative ?? 0)) / 100) - (absolute - (hit.absolute ?? 0))))
-		}
+		// Coup par coup, même calcul que les boucliers d'un allié (`AllyGuard.addHitsExposure`, fiche 146).
+		exposed = addHitsExposure(exposed, hits, absolute, relative)
 	}
 	if (known === 0) return null
-	const felt = exposed + boundExposure(Math.max(0, danger - known), absolute, relative)
-	// Sous des boucliers positifs, jamais plus que le danger ; une vulnérabilité sur moi (bouclier négatif) l'augmente.
-	return absolute >= 0 && relative >= 0 ? Math.min(danger, felt) : felt
+	// Le reste du danger garde la borne ; sous des boucliers positifs, jamais plus que le danger ; une vulnérabilité sur moi l'augmente.
+	return feltExposure(exposed, known, danger, absolute, relative)
 }
 
 /** Le combo lance-t-il un item de `bits` ? */

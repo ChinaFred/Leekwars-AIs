@@ -1,5 +1,7 @@
 // @version:5.8
-// file version: 4
+// file version: 5
+import type { GuardFacts } from "./AllyGuard.js"
+import { NO_CARE } from "../Context/ItemCare.js"
 import { livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
@@ -12,13 +14,14 @@ import {
 import type { FriendBody } from "./BookFriendlyFire.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyTp, allyTurnDamage } from "./AllySupport.js"
-import { type Catalog, reservedForSummons } from "./BookCatalog.js"
+import { type Catalog, reservedForSummons, shieldBuffsOf } from "./BookCatalog.js"
 import type { BookObjective, LifeValue } from "./BookObjective.js"
 import type { TacticalContext } from "./TacticalTypes.js"
 
 /**
  * Entités du tour réel lues pour l'état initial du faisceau : cibles (`bookTargets`), invocateurs et poison des ennemis, entités amies
- * (`friendsOf` : bulbes et poireaux alliés, valeur de leur vie) et soutiens d'allié possibles (`needyAids`).
+ * (`friendsOf` : bulbes et poireaux alliés, valeur de leur vie), cibles des soutiens d'allié (`alliesOf`, `bulbAidTargets`, ce qu'une protection
+ * lit d'elles : `guardFactsOf`) et soutiens d'allié vers qui ma marche mène (`needyAids`).
  */
 
 /**
@@ -121,12 +124,15 @@ export function bulbLifeOf(
 	return { value, risk: BULB_DEATH_RISK }
 }
 
-/** Les autres bulbes vivants de l'invocateur du bulbe `me` (fiche 133), tels que ma valeur les lit (`livingBulbOfEntity`) ; aucun sans invocateur. */
-export function siblingsOf(me: Entity): LivingBulb[] {
+/**
+ * Les autres bulbes vivants de l'invocateur du bulbe `me` (fiche 133), tels que ma valeur les lit (`livingBulbOfEntity` ; mes bulbes de l'état
+ * `rootBulbs` avec leur modèle) ; aucun sans invocateur.
+ */
+export function siblingsOf(me: Entity, rootBulbs: readonly SimBulb[] = []): LivingBulb[] {
 	const owner = me.summoner?.id
 	if (owner === undefined) return []
 	return Fight.getAllies().filter((other) => other.id !== me.id && other.life > 0 && isAllySummon(other) && other.summoner?.id === owner)
-		.map((other) => livingBulbOfEntity(other, []))
+		.map((other) => livingBulbOfEntity(other, rootBulbs))
 }
 
 /**
@@ -166,27 +172,72 @@ export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendB
 	}
 }
 
-/** Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1. */
-export function alliesOf(me: Me, allies: readonly Entity[] | undefined, healing: boolean): AllyTarget[] {
-	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0)
-		.map((ally) => ({ entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0 }))
+/**
+ * Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1 ; avec ce qu'une protection
+ * lit de chacun (`guardFactsOf`) si une de mes puces protège un poireau allié (fiche 146).
+ */
+export function alliesOf(
+	me: Me, allies: readonly Entity[] | undefined, healing: boolean, catalog?: Catalog, objective?: BookObjective, enemies: readonly Entity[] = []
+): AllyTarget[] {
+	const guards = catalog !== undefined && objective !== undefined && catalog.aids.some((aid) => aid.leek.guard !== NO_CARE)
+	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0).map((ally) => ({
+		entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0,
+		...(guards ? { guard: guardFactsOf(ally, me, objective!, enemies) } : {})
+	}))
 }
 
 /**
- * Mes bulbes vivants (invoqués par moi) comme cibles des boosts du tour 1 (fiche 141, `BeamEnv.aidTargets`) : PV manquants 0, aucun soin de
- * bulbe. Seulement si une de mes puces porte un boost réservé aux invocations (`reservedForSummons`) : sinon, aucune lecture des alliés.
+ * Bulbes vivants de mon camp comme cibles des soutiens du tour 1 (`BeamEnv.aidTargets`, PV manquants 0 : aucun soin de bulbe) : les miens
+ * (invoqués par moi) si une de mes puces porte un boost réservé aux invocations (`reservedForSummons`, fiche 141) ; tous si une de mes puces
+ * les protège (fiche 146), chacun avec ce qu'une protection lit de lui (`guardFactsOf`), le bulbe d'un autre pour ses seules protections
+ * (`guardOnly`). Sans l'une ou l'autre puce, aucune lecture des alliés.
  */
-export function bulbAidTargets(me: Me, catalog: Catalog): AllyTarget[] {
-	if (!catalog.aids.some(reservedForSummons)) return []
-	return Fight.getAllies().filter((ally) => ally.id !== me.id && ally.life > 0 && isAllySummon(ally) && ally.summoner?.id === me.id)
-		.map((bulb) => ({ entity: bulb, cell: bulb.cell, missing: 0 }))
+export function bulbAidTargets(
+	me: Me, catalog: Catalog, objective: BookObjective, enemies: readonly Entity[], rootBulbs: readonly SimBulb[] = []
+): AllyTarget[] {
+	const boosts = catalog.aids.some(reservedForSummons)
+	const guards = catalog.aids.some((aid) => aid.summon.guard !== NO_CARE)
+	if (!boosts && !guards) return []
+	const targets: AllyTarget[] = []
+	for (const bulb of Fight.getAllies()) {
+		if (bulb.id === me.id || !(bulb.life > 0) || !isAllySummon(bulb)) continue
+		const mine = boosts && bulb.summoner?.id === me.id
+		if (!mine && !guards) continue
+		targets.push({
+			entity: bulb, cell: bulb.cell, missing: 0, ...(guards ? { guard: guardFactsOf(bulb, me, objective, enemies, rootBulbs) } : {}),
+			...(mine ? {} : { guardOnly: true as const })
+		})
+	}
+	return targets
+}
+
+/**
+ * Ce qu'une protection lit d'un allié au tour réel (fiche 146, `AllyGuard.GuardFacts`) : ses PV, ses boucliers actifs (`shieldBuffsOf`, effets
+ * lus une fois ; mon bulbe joue juste après moi, avant la phase adverse : ce qu'il s'est posé perd un tour avant elle) et, pour un bulbe, ce que
+ * vaut sa vie en points de MON objectif (`bulbLifeOf`, fiche 132 : son invocateur, les autres bulbes vivants du même invocateur, les PV des
+ * ennemis `enemies`), lue seulement si une phase lui est mortelle (une lecture : modèles de bulbe, `summonValue`) ; mes bulbes de l'état
+ * (`rootBulbs`) gardent leur modèle. `me` : l'entité qui planifie.
+ */
+export function guardFactsOf(
+	entity: Entity, me: Entity, objective: BookObjective, enemies: readonly Entity[], rootBulbs: readonly SimBulb[] = []
+): GuardFacts {
+	const bulb = isAllySummon(entity)
+	const shields = shieldBuffsOf(entity.effects ?? [], entity.id, bulb && entity.summoner?.id === me.id)
+	if (!bulb) return { life: entity.life, shields }
+	let life: LifeValue | null = null
+	return {
+		life: entity.life, shields,
+		death: () => life ??= bulbLifeOf(rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity), entity.summoner ?? null, objective,
+			enemies, siblingsOf(entity, rootBulbs))
+	}
 }
 
 /**
  * Aides des zones de soutien de ma marche (fiches 126, 130 et 137, `BeamEnv.needy`) : les soutiens d'allié que le tour 1 sait noter
  * (`allyAidsOf` : puce de soin pur × poireau allié blessé, puce de boost × allié de gain positif, mon bulbe compris), recharges ignorées comme pour la zone
- * de tir, chacun si mon profil note son terme (`allyHeal`, `allyBoost` > 0). Un allié indemne seulement exposé n'y entre pas : aucun bouclier
- * d'allié n'est une option. Chaque zone pèse ce que son aide rapporte (`walkOf`, fiche 137) : un boost de faible gain ne détourne pas un tireur.
+ * de tir, chacun si mon profil note son terme (`allyHeal`, `allyBoost` > 0). Un allié indemne seulement exposé n'y entre pas : ses protections
+ * (fiche 146) sont des options du tour 1 depuis les cases que la marche atteint, pas une zone de la marche. Chaque zone pèse ce que son aide
+ * rapporte (`walkOf`, fiche 137) : un boost de faible gain ne détourne pas un tireur.
  */
 export function needyAids(me: Me, catalog: Catalog, allies: readonly AllyTarget[], weights: LeekProfile["weights"]): AllyAid[] {
 	if (allies.length === 0 || (weights.allyHeal <= 0 && weights.allyBoost <= 0)) return []

@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
-import { BoostItem, boostItemsOf, cooldownAfterCast, pureHealOf } from "./BookCatalog.js"
+import { boundExposure } from "./AllyGuard.js"
+import { BoostItem, type ShieldBuff, boostItemsOf, cooldownAfterCast, pureHealOf, shieldBuffsOf } from "./BookCatalog.js"
 import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, bookItemOf } from "./BookItem.js"
@@ -20,9 +21,9 @@ import { Shield, criticalChanceOf } from "./BookDamage.js"
  *   (invocateur niveau 50 : bulbe chétif 91 PV, force 16, 4 PT, 3 PM), 55005849 (niveau 105 : 137, 35, 5, 3), 54982229 (niveau 142 :
  *   168, 47, 5, 3), 55084891 (niveau 49 : 90 PV, force, agilité, sagesse, science 16, 4 PT, 3 PM) ;
  * - puces : `Chip.bulbChips` (chétif : casque, caillou, bandage, protéine ; API `summon/get-templates`). Son livre lance les puces à
- *   dégâts sur l'ennemi, ses soins purs et ses boosts (force, PT, agilité) sur un poireau allié (`BeamEnv.allies`) ; ses boucliers ne
- *   vont que sur lui, à poids nul pour un bulbe : absents du bulbe simulé. Son vrai livre en lançait (J5.1 : 8 casques en 289 tours, rang
- *   « non mortel d'abord » et crédit des tours simulés) ; depuis la fiche 129, à score égal, ne rien lancer l'emporte ;
+ *   dégâts sur l'ennemi, ses soins purs et ses boosts (force, PT, agilité) sur un poireau allié (`BeamEnv.allies`) ; ses boucliers sont
+ *   absents du bulbe simulé (son vrai livre peut les lancer sur lui ou, depuis la fiche 146, sur un allié exposé) ; ceux qu'il porte et ceux
+ *   que mes protections lui posent (`SimBulb.shields`) rendent sa case moins mortelle ;
  * - moment : le bulbe joue juste après son invocateur, dans le même tour de jeu (moteur `Order.addSummon` : inséré après lui), puis à
  *   chaque tour juste après lui ; ses cooldowns baissent au début de SON tour (`Entity.startTurn`).
  * Hypothèses (docs/strategies.md) du bulbe simulé : le bulbe survit à l'horizon et n'encaisse rien pour moi ; son déplacement suit les
@@ -146,8 +147,17 @@ export interface SimBulb {
 	readonly cell: Cell
 	/** Tours avant que la puce (`model.chips`, puis `model.aids`) soit relançable au début de son prochain tour : 0 = prête. */
 	readonly cooldowns: readonly number[]
-	/** PV (constants : le bulbe simulé n'encaisse rien) : une case finale où le danger les atteint lui est mortelle. */
+	/**
+	 * PV (constants : le bulbe simulé n'encaisse rien ; vie max gagnée par mes protections comprise, fiche 146) : une case finale où le danger,
+	 * sous ses boucliers, les atteint lui est mortelle.
+	 */
 	readonly life: number
+	/**
+	 * Boucliers actifs sur lui (fiche 146) : lus au tour réel (`shieldBuffsOf`, ce qu'il s'est posé perd un tour avant la phase adverse) et posés
+	 * par mes protections de l'enchaînement (`BeamSummon.bulbsRound`) ; tours restants comme `ShieldBuff`, un de moins par manche. La létalité de sa
+	 * case lit la borne d'une déduction sous eux (`boundExposure`). Absent : aucun.
+	 */
+	readonly shields?: readonly ShieldBuff[]
 	/**
 	 * Prix d'un de ses PV que mes coups de zone lui retirent (fiche 128, `BookFriendlyFire.ts`), en points de mon score : sa valeur moyenne
 	 * (`summonValue`) divisée par ses PV. Absent : celui de l'entité du tour réel (`BeamEnv.friends`), ou 0.
@@ -162,14 +172,25 @@ export interface SimBulb {
 
 /**
  * Bulbe déjà invoqué : son cooldown d'une puce lu à mon tour (`currentCooldownOf`) baisse de 1 au début de son tour, qui suit le
- * mien. Sans cette API : prête.
+ * mien. Sans cette API : prête. Ses boucliers actifs (fiche 146, `shieldBuffsOf`) : il joue juste après moi, avant la phase adverse.
  */
 export function simBulbOf(entity: Entity, model: BulbModel): SimBulb {
 	const cooldowns = [...model.chips, ...model.aids.map((aid) => aid.chip)].map((chip) => {
 		const left = typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(entity) : 0
 		return Math.max(0, (Number.isFinite(left) ? left : 0) - 1)
 	})
-	return { model, id: entity.id, cell: entity.cell, cooldowns, life: entity.life }
+	const shields = shieldBuffsOf(entity.effects ?? [], entity.id, true)
+	return { model, id: entity.id, cell: entity.cell, cooldowns, life: entity.life, ...(shields.length === 0 ? {} : { shields }) }
+}
+
+/** Exposition du bulbe sur une case de danger `danger` : la borne d'une déduction sous ses boucliers actifs (fiche 146) ; sans bouclier, le danger. */
+export function bulbExposure(bulb: SimBulb, danger: number): number {
+	const shields = bulb.shields
+	if (shields === undefined) return danger
+	let absolute = 0
+	let relative = 0
+	for (const shield of shields) if (shield.turns > 0) { absolute += shield.absolute; relative += shield.relative }
+	return boundExposure(danger, absolute, Math.min(100, relative))
 }
 
 /** Ce que lit un tour de bulbe simulé : ligne de vue (mémoïsée par le faisceau), déplacement mémoïsé, budget, poids de son livre. */
@@ -318,8 +339,10 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 	} | null = null
 	cells.forEach((cell, order) => {
 		const danger = scene.danger(cell)
-		const lethal = danger >= bulb.life
-		const death = lethal ? deathCost(world.objective, danger - bulb.life, bulb.death) : 0
+		// Sous ses boucliers (fiche 146) : la borne d'une déduction, comme la létalité de mon tour.
+		const exposed = bulbExposure(bulb, danger)
+		const lethal = exposed >= bulb.life
+		const death = lethal ? deathCost(world.objective, exposed - bulb.life, bulb.death) : 0
 		const casts = eligible.filter((cast) => { world.tick(1); return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell) })
 		const mp = distance(bulb.cell, cell)
 		const progress = Number.isFinite(start) ? start - nearest(cell) : 0

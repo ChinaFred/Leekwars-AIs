@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 48
+// file version: 49
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
+import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
 import { equipOpeningWeapon } from "./OpeningWeapon.js"
 import { planAct } from "./PlanActScenario.js"
@@ -107,13 +108,17 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 			const allies = Fight.getAllies().filter((ally) => ally.id !== me.id && !isAllySummon(ally))
 			// Perte attendue apprise par ennemi (fiche 116), selon les poireaux vivants de mon camp : il partage ses tirs entre eux.
 			const leeks = teamLeeks(me, allies)
-			// Suiveur : objectif du tour, même règle que les bulbes (fiche 312), avec l'ordre du chef sur mon tableau ; le chef n'en a pas.
+			// Suiveur : objectif du tour, même règle que les bulbes (fiche 312), avec l'ordre du chef sur mon tableau ; le chef n'en a pas. Protection
+			// d'un allié (fiche 146) : danger de sa case sur ma carte, à la fraction apprise des ennemis.
+			const lossRateOf = (id: number): number => enemyMemory.lossFraction(id, leeks)
+			const threat = context.threat
+			const dangerOf = threat === null ? undefined : (cell: Cell) => mapGuardDanger(threat, cell, lossRateOf)
 			const order = leading || leaderId === null ? undefined
-				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile)) ?? undefined
+				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile, dangerOf)) ?? undefined
 			return planWithBook(me, context, leekProfile, {
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
 				healOf: (id) => enemyMemory.expectedHeal(id), ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
-				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf: (id) => enemyMemory.lossFraction(id, leeks),
+				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf,
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self),
 				allies, reachableOf: (id) => enemyMemory.getReachable(id),
 				bulbProfile, ...(order === undefined ? {} : { order })

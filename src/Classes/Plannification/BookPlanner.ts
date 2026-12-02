@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 90
+// file version: 91
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -521,9 +521,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
-	const allies = alliesOf(me, options.allies, profile.allowHealing)
-	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141) : cibles des soutiens du tour 1 avec les poireaux alliés.
-	const bulbTargets = bulbAidTargets(me, catalog)
+	// Poireaux alliés, avec ce qu'une protection lit d'eux si une de mes puces les protège (fiche 146).
+	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, enemies)
+	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141), les bulbes de mon camp mes protections (fiche 146) : cibles des
+	// soutiens du tour 1 avec les poireaux alliés.
+	const bulbTargets = bulbAidTargets(me, catalog, objective, enemies, rootBulbs)
 	const aidTargets = bulbTargets.length === 0 ? allies : [...allies, ...bulbTargets]
 	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
 	const needy = needyAids(me, catalog, aidTargets, profile.weights)

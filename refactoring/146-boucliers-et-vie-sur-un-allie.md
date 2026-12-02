@@ -10,7 +10,7 @@ depend_de: [141, 142, 145]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 146 · Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent
 
