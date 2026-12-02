@@ -974,3 +974,4 @@ _apres("313", id="146", slug="boucliers-et-vie-sur-un-allie", couloir="EQP", pri
 for _i in ("141", "142"):
 	_fiche(_i)["etat"] = "fait"
 _fiche("143")["etat"] = "fait sauf les puces sans dégâts lancées par moi (nouveau type de candidat : question de l'agent)"
+_fiche("144")["etat"] = "fait sauf mon grappin (attraction lancée par moi : question de l'agent)"
