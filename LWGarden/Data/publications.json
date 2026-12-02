@@ -1233,5 +1233,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "de569fe",
+  "account": "Kassbi",
+  "published_at": 1796197187,
+  "published_at_iso": "2026-12-02T07:39:47Z",
+  "commit": "de569fe07ced4ffe4aada14c5e418027d473ef30",
+  "committed_at": 1796197058,
+  "subject": "docs(equipe): armure de Psykedeleek à jour, version J9",
+  "message": "docs(equipe): armure de Psykedeleek à jour, version J9\n\nPourquoi : jalon J9 du plan de bataille (refactoring/), déploiement validé par l'éleveur (question 27 : « Déploie »). Ce commit, le\ndernier à toucher src/, décrit tout le delta depuis la publication en ligne (e5a40ce, leek-20261201-2208 : J8 et noms réels).\nChangement propre : le commentaire de Psykedeleek_Book.ts dit que ses boucliers et sa vie max se posent aussi sur un allié (fiche 146).\nVersion: Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe.\nStratégie: depuis J8 : lancer légal et cibles exactes (ItemReach.ts, règles du moteur : portée, case du lanceur, motif, bits de cibles) pour tous les lecteurs ; ferocity et whip sur mes bulbes ; lancers sur soi refusés au banc 38 -> 0 (141). Un seul lecteur de soin, vie et protection (ItemCare.ts) : vaccine sur 3 tours, armoring et loam (vie max), mur × résistance, critique espéré ; le soin du b_laser sur sa cible est retranché de ses dégâts ; soin des bulbes ennemis sur leur poireau attendu (142). Effets datés : entraves de l'axe et du destroyer, libération et antidote ennemis (chances mesurées), vulnérabilités sur moi (143). Saut et grappin ennemis dans le danger, mon saut (144). Un lancer de zone compte tous les ennemis de sa zone, case visée jusqu'à portée + rayon (145 ; Kassbi : éclair visé sur une case voisine) ; KILL, invincibilité, NOVA, soin critique lus pour moi. Boucliers et vie max sur un allié ou un bulbe, notés par la perte évitée (146). Banc : Kassbi J7 16 tours changés sur 115 (7 sur 70 à mémoire fidèle) ; autre compte J8 129 sur 186 ; e5a40ce 37 sur 151. Coût modélisé : Kassbi +10,7 % médian, 9e décile +28,7 %, pic 2,81 M -> 2,88 M ; AIcoleek +16 à +20 % ; GrosPoivreau +7 à +15 %, pic 16,6 M sur 20 M ; garde de budget (135) inchangée.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; transpilation comme sur le site et liaison des six IA (98 modules, aucun cycle).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 10,
+   "updated": 50,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "de569fe",
+  "account": "Kassbinette",
+  "published_at": 1796197224,
+  "published_at_iso": "2026-12-02T07:40:24Z",
+  "commit": "de569fe07ced4ffe4aada14c5e418027d473ef30",
+  "committed_at": 1796197058,
+  "subject": "docs(equipe): armure de Psykedeleek à jour, version J9",
+  "message": "docs(equipe): armure de Psykedeleek à jour, version J9\n\nPourquoi : jalon J9 du plan de bataille (refactoring/), déploiement validé par l'éleveur (question 27 : « Déploie »). Ce commit, le\ndernier à toucher src/, décrit tout le delta depuis la publication en ligne (e5a40ce, leek-20261201-2208 : J8 et noms réels).\nChangement propre : le commentaire de Psykedeleek_Book.ts dit que ses boucliers et sa vie max se posent aussi sur un allié (fiche 146).\nVersion: Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe.\nStratégie: depuis J8 : lancer légal et cibles exactes (ItemReach.ts, règles du moteur : portée, case du lanceur, motif, bits de cibles) pour tous les lecteurs ; ferocity et whip sur mes bulbes ; lancers sur soi refusés au banc 38 -> 0 (141). Un seul lecteur de soin, vie et protection (ItemCare.ts) : vaccine sur 3 tours, armoring et loam (vie max), mur × résistance, critique espéré ; le soin du b_laser sur sa cible est retranché de ses dégâts ; soin des bulbes ennemis sur leur poireau attendu (142). Effets datés : entraves de l'axe et du destroyer, libération et antidote ennemis (chances mesurées), vulnérabilités sur moi (143). Saut et grappin ennemis dans le danger, mon saut (144). Un lancer de zone compte tous les ennemis de sa zone, case visée jusqu'à portée + rayon (145 ; Kassbi : éclair visé sur une case voisine) ; KILL, invincibilité, NOVA, soin critique lus pour moi. Boucliers et vie max sur un allié ou un bulbe, notés par la perte évitée (146). Banc : Kassbi J7 16 tours changés sur 115 (7 sur 70 à mémoire fidèle) ; autre compte J8 129 sur 186 ; e5a40ce 37 sur 151. Coût modélisé : Kassbi +10,7 % médian, 9e décile +28,7 %, pic 2,81 M -> 2,88 M ; AIcoleek +16 à +20 % ; GrosPoivreau +7 à +15 %, pic 16,6 M sur 20 M ; garde de budget (135) inchangée.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; transpilation comme sur le site et liaison des six IA (98 modules, aucun cycle).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 10,
+   "updated": 50,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
