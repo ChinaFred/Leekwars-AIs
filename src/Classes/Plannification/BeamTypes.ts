@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -13,6 +13,7 @@ import type { SummonFacts, SummonValue, ValueWeights } from "./BookSummonValue.j
 import type { Boost, Shield, Stats } from "./BookDamage.js"
 import type { CombatTable, Combo } from "./CombatBook.js"
 import type { FriendBody, FriendlyFire } from "./BookFriendlyFire.js"
+import type { ZoneSum } from "./BookZoneSum.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 
 /** Types et constantes du faisceau (`runBeam`, `BookBeam.ts`) : état simulé, environnement, étapes, nœuds, candidats d'un tour. */
@@ -301,10 +302,24 @@ export interface BeamEnv {
 	lineOfSight(from: Cell, to: Cell): boolean
 	/**
 	 * Items d'éclaboussure (`BookItem.withSplashItems`) utilisables depuis `shot` contre l'ennemi en `enemy`, pour cette classe de case
-	 * (distance, ligne de vue S → E, forme) : bits dans `book.items`, 0 si le tir direct n'est refusé ni par ma zone ni par la ligne de
-	 * vue (`BookAim.ts`, mémoïsé par couple de cases).
+	 * (distance, ligne de vue S → E, forme) : bits dans `book.items`, 0 si chaque puce de zone peut tirer directement sur lui (`BookAim.ts`,
+	 * mémoïsé par couple de cases).
 	 */
 	aim(shot: Cell, enemy: Cell, distance: number, los: boolean, shape: number): number
+	/**
+	 * Case visée de l'item d'éclaboussure `index` depuis `shot` contre l'ennemi en `enemy`, les autres ennemis vivants en `others` (fiche 145,
+	 * `BookAim.cellOf`) : somme de zone (`BookZoneSum.ts`) et plan. Absente : aucune zone lue pour un item d'éclaboussure.
+	 */
+	aimCell?(shot: Cell, enemy: Cell, index: number, others: readonly Cell[]): Cell | null
+	/**
+	 * Items d'éclaboussure dont une case visée touche l'ennemi en `enemy` et un autre ennemi de `others` (fiche 145, `BookAim.spread`), bits :
+	 * lus en combo de rechange sans le tir direct de leur puce (`expandTurn`). Absente : aucun.
+	 */
+	spread?(shot: Cell, enemy: Cell, others: readonly Cell[]): number
+	/**
+	 * Mes lancers de zone sur les autres ennemis de leur zone (fiche 145, `BookZoneSum.ts`). Absent : aucun item de zone au livre.
+	 */
+	readonly zoneSum?: ZoneSum
 	/**
 	 * Boucliers de l'ennemi `enemy` à mon tour simulé `k` (fiche 118, `BookEnemyModel.shieldAt` : effets lus qui tombent, puces de bouclier
 	 * relancées dès qu'elles sont prêtes ; k = 0 : la valeur lue au tour réel), lus par mes tables (`targetOf`) et par celles de mes bulbes
@@ -579,6 +594,11 @@ export interface TurnStep {
 	readonly summon: SummonStep | null
 	/** Suite sur un 2e ennemi après la mise à mort de `target` (`damage` : ses dégâts utiles, comptés dans `outcome.damage`) ; null sans suite. */
 	readonly follow: { readonly target: SimEnemy; readonly combo: Combo; readonly net: number; readonly damage: number } | null
+	/**
+	 * PV que mes lancers de zone retirent aux autres ennemis de leur zone (fiche 145, `BookZoneSum.ts`), même indice que `plan.state.enemies`,
+	 * chacun plafonné à ses PV ; leur somme est comprise dans `outcome.damage`, `nextState` les retire. Absent : aucun.
+	 */
+	readonly zone?: readonly number[]
 	/**
 	 * Étape du tour simulé 2 après un tour joué qui a pressé des ennemis (fiche 217, `BeamKeep.ts`) : pour chacun, la chance `p` qu'il garde sa
 	 * distance et le score de l'étape dans ce monde (attendre s'il vaut plus, `keptFor`) ; l'enchaînement la compte pour `keptScore`. Absent : un seul monde.

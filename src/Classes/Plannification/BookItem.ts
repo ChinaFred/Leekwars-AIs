@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
@@ -180,7 +180,8 @@ export interface BookItem {
 /**
  * `items` suivis de leurs items d'éclaboussure : pour chaque puce de zone (`areaOffsets` de sa `ref`), un item par distance de la zone
  * au facteur > 0 (Éclair, cercle 1 : un item à 0,8). Mêmes coût, lancers, cooldown et statistique que la puce ; portée [0, portée
- * max], sans ligne de vue ni motif ni rayon d'auto-touche : la géométrie réelle est vérifiée par couple de cases (`BookAim.ts`).
+ * max + distance] (fiche 145 : la case visée est à portée, la cible jusqu'à `distance` plus loin), sans ligne de vue ni motif ni rayon
+ * d'auto-touche : la géométrie réelle est vérifiée par couple de cases (`BookAim.ts`).
  */
 export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 	const all = [...items]
@@ -194,7 +195,8 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 			last = distance
 			const { launchType: _launchType, ...rest } = item
 			all.push({
-				...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, needsLos: false, selfRadius: 0,
+				...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, maxRange: item.maxRange + distance,
+				needsLos: false, selfRadius: 0,
 				...(item.highs === undefined ? {} : { highs: item.highs.map((high) => high * factor) }),
 				splash: { of, distance, factor }, ...(item.ticks === undefined ? {} : { ticks: item.ticks.map((tick) => tick * factor) }),
 				...(item.heal === undefined ? {} : { heal: item.heal * factor }), ...(item.rawHeal === undefined ? {} : { rawHeal: item.rawHeal * factor }),

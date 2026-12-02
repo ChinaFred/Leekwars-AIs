@@ -1,13 +1,14 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { type BookItem, selfGainOf } from "./BookItem.js"
 import type { Combo } from "./CombatBook.js"
-import { criticalChanceOf, selfHurtOf } from "./BookDamage.js"
+import { type Stats, criticalChanceOf, selfHurtOf } from "./BookDamage.js"
 import { type CareStats, careAt, healAt } from "../Context/ItemCare.js"
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
+import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
@@ -114,6 +115,67 @@ function friendlyOf(env: BeamEnv, p: Plan): { readonly hurt: number; readonly lo
 		strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life, wisdom: wisdomOf(env, p.state, p.variant)
 	})
 	return lost.hurt > 0 ? lost : null
+}
+
+/**
+ * PV que les lancers de zone du plan (combo sur la cible, puis la suite sur la sienne) retirent aux AUTRES ennemis vivants de leur zone
+ * (fiche 145, `ZoneSum.hurtOn`) : case visée de la cible pour un tir direct, celle de l'item d'éclaboussure sinon (`BeamEnv.aimCell`, mêmes
+ * autres ennemis que la lecture) ; boucliers de chacun au tour (`targetOf`), statistiques du tour comme `friendlyOf` ; chacun plafonné à ses
+ * PV. La cible et celle de la suite n'en reçoivent rien ici (la table les compte). Par indice de `state.enemies` ; null sans PV retiré.
+ */
+function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurts: readonly number[] } | null {
+	const zone = env.zoneSum!
+	const target = p.target!
+	const follow = p.follow
+	const main = castsAny(p.combo, zone.bits)
+	if (!main && (follow === undefined || !castsAny(follow.combo, zone.bits))) return null
+	const book = env.catalog.book
+	const items = book.items
+	const enemies = p.state.enemies
+	const shots: Array<ZoneCasts & { readonly centers: readonly Cell[] }> = []
+	const shotOf = (aimed: SimEnemy, combo: Combo): void => {
+		const others = otherCells(enemies, aimed)
+		const centers: Cell[] = []
+		const known = new Map<number, Cell | null>()
+		const centerOf = (index: number): Cell | null => {
+			if (items[index]!.splash === undefined) return aimed.cell
+			let cell = known.get(index)
+			if (cell === undefined) known.set(index, cell = env.aimCell?.(p.shotCell, aimed.cell, index, others) ?? null)
+			return cell
+		}
+		const casts = playedOf(items, combo)
+		for (const index of casts) {
+			const center = (zone.bits & (1 << index)) === 0 ? null : centerOf(index)
+			if (center !== null && !centers.includes(center)) centers.push(center)
+		}
+		const counts = book.multiplies ? countsOf(env, p.state, aimed) : null
+		shots.push({ casts, centerOf, centers, ...(counts === null ? {} : { counts }) })
+	}
+	if (main) shotOf(target, p.combo)
+	if (follow !== undefined && castsAny(follow.combo, zone.bits)) shotOf(follow.target, follow.combo)
+	let force = env.catalog.base.strength
+	let agility = env.catalog.base.agility
+	for (const buff of [...p.state.buffs, ...p.variant.buffs]) {
+		if (buff.stat === "strength") force += buff.value
+		else if (buff.stat === "agility") agility += buff.value
+	}
+	let stats: Stats | null = null
+	let damage = 0
+	let hurts: number[] | null = null
+	enemies.forEach((enemy, i) => {
+		if (!(enemy.life > 0) || enemy === target || enemy === follow?.target) return
+		// Assez près d'une case visée pour être dans une zone : sinon ni boucliers ni lecture.
+		if (!shots.some((shot) => shot.centers.some((center) => Math.abs(center.x - enemy.cell.x) + Math.abs(center.y - enemy.cell.y) <= zone.radius))) return
+		stats ??= { strength: force, magic: env.catalog.base.magic, critical: criticalChanceOf(agility), life: p.state.life, wisdom: wisdomOf(env, p.state, p.variant) }
+		const shield = targetOf(env, p.state, enemy, p.k)
+		let taken = 0
+		for (const shot of shots) taken += zone.hurtOn(shot, enemy.cell, enemy.enemy.summoned === true, shield, stats)
+		taken = Math.min(Math.max(0, enemy.life), taken)
+		if (!(taken > 0)) return
+		damage += taken
+		;(hurts ??= new Array<number>(enemies.length).fill(0))[i] = taken
+	})
+	return hurts === null ? null : { damage, hurts }
 }
 
 /**
@@ -260,7 +322,9 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	// Soin ennemi simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`), sans crédit ni prime (`TurnOutcome.regained`).
 	const first = blow === null ? 0 : blow.damage
 	const second = followBlow === null ? 0 : followBlow.damage
-	const damage = follow === undefined ? first : first + second
+	// Mes lancers de zone sur les autres ennemis de leur zone (fiche 145) : leurs PV retirés comptent en dégâts, sans prime de mise à mort.
+	const zone = env.zoneSum === undefined || p.target === null || state.enemies.length < 2 ? null : zoneOf(env, p)
+	const damage = (follow === undefined ? first : first + second) + (zone === null ? 0 : zone.damage)
 	const kills = blow !== null && blow.before >= p.target!.life
 	const followKills = followBlow !== null && followBlow.before >= follow!.target.life
 	const regained = !facts.regaining ? 0
@@ -336,6 +400,8 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	}
 	if (self > 0) outcome = { ...outcome, self }
 	if (friendly !== null) outcome = { ...outcome, allyHurt: friendly.hurt, allyLoss: friendly.loss }
+	// Somme de zone (fiche 145) : la prime de mise à mort reste sur les cibles tuées, pas sur les PV retirés aux autres ennemis.
+	if (zone !== null && outcome.kills && outcome.killed === undefined) outcome = { ...outcome, killed: first }
 	// Jet minimal : seulement pour une étape gagnante du tour joué, la seule que `betterWin` départage par lui.
 	const certain = won && p.k === 0 && minRollKills(env, p)
 	const judged = duel !== null && duel.riskScale !== 1
@@ -359,7 +425,8 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		retreat: distance !== null && distance > p.startDistance, certain, lethal, limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
-		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second }
+		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },
+		...(zone === null ? {} : { zone: zone.hurts })
 	}
 }
 

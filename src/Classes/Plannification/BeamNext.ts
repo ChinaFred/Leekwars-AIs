@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -175,8 +175,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// mon poison ne retire rien au lancer (`blowOf`).
 	const blow = step.target === null ? null : blowOf(step.target, step.combo, step.net)
 	const followBlow = follow === null ? null : blowOf(follow.target, follow.combo, follow.net)
-	const lives = state.enemies.map((enemy) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
-		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : enemy.life)
+	// Les autres ennemis des zones de mes lancers perdent ce que la somme de zone leur retire (fiche 145, `TurnStep.zone`).
+	const zone = step.zone
+	const lives = state.enemies.map((enemy, i) => enemy === step.target ? Math.max(0, enemy.life - blow!.now)
+		: follow !== null && enemy === follow.target ? Math.max(0, enemy.life - followBlow!.now) : Math.max(0, enemy.life - (zone?.[i] ?? 0)))
 	killSummonsOfDead(env, state.enemies, lives)
 	const round: BulbsRound = step.summon !== null || state.bulbs.length > 0 ? bulbsRound(env, state, step, lives)
 		: { bulbs: state.bulbs, allies: 0, heal: 0, buffs: [] }
