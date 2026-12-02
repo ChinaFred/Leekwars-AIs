@@ -1,0 +1,581 @@
+{
+ "id": 55185837,
+ "date": 1796164418,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 69058,
+   "name": "PsyKeDiLeek",
+   "level": 14,
+   "talent": 173,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 91853,
+   "name": "Chichounet",
+   "level": 14,
+   "talent": 61,
+   "hat": 7,
+   "skin": 2,
+   "farmer": 86780,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "86780": {
+   "id": 86780,
+   "name": "Chichounet",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 3,
+  "win": 1,
+  "season": "christmas",
+  "leeks1": [
+   {
+    "id": 69058,
+    "name": "PsyKeDiLeek",
+    "dead": false,
+    "tb": 129,
+    "td": 86,
+    "resources": {
+     "208": 1
+    },
+    "talent": 159,
+    "talent_gain": 2,
+    "xp": 105,
+    "cur_xp": 5717,
+    "next_xp": 5747,
+    "prev_xp": 4948,
+    "level": 14,
+    "money": 303,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 91853,
+    "name": "Chichounet",
+    "dead": true,
+    "td": -10,
+    "resources": {},
+    "talent": 63,
+    "talent_gain": -2,
+    "xp": 24,
+    "cur_xp": 5557,
+    "next_xp": 5747,
+    "prev_xp": 4948,
+    "level": 14,
+    "money": 74,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   3,
+   11
+  ],
+  "flags2": [
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 1157359116,
+ "team1_name": "PsyKeDiLeek",
+ "team2_name": "Chichounet",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 2,
+    "level": 300,
+    "skin": 3,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 20000,
+    "strength": 2000,
+    "wisdom": 1000,
+    "agility": 200,
+    "resistance": 1000,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 10,
+    "tp": 20,
+    "mp": 0,
+    "team": 3,
+    "name": "diamond_chest",
+    "cellPos": 425,
+    "farmer": -1,
+    "type": 3,
+    "orientation": -1,
+    "summon": false
+   },
+   {
+    "id": 0,
+    "level": 14,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 139,
+    "strength": 20,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 60,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "PsyKeDiLeek",
+    "cellPos": 143,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37,
+      38
+     ],
+     "chips": [
+      1,
+      2,
+      7,
+      8,
+      15,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 1,
+    "level": 14,
+    "skin": 2,
+    "hat": 7,
+    "metal": false,
+    "face": 0,
+    "life": 139,
+    "strength": 70,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 11,
+    "mp": 4,
+    "team": 2,
+    "name": "Chichounet",
+    "cellPos": 363,
+    "farmer": 86780,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [
+      1,
+      8,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "7": 1,
+    "19": 1,
+    "20": 2,
+    "21": 1,
+    "41": 1,
+    "50": 2,
+    "56": 2,
+    "76": 1,
+    "90": 2,
+    "134": 2,
+    "160": 1,
+    "172": 1,
+    "175": 1,
+    "192": 1,
+    "199": 2,
+    "209": 1,
+    "221": 2,
+    "240": 1,
+    "246": 1,
+    "261": 2,
+    "267": 2,
+    "273": 2,
+    "283": 2,
+    "289": 1,
+    "294": 1,
+    "295": 1,
+    "297": 1,
+    "317": 2,
+    "319": 2,
+    "324": 2,
+    "355": 2,
+    "370": 1,
+    "402": 1,
+    "408": 1,
+    "413": 2,
+    "420": 1,
+    "423": 1,
+    "424": 1,
+    "436": 2,
+    "452": 2,
+    "458": 1,
+    "507": 1,
+    "521": 2,
+    "549": 2,
+    "564": 1,
+    "580": 1,
+    "588": 1,
+    "589": 1
+   },
+   "type": 1,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    198,
+    [
+     126,
+     144,
+     162,
+     180,
+     198
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Par ici, mes amis."
+   ],
+   [
+    203,
+    "Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    380,
+    [
+     380
+    ]
+   ],
+   [
+    10,
+    1,
+    397,
+    [
+     397
+    ]
+   ],
+   [
+    10,
+    1,
+    414,
+    [
+     414
+    ]
+   ],
+   [
+    10,
+    1,
+    396,
+    [
+     396
+    ]
+   ],
+   [
+    8,
+    1,
+    11,
+    4
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    218,
+    [
+     181,
+     164,
+     182,
+     200,
+     218
+    ]
+   ],
+   [
+    12,
+    24,
+    218,
+    1
+   ],
+   [
+    302,
+    8,
+    0,
+    0,
+    0,
+    38,
+    98,
+    2
+   ],
+   [
+    203,
+    "Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo."
+   ],
+   [
+    203,
+    "J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    378,
+    [
+     378
+    ]
+   ],
+   [
+    10,
+    1,
+    360,
+    [
+     360
+    ]
+   ],
+   [
+    10,
+    1,
+    377,
+    [
+     377
+    ]
+   ],
+   [
+    10,
+    1,
+    394,
+    [
+     394
+    ]
+   ],
+   [
+    8,
+    1,
+    11,
+    4
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    286,
+    [
+     235,
+     252,
+     269,
+     286
+    ]
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    12,
+    13,
+    394,
+    1
+   ],
+   [
+    101,
+    1,
+    85,
+    4
+   ],
+   [
+    16,
+    394,
+    1
+   ],
+   [
+    101,
+    1,
+    27,
+    1
+   ],
+   [
+    101,
+    1,
+    27,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ]
+  ],
+  "dead": {
+   "69058": false,
+   "91853": true,
+   "0": false
+  },
+  "ops": {
+   "0": 3225744,
+   "1": 22991,
+   "2": 534
+  }
+ }
+}
