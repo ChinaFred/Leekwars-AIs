@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { deathCost } from "./BookObjective.js"
 import type { Combo } from "./CombatBook.js"
@@ -30,9 +30,17 @@ export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
 	if (combo.poison === undefined && pending === undefined && heal === 0) return { damage: Math.min(enemy.life, net), now: net, before: net, ticks: null }
 	// Poison du combo à la lecture (`net` / `total` : facteur des boosts), critiques espérés compris comme le reste du combo (table).
 	const scale = combo.total > 0 ? net / combo.total : 0
-	const ticks = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
+	const read = combo.poison === undefined ? null : combo.poison.map((tick) => tick * scale)
 	let total = 0
-	if (ticks !== null) for (const tick of ticks) total += tick
+	if (read !== null) for (const tick of read) total += tick
+	// Antidote prêt (fiche 143, `SimEnemy.cleanse`) : son 1er tick tombe au début de son tour, avant qu'il le lance ; les suivants, à (1 − chance).
+	let ticks = read
+	let kept = total
+	const cleanse = enemy.cleanse
+	if (cleanse !== undefined && read !== null && read.length > 1) {
+		ticks = read.map((tick, i) => i === 0 ? tick : tick * (1 - cleanse))
+		kept = read[0]! + (total - read[0]!) * (1 - cleanse)
+	}
 	let credited = 0
 	if (pending !== undefined) for (const tick of pending) credited += tick
 	let now = Math.max(0, net - total)
@@ -43,7 +51,7 @@ export function blowOf(enemy: SimEnemy, combo: Combo, net: number): Blow {
 		const max = enemy.enemy.maxLife
 		now = before >= enemy.life ? before : Math.max(0, gross - Math.min(heal, (Number.isFinite(max) ? Math.max(0, max - enemy.life) : 0) + gross))
 	}
-	const dealt = now + total
+	const dealt = now + kept
 	return { damage: Math.min(Math.max(0, enemy.life - credited), dealt), now, before: now + (ticks?.[0] ?? 0) + (pending?.[0] ?? 0), ticks }
 }
 
@@ -149,6 +157,8 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let absolute = 0
 	let relative = 0
 	for (const active of state.shields) { absolute += active.absolute; relative += active.relative }
+	// Réduction d'effets ennemie prête à la phase de cet état (fiche 143) : mes boucliers y valent `debuff` en espérance.
+	if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
 	let alive = 0
 	let dead: number[] | null = null
 	let summons: Map<number, number[]> | null = null

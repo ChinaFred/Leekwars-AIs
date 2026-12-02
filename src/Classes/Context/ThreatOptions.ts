@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -591,16 +591,16 @@ export function enemyOptions(
 const multiplierOf = (item: ShotItem, summoned: boolean): boolean => multipliesTargets(item) && multipliedTargets(item, summoned).length > 0
 
 /**
- * Option `option` à `less` PM de moins (entrave, fiche 143 ; `ThreatMap.withFewerMp`) : ses cases de tir à au plus PM − `less` de son départ
- * (coût de sa zone), le reste de l'option tel quel (items, plans mémoïsés : ils ne dépendent pas des cases). La même si aucune case n'est
- * retirée ; null si aucune ne reste.
+ * Option `option` à `less` PM de moins (entrave, fiche 143 ; `ThreatMap.withFewerMp`) : les cases de sa zone à au plus max(0, PM − `less`) de son
+ * départ (coût de sa zone ; à 0 PM, sa case : il tire sans bouger), toute la zone pour une option de PM réduite à ses cases en plus
+ * (`prepareOptions`) ; le reste de l'option tel quel (items, plans mémoïsés : ils ne dépendent pas des cases). La même sans PM retiré ; null si
+ * aucune case ne reste.
  */
 export function fewerMpOption(option: PreparedEnemy, less: number): PreparedEnemy | null {
+	if (!(less > 0)) return option
 	const zone = option.zone
-	const reach = zone.mp - Math.max(0, less)
-	if (reach >= zone.mp) return option
+	const reach = Math.max(0, zone.mp - less)
 	const kept = shotsOf(zone, (entry) => entry.cost <= reach)
-	if (kept.shotCells.length === option.shotCells.length) return option
 	return kept.shotCells.length === 0 ? null : { ...option, ...kept, buckets: [], distances: [] }
 }
 

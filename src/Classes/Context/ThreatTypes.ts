@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -255,8 +255,10 @@ export interface FriendHit {
 /**
  * Ce que le livre lit d'une part d'un ennemi (`KnownDanger.parts`) : une part de la carte (`EnemyThreat`), ou sa capacité contre une case
  * à une distance donnée (`ThreatMap.reachOf`), sans case de tir. `hit`, `mpGain` et `killed` la font relire à PT réduits (`withFewerTp`).
+ * Arme, tirs et puces du plan (absents : inconnus, carte faite à la main) : ses entraves sur moi (fiche 143, `BeamShackle.enemyShacklesOn`).
  */
-export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey">
+export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey"> &
+	Partial<Pick<EnemyThreat, "weapon" | "weaponShots" | "chips">>
 
 /**
  * Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`), avec `less` PM de moins (entrave,

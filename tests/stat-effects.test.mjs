@@ -133,6 +133,15 @@ test("axe x 2 on the simulated enemy: 2 MP less in the enemy phase, its part of 
 	assert.equal(guard.trace.candidates.find((step) => step.finalCell === plain.cells.get("7,5") && step.combo.items.length === 2).cellDanger, 100)
 })
 
+test("axe x 2 on an enemy of 1 MP: it cannot move, it still fires from its cell (0 MP, not none)", () => {
+	// Ennemi de 1 PM au contact, massue (portée 1) : 2 PM ôtés, 0 PM ; sa case reste une case de tir (moteur : il tire sans bouger).
+	const w = world({ enemies: [[8, 5, 2000, { mp: 1 }]] })
+	realThreat(w, { ...lance(), name: "club", minRange: 1, maxRange: 1 })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, mover: stayStill, everyCandidate: true })
+	const step = run.trace.candidates.find((candidate) => candidate.finalCell === w.cells.get("7,5") && candidate.combo.items.length === 2)
+	assert.equal(step.cellDanger, 100)
+})
+
 test("axe: the shackle lasts 1 turn, the next phase reads the full map again", () => {
 	const w = world({ enemies: [[8, 5, 2000, { mp: 2 }]] })
 	realThreat(w, lance())

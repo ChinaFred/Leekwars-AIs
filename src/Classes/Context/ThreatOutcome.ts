@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -150,7 +150,7 @@ function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null 
 	return {
 		enemyId: enemy.id, name: enemy.name, damage: plan.damage, ...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
 		...(plan.later === undefined ? {} : { later: plan.later }), hit: memoizable ? signature : hits.slice(),
-		...(plan.hits === undefined ? {} : { hits: plan.hits })
+		...(plan.hits === undefined ? {} : { hits: plan.hits }), weapon: plan.weapon, weaponShots: plan.weaponShots, chips: plan.chips
 	}
 }
 

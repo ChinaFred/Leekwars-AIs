@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+import type { EffectChips } from "../Classes/Context/StatEffects.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
@@ -383,11 +384,12 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
 	advanceOf: (id: number) => number | null; healOf: (id: number) => number; ownerHealOf: (id: number) => { readonly owner: number; readonly heal: number } | null
-	healSpentOf: (id: number) => readonly HealTp[]
+	healSpentOf: (id: number) => readonly HealTp[]; effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null
 } {
 	return {
 		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (id) => enemyMemory.expectedHeal(id),
-		ownerHealOf: (id) => enemyMemory.ownerHealOf(id), healSpentOf: (id) => enemyMemory.healSpent(id)
+		ownerHealOf: (id) => enemyMemory.ownerHealOf(id), healSpentOf: (id) => enemyMemory.healSpent(id),
+		effectChipsOf: (enemy, me) => enemyMemory.effectChipsOf(enemy, me)
 	}
 }
 

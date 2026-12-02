@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -13,7 +13,8 @@ import {
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
-import { phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
+import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
+import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 
 /** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
 
@@ -246,13 +247,15 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const poisoned = later[i]
 		const exposed = exposedOf(enemy)
 		const shackled = shackledAfter(marks)
-		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined) {
+		// Antidote prêt à sa phase suivante (fiche 143, `BeamEnv.cleansers`) : mon poison du tour suivant sur lui vaut moins (`blowOf`).
+		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
+		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
-			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled })
+			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse })
 		}
 	})
 	let held = state.held
@@ -287,6 +290,15 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		due = next.due
 		poison = next.pending.length > 0 ? next.pending : undefined
 	}
+	// Entraves des plans ennemis sur ma case finale pendant leur phase (fiche 143, `enemyShacklesOn`) : mes tours suivants les portent pour leur
+	// durée (hache ennemie : 1 PM de moins au tour suivant, × 0,8 s'il tire, arrondi). Réduction d'effets prête à la phase suivante : `debuff`.
+	let hobbled: readonly Buff[] = NO_BUFFS
+	if (env.shacklers === true && !step.outcome.won && env.partsAt !== undefined) {
+		facts ??= factsOf(env, state)
+		hobbled = enemyShacklesOn(env.partsAt(step.finalCell, step.plan.k, during), during, [...facts.dead, ...finishedOf(step.plan, facts)], env.me.summoned === true)
+	}
+	const carriedBuffs = hobbled.length === 0 ? buffs : [...buffs, ...hobbled]
+	const debuff = debuffAt(env.debuffers, enemies, step.plan.k + 1)
 	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − risque ; une fois.
 	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - env.death.risk : undefined)
 	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due)))
@@ -301,9 +313,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			// Les PV d'un gain de vie max ne rendent aucun PV manquant (`TurnStep.vitality`).
 			unhealed: Math.max(0, unhealedOf(env, state) - (step.outcome.heal - (step.vitality ?? 0)) - received),
 			...(maxLife !== env.me.maxLife ? { maxLife } : {}), ...(ticks !== null && ticks.length > 1 ? { healing: ticks.slice(1) } : {}),
-			tp: catalog.base.tp + buffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0),
-			mp: catalog.base.mp + buffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0),
-			cooldowns, buffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
+			tp: Math.max(0, catalog.base.tp + carriedBuffs.filter((buff) => buff.stat === "tp").reduce((sum, buff) => sum + buff.value, 0)),
+			mp: Math.max(0, catalog.base.mp + carriedBuffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0)),
+			cooldowns, buffs: carriedBuffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
+			...(debuff === undefined ? {} : { debuff }),
 			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {})
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)

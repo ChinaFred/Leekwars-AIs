@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -81,6 +81,11 @@ export interface SimEnemy {
 	 * aucune.
 	 */
 	readonly shackled?: readonly ShackleMark[]
+	/**
+	 * Chance qu'il retire mes poisons pendant sa prochaine phase (fiche 143 : antidote prêt, `ANTIDOTE_CAST_CHANCE`) : les ticks d'un poison que je
+	 * pose et qui tombent après le premier sont crédités à (1 − chance) (`blowOf`). Absent : 0.
+	 */
+	readonly cleanse?: number
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -139,6 +144,11 @@ export interface SimState {
 	 * seulement (`[Book] beam … ally heal`). Absent : 0.
 	 */
 	readonly aided?: number
+	/**
+	 * Part de mes boucliers (et de mes vulnérabilités) qui reste, en espérance, pendant la phase adverse qui suit ce tour (fiche 143) : réduction
+	 * d'effets d'un ennemi vivant prête à cette phase (`BeamEnv.debuffers`, `debuffKeepOf`). Absent : 1.
+	 */
+	readonly debuff?: number
 }
 
 /** Ticks de poison d'un ennemi encore à venir : `ticks[0]` tombe au début de mon prochain tour simulé, puis un par tour. */
@@ -304,6 +314,12 @@ export interface BeamEnv {
 	 * son plan avec ses PT moins ceux du soin (`healingAt`, `healCut`). Absent : le soin ne coûte rien.
 	 */
 	readonly healers?: ReadonlyMap<number, number>
+	/** Ennemis à antidote (fiche 143) : identifiant → première phase adverse où il est prêt (`EffectChips.antidote`). Absent : aucun. */
+	readonly cleansers?: ReadonlyMap<number, number>
+	/** Ennemis à réduction d'effets sur moi (fiche 143, libération) : réduction et première phase où elle est prête. Absent : aucun. */
+	readonly debuffers?: ReadonlyArray<{ readonly id: number; readonly reduction: number; readonly ready: number }>
+	/** Un ennemi vivant porte une entrave sur moi (fiche 143, `EffectChips.shackles`) : ses plans sur ma case finale sont lus (`nextState`). */
+	readonly shacklers?: true
 	/**
 	 * Part de l'ennemi sur la case quand il paie son soin avant de tirer (`BookEnemyModel.healingPartOf`, même entrée que `dangerAt`) ; null :
 	 * la part de la carte reste.

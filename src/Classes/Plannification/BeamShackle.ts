@@ -1,9 +1,12 @@
 // @version:5.8
-// file version: 1
-import { castValueOf } from "../Context/StatEffects.js"
+// file version: 2
+import { reachesTarget } from "../Context/ItemReach.js"
+import { featureStacks } from "../Context/ShotPlan.js"
+import { castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
+import type { Buff } from "./BookCatalog.js"
 import type { BookItem } from "./BookItem.js"
 import { criticalChanceOf } from "./BookDamage.js"
-import type { BeamEnv, Plan, ShackleMark, SimEnemy } from "./BeamTypes.js"
+import { type BeamEnv, HIT_LOSS_FRACTION, type Plan, type ShackleMark, type SimEnemy } from "./BeamTypes.js"
 
 /**
  * Mes entraves sur l'ennemi simulé (fiche 143) : celles que les lancers d'un combo posent sur leur cible (`BookItem.shackles`) et celles qu'il
@@ -72,6 +75,67 @@ export function shackledAfter(marks: readonly ShackleMark[] | undefined): readon
 	if (marks === undefined) return undefined
 	const left = marks.map((mark) => ({ ...mark, turns: mark.turns - 1 })).filter((mark) => mark.turns > 0)
 	return left.length === 0 ? undefined : left
+}
+
+/** Caractéristiques d'une entrave ennemie que mes tours simulés lisent (`Buff.stat`) : la magie et la puissance ne varient pas dans le livre. */
+const BUFF_STATS = new Set<string>(["strength", "tp", "agility", "mp", "resistance", "wisdom"])
+
+/**
+ * Entraves que les plans des ennemis sur ma case finale posent sur moi pendant leur phase (fiche 143 : hache ennemie, 1 PM par coup) : features
+ * d'entrave de l'arme (une par tir si cumulable, sinon une) et des puces de chaque plan (`EnemyPart.weapon`, `chips`) qui m'atteignent
+ * (`reachesTarget`, moi invocation : `summoned`), valeur moyenne à la magie de son lanceur (sans critique : la carte n'en compte pas), × 0,8 (il
+ * tire, `HIT_LOSS_FRACTION`) ; PM et PT arrondis. Ennemis de `gone` (morts, tués par mon tour) : rien. `Buff` de mes tours suivants, pour sa durée
+ * (moteur : elle perd un tour au début du tour de son lanceur, après mon tour suivant : T tours d'entrave, mes T prochains tours).
+ */
+export function enemyShacklesOn(
+	parts: ReadonlyArray<{ readonly enemyId: number; readonly weapon?: Weapon | null; readonly weaponShots?: number; readonly chips?: readonly Chip[] }>,
+	enemies: readonly SimEnemy[], gone: readonly number[], summoned: boolean
+): Buff[] {
+	const totals = new Map<string, { stat: Buff["stat"]; turns: number; value: number }>()
+	for (const part of parts) {
+		if (gone.includes(part.enemyId)) continue
+		const casts = new Map<Weapon | Chip, number>()
+		if (part.weapon !== undefined && part.weapon !== null && (part.weaponShots ?? 0) > 0) casts.set(part.weapon, part.weaponShots!)
+		for (const chip of part.chips ?? []) casts.set(chip, (casts.get(chip) ?? 0) + 1)
+		if (casts.size === 0) continue
+		const magic = enemies.find((enemy) => enemy.enemy.id === part.enemyId)?.enemy.magic ?? 0
+		for (const [item, count] of casts) {
+			for (const feature of item.features ?? []) {
+				if (!isShackleType(feature.type) || feature.turns === 0 || !reachesTarget(feature, summoned)) continue
+				const line = statEffectOf(feature.type)!
+				if (!BUFF_STATS.has(line.stat)) continue
+				const value = castValueOf(feature, scaleFactorOf(line, { magic }), 0) * (featureStacks(feature) ? count : 1)
+				const turns = Number.isFinite(feature.turns) && feature.turns > 0 ? feature.turns : Number.POSITIVE_INFINITY
+				const key = `${line.stat}:${turns}`
+				const total = totals.get(key)
+				if (total === undefined) totals.set(key, { stat: line.stat as Buff["stat"], turns, value })
+				else total.value += value
+			}
+		}
+	}
+	const buffs: Buff[] = []
+	for (const { stat, turns, value } of totals.values()) {
+		const expected = HIT_LOSS_FRACTION * value
+		const lost = stat === "mp" || stat === "tp" ? Math.round(expected) : expected
+		if (lost > 0) buffs.push({ stat, value: -lost, turns })
+	}
+	return buffs
+}
+
+/**
+ * Part de mes boucliers qui reste pendant la phase `phase` (fiche 143) : pour chaque ennemi vivant de `enemies` dont la réduction d'effets est
+ * prête à cette phase (`debuffers`), × (1 − chance de lancer × réduction) (`debuffKeepOf`). Undefined : 1 (aucune).
+ */
+export function debuffAt(
+	debuffers: ReadonlyArray<{ readonly id: number; readonly reduction: number; readonly ready: number }> | undefined, enemies: readonly SimEnemy[], phase: number
+): number | undefined {
+	if (debuffers === undefined || debuffers.length === 0) return undefined
+	let keep = 1
+	for (const debuffer of debuffers) {
+		if (debuffer.ready > phase) continue
+		if (enemies.some((enemy) => enemy.enemy.id === debuffer.id && enemy.life > 0)) keep *= debuffKeepOf(debuffer.reduction)
+	}
+	return keep === 1 ? undefined : keep
 }
 
 /** Ennemis d'une phase adverse, par ennemis de l'état puis par entraves posées (clé) : le même tableau pour toutes les étapes qui posent les mêmes. */

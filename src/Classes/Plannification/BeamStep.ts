@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -237,6 +237,8 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		}
 		heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal)
 		for (const shield of active) { absolute += shield.absolute; relative += shield.relative }
+		// Réduction d'effets ennemie prête à la phase (fiche 143, comme `factsOf`) : mes boucliers, lancés compris, valent `debuff` en espérance.
+		if (state.debuff !== undefined) { absolute *= state.debuff; relative *= state.debuff }
 		relative = Math.min(100, relative)
 	}
 	// Effets de mes tirs sur moi (`BookItem.onMe`, après mon soin et sous mes boucliers du tour) : dégâts sûrs (`TurnOutcome.self`) et

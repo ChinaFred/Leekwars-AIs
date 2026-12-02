@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { ChestView } from "./ChestDanger.js"
 import { EnemyProfile } from "./EnemyProfile.js"
 import { sideOf } from "./Targets.js"
@@ -184,6 +184,15 @@ export function nextTurnStats(entity: Entity): NextTurnStats {
 		else if (isPowerBoostType(effect.type)) power -= effect.value
 	}
 	return { tp: Math.max(0, tp), mp: Math.max(0, mp), strength, power }
+}
+
+/**
+ * Première phase adverse (0 : son prochain tour) où la puce de `enemy` est prête (fiche 143) : recharge lue (`currentCooldownOf`, 30 opérations ;
+ * lue hors de son tour, ≤ 1 : prête à son prochain tour) moins 1, au moins 0 ; sinon la mémoire (prête au prochain tour : 0, sinon 1).
+ */
+export function readyPhaseOf(chip: Chip, enemy: Entity, profile: EnemyProfile): number {
+	const left = typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(enemy) : undefined
+	return typeof left === "number" && Number.isFinite(left) ? Math.max(0, left - 1) : profile.isChipReadyNextTurn(chip) ? 0 : 1
 }
 
 /**

@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { CRITICAL_FACTOR } from "./ItemCare.js"
+import { featureReaches, reachesTarget, selfBits } from "./ItemReach.js"
 
 /**
  * Effets de caractéristique sur la durée (fiche 143) : la table « type d'effet → caractéristique, signe, échelle » du moteur
@@ -95,4 +96,57 @@ export function scaleFactorOf(effect: StatEffect, caster: { readonly magic?: num
 	return effect.scale === "magic" ? 1 + Math.max(0, read(caster.magic)) / 100
 		: effect.scale === "science" ? 1 + read(caster.science) / 100
 		: effect.scale === "resistance" ? 1 + read(caster.resistance) / 100 : 1
+}
+
+/**
+ * Chance qu'un ennemi lance sa réduction d'effets (libération) sur mon camp, à une phase où elle est prête et où mon camp porte un effet
+ * réductible. Mesurée sur l'archive (882 combats, fiche 143, `debuff143.py`) : 9 lancers sur mon camp en 310 tours prêts (2,9 %), 0 en 98
+ * tours sans effet à réduire, 2 sur son propre camp. Paramètre du modèle, pas un seuil.
+ */
+export const DEBUFF_CAST_CHANCE = 9 / 310
+
+/** Chance qu'un ennemi empoisonné lance son antidote à une phase où il est prêt (archive : 5 lancers en 14 tours prêts empoisonné, 36 %). */
+export const ANTIDOTE_CAST_CHANCE = 5 / 14
+
+/**
+ * Puces d'effet d'un ennemi lues par le livre (fiche 143) : antidote (`ANTIDOTE` sur lui : il retire ses poisons, `Entity.clearPoisons`) et
+ * réduction d'effets (`DEBUFF`, `TOTAL_DEBUFF` qui m'atteint : mes effets × (1 − valeur / 100), `Entity.reduceEffects`), chacune avec la
+ * première phase adverse où elle est prête (0 : son prochain tour ; Infinity : jamais).
+ */
+export interface EffectChips {
+	readonly antidote?: number
+	readonly debuff?: { readonly reduction: number; readonly ready: number }
+	/** Une de ses armes ou puces m'entrave (`SHACKLE_*` qui m'atteint) : ses plans sur ma case sont lus pour mes tours suivants. */
+	readonly shackles?: true
+}
+
+/**
+ * Puces d'effet de `chips` (`EffectChips`) d'un ennemi (invocation : `summoned`) face à moi (invocation : `mine`) ; `readyPhase` : première phase
+ * où la puce est prête (`ThreatInputs.readyPhaseOf`). Réduction moyenne (valeur1 + valeur2 / 2) / 100, au plus 1 ; la plus forte, puis la plus
+ * tôt prête. Entraves : celles de ses puces et de ses armes (`weapons`). Réduction d'effets d'une arme (sabre du désert) : non lue (la chance
+ * mesurée est celle d'une puce). Null : aucune.
+ */
+export function effectChipsOf(
+	chips: readonly Chip[], readyPhase: (chip: Chip) => number, summoned = false, mine = false, weapons: readonly Weapon[] = []
+): EffectChips | null {
+	let antidote = Number.POSITIVE_INFINITY
+	let debuff: { reduction: number; ready: number } | null = null
+	const shackles = [...chips, ...weapons].some((item) => (item.features ?? []).some((feature) => isShackleType(feature.type) && reachesTarget(feature, mine)))
+	for (const chip of chips) {
+		for (const feature of chip.features ?? []) {
+			if (feature.type === ANTIDOTE_ID && featureReaches(feature, selfBits(summoned))) antidote = Math.min(antidote, readyPhase(chip))
+			if ((feature.type === DEBUFF_ID || feature.type === TOTAL_DEBUFF_ID) && reachesTarget(feature, mine)) {
+				const reduction = Math.min(1, Math.max(0, (feature.minValue + feature.maxValue) / 2 / 100))
+				const ready = readyPhase(chip)
+				if (reduction > 0 && (debuff === null || reduction > debuff.reduction || (reduction === debuff.reduction && ready < debuff.ready))) debuff = { reduction, ready }
+			}
+		}
+	}
+	if (!Number.isFinite(antidote) && debuff === null && !shackles) return null
+	return { ...(Number.isFinite(antidote) ? { antidote } : {}), ...(debuff === null ? {} : { debuff }), ...(shackles ? { shackles: true } : {}) }
+}
+
+/** Part de mes effets qui reste, en espérance, après la réduction d'effets d'un ennemi prête (`reduction`, lancée avec la chance `chance`). */
+export function debuffKeepOf(reduction: number, chance = DEBUFF_CAST_CHANCE): number {
+	return 1 - Math.min(1, Math.max(0, chance)) * Math.min(1, Math.max(0, reduction))
 }

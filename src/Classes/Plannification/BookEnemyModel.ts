@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
@@ -287,7 +287,10 @@ export function weakenedPartOf(entry: KnownDanger, part: EnemyPart, enemy: WeakE
 		const plan = source.withFewerTp(read, enemy.tp)
 		if (plan !== null) {
 			const { hits: _hits, later: _later, ...rest } = read
-			read = plan.damage > 0 ? { ...rest, damage: plan.damage, ...(plan.hits === undefined ? {} : { hits: plan.hits }), ...(plan.later === undefined ? {} : { later: plan.later }) } : null
+			read = plan.damage > 0 ? {
+				...rest, damage: plan.damage, weapon: plan.weapon, weaponShots: plan.weaponShots, chips: plan.chips,
+				...(plan.hits === undefined ? {} : { hits: plan.hits }), ...(plan.later === undefined ? {} : { later: plan.later })
+			} : null
 		}
 	}
 	if (read !== null && (enemy.strength > 0 || enemy.magic > 0)) {

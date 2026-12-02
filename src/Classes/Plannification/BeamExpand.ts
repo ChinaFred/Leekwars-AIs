@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -139,7 +139,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	/** Lecture sur l'ennemi `enemyIdx` qui me blesse (`hurtsMe`) ou dont un item de zone touche une entité amie (`harmful`). */
 	const harms = (combo: Combo, enemyIdx: number): boolean => (hurting !== 0 && hurtsMe(env, combo)) || castsAny(combo, harmful[enemyIdx]!)
 	// Items qui entravent leur cible (fiche 143, `BookItem.shackles`) : le danger de la phase adverse dépend du combo, noté par son étape (`stepOf`).
-	const binds = (combo: Combo): boolean => book.shackling !== 0 && castsAny(combo, book.shackling)
+	const binding = book.shackling
+	const binds = (combo: Combo): boolean => castsAny(combo, binding)
 	/**
 	 * Combos de rechange d'une lecture qui me blesse ou touche une entité amie : la table donne le plus de dégâts, le score retire ce que je
 	 * m'inflige et ce que je leur inflige (et un tour où mes tirs me tuent est mortel). Sont aussi examinés : les combos qui blessent à moins de
@@ -360,7 +361,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					} else if (played && (read.won || read.damage === 0)) {
 						noteDirect(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
-					} else if (wounds || (shot && binds(read.combo))) {
+					} else if (wounds || (binding !== 0 && shot && binds(read.combo))) {
 						noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
 					} else {
@@ -529,7 +530,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							if (followGroup.stay === null || betterStep(step, followGroup.stay) < 0) followGroup.stay = step
 							continue
 						}
-						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || binds(followRead.combo) || binds(follow.combo)
+						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo)))
 						if (harmed || (played && (followRead.won || followRead.damage === 0))) {
 							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view ??= viewOf(cell, danger, nearest, progress),
 								followGroup.name)
