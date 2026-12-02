@@ -58,6 +58,15 @@ test("Alcoleek, Psykedeleek and GrosPoivreau tell their own stories, whatever th
 	for (const lines of [SPEECH_ALCOLEEK_LIFE, SPEECH_PSYKEDELEEK_LIFE, SPEECH_GROSPOIVREAU_LIFE]) assert.equal(lines.length, 24)
 })
 
+// Noms réels des poireaux sur le site (combats archivés) : « AIcoleek » et « PsyKeDiLeek », pas Alcoleek / Psykedeleek. Échoue si
+// l'un de ces noms retombe sur le récit de Kassbi.
+test("the real site names AIcoleek and PsyKeDiLeek tell their own stories", () => {
+	assert.equal(lifeLinesOf("AIcoleek"), SPEECH_ALCOLEEK_LIFE)
+	assert.equal(lifeLinesOf("PsyKeDiLeek"), SPEECH_PSYKEDELEEK_LIFE)
+	assert.deepEqual(play(alcoleek, 12, "AIcoleek").said, SPEECH_ALCOLEEK_LIFE.slice(0, 2))
+	assert.deepEqual(play(psykedeleek, 13, "PsyKeDiLeek").said, SPEECH_PSYKEDELEEK_LIFE.slice(0, 2))
+})
+
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 
 /** Puce de soin (effet HEAL = 2) : 25 à 35 PV (30 en moyenne), 3 PT, portée 0 à 4 ; `useChip` rend 30 PV (action `heal:#id`). */

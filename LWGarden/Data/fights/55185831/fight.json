@@ -1,0 +1,495 @@
+{
+ "id": 55185831,
+ "date": 1796164406,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 69058,
+   "name": "PsyKeDiLeek",
+   "level": 14,
+   "talent": 173,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 5968,
+   "name": "davinc125",
+   "level": 14,
+   "talent": 61,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 5791,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "5791": {
+   "id": 5791,
+   "name": "titou",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 3,
+  "win": 1,
+  "season": "christmas",
+  "leeks1": [
+   {
+    "id": 69058,
+    "name": "PsyKeDiLeek",
+    "dead": false,
+    "tb": 126,
+    "td": 78,
+    "resources": {},
+    "talent": 151,
+    "talent_gain": 2,
+    "xp": 104,
+    "cur_xp": 5299,
+    "next_xp": 5747,
+    "prev_xp": 4948,
+    "level": 14,
+    "money": 298,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 5968,
+    "name": "davinc125",
+    "dead": true,
+    "td": -10,
+    "resources": {},
+    "talent": 63,
+    "talent_gain": -2,
+    "xp": 24,
+    "cur_xp": 5716,
+    "next_xp": 5747,
+    "prev_xp": 4948,
+    "level": 14,
+    "money": 72,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   3,
+   11
+  ],
+  "flags2": [
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 1430089415,
+ "team1_name": "PsyKeDiLeek",
+ "team2_name": "davinc125",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 0,
+    "level": 14,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 139,
+    "strength": 20,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 60,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "PsyKeDiLeek",
+    "cellPos": 248,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      38,
+      37
+     ],
+     "chips": [
+      1,
+      2,
+      7,
+      8,
+      15,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 1,
+    "level": 14,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 139,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "davinc125",
+    "cellPos": 293,
+    "farmer": 5791,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "10": 1,
+    "18": 1,
+    "22": 1,
+    "30": 1,
+    "38": 1,
+    "39": 2,
+    "44": 2,
+    "47": 2,
+    "86": 1,
+    "92": 2,
+    "118": 2,
+    "123": 1,
+    "128": 1,
+    "134": 1,
+    "137": 2,
+    "141": 1,
+    "158": 2,
+    "161": 2,
+    "166": 2,
+    "174": 1,
+    "199": 1,
+    "212": 1,
+    "232": 1,
+    "239": 1,
+    "245": 1,
+    "246": 2,
+    "252": 2,
+    "259": 2,
+    "267": 2,
+    "295": 1,
+    "298": 2,
+    "327": 2,
+    "332": 1,
+    "335": 2,
+    "336": 1,
+    "338": 2,
+    "357": 2,
+    "368": 2,
+    "389": 1,
+    "394": 1,
+    "411": 1,
+    "421": 1,
+    "424": 2,
+    "432": 2,
+    "436": 1,
+    "440": 2,
+    "444": 1,
+    "453": 1,
+    "460": 2,
+    "466": 1,
+    "484": 1,
+    "493": 2,
+    "500": 1,
+    "505": 1,
+    "518": 2,
+    "538": 1,
+    "543": 2,
+    "549": 1,
+    "550": 1,
+    "554": 1,
+    "576": 2,
+    "579": 1,
+    "586": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    233,
+    [
+     231,
+     214,
+     197,
+     215,
+     233
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Bienvenue parmi nous."
+   ],
+   [
+    203,
+    "Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    309,
+    [
+     310,
+     292,
+     309
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    234,
+    [
+     216,
+     234
+    ]
+   ],
+   [
+    12,
+    24,
+    234,
+    1
+   ],
+   [
+    302,
+    8,
+    0,
+    0,
+    0,
+    38,
+    88,
+    2
+   ],
+   [
+    203,
+    "Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo."
+   ],
+   [
+    203,
+    "J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    290,
+    [
+     326,
+     308,
+     290
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    182,
+    [
+     217,
+     200,
+     182
+    ]
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    12,
+    13,
+    290,
+    1
+   ],
+   [
+    101,
+    1,
+    80,
+    4
+   ],
+   [
+    16,
+    290,
+    1
+   ],
+   [
+    101,
+    1,
+    30,
+    2
+   ],
+   [
+    101,
+    1,
+    29,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    10,
+    0,
+    165,
+    [
+     165
+    ]
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ]
+  ],
+  "dead": {
+   "69058": false,
+   "5968": true
+  },
+  "ops": {
+   "0": 2910815,
+   "1": 11322
+  }
+ }
+}

@@ -1,0 +1,779 @@
+{
+ "17875": {
+  "11": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : e5a40ce — Les poireaux AIcoleek et PsyKeDiLeek disent leur propre récit de fin de tour au lieu de celui de Kassbi."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified hellaynea (#1) lvl 75, 526 HP, 1 weapons, 5 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] hellaynea observed: broadsword, shield, helmet"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:66 (6 MP), enemy#1:37 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 66/66 cells, danger max 127.7 min 0.0, safest (-10,-1), 1 armed enemies, 24 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2466, reachable 15168, threat 52779"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: hellaynea #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: hellaynea #1 89/0 > 89/0 > 51/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9305 work units, 4 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 44511, beam 2142221 (units are not ops), levels 1:1n/285278 (cand 135938, retreat 3011, support 5530, rest 140799, LoS 0) 2:6n/1057056 (cand 516009, retreat 185856, support 169514, rest 185677, LoS 71) 3:5n/792657 (cand 468468, retreat 101207, support 156374, rest 66608, LoS 54), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 148.1: [127>127 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3] [42>59 stalactite boost:protein dmg 218.9 heal 0.0 danger 79.80000000000001 s 198.3] [24>24 laser+spark dmg 196.5 heal 0.0 danger 159.60000000000002 s 69.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 146.4: [127>127 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3] [42>59 stalactite boost:protein dmg 218.9 heal 0.0 danger 79.80000000000001 s 198.3] [24>24 laser support:wall dmg 188.7 heal 0.0 danger 159.60000000000002 s 65.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 137.9: [127>127 - dmg 0.0 heal 0.0 danger 0 s 1.3] [42>59 stalactite boost:protein dmg 218.9 heal 0.0 danger 79.80000000000001 s 178.7] [24>24 laser support:helmet dmg 188.7 heal 0.0 danger 159.60000000000002 s 73.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 136.3: [127>127 - dmg 0.0 heal 0.0 danger 0 s 1.3] [42>59 stalactite boost:protein dmg 218.9 heal 0.0 danger 79.80000000000001 s 178.7] [24>24 laser+spark dmg 196.5 heal 0.0 danger 159.60000000000002 s 69.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 132.8: [127>127 - boost:protein dmg 0.0 heal 0.0 danger 0 s 1.3] [42>59 stalactite support:helmet dmg 218.9 heal 0.0 danger 79.80000000000001 s 198.3] [24>24 laser support:wall dmg 142.8 heal 0.0 danger 159.60000000000002 s 31.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [127>127 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 127: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2195879, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-11}},\"origin\":{\"x\":-10,\"y\":-1},\"shotCell\":{\"x\":-9,\"y\":-1},\"destination\":{\"x\":-9,\"y\":-1},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":6,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":148.09676142297872,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":-1},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-9,\"y\":-1},\"mpCost\":1}}"
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-9,\"y\":-1},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "15": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 7 → 6, result true) source plan: first weapon of the best sequence over 2 later turn(s)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 4/10 MP 1/6 dealt 0 taken 0 passive 0 | move:1:-; helmet:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Hé, par là!\""
+   ]
+  ],
+  "16": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2301131/20000000 (11.5%)"
+   ]
+  ],
+  "27": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] hellaynea stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:64 (6 MP), enemy#1:50 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 64/64 cells, danger max 244.7 min 0.0, safest (-14,-1), 1 armed enemies, 52 pairs, 6 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1807, reachable 16307, threat 115781"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 59: predicted 79.8, actual 127.7, error +47.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: hellaynea #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: hellaynea #1 89/0 > 51/0 > 38/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9982 work units, 6 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 23111, beam 2338166 (units are not ops), levels 1:1n/306745 (cand 181235, retreat 13032, support 4882, rest 107596, LoS 15) 2:6n/1341038 (cand 621503, retreat 279494, support 172880, rest 267161, LoS 87) 3:5n/684479 (cand 375643, retreat 72060, support 172717, rest 64059, LoS 43), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 242.4: [24>24 stalactite boost:protein dmg 218.9 heal 0.0 danger 127.68 s 186.8] [6>4 laser+spark dmg 196.5 heal 0.0 danger 79.80000000000001 s 109.8 keep #1 0.38:-6.3] [39>39 laser support:helmet dmg 155.8 heal 0.0 danger 159.60000000000002 s 40.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 241.7: [24>24 stalactite boost:protein dmg 218.9 heal 0.0 danger 127.68 s 186.8] [6>4 laser support:wall dmg 188.7 heal 0.0 danger 79.80000000000001 s 103.8 keep #1 0.38:-6.3] [39>39 laser support:helmet dmg 155.8 heal 0.0 danger 159.60000000000002 s 44.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 241.2: [24>24 stalactite boost:protein dmg 218.9 heal 0.0 danger 127.68 s 186.8] [6>4 laser+spark dmg 196.5 heal 0.0 danger 79.80000000000001 s 109.8 keep #1 0.38:-6.3] [39>39 laser+spark dmg 164.4 heal 0.0 danger 159.60000000000002 s 37.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 240.4: [24>24 stalactite boost:protein dmg 218.9 heal 0.0 danger 127.68 s 186.8] [6>4 laser support:wall dmg 188.7 heal 0.0 danger 79.80000000000001 s 103.8 keep #1 0.38:-6.3] [39>39 laser+spark dmg 164.4 heal 0.0 danger 159.60000000000002 s 41.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 233.5: [24>24 stalactite boost:protein dmg 218.9 heal 0.0 danger 127.68 s 186.8] [6>4 laser+spark dmg 196.5 heal 0.0 danger 79.80000000000001 s 109.8 keep #1 0.38:-6.3] [19>19 magnum support:helmet dmg 85.5 heal 0.0 danger 79.80000000000001 s 18.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [24>24 stalactite boost:protein dmg 218.9 heal 0.0 danger 127.68 s 186.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 24: hellaynea #1 leek 127.7; danger 127.7, exposed 63.7, loss 32.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2371497, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-6}},\"origin\":{\"x\":-9,\"y\":-1},\"shotCell\":{\"x\":-10,\"y\":-6},\"destination\":{\"x\":-10,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":218.85000000000002,\"danger\":127.68,\"score\":242.44858557843577,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-9,\"y\":-1},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-10,\"y\":-6},\"mpCost\":6}}"
+   ]
+  ],
+  "28": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-10,\"y\":-6},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-10,\"y\":-6},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "32": [
+   [
+    0,
+    1,
+    "[History] T2 TP 9/10 MP 6/6 dealt 209 taken 0 passive 0 | move:6:-; protein:1:-; stalactite:1:209"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2533097/20000000 (12.7%)"
+   ]
+  ],
+  "49": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] hellaynea stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 0), advance 5.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); hellaynea #1 announced 63.7 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:37 (6 MP), enemy#1:39 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 37/37 cells, danger max 244.7 min 127.7, safest (-13,-4), 1 armed enemies, 37 pairs, 29 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2336, reachable 11348, threat 88136"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 4: predicted 79.8, actual 127.7, error +47.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: hellaynea #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: hellaynea #1 51/0 > 38/0 > 89/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 8362 work units, 7 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 20205, beam 1875598 (units are not ops), levels 1:1n/109054 (cand 49524, retreat 17621, support 4725, rest 37184, LoS 37) 2:5n/773102 (cand 398570, retreat 79575, support 199390, rest 95567, LoS 103) 3:5n/986992 (cand 527896, retreat 141427, support 231913, rest 85756, LoS 89), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 227.4: [6>4 laser support:wall dmg 185.6 heal 0.0 danger 127.68 s 136.5] [39>39 laser support:helmet dmg 155.8 heal 0.0 danger 159.60000000000002 s 57.3] [147>147 stalactite dmg 140.6 heal 0.0 danger 79.80000000000001 s 141.1 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 227.4: [6>4 laser support:wall dmg 185.6 heal 0.0 danger 127.68 s 136.5] [39>39 laser support:helmet dmg 155.8 heal 0.0 danger 159.60000000000002 s 57.3] [147>147 stalactite support:bandage dmg 140.6 heal 0.0 danger 79.80000000000001 s 141.1 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 227.4: [6>4 laser support:wall dmg 185.6 heal 0.0 danger 127.68 s 136.5] [39>39 laser support:helmet dmg 155.8 heal 0.0 danger 159.60000000000002 s 57.3] [147>147 stalactite boost:protein dmg 140.6 heal 0.0 danger 79.80000000000001 s 141.1 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 227.4: [6>4 laser+spark dmg 192.9 heal 0.0 danger 127.68 s 141.5] [19>19 magnum support:helmet dmg 85.5 heal 0.0 danger 79.80000000000001 s 22.6] [19>19 stalactite boost:protein dmg 203.6 heal 0.0 danger 159.60000000000002 s 180.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 226.2: [6>4 laser+spark dmg 192.9 heal 0.0 danger 127.68 s 141.5] [39>39 laser support:helmet dmg 155.8 heal 0.0 danger 159.60000000000002 s 54.5] [147>147 stalactite dmg 133.3 heal 0.0 danger 79.80000000000001 s 130.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [6>4 laser+spark dmg 192.9 heal 0.0 danger 127.68 s 141.5] reason: chain total 227.4 < 227.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [6>4 laser support:wall dmg 185.6 heal 0.0 danger 127.68 s 136.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 4: hellaynea #1 leek 127.7; danger 127.7, exposed 121.9, loss 49.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1906271, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-8,\"y\":-6}},\"origin\":{\"x\":-10,\"y\":-6},\"shotCell\":{\"x\":-11,\"y\":-6},\"destination\":{\"x\":-13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":4},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"wall\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":185.64000000000004,\"danger\":127.68,\"score\":227.37920953152002,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":-6},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-11,\"y\":-6},\"mpCost\":1}}"
+   ]
+  ],
+  "50": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-11,\"y\":-6},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"wall\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-11,\"y\":-6},\"tp\":7,\"mp\":5,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "54": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-11,\"y\":-6},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":-13,\"y\":-4},\"mpCost\":4}}"
+   ]
+  ],
+  "55": [
+   [
+    0,
+    1,
+    "[History] T3 TP 9/10 MP 5/6 dealt 194 taken 0 passive 0 | move:1:-; wall:1:-; laser:1:194; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "56": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2033214/20000000 (10.2%)"
+   ]
+  ],
+  "72": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] hellaynea stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 2, shield 1), advance 5.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); hellaynea #1 announced 121.3 share 0.0 fraction 0.336"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:42 (6 MP), enemy#1:37 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 42/42 cells, danger max 244.7 min 127.7, safest (-15,-1), 1 armed enemies, 42 pairs, 35 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2443, reachable 11719, threat 95117"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 39: predicted 159.6, actual 244.7, error +85.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: hellaynea #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: hellaynea #1 38/0 > 89/0 > 51/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 3714 work units, 7 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 20662, beam 849889 (units are not ops), levels 1:1n/102360 (cand 47154, retreat 16111, support 3107, rest 35988, LoS 42) 2:5n/742882 (cand 381093, retreat 111501, support 165930, rest 84358, LoS 78) 3:5n/229 (cand 0, retreat 0, support 0, rest 229, LoS 0), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 193.8: [4>19 laser support:helmet dmg 155.8 heal 0.0 danger 127.68 s 136.0] [19>19 stalactite dmg 110.7 heal 0.0 danger 159.60000000000002 s 96.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 193.8: [4>19 laser support:helmet dmg 155.8 heal 0.0 danger 127.68 s 136.0] [19>19 stalactite support:bandage dmg 110.7 heal 0.0 danger 159.60000000000002 s 96.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 193.8: [4>19 laser support:helmet dmg 155.8 heal 0.0 danger 127.68 s 136.0] [19>19 stalactite boost:protein dmg 110.7 heal 0.0 danger 159.60000000000002 s 96.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 186.8: [19>19 magnum support:helmet dmg 85.5 heal 0.0 danger 127.68 s 65.7] [19>19 stalactite boost:protein dmg 181.0 heal 0.0 danger 159.60000000000002 s 201.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 173.7: [4>19 laser+spark dmg 164.4 heal 0.0 danger 127.68 s 123.6] [19>19 stalactite dmg 102.1 heal 0.0 danger 159.60000000000002 s 83.5 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [4>19 laser+spark dmg 164.4 heal 0.0 danger 127.68 s 123.6] reason: chain total 173.7 < 193.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [4>19 laser support:helmet dmg 155.8 heal 0.0 danger 127.68 s 136.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 19: hellaynea #1 leek 127.7; danger 127.7, exposed 58.9, loss 19.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 879249, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-11,\"y\":-4}},\"origin\":{\"x\":-13,\"y\":-4},\"shotCell\":{\"x\":-13,\"y\":-4},\"destination\":{\"x\":-15,\"y\":-1},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":0,\"after\":5},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":155.8,\"danger\":127.68,\"score\":193.815366208,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "74": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-13,\"y\":-4},\"tp\":7,\"mp\":6,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "76": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-13,\"y\":-4},\"tp\":1,\"mp\":6,\"details\":{\"to\":{\"x\":-15,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "77": [
+   [
+    0,
+    1,
+    "[History] T4 TP 9/10 MP 5/6 dealt 172 taken 0 passive 0 | helmet:1:-; laser:1:172; move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "78": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1012494/20000000 (5.1%)"
+   ]
+  ],
+  "95": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] hellaynea stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 3, shield 2), advance 5.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); hellaynea #1 announced 57.3 share 0.0 fraction 0.288"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:35 (6 MP), enemy#1:45 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 35/35 cells, danger max 244.7 min 244.7, safest (-15,-1), 1 armed enemies, 35 pairs, 35 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2552, reachable 12192, threat 93073"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 19: predicted 159.6, actual 244.7, error +85.1 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: hellaynea #1 46.5 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: hellaynea #1 89/0 > 51/0 > 89/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 490 work units, 7 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 19995, beam 156046 (units are not ops), levels 1:1n/154175 (cand 78526, retreat 20601, support 1139, rest 53909, LoS 35), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 171.0: [19>19 stalactite boost:protein dmg 114.0 heal 0.0 danger 244.72000000000003 s 171.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 171.0: [1>1 stalactite boost:protein dmg 114.0 heal 0.0 danger 244.72000000000003 s 171.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 171.0: [19>19 stalactite dmg 114.0 heal 0.0 danger 244.72000000000003 s 171.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 24.7: [37>37 magnum boost:protein dmg 63.8 heal 0.0 danger 244.72000000000003 s 7.2] beyond 17.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -22.1: [37>37 magnum dmg 34.5 heal 0.0 danger 244.72000000000003 s -22.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [19>19 stalactite boost:protein dmg 114.0 heal 0.0 danger 244.72000000000003 s 171.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 19: hellaynea #1 leek 244.7; danger 244.7, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 182825, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-13,\"y\":-1}},\"origin\":{\"x\":-15,\"y\":-1},\"shotCell\":{\"x\":-15,\"y\":-1},\"destination\":{\"x\":-15,\"y\":-1},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":114,\"danger\":244.72000000000003,\"score\":171,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-15,\"y\":-1},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "97": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-15,\"y\":-1},\"tp\":7,\"mp\":6,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "102": [
+   [
+    0,
+    1,
+    "[History] T5 TP 9/10 MP 0/6 dealt 114 taken 0 passive 0 | protein:1:-; stalactite:1:114"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "103": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 308047/20000000 (1.5%)"
+   ]
+  ]
+ }
+}

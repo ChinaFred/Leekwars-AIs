@@ -1,0 +1,648 @@
+{
+ "17875": {
+  "5": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : locale (non déployée)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified DragonRising (#1) lvl 73, 844 HP, 2 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DragonRising observed: magnum"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:47 (6 MP), enemy#1:41 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 47/47 cells, danger max 127.7 min 0.0, safest (2,11), 1 armed enemies, 1 pairs, 1 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1582, reachable 13020, threat 31522"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DragonRising #1 104.8 for 7.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9775 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 41394, beam 2332588 (units are not ops), levels 1:1n/270688 (cand 170856, retreat 278, support 5470, rest 94084, LoS 0) 2:6n/1179416 (cand 490337, retreat 364499, support 214817, rest 109763, LoS 10) 3:5n/872166 (cand 517951, retreat 106183, support 180949, rest 67083, LoS 65), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.6: [441>441 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [373>373 spark+stalactite dmg 364.3 heal 0.0 danger 77.805 s 336.9] [373>373 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 95.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 239.5: [441>441 - boost:protein dmg 0.0 heal 0.0 danger 0 s 6.3] [373>373 spark+stalactite dmg 364.3 heal 0.0 danger 77.805 s 325.1] [373>373 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 95.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 235.4: [441>441 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [373>373 stalactite boost:protein dmg 307.8 heal 0.0 danger 77.805 s 280.5] [373>373 laser+spark dmg 296.1 heal 0.0 danger 77.805 s 152.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 229.0: [441>441 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [373>373 spark+stalactite dmg 364.3 heal 0.0 danger 77.805 s 336.9] [373>373 laser support:wall dmg 193.8 heal 0.0 danger 77.805 s 51.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 228.3: [441>441 - dmg 0.0 heal 0.0 danger 0 s 6.3] [373>373 stalactite boost:protein dmg 307.8 heal 0.0 danger 77.805 s 268.7] [373>373 laser+spark dmg 296.1 heal 0.0 danger 77.805 s 152.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [441>441 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 441: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2381886, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":-7}},\"origin\":{\"x\":2,\"y\":11},\"shotCell\":{\"x\":-1,\"y\":9},\"destination\":{\"x\":-1,\"y\":9},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":246.55210183,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":11},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":9},\"mpCost\":5}}"
+   ]
+  ],
+  "6": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-1,\"y\":9},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "8": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-1,\"y\":9},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "11": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 4 → 3, result true) source plan: first weapon of the best sequence over 2 later turn(s)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 7/10 MP 5/6 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; helmet:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"On se retrouve enfin.\""
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2470188/20000000 (12.4%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15823240/320000000 (4.9%)"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DragonRising stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 5.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:58 (6 MP), enemy#1:49 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 58/58 cells, danger max 210.1 min 0.0, safest (4,9), 1 armed enemies, 189 pairs, 189 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1424, reachable 15699, threat 151635"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 373: predicted 77.8, actual 210.1, error +132.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DragonRising #1 104.8 for 7.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11013 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 20884, beam 2407957 (units are not ops), levels 1:1n/245478 (cand 167026, retreat 13289, support 5781, rest 59382, LoS 8) 2:5n/807754 (cand 504457, retreat 99743, support 125664, rest 77890, LoS 59) 3:5n/1346119 (cand 645708, retreat 189439, support 365656, rest 145316, LoS 189), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 444.6: [373>355 spark+stalactite dmg 362.7 heal 0.0 danger 127.68 s 330.6] [373>373 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 95.5] [390>390 laser boost:protein dmg 239.7 heal 0.0 danger 77.805 s 95.8] beyond 18.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 426.1: [373>355 spark+stalactite dmg 362.7 heal 0.0 danger 127.68 s 330.6] [373>373 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 95.5] [390>390 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 95.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 419.0: [373>355 spark+stalactite dmg 362.7 heal 0.0 danger 127.68 s 330.6] [373>373 laser support:wall dmg 193.8 heal 0.0 danger 77.805 s 51.6] [390>390 laser boost:protein dmg 239.7 heal 0.0 danger 77.805 s 97.5] beyond 18.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 412.6: [373>355 spark+stalactite dmg 362.7 heal 0.0 danger 127.68 s 330.6] [373>373 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 95.5] [390>390 laser support:helmet dmg 193.8 heal 0.0 danger 77.805 s 61.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 409.8: [407>442 laser+spark dmg 294.8 heal 0.0 danger 127.68 s 262.8] [424>424 spark+stalactite dmg 294.5 heal 0.0 danger 77.805 s 150.6] [441>441 laser boost:protein dmg 239.7 heal 0.0 danger 77.805 s 95.8] beyond 18.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [373>355 spark+stalactite dmg 362.7 heal 0.0 danger 127.68 s 330.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 355: DragonRising #1 leek 127.7; danger 127.7, exposed 63.7, loss 32.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2437116, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":-2}},\"origin\":{\"x\":-1,\"y\":9},\"shotCell\":{\"x\":-1,\"y\":5},\"destination\":{\"x\":-2,\"y\":5},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":4,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":362.7,\"danger\":127.68,\"score\":444.58456367,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":9},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":5},\"mpCost\":4}}"
+   ]
+  ],
+  "21": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":5},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "23": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":5},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":5},\"tp\":1,\"mp\":2,\"details\":{\"to\":{\"x\":-2,\"y\":5},\"mpCost\":1}}"
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "[History] T2 TP 9/10 MP 5/6 dealt 364 taken 0 passive 0 | move:4:-; spark:1:54; stalactite:1:310; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "27": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2629492/20000000 (13.1%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15937480/320000000 (5.0%)"
+   ]
+  ],
+  "36": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DragonRising stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 5.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); DragonRising #1 announced 63.7 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:47 (6 MP), enemy#1:44 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 47/47 cells, danger max 210.1 min 210.1, safest (-2,5), 1 armed enemies, 201 pairs, 228 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1879, reachable 12977, threat 173986"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 373: predicted 77.8, actual 210.1, error +132.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DragonRising #1 104.8 for 7.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9784 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 19625, beam 2230326 (units are not ops), levels 1:1n/134041 (cand 64675, retreat 12312, support 4592, rest 52462, LoS 43) 2:5n/1201673 (cand 542398, retreat 156544, support 360006, rest 142725, LoS 149) 3:5n/885591 (cand 430693, retreat 117154, support 284796, rest 52948, LoS 5), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 286.0: [373>373 laser+spark dmg 239.4 heal 0.0 danger 210.14000000000001 s 154.8] [390>390 laser support:helmet dmg 193.8 heal 0.0 danger 77.805 s 67.1] [408>408 spark+stalactite dmg 256.4 heal 0.0 danger 77.805 s 227.4 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 286.0: [373>373 laser+spark dmg 239.4 heal 0.0 danger 210.14000000000001 s 154.8] [390>390 laser support:helmet dmg 193.8 heal 0.0 danger 77.805 s 67.1] [408>408 stalactite boost:protein dmg 256.4 heal 0.0 danger 77.805 s 227.4 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 280.3: [373>373 laser+spark dmg 239.4 heal 0.0 danger 210.14000000000001 s 154.8] [390>390 laser boost:protein dmg 239.7 heal 0.0 danger 77.805 s 103.6] [408>408 stalactite support:bandage dmg 210.4 heal 0.0 danger 77.805 s 158.5 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 280.3: [373>373 laser+spark dmg 239.4 heal 0.0 danger 210.14000000000001 s 154.8] [390>390 laser boost:protein dmg 239.7 heal 0.0 danger 77.805 s 103.6] [408>408 spark+stalactite dmg 210.4 heal 0.0 danger 77.805 s 158.5 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 280.3: [373>373 laser+spark dmg 239.4 heal 0.0 danger 210.14000000000001 s 154.8] [390>390 laser+spark dmg 239.4 heal 0.0 danger 77.805 s 103.3] [408>408 stalactite support:bandage dmg 210.8 heal 0.0 danger 77.805 s 159.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [373>373 laser+spark dmg 239.4 heal 0.0 danger 210.14000000000001 s 154.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 373: DragonRising #1 leek 210.1; danger 210.1, exposed 210.1, loss 84.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2259567, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":3}},\"origin\":{\"x\":-2,\"y\":5},\"shotCell\":{\"x\":-1,\"y\":5},\"destination\":{\"x\":-1,\"y\":5},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":0},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":239.4,\"danger\":210.14000000000001,\"score\":285.9907032208,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":5},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":5},\"mpCost\":1}}"
+   ]
+  ],
+  "37": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":5},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "39": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-1,\"y\":5},\"tp\":7,\"mp\":5,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "41": [
+   [
+    0,
+    1,
+    "[History] T3 TP 9/10 MP 1/6 dealt 280 taken 0 passive 0 | move:1:-; spark:1:60; laser:1:220"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "42": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2468120/20000000 (12.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15953664/320000000 (5.0%)"
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DragonRising observed: venom"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DragonRising stance aggressive over 3 turns (attack 1, approach 3 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DragonRising hit 23 with venom (effect)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 23 HP (old poison 0); DragonRising #1 announced 210.1 share 23.0 fraction 0.419"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:46 (6 MP), enemy#1:22 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 46/46 cells, danger max 210.1 min 210.1, safest (-1,5), 1 armed enemies, 210 pairs, 227 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2839, reachable 10144, threat 167832"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 390: predicted 77.8, actual 210.1, error +132.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DragonRising #1 104.8 for 7.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 894 work units, 1 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 19603, beam 286044 (units are not ops), levels 1:1n/284879 (cand 105099, retreat 22041, support 87977, rest 69762, LoS 46), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 336.0: [390>390 laser boost:protein dmg 200.0 heal 18.0 danger 210.14000000000001 s 336.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 336.0: [390>390 laser+spark dmg 200.0 heal 18.0 danger 210.14000000000001 s 336.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 161.3: [390>390 laser support:helmet dmg 193.8 heal 18.0 danger 210.14000000000001 s 161.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 118.2: [373>373 magnum boost:protein dmg 152.8 heal 18.0 danger 210.14000000000001 s 100.6] beyond 17.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 117.0: [373>373 magnum+spark dmg 169.1 heal 18.0 danger 210.14000000000001 s 117.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [390>390 laser boost:protein dmg 200.0 heal 18.0 danger 210.14000000000001 s 336.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 390: DragonRising #1 leek 210.1; danger 210.1, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 313233, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":4}},\"origin\":{\"x\":-1,\"y\":5},\"shotCell\":{\"x\":-1,\"y\":6},\"destination\":{\"x\":-1,\"y\":6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":0},\"weapon\":{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"laser\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":200,\"danger\":210.14000000000001,\"score\":336,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":5},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":6},\"mpCost\":1}}"
+   ]
+  ],
+  "53": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-1,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "55": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-1,\"y\":6},\"tp\":7,\"mp\":5,\"details\":{\"weapon\":\"laser\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "[History] T4 TP 9/10 MP 1/6 dealt 200 taken 23 passive 0 | move:1:-; protein:1:-; laser:1:200"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "61": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 513705/20000000 (2.6%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15953664/320000000 (5.0%)"
+   ]
+  ]
+ }
+}
