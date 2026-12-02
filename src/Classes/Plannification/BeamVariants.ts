@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -95,7 +95,8 @@ function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "w
  * Variantes de boost du tour : aucune, ou un sous-ensemble du meilleur boost PRÊT par statistique (PT, force, agilité, PM),
  * sans empiler un effet déjà actif, à tout niveau de PV (le score juge). Le boost de PT est lancé
  * d'abord (ses PT servent aux autres), celui de PM avant tout déplacement. Au tour 0 le boost de PM exige la zone et le danger
- * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain.
+ * à PM + gain (`env.rootMpGain`) ; aux tours simulés la zone est calculée à PM + gain. Saut prêt (fiche 144) : chaque variante sans boost de
+ * PM, aussi avec lui (`Variant.leap`).
  */
 export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant[] {
 	const none: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp: state.tp, mpGain: 0 }
@@ -117,6 +118,18 @@ export function boostVariants(env: BeamEnv, state: SimState, k: number): Variant
 			boosts, cost, tpGain, tp: state.tp - cost + tpGain, mpGain: boosts.find((boost) => boost.stat === "mp")?.gain ?? 0,
 			buffs: boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))
 		})
+	}
+	// Saut prêt (fiche 144) : chaque variante sans boost de PM, le saut en plus (son coût, ses effets sur moi) ; il est lancé pendant le
+	// déplacement, avant les boosts : ses PT se paient sur ceux du début du tour. Tour 0 : seulement si sa zone et son danger sont lus.
+	const plain = variants.slice()
+	for (const leap of env.catalog.leaps) {
+		if (env.leapZone === undefined || state.cooldowns[env.catalog.chipIndex.get(leap.chip)!] !== 0 || leap.cost > state.tp ||
+			(k === 0 && env.rootLeaps?.has(leap.chip) !== true)) continue
+		for (const variant of plain) {
+			const cost = variant.cost + leap.cost
+			if (variant.mpGain !== 0 || variant.boosts.some((boost) => boost.chip === leap.chip) || cost > state.tp + variant.tpGain) continue
+			variants.push({ ...variant, cost, tp: state.tp - cost + variant.tpGain, buffs: [...variant.buffs, ...leap.buffs], leap })
+		}
 	}
 	return variants
 }

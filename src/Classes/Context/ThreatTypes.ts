@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -147,6 +147,17 @@ export interface ThreatEnemy {
 	 * `MAX_THREAT_BOOSTS` sont combinées. Absent = aucune.
 	 */
 	readonly boosts?: readonly Chip[]
+	/**
+	 * Puces de saut PRÊTES (fiche 144, `Movement.leapOf` : téléportation du lanceur) : une option de plus par saut, ses cases de tir élargies des
+	 * cases qu'il ouvre (`Movement.computeLeapCells` : marcher, sauter sur une case libre, marcher encore, au plus ses PM), son coût en PT payé
+	 * avant de tirer ; sans boost de PM avec. Absent = aucune.
+	 */
+	readonly leaps?: readonly Chip[]
+	/**
+	 * Puces d'attraction PRÊTES (fiche 144, `Movement.pullOf` : Grappin) : une option de plus par puce, où il m'attire vers sa case de tir
+	 * (`ThreatPull.ts`) puis tire sur ma case d'arrivée, son coût en PT payé d'abord. Absent = aucune.
+	 */
+	readonly pulls?: readonly Chip[]
 	/** Science de l'ennemi (amplifie `BUFF_STRENGTH` et `BUFF_TP`) ; absente = 0. */
 	readonly science?: number
 	/** Magie de l'ennemi (amplifie le poison de ses armes et puces, `threatCandidate` : le 1er tick dans le danger, les suivants à part) ; absente = 0. */
@@ -223,6 +234,12 @@ export interface EnemyThreat {
 	readonly tpGain: number
 	/** PM gagnés par ces boosts (puces de PM, `ThreatEnemy.boosts`) : `shotCell` est dans sa zone à PM + gain ; absent : 0. */
 	readonly mpGain?: number
+	/** Saut de l'option (fiche 144, `ThreatEnemy.leaps`) : id de la puce ; `shotCell` est une case qu'il ouvre ; absent : aucun. */
+	readonly leap?: number
+	/** Attraction de l'option (fiche 144, `ThreatEnemy.pulls`) : id de la puce ; absent : aucune. */
+	readonly pull?: number
+	/** Ma case d'arrivée sous cette attraction, d'où `damage` est lu (`shotCell` : sa case de tir) ; absente : ma case. */
+	readonly pulled?: Cell
 	/** Corps tué avant de tirer (`ThreatMapOptions.bodies`, `bodyOption`) : son id ; absent : aucun. */
 	readonly killed?: number
 	/** PT payés pour le tuer (lancers de l'item, changement d'arme compris), hors `boostTp` ; absent : 0. */
@@ -254,10 +271,10 @@ export interface FriendHit {
 
 /**
  * Ce que le livre lit d'une part d'un ennemi (`KnownDanger.parts`) : une part de la carte (`EnemyThreat`), ou sa capacité contre une case
- * à une distance donnée (`ThreatMap.reachOf`), sans case de tir. `hit`, `mpGain` et `killed` la font relire à PT réduits (`withFewerTp`).
+ * à une distance donnée (`ThreatMap.reachOf`), sans case de tir. `hit`, `mpGain`, `leap`, `pull` et `killed` la font relire à PT réduits (`withFewerTp`).
  * Arme, tirs et puces du plan (absents : inconnus, carte faite à la main) : ses entraves sur moi (fiche 143, `BeamShackle.enemyShacklesOn`).
  */
-export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey"> &
+export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "leap" | "pull" | "killed" | "later" | "hit" | "hits" | "countKey"> &
 	Partial<Pick<EnemyThreat, "weapon" | "weaponShots" | "chips">>
 
 /**

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { areaFactor, AreaOffset, areaOffsets, ItemInfo, planShots, ShotCandidate, ShotItem, ShotPlan, threatCandidate } from "./ShotPlan.js"
@@ -326,7 +326,8 @@ function jointCollateral(
 	for (const option of options) {
 		const prep = jointStatic(ctx, option)
 		const mine = Math.min(option.top, main.damage)
-		if (prep === null || !(prep.bound > 0) || mine + prep.bound <= best.value || !friendsNear(prep, tx, ty) ||
+		// Attraction (fiche 144) : ses coups me visent sur ma case d'arrivée, pas sur la case lue ; aucun collatéral lu.
+		if (option.pull !== null || prep === null || !(prep.bound > 0) || mine + prep.bound <= best.value || !friendsNear(prep, tx, ty) ||
 			(option.killed !== null && !option.moved && !sightMatters(option, [option.killed], tx, ty))) continue
 		const profiles = prep.kinds.map((kind, i) => kind === JOINT_AREA ? profilesOf(option.infos[i]!, prep.near, tx, ty, cells) : null)
 		const cell: JointCell = { option, prep, profiles, reach: reachOf(option, prep, profiles, tx, ty), ranked: new Map() }
@@ -334,7 +335,7 @@ function jointCollateral(
 		if (!(extra > 0) || mine + extra <= best.value) continue
 		// Cases de tir d'où un ami est touchable avec moi (`coHits`), par majorant de mes dégâts décroissant ; celle du danger d'abord.
 		const order: Array<{ readonly k: number; readonly bound: number }> = []
-		const own = (main.mpGain ?? 0) === option.mpGain && (main.killed ?? -1) === (option.killed?.id ?? -1)
+		const own = (main.mpGain ?? 0) === option.mpGain && (main.killed ?? -1) === (option.killed?.id ?? -1) && (main.leap ?? 0) === (option.leap?.chip.id ?? 0)
 		let first = -1
 		for (let k = 0; k < option.sx.length; k++) {
 			const distance = Math.abs(option.sx[k]! - tx) + Math.abs(option.sy[k]! - ty)

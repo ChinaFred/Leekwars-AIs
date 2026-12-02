@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -163,6 +163,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	for (const index of step.combo.items) { const ref = catalog.book.items[index]!.ref; if (!catalog.book.items[index]!.isWeapon) used.add(ref as Chip) }
 	if (follow !== null) for (const index of follow.combo.items) if (!catalog.book.items[index]!.isWeapon) used.add(catalog.book.items[index]!.ref as Chip)
 	for (const boost of step.boosts) used.add(boost.chip)
+	// Saut de l'étape (fiche 144) : sa recharge part, ses effets sur moi durent comme un boost.
+	const leap = step.plan.variant.leap
+	if (leap !== undefined) used.add(leap.chip)
 	for (const support of step.supports) used.add(support.chip)
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	if (step.summon !== null) used.add(step.summon.chip)
@@ -205,7 +208,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// bonus que les lectures de mon tour comptaient (actifs et lancés), `posed` : posés pendant (tirs d'arme) ou après (bulbes) ; tous
 	// avec leurs tours restants à partir du tour suivant (`beyondDamage`).
 	const remaining = (list: readonly Buff[]): Buff[] => list.map((buff) => ({ ...buff, turns: buff.turns - 1 })).filter((buff) => buff.turns > 0)
-	const active = remaining([...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns }))])
+	const active = remaining([...carried, ...step.boosts.map((boost) => ({ stat: boost.stat, value: boost.gain, turns: boost.turns })), ...(leap?.buffs ?? [])])
 	const posed = remaining(fired).concat(round.buffs)
 	const buffs = [...active, ...posed]
 	// Seule la durée fait tomber un bouclier (rien n'est consommé).

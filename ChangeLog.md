@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-02 — Sauts et attractions (144) : le danger compte le saut ennemi prêt (cases qu'il ouvre) et son Grappin (ma case d'arrivée) ; mon saut ouvre des cases de tir ; J8 : 13 tours changés.
 - 2026-12-02 — Effets ennemis attendus : sa hache ôte des PM à mes tours suivants ; sa libération (2,9 %) et son antidote (36 %), chances mesurées, réduisent mes boucliers et mon poison (143).
 - 2026-12-02 — Effets sur la durée (table du moteur) : hache et destructeur ôtent PM et force à l'ennemi simulé, son danger relu ; vulnérabilité, entrave sur moi lues à leur durée (143).
 - 2026-12-01 — Soin ennemi : les bulbes ennemis soignent leur poireau blessé dans les tours simulés (archive : 777 bandages) ; Kassbi J7 et J6.1 : 8 tours changés sur 303 (142).
@@ -60,8 +61,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
 - 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
 - 2026-11-30 — Livre : au-delà du dernier tour simulé, la prochaine invocation compte au tour où la puce est prête : invoquer tôt la libère plus tôt (fiche 124).
-- 2026-11-30 — Livre : un bulbe invoqué vaut aussi les dégâts qu'il prend à ma place, 5,8 % de ma perte attendue par tour (leurre mesuré, fiche 124).
-- 2026-11-30 — Livre : la protéine du bulbe invoqué vaut les dégâts que je prévois quand le bulbe la lance : 4,5 au lieu de 17,8 à 25 cases (fiche 124).
+- 2026-11-30 — Livre, bulbe invoqué (fiche 124) : leurre mesuré (5,8 % de ma perte attendue par tour) ; sa protéine vaut mes dégâts prévus quand il la lance (4,5 au lieu de 17,8 à 25 cases).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).
 - 2026-11-30 — Livre : soin ennemi tenu dans ses PT, un soigneur garde de quoi tirer (211) ; un ennemi que mon plan tue ne bouche plus chemin ni vue (210).

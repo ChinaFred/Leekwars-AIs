@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 50
+// file version: 51
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
+import { leapOf, pullOf } from "./Movement.js"
 import { sideOf } from "./Targets.js"
 import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from "./ShotPlan.js"
 import {
@@ -518,6 +519,10 @@ export class EnemyMemory {
 				const gain = selfBoostOf(chip, science, profile.summoned)
 				return (gain.strength > 0 || gain.tp > 0 || gain.mp > 0) && readyNextTurn(chip, enemy, profile)
 			})
+			// Saut et attraction prêts (fiche 144, `Movement.ts`) : ses cases de tir s'élargissent de celles qu'un saut lui ouvre ; une attraction
+			// m'amène vers lui avant qu'il tire (`ThreatEnemy.leaps`, `pulls`).
+			const leaps = profile.knownChips.filter((chip) => leapOf(chip) !== null && readyNextTurn(chip, enemy, profile))
+			const pulls = profile.knownChips.filter((chip) => pullOf(chip) !== null && readyNextTurn(chip, enemy, profile))
 			// PT de son prochain tour, armé ou non : ils bornent son soin attendu (`healModel`, fiche 211).
 			const stats = nextTurnStats(enemy)
 			this.nextTp.set(enemy.id, stats.tp)
@@ -537,6 +542,8 @@ export class EnemyMemory {
 				otherWeapons,
 				chips,
 				boosts,
+				...(leaps.length === 0 ? {} : { leaps }),
+				...(pulls.length === 0 ? {} : { pulls }),
 				science,
 				magic: enemy.magic ?? 0,
 				power: stats.power,

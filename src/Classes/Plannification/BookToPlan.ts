@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -116,6 +116,7 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		allySupports: step.allyAid === null ? undefined : [{ chip: step.allyAid.chip, ally: step.allyAid.ally.entity, kind: step.allyAid.kind }],
 		boost: boostChips.length > 0 ? { chips: boostChips, tpGain: step.tpGain } : undefined,
 		mpBoost: mpBoost === undefined ? undefined : { chip: mpBoost.chip, gain: mpBoost.gain },
+		...(step.plan.leap === undefined ? {} : { leap: { chip: step.plan.leap.item.chip, from: step.plan.leap.route.from, to: step.plan.leap.route.to } }),
 		summon: step.summon === null ? undefined : { chip: step.summon.chip, cell: step.summon.cell },
 		tpUsed: step.tpUsed, usefulDamage: step.outcome.damage, danger: step.danger, score,
 		searchStatus: `book beam depth ${depth}${cut ? `; cut: ${cut}` : ""}`, later,

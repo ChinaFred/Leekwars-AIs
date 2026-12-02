@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 89
+// file version: 90
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -41,6 +41,7 @@ import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friend
 import { checkForecast, dangerByEnemy, describe, noteForecast, summonLine, unchosen } from "./BookJournal.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
+import { leapsOf } from "./BookLeap.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -297,6 +298,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			boostedZone = toZone(entries)
 		}
 	}
+	// Sauts prêts (fiche 144, `BookLeap.ts`) : zone et danger du tour réel (cases en plus dans `known`), zones des tours simulés.
+	const leaps = leapsOf(me, context, catalog, root.cooldowns, known, budget)
 	// Caches à clé numérique : identifiants de case < 4096, PM < 128.
 	const zones = new Map<number, Zone>()
 	const sight = new Map<number, boolean>()
@@ -552,6 +555,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(options.mover !== undefined || advanceOf === undefined ? {} : { stepsOf: (enemy: Entity) => advanceSteps(advanceOf(enemy.id), enemy.mp) }),
 		...(options.keepOf === undefined ? {} : { keepOf: options.keepOf }),
 		allowRetreat: profile.allowHiding, duel, deepen: options.deepen, trace, summon, ...(options.everyCandidate === true ? { everyCandidate: true } : {}),
+		...(leaps === null ? {} : leaps),
 		zone(state, k, mp) {
 			if (k === 0) return mp > me.mp && boostedZone !== null ? boostedZone : rootZone
 			const id = (k * 4096 + state.cell.id) * 128 + mp

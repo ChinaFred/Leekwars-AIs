@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -149,6 +149,7 @@ function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null 
 	const plan = outcome.plan
 	return {
 		enemyId: enemy.id, name: enemy.name, damage: plan.damage, ...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
+		...(prepared.leap === null ? {} : { leap: prepared.leap.chip.id }), ...(prepared.pull === null ? {} : { pull: prepared.pull.chip.id }),
 		...(plan.later === undefined ? {} : { later: plan.later }), hit: memoizable ? signature : hits.slice(),
 		...(plan.hits === undefined ? {} : { hits: plan.hits }), weapon: plan.weapon, weaponShots: plan.weaponShots, chips: plan.chips
 	}
@@ -159,7 +160,8 @@ function reachPart(prepared: PreparedEnemy, distance: number): EnemyPart | null 
  * égalité) sur ses options sans corps tué (`bodyOption` : mêmes items, moins de PT et de lancers, jamais plus) et sur les distances de tir
  * r de max(1, distance − PM de l'option) à distance + PM (inégalité triangulaire : une case de tir est à ses PM de son départ, jamais sur
  * la case visée), dans la portée de l'option. `less` PM de moins (entrave, fiche 143) : PM de l'option moins `less`, au moins 0. Mémoïsée par
- * option et distance de tir, puis par (distance, PM retirés).
+ * option et distance de tir, puis par (distance, PM retirés). Fiche 144 : une option de saut ajoute la portée du saut à ses PM ; une option
+ * d'attraction tire de 1 à r − 1, r la plus grande distance d'une case de tir dans la portée de l'attraction.
  */
 export function reachOfOptions(options: readonly PreparedEnemy[]): EnemyReach {
 	const parts = options.map(() => new Map<number, EnemyPart | null>())
@@ -171,9 +173,17 @@ export function reachOfOptions(options: readonly PreparedEnemy[]): EnemyReach {
 			let found: EnemyPart | null = null
 			options.forEach((option, i) => {
 				const memo = parts[i]!
-				const mp = Math.max(0, option.zone.mp - Math.max(0, less))
-				const last = Math.min(distance + mp, option.maxRange)
-				for (let r = Math.max(1, distance - mp, option.minRange); r <= last; r++) {
+				// Saut (fiche 144) : ses cases de tir sont à ses PM plus la portée du saut de son départ (`ReachableCells.reach`).
+				const mp = Math.max(0, option.zone.mp - Math.max(0, less)) + option.zone.reach - option.zone.mp
+				let first = Math.max(1, distance - mp, option.minRange)
+				let last = Math.min(distance + mp, option.maxRange)
+				// Attraction (fiche 144) : d'une case de tir à r ≤ sa portée de moi, il m'amène à toute distance de 1 à r − 1, puis tire.
+				if (option.pull !== null) {
+					if (Math.max(1, distance - mp) > option.pull.maxRange) return
+					first = Math.max(option.pull.minRange, option.minRange)
+					last = Math.min(distance + mp, option.pull.maxRange) - 1
+				}
+				for (let r = first; r <= last; r++) {
 					let part = memo.get(r)
 					if (part === undefined) memo.set(r, part = reachPart(option, r))
 					if (part !== null && part.damage > (found?.damage ?? 0)) found = part
@@ -218,7 +228,7 @@ export function fewerTpPlan(prepared: PreparedEnemy, hit: number | readonly bool
 }
 
 /** Meilleur plan d'une signature, mémoïsé (`hits` réécrits d'après elle) ; seulement si la signature est exacte (`MAX_SIGNATURE_ITEMS`). */
-function outcomeOf(prepared: PreparedEnemy, signature: number): PairOutcome | null {
+export function outcomeOf(prepared: PreparedEnemy, signature: number): PairOutcome | null {
 	if (signature === 0) return null
 	let outcome = prepared.outcomes.get(signature)
 	if (outcome === undefined) {
@@ -337,7 +347,7 @@ export function bestThreat(
 	const { enemy, variants, items, infos, hits, weights, outcomes, shotCells, sx, sy, buckets, distances, boundByDistance, shaped, lasers, splash } = prepared
 	// Coordonnées : (tx, ty) celles de la case X, lues une fois par l'appelant ; celles des cases de tir et de la case de départ de l'ennemi
 	// sont rangées (`sx`, `sy`, `shooter`).
-	if (Math.abs(prepared.shooter.x - tx) + Math.abs(prepared.shooter.y - ty) - prepared.zone.mp > prepared.maxRange) {
+	if (Math.abs(prepared.shooter.x - tx) + Math.abs(prepared.shooter.y - ty) - prepared.zone.reach > prepared.maxRange) {
 		return null
 	}
 	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
@@ -480,7 +490,7 @@ export function bestThreat(
 		boostTp: variants[bestVariant]!.boostTp,
 		strengthGain: variants[bestVariant]!.strengthGain,
 		tpGain: variants[bestVariant]!.tpGain,
-		...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }),
+		...(prepared.mpGain === 0 ? {} : { mpGain: prepared.mpGain }), ...(prepared.leap === null ? {} : { leap: prepared.leap.chip.id }),
 		...(prepared.killed === null ? {} : { killed: prepared.killed.id, killTp: variants[bestVariant]!.killTp }),
 		...(best.later === undefined ? {} : { later: best.later }),
 		hit: bestHit,

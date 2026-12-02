@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 
 /**
  * Hypothèse (non vérifiée en combat réel) : un déplacement de 1 PM va vers un voisin orthogonal,
@@ -21,7 +21,7 @@ export const MAX_REACHABLE_CELLS = 613
 /** Clé numérique d'une case : x * 4096 + y (unique tant que |y| < 2048 ; la carte va de -17 à 17). */
 const KEY_STRIDE = 4096
 
-function cellKey(x: number, y: number): number {
+export function cellKey(x: number, y: number): number {
 	return x * KEY_STRIDE + y
 }
 
@@ -54,6 +54,11 @@ export class ReachableCells {
 	readonly startCell: Cell
 	/** true si le plafond `MAX_REACHABLE_CELLS` a coupé le parcours (résultat partiel). */
 	readonly truncated: boolean
+	/**
+	 * Distance de Manhattan maximale d'une case de la zone à la case de départ : `mp` pour un parcours en largeur, PM + portée du saut pour une
+	 * zone avec saut (`Movement.computeLeapCells`, fiche 144). Les bornes « case de tir à au plus PM de son départ » de la carte de danger la lisent.
+	 */
+	readonly reach: number
 	private readonly byKey: ReadonlyMap<number, ReachableCell>
 
 	constructor(
@@ -62,7 +67,8 @@ export class ReachableCells {
 		mp: number,
 		turn: number,
 		byKey: ReadonlyMap<number, ReachableCell>,
-		truncated: boolean
+		truncated: boolean,
+		reach = mp
 	) {
 		this.entityId = entityId
 		this.startCell = startCell
@@ -70,6 +76,7 @@ export class ReachableCells {
 		this.turn = turn
 		this.byKey = byKey
 		this.truncated = truncated
+		this.reach = reach
 	}
 
 	/** Nombre de cases atteignables (case de départ incluse). */

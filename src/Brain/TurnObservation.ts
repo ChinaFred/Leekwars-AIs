@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import { EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
@@ -7,6 +7,7 @@ import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Tar
 import { TACTICAL_LIMITS, TacticalContext } from "../Classes/Plannification/TacticalTypes.js"
 import { decideFleeMpBoost, decideMpBoost, hasSearchRoom } from "./StrengthBoost.js"
 import { computeReachableCells } from "../Classes/Context/ReachableCells.js"
+import { computeLeapCells, leapOf } from "../Classes/Context/Movement.js"
 import { guarded as guardedStep, readOperations, reportError } from "../Toolbox/Debug.js"
 import { cutOperations, isLogEnabled, log, LOG_CONTEXT, logSearchCut } from "../Toolbox/Logger.js"
 import { AccessibleZoneSource, showAccessibleZones, showDangerZone, showTargetZone } from "../Toolbox/Marker.js"
@@ -357,6 +358,30 @@ export function mpZoneFor(me: Me): NonNullable<TacticalContext["mpZone"]> {
 			return threat === null ? null : { reachable, threat }
 		} catch (error) {
 			reportError("src/Brain/TurnObservation.ts", "mpZoneFor", error)
+			return null
+		}
+	}
+}
+
+/**
+ * Zone atteinte avec le saut `chip` et mes PM (fiche 144, `Movement.computeLeapCells`) et sa carte de danger pour le livre
+ * (`TacticalContext.leapZone`). Lecture seule, à la demande ; la carte réutilise les entrées ennemies du tour (`threatMapFor`). Null : pas une
+ * puce de saut, zone ou carte tronquée, opérations au-delà du plafond de recherche, ou erreur journalisée : le livre ne saute pas.
+ */
+export function leapZoneFor(me: Me): NonNullable<TacticalContext["leapZone"]> {
+	return (chip) => {
+		try {
+			const leap = leapOf(chip)
+			if (leap === null || !hasSearchRoom()) return null
+			const reachable = computeLeapCells(me, me.mp, Fight.turn, leap)
+			if (reachable.truncated) {
+				logSearchCut("saut", `cells bound (${reachable.size}+ with ${chip.name}, zone truncated)`, `${cutOperations()} repli=livre sans saut`)
+				return null
+			}
+			const threat = enemyMemory.threatMapFor(me, reachable, Fight.turn)
+			return threat === null ? null : { reachable, threat }
+		} catch (error) {
+			reportError("src/Brain/TurnObservation.ts", "leapZoneFor", error)
 			return null
 		}
 	}

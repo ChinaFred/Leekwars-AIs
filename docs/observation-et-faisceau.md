@@ -32,6 +32,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
    plus ni sa vue ni ses chemins (`bodyOption`). Carte d'un bulbe, à son tour : même règle, depuis lui (seule carte d'allié depuis la fiche 305).
    Collatéral (fiche 215) : la carte rend à la demande (`ThreatMap.collateralAt`, calculé pour la case lue) les PV que les coups ennemis qui me
    visent ôtent à mes entités amies (zone d'une case visée, ligne du laser), hors du danger ; une entité qui joue entre moi et le tireur n'y est pas comptée.
+   Saut et attraction prêts (fiche 144, `Movement.ts`, `ThreatPull.ts`) : une option par saut (cases qu'il ouvre hors de sa zone : marcher, sauter sur une case libre, marcher ; PT payés) et par Grappin (il m'amène sur sa ligne, frappe ma case d'arrivée ; ni collatéral ni corps tué d'abord) ; parts marquées ` leap`, ` pull` (`danger by enemy`).
 5. **Affichages** de la zone accessible, du danger et de la zone visée : coupés par défaut (la zone visée coûte 290 000 à 690 000 opérations).
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des
    cibles (`targetEnemies`), les positions ceux de tous les vivants.
@@ -143,7 +144,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 
 Pour chaque tour simulé, à partir de chaque état du faisceau :
 
-1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV), on lit le combo
+1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV ; avec un saut prêt, chaque variante sans PM aussi avec lui, sur les cases qu'il atteint : `ZoneCell.leap`, fiche 144), on lit le combo
    dans la table, une fois par classe de case (distance, ligne de vue, alignement). Sans tir possible, un candidat par case et par variante
    (contre l'ennemi le plus proche).
    Les candidats sont notés sans être construits (même calcul que `stepOf`) ; seuls sont construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) et, au tour 1, ceux que lisent la pénalité de fuite et l'éclaireur (sans dégâts), le rang de victoire (gagnants) et `unchosen` (le plus riche en dégâts) ;
@@ -324,7 +325,7 @@ complet (`[Tactical] plan before execution {...}`) : PT et PM disponibles et pr�
 Ordre des actions :
 
 1. boost de PM, s'il y en a un (échec : tout le plan s'arrête, car les cases prévues ne sont plus atteignables) ;
-2. déplacement vers la case de tir ;
+2. déplacement vers la case de tir ; avec un saut (fiche 144, `plan.leap`, faisceau ` leap:<puce>@<départ>><arrivée>`) : marche jusqu'à son départ, phase `leap` (`useChipOnCell`, échec : plan arrêté), puis l'approche ;
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
 4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
