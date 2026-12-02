@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { deathCost } from "./BookObjective.js"
 import type { Combo } from "./CombatBook.js"
@@ -77,6 +77,15 @@ export function agilityOf(env: BeamEnv, state: SimState, variant: Variant): numb
  */
 export function stealOf(blow: Blow | null, enemy: SimEnemy | null | undefined, wisdom: number): number {
 	return blow === null || enemy === null || enemy === undefined || !(wisdom > 0) ? 0 : Math.min(enemy.life, blow.now) * wisdom / 1000
+}
+
+/**
+ * Soin de mes coups critiques (fiche 145, `CRITICAL_TO_HEAL` passif de mes armes, `BeamEnv.criticalHeal`) : chaque lancer du combo, à la
+ * chance de critique `critical` (moteur `onCritical` : arme ou puce). 0 sans arme à ce passif. Plafond à mes PV manquants : à l'appelant.
+ */
+export function critHealOf(env: BeamEnv, combo: Combo | null | undefined, critical: number | undefined): number {
+	const heal = env.criticalHeal
+	return heal === undefined || combo === null || combo === undefined || !((critical ?? 0) > 0) ? 0 : heal * critical! * combo.items.length
 }
 
 /** Part de `left` (PV qu'il garde après des dégâts) venue du soin simulé : les dégâts retirent d'abord les PV regagnés (`SimEnemy.regained`). */
@@ -456,7 +465,7 @@ export function targetOf(env: BeamEnv, state: SimState, enemy: SimEnemy, k: numb
 		let absolute = shield.absolute
 		let posedItems = 0
 		for (const mark of enemy.exposed) { relative -= mark.relative; absolute -= mark.absolute; if (!mark.stacks) posedItems |= 1 << mark.item }
-		shield = { relative, absolute, ...(posedItems === 0 ? {} : { posedItems }) }
+		shield = { relative, absolute, ...(posedItems === 0 ? {} : { posedItems }), ...(shield.invincible === true ? { invincible: true } : {}) }
 	}
 	const summoned = book.summonItems !== undefined && enemy.enemy.summoned === true
 	const counts = book.multiplies ? countsOf(env, state, enemy) : null

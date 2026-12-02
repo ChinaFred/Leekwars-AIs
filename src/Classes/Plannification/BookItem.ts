@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
 	chipUsesOf, featureStacks, isHealType, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
 import { type EffectStat, isShackleType, statEffectOf } from "../Context/StatEffects.js"
+import { killType, novaDamageType } from "../Context/RareEffects.js"
 
 /**
  * Item du livre (`BookItem`) : arme ou puce lue dans ses caractéristiques (`bookItemOf` : features, cibles, modificateurs, zone,
@@ -175,6 +176,17 @@ export interface BookItem {
 	 * le faisceau les pose sur l'ennemi simulé (`BeamShackle.ts`) et relit sa part du danger aux phases qu'elles couvrent. Absent : aucune.
 	 */
 	readonly shackles?: readonly ShackleStep[]
+	/**
+	 * Mise à mort (fiche 145, `KILL`, `EffectKill`) : chaque lancer retire tous ses PV à la cible, sans bouclier, même invincible (`castOf` :
+	 * `KILL_DAMAGE`, plafonné aux PV par `blowOf`). Absent : aucune.
+	 */
+	readonly kill?: true
+	/**
+	 * Vie max que chaque lancer retire à la cible (fiche 145, `NOVA_DAMAGE`, `EffectNovaDamage`) : moyenne × (1 + science du lanceur / 100), au
+	 * plus ses PV manquants, 0 si elle est invincible ; aucun dégât. Le faisceau la retire de sa vie max simulée (`nextState`), qui plafonne son
+	 * soin. Absente : aucune.
+	 */
+	readonly nova?: number
 }
 
 /**
@@ -199,7 +211,7 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 				needsLos: false, selfRadius: 0,
 				...(item.highs === undefined ? {} : { highs: item.highs.map((high) => high * factor) }),
 				splash: { of, distance, factor }, ...(item.ticks === undefined ? {} : { ticks: item.ticks.map((tick) => tick * factor) }),
-				...(item.heal === undefined ? {} : { heal: item.heal * factor }), ...(item.rawHeal === undefined ? {} : { rawHeal: item.rawHeal * factor }),
+				...(item.heal === undefined ? {} : { heal: item.heal * factor }), ...(item.nova === undefined ? {} : { nova: item.nova * factor }), ...(item.rawHeal === undefined ? {} : { rawHeal: item.rawHeal * factor }),
 				...(item.shackles === undefined ? {} : { shackles: item.shackles.map((step) => ({ ...step, min: step.min * factor, max: step.max * factor })) })
 			})
 		}
@@ -234,6 +246,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	const poisonHits: number[] = []
 	const ticks: number[] = []
 	let poisonOnce = false
+	let kill = false
+	let nova = 0
 	let heal = 0
 	let rawHeal = 0
 	let self = null as SelfBoost | null
@@ -266,6 +280,12 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				// Seul `EffectDamage` lit le nombre de cibles (`multipliedTargets`).
 				multiplied.push(feature.type === Effect.DAMAGE && Number.isInteger(feature.modifiers) && (feature.modifiers & MODIFIER_MULTIPLIED_BY_TARGETS) !== 0)
 			}
+		} else if (feature.type === killType()) {
+			// Mise à mort (fiche 145) : tous les PV de la cible, quels que soient ses boucliers.
+			kill = true
+		} else if (feature.type === novaDamageType()) {
+			// Vie max retirée (fiche 145) : × science du lanceur, ni force ni bouclier.
+			if (mean > 0) nova += mean * (1 + (Number.isFinite(science) && science > 0 ? science : 0) / 100)
 		} else if (vulnerability !== STEP_HIT) {
 			if (mean > 0) {
 				poses.push({ kind: vulnerability, value: mean, low: Math.max(0, feature.minValue), stacks: featureStacks(feature),
@@ -303,7 +323,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	if (poison) hits.push(...poisonHits)
 	const uses = isChip ? chipUsesOf(item as Chip) : maxUsesOf(item)
 	// Un item qui ne fait que poser une vulnérabilité (j_laser) vaut par les coups qui la suivent.
-	if ((hits.length === 0 && poses.length === 0) || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
+	if ((hits.length === 0 && poses.length === 0 && !kill) || !Number.isInteger(item.cost) || item.cost <= 0 || uses <= 0 ||
 		!Number.isFinite(item.minRange) || !Number.isFinite(item.maxRange)) return null
 	return {
 		ref: item, isWeapon: !isChip, hits, lows, highs, cost: item.cost, minRange: item.minRange, maxRange: item.maxRange,
@@ -313,7 +333,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe }),
 		...(poses.length === 0 ? {} : { poses }), ...(heal > 0 ? { heal } : {}), ...(rawHeal > 0 ? { rawHeal } : {}),
-		...(shackles.length === 0 ? {} : { shackles })
+		...(shackles.length === 0 ? {} : { shackles }), ...(kill ? { kill: true } : {}), ...(nova > 0 ? { nova } : {})
 	}
 }
 
@@ -323,7 +343,7 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
  */
 export function inertOf(item: BookItem): BookItem {
 	const {
-		poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, poses: _poses, heal: _heal, rawHeal: _raw, shackles: _shackles, ...rest
+		poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, poses: _poses, heal: _heal, rawHeal: _raw, shackles: _shackles, kill: _kill, nova: _nova, ...rest
 	} = item
 	return { ...rest, hits: [], lows: [], highs: [] }
 }

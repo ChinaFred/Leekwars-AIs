@@ -24,14 +24,14 @@ const fireball = () => chip(31, "fire_ball", 6, 1, [feature(1, 80, 90)], { minRa
 const near = (actual, expected, message = "") => assert.ok(Math.abs(actual - expected) < 1e-9, `${message} ${actual} != ${expected}`)
 
 /** Grille ouverte 25 x 11, vue toujours dégagée ; moi sans arme ni PM ; ennemis immobiles `[x, y, life, extra]`. */
-function world({ me: at = [5, 5], tp = 7, chips = [], enemies = [[10, 5, 1000]] } = {}) {
+function world({ me: at = [5, 5], tp = 7, chips = [], enemies = [[10, 5, 1000]], weapons = [], life = 300, agility = 0, effects = [], danger = 0 } = {}) {
 	delete globalThis.System
 	resetBookCache()
 	const cells = new Map()
 	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) cells.set(`${x},${y}`, { id: y * 25 + x, x, y, empty: true, obstacle: false, entity: null })
 	globalThis.Field = { cellFromXY: (x, y) => cells.get(`${x},${y}`) ?? null, lineOfSight: () => true }
-	const me = { id: 1, name: "me", level: 25, life: 300, maxLife: 300, mp: 0, tp, strength: 0, magic: 0, agility: 0, wisdom: 0, science: 0, resistance: 0,
-		absoluteShield: 0, relativeShield: 0, weapon: null, weapons: [], chips, effects: [], launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
+	const me = { id: 1, name: "me", level: 25, life, maxLife: 300, mp: 0, tp, strength: 0, magic: 0, agility, wisdom: 0, science: 0, resistance: 0,
+		absoluteShield: 0, relativeShield: 0, weapon: weapons[0] ?? null, weapons, chips, effects, launchedEffects: [], cell: cells.get(`${at[0]},${at[1]}`),
 		distance(other) { return Math.abs(this.cell.x - other.cell.x) + Math.abs(this.cell.y - other.cell.y) } }
 	me.cell.entity = me
 	const foes = enemies.map(([x, y, hp, extra = {}], i) => {
@@ -44,7 +44,7 @@ function world({ me: at = [5, 5], tp = 7, chips = [], enemies = [[10, 5, 1000]] 
 		getAllies: () => [me] }
 	const reachable = computeReachableCells(me, me.mp, 1)
 	const threat = new ThreatMap(me.id, 1, new Map([...reachable.entries()].map(({ cell, cost }) =>
-		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger: 0, breakdown: [] }])),
+		[cell.x * 4096 + cell.y, { cell, mpCost: cost, danger, breakdown: danger > 0 ? foes.map((foe) => ({ enemyId: foe.id, name: foe.name, damage: danger / foes.length })) : [] }])),
 	{ candidateCells: reachable.size, truncated: false, inputsTruncated: false, enemyCount: foes.length, pairsEvaluated: 0, lineOfSightCalls: 0 })
 	return { me, foes, profile: new LeekProfile(), context: { reachable, threat }, cells }
 }
@@ -103,4 +103,54 @@ test("guard: a single enemy in reach of a direct shot keeps the same value and a
 	near(step.outcome.damage, 85)
 	assert.equal(step.zone, undefined)
 	assert.equal(aimOf(world({ me: [6, 5], tp: 6, chips: [fireball()], enemies: [[10, 5, 1000]] })), null)
+})
+
+// --- Effets rares (fiche 145 ; moteur `EffectKill`, `EffectNovaDamage`, `EffectAddState`, `Entity.activateOnCriticalPassiveEffect`) ------------
+
+// État invincible : effet `ADD_STATE` (59) de valeur `STATE_INVINCIBLE` (3), `turns` tours restants.
+const invincible = (turns = 2) => [{ type: 59, value: 3, turns, caster: 2, critical: false, item: 0, target: 2, modifiers: 0 }]
+// KILL (16) : la cible perd tous ses PV ; NOVA_DAMAGE (30) : vie max retirée.
+const reaper = () => chip(32, "reaper", 6, 1, [feature(16, 0, 0)], { minRange: 2, maxRange: 6, area: 1 })
+const nova = () => chip(33, "nova", 6, 1, [feature(1, 50, 50), feature(30, 100, 100)], { minRange: 2, maxRange: 6, area: 1 })
+
+test("invincible enemy: my damage on it is 0, the book shoots the other enemy; my KILL still kills it", () => {
+	// Avant : l'état n'était pas lu, fire_ball sur l'invincible valait 85.
+	const alone = best(world({ me: [6, 5], tp: 6, chips: [fireball()], enemies: [[10, 5, 1000, { effects: invincible() }]] }))
+	near(alone.outcome.damage, 0, "nothing on an invincible enemy")
+	const pair = best(world({ me: [6, 5], tp: 6, chips: [fireball()], enemies: [[10, 5, 1000, { effects: invincible() }], [9, 8, 1000]] }))
+	assert.equal(pair.target.enemy.id, 3, "the other enemy")
+	near(pair.outcome.damage, 85)
+	const killed = best(world({ me: [6, 5], tp: 6, chips: [reaper()], enemies: [[10, 5, 700, { effects: invincible(), relativeShield: 100, absoluteShield: 500 }]] }))
+	near(killed.outcome.damage, 700, "KILL: all its HP, whatever its shields, even invincible")
+	assert.ok(killed.outcome.won, "the last enemy dies")
+})
+
+test("invincible me: the enemy phase that follows my turn takes nothing from me", () => {
+	// Danger 80 sur chaque case ; moi invincible 1 tour (effet lu à mon tour : il couvre la phase adverse qui suit). Avant : 80.
+	const step = best(world({ me: [6, 5], tp: 6, chips: [fireball()], danger: 80, effects: invincible(1) }))
+	near(step.danger, 0)
+	near(best(world({ me: [6, 5], tp: 6, chips: [fireball()], danger: 80 })).danger, 80, "guard: not invincible")
+})
+
+test("NOVA_DAMAGE: the target loses max life (at most its missing HP), which caps its simulated heal", () => {
+	// Ennemi à 500 / 1000 ; 50 de dégâts puis 100 de vie max retirée : vie max 900. Avant : la feature n'était pas lue.
+	const w = world({ me: [6, 5], tp: 6, chips: [nova()], enemies: [[10, 5, 500, { maxLife: 1000 }]] })
+	const node = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true }).result.beam.find((entry) => entry.steps[0].combo.items.length === 1)
+	near(node.steps[0].outcome.damage, 50)
+	near(node.state.enemies[0].maxLife, 900)
+	// Ennemi à 980 / 1000 : 50 de dégâts, 70 PV manquants, vie max 930.
+	const full = world({ me: [6, 5], tp: 6, chips: [nova()], enemies: [[10, 5, 980, { maxLife: 1000 }]] })
+	const capped = planBeam(full.me, full.context, full.profile, { depth: 1, everyCandidate: true }).result.beam.find((entry) => entry.steps[0].combo.items.length === 1)
+	near(capped.state.enemies[0].maxLife, 930)
+})
+
+test("CRITICAL_TO_HEAL (passive of a weapon I carry): each cast heals me at its critical chance", () => {
+	// Arme 3 PT, 20 de dégâts, passif 58 de 20 à 30 (moyenne 25) ; agilité 200 : 20 % de critiques ; 2 tirs (6 PT) : 2 × 0,2 × 25 = 10.
+	const blade = () => ({ id: 5, name: "blade", cost: 3, minRange: 1, maxRange: 6, needsLos: false, launchType: 7, maxUses: 2, area: 1,
+		features: [feature(1, 20, 20)], passiveFeatures: [feature(58, 20, 30)] })
+	const step = best(world({ me: [6, 5], tp: 6, life: 200, agility: 200, weapons: [blade()], enemies: [[10, 5, 1000]] }))
+	assert.equal(step.combo.weaponShots, 2)
+	near(step.restored, 10)
+	const plain = { ...blade(), passiveFeatures: [] }
+	near(best(world({ me: [6, 5], tp: 6, life: 200, agility: 200, weapons: [plain], enemies: [[10, 5, 1000]] })).restored, 0, "guard: no passive")
 })

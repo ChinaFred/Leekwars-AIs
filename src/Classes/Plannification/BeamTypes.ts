@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -88,6 +88,10 @@ export interface SimEnemy {
 	 * pose et qui tombent après le premier sont crédités à (1 − chance) (`blowOf`). Absent : 0.
 	 */
 	readonly cleanse?: number
+	/**
+	 * Vie max après mes lancers qui en retirent (fiche 145, `BookItem.nova`, `nextState`) : plafond de son soin simulé. Absente : `enemy.maxLife`.
+	 */
+	readonly maxLife?: number
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -320,6 +324,11 @@ export interface BeamEnv {
 	 * Mes lancers de zone sur les autres ennemis de leur zone (fiche 145, `BookZoneSum.ts`). Absent : aucun item de zone au livre.
 	 */
 	readonly zoneSum?: ZoneSum
+	/**
+	 * Soin moyen que me rend chacun de mes coups critiques (fiche 145, `CRITICAL_TO_HEAL` passif de mes armes, `RareEffects.criticalHealOf`) :
+	 * `critHealOf`. Absent : aucune arme à ce passif.
+	 */
+	readonly criticalHeal?: number
 	/**
 	 * Boucliers de l'ennemi `enemy` à mon tour simulé `k` (fiche 118, `BookEnemyModel.shieldAt` : effets lus qui tombent, puces de bouclier
 	 * relancées dès qu'elles sont prêtes ; k = 0 : la valeur lue au tour réel), lus par mes tables (`targetOf`) et par celles de mes bulbes

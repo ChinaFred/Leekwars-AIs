@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -10,10 +10,11 @@ import { type CareStats, careAt, healAt } from "../Context/ItemCare.js"
 import type { FriendBody, ZoneShot } from "./BookFriendlyFire.js"
 import { type ZoneCasts, otherCells } from "./BookZoneSum.js"
 import { STEP_RELATIVE, addTicks } from "../Context/ShotPlan.js"
+import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, boundExposure, castsAny, countsOf, deathOf, eatenOf, factsOf, finishedOf, healCut, hurtHealersOf, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, boundExposure, castsAny, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, healCut, hurtHealersOf, maxLifeOf,
 	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
@@ -313,7 +314,10 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	// Vol de vie de mes coups directs, plafonné avec mon soin à mes PV manquants.
 	if (blow !== null) {
 		const wisdom = wisdomOf(env, state, variant)
-		const steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom)
+		// Soin de mes coups critiques (fiche 145, `critHealOf`) : à la chance de critique du tour, comme la lecture de la table.
+		const critical = env.criticalHeal === undefined ? 0 : criticalChanceOf(agilityOf(env, state, variant))
+		const steal = stealOf(blow, p.target, wisdom) + stealOf(followBlow, follow?.target, wisdom) +
+			critHealOf(env, p.combo, critical) + critHealOf(env, follow?.combo, critical)
 		if (steal > 0) heal = Math.min(Math.max(0, maxLifeOf(env, state) - state.life), heal + steal)
 	}
 	// PV de mon tour : soin et vol de vie (au plus mes PV manquants), plus les PV de mes gains de vie max, qui ne rendent aucun PV manquant.
@@ -453,8 +457,10 @@ function minRollOf(env: BeamEnv, state: SimState, k: number, combo: Combo, targe
 		const item = items[index]!
 		const factor = 1 + Math.max(0, item.isWeapon ? force + gained : force) / 100
 		const first = order.indexOf(index) === at && ((view.posedItems ?? 0) & (1 << index)) === 0
+		// Fiche 145 : la mise à mort prend tous ses PV ; une cible invincible ne perd rien d'autre.
+		if (item.kill === true) total += KILL_DAMAGE
 		// Coup selon mes PV (`BookItem.life`) : mes PV du tour ; coup multiplié : × le nombre de cibles de sa zone (`Shield.counts`).
-		item.lows.forEach((low, j) => {
+		if (view.invincible !== true) item.lows.forEach((low, j) => {
 			let own = 0
 			let ownAbsolute = 0
 			for (const step of item.poses ?? []) {

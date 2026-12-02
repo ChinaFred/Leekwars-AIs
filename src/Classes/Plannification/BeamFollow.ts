@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, ClassRead, Finisher, FollowQuery, Group, Plan, PreparedVariant, Reread, SimEnemy, SimState } from "./BeamTypes.js"
-import { type StateFacts, blowOf, eatenOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
+import { type StateFacts, blowOf, critHealOf, eatenOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
 
 /**
  * Suites d'un tour simulé du faisceau (« achever puis entamer », `FollowUp`) pour `expandTurn` : combo le moins cher qui achève la cible,
@@ -187,7 +187,8 @@ export function followReaders(
 				before: finished.before,
 				killed: first - (target.regained ?? 0) + (blow.before >= other.life ? second - (other.regained ?? 0) : 0), followSure,
 				regained: facts.regaining ? eatenOf(target, first) + eatenOf(other, second) : 0,
-				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom)),
+				heal: Math.min(missing, stealOf(finished, target, pv.wisdom) + stealOf(blow, other, pv.wisdom) +
+					critHealOf(env, finisher.combo, pv.stats.critical) + critHealOf(env, combo, pv.stats.critical)),
 				follow: { target: other, enemyIdx: b, combo, net, query: followQuery },
 				...(orderTarget !== null && orderTarget === target.enemy.id ? { ordered: first - (facts.regaining ? eatenOf(target, first) : 0) } : {})
 			}

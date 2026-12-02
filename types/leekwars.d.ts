@@ -60,6 +60,11 @@ interface Entity {
 	 * ennemis d'une même équipe en battle royale). Optionnel : absent des mocks.
 	 */
 	readonly side?: number | null
+	/**
+	 * États spéciaux de l'entité (fonction officielle `getStates`, 25 opérations ; pont `objects.js` : `get states()`), constantes `STATE_*`
+	 * (`STATE_INVINCIBLE` = 3). Optionnel : absent des mocks ; lu par `RareEffects.invincibleEnd` (fiche 145).
+	 */
+	readonly states?: readonly number[]
 	distance(target: Entity): number
 }
 
@@ -102,6 +107,11 @@ interface Weapon {
 	readonly area?: number
 	/** Utilisations maximales par tour, -1 = illimité (doc getWeaponMaxUses). */
 	readonly maxUses?: number
+	/**
+	 * Effets passifs de l'arme, actifs tant qu'elle est portée (fonction officielle `getWeaponPassiveEffects`, 125 opérations ; pont
+	 * `objects.js` : `get passiveFeatures()`). Optionnel : absent des mocks ; lu par `RareEffects.criticalHealOf` (fiche 145).
+	 */
+	readonly passiveFeatures?: readonly Feature[]
 }
 
 interface Feature {
@@ -327,6 +337,15 @@ declare const Effect: {
 	readonly RAW_HEAL?: number
 	readonly BOOST_MAX_LIFE?: number
 	readonly NOVA_VITALITY?: number
+	/**
+	 * Mise à mort (`EFFECT_KILL` = 16), vie max retirée (`EFFECT_NOVA_DAMAGE` = 30), état posé (`EFFECT_ADD_STATE` = 59), soin sur critique
+	 * (`EFFECT_CRITICAL_TO_HEAL` = 58, passif d'arme) : `constant/get-all`. Noms de l'objet `Effect` non vérifiés : optionnels, lus avec
+	 * l'identifiant officiel en repli (`RareEffects.ts`, fiche 145).
+	 */
+	readonly KILL?: number
+	readonly NOVA_DAMAGE?: number
+	readonly ADD_STATE?: number
+	readonly CRITICAL_TO_HEAL?: number
 	readonly DEBUFF: number
 	/** `EFFECT_SUMMON` = 14 (types et constantes officiels). */
 	readonly SUMMON: number
