@@ -970,3 +970,7 @@ _apres("144", id="145", slug="zone-multi-cibles-et-effets-rares", couloir="FSC",
 _apres("313", id="146", slug="boucliers-et-vie-sur-un-allie", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent",
 	par="Non : part de l'état où 141 à 145 sont intégrées.", dep=["141", "142", "145"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- 141 à 143 intégrées (144, 145 en cours)
+for _i in ("141", "142"):
+	_fiche(_i)["etat"] = "fait"
+_fiche("143")["etat"] = "fait sauf les puces sans dégâts lancées par moi (nouveau type de candidat : question de l'agent)"
