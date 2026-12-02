@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -59,7 +59,7 @@ export function allyAidsOf(
  * (`Buff.item`) ne compte pas comme effet actif : le moteur le cumule avec celui d'une puce.
  */
 export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimState, stat: Buff["stat"]): BoostItem | undefined {
-	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0 && buff.item === undefined)) return undefined
+	if (state.buffs.some((buff) => buff.stat === stat && buff.value > 0 && buff.turns > 0 && buff.item === undefined)) return undefined
 	let best: BoostItem | undefined
 	for (const boost of env.catalog.boosts) {
 		if (boost.stat !== stat || state.cooldowns[env.catalog.chipIndex.get(boost.chip)!] !== 0 || boost.cost > state.tp) continue
@@ -75,7 +75,7 @@ export function bestReadyBoost(env: Pick<BeamEnv, "me" | "catalog">, state: SimS
  * Aucun effet du même type déjà actif.
  */
 function bestSupportBoost(env: BeamEnv, state: SimState, stat: "resistance" | "wisdom"): BoostItem | undefined {
-	if (state.buffs.some((buff) => buff.stat === stat && buff.turns > 0)) return undefined
+	if (state.buffs.some((buff) => buff.stat === stat && buff.value > 0 && buff.turns > 0)) return undefined
 	const allowed = env.supportAllowed(state)
 	const wanted = stat === "resistance" ? allowed.shield : allowed.heal && state.life < env.me.maxLife
 	if (!wanted) return undefined

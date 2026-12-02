@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -17,6 +17,7 @@ import {
 } from "./BeamFacts.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
+import { phaseEnemiesOf } from "./BeamShackle.js"
 
 /** Étape d'un tour simulé construite et notée depuis son plan (`stepOf`) : dégâts, soin, exposition, tir sur moi ou sur un ami. */
 
@@ -144,8 +145,12 @@ export interface CellView {
 
 export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: string): TurnStep {
 	const { state, variant } = p
-	const facts = view === undefined ? factsOf(env, state) : view.facts
-	const cellDanger = view === undefined ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
+	// Entraves que les lancers du plan posent (fiche 143) : la phase adverse qui suit se lit sur les ennemis qui les portent (`phaseEnemiesOf`) :
+	// danger, coups sous mes boucliers, fraction de perte et soin des soigneurs.
+	const phase = phaseEnemiesOf(env, p)
+	const read = view === undefined ? factsOf(env, state) : view.facts
+	const facts = phase === null ? read : { ...read, enemies: phase }
+	const cellDanger = view === undefined || phase !== null ? stateDanger(env, facts, p.finalCell, p.k) : view.danger
 	const follow = p.follow
 	// Mise à mort et victoire lues sur ce que la cible perd avant de jouer (`blowOf.before` : un poison ne retire rien au lancer).
 	const blow = p.target === null ? null : blowOf(p.target, p.combo, p.net)

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { Buff } from "./BookCatalog.js"
 import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
@@ -44,7 +44,7 @@ const VALUED_BOOSTS: ReadonlySet<Buff["stat"]> = new Set(["strength", "tp", "agi
  */
 function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: Buff["stat"] }[]): Set<Buff["stat"]> {
 	const stats = new Set<Buff["stat"]>()
-	for (const buff of active) if (buff.turns > 0 && buff.item === undefined) stats.add(buff.stat)
+	for (const buff of active) if (buff.turns > 0 && buff.value > 0 && buff.item === undefined) stats.add(buff.stat)
 	for (const boost of cast) stats.add(boost.stat)
 	return stats
 }

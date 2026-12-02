@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import type { CareBase } from "../Context/ItemCare.js"
+import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, ShieldBuff, SupportItem } from "./BookCatalog.js"
@@ -74,10 +75,22 @@ export interface SimEnemy {
 	 * cible les retire de ses boucliers (`targetOf`). Absent : aucune.
 	 */
 	readonly exposed?: readonly ExposedMark[]
+	/**
+	 * Entraves que mes tirs ont posées sur lui et qui couvrent encore la phase adverse qui suit mon tour (fiche 143, `BookItem.shackles`,
+	 * `BeamShackle.ts`) : sa part du danger de cette phase est relue à PM, PT, force et magie réduits (`BookEnemyModel.weakenedDangerOf`). Absent :
+	 * aucune.
+	 */
+	readonly shackled?: readonly ShackleMark[]
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
 export interface ExposedMark { readonly item: number; readonly relative: number; readonly absolute: number; readonly turns: number; readonly stacks: boolean }
+
+/**
+ * Entrave posée par l'item `item` (`book.items`) sur un ennemi (fiche 143) : caractéristique, valeur moyenne posée (arrondi et critique du
+ * moteur compris, `StatEffects.castValueOf`), phases adverses qu'elle couvre encore (la prochaine comprise), cumulable ou non.
+ */
+export interface ShackleMark { readonly item: number; readonly stat: EffectStat; readonly value: number; readonly turns: number; readonly stacks: boolean }
 
 export interface SimState {
 	readonly cell: Cell

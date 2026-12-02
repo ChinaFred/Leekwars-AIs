@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 
 import type { HealTp } from "../Context/EnemyMemory.js"
 import { addTicks } from "../Context/ShotPlan.js"
@@ -239,6 +239,103 @@ export function followedDangerOf(entry: KnownDanger | null, moved: readonly Move
 	}
 	if (parts === null || followed === null) return entry
 	return { cell: entry.cell, x: entry.x, y: entry.y, danger: Math.max(0, danger), parts, source, followed, known: entry }
+}
+
+/**
+ * Ennemi entravé pendant une phase adverse (fiche 143, `BeamShackle.ts`) : sa case dans l'état (`x`, `y`), ses caractéristiques ôtées (`Weakening`
+ * de `BeamShackle.ts` : PM et PT entiers), sa force et sa magie au tour réel (facteurs des coups relus).
+ */
+export interface WeakEnemy {
+	readonly id: number
+	readonly x: number
+	readonly y: number
+	readonly mp: number
+	readonly tp: number
+	readonly strength: number
+	readonly magic: number
+	readonly stats: { readonly strength: number; readonly magic: number }
+}
+
+/** Facteur d'un coup à `stat` quand elle perd `less` (moteur : × (1 + max(0, stat) / 100)) ; 1 sans perte. */
+function lessFactor(stat: number, less: number): number {
+	if (!(less > 0)) return 1
+	const base = 1 + Math.max(0, Number.isFinite(stat) ? stat : 0) / 100
+	return (1 + Math.max(0, (Number.isFinite(stat) ? stat : 0) - less) / 100) / base
+}
+
+/**
+ * Part `part` d'un ennemi entravé (`WeakEnemy`) sur la case connue `entry` (hypothèse des tours simulés, fiche 143 : il joue la phase avec ses
+ * caractéristiques réduites). PM : ennemi déplacé (`followed`), sa capacité à PM réduits depuis sa case simulée (`reachOf`) ; sinon sa part de la
+ * carte relue sur ses seules cases de tir à PM réduits (`withFewerMp`). PT : son plan relu à PT réduits (`withFewerTp`, mêmes items qui touchent).
+ * Force et magie : coups du plan × (1 + (stat − perte) / 100) / (1 + stat / 100) (dégâts × force, poison × magie, `meanDamage`) ; même plan :
+ * minorant du danger (à force réduite, un plan de poison pourrait faire mieux). Null : il ne fait plus de dégâts ; `part` : rien ne change.
+ */
+export function weakenedPartOf(entry: KnownDanger, part: EnemyPart, enemy: WeakEnemy, followed: boolean, x: number, y: number): EnemyPart | null {
+	const source = entry.source
+	if (source === undefined) return part
+	let read: EnemyPart | null = part
+	if (enemy.mp > 0) {
+		if (followed) {
+			const reach = source.reachOf(enemy.id)
+			if (reach !== null) read = reach(Math.abs(x - enemy.x) + Math.abs(y - enemy.y), enemy.mp)
+		} else {
+			const fewer = source.withFewerMp(entry.cell, enemy.id, enemy.mp)
+			if (fewer !== undefined) read = fewer
+		}
+	}
+	if (read !== null && enemy.tp > 0) {
+		const plan = source.withFewerTp(read, enemy.tp)
+		if (plan !== null) {
+			const { hits: _hits, later: _later, ...rest } = read
+			read = plan.damage > 0 ? { ...rest, damage: plan.damage, ...(plan.hits === undefined ? {} : { hits: plan.hits }), ...(plan.later === undefined ? {} : { later: plan.later }) } : null
+		}
+	}
+	if (read !== null && (enemy.strength > 0 || enemy.magic > 0)) {
+		const strength = lessFactor(enemy.stats.strength, enemy.strength)
+		const magic = lessFactor(enemy.stats.magic, enemy.magic)
+		const hits = read.hits
+		let damage = read.damage * strength
+		let scaled: ShotHit[] | undefined
+		if (hits !== undefined) {
+			damage = read.damage
+			scaled = hits.map((hit) => {
+				const factor = hit.shielded ? strength : magic
+				damage -= hit.count * hit.amount * (1 - factor)
+				return factor === 1 ? hit : { ...hit, amount: hit.amount * factor }
+			})
+		}
+		const later = read.later === undefined || magic === 1 ? read.later : read.later.map((tick) => tick * magic)
+		const { hits: _hits, later: _later, ...rest } = read
+		read = { ...rest, damage: Math.max(0, damage), ...(scaled === undefined ? {} : { hits: scaled }), ...(later === undefined ? {} : { later }) }
+	}
+	return read
+}
+
+/**
+ * Entrée de la case (`x`, `y`) pendant une phase où des ennemis sont entravés (fiche 143) : la part de chacun relue (`weakenedPartOf`), le danger
+ * refait. Ils rejoignent les ennemis suivis (`followed` : leur part relue reste celle de l'entrée, relecture sans les corps comprise,
+ * `followedFreedOf`). Rend `entry` si aucune part ne change.
+ */
+export function weakenedDangerOf(entry: KnownDanger | null, weak: readonly WeakEnemy[], x: number, y: number): KnownDanger | null {
+	if (entry === null || entry.source === undefined || entry.parts === undefined) return entry
+	let parts: EnemyPart[] | null = null
+	let danger = entry.danger
+	const followed = [...entry.followed ?? []]
+	for (const enemy of weak) {
+		const list: readonly EnemyPart[] = parts ?? entry.parts
+		const at = list.findIndex((part) => part.enemyId === enemy.id)
+		if (at < 0) continue
+		const part = list[at]!
+		const read = weakenedPartOf(entry, part, enemy, followed.includes(enemy.id), x, y)
+		if (read === part) continue
+		parts = [...list]
+		if (read === null) parts.splice(at, 1)
+		else parts[at] = read
+		danger += (read?.damage ?? 0) - part.damage
+		if (!followed.includes(enemy.id)) followed.push(enemy.id)
+	}
+	if (parts === null) return entry
+	return { cell: entry.cell, x: entry.x, y: entry.y, danger: Math.max(0, danger), parts, source: entry.source, followed, known: entry.known ?? entry }
 }
 
 /** Part relue sans des corps (`BeamTypes.FreedParts`) : dégâts, coups et poison à venir. */

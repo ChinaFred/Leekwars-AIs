@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-02 — Effets sur la durée (table du moteur) : hache et destructeur ôtent PM et force à l'ennemi simulé, son danger relu ; vulnérabilité, entrave sur moi lues à leur durée (143).
 - 2026-12-01 — Soin ennemi : les bulbes ennemis soignent leur poireau blessé dans les tours simulés (archive : 777 bandages) ; Kassbi J7 et J6.1 : 8 tours changés sur 303 (142).
 - 2026-12-01 — Le soin qu'un tir rend à sa cible (b_laser) est retranché de ses dégâts, rien s'il tue ; idem le b_laser ennemi sur moi ; GrosPoivreau J8 : 9 tours sur 119 changés (142).
 - 2026-12-01 — Soins, vie et boucliers lus comme le moteur (`ItemCare.ts`) : vaccin en 3 ticks, Mur × résistance, critique espéré, Armure-vie lue ; GrosPoivreau J8 : 6 tours sur 119 changés (142).
@@ -190,8 +191,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Déploiement sans fichier à créer : l'historique des actions rejoint `StagnationTracker.ts` ; un PUSH par clé API refuse d'écrire s'il faudrait créer une IA.
 - 2026-11-26 — Historique des actions : la passivité vient des dégâts mesurés de mes actions, ligne `[History]` en fin de tour (PT/PM, résultats) ; marge de 75 % des PV à poids réduit.
 - 2026-11-26 — Fin du refus de combat : le poids du risque passe à 0,5 au 3e tour sans dégât infligé et à 0 au 4e (danger létal toujours refusé) ; visait 13 nuls de 64 tours sur 100.
-- 2026-11-26 — Stratège tour par tour : `FightSummary.py --turns` (distance, PM, actions payantes, décisions) ; l'agent juge ressources perdues, choix et chaîne d'actions.
-- 2026-11-26 — Version déployée lisible sur le site : chaque PUSH Garden écrit `DEPLOYED.ts` à la racine des IA, allégé ensuite (version, date, origine, ligne `Stratégie:`).
+- 2026-11-26 — Outillage : `FightSummary.py --turns` (tour par tour, jugé par l'agent stratège) ; chaque PUSH Garden écrit `DEPLOYED.ts` (version, date, origine, `Stratégie:`).
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.
 - 2026-11-26 — Outillage : `Garden.py archive` (archive, export, résumé), `push` sur un tag `leek-*` ; agents développeur, testeur, stratège, skills, hooks ; combats archivés dans Git (`resume.md`).
 - 2026-11-25 — Garden : client API résilient au 401 (ré-authentification, disjoncteurs), logs refusés diagnostiqués (âge, erreur, authentification) ; agents Copilot simplifiés, tests en tableaux.

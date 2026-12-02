@@ -1,9 +1,11 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import {
-	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_HIT, type ShotItem, areaFactor, areaOffsets,
+	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
+	areaFactor, areaOffsets,
 	chipUsesOf, featureStacks, isHealType, isLifeDamageType, isStrengthBoostType, maxUsesOf, reachesAlly, reachesTarget, selfHitRadius, vulnerabilityKind
 } from "../Context/ShotPlan.js"
+import { type EffectStat, isShackleType, statEffectOf } from "../Context/StatEffects.js"
 
 /**
  * Item du livre (`BookItem`) : arme ou puce lue dans ses caractéristiques (`bookItemOf` : features, cibles, modificateurs, zone,
@@ -36,7 +38,8 @@ export const STEP_LIFE = 3
 /**
  * Effet d'un lancer sur son lanceur (feature `ON_CASTER` ; moteur `Attack.applyOnCell` : appliqué au lanceur, facteur de zone 1, dans
  * l'ordre des features du lancer). `kind` : `STEP_HIT` (dégâts à ma force, `EffectDamage`), `STEP_LIFE` (% de mes PV, `EffectLifeDamage`),
- * `STEP_RELATIVE` ou `STEP_ABSOLUTE` (vulnérabilité posée sur moi : bouclier négatif, `EffectVulnerability`).
+ * `STEP_RELATIVE` ou `STEP_ABSOLUTE` (vulnérabilité posée sur moi : bouclier négatif, `EffectVulnerability` ; valeur négative : bouclier brut
+ * posé sur moi, `EffectRawRelativeShield`, `EffectRawAbsoluteShield`, fiche 143 : épée, 8 % sur 2 tours, cumulable).
  */
 export interface SelfStep {
 	readonly kind: number
@@ -63,6 +66,21 @@ export interface PoseStep {
 	readonly stacks: boolean
 	readonly turns: number
 	readonly at: number
+}
+
+/**
+ * Entrave qu'un lancer pose sur sa cible (fiche 143 : `SHACKLE_*`, `RAW_SHACKLE_STRENGTH`, table `StatEffects.ts`) : caractéristique ôtée,
+ * valeurs de base du jet (`min`, `max` ; × facteur de zone d'un item d'éclaboussure), amplifiées par la magie du lanceur (`scaled` ; moteur
+ * `EffectShackle*` : round((v1 + jet × v2) × (1 + max(0, magie) / 100) × zone × critique)), durée (elle perd un tour au début de MON tour :
+ * `turns` phases adverses, celle qui suit le lancer comprise), cumulable (`featureStacks` ; sinon un lancer du même item la remplace).
+ */
+export interface ShackleStep {
+	readonly stat: EffectStat
+	readonly min: number
+	readonly max: number
+	readonly scaled: boolean
+	readonly turns: number
+	readonly stacks: boolean
 }
 
 /** Vulnérabilité posée sur la cible (bouclier négatif) : relative (%), absolue (points). */
@@ -152,6 +170,11 @@ export interface BookItem {
 	 */
 	readonly heal?: number
 	readonly rawHeal?: number
+	/**
+	 * Entraves que chaque lancer pose sur sa cible (`ShackleStep`, fiche 143 : hache, PM ; destructeur, force) : hors de la table (aucun dégât) ;
+	 * le faisceau les pose sur l'ennemi simulé (`BeamShackle.ts`) et relit sa part du danger aux phases qu'elles couvrent. Absent : aucune.
+	 */
+	readonly shackles?: readonly ShackleStep[]
 }
 
 /**
@@ -174,7 +197,8 @@ export function withSplashItems(items: readonly BookItem[]): BookItem[] {
 				...rest, hits: item.hits.map((hit) => hit * factor), lows: item.lows.map((low) => low * factor), minRange: 0, needsLos: false, selfRadius: 0,
 				...(item.highs === undefined ? {} : { highs: item.highs.map((high) => high * factor) }),
 				splash: { of, distance, factor }, ...(item.ticks === undefined ? {} : { ticks: item.ticks.map((tick) => tick * factor) }),
-				...(item.heal === undefined ? {} : { heal: item.heal * factor }), ...(item.rawHeal === undefined ? {} : { rawHeal: item.rawHeal * factor })
+				...(item.heal === undefined ? {} : { heal: item.heal * factor }), ...(item.rawHeal === undefined ? {} : { rawHeal: item.rawHeal * factor }),
+				...(item.shackles === undefined ? {} : { shackles: item.shackles.map((step) => ({ ...step, min: step.min * factor, max: step.max * factor })) })
 			})
 		}
 	})
@@ -212,15 +236,21 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 	let rawHeal = 0
 	let self = null as SelfBoost | null
 	const onMe: SelfStep[] = []
+	const shackles: ShackleStep[] = []
 	for (const feature of item.features ?? []) {
 		const mean = (feature.minValue + feature.maxValue) / 2
-		// Sur le lanceur (`ON_CASTER`) : rien sur la cible. Dégâts et vulnérabilité sur moi (`onMe`) ; bonus de force d'une arme (`self`).
+		// Sur le lanceur (`ON_CASTER`) : rien sur la cible. Dégâts, vulnérabilité et bouclier brut sur moi (`onMe`) ; bonus de force d'une arme (`self`).
 		const onCaster = Number.isInteger(feature.modifiers) && (feature.modifiers & MODIFIER_ON_CASTER) !== 0
 		const vulnerability = vulnerabilityKind(feature.type)
-		if (onCaster && mean > 0 && (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type) || vulnerability !== STEP_HIT)) {
+		// Bouclier brut sur moi (épée : `RAW_RELATIVE_SHIELD`, 8 %, 2 tours, cumulable ; fiche 143) : une vulnérabilité négative (`selfHurtOf`).
+		const line = onCaster ? statEffectOf(feature.type) : null
+		const guard = line === null || line.sign < 0 || line.scale !== "none" ? STEP_HIT
+			: line.stat === "relative" ? STEP_RELATIVE : line.stat === "absolute" ? STEP_ABSOLUTE : STEP_HIT
+		if (onCaster && mean > 0 && (feature.type === Effect.DAMAGE || isLifeDamageType(feature.type) || vulnerability !== STEP_HIT || guard !== STEP_HIT)) {
 			onMe.push({
-				kind: feature.type === Effect.DAMAGE ? STEP_HIT : isLifeDamageType(feature.type) ? STEP_LIFE : vulnerability, value: mean,
-				high: feature.maxValue, stacks: featureStacks(feature), turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
+				kind: feature.type === Effect.DAMAGE ? STEP_HIT : isLifeDamageType(feature.type) ? STEP_LIFE : guard !== STEP_HIT ? guard : vulnerability,
+				value: guard !== STEP_HIT ? -mean : mean, high: guard !== STEP_HIT ? -feature.maxValue : feature.maxValue, stacks: featureStacks(feature),
+				turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
 			})
 		} else if (onCaster && !(!isChip && isStrengthBoostType(feature.type))) {
 			continue
@@ -239,6 +269,13 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 				poses.push({ kind: vulnerability, value: mean, low: Math.max(0, feature.minValue), stacks: featureStacks(feature),
 					turns: Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1), at: hits.length })
 			}
+		} else if (isShackleType(feature.type) && feature.maxValue > 0 && feature.turns !== 0) {
+			// Entrave sur la cible (fiche 143) : hors de la table, posée sur l'ennemi simulé ; durée -1 (permanente) : tout l'horizon.
+			const shackle = statEffectOf(feature.type)!
+			shackles.push({
+				stat: shackle.stat, min: Math.max(0, feature.minValue), max: feature.maxValue, scaled: shackle.scale === "magic",
+				turns: Number.isFinite(feature.turns) && feature.turns > 0 ? feature.turns : Number.POSITIVE_INFINITY, stacks: featureStacks(feature)
+			})
 		} else if (isHealType(feature.type) && mean > 0) {
 			// Soin de la cible (b_laser) : rendu après les dégâts du lancer ; sur la durée, tous ses ticks (moteur `EffectHeal`).
 			if (feature.type === Effect.HEAL) heal += mean * Math.max(1, Number.isFinite(feature.turns) ? feature.turns : 1)
@@ -273,7 +310,8 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
 		...(!poison && life.includes(true) ? { life } : {}), ...(!poison && multiplied.includes(true) ? { multiplied } : {}),
 		cooldown: isChip && Number.isFinite((item as Chip).cooldown) ? (item as Chip).cooldown : 0,
 		selfRadius: isChip ? selfHitRadius(item as Chip) : 0, ...(self === null ? {} : { self }), ...(onMe.length === 0 ? {} : { onMe }),
-		...(poses.length === 0 ? {} : { poses }), ...(heal > 0 ? { heal } : {}), ...(rawHeal > 0 ? { rawHeal } : {})
+		...(poses.length === 0 ? {} : { poses }), ...(heal > 0 ? { heal } : {}), ...(rawHeal > 0 ? { rawHeal } : {}),
+		...(shackles.length === 0 ? {} : { shackles })
 	}
 }
 
@@ -282,7 +320,9 @@ export function bookItemOf(item: ShotItem, isChip: boolean, science = 0, summone
  * moi, sans dégâts ni poison ; la table ne le propose jamais (`CombatTable`, items bloqués). Garde les rangs des deux listes du livre.
  */
 export function inertOf(item: BookItem): BookItem {
-	const { poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, poses: _poses, heal: _heal, rawHeal: _raw, ...rest } = item
+	const {
+		poison: _poison, ticks: _ticks, poisonOnce: _once, life: _life, multiplied: _multiplied, poses: _poses, heal: _heal, rawHeal: _raw, shackles: _shackles, ...rest
+	} = item
 	return { ...rest, hits: [], lows: [], highs: [] }
 }
 

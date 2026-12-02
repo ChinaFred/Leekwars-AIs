@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 87
+// file version: 88
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -27,9 +27,10 @@ import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
 import type { HealTp } from "../Context/EnemyMemory.js"
 import {
-	type EnemyMover, type HealingPart, type KnownDanger, type MovedEnemy, type ShieldReading, advanceSteps, advanceToward, advanceTowardMe,
-	followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt
+	type EnemyMover, type HealingPart, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
+	followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
 } from "./BookEnemyModel.js"
+import { weakeningOf, weakens } from "./BeamShackle.js"
 import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective.js"
 import type { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
@@ -280,42 +281,60 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Case connue d'une case (elle-même, sinon la plus proche) : danger et parts par ennemi se lisent sur la même entrée mémoïsée.
 	const nearestKnown = nearestKnownOf(known)
 	// Fiche 114 : aux tours simulés, un ennemi vivant que l'état a déplacé (case ≠ sa case du tour réel) menace par sa capacité depuis sa case
-	// simulée (`followedDangerOf`) ; une entrée par (ennemis de l'état, case), que danger, parts, poison, corps et soin lisent tous.
+	// simulée (`followedDangerOf`) ; une entrée par (ennemis de l'état, case), que danger, parts, poison, corps et soin lisent tous. Fiche 143 : à
+	// tout tour, un ennemi que mes entraves couvrent pendant la phase (`SimEnemy.shackled`) y menace à PM, PT, force et magie réduits
+	// (`weakenedDangerOf`) ; sa force et sa magie du tour réel sont lues une fois, à la première entrave.
 	const realCells = new Map<number, number>()
 	for (const enemy of root.enemies) realCells.set(enemy.enemy.id, enemy.cell.id)
-	const followers = new WeakMap<readonly SimEnemy[], ((cell: Cell) => KnownDanger | null) | null>()
-	const followerOf = (enemies: readonly SimEnemy[]): ((cell: Cell) => KnownDanger | null) | null => {
-		let follower = followers.get(enemies)
+	const enemyStats = new Map<number, { readonly strength: number; readonly magic: number }>()
+	const statsOf = (entity: Entity): { readonly strength: number; readonly magic: number } => {
+		let stats = enemyStats.get(entity.id)
+		if (stats === undefined) enemyStats.set(entity.id, stats = { strength: entity.strength ?? 0, magic: entity.magic ?? 0 })
+		return stats
+	}
+	const followers = [new WeakMap<readonly SimEnemy[], ((cell: Cell) => KnownDanger | null) | null>(), new WeakMap<readonly SimEnemy[], ((cell: Cell) => KnownDanger | null) | null>()]
+	const followerOf = (enemies: readonly SimEnemy[], k: number): ((cell: Cell) => KnownDanger | null) | null => {
+		const byTurn = followers[k === 0 ? 0 : 1]!
+		let follower = byTurn.get(enemies)
 		if (follower === undefined) {
 			const moved: MovedEnemy[] = []
+			const weak: WeakEnemy[] = []
 			for (const enemy of enemies) {
 				if (!(enemy.life > 0)) continue
 				const id = enemy.enemy.id
 				const at = enemy.cell
-				if (realCells.get(id) !== at.id) moved.push({ id, x: at.x, y: at.y })
+				// Tour réel : la carte du tour (les ennemis sont à leur case).
+				if (k > 0 && realCells.get(id) !== at.id) moved.push({ id, x: at.x, y: at.y })
+				const weakening = weakeningOf(enemy.shackled)
+				if (weakens(weakening)) weak.push({ id, x: at.x, y: at.y, ...weakening, stats: statsOf(enemy.enemy) })
 			}
 			follower = null
-			if (moved.length > 0) {
+			if (moved.length > 0 || weak.length > 0) {
 				const memo = new Map<number, KnownDanger | null>()
 				follower = (cell) => {
 					let entry = memo.get(cell.id)
 					if (entry === undefined) {
 						const own = known.get(cell.id)
-						memo.set(cell.id, entry = followedDangerOf(nearestKnown(cell), moved, own?.x ?? cell.x, own?.y ?? cell.y))
+						const x = own?.x ?? cell.x
+						const y = own?.y ?? cell.y
+						entry = moved.length === 0 ? nearestKnown(cell) : followedDangerOf(nearestKnown(cell), moved, x, y)
+						if (weak.length > 0) { budget.tick(weak.length); entry = weakenedDangerOf(entry, weak, x, y) }
+						memo.set(cell.id, entry)
 					}
 					return entry
 				}
 			}
-			followers.set(enemies, follower)
+			byTurn.set(enemies, follower)
 		}
 		return follower
 	}
 	// Les lectures d'un même état se suivent (`expandTurn`, `nextState`) : son suiveur est gardé jusqu'à l'état suivant.
 	let lastEnemies: readonly SimEnemy[] | null = null
+	let lastTurn = -1
 	let lastFollower: ((cell: Cell) => KnownDanger | null) | null = null
 	const entryAt = (cell: Cell, k: number, enemies: readonly SimEnemy[] | undefined): KnownDanger | null => {
-		if (k === 0 || enemies === undefined) return nearestKnown(cell)
-		if (enemies !== lastEnemies) { lastEnemies = enemies; lastFollower = followerOf(enemies) }
+		if (enemies === undefined) return nearestKnown(cell)
+		if (enemies !== lastEnemies || (k === 0) !== (lastTurn === 0)) { lastEnemies = enemies; lastTurn = k; lastFollower = followerOf(enemies, k) }
 		return lastFollower === null ? nearestKnown(cell) : lastFollower(cell)
 	}
 	// Fraction de la perte attendue d'une case (fiche 116) : moyenne des fractions apprises (`lossRateOf`, lue une fois par ennemi) des ennemis de

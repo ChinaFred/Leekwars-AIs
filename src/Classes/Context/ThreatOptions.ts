@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { isLaser } from "./LaserLine.js"
 import { LAUNCH_TYPE } from "./LaunchPattern.js"
@@ -589,6 +589,20 @@ export function enemyOptions(
 }
 
 const multiplierOf = (item: ShotItem, summoned: boolean): boolean => multipliesTargets(item) && multipliedTargets(item, summoned).length > 0
+
+/**
+ * Option `option` à `less` PM de moins (entrave, fiche 143 ; `ThreatMap.withFewerMp`) : ses cases de tir à au plus PM − `less` de son départ
+ * (coût de sa zone), le reste de l'option tel quel (items, plans mémoïsés : ils ne dépendent pas des cases). La même si aucune case n'est
+ * retirée ; null si aucune ne reste.
+ */
+export function fewerMpOption(option: PreparedEnemy, less: number): PreparedEnemy | null {
+	const zone = option.zone
+	const reach = zone.mp - Math.max(0, less)
+	if (reach >= zone.mp) return option
+	const kept = shotsOf(zone, (entry) => entry.cost <= reach)
+	if (kept.shotCells.length === option.shotCells.length) return option
+	return kept.shotCells.length === 0 ? null : { ...option, ...kept, buckets: [], distances: [] }
+}
 
 /**
  * Option `option` sans les corps de `gone` qui peuvent la gêner (`ThreatMap.withoutBodies`) : ceux à sa portée (distance à son départ ≤

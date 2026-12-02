@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { LeekProfile } from "../LeekProfile.js"
@@ -78,7 +78,7 @@ export function friendsOf(
 	let weights: ValueWeights | null = null
 	let force = catalog.base.strength
 	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
-	const boosted = catalog.buffs.some((buff) => buff.stat === "strength")
+	const boosted = catalog.buffs.some((buff) => buff.stat === "strength" && buff.value > 0)
 	const summoned = friends.filter(isAllySummon)
 	return friends.map((entity) => {
 		const bulb = isAllySummon(entity)

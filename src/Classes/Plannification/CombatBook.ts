@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { type BookItem, NOT_POSED, type Posed, type ScaleStat, type SplashGroup, selfGain } from "./BookItem.js"
 import { type Boost, NO_SHIELD, type Shield, type Stats, boostFactor, boostedStats, castOf, healOnTarget } from "./BookDamage.js"
@@ -123,6 +123,8 @@ export class CombatBook {
 	readonly healsTarget: boolean
 	/** Items qui posent une vulnérabilité sur la cible (`BookItem.poses`), bits ; 0 : la table n'en lit aucune. */
 	readonly posing: number
+	/** Items qui posent une entrave sur la cible (`BookItem.shackles`, fiche 143), bits ; 0 : aucune (rien n'est relu). */
+	readonly shackling: number
 	/** Items sans effet sur un poireau (`inertOf`), sur une invocation : jamais proposés par leur table. */
 	readonly inertLeek: number
 	readonly inertSummon: number
@@ -145,6 +147,7 @@ export class CombatBook {
 		const inert = (list: readonly BookItem[]): number =>
 			list.reduce((bits, item, i) => item.hits.length === 0 && item.poses === undefined ? bits | (1 << i) : bits, 0)
 		this.posing = all.reduce((bits, item, i) => item.poses !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
+		this.shackling = all.reduce((bits, item, i) => item.shackles !== undefined ? bits | (1 << (i % items.length)) : bits, 0)
 		this.inertLeek = inert(items)
 		this.inertSummon = this.summonItems === undefined ? this.inertLeek : inert(this.summonItems)
 		this.maxTp = Math.max(0, Math.floor(maxTp))
@@ -205,7 +208,8 @@ export class CombatBook {
 			(item.onMe === undefined ? "" : `M${item.onMe.map((step) => `${step.kind}:${step.value}:${step.high}:${step.stacks ? 1 : 0}:${step.turns}`).join("+")}`) +
 			(item.life === undefined ? "" : `L${item.life.map(Number).join("")}`) + (item.multiplied === undefined ? "" : `X${item.multiplied.map(Number).join("")}`) +
 			(item.poses === undefined ? "" : `V${item.poses.map((step) => `${step.kind}:${step.value}:${step.low}:${step.stacks ? 1 : 0}:${step.turns}:${step.at}`).join("+")}`) +
-			(item.heal === undefined && item.rawHeal === undefined ? "" : `H${item.heal ?? 0}/${item.rawHeal ?? 0}`)
+			(item.heal === undefined && item.rawHeal === undefined ? "" : `H${item.heal ?? 0}/${item.rawHeal ?? 0}`) +
+			(item.shackles === undefined ? "" : `E${item.shackles.map((step) => `${step.stat}:${step.min}:${step.max}:${step.scaled ? 1 : 0}:${step.turns}:${step.stacks ? 1 : 0}`).join("+")}`)
 		].join(",")).join(";")
 	}
 

@@ -1,12 +1,13 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
 	type AllyAid, type BeamEnv, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
 	type TurnStep, type Zone, type ZoneCell
 } from "./BeamTypes.js"
-import { type StateFacts, factsOf, finishedOf, healCut, hurtHealersOf, nearestAlive, withFreed, withoutPart } from "./BeamFacts.js"
+import { type StateFacts, factsOf, finishedOf, healCut, hurtHealersOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
+import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf } from "./BeamStep.js"
 import { betterStep, ceilingOf, insertTop } from "./BeamRank.js"
@@ -97,6 +98,14 @@ function bestRetreat(
 }
 
 /** PT des combos d'un plan : celui de la cible, plus celui de la suite. */
+/**
+ * Danger de la case finale de `base` pour l'état (vue partagée par ses variantes relues) : le sien, sauf si son combo entrave sa cible
+ * (fiche 143, `phaseEnemiesOf`) : celui de l'état, sans ses entraves (une variante relue à PT réduits peut ne plus les poser ; `stepOf` relit).
+ */
+function viewDanger(env: BeamEnv, facts: StateFacts, base: TurnStep): number {
+	return phaseEnemiesOf(env, base.plan) === null ? base.cellDanger : stateDanger(env, facts, base.plan.finalCell, base.plan.k)
+}
+
 function comboTp(plan: Plan): number {
 	return plan.follow === undefined ? plan.combo.tp : plan.combo.tp + plan.follow.combo.tp
 }
@@ -116,7 +125,7 @@ function bestSupport(
 	// combo relu à PT réduits peut ne plus tuer (`stepOf` retire la part de la cible s'il la tue encore).
 	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts, danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
+		facts, danger: viewDanger(env, facts, base), distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	const tp = plan.variant.tp - (aid?.cost ?? 0)
@@ -153,7 +162,7 @@ function bestSummon(
 	// Danger d'AVANT la mise à mort et progrès de la case finale, comme `bestSupport` : le combo relu peut ne plus tuer.
 	const facts = factsOf(env, state)
 	const view: CellView = {
-		facts, danger: base.cellDanger, distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
+		facts, danger: viewDanger(env, facts, base), distance: nearestAlive(state.enemies, plan.finalCell)?.distance ?? null, progress: base.outcome.progress,
 		prefix: `${plan.finalCell.id}:${plan.shotCell.id}:`
 	}
 	let best: TurnStep | null = null

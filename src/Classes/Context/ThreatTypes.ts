@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { searchGlobalCap } from "../Plannification/ExecutionBudget.js"
 import { ReachableCells } from "./ReachableCells.js"
@@ -258,8 +258,11 @@ export interface FriendHit {
  */
 export type EnemyPart = Pick<EnemyThreat, "enemyId" | "name" | "damage" | "mpGain" | "killed" | "later" | "hit" | "hits" | "countKey">
 
-/** Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`) ; null : aucun dégât. */
-export type EnemyReach = (distance: number) => EnemyPart | null
+/**
+ * Capacité d'un ennemi contre une case à `distance` (Manhattan) de la case d'où il part (`ThreatMap.reachOf`), avec `less` PM de moins (entrave,
+ * fiche 143 ; défaut 0) ; null : aucun dégât.
+ */
+export type EnemyReach = (distance: number, less?: number) => EnemyPart | null
 
 /** Une case que je peux atteindre, avec son danger. */
 export interface ThreatCell {

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -13,6 +13,7 @@ import {
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
+import { phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
 
 /** État simulé qui suit une étape (`nextState`) : tour des ennemis, poison, effets, PV, et dégâts des tours au-delà de l'horizon. */
 
@@ -75,15 +76,17 @@ function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readon
 /**
  * Case d'un ennemi après son tour, mémoïsée par (case de l'ennemi, ses PM, son id, ma case finale) pour la durée du faisceau :
  * plusieurs étapes d'un même nœud finissent sur la même case, et les nœuds d'un niveau partagent leurs ennemis. L'hypothèse
- * (`env.mover`) ne lit que ces quatre valeurs et le terrain, immobile pendant la planification.
+ * (`env.mover`) ne lit que ces quatre valeurs et le terrain, immobile pendant la planification. `less` : PM que mes entraves lui ôtent
+ * pendant cette phase (fiche 143).
  */
 const moved = new WeakMap<BeamEnv, Map<number, Cell>>()
-function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell): Cell {
+function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
 	let memo = moved.get(env)
 	if (memo === undefined) moved.set(env, memo = new Map())
-	const key = (((enemy.enemy.id ?? 0) * 4096 + enemy.cell.id) * 4096 + me.id) * 128 + enemy.enemy.mp
+	const mp = Math.max(0, enemy.enemy.mp - less)
+	const key = (((enemy.enemy.id ?? 0) * 4096 + enemy.cell.id) * 4096 + me.id) * 128 + mp
 	let cell = memo.get(key)
-	if (cell === undefined) memo.set(key, cell = env.mover({ cell: enemy.cell, mp: enemy.enemy.mp, id: enemy.enemy.id }, me))
+	if (cell === undefined) memo.set(key, cell = env.mover({ cell: enemy.cell, mp, id: enemy.enemy.id }, me))
 	return cell
 }
 
@@ -225,6 +228,10 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		return exposedAfter(enemy, items, casts, critical)
 	}
 	const gains = bulbHeals(env, state.enemies, lives)
+	// Entraves de la phase (fiche 143, `phaseEnemiesOf`) : celles que l'ennemi porte et celles que mes tirs du tour posent ; il marche de ses PM
+	// réduits, et celles qui durent encore couvrent la phase suivante (`shackledAfter`). Les lectures de la phase lisent ces ennemis.
+	const phase = phaseEnemiesOf(env, step.plan)
+	const during = phase ?? state.enemies
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
@@ -234,16 +241,18 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const max = Number.isFinite(enemy.enemy.maxLife) ? Math.max(hurt, enemy.enemy.maxLife) : hurt
 		const life = hurt > 0 ? Math.min(max, hurt + (gains?.[i] ?? Math.max(0, env.enemyHeal(enemy.enemy.id)))) : 0
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
-		const cell = moveEnemy(env, enemy, step.finalCell)
+		const marks = during[i]!.shackled
+		const cell = moveEnemy(env, enemy, step.finalCell, marks === undefined ? 0 : weakeningOf(marks).mp)
 		const poisoned = later[i]
 		const exposed = exposedOf(enemy)
-		if (life === hurt && enemy.regained === undefined && exposed === undefined) {
+		const shackled = shackledAfter(marks)
+		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
-			...(exposed === undefined ? {} : { exposed })
+			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled })
 		}
 	})
 	let held = state.held
@@ -254,13 +263,13 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// ennemi sur ma case finale (après son 1er tick, déjà dans le danger) restent à venir.
 	let due = 0
 	let poison = step.outcome.won ? undefined : state.poison
-	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, state.enemies)
+	let fresh = step.outcome.won || env.poisonAt === undefined ? [] : env.poisonAt(step.finalCell, step.plan.k, during)
 	let facts: StateFacts | null = null
 	// Morts de l'état et tués par l'étape : poison des plans des survivants relus sans leurs corps (fiche 210, `BeamEnv.freedAt`).
 	if (env.freedAt !== undefined && !step.outcome.won) {
 		facts = factsOf(env, state)
 		const gone = [...facts.dead, ...finishedOf(step.plan, facts)]
-		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, state.enemies)
+		const freed = gone.length === 0 ? null : env.freedAt(step.finalCell, step.plan.k, gone, during)
 		if (freed !== null) {
 			const ticks: Array<{ readonly enemyId: number; readonly later: readonly number[] }> = []
 			for (const part of freed.parts) if (part.later !== undefined && part.later.length > 0) ticks.push({ enemyId: part.enemyId, later: part.later })
@@ -270,7 +279,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Aux tours simulés, le poison d'un ennemi qui se soigne vient de son plan à PT réduits, comme sa part du danger (`healingPoison`).
 	if (env.healers !== undefined && step.plan.k > 0 && !step.outcome.won) {
 		facts ??= factsOf(env, state)
-		fresh = healingPoison(env, step.finalCell, step.plan.k, state.enemies, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
+		fresh = healingPoison(env, step.finalCell, step.plan.k, during, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
 	}
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		facts ??= factsOf(env, state)

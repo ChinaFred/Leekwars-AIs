@@ -1,28 +1,29 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { SELF_LEEK, TARGET_CASTER, allyBits, castsOnSelf, featureReaches, selfBits } from "../Context/ItemReach.js"
 import { type CareBase, NO_CARE, careBaseOf, healAt, isCareType, isHealType, isShieldType } from "../Context/ItemCare.js"
 import {
-	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, isAgilityBoostType, isMpBoostType,
-	isResistanceBoostType, isStrengthBoostType, isTpBoostType, isWisdomBoostType, mpBoostOf, mpBoostTurns, resistanceBoostOf, resistanceBoostTurns,
-	strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
+	MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, agilityBoostOf, agilityBoostTurns, featuresOf, infoOf, mpBoostOf, mpBoostTurns, resistanceBoostOf,
+	resistanceBoostTurns, strengthBoostOf, strengthBoostTurns, tpBoostOf, tpBoostTurns, wisdomBoostOf, wisdomBoostTurns
 } from "../Context/ShotPlan.js"
+import { signedValueOf, statEffectOf } from "../Context/StatEffects.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { BookItem, bookItemOf, inertOf, withSplashItems } from "./BookItem.js"
 import { CombatBook } from "./CombatBook.js"
 import { validCost } from "./TacticalTypes.js"
 
 /**
- * Boost actif sur moi : `turns` = tours restants, le tour courant compte (1 = dernier tour). `item` : arme (indice dans `book.items`) dont
- * les tirs simulés ont posé ce bonus de force (`BookItem.self`, `nextState`) ; ce n'est pas une puce de boost déjà lancée (le moteur cumule
- * les effets d'items différents). Absent : puce de boost, bulbe, ou effet lu au tour réel (`catalogFor`).
+ * Boost actif sur moi, ou entrave (`value` < 0, fiche 143 : lue au tour réel, `catalogFor`, ou attendue d'un ennemi) : `turns` = tours restants,
+ * le tour courant compte (1 = dernier tour). `item` : arme (indice dans `book.items`) dont les tirs simulés ont posé ce bonus de force
+ * (`BookItem.self`, `nextState`) ; ce n'est pas une puce de boost déjà lancée (le moteur cumule les effets d'items différents). Absent : puce de
+ * boost, bulbe, ou effet lu au tour réel (`catalogFor`). Une entrave n'est pas un boost actif : elle n'empêche pas d'en lancer un.
  */
 export interface Buff {
 	readonly stat: "strength" | "tp" | "agility" | "mp" | "resistance" | "wisdom"; readonly value: number; readonly turns: number; readonly item?: number
 }
 
 /**
- * Bouclier actif sur moi : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
+ * Bouclier actif sur moi (négatif : vulnérabilité, fiche 143) : `absolute` = points retirés de chaque coup (moteur : jamais consommés), `relative` = % de réduction, `turns` =
  * tours restants (comme `Buff.turns` : le tour courant compte, 1 = dernier tour : il protège la phase adverse qui suit). `item` :
  * identifiant de la puce qui l'a posé (relance : `SupportItem.stacks`) ; absent : inconnu, jamais remplacé.
  */
@@ -272,19 +273,29 @@ export function catalogFor(me: Me): Catalog {
 	const buffs: Buff[] = []
 	const shieldBuffs: ShieldBuff[] = []
 	const removed = { strength: 0, tp: 0, agility: 0, mp: 0, resistance: 0, wisdom: 0 }
+	// Effets actifs sur moi, lus par la table du moteur (`StatEffects.ts`, fiche 143) : boucliers et vulnérabilités (négatives), bruts compris ;
+	// boosts et entraves (négatives) de mes caractéristiques, retirés de la base : ils tombent à leur durée aux tours simulés. Magie, science et
+	// puissance restent lues au tour réel (le livre ne les fait pas varier).
 	for (const effect of me.effects ?? []) {
 		if (!(effect.turns > 0)) continue
-		// Puce qui l'a posé (objet ou identifiant selon l'API, `Effect.item`) : une relance non cumulable de la même puce le remplace.
-		const source = typeof effect.item === "number" ? effect.item : effect.item?.id
-		const item = typeof source === "number" ? { item: source } : {}
-		if (effect.type === Effect.ABSOLUTE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: effect.value, relative: 0, turns: effect.turns, ...item }); continue }
-		if (effect.type === Effect.RELATIVE_SHIELD && effect.value > 0) { shieldBuffs.push({ absolute: 0, relative: effect.value, turns: effect.turns, ...item }); continue }
-		const stat = isStrengthBoostType(effect.type) ? "strength" : isTpBoostType(effect.type) ? "tp" :
-			isAgilityBoostType(effect.type) ? "agility" : isMpBoostType(effect.type) ? "mp" :
-			isResistanceBoostType(effect.type) ? "resistance" : isWisdomBoostType(effect.type) ? "wisdom" : null
-		if (stat === null) continue
-		buffs.push({ stat, value: effect.value, turns: effect.turns })
-		removed[stat] += effect.value
+		const line = statEffectOf(effect.type)
+		const value = signedValueOf(effect)
+		if (line === null || value === 0) continue
+		if (line.stat === "absolute" || line.stat === "relative") {
+			// Puce qui a posé un bouclier (objet ou identifiant selon l'API, `Effect.item`) : une relance non cumulable de la même puce le remplace.
+			// Vulnérabilité posée par un autre (un ennemi) : sans item ; elle perd un tour au début du tour de son lanceur, AVANT qu'il me tire
+			// dessus à la phase qui suit : elle couvre une phase de moins (shotgun, 1 tour : aucune ; neutrino, 2 tours : la prochaine).
+			const source = typeof effect.item === "number" ? effect.item : effect.item?.id
+			const item = value > 0 && typeof source === "number" ? { item: source } : {}
+			const caster = typeof effect.caster === "number" ? effect.caster : effect.caster?.id
+			const turns = value < 0 && caster !== me.id ? effect.turns - 1 : effect.turns
+			if (turns > 0) shieldBuffs.push({ absolute: line.stat === "absolute" ? value : 0, relative: line.stat === "relative" ? value : 0, turns, ...item })
+			continue
+		}
+		const stat = line.stat
+		if (stat !== "strength" && stat !== "tp" && stat !== "agility" && stat !== "mp" && stat !== "resistance" && stat !== "wisdom") continue
+		buffs.push({ stat, value, turns: effect.turns })
+		removed[stat] += value
 	}
 	return {
 		book: bookFor(me, bestTp, science), chips, chipIndex: new Map(chips.map((chip, i) => [chip, i])), boosts, supports, aids,
