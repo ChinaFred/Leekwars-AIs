@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 15
+// file version: 16
+import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -213,26 +214,34 @@ export interface BeamMeter {
 	lineOfSight: number
 }
 
-/** Poireau allié vivant (`BeamEnv.allies`) : sa case et ses PV manquants (0 : indemne, ou soin interdit par le profil), lus au début du tour. */
+/**
+ * Poireau allié vivant (`BeamEnv.allies`) ou bulbe de mon camp : sa case et ses PV manquants (0 : indemne, ou soin interdit par le profil), lus
+ * au début du tour. `guard` (fiche 146) : ce qu'une protection lit de lui (PV, boucliers, valeur de survie d'un bulbe), lu seulement si une de
+ * mes puces protège ; `guardOnly` : bulbe d'un autre invocateur, il ne reçoit que des protections.
+ */
 export interface AllyTarget {
 	readonly entity: Entity
 	readonly cell: Cell
 	readonly missing: number
+	readonly guard?: GuardFacts
+	readonly guardOnly?: true
 }
 
 /**
- * Soutien d'un poireau allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
- * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants) ou boost (`boost` : gain de dégâts estimé de
- * l'allié sur la durée du boost, `AllySupport.ts`).
+ * Soutien d'un allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
+ * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants), boost (`boost` : gain de dégâts estimé de
+ * l'allié sur la durée du boost, `AllySupport.ts`) ou protection (fiche 146 ; `care` : boucliers et vie max de BASE ; `guard` : sa valeur aux
+ * statistiques du tour réel, relue à celles du tour par `stepOf`, et ses règles de relance).
  */
 export interface AllyAid {
 	readonly chip: Chip
 	readonly cost: number
 	readonly ally: AllyTarget
-	readonly kind: "heal" | "boost"
+	readonly kind: "heal" | "boost" | "protect"
 	readonly heal: number
 	readonly care: CareBase
 	readonly boost: number
+	readonly guard?: { readonly value: number; readonly stacks: boolean; readonly locked: boolean }
 }
 
 export interface BeamEnv {
@@ -366,13 +375,14 @@ export interface BeamEnv {
 	 */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean }
 	/**
-	 * Poireaux alliés que je peux soigner (blessés) ou booster au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
-	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`.
+	 * Poireaux alliés que je peux soigner (blessés), booster ou protéger au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
+	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`, `allyGuard`.
 	 */
 	readonly allies?: readonly AllyTarget[]
 	/**
-	 * Cibles des soutiens d'allié du tour 1 (fiche 141) : `allies`, puis mes bulbes vivants à PV manquants 0 (aucun soin de bulbe), qui
-	 * reçoivent les boosts réservés aux invocations (`reservedForSummons` : Férocité, Fouet, cibles 22). Absent : `allies`.
+	 * Cibles des soutiens d'allié du tour 1 (fiche 141) : `allies`, puis les bulbes vivants de mon camp à PV manquants 0 (aucun soin de bulbe) : les
+	 * miens reçoivent les boosts réservés aux invocations (`reservedForSummons` : Férocité, Fouet, cibles 22) ; tous, les protections qui les
+	 * atteignent (fiche 146). Absent : `allies`.
 	 */
 	readonly aidTargets?: readonly AllyTarget[]
 	/**

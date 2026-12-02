@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-02 — Protection d'un allié (146) : bouclier ou vie max sur un allié ou un bulbe, notés par la perte évitée ou sa survie (casque d'un bulbe sur Kassbi) ; GrosPoivreau J8 : 1 tour sur 119.
 - 2026-12-02 — Effets rares (145) : mon KILL tue malgré boucliers et invincibilité ; ennemi invincible : 0 ; moi invincible : danger 0 ; NOVA ôte sa vie max ; soin de mes critiques (passif).
 - 2026-12-02 — Zone (145) : un lancer de zone compte les autres ennemis de sa zone ; case visée la plus riche, cible jusqu’à portée + rayon ; GrosPoivreau J8 : 41 tours sur 119 changés.
 - 2026-12-02 — Sauts et attractions (144) : le danger compte le saut ennemi prêt (cases qu'il ouvre) et son Grappin (ma case d'arrivée) ; mon saut ouvre des cases de tir ; J8 : 13 tours changés.
@@ -191,7 +192,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Boost de PM (Bottes en cuir) lancé avant le plan s'il ouvre une case de tir d'arme ; plan conjoint jusqu'à 113 cases (7 PM), 16 000 paires de danger.
 - 2026-11-26 — Puces multi-usages : une puce offensive sans cooldown est lancée autant de fois que les PT le permettent (plans et carte de danger, maximum exact arme + puces) ; combat 54965081.
 - 2026-11-26 — Profil `AGGRESSIVE` par défaut (agressivité 50) : poids du risque 0,75 au lieu de 1 ; soin à ≤ 32,5 % de vie, bouclier à ≤ 37,5 %, repli à ≤ 22,5 %.
-- 2026-11-26 — Déploiement sans fichier à créer : l'historique des actions rejoint `StagnationTracker.ts` ; un PUSH par clé API refuse d'écrire s'il faudrait créer une IA.
 - 2026-11-26 — Historique des actions : la passivité vient des dégâts mesurés de mes actions, ligne `[History]` en fin de tour (PT/PM, résultats) ; marge de 75 % des PV à poids réduit.
 - 2026-11-26 — Fin du refus de combat : le poids du risque passe à 0,5 au 3e tour sans dégât infligé et à 0 au 4e (danger létal toujours refusé) ; visait 13 nuls de 64 tours sur 100.
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.

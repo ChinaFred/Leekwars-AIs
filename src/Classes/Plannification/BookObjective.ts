@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -28,6 +28,11 @@ export interface TurnOutcome {
 	readonly allyHeal?: number
 	/** Boost lancé sur un poireau allié (tour 1) : gain de dégâts estimé de l'allié sur la durée du boost (`AllySupport.ts`). Absent : 0. */
 	readonly allyBoost?: number
+	/**
+	 * Protection lancée sur un allié, poireau ou bulbe (tour 1, fiche 146, `AllyGuard.guardCredit`), EN POINTS de cet objectif : poireau, la perte
+	 * attendue qu'elle lui évite au poids `allyHeal` ; bulbe, sa valeur de survie (`deathCost`). Comptée telle quelle. Absent : 0.
+	 */
+	readonly allyGuard?: number
 	/** Danger évité par les boucliers de ce tour : min(danger, A + danger × R / 100). */
 	readonly shield: number
 	/**
@@ -229,8 +234,8 @@ export function planWeights(partial: Partial<PlanWeights> = {}): PlanWeights {
 	return out as unknown as PlanWeights
 }
 
-/** Action que demande l'objectif d'un bulbe (fiche 308) : soin ou boost d'un poireau allié, tir sur un ennemi. */
-export type OrderKind = "heal" | "boost" | "attack"
+/** Action que demande l'objectif d'un bulbe (fiche 308) : soin, boost ou protection (fiche 146) d'un poireau allié, tir sur un ennemi. */
+export type OrderKind = "heal" | "boost" | "protect" | "attack"
 
 /** Ordre du tour (fiche 308) : l'action demandée et le facteur de son poids (`LeekProfile.orderFactor`). */
 export interface OrderWeight { readonly kind: OrderKind; readonly factor: number }
@@ -238,8 +243,8 @@ export interface OrderWeight { readonly kind: OrderKind; readonly factor: number
 /**
  * Objectif du livre pour ces poids (nom journalisé : `[Book] profile weights ...`) ; `fraction` : celle de la perte attendue d'une issue sans
  * fraction apprise (`expectedLoss`, `TurnOutcome.rate` absente), `DAMAGE_TAKEN_FRACTION` par défaut. `order` (fiche 308) : le crédit de l'action
- * demandée (`TurnOutcome.ordered`) compte au poids de son terme × le facteur de l'ordre (une fois dans son terme, (facteur − 1) fois en plus) ;
- * absent : aucun.
+ * demandée (`TurnOutcome.ordered`) compte au poids de son terme × le facteur de l'ordre (une fois dans son terme, (facteur − 1) fois en plus ;
+ * protection : déjà en points, poids 1) ; absent : aucun.
  */
 export function objectiveOf(weights: PlanWeights, name?: string, fraction: number = DAMAGE_TAKEN_FRACTION, order?: OrderWeight): BookObjective {
 	const w = weights
@@ -247,13 +252,15 @@ export function objectiveOf(weights: PlanWeights, name?: string, fraction: numbe
 	// la case, prix et fraction de l'objectif sont multipliés une fois. Perte attendue au-delà de mes PV : w.defense × mes PV (`lossCap`).
 	const price = w.defense * fraction
 	const factor = order === undefined || !Number.isFinite(order.factor) || order.factor < 0 ? 1 : order.factor
-	const ordered = order === undefined ? 0 : (factor - 1) * (order.kind === "heal" ? w.allyHeal : order.kind === "boost" ? w.allyBoost : w.attack)
+	const ordered = order === undefined ? 0
+		: (factor - 1) * (order.kind === "heal" ? w.allyHeal : order.kind === "boost" ? w.allyBoost : order.kind === "protect" ? 1 : w.attack)
 	return {
 		name: name ?? `weights attack ${w.attack}, kill ${w.kill}, defense ${w.defense}, shield ${w.shield}, selfHeal ${w.selfHeal}, ` +
 			`allyHeal ${w.allyHeal}, allyBoost ${w.allyBoost}, progress ${w.progress}, survival ${w.survival}`,
 		survival: w.survival,
 		expectedLoss: (exposed, rate) => (rate ?? fraction) * exposed,
-		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) + w.shield * o.shield -
+		score: (o) => w.attack * (o.damage - (o.regained ?? 0)) + w.selfHeal * o.heal + w.allyHeal * (o.allyHeal ?? 0) + w.allyBoost * (o.allyBoost ?? 0) +
+			(o.allyGuard ?? 0) + w.shield * o.shield -
 			(o.lossCap !== undefined ? w.defense * o.lossCap : (o.rate === undefined ? price : w.defense * o.rate) * o.exposed) + (o.kills ? w.kill * (o.killed ?? o.damage) : 0) +
 			w.progress * (o.damage > 0 ? o.progress - (o.shotProgress ?? o.progress) : o.progress) +
 			ordered * (o.ordered ?? 0),

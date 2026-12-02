@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import type { PlannedTurn } from "./AllySupport.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
@@ -118,8 +118,8 @@ export interface TacticalPlan {
 	 */
 	readonly chipAims?: readonly (Cell | null)[]
 	readonly protection: readonly Chip[]
-	/** Livre : soins ou boosts sur des poireaux alliés, lancés depuis `shotCell` juste après les protections ; absent : aucun. */
-	readonly allySupports?: ReadonlyArray<{ readonly chip: Chip; readonly ally: Entity; readonly kind: "heal" | "boost" }>
+	/** Livre : soins, boosts ou protections (fiche 146) sur des alliés, lancés depuis `shotCell` juste après les protections ; absent : aucun. */
+	readonly allySupports?: ReadonlyArray<{ readonly chip: Chip; readonly ally: Entity; readonly kind: "heal" | "boost" | "protect" }>
 	/** Boosts lancés avant la protection (PT, force, puis agilité de remplissage) ; `tpGain` : PT que le plan compte recevoir du boost de PT. */
 	readonly boost?: { readonly chips: readonly Chip[]; readonly tpGain: number }
 	/** Boost de PM : PREMIÈRE action exécutée ; le plan est cherché sur la zone à PM + `gain`, avec `chip.cost` PT de moins. */

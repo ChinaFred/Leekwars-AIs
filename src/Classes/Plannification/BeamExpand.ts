@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -11,11 +11,11 @@ import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, castsAny, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	blowOf, careStatsOf, castsAny, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
 	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
-import { allyAidsOf, boostVariants, prepareVariants } from "./BeamVariants.js"
+import { NO_BOOST, allyAidsOf, boostVariants, guardValueOf, prepareVariants } from "./BeamVariants.js"
 import { type CellTerms, type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
@@ -254,13 +254,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const { followOf, reread } = followReaders(env, state, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
 		geometry, shotGroups, newGroup, orderTarget)
 	// Tour 1 : soutiens d'allié possibles (`allyAidsOf` : puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau
-	// allié, valeur > 0), essayés à chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et
-	// soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée
-	// par sa survie, `AllySupport.ts`).
+	// allié, valeur > 0 ; puce de protection prête × allié, poireau ou bulbe, valeur > 0 aux statistiques du tour réel, fiche 146), essayés à
+	// chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le score
+	// tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`, `AllyGuard.ts`).
 	const aidTargets = env.aidTargets ?? env.allies
+	const rootStats = k === 0 && aidTargets !== undefined && aidTargets.some((ally) => ally.guard !== undefined) ? careStatsOf(env, state, NO_BOOST) : null
 	const allyOptions: AllyAid[] = k === 0 && aidTargets !== undefined && aidTargets.length > 0
 		? allyAidsOf(env.catalog, aidTargets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
-			() => true)
+			() => true, rootStats === null ? undefined : (chip, reach, ally) => guardValueOf(env, state.enemies, chip, reach.guard, reach.relaunch, ally, rootStats))
 		: []
 	const allyGroups = new Map<string, Group>()
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>

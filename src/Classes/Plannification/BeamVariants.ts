@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
-import { NO_CARE } from "../Context/ItemCare.js"
+import { type CareBase, type CareStats, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
 import { allyBoostValue } from "./AllySupport.js"
+import { type GuardDanger, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
 	type AllyAid, type AllyTarget, type BeamEnv, IDLE_BOOST_SHOT_WEIGHT, type PreparedVariant, type SimEnemy, type SimState, type Variant
@@ -14,26 +15,28 @@ import { wisdomOf } from "./BeamFacts.js"
 /**
  * Ce que le tour peut lancer en plus du tir : variantes de boost (`boostVariants`) préparées pour la lecture de la table
  * (`prepareVariants`, crédit d'un boost sans tir `idleBoostCredit`), soins et boucliers sur moi (`supportSubsets`), soutiens d'allié
- * (`allyAidsOf`).
+ * (`allyAidsOf`) et valeur d'une protection d'allié (`guardValueOf`, fiche 146).
  */
 
 /** Rien pour cet allié (un bulbe et une puce non réservée aux invocations). */
-const NO_AID: AidReach = { heal: 0, care: NO_CARE, boosts: [] }
+const NO_AID: AidReach = { heal: 0, care: NO_CARE, boosts: [], guard: NO_CARE, relaunch: { stacks: false, locked: false } }
 
 /**
  * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur × allié blessé, puis puce de
- * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`) ; soin et boosts : ce que la puce lui apporte selon sa sorte, poireau
- * ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141) ; mon bulbe : boosts réservés aux invocations seuls. Un bouclier d'allié
- * n'est pas une option. `ready` : puce prête ; `permitted` : soutien gardé (zone de soutien de la marche : soins seuls). Légalité depuis la
- * case : `canCastFrom`, à l'appelant.
+ * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`), puis, avec `guard` (fiche 146), puce de protection × allié (poireau ou
+ * bulbe) de valeur positive (`guard` : sa valeur aux statistiques du tour réel, `guardValueOf`) ; soin, boosts et protection : ce que la puce lui
+ * apporte selon sa sorte, poireau ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141) ; mon bulbe : boosts réservés aux
+ * invocations seuls ; le bulbe d'un autre (`AllyTarget.guardOnly`) : protections seules. `ready` : puce prête ; `permitted` : soutien gardé
+ * (zone de soutien de la marche : soins et boosts, `guard` absent). Légalité depuis la case : `canCastFrom`, à l'appelant.
  */
 export function allyAidsOf(
 	catalog: Catalog, allies: readonly AllyTarget[], caster: { readonly bulb: boolean }, ready: (chip: Chip) => boolean,
-	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean
+	permitted: (ally: AllyTarget, kind: AllyAid["kind"]) => boolean, guard?: (chip: Chip, reach: AidReach, ally: AllyTarget) => number
 ): AllyAid[] {
 	const aids: AllyAid[] = []
-	// Un bulbe ne reçoit que les boosts réservés aux invocations (`reservedForSummons`), jamais un soin.
-	const reachOf = (aid: Catalog["aids"][number], ally: AllyTarget) => !isAllySummon(ally.entity) ? aid.leek : reservedForSummons(aid) ? aid.summon : NO_AID
+	// Un bulbe ne reçoit que les boosts réservés aux invocations (`reservedForSummons`), jamais un soin ; celui d'un autre, rien de cela.
+	const reachOf = (aid: Catalog["aids"][number], ally: AllyTarget) =>
+		!isAllySummon(ally.entity) ? aid.leek : ally.guardOnly !== true && reservedForSummons(aid) ? aid.summon : NO_AID
 	for (const aid of catalog.aids) {
 		if (!ready(aid.chip)) continue
 		for (const ally of allies) {
@@ -50,8 +53,53 @@ export function allyAidsOf(
 			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, care: NO_CARE, boost: value })
 		}
 	}
+	if (guard === undefined) return aids
+	for (const aid of catalog.aids) {
+		if (!ready(aid.chip)) continue
+		for (const ally of allies) {
+			const reach = isAllySummon(ally.entity) ? aid.summon : aid.leek
+			if (reach.guard === NO_CARE || ally.guard === undefined || !permitted(ally, "protect")) continue
+			const value = guard(aid.chip, reach, ally)
+			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "protect", heal: 0, care: reach.guard, boost: 0, guard: { value, ...reach.relaunch } })
+		}
+	}
 	return aids
 }
+
+/** Valeurs des protections d'allié par recherche (`guardValueOf`) : danger de la case de chaque allié, puis valeur par (puce, allié, statistiques). */
+const guards = new WeakMap<BeamEnv, { readonly dangers: Map<number, GuardDanger>; readonly values: Map<string, number> }>()
+
+/**
+ * Valeur d'une protection `care` de la puce `chip` (règles de relance `relaunch`) sur l'allié `ally`, lancée par moi au tour réel (fiche 146,
+ * `AllyGuard.guardCredit`), aux statistiques `stats` du tour (résistance et sagesse boostées, critique). Danger de sa case : les parts de la carte
+ * du tour réel à sa case connue la plus proche (`BeamEnv.partsAt`, ennemis `enemies` de l'état de départ) et leur fraction apprise
+ * (`BeamEnv.lossRateAt`), lus une fois par allié ; valeur mémoïsée par (puce, allié, statistiques). 0 sans faits lus sur l'allié.
+ */
+export function guardValueOf(
+	env: BeamEnv, enemies: readonly SimEnemy[], chip: Chip, care: CareBase, relaunch: { readonly stacks: boolean; readonly locked: boolean },
+	ally: AllyTarget, stats: CareStats
+): number {
+	const facts = ally.guard
+	if (facts === undefined) return 0
+	let memo = guards.get(env)
+	if (memo === undefined) guards.set(env, memo = { dangers: new Map(), values: new Map() })
+	const key = `${chip.id}:${ally.entity.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}`
+	let value = memo.values.get(key)
+	if (value === undefined) {
+		const id = ally.entity.id
+		let danger = memo.dangers.get(id)
+		if (danger === undefined) {
+			env.budget.tick(1)
+			memo.dangers.set(id, danger = guardDangerOf(env.partsAt?.(ally.cell, 0, enemies) ?? [], env.lossRateAt?.(ally.cell, 0, enemies, [])))
+		}
+		value = guardCredit({ chip, care, ...relaunch }, facts, danger, stats, env.objective, isAllySummon(env.me))
+		memo.values.set(key, value)
+	}
+	return value
+}
+
+/** Variante sans boost : statistiques du tour réel d'une protection notée avant le choix des boosts (`allyAidsOf`, `careStatsOf`). */
+export const NO_BOOST: Variant = { boosts: [], cost: 0, tpGain: 0, buffs: [], tp: 0, mpGain: 0 }
 
 /**
  * Le meilleur boost PRÊT d'une statistique (puce prête, abordable, aucun effet de la même statistique actif), ou undefined.
