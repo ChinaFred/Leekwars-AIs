@@ -66,7 +66,8 @@ def record_publication(config, account, summary):
         print("Warning: publication could not be recorded: {0}".format(error))
         return None
     if record:
-        print("Publication recorded: version {0} ({1})".format(record["id"], record["subject"]))
+        print("Publication recorded: version {0} ({1}, {2})".format(
+            record.get("number"), record["id"], record["subject"]))
     else:
         print("Publication already recorded for this version.")
     return record
@@ -211,7 +212,7 @@ def push_primary(api, farmer, config, environ):
         print("PUSH failed: {0}".format(error))
         return 1
     record_publication(config, login, summary)
-    ReleaseFile.publish(api, config["AIs_folder"], login, environ)
+    ReleaseFile.publish(api, config["AIs_folder"], login, environ, data_folder=config["data_folder"])
     return 0
 
 
@@ -223,7 +224,7 @@ def push_extra(api, farmer, config, environ):
         print("PUSH failed: {0}".format(error))
         return False
     record_publication(config, farmer["login"], summary)
-    ReleaseFile.publish(api, config["AIs_folder"], farmer["login"], environ)
+    ReleaseFile.publish(api, config["AIs_folder"], farmer["login"], environ, data_folder=config["data_folder"])
     return True
 
 
@@ -479,7 +480,7 @@ def main():
                     print("PUSH failed: {0}".format(error))
                 else:
                     record_publication(config, farmer["login"], summary)
-                    ReleaseFile.publish(api, config["AIs_folder"], farmer["login"])
+                    ReleaseFile.publish(api, config["AIs_folder"], farmer["login"], data_folder=config["data_folder"])
             else:
                 print("PUSH cancelled.")
         elif selection == '6':
@@ -491,7 +492,7 @@ def main():
                     confirm_remote_deletions,
                     on_published=lambda login, summary: (
                         record_publication(config, login, summary),
-                        ReleaseFile.publish(api, config["AIs_folder"], login))
+                        ReleaseFile.publish(api, config["AIs_folder"], login, data_folder=config["data_folder"]))
                 )
             else:
                 print("PUSH cancelled.")

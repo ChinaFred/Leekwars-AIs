@@ -9,12 +9,15 @@
 const ENTRIES = { Kassbi: "Kassbi_Book", Poireautecteur: "Poireautecteur_Book" }
 export const entriesOf = (name) => [...new Set([ENTRIES[name] ?? "Kassbi_Subordinate", "Kassbi_Book"])]
 
-/** Commit qui a joué le combat : ligne `Version : <commit>` du tour 1 ; null si elle manque. */
+/**
+ * Commit qui a joué le combat : ligne `Version : <commit> — …` du tour 1, ou `Version : <numéro> (<commit>) — …` depuis la numérotation des
+ * versions (3 décembre 2026, `LWGarden/src/ReleaseFile.py`) ; null si elle manque.
+ */
 export function versionOf(journal) {
 	for (const entries of Object.values(journal ?? {})) {
 		for (const entry of entries) {
-			const found = /^Version : (\S+)/.exec(String(entry[2] ?? ""))
-			if (found !== null) return found[1]
+			const found = /^Version : (?:\d+ \(([0-9a-f]{7,40})\)|(\S+))/.exec(String(entry[2] ?? ""))
+			if (found !== null) return found[1] ?? found[2]
 		}
 	}
 	return null

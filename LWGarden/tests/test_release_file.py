@@ -47,6 +47,13 @@ class ContentTests(unittest.TestCase):
         self.assertIn('DEPLOYED_VERSION = "aaaaaaa — Le livre journalise le coût par niveau du faisceau"', content)
         self.assertNotIn("feat(livre)", content)
 
+    def test_numbered_version_shows_its_number_then_its_commit(self):
+        # Demande de l'éleveur (3 décembre 2026) : « version 1, version 2… » au lieu du seul commit, à partir de maintenant.
+        state = git_state(message="feat: x\n\nVersion: Le livre tire plus\nStratégie: s")
+        content = ReleaseFile.build_content(HEAD, state, "Master", "", "me", now=0, number=3)
+        self.assertIn("// Version : 3 (aaaaaaa) — Le livre tire plus\n", content)
+        self.assertIn('export const DEPLOYED_VERSION = "3 (aaaaaaa) — Le livre tire plus"', content)
+
     def test_content_flags_unknown_git_state_and_local_changes(self):
         content = ReleaseFile.build_content(
             {"commit": None, "subject": "", "message": ""},
@@ -110,6 +117,15 @@ class PublishTests(unittest.TestCase):
                 Garden.deploy_local_ais(
                     api, root, lambda files, folders: offered.append(files) or False)
                 self.assertEqual(offered, [["Main/DEPLOYED.ts"]])
+
+    def test_number_comes_from_the_recorded_publication_of_the_commit(self):
+        with tempfile.TemporaryDirectory() as data:
+            FightArchive.record_publication(data, "me", git_state(), "ab" * 20, {"created": 0, "updated": 1}, now=1)
+            api = FakeApi()
+            with patch.object(ReleaseFile, "read_head", return_value=HEAD), \
+                    patch.object(FightArchive, "read_git_state", return_value=git_state()):
+                self.assertTrue(ReleaseFile.publish(api, ".", "me", {}, now=0, data_folder=data))
+            self.assertIn("// Version : 1 (aaaaaaa)", api.codes["DEPLOYED.ts"])
 
     def test_refused_creation_or_write_is_reported_not_raised(self):
         class NoCreate(FakeApi):

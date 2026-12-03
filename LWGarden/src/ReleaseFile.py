@@ -72,17 +72,20 @@ STRATEGY_LINE = re.compile(r"^Strat[eé]gie[ \t]*:[ \t]*(.+)$", re.IGNORECASE | 
 VERSION_LINE = re.compile(r"^Version[ \t]*:[ \t]*(.+)$", re.IGNORECASE | re.MULTILINE)
 
 
-def describe_version(source_state):
-    """Human wording of the version: its `Version:` line, else the commit subject."""
+def describe_version(source_state, number=None):
+    """Human wording of the version: its number and commit, `3 (5b353d5)`, or the commit alone for a version
+    published before the numbering, then its `Version:` line, else the commit subject. The bench reads the commit
+    in the parentheses (`scripts/bench/analysis.mjs`, `versionOf`)."""
     commit = source_state.get("commit")
     if not commit:
         return None
     written = VERSION_LINE.search(source_state.get("message") or "")
     text = written.group(1).strip() if written else source_state.get("subject", "")
-    return "{0} — {1}".format(commit[:7], text).strip(" —")
+    label = "{0} ({1})".format(number, commit[:7]) if isinstance(number, int) else commit[:7]
+    return "{0} — {1}".format(label, text).strip(" —")
 
 
-def build_content(head, source_state, branch, tag, account, now=None):
+def build_content(head, source_state, branch, tag, account, now=None, number=None):
     """Comment-only TypeScript, kept to what tells which version fights: the last commit
     that changed the AI sources (the version id of the fight archive), when and from
     where it was deployed, and its `Stratégie:` line. Every line is prefixed, so nothing
@@ -95,7 +98,7 @@ def build_content(head, source_state, branch, tag, account, now=None):
     lines = [
         "Généré par LWGarden à chaque PUSH : ne pas modifier. Seule la constante DEPLOYED_VERSION est lue par l'IA.",
         "",
-        "Version : {0}".format(describe_version(source_state) or "inconnue (git indisponible)"),
+        "Version : {0}".format(describe_version(source_state, number) or "inconnue (git indisponible)"),
         "Déployée le : {0} depuis {1}".format(
             time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(now)), origin),
         "Stratégie : {0}".format(strategy.group(1).strip() if strategy else "non renseignée"),
@@ -104,18 +107,21 @@ def build_content(head, source_state, branch, tag, account, now=None):
         lines.append("ATTENTION : sources modifiées localement, différentes de ce commit : "
                      + (", ".join(source_state.get("dirty_files") or []) or "?"))
     body = "\n".join(("// " + " ".join(line.split())).rstrip() for line in lines)
-    version = describe_version(source_state) or "inconnue"
+    version = describe_version(source_state, number) or "inconnue"
     constant = "export const DEPLOYED_VERSION = {0}".format(json.dumps(" ".join(version.split()), ensure_ascii=False))
     return "// @version:5.8\n" + body + "\n" + constant + "\n"
 
 
-def publish(api, source_folder, account, environ=None, now=None):
+def publish(api, source_folder, account, environ=None, now=None, data_folder=None):
     """Write the release file on the connected account. Best effort: a failure is
-    reported and returns False, it never undoes or fails the deployment itself."""
+    reported and returns False, it never undoes or fails the deployment itself.
+    `data_folder`: the archive whose publications give the version number (`FightArchive.version_number`)."""
     head = read_head(source_folder)
+    source_state = FightArchive.read_git_state(source_folder)
+    number = FightArchive.version_number(data_folder, source_state.get("commit")) if data_folder else None
     content = build_content(
-        head, FightArchive.read_git_state(source_folder),
-        read_branch(source_folder, environ), read_tag(source_folder, environ), account, now)
+        head, source_state,
+        read_branch(source_folder, environ), read_tag(source_folder, environ), account, now, number)
     try:
         tree = api.get_ai_tree()
         files = tree.get("files") if isinstance(tree, dict) else None

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { readFileSync } from "node:fs"
-import { compareRuns, decisionOf, depthsOf, journalTurns, judge } from "../scripts/bench/analysis.mjs"
+import { compareRuns, decisionOf, depthsOf, journalTurns, judge, versionOf } from "../scripts/bench/analysis.mjs"
 import { tablesFrom } from "../scripts/bench/items.mjs"
 import { cooldownOf, createReplay, nextTurn, totalOf, tpOf, turnStates } from "../scripts/bench/replay-state.mjs"
 import { installWorld } from "../scripts/bench/world.mjs"
@@ -139,4 +139,15 @@ test("fight log turns: lines of one entity between its turn start and the next o
 	const journal = { 1: [[0, 1, "first"]], 2: [[0, 1, "second"]], 4: [[0, 1, "bulb"]], 7: [[1, 1, "enemy"]], 10: [[0, 1, "third"]] }
 	assert.deepEqual(journalTurns({ data }, journal, 7).map((turn) => [turn.entity, turn.round, turn.start, turn.end, turn.aiError, turn.lines]),
 		[[0, 1, 1, 4, false, ["first", "second"]], [2, 1, 4, 7, true, ["bulb"]], [0, 2, 10, 12, false, ["third"]]])
+})
+
+// Numérotation des versions (demande de l'éleveur, 3 décembre 2026) : la ligne du tour 1 devient `Version : <numéro> (<commit>) — …` ; le banc
+// lit toujours le commit, dans l'ancien format comme dans le nouveau.
+test("versionOf: the commit of the fight, from the old `Version : <commit>` line and the numbered `Version : <n> (<commit>)` line", () => {
+	const journal = (text) => ({ 1: [[0, 1, "=== KASSBI BOOK TURN START ==="], [0, 1, text]] })
+	assert.equal(versionOf(journal("Version : 5b353d5 — Le soin des soigneurs ennemis est prévu comme le jeu")), "5b353d5")
+	assert.equal(versionOf(journal("Version : 1 (5b353d5) — Le soin des soigneurs ennemis est prévu comme le jeu")), "5b353d5")
+	assert.equal(versionOf(journal("Version : 12 (abcdef0) — x")), "abcdef0")
+	assert.equal(versionOf(journal("Version : locale (non déployée)")), "locale")
+	assert.equal(versionOf({ 1: [[0, 1, "[Book] chosen"]] }), null)
 })

@@ -72,6 +72,18 @@ class PublicationTests(unittest.TestCase):
         self.assertIsNone(self.publish("a" * 40, 200))
         self.assertEqual(len(FightArchive.load_publications(self.data)), 1)
 
+    def test_versions_are_numbered_from_one_and_a_commit_keeps_its_number_on_every_account(self):
+        # Une publication d'avant la numérotation (sans « number ») n'est pas renumérotée : la première numérotée est la 1.
+        FightArchive._write_json(os.path.join(self.data, FightArchive.PUBLICATIONS_FILE),
+                                 [{"id": "0000000", "account": "me", "published_at": 10, "commit": "0" * 40}])
+        self.assertEqual(self.publish("a" * 40, 100)["number"], 1)
+        self.assertEqual(self.publish("a" * 40, 101, account="other")["number"], 1)
+        self.assertEqual(self.publish("b" * 40, 200)["number"], 2)
+        self.assertEqual(self.publish("c" * 40, 300, account="other")["number"], 3)
+        self.assertEqual(FightArchive.version_number(self.data, "b" * 40), 2)
+        self.assertIsNone(FightArchive.version_number(self.data, "0" * 40))
+        self.assertIsNone(FightArchive.version_number(self.data, None))
+
     def test_dirty_version_id_depends_on_sources(self):
         clean = FightArchive.build_version_id(git_state("a" * 40), "11" * 20)
         dirty = FightArchive.build_version_id(git_state("a" * 40, dirty=True), "11" * 20)

@@ -180,6 +180,30 @@ def load_publications(data_dir):
     return sorted(publications, key=lambda record: record["published_at"])
 
 
+def next_version_number(publications, commit):
+    """Human version number (1, 2, 3...) of a published commit, asked by the breeder on 2026-12-03 instead of the
+    commit hash: the number already given to this commit on any account, else one more than the highest number
+    given so far (1 for the first numbered publication; older records have none and are not renumbered).
+    None without a commit."""
+    if not commit:
+        return None
+    for record in publications:
+        if record.get("commit") == commit and isinstance(record.get("number"), int):
+            return record["number"]
+    numbers = [record["number"] for record in publications if isinstance(record.get("number"), int)]
+    return (max(numbers) if numbers else 0) + 1
+
+
+def version_number(data_dir, commit):
+    """Number already recorded for this commit (`next_version_number`), or None if it was never published with one."""
+    if not commit:
+        return None
+    for record in load_publications(data_dir):
+        if record.get("commit") == commit and isinstance(record.get("number"), int):
+            return record["number"]
+    return None
+
+
 def record_publication(data_dir, account, git_state, source_hash, changes,
                        now=None, retention=DEFAULT_RETENTION):
     """Store a PUSH. Returns the record, or None if the version is unchanged."""
@@ -191,6 +215,7 @@ def record_publication(data_dir, account, git_state, source_hash, changes,
         return None
     record = {
         "id": version_id,
+        "number": next_version_number(publications, git_state.get("commit")),
         "account": account,
         "published_at": published_at,
         "published_at_iso": _iso(published_at),
