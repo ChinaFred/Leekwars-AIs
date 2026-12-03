@@ -10,7 +10,7 @@ depend_de: [141]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: en-cours
+etat: fait
 ---
 # 144 · Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi
 

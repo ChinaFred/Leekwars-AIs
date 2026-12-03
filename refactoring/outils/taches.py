@@ -997,3 +997,17 @@ _fiche("149")["etat"] = "étapes 2, 3, 5 faites et déployées ; étape 4 (dange
 _apres("149", id="150", slug="letalite-apprise", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
 	titre="Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois",
 	par="Non : part de l'état déployé.", dep=["129", "131", "132", "149"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 35 : analyse de tout ce qui est ouvert (3 décembre)
+_fiche("01")["etat"] = "fait (partie B couverte par les jalons J1 à J9.3 : 1 207 combats archivés)"
+_fiche("113")["etat"] = "fait (lecture a) ; baisse nette abandonnée (30/11) ; la suite est passée par 149 et 150"
+_fiche("117")["etat"] = "caduque : sous la garde de temps (147), plus de parents coûteraient de la profondeur ; largeur par poireau à reprendre"
+_fiche("143")["etat"] = "fait ; puces sans dégâts lancées par moi reprises par la 152"
+_fiche("144")["etat"] = "fait ; mon grappin repris par la 152"
+_fiche("145")["etat"] = "fait ; effets rares de l'ennemi repris par la 152"
+_fiche("149")["etat"] = "fait (étapes 2, 3, 5 déployées) ; étape 4 reprise par la 150"
+_apres("150", id="154", slug="groupe-sans-candidat", couloir="FSC", prio="P0", moteur="opus", effort="high", taille="S",
+	titre="Un groupe sans candidat ne fait plus planter la recherche du livre",
+	par="Oui : en parallèle de la 150, plus petit changement possible.", dep=["139", "147"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("314", id="315", slug="cout-de-la-preparation-du-duo", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique",
+	par="Oui : en parallèle de la 150 et de la 154.", dep=["128", "136", "140", "147", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

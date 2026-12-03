@@ -10,7 +10,7 @@ depend_de: [141, 142]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: en-cours
+etat: fait
 ---
 # 145 · Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs)
 

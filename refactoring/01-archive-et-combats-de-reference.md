@@ -10,7 +10,7 @@ depend_de: []
 parallele_avec_precedente: sans-objet
 autres_couloirs: []
 decision_eleveur: prise
-etat: en-cours
+etat: fait
 ---
 # 01 · Rattraper l'archive et jouer les combats de référence
 

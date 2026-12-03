@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-91 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+93 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -68,7 +68,7 @@ P3 : à décider sur mesures, gain non démontré.
 
 | Fiche | Tâche | Priorité | Moteur | Réflexion | // précédente | Dépend de | Taille | État |
 |---|---|---|---|---|---|---|---|---|
-| [01](01-archive-et-combats-de-reference.md) | Rattraper l'archive et jouer les combats de référence | P1 | Sonnet | `low` | — | — | S | partie A faite |
+| [01](01-archive-et-combats-de-reference.md) | Rattraper l'archive et jouer les combats de référence | P1 | Sonnet | `low` | — | — | S | fait (partie B couverte par les jalons J1 à J9.3 : 1 207 combats archivés) |
 | [02](02-instrumentation-des-operations.md) | Journaliser le coût de l'observation, du tour de bulbe et des phases non comptées du faisceau | P1 | Opus | `medium` | oui | — | S | fait |
 | [03](03-fightsummary-bulbes-et-bilan-par-poireau.md) | FightSummary : tours de bulbe lus correctement et bilan séparé par poireau | P1 | Sonnet | `high` | oui | — | S | fait |
 | [04](04-banc-de-rejeu-des-decisions.md) | Banc d'essai hors ligne : rejouer les décisions des combats archivés | P1 | Fable | `high` | oui | — | L | fait |
@@ -94,11 +94,11 @@ P3 : à décider sur mesures, gain non démontré.
 | [110](110-suite-avec-le-meme-item.md) | « Achever puis entamer » : le même item peut servir sur la cible suivante | P2 | Opus | `high` | non | 02, 06 | S | fait |
 | [111](111-seuil-de-pv-des-boosts-retire-du-livre.md) | Sous 50 % de PV, le livre examine de nouveau les boosts | P1 | Opus | `medium` | non | 107 | S | fait |
 | [112](112-exactitude-du-livre-epee-large-et-bouclier.md) | Exactitude du livre : bonus de force de l'épée large, et mon bouclier qui n'est plus « consommé » | P2 | Opus | `high` | non | 02, 06 | M | fait |
-| [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | lecture (a) faite ; baisse nette abandonnée (décision de l'éleveur, 30/11) |
+| [113](113-soin-ennemi-sans-credit-des-pv-regagnes.md) | Contre un soigneur, le score compte la baisse nette des PV, pas les dégâts bruts | P1 | Fable | `high` | non | 102, 04 | M | fait (lecture a) ; baisse nette abandonnée (30/11) ; la suite est passée par 149 et 150 |
 | [114](114-danger-des-tours-simules-qui-suit-l-ennemi.md) | Aux tours simulés, le danger de ma case suit la position simulée de l'ennemi | P2 | Fable | `xhigh` | non | 02, 06, 04 | L | fait |
 | [115](115-eclaireur-d-approche.md) | Un candidat d'approche dans le faisceau quand aucun tir n'existe | P1 | Fable | `high` | non | 105, 107, 114 | M | fait |
 | [116](116-perte-attendue-et-garde-letale.md) | Séparer la perte attendue de la garde létale, puis caler la fraction sur les combats | P1 | Fable | `xhigh` | non | 04, 01 | M | fait (passe 2 : perte attendue apprise par ennemi ; garde du tour joué à part) |
-| [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P2 | Fable | `high` | non | 107, 04 | M | à faire |
+| [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P2 | Fable | `high` | non | 107, 04 | M | caduque : sous la garde de temps (147), plus de parents coûteraient de la profondeur ; largeur par poireau à reprendre |
 | [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | fait |
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
 | [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
@@ -123,10 +123,11 @@ P3 : à décider sur mesures, gain non démontré.
 | [140](140-zone-de-tir-par-ennemi.md) | Une zone de tir par ennemi visé, pesée par le meilleur tir sur lui : reculer loin de la vraie cible coûte des pas | P1 | Opus | `xhigh` | non | 137, 138, 139, 314 | M | fait |
 | [141](141-lancer-legal-et-cibles-exactes.md) | Lancer légal et cibles exactes : un seul prédicat dit où un item se lance et quels effets atteignent quelle entité | P1 | Opus | `xhigh` | non | 140 | L | fait |
 | [142](142-soins-vie-et-protections-selon-le-moteur.md) | Soins, vie et protections selon les formules du moteur : un seul lecteur, pour moi, mes bulbes, mes alliés et l'ennemi | P1 | Opus | `xhigh` | non | 141 | L | fait |
-| [143](143-effets-de-caracteristique-sur-la-duree.md) | Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus | P2 | Opus | `xhigh` | non | 141, 142 | L | fait sauf les puces sans dégâts lancées par moi (nouveau type de candidat : question de l'agent) |
-| [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | fait sauf mon grappin (attraction lancée par moi : question de l'agent) |
-| [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | fait sauf KILL, NOVA_DAMAGE et soin critique de l'ennemi (question de l'agent) |
+| [143](143-effets-de-caracteristique-sur-la-duree.md) | Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus | P2 | Opus | `xhigh` | non | 141, 142 | L | fait ; puces sans dégâts lancées par moi reprises par la 152 |
+| [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | fait ; mon grappin repris par la 152 |
+| [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | fait ; effets rares de l'ennemi repris par la 152 |
 | [150](150-letalite-apprise.md) | Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois | P1 | Opus | `xhigh` | non | 129, 131, 132, 149 | L | à faire |
+| [154](154-groupe-sans-candidat.md) | Un groupe sans candidat ne fait plus planter la recherche du livre | P0 | Opus | `high` | oui | 139, 147 | S | à faire |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 
@@ -151,7 +152,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | fait |
 | [216](216-decoupage-des-gros-fichiers-de-la-carte.md) | Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 215 | M | fait |
 | [217](217-recul-de-l-ennemi-a-mon-approche.md) | L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait | P1 | Opus | `xhigh` | non | 214, 216 | M | fait |
-| [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | étapes 2, 3, 5 faites et déployées ; étape 4 (danger réduit une fois) non gardée : perd la mise à mort de la 131 |
+| [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | fait (étapes 2, 3, 5 déployées) ; étape 4 reprise par la 150 |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
@@ -172,6 +173,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [313](313-panne-too-much-ops.md) | Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat | P1 | Opus | `max` | non | 304, 309, 132 | M | fait |
 | [146](146-boucliers-et-vie-sur-un-allie.md) | Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent | P1 | Opus | `xhigh` | non | 141, 142, 145 | M | fait |
 | [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | fait |
+| [315](315-cout-de-la-preparation-du-duo.md) | Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique | P1 | Opus | `xhigh` | oui | 128, 136, 140, 147, 308 | M | à faire |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 
 ### Couloir REP — repli gelé
