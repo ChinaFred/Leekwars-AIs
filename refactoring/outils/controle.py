@@ -30,8 +30,13 @@ def lignes(path):
 SECTIONS = ["## Mission", "## Constats vérifiés", "## Travail demandé", "## Tests de régression attendus", "## Risques et points d'attention",
 	"## Fichiers concernés", "## Commits attendus", "## Hors périmètre", "## Critères de fin"]
 
+# Fiches au format court (écrites par l'orchestrateur, sans les sections de l'étude) : sections non contrôlées.
+FORMAT_COURT = set(('08', '09', '122', '123', '124', '125', '126', '208', '209', '210', '211', '212', '213', '127', '214', '309', '128', '215', '308', '129', '130', '310', '311', '312', '131', '132', '313', '133', '134', '216', '135', '136', '137', '217', '138', '139', '314', '140', '141', '142', '143', '144', '145', '146', '147', '148', '149', '150', '154', '315'))
+# Une fiche faite, remplacée ou caduque cite le code de son époque : seules les fiches ouvertes sont contrôlées.
+FERMEES = ("fait", "remplacée", "caduque")
+
 for t in taches.T:
-	if t.get('etat') == 'ébauche' or t['id'] in ('08', '09', '122', '123', '124', '125', '126', '208', '209', '210', '211', '212', '213', '127', '214', '309', '128', '215', '308', '129', '130', '310', '311', '312', '131', '132', '313', '133', '134', '216', '135', '136', '137', '217', '138', '139', '314', '140', '141', '142', '143', '144', '145', '146', '147', '148', '149', '150', '154', '315'):
+	if t.get('etat') == 'ébauche':
 		continue
 	path = f"{OUT}/{t['id']}-{t['slug']}.md"
 	nom = os.path.basename(path)
@@ -44,12 +49,14 @@ for t in taches.T:
 		dire(nom, "en-tête absent")
 		continue
 	fm = dict(re.findall(r"(?m)^(\w+): (.*)$", m.group(1)))
+	if fm.get("etat") in FERMEES:
+		continue
 	attendu = {"id": f"\"{t['id']}\"", "couloir": t["couloir"], "priorite": t["prio"], "moteur": t["moteur"], "reflexion": t["effort"],
 		"taille": t["taille"], "depend_de": f"[{', '.join(t['dep'])}]"}
 	for k, v in attendu.items():
 		if fm.get(k) != v:
 			dire(nom, f"en-tête {k} = {fm.get(k)!r}, table = {v!r}")
-	for s in SECTIONS:
+	for s in ([] if t['id'] in FORMAT_COURT else SECTIONS):
 		if s not in text:
 			dire(nom, f"section manquante : {s}")
 	if ("/tm" + "p/") in text or ("/home/" + "user") in text:

@@ -66,7 +66,7 @@ Documents : `docs/strategies.md` (budgets) si une valeur y est citée ; une lign
 ## Hors périmètre
 
 - Réserver ou retirer l'éclaireur de Poireautecteur, toute garde qui change le résultat, tout changement de prix d'un PV de bulbe
-  (question à part, fiche 153) ; le repli gelé.
+  (question à part, avec les aides apprises) ; le repli gelé.
 
 ## Critères de fin
 

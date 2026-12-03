@@ -36,7 +36,7 @@ sans relecture contre le code par un tiers : relire chaque emplacement cité. Pa
   attendue, elle, est apprise par ennemi (`lossFraction`, fiche 116 ; `lossCap`, fiche 131). La létalité est donc un « tout ou rien » sur le
   majorant `bound`, sans la probabilité de mourir.
 - **Mesuré par l'agent de la fiche 149 (étape 4, non gardée, patch :
-  `/tmp/claude-0/-home-user-Leekwars-AIs/29bd5197-096e-5d03-9edf-f18ffc1505c0/scratchpad/f149/etape4/danger-une-fois-149.patch`)** : retirer le
+  `refactoring/outils/patches/149-etape4-danger-une-fois.patch`)** : retirer le
   double retrait du soin d'un soigneur aux tours simulés (`healCut` en plus de `lossFraction`) ramène le danger réel / prévu au tour 2 de 1,66 à
   1,25 (J9) et de 1,60 à 1,21 (J9.2), mais fait perdre la mise à mort de la fiche 131 (55154104 T10 : sa case du tour 2 passe de 207 à 279 de
   danger, devient « mortelle », paie 1 000 et sort du faisceau) et baisse les dégâts prévus de 2 %.

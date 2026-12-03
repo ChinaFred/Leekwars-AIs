@@ -1,0 +1,1505 @@
+diff --git a/docs/observation-et-faisceau.md b/docs/observation-et-faisceau.md
+index cdecb7f..e344357 100644
+--- a/docs/observation-et-faisceau.md
++++ b/docs/observation-et-faisceau.md
+@@ -215,9 +215,9 @@ les recharges (une puce une fois par combat lancée ne revient pas : recharge in
+ large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143),
+ les entraves des plans ennemis sur ma case finale (× 0,8, `enemyShacklesOn`), la chance qu'un ennemi à antidote prêt retire mon poison (`SimEnemy.cleanse`), la part de mes boucliers sous sa libération prête (`SimState.debuff`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
+ sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiches 214 et 217) et regagne son soin attendu
+-(fiche 149, `EnemyMemory.healOf`, `phaseHealOf` : paquet des puces prêtes à la phase, `SimEnemy.ready`, plafonné à ses PV manquants ; vitalité en PV et vie max ; sous ses PT du prochain tour, fiche 211 ; encore blessé, soin de ses bulbes, qui ne se soignent pas : `phaseGains`, 142) ; ce soin lui coûte des PT : aux tours simulés, la part d'un soigneur vivant et blessé après mon tour, sur ma case
+-comme sur celle d'un bulbe, son poison à venir et ses coups sous mes boucliers (`shieldedExposure`) sont ceux de son plan relu à PT réduits
+-(`BeamEnv.healingAt`, `healCut`) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
++(fiche 149, `EnemyMemory.healOf`, `phaseHealOf` : paquet des puces prêtes à la phase, `SimEnemy.ready`, plafonné à ses PV manquants ; vitalité en PV et vie max ; sous ses PT du prochain tour, fiche 211 ; encore blessé, soin de ses bulbes, qui ne se soignent pas : `phaseGains`, 142) ; sa part du danger, son poison à venir et ses coups sous
++mes boucliers (`shieldedExposure`) restent ceux de la carte (fiche 149 : sa fraction de perte apprise les réduit, une fois ; plus de plan
++à PT réduits par son soin) ; blessé se lit après mes coups directs et le 1er tick de mon poison (`blowOf`) ; hypothèse non
+ vérifiée en combat (« Tours simulés »). Mes bulbes DÉJÀ SUR LE TERRAIN jouent avant les
+ ennemis, juste après moi, un tour léger de leur livre avec LEURS poids et le même coût de mort (`playSimBulb`, `deathCost`, `SimBulb.death` lu une fois par recherche ; case mortelle si le danger sous leurs boucliers, lus et posés par ma protection, atteint leurs PV : `SimBulb.shields`, 146) : leurs dégâts retirent des PV aux ennemis, leur
+ soin m'en rend, leur boost sur moi devient un bonus de mes tours suivants, la valeur de leur tour (`bulbValue`) s'ajoute au score (« Invocation »). Le bulbe invoqué dans l'enchaînement entre tel quel dans l'état suivant (`id` -1) : jamais joué. Puis chaque poireau allié
+@@ -225,7 +225,7 @@ soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du
+ 
+ **Danger des tours simulés** (fiche 114, hypothèse) : un ennemi vivant que l'état a déplacé (case simulée ≠ case réelle) menace ma case par sa **capacité** à la distance d de sa case simulée (`ThreatMap.reachOf` : son meilleur plan si tous ses items à portée touchaient, tir de max(1, d − PM) à d + PM, options de PM comprises, item multiplié à 1 cible ; majorant : ni obstacle, ni chemin, ni vue) ;
+ un ennemi resté sur sa case garde sa part de la carte, lue sur la case connue la plus proche hors de la carte réelle (`nearestKnownOf`). **Entravé** (fiche 143, `SimEnemy.shackled`) : sa part est relue à PM réduits (`withFewerMp` : cases de tir à max(0, PM − n) ; déplacé : `reachOf` à PM − n), à PT réduits (`withFewerTp`), force et magie réduites (coups × (1 + (stat − n)/100) / (1 + stat/100)).
+-Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) et à PT réduits d'un soigneur la lisent toutes. L'étape qui pose une entrave lit les ennemis qui la portent (`phaseEnemiesOf`), notée par son étape. Tour 1, ou carte faite à la main : la carte.
++Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) la lisent toutes. L'étape qui pose une entrave lit les ennemis qui la portent (`phaseEnemiesOf`), notée par son étape. Tour 1, ou carte faite à la main : la carte.
+ 
+ Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − 0,24 (`SimState.alive`, fiche 132) : le tour réel compte plus que
+ les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
+@@ -275,7 +275,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
+ 
+ - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
+ - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
+-- `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)[ for <PT> TP]` (149) : paquet de chaque phase s'il y est blessé, × part apprise, avant plafond ; PT pris à ses tirs (`healSpent`). `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
++- `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)` (149) : paquet de chaque phase s'il y est blessé, × part apprise sur n phases, avant plafond ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
+ - `[Book] support walk: <nom> #id missing N, …` (126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire>#1 112.9 at 5, fire>#5 13.5 at 0, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (137, 140, 314) : zones de la marche du tour joué (`fire>#id` : tir sur cet ennemi ; `healed` : soin reçu d'un soigneur), valeur et pas de ma case (`no route`) ; une seule zone : aucune ligne.
+ - `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
+ - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
+diff --git a/docs/strategies.md b/docs/strategies.md
+index 1c07349..8c58997 100644
+--- a/docs/strategies.md
++++ b/docs/strategies.md
+@@ -74,7 +74,7 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
+ - **Il garde sa distance** (fiche 217, `BeamKeep.ts`) : le tour joué le **presse** si je finis plus près de lui qu'au début et sur une case où il a une part de la carte. Au tour simulé 2, une étape vaut (1 − p) × son score + p × son score relu dans le monde où il recule des cases gagnées, au plus ses PM (`keptCellOf`), ou attendre (ma case, la plus sûre) si cela vaut plus.
+ - p (`EnemyMemory.keepOf`) = (reculs + 0,381 × 3) / (pressions + 3) ; archive (Kassbi) : pressé, il recule 873 fois sur 2 292 (sinon 13,7 %), poids 3 (vraisemblance croisée) ; rendre la distance erre de 1,27 case (tous ses PM : 1,56). Tour 3 : un seul monde (limite). **Danger** (fiche 114) : un ennemi déplacé menace par sa capacité de sa case simulée (`reachOf`), resté, par sa part de la carte.
+ - **Soin simulé** (149, `phaseHealOf`) : à chaque phase simulée, un ennemi vivant lance ses puces prêtes (recharge en cours, puis de base ; une fois par combat : jamais), par soin par PT dans ses PT (211) : soin s'il est blessé, plafonné à ses PV manquants par paquet, et vitalité, × la part apprise (`healFraction` : a priori 0,6, poids 4 phases, lancers repérés à leur recharge) ; puis ses bulbes.
+-- **Soin payé en PT** (`healSpent`, au plus ses PT) : aux tours simulés 2 et 3, un soigneur vivant et blessé après mon tour tire de ses PT moins ceux du soin (plan relu à PT réduits, `withFewerTp` ; tour réel : carte). PV regagnés à part (`SimEnemy.regained`) : mes dégâts les retirent d'abord, sans crédit ni prime ; victoire sur les PV soignés (113). Ligne `[Book] enemy heal per simulated turn`.
++- **Danger d'un soigneur** (149) : aux tours simulés, sa part de la carte, coups et poison compris, comme au tour réel ; sa fraction de perte apprise (116, mesurée à pleins PT, ses tours de soin compris) la réduit seule (avant, 209/211 : plan à PT réduits par son soin, puis la fraction). PV regagnés à part (`regained`) : mes dégâts les retirent d'abord, sans crédit ni prime (113).
+ - PT et PM de départ d'un tour simulé (`catalogFor`, `base`) : le total du tour (`maxTP`, `maxMP`, boosts actifs retranchés), pas le reste du plan, que le tour joué garde ; livre dimensionné sur ce total. **Vol de vie** (`stealOf`) : dégâts directs × sagesse / 1000, sans le poison, ajouté à mon soin et plafonné avec lui à mes PV manquants ; il relève la limite létale.
+ - **Mon poison** (pur : Venin ; d'item mixte : double_gun, `BookItem.ticks`, × (1 + magie / 100), sans bouclier ; non cumulable : une fois par combo) : total crédité au lancer (≤ PV non promis à un poison), mort, victoire et danger retiré lus sur direct + 1er tick (`blowOf`) ; un tick par tour adverse simulé (`SimEnemy.poisoned`) : tué par son tick au début de son tour, il ne joue plus.
+ - **Mes tirs sur moi** (fiche 125, `BookItem.onMe`) : un effet sur le lanceur ne touche pas la cible. Dégâts (dark_katana : 44 à ma force) et vulnérabilité (15 %, 1 tour) coup par coup dans l'ordre joué, sous mes boucliers : perte sûre au prix plein de `defense`, ôtée de mes PV simulés et de la limite létale (mortel s'il me tue, même gagné) ; la vulnérabilité relève les coups ennemis.
+@@ -92,7 +92,7 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
+ - **Boost au-delà des tours simulés** (hypothèse) : un bonus de force, agilité ou PT actif après le dernier tour simulé vaut, par tour restant (lancer compris), son gain sur ce tour (avec et sans lui, ≤ PV visés) au poids du tour (0,4 au-delà du 3e) ; PM, résistance, sagesse, recharge : 0. Force sans tir ni tour 2 : 0,75 × (durée − 1er tir) × gain (`IDLE_BOOST_SHOT_WEIGHT`), contact au pas simulé.
+ - **Boost de PM** (`plan.mpBoost`) : 1re action, avant l'approche ; PM + gain dès le lancer, puis `Buff` `mp` (leather_boots : 2 tours). Tour 1 : zone et carte à PM + gain lues une fois à l'observation (`mpZoneFor`, puce prête ; cases connues reprises sans terme de coffre) ; tronquées, danger inconnu ou au-delà de `searchGlobalCap()` : pas de boost. Lancé si le score est plus haut.
+ - **Bouclier** (`supportOf`) : durée la plus longue de ses effets qui m'atteignent, lancer compris (Shield : 3 tours) ; `SimState.shields` (actifs, `me.effects`, et lancés) : jamais consommés (moteur : retirés de chaque coup), seule la durée les fait tomber. **Vie max** (armoring, effet 12) : PV et vie max (`SimState.maxLife`), jamais plafonnés, crédités en entier ; nova (45) : vie max seule.
+-- Bouclier, exposition (score, PV simulés) : coup par coup sur les plans retenus par la carte (`shieldedExposure` : Σ coups × max(0, valeur × (1 − relatif) − absolu), poison non réduit ; soigneur qui paie son soin : coups de son plan à PT réduits, `HealingPart.hits`) ; reste du danger et létalité : une déduction (absolu + danger × relatif / 100), comme `shieldCredit`.
++- Bouclier, exposition (score, PV simulés) : coup par coup sur les plans retenus par la carte (`shieldedExposure` : Σ coups × max(0, valeur × (1 − relatif) − absolu), poison non réduit) ; reste du danger et létalité : une déduction (absolu + danger × relatif / 100), comme `shieldCredit`.
+ - **Soins, vie, boucliers** (142, `ItemCare.ts`) : boucliers × (1 + résistance / 100), soin et vie max × (1 + sagesse / 100), × critique espéré (1 + 0,3 × agilité / 1000) ; stats = base + boosts actifs + lancés CE tour. Soin sur la durée (vaccin) : rien au lancer, un tick au début de chacun de mes tours suivants, ≤ PV manquants (`SimState.healing`), crédité au lancer.
+ - **Solidification** (42) et **Connaissance** (44, `bestSupportBoost`) : lancées avant les protections, seulement avec une puce de bouclier absolu (resp. de soin, PV manquants) prête et payable ensuite, jamais deux du même type. Relancé pendant son effet (`createEffect`) : non cumulable, il remplace celui de la même puce (`ShieldBuff.item`) ; cumulable, il s'ajoute ; non remplaçable, rien.
+ - **Effets actifs sur moi** (143, `catalogFor`, table du moteur) : boucliers bruts (37, 54) et vulnérabilités (26, 27 : boucliers négatifs) dans `SimState.shields` ; boosts et entraves (négatives) de force, PT, PM, agilité, résistance, sagesse hors de la base, tombés à leur durée ; une entrave n'empêche pas un boost. Épée (54 sur moi) : 8 % par coup, 2 tours, cumulable (`onMe`).
+diff --git a/src/Brain/BookTurn.ts b/src/Brain/BookTurn.ts
+index 283d2a3..ad4c262 100644
+--- a/src/Brain/BookTurn.ts
++++ b/src/Brain/BookTurn.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 52
++// file version: 53
+ import { DEPLOYED_VERSION } from "../DEPLOYED.js"
+ import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
+ import { springChestTrap } from "./ChestTrap.js"
+@@ -120,8 +120,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
+ 				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile, dangerOf)) ?? undefined
+ 			return planWithBook(me, context, leekProfile, {
+ 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
+-				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
+-				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf,
++				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id), lossRateOf,
+ 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self),
+ 				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id),
+ 				bulbProfile, ...(order === undefined ? {} : { order })
+diff --git a/src/Brain/TurnObservation.ts b/src/Brain/TurnObservation.ts
+index b3c4dca..d69524d 100644
+--- a/src/Brain/TurnObservation.ts
++++ b/src/Brain/TurnObservation.ts
+@@ -1,6 +1,6 @@
+ // @version:5.8
+-// file version: 29
+-import { EnemyHeal, EnemyMemory, HealTp, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
++// file version: 30
++import { EnemyHeal, EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+ import type { EffectChips } from "../Classes/Context/StatEffects.js"
+ import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
+ import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
+@@ -404,16 +404,16 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
+ 
+ /**
+  * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour et le tour d'un bulbe : `hitMe` (invocations qui
+- * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin attendu et ses PT, soin de ses bulbes sur lui (fiche 142).
++ * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin à ses phases (fiche 149), soin de ses bulbes sur lui (fiche 142).
+  */
+ export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
+ export function enemyModelOptions(): {
+ 	advanceOf: (id: number) => number | null; healOf: (enemy: Entity) => EnemyHeal | null; ownerHealOf: (id: number) => { readonly owner: number; readonly heal: number } | null
+-	healSpentOf: (id: number) => readonly HealTp[]; effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null
++	effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null
+ } {
+ 	return {
+ 		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (enemy) => enemyMemory.healOf(enemy),
+-		ownerHealOf: (id) => enemyMemory.ownerHealOf(id), healSpentOf: (id) => enemyMemory.healSpent(id),
++		ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
+ 		effectChipsOf: (enemy, me) => enemyMemory.effectChipsOf(enemy, me)
+ 	}
+ }
+diff --git a/src/Classes/Context/EnemyMemory.ts b/src/Classes/Context/EnemyMemory.ts
+index e37b934..745db01 100644
+--- a/src/Classes/Context/EnemyMemory.ts
++++ b/src/Classes/Context/EnemyMemory.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 53
++// file version: 54
+ import { chestDangerOf, ChestView } from "./ChestDanger.js"
+ import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
+ import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
+@@ -11,7 +11,7 @@ import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from ".
+ import {
+ 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
+ } from "./ThreatMap.js"
+-import { EnemyHeal, HealChip, healChipsOf, HealModel, healModelOf, HealTp, NO_HEAL, packetAt } from "./HealModel.js"
++import { EnemyHeal, HealChip, healChipsOf, meanHealOf, packetAt } from "./HealModel.js"
+ import {
+ 	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
+ } from "./HitAttribution.js"
+@@ -25,8 +25,8 @@ import { EffectChips, effectChipsOf } from "./StatEffects.js"
+  * coups et des pertes `HitAttribution.ts` ; entrées de la carte de danger lues sur les entités `ThreatInputs.ts`. Aucun de ces
+  * modules n'importe ce fichier (pas de cycle).
+  */
+-export { healChipsOf, healModelOf, packetAt, phaseHealOf } from "./HealModel.js"
+-export type { EnemyHeal, HealChip, HealModel, HealPacket, HealTp } from "./HealModel.js"
++export { healChipsOf, meanHealOf, packetAt, phaseHealOf } from "./HealModel.js"
++export type { EnemyHeal, HealChip, HealPacket } from "./HealModel.js"
+ export { CRITICAL_FACTOR, DAMAGE_TOLERANCE } from "./HitAttribution.js"
+ export { nextTurnStats } from "./ThreatInputs.js"
+ export type { NextTurnStats } from "./ThreatInputs.js"
+@@ -89,8 +89,8 @@ export interface ThreatUpdate {
+ 	lineOfSightCalls: number
+ }
+ 
+-/** Soin d'un ennemi gardé par `EnemyMemory` : nombre de puces connues et PT du calcul, ses puces de soin, son soin moyen (lu à la demande). */
+-interface HealMemo { readonly chips: number; readonly tp: number; readonly list: readonly HealChip[]; model?: HealModel }
++/** Soin d'un ennemi gardé par `EnemyMemory` : nombre de puces connues et PT du calcul, ses puces de soin. */
++interface HealMemo { readonly chips: number; readonly tp: number; readonly list: readonly HealChip[] }
+ 
+ /**
+  * Mémoire de l'adversaire : collecte de données uniquement, aucune décision tactique.
+@@ -124,12 +124,12 @@ export class EnemyMemory {
+ 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
+ 	private threatSightKey = ""
+ 	/**
+-	 * Puces de soin par ennemi (`healOf`) et PT de son soin moyen (`healSpent`), avec le nombre de puces connues et les PT du calcul : relus à
+-	 * chaque recherche du livre, ils ne changent que si `knownChips` grandit (`observeChip`) ou si ses PT changent ; sagesse et puces sont fixes.
++	 * Puces de soin par ennemi (`healOf`), avec le nombre de puces connues et les PT du calcul : relues à chaque recherche du livre, elles ne
++	 * changent que si `knownChips` grandit (`observeChip`) ou si ses PT changent ; sagesse et puces sont fixes.
+ 	 */
+ 	private readonly heals = new Map<number, HealMemo>()
+ 	/** Soin attendu d'un bulbe ennemi sur son invocateur (`ownerHealOf`, fiche 142), même mémo que `heals`. */
+-	private readonly ownerHeals = new Map<number, { chips: number; tp: number; model: HealModel }>()
++	private readonly ownerHeals = new Map<number, { chips: number; tp: number; heal: number }>()
+ 	/** Lecture des puces d'effet (`effectChipsOf`, fiche 143) : items connus lus, et s'ils en portent une. */
+ 	private readonly effectScans = new Map<number, { chips: number; weapons: number; mine: boolean; any: boolean }>()
+ 	/** PT du prochain tour de chaque ennemi (`nextTurnStats`), lus à la dernière carte de danger (`enemyInputs`) ; absents : inconnus. */
+@@ -362,7 +362,7 @@ export class EnemyMemory {
+ 
+ 	/**
+ 	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur (fiche 142 ; archive : 777 bandages de bulbes ennemis sur leur poireau, 26 sur
+-	 * eux-mêmes) : `healModelOf` sur ses puces connues, sur un poireau allié, sous ses PT du prochain tour ; 0 pour un ennemi inconnu, qui n'est
++	 * eux-mêmes) : `meanHealOf` sur ses puces connues, sur un poireau allié, sous ses PT du prochain tour ; 0 pour un ennemi inconnu, qui n'est
+ 	 * pas une invocation ou dont l'invocateur est illisible. Ses PT ne sont pas ceux de son poireau : ce soin n'en prend aucun à ses tirs.
+ 	 */
+ 	expectedOwnerHeal(bulbId: number): number {
+@@ -370,10 +370,10 @@ export class EnemyMemory {
+ 		if (profile === undefined || profile.summoner === null) return 0
+ 		const tp = this.nextTp.get(bulbId) ?? Number.POSITIVE_INFINITY
+ 		const known = this.ownerHeals.get(bulbId)
+-		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model.heal
+-		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility, true)
+-		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, model })
+-		return model.heal
++		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.heal
++		const heal = meanHealOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility)
++		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, heal })
++		return heal
+ 	}
+ 
+ 	/** Invocateur d'un bulbe ennemi et son soin attendu sur lui (`expectedOwnerHeal`) ; null sans invocateur connu ni soin. */
+@@ -399,15 +399,6 @@ export class EnemyMemory {
+ 		return read
+ 	}
+ 
+-	/** PT que son soin moyen prend à ses tirs (`healModelOf`, même mémo que `healOf`) ; aucun pour un ennemi inconnu. */
+-	healSpent(enemyId: number): readonly HealTp[] {
+-		const profile = this.profiles.get(enemyId)
+-		if (profile === undefined) return NO_HEAL.spent
+-		const memo = this.healMemo(enemyId, profile)
+-		memo.model ??= healModelOf(profile.knownChips, profile.stats.wisdom, memo.tp, profile.summoned, profile.stats.agility)
+-		return memo.model.spent
+-	}
+-
+ 	private healMemo(enemyId: number, profile: EnemyProfile): HealMemo {
+ 		const tp = this.nextTp.get(enemyId) ?? Number.POSITIVE_INFINITY
+ 		const known = this.heals.get(enemyId)
+diff --git a/src/Classes/Context/EnemyProfile.ts b/src/Classes/Context/EnemyProfile.ts
+index 3c9a3ad..21a7461 100644
+--- a/src/Classes/Context/EnemyProfile.ts
++++ b/src/Classes/Context/EnemyProfile.ts
+@@ -126,7 +126,7 @@ export interface ObservedItem<T extends Weapon | Chip> {
+ /** Ce que l'on sait d'un ennemi : instantané à l'identification, enrichi par EnemyMemory.update. */
+ export class EnemyProfile extends EntityProfile implements LossRecord, HealRecord {
+ 	readonly maxLife: number
+-	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healModelOf`) et de ceux qui le comptent. */
++	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healChipsOf`) et de ceux qui le comptent. */
+ 	readonly summoned: boolean
+ 	/** Son invocateur (`Entity.summoner`, 15 opérations, lu une fois) : le poireau qu'il soigne (fiche 142, `EnemyMemory.expectedOwnerHeal`) ; null : aucun. */
+ 	readonly summoner: number | null
+diff --git a/src/Classes/Context/HealModel.ts b/src/Classes/Context/HealModel.ts
+index 7b5fb6b..8d3b0a9 100644
+--- a/src/Classes/Context/HealModel.ts
++++ b/src/Classes/Context/HealModel.ts
+@@ -1,26 +1,14 @@
+ // @version:5.8
+-// file version: 7
++// file version: 8
+ import { careAt, careBaseOf, healAt } from "./ItemCare.js"
+ import { allyBits, selfBits, selfLaunchFactor } from "./ItemReach.js"
+ import { infoOf } from "./ShotPlan.js"
+ 
+ /**
+  * Soin d'un ennemi à ses phases adverses simulées (fiche 149 : par paquet, recharge en cours et vitalité ; fiche 211 : borné par ses PT ; fiche 216 :
+- * découpage de `EnemyMemory.ts`) et soin moyen d'un bulbe ennemi sur son invocateur (fiche 142).
++ * découpage de `EnemyMemory.ts`) et soin moyen d'un bulbe ennemi sur son invocateur (fiche 142, `meanHealOf`).
+  */
+ 
+-/** PT qu'une phase adverse simulée retire des tirs d'un ennemi pour son soin (`less`), avec leur probabilité (`weight`, somme 1). */
+-export interface HealTp { readonly less: number; readonly weight: number }
+-
+-/** Soin attendu d'un ennemi par tour et les PT qu'il prend à ses tirs, du même choix de lancers (`healModelOf`). */
+-export interface HealModel {
+-	readonly heal: number
+-	readonly spent: readonly HealTp[]
+-}
+-
+-const NO_SPENT: readonly HealTp[] = [{ less: 0, weight: 1 }]
+-export const NO_HEAL: HealModel = { heal: 0, spent: NO_SPENT }
+-
+ /**
+  * Puce de soin d'un ennemi sur lui-même (fiche 149, `healChipsOf`) : soin d'un lancer (`heal`, non plafonné), vitalité (`vitality`, effet
+  * `BOOST_MAX_LIFE` : autant de vie max que de PV, jamais plafonnée), PT payés (`paid`, 0 : coût illisible), recharge de base (`cooldown`, 0 : aucune)
+@@ -126,18 +114,17 @@ export function phaseHealOf(
+ 	return { heal: fraction * Math.min(packet.heal, missing), vitality: fraction * packet.vitality, ready: readyAfter(heal, now, k, packet.cast) }
+ }
+ 
+-/** Soin interne d'une puce du soin moyen (`healModelOf`) : soin moyen d'un lancer, PT payés (0 : coût illisible), cadence, lancers par tour. */
++/** Puce du soin moyen (`meanHealOf`) : soin moyen d'un lancer, PT payés (0 : coût illisible), cadence, lancers par tour. */
+ interface HealOption { readonly heal: number; readonly paid: number; readonly rate: number; readonly uses: number; readonly perTp: number }
+ 
+ /**
+- * Soin MOYEN d'un ennemi par tour, chaque puce prête une phase sur `cooldown` (probabilité 1 / max(1, cooldown de base), indépendamment des
+- * autres), et les PT qu'il prend à ses tirs (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`, fiche 211), du même choix de lancers par soin
+- * par PT décroissant sous ses PT (`tp`). Lu pour les PT pris par le soin (`EnemyMemory.healSpent`) et pour le soin d'un bulbe sur son invocateur
+- * (`onOwner`, fiche 142 : poireau allié `allyBits(false)`, lancé sur sa case, facteur 1). Une puce à cooldown infini ne compte pas.
++ * Soin MOYEN par tour d'un bulbe ennemi sur son invocateur (fiche 142, `EnemyMemory.expectedOwnerHeal` : poireau allié `allyBits(false)`, lancé sur
++ * sa case, facteur 1 ; `onOwner` faux : sur lui-même), chaque puce prête une phase sur `cooldown` (probabilité 1 / max(1, cooldown de base),
++ * indépendamment des autres), lancers par soin par PT décroissant sous ses PT (`tp`, fiche 211). Une puce à cooldown infini ne compte pas.
+  */
+-export function healModelOf(
+-	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0, onOwner = false
+-): HealModel {
++export function meanHealOf(
++	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0, onOwner = true
++): number {
+ 	const options: HealOption[] = []
+ 	for (const chip of chips) {
+ 		const info = infoOf(chip)
+@@ -151,7 +138,7 @@ export function healModelOf(
+ 		const paid = Number.isFinite(info.cost) && info.cost > 0 ? info.cost : 0
+ 		options.push({ heal, paid, rate: 1 / Math.max(1, cooldown), uses, perTp: paid > 0 ? heal / paid : Number.POSITIVE_INFINITY })
+ 	}
+-	if (options.length === 0) return NO_HEAL
++	if (options.length === 0) return 0
+ 	options.sort((a, b) => a.perTp === b.perTp ? 0 : b.perTp > a.perTp ? 1 : -1)
+ 	const bounded = Number.isFinite(tp)
+ 	// PT dépensés par le soin → probabilité, après chaque puce dans l'ordre : son choix ne dépend que des PT restants et de sa recharge.
+@@ -169,5 +156,5 @@ export function healModelOf(
+ 		}
+ 		spread = next
+ 	}
+-	return { heal, spent: [...spread].map(([less, weight]) => ({ less, weight })) }
++	return heal
+ }
+diff --git a/src/Classes/Plannification/BeamExpand.ts b/src/Classes/Plannification/BeamExpand.ts
+index cc7caa1..2a856e9 100644
+--- a/src/Classes/Plannification/BeamExpand.ts
++++ b/src/Classes/Plannification/BeamExpand.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 13
++// file version: 14
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+ import { BookCut } from "./BookBudget.js"
+ import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
+@@ -11,12 +11,12 @@ import type {
+ 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
+ } from "./BeamTypes.js"
+ import {
+-	blowOf, careStatsOf, castsAny, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
++	blowOf, careStatsOf, castsAny, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+ 	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
+ } from "./BeamFacts.js"
+ import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
+ import { NO_BOOST, allyAidsOf, boostVariants, guardValueOf, prepareVariants } from "./BeamVariants.js"
+-import { type CellTerms, type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
++import { type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
+ import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
+ import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
+ import { followReaders } from "./BeamFollow.js"
+@@ -277,8 +277,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 	let richDamage = 0
+ 	let richScore = 0
+ 	const richer = (damage: number, score: number): boolean => damage > richDamage || (damage === richDamage && damage > 0 && score > richScore)
+-	// Tours simulés avec un soigneur dont le soin coûte des PT (`BeamEnv.healers`) : seul cas où un tir change sa part du danger (`hurtHealer`).
+-	const paying = k > 0 && env.healers !== undefined
+ 	// Notation sans étape : `scratch` (champs de `TurnOutcome`) et `probe` (rang) notent un candidat sans allocation ; `top` : les `keep`
+ 	// meilleurs ; `direct` : candidats du tour joué versés au puits quels qu'ils soient ; `arrival` : rang d'arrivée (soutiens d'allié compris).
+ 	const scratch = {
+@@ -371,8 +369,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 			let exposed = 0
+ 			let judged = 0
+ 			let lethal = false
+-			// Fraction de la perte attendue de la case (fiche 116), sans les morts de l'état : un soigneur blessé garde sa part (`hurt`). Perte
+-			// attendue à cette fraction (`loss`), plafonnée par mes PV de chaque candidat (fiche 131, `TurnOutcome.lossCap`).
++			// Fraction de la perte attendue de la case (fiche 116), sans les morts de l'état. Perte attendue à cette fraction (`loss`), plafonnée
++			// par mes PV de chaque candidat (fiche 131, `TurnOutcome.lossCap`).
+ 			let rate: number | undefined
+ 			let loss = 0
+ 			let idleScore: number | null = null
+@@ -387,8 +385,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 				let killLethal = false
+ 				let killRate: number | undefined
+ 				let killLoss = 0
+-				// Tir qui blesse sans le tuer un soigneur à PV pleins (`hurtHealer`) : mêmes termes moins ce que son soin lui prend, au premier besoin.
+-				let hurt: CellTerms | null = null
+ 				const distance = distances[enemyIdx]!
+ 				const inRange = distance <= book.maxDistance
+ 				geometry(enemyIdx, cell, cellIdx, distance)
+@@ -433,7 +429,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 							// Borne pour la létalité (`exposed`), coups des plans retenus pour le score (`felt`), comme `stepOf`.
+ 							const bounded = Math.min(danger, facts.absolute + danger * relative / 100)
+ 							exposed = danger - bounded
+-							const hits = shielded ? shieldedExposure(env, cell, k, facts.enemies, danger, facts.dead, facts.absolute, relative, facts.healing) : null
++							const hits = shielded ? shieldedExposure(env, cell, k, facts.enemies, danger, facts.dead, facts.absolute, relative) : null
+ 							const felt = hits ?? exposed
+ 							credit = hits === null ? bounded : danger - hits
+ 							judged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
+@@ -449,7 +445,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 							const bounded = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
+ 							killExposed = killDanger - bounded
+ 							const hits = shielded
+-								? shieldedExposure(env, cell, k, facts.enemies, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative, facts.healing) : null
++								? shieldedExposure(env, cell, k, facts.enemies, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative) : null
+ 							const felt = hits ?? killExposed
+ 							killCredit = hits === null ? bounded : killDanger - hits
+ 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
+@@ -457,9 +453,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 							killRate = env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies, [...facts.dead, ...fallenWith(facts, enemy)])
+ 							killLoss = env.objective.expectedLoss(felt, killRate)
+ 						}
+-						// Termes du candidat : ceux de la case ; sans la part de la cible qu'il tue (`kill*`) ; ou moins ce que son soin prend à un
+-						// soigneur à PV pleins qu'il blesse sans le tuer (`hurtHealer`, `hurt`, une fois par case et cible). Sur ce danger, comme
+-						// `stepOf` : crédit et exposé jugé coup par coup sous mes boucliers (`shieldedExposure`), létalité sur la borne (`cellExposed`).
++						// Termes du candidat : ceux de la case, ou sans la part de la cible qu'il tue (`kill*`). Sur ce danger, comme `stepOf` : crédit et
++						// exposé jugé coup par coup sous mes boucliers (`shieldedExposure`), létalité sur la borne (`cellExposed`).
+ 						let rankDanger = danger
+ 						let cellCredit = credit
+ 						let cellExposed = exposed
+@@ -470,23 +465,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 						if (finishes) {
+ 							rankDanger = killDanger; cellCredit = killCredit; cellExposed = killExposed; cellJudged = killJudged; cellLethal = killLethal; cellRate = killRate
+ 							cellLoss = killLoss
+-						} else if (paying && shot && !read.won && hurtHealer(env, facts, enemy, enemy.life - read.before, k)) {
+-							if (hurt === null) {
+-								const hurtDanger = Math.max(0, danger - healCut(env, cell, enemy.enemy.id, k, facts.enemies))
+-								const bounded = Math.min(hurtDanger, facts.absolute + hurtDanger * relative / 100)
+-								const hurtExposed = hurtDanger - bounded
+-								const hits = shielded
+-									? shieldedExposure(env, cell, k, facts.enemies, hurtDanger, facts.dead, facts.absolute, relative, [...facts.healing, enemy.enemy.id]) : null
+-								const felt = hits ?? hurtExposed
+-								hurt = {
+-									danger: hurtDanger, credit: hits === null ? bounded : hurtDanger - hits, exposed: hurtExposed,
+-									judged: facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt,
+-									lethal: hurtExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && hurtExposed >= STANDOFF_NEVER_EXPOSED * state.life),
+-									loss: env.objective.expectedLoss(felt, rate)
+-								}
+-							}
+-							rankDanger = hurt.danger; cellCredit = hurt.credit; cellExposed = hurt.exposed; cellJudged = hurt.judged; cellLethal = hurt.lethal
+-							cellLoss = hurt.loss
+ 						}
+ 						const heal = read.heal
+ 						const atLethal = !read.won && (heal > 0 ? lethalOf(cellExposed, heal) : cellLethal)
+@@ -635,24 +613,15 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
+ 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
+ 						const won = followRead.won
+ 						// Corps de la cible de la suite aussi retiré (fiche 210) : relecture sans les deux, moins celle sans la cible seule (dans `killDanger`).
+-						let rankDanger = won ? danger : !followRead.followSure ? killDanger : Math.max(0,
++						const rankDanger = won ? danger : !followRead.followSure ? killDanger : Math.max(0,
+ 							withoutFallen(env, facts, killDanger, cell, k, follow.target, enemy) +
+ 							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy), ...fallenWith(facts, follow.target)], facts.enemies) -
+ 							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy)], facts.enemies))
+-						// Cible de la suite blessée sans être tuée : un soigneur à PV pleins se soignera (`hurtHealer`), même calcul que `stepOf`.
+-						let payers = facts.healing
+-						if (paying && !won) {
+-							const hit = follow.target
+-							if (hurtHealer(env, facts, hit, hit.life - blowOf(hit, follow.combo, follow.net).before, k)) {
+-								rankDanger = Math.max(0, rankDanger - healCut(env, cell, hit.enemy.id, k, facts.enemies))
+-								payers = [...payers, hit.enemy.id]
+-							}
+-						}
+ 						// Sur ce danger, comme `stepOf` : mes boucliers coup par coup pour le score, la borne pour la létalité.
+ 						const bounded = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
+ 						const bare = won ? 0 : rankDanger - bounded
+ 						const hits = won || !shielded ? null : shieldedExposure(env, cell, k, facts.enemies, rankDanger,
+-							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])], facts.absolute, relative, payers)
++							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])], facts.absolute, relative)
+ 						const felt = hits ?? bare
+ 						const shield = hits === null ? bounded : rankDanger - hits
+ 						const heal = followRead.heal
+diff --git a/src/Classes/Plannification/BeamFacts.ts b/src/Classes/Plannification/BeamFacts.ts
+index 8088688..a49d27d 100644
+--- a/src/Classes/Plannification/BeamFacts.ts
++++ b/src/Classes/Plannification/BeamFacts.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 7
++// file version: 8
+ import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
+ import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
+ import { deathCost } from "./BookObjective.js"
+@@ -165,11 +165,6 @@ export interface StateFacts {
+ 	readonly duel: DuelState | null
+ 	/** Un ennemi vivant de l'état a des PV regagnés (`SimEnemy.regained`) ; faux : rien de plus n'est calculé pour eux. */
+ 	readonly regaining: boolean
+-	/**
+-	 * Soigneurs (`BeamEnv.healers`) vivants et blessés dans l'état : ils se soignent après mon tour, leur part du danger des tours simulés
+-	 * est celle de leur plan à PT réduits (`stateDanger`). Un soigneur à PV pleins que mon tour blesse les rejoint (`hurtHealer`).
+-	 */
+-	readonly healing: readonly number[]
+ }
+ 
+ export const NO_DEAD: readonly number[] = []
+@@ -185,9 +180,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
+ 	let dead: number[] | null = null
+ 	let summons: Map<number, number[]> | null = null
+ 	let regaining = false
+-	let healing: number[] | null = null
+ 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
+-	const healers = env.healers !== undefined && env.healers.size > 0 ? env.healers : null
+ 	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN`, comme une mise à mort) : il ne joue plus, ses
+ 	// invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire).
+ 	let doomed: Set<number> | null = null
+@@ -208,10 +201,6 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
+ 		if (enemy.life > 0 && (doomed === null || !doomed.has(enemy.enemy.id))) {
+ 			alive++
+ 			if (enemy.regained !== undefined) regaining = true
+-			if (healers !== null) {
+-				const max = healers.get(enemy.enemy.id)
+-				if (max !== undefined && enemy.life < max) (healing ??= []).push(enemy.enemy.id)
+-			}
+ 			// Chaque invocateur connu, et le sien (borné par le nombre d'ennemis contre une boucle) : l'invocation meurt avec chacun.
+ 			if (summoners !== null) {
+ 				let id = enemy.enemy.id
+@@ -226,7 +215,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
+ 	}
+ 	return {
+ 		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, summons: summons ?? NO_SUMMONS,
+-		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining, healing: healing ?? NO_DEAD
++		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining
+ 	}
+ }
+ 
+@@ -258,11 +247,11 @@ export function withoutFallen(env: BeamEnv, facts: StateFacts, danger: number, c
+ 	const id = enemy.enemy.id
+ 	const prior = before === undefined ? undefined : facts.summons.get(before.enemy.id)
+ 	if (prior?.includes(id)) return danger
+-	danger = withoutPart(env, danger, cell, id, k, facts.enemies, facts.healing)
++	danger = withoutPart(env, danger, cell, id, k, facts.enemies)
+ 	const summons = facts.summons.get(id)
+ 	if (summons !== undefined) {
+ 		for (const summon of summons) {
+-			if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k, facts.enemies, facts.healing)
++			if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k, facts.enemies)
+ 		}
+ 	}
+ 	return danger
+@@ -286,15 +275,9 @@ export function killSummonsOfDead(env: BeamEnv, enemies: readonly SimEnemy[], li
+ 	}
+ }
+ 
+-/**
+- * `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. Ennemi de `healing` : sa
+- * part déjà réduite par son soin (`healCut`) est seule retirée.
+- */
+-export function withoutPart(
+-	env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[], healing: readonly number[] = NO_DEAD
+-): number {
+-	let part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k, enemies)
+-	if (part > 0 && healing.length > 0 && healing.includes(enemyId)) part -= healCut(env, cell, enemyId, k, enemies)
++/** `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. */
++export function withoutPart(env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): number {
++	const part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k, enemies)
+ 	return part > 0 ? Math.max(0, danger - part) : danger
+ }
+ 
+@@ -310,12 +293,11 @@ export { boundExposure }
+  * n'est pas retiré (`removed` : morts de l'état, cibles tuées sans gagner, leurs invocations) : Σ coups × max(0, valeur × (1 − (relatif −
+  * vulnérabilité) / 100) − (absolu − vulnérabilité absolue)) ; le reste du danger (coffres, coups inconnus) garde la borne d'une déduction.
+  * Minorant : sous bouclier, l'ennemi peut préférer un autre plan à gros coups ; la létalité lit donc `boundExposure`. Null si aucun coup
+- * n'est connu sur la case : la borne seule vaut alors. Soigneur de `paying` (il paie son soin, tours simulés : `healCut` a réduit sa part
+- * dans `danger`) : sa part et ses coups sont ceux de son plan à PT réduits (`BeamEnv.healingAt`), pas ceux de la carte.
++ * n'est connu sur la case : la borne seule vaut alors. Un soigneur garde la part et les coups de la carte (fiche 149 : la fraction de perte
++ * apprise, `lossFraction`, compte déjà ses phases de soin).
+  */
+ export function shieldedExposure(
+-	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], danger: number, removed: readonly number[], absolute: number,
+-	relative: number, paying: readonly number[] = NO_DEAD
++	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], danger: number, removed: readonly number[], absolute: number, relative: number
+ ): number | null {
+ 	// Morts retirés : les parts des survivants relues sans leurs corps (`BeamEnv.freedAt`), sinon celles de la carte.
+ 	const parts = (removed.length === 0 ? undefined : env.freedAt?.(cell, k, removed, enemies)?.parts) ?? env.partsAt?.(cell, k, enemies)
+@@ -324,13 +306,9 @@ export function shieldedExposure(
+ 	let exposed = 0
+ 	for (const part of parts) {
+ 		if (removed.includes(part.enemyId)) continue
+-		// Même part que `healCut` : celle du plan à PT réduits quand elle est plus petite que celle de la carte.
+-		const paid = k > 0 && paying.length > 0 && env.healingAt !== undefined && paying.includes(part.enemyId)
+-			? env.healingAt(cell, part.enemyId, k, enemies) : null
+-		const reduced = paid !== null && paid.damage < part.damage ? paid : null
+-		const hits = reduced === null ? part.hits : reduced.hits
++		const hits = part.hits
+ 		if (hits === undefined) continue
+-		known += reduced === null ? part.damage : reduced.damage
++		known += part.damage
+ 		// Coup par coup, même calcul que les boucliers d'un allié (`AllyGuard.addHitsExposure`, fiche 146).
+ 		exposed = addHitsExposure(exposed, hits, absolute, relative)
+ 	}
+@@ -352,8 +330,8 @@ export function fallenWith(facts: StateFacts, enemy: SimEnemy): readonly number[
+ 
+ /**
+  * Danger de la case dans l'état simulé : `dangerAt` sans la part des ennemis morts (`facts.dead`), plus ce que leurs corps libèrent pour les
+- * survivants (`freedGain`) et, aux tours simulés, moins ce que le soin des soigneurs blessés leur prend (`facts.healing`, `healCut`) ; rien
+- * de plus sans mort ni soigneur blessé.
++ * survivants (`freedGain`) ; rien de plus sans mort. Un soigneur garde sa part de la carte (fiche 149 : sa fraction de perte apprise,
++ * `lossFraction`, réduit seule la perte attendue, une fois).
+  */
+ export function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): number {
+ 	const { enemies } = facts
+@@ -361,62 +339,9 @@ export function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: numb
+ 	for (const id of facts.dead) danger = withoutPart(env, danger, cell, id, k, enemies)
+ 	// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
+ 	if (facts.dead.length > 0) danger += freedGain(env, cell, k, facts.dead, enemies)
+-	if (facts.healing.length > 0 && k > 0) for (const id of facts.healing) danger = Math.max(0, danger - healCut(env, cell, id, k, enemies))
+ 	return danger
+ }
+ 
+-/**
+- * Danger de la case que le soin de l'ennemi `id` lui retire au tour simulé `k` : sa part de la carte moins sa part quand il paie son soin
+- * avant de tirer (`BeamEnv.healingAt`), plancher 0. Le soin simulé et ce retrait reposent sur la même hypothèse (`nextState` : il se
+- * soigne, vivant et blessé après mon tour). 0 au tour réel (k = 0 : la carte du tour reste un majorant, il peut tirer de tous ses PT) ou
+- * sans relecture.
+- */
+-export function healCut(env: BeamEnv, cell: Cell, id: number, k: number, enemies: readonly SimEnemy[]): number {
+-	if (k === 0 || env.healingAt === undefined) return 0
+-	const healing = env.healingAt(cell, id, k, enemies)
+-	if (healing === null) return 0
+-	const part = env.partAt === undefined ? 0 : env.partAt(cell, id, k, enemies)
+-	return Math.max(0, part - healing.damage)
+-}
+-
+-/**
+- * Soigneur (`BeamEnv.healers`) à PV pleins dans l'état que mon tour laisse vivant et blessé (`left` PV quand il se soigne : vie moins
+- * `blowOf.before`, mes dégâts directs et le 1er tick de mon poison, comme `nextState`) : il se soignera après mon tour comme ceux de
+- * `StateFacts.healing`, sa part baisse (`healCut`). Faux au tour réel.
+- */
+-export function hurtHealer(env: BeamEnv, facts: StateFacts, enemy: SimEnemy, left: number, k: number): boolean {
+-	if (k === 0 || env.healers === undefined) return false
+-	const max = env.healers.get(enemy.enemy.id)
+-	return max !== undefined && left > 0 && left < max && !facts.healing.includes(enemy.enemy.id)
+-}
+-
+-/** Soigneurs à PV pleins que le plan blesse sans les tuer (`hurtHealer`) : sa cible, et celle de la suite. Même calcul que `stepOf`. */
+-export function hurtHealersOf(env: BeamEnv, facts: StateFacts, p: Plan): readonly number[] {
+-	if (env.healers === undefined || p.k === 0 || p.target === null) return NO_DEAD
+-	let ids: number[] | null = null
+-	if (hurtHealer(env, facts, p.target, p.target.life - blowOf(p.target, p.combo, p.net).before, p.k)) (ids ??= []).push(p.target.enemy.id)
+-	const follow = p.follow
+-	if (follow !== undefined && hurtHealer(env, facts, follow.target, follow.target.life - blowOf(follow.target, follow.combo, follow.net).before, p.k)) {
+-		(ids ??= []).push(follow.target.enemy.id)
+-	}
+-	return ids ?? NO_DEAD
+-}
+-
+-/**
+- * Soigneurs vivants et blessés après mon tour, d'après les PV `lives` (même rang que `enemies`) : ceux qui se soignent à la phase adverse
+- * (tour d'un bulbe, case d'invocation). Aucun au tour réel.
+- */
+-export function healingAfter(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[], k: number): readonly number[] {
+-	const healers = env.healers
+-	if (k === 0 || healers === undefined) return NO_DEAD
+-	let ids: number[] | null = null
+-	for (let i = 0; i < enemies.length; i++) {
+-		const max = healers.get(enemies[i]!.enemy.id)
+-		if (max !== undefined && lives[i]! > 0 && lives[i]! < max) (ids ??= []).push(enemies[i]!.enemy.id)
+-	}
+-	return ids ?? NO_DEAD
+-}
+-
+ /**
+  * Cibles tuées SANS gagner : mise à mort sûre (marge `KILL_MARGIN`, la même que pour la victoire) de la cible quand elle n'est pas le
+  * dernier vivant, et de la cible de la suite (`Plan.follow`), avec leurs invocations. Rend leurs identifiants (leur part du danger de ma
+@@ -518,15 +443,12 @@ export function countsOf(env: BeamEnv, state: SimState, enemy: SimEnemy): readon
+ 
+ /**
+  * Danger d'une case au tour simulé `k`, ennemis aux cases de l'état (`enemies`), sans la part des ennemis `gone` (morts après mon tour : ils
+- * ne frappent plus ; null : aucun mort), moins ce que leur soin prend aux soigneurs `healing` (`healingAfter`, `healCut`).
++ * ne frappent plus ; null : aucun mort).
+  */
+-export function dangerWithout(
+-	env: BeamEnv, k: number, enemies: readonly SimEnemy[], gone: readonly number[] | null, healing: readonly number[] = NO_DEAD
+-): (cell: Cell) => number {
+-	return gone === null && healing.length === 0 ? (cell) => env.dangerAt(cell, k, enemies) : (cell) => {
++export function dangerWithout(env: BeamEnv, k: number, enemies: readonly SimEnemy[], gone: readonly number[] | null): (cell: Cell) => number {
++	return gone === null ? (cell) => env.dangerAt(cell, k, enemies) : (cell) => {
+ 		let value = env.dangerAt(cell, k, enemies)
+-		for (const id of gone ?? NO_DEAD) value = withoutPart(env, value, cell, id, k, enemies)
+-		for (const id of healing) value = Math.max(0, value - healCut(env, cell, id, k, enemies))
++		for (const id of gone) value = withoutPart(env, value, cell, id, k, enemies)
+ 		return value
+ 	}
+ }
+diff --git a/src/Classes/Plannification/BeamNext.ts b/src/Classes/Plannification/BeamNext.ts
+index c2c12f8..c2a94f1 100644
+--- a/src/Classes/Plannification/BeamNext.ts
++++ b/src/Classes/Plannification/BeamNext.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 12
++// file version: 13
+ import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
+ import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
+ import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
+@@ -9,7 +9,7 @@ import {
+ 	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
+ } from "./BeamTypes.js"
+ import {
+-	type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
++	type StateFacts, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+ } from "./BeamFacts.js"
+ import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
+ import { allyHealAfter } from "./BeamAllyHeal.js"
+@@ -109,24 +109,6 @@ function firedBuffs(items: readonly BookItem[], step: TurnStep): Buff[] {
+ 	return [...shots].map(([item, n]) => ({ stat: "strength", value: selfGain(items[item]!, n), turns: items[item]!.self!.turns, item }))
+ }
+ 
+-/**
+- * Ticks de poison à venir des plans des ennemis sur la case (`BeamEnv.poisonAt`) : ceux d'un ennemi de `healing` (il se soigne après mon tour)
+- * viennent de son plan à PT réduits (`BeamEnv.healingAt`), qui donne aussi sa part du danger ; sans relecture, ceux de la carte restent.
+- */
+-function healingPoison(
+-	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>,
+-	healing: readonly number[]
+-): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> {
+-	if (healing.length === 0 || env.healingAt === undefined) return fresh
+-	const read = env.healingAt
+-	const kept = fresh.filter((part) => !healing.includes(part.enemyId) || read(cell, part.enemyId, k, enemies) === null)
+-	for (const id of healing) {
+-		const part = read(cell, id, k, enemies)
+-		if (part !== null && part.later.length > 0) kept.push({ enemyId: id, later: part.later })
+-	}
+-	return kept
+-}
+-
+ /** Ce qu'un ennemi regagne à une phase adverse simulée (`phaseGains`) : soin, vitalité, et recharge de ses puces de soin après la phase. */
+ interface PhaseGain { readonly heal: number; readonly vitality: number; readonly ready?: readonly number[] }
+ 
+@@ -321,11 +303,6 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
+ 			fresh = ticks
+ 		}
+ 	}
+-	// Aux tours simulés, le poison d'un ennemi qui se soigne vient de son plan à PT réduits, comme sa part du danger (`healingPoison`).
+-	if (env.healers !== undefined && step.plan.k > 0 && !step.outcome.won) {
+-		facts ??= factsOf(env, state)
+-		fresh = healingPoison(env, step.finalCell, step.plan.k, during, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
+-	}
+ 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
+ 		facts ??= factsOf(env, state)
+ 		const next = nextPoison(poison ?? [], fresh, [...facts.dead, ...finishedOf(step.plan, facts)])
+diff --git a/src/Classes/Plannification/BeamRefine.ts b/src/Classes/Plannification/BeamRefine.ts
+index 3c50031..a76295a 100644
+--- a/src/Classes/Plannification/BeamRefine.ts
++++ b/src/Classes/Plannification/BeamRefine.ts
+@@ -1,12 +1,12 @@
+ // @version:5.8
+-// file version: 4
++// file version: 5
+ import type { SummonOption } from "./BookSummon.js"
+ import type { Combo } from "./CombatBook.js"
+ import {
+ 	type AllyAid, type BeamEnv, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
+ 	type TurnStep, type Zone, type ZoneCell
+ } from "./BeamTypes.js"
+-import { type StateFacts, factsOf, finishedOf, healCut, hurtHealersOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
++import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
+ import { phaseEnemiesOf } from "./BeamShackle.js"
+ import { supportSubsets } from "./BeamVariants.js"
+ import { type CellView, stepOf } from "./BeamStep.js"
+@@ -24,17 +24,16 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
+  * évite et paie le progrès qu'il perd depuis la case de tir (`TurnOutcome.shotProgress`, fiche 138). Une case entre les deux (moins de danger
+  * que la case de tir, moins de progrès perdu que le repli) n'est pas candidate. Danger de l'état (`dangers`, même indice que la
+  * zone : le `stateDanger` que la boucle des candidats d'`expandTurn` vient de calculer) et, pour un groupe qui tue sans gagner (`spared`,
+- * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles (part réduite par son soin pour un ennemi de
+- * `healing`), plus ce que leurs corps libèrent pour les survivants (`withFreed`, morts de l'état `facts`) ; pour un groupe qui blesse un
+- * soigneur à PV pleins (`hurt`, `hurtHealersOf`), moins ce que son soin lui prend (`healCut`).
++ * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles, plus ce que leurs corps libèrent pour les
++ * survivants (`withFreed`, morts de l'état `facts`).
+  * Les voisines d'une case sont cherchées à sa première visite et gardées sur la zone (`Zone.neighbors`) pour les groupes et les nœuds suivants.
+- * `spared` et `hurt` sont uniformes dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
++ * `spared` est uniforme dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
+  * suite (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après
+  * le tir, ou null si aucune case de moindre danger que le tir lui-même.
+  */
+ function bestRetreat(
+ 	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, dangers: readonly number[],
+-	spared: readonly number[], healing: readonly number[], hurt: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
++	spared: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
+ ): { origin: number; finalCell: Cell; afterMp: number } | null {
+ 	const count = zone.cells.length
+ 	const neighbors = zone.neighbors ??= new Array(count)
+@@ -78,15 +77,14 @@ function bestRetreat(
+ 	env.budget.tick(visited + count)
+ 	let best = -1
+ 	let bestDanger = Infinity
+-	const adjusted = spared.length > 0 || hurt.length > 0
++	const adjusted = spared.length > 0
+ 	for (let index = 0; index < count; index++) {
+ 		if (distance[index] === Infinity) continue
+ 		let danger = dangers[index]!
+ 		if (adjusted) {
+ 			const cell = zone.cells[index]!.cell
+-			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, facts.enemies, healing)
++			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, facts.enemies)
+ 			danger = withFreed(env, facts, danger, cell, k, spared)
+-			for (const id of hurt) danger = Math.max(0, danger - healCut(env, cell, id, k, facts.enemies))
+ 		}
+ 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
+ 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
+@@ -256,8 +254,7 @@ export function refineGroups(
+ 		const reached = { reachedMp: 0 }
+ 		const mp = state.mp + group.pv.variant.mpGain
+ 		if (env.allowRetreat && stay.target !== null && mp > 0) {
+-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts.healing,
+-				hurtHealersOf(env, facts, stay.plan), facts, reached)
++			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached)
+ 			if (found !== null) {
+ 				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
+ 				const combo = group.combos[found.origin]!
+diff --git a/src/Classes/Plannification/BeamStep.ts b/src/Classes/Plannification/BeamStep.ts
+index 003faf3..d6a1468 100644
+--- a/src/Classes/Plannification/BeamStep.ts
++++ b/src/Classes/Plannification/BeamStep.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 11
++// file version: 12
+ import type { ShieldBuff } from "./BookCatalog.js"
+ import type { TurnOutcome } from "./BookObjective.js"
+ import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
+@@ -14,7 +14,7 @@ import { KILL_DAMAGE } from "../Context/RareEffects.js"
+ import { KILL_MARGIN } from "./TacticalScore.js"
+ import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
+ import {
+-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, healCut, hurtHealersOf, maxLifeOf,
++	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, maxLifeOf,
+ 	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
+ } from "./BeamFacts.js"
+ import { guardValueOf } from "./BeamVariants.js"
+@@ -180,20 +180,6 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
+ 	return hurts === null ? null : { damage, hurts }
+ }
+ 
+-/**
+- * Termes de la case finale d'un candidat noté sans étape (`expandTurn`, tours simulés), comme `stepOf` : danger, crédit de mes boucliers et
+- * exposé jugé (coup par coup, `shieldedExposure`, sinon la borne), exposé borné d'une déduction (`boundExposure`) et létalité lue sur lui.
+- */
+-export interface CellTerms {
+-	readonly danger: number
+-	readonly credit: number
+-	readonly exposed: number
+-	readonly judged: number
+-	readonly lethal: boolean
+-	/** Perte attendue de l'exposé coup par coup à la fraction de la case, avant le plafond de mes PV (`TurnOutcome.lossCap`, fiche 131). */
+-	readonly loss: number
+-}
+-
+ /** Ce qui ne dépend que de la case finale : lu une fois par case au lieu d'une fois par candidat. */
+ export interface CellView {
+ 	readonly facts: StateFacts
+@@ -226,20 +212,12 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
+ 	// Cible (et cible de la suite) tuée sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
+ 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `finishedOf`.
+ 	let danger = cellDanger
+-	// Soigneurs qui paient leur soin après mon tour : blessés dans l'état, et ceux à PV pleins que l'étape blesse sans les tuer.
+-	let paying = facts.healing
+ 	const fallen = won ? NO_DEAD : finishedOf(p, facts)
+ 	if (!won) {
+ 		if (sure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, p.target!)
+ 		if (followSure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, follow!.target, sure ? p.target! : undefined)
+ 		// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
+ 		danger = withFreed(env, facts, danger, p.finalCell, p.k, fallen)
+-		// Soigneur à PV pleins que l'étape blesse sans le tuer : il se soignera, sa part baisse comme celle des soigneurs blessés.
+-		if (env.healers !== undefined) {
+-			const hurt = hurtHealersOf(env, facts, p)
+-			for (const id of hurt) danger = Math.max(0, danger - healCut(env, p.finalCell, id, p.k, facts.enemies))
+-			if (hurt.length > 0) paying = [...paying, ...hurt]
+-		}
+ 	}
+ 	let heal = 0
+ 	let allyHeal = 0
+@@ -340,13 +318,12 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
+ 		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? first - (facts.regaining ? eatenOf(p.target, first) : 0) : 0)
+ 		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target
+ 			? (order.kind === "heal" ? allyHeal : order.kind === "boost" ? allyBoost : allyGuard) : 0
+-	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure` ; plan à PT réduits d'un soigneur qui paie
+-	// son soin, comme son danger) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
++	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
+ 	// carte n'optimise pas le plan ennemi sous mon bouclier.
+ 	const bounded = Math.min(danger, absolute + danger * relative / 100)
+ 	let bound = won ? 0 : danger - bounded
+ 	const felt = won || (absolute === 0 && relative === 0) ? null
+-		: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative, paying)
++		: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative)
+ 	let exposed = felt ?? bound
+ 	const credit = felt === null ? bounded : danger - felt
+ 	// Ma vulnérabilité (`hurt`) relève l'exposition, coup par coup, et la borne létale (au moins l'exposition) ; le crédit de mes boucliers reste.
+@@ -354,7 +331,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
+ 		const weakAbsolute = absolute - hurt.absolute
+ 		const weakRelative = relative - hurt.relative
+ 		const weakBound = boundExposure(danger, weakAbsolute, weakRelative)
+-		exposed = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], weakAbsolute, weakRelative, paying) ?? weakBound
++		exposed = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], weakAbsolute, weakRelative) ?? weakBound
+ 		bound = Math.max(weakBound, exposed)
+ 	}
+ 	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières ; ma
+diff --git a/src/Classes/Plannification/BeamSummon.ts b/src/Classes/Plannification/BeamSummon.ts
+index a905138..6ab20c1 100644
+--- a/src/Classes/Plannification/BeamSummon.ts
++++ b/src/Classes/Plannification/BeamSummon.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 5
++// file version: 6
+ import type { Buff } from "./BookCatalog.js"
+ import { careAt } from "../Context/ItemCare.js"
+ import {
+@@ -7,7 +7,7 @@ import {
+ } from "./BookSummon.js"
+ import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
+ import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, TURN_WEIGHTS, type TurnStep } from "./BeamTypes.js"
+-import { careStatsOf, dangerWithout, enemyShieldAt, healingAfter, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
++import { careStatsOf, dangerWithout, enemyShieldAt, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
+ 
+ /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
+ 
+@@ -88,7 +88,7 @@ function sceneOf(
+ 			})
+ 		}
+ 	}
+-	return { foes, focus, danger: dangerWithout(env, k, state.enemies, dead, healingAfter(env, state.enemies, lives, k)), allies }
++	return { foes, focus, danger: dangerWithout(env, k, state.enemies, dead), allies }
+ }
+ 
+ /** Case d'invocation mémoïsée par état simulé : (case finale, ennemis encore vivants, puce). Elle ne lit ni mes PV ni mes boosts. */
+@@ -118,10 +118,7 @@ export function summonOf(
+ 	const targetIdx = p.target === null ? -1 : state.enemies.indexOf(p.target)
+ 	const followIdx = p.follow === undefined ? -1 : state.enemies.indexOf(p.follow.target)
+ 	const lives = state.enemies.map((enemy, i) => i === targetIdx ? left : i === followIdx ? followLeft : enemy.life)
+-	// Soigneurs qui se soignent après mon tour (`healingAfter`) : ils changent le danger des cases, donc la clé.
+-	const healing = healingAfter(env, state.enemies, lives, k)
+-	const key = `${from.id}|${lives.map(healing.length === 0 ? (life) => life > 0 ? 1 : 0
+-		: (life, i) => !(life > 0) ? 0 : healing.includes(state.enemies[i]!.enemy.id) ? 2 : 1).join("")}|${option.chipIdx}`
++	const key = `${from.id}|${lives.map((life) => life > 0 ? 1 : 0).join("")}|${option.chipIdx}`
+ 	let memo = summonCellsMemo.get(state)
+ 	if (memo === undefined) summonCellsMemo.set(state, memo = new Map())
+ 	let cell = memo.get(key)
+@@ -136,7 +133,7 @@ export function summonOf(
+ 		if (cells.length > 0) {
+ 			const gone = state.enemies.filter((_, i) => !(lives[i]! > 0)).map((enemy) => enemy.enemy.id)
+ 			const foes = state.enemies.filter((_, i) => lives[i]! > 0).map((enemy) => enemy.cell)
+-			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone, healing),
++			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone),
+ 				(at) => !option.chip.needsLos || env.lineOfSight(from, at))
+ 		}
+ 		memo.set(key, cell)
+diff --git a/src/Classes/Plannification/BeamTypes.ts b/src/Classes/Plannification/BeamTypes.ts
+index f382aa3..18bc1a5 100644
+--- a/src/Classes/Plannification/BeamTypes.ts
++++ b/src/Classes/Plannification/BeamTypes.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 18
++// file version: 19
+ import type { GuardFacts } from "./AllyGuard.js"
+ import type { CareBase } from "../Context/ItemCare.js"
+ import type { EnemyHeal } from "../Context/HealModel.js"
+@@ -8,7 +8,7 @@ import type { AllyHealer } from "./BeamAllyHeal.js"
+ import type { BookBudget } from "./BookBudget.js"
+ import type { BoostItem, Buff, Catalog, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
+ import type { LeapRoute } from "../Context/Movement.js"
+-import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
++import type { EnemyMover } from "./BookEnemyModel.js"
+ import type { BookObjective, LifeValue, OrderKind, TurnOutcome } from "./BookObjective.js"
+ import type { BulbAid, BulbWorld, SimBulb, SummonOption } from "./BookSummon.js"
+ import type { SummonFacts, SummonValue, ValueWeights } from "./BookSummonValue.js"
+@@ -364,23 +364,12 @@ export interface BeamEnv {
+ 	 * soin, il le reçoit au lieu du soin du bulbe sur lui-même (`nextState`). Absent : aucun.
+ 	 */
+ 	readonly nurses?: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>
+-	/**
+-	 * Ennemis de l'état dont le soin simulé coûte des PT (identifiant → PV max) : à une phase adverse simulée où l'un d'eux se soigne
+-	 * (vivant et blessé après mon tour, comme le soin de `nextState`), sa part du danger de ma case aux tours simulés (k ≥ 1) est celle de
+-	 * son plan avec ses PT moins ceux du soin (`healingAt`, `healCut`). Absent : le soin ne coûte rien.
+-	 */
+-	readonly healers?: ReadonlyMap<number, number>
+ 	/** Ennemis à antidote (fiche 143) : identifiant → première phase adverse où il est prêt (`EffectChips.antidote`). Absent : aucun. */
+ 	readonly cleansers?: ReadonlyMap<number, number>
+ 	/** Ennemis à réduction d'effets sur moi (fiche 143, libération) : réduction et première phase où elle est prête. Absent : aucun. */
+ 	readonly debuffers?: ReadonlyArray<{ readonly id: number; readonly reduction: number; readonly ready: number }>
+ 	/** Un ennemi vivant porte une entrave sur moi (fiche 143, `EffectChips.shackles`) : ses plans sur ma case finale sont lus (`nextState`). */
+ 	readonly shacklers?: true
+-	/**
+-	 * Part de l'ennemi sur la case quand il paie son soin avant de tirer (`BookEnemyModel.healingPartOf`, même entrée que `dangerAt`) ; null :
+-	 * la part de la carte reste.
+-	 */
+-	healingAt?(cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): HealingPart | null
+ 	/**
+ 	 * Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). `life` : soin sur la
+ 	 * durée et vie max (`SupportItem.lasting`), qui valent aussi à PV pleins ; absent : comme `heal`.
+diff --git a/src/Classes/Plannification/BookEnemyModel.ts b/src/Classes/Plannification/BookEnemyModel.ts
+index b628a4c..17475fa 100644
+--- a/src/Classes/Plannification/BookEnemyModel.ts
++++ b/src/Classes/Plannification/BookEnemyModel.ts
+@@ -1,8 +1,5 @@
+ // @version:5.8
+-// file version: 21
+-
+-import type { HealTp } from "../Context/EnemyMemory.js"
+-import { addTicks } from "../Context/ShotPlan.js"
++// file version: 22
+ import type { ShotHit } from "../Context/ShotPlan.js"
+ import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
+ import type { Shield } from "./BookDamage.js"
+@@ -199,7 +196,7 @@ export interface KnownDanger {
+ 	 * prochain tour (`EnemyThreat.later`) et les coups de son plan (`EnemyThreat.hits`) ; absentes : aucune part connue.
+ 	 */
+ 	readonly parts?: readonly EnemyPart[]
+-	/** Carte d'où viennent les parts : relue à PT réduits pour un ennemi qui paie son soin (`healingPartOf`) ; absente : pas de relecture. */
++	/** Carte d'où viennent les parts : relue sans des corps, à PM réduits ou depuis sa case simulée ; absente : pas de relecture. */
+ 	readonly source?: ThreatMap
+ 	/** Entrée suivie : ennemis dont la part est leur capacité depuis leur case simulée (`ThreatMap.reachOf`) ; absente : parts de la carte. */
+ 	readonly followed?: readonly number[]
+@@ -404,40 +401,6 @@ export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["par
+ 	return entry === null || entry.parts === undefined ? NO_PARTS : entry.parts
+ }
+ 
+-/**
+- * Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case, ticks de poison à venir de ce plan (`EnemyThreat.later`) et ses
+- * coups (`ShotPlan.hits`, nombre de chaque coup pondéré par la probabilité de sa dépense : l'exposé sous mes boucliers est linéaire en
+- * eux, `BeamFacts.shieldedExposure`) ; `hits` absent : coups inconnus.
+- */
+-export interface HealingPart { readonly damage: number; readonly later: readonly number[]; readonly hits?: readonly ShotHit[] }
+-
+-/**
+- * Part de l'ennemi `enemyId` sur cette case connue quand son soin lui prend des PT (`spent`, `EnemyMemory.healModelOf`) : espérance des plans relus à
+- * PT réduits sur la carte de la case (`ThreatMap.withFewerTp` : même case de tir, mêmes items qui touchent). Null : aucune part de cet
+- * ennemi, ou relecture impossible (carte faite à la main) : la part de la carte reste.
+- */
+-export function healingPartOf(entry: KnownDanger | null, enemyId: number, spent: readonly HealTp[]): HealingPart | null {
+-	const part = entry?.parts?.find((candidate) => candidate.enemyId === enemyId)
+-	const source = entry?.source
+-	if (part === undefined || source === undefined) return null
+-	let damage = 0
+-	const later: number[] = []
+-	let hits: ShotHit[] | null = []
+-	for (const { less, weight } of spent) {
+-		const plan = source.withFewerTp(part, less)
+-		if (plan === null) return null
+-		damage += weight * plan.damage
+-		addTicks(later, plan.later, weight)
+-		// Plan sans coups connus (hors plan vide) : coups inconnus pour toute la part.
+-		if (plan.hits === undefined) {
+-			if (plan.damage > 0) hits = null
+-		} else if (hits !== null) {
+-			for (const hit of plan.hits) hits.push({ ...hit, count: hit.count * weight })
+-		}
+-	}
+-	return hits === null ? { damage, later } : { damage, later, hits }
+-}
+-
+ const NO_POISON: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> = []
+ 
+ /** Ticks de poison à venir de chaque ennemi sur cette case connue (parts avec `later`) ; vide sans case ou sans poison. */
+diff --git a/src/Classes/Plannification/BookPlanner.ts b/src/Classes/Plannification/BookPlanner.ts
+index d0b68d3..58d145a 100644
+--- a/src/Classes/Plannification/BookPlanner.ts
++++ b/src/Classes/Plannification/BookPlanner.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 96
++// file version: 97
+ import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
+ import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
+ import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
+@@ -27,12 +27,12 @@ import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
+ import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
+ import { MAX_BOOK_ITEMS } from "./BookItem.js"
+ import type { Shield } from "./BookDamage.js"
+-import type { EnemyHeal, HealTp } from "../Context/EnemyMemory.js"
++import type { EnemyHeal } from "../Context/EnemyMemory.js"
+ import { packetAt, readyAfter } from "../Context/HealModel.js"
+ import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
+ import {
+-	type EnemyMover, type HealingPart, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
+-	followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
++	type EnemyMover, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
++	followedDangerOf, followedFreedOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
+ } from "./BookEnemyModel.js"
+ import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
+ import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective.js"
+@@ -93,11 +93,6 @@ export interface BookOptions {
+ 	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
+ 	 */
+ 	readonly ownerHealOf?: (bulbId: number) => { readonly owner: number; readonly heal: number } | null
+-	/**
+-	 * PT que ce soin prend à ses tirs (`EnemyMemory.healSpent`, même choix de lancers que `healOf`) : retirés de ses tirs aux tours simulés
+-	 * où il se soigne (`BeamEnv.healers`) ; défaut : soin sans coût en PT.
+-	 */
+-	readonly healSpentOf?: (enemyId: number) => readonly HealTp[]
+ 	/**
+ 	 * Puces d'effet d'un ennemi face à moi (fiche 143, `EnemyMemory.effectChipsOf`) : antidote (mon poison sur lui vaut moins) et réduction d'effets
+ 	 * (mes boucliers valent moins), avec la première phase où chacune est prête. Défaut : aucune.
+@@ -424,19 +419,6 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 			if (heal !== null) heals.set(enemy.id, heal)
+ 		}
+ 	}
+-	// Soin simulé payé en PT : ennemis de l'état dont le soin prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à PT réduits,
+-	// une fois par case connue (`healingPartOf`).
+-	const healers = new Map<number, number>()
+-	const spent = new Map<number, readonly HealTp[]>()
+-	if (heals.size > 0 && options.healSpentOf !== undefined) {
+-		for (const enemy of enemies) {
+-			const paid = options.healSpentOf(enemy.id)
+-			const max = paid.some((entry) => entry.less > 0) && heals.has(enemy.id) ? enemy.maxLife : Number.NaN
+-			if (!Number.isFinite(max)) continue
+-			healers.set(enemy.id, max)
+-			spent.set(enemy.id, paid)
+-		}
+-	}
+ 	// Fiche 210 : corps des ennemis morts (de l'état, ou tués par l'étape) retirés des chemins et de la vue des survivants, relus sur la carte
+ 	// de la case connue (`ThreatMap.withoutBodies`) aux positions du tour réel (le moteur les y bloque) ; mémoïsé par (case connue, morts).
+ 	const bodyAt = new Map<number, BodyRef>()
+@@ -473,19 +455,6 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 		const ids = [...new Set(gone)].sort((a, b) => a - b)
+ 		return freedOf(entry, ids, ids.join(","))
+ 	}
+-	const healingParts = new Map<number, Map<KnownDanger, HealingPart | null>>()
+-	const healingAt = (cell: Cell, enemyId: number, k: number, enemies?: readonly SimEnemy[]): HealingPart | null => {
+-		const entry = entryAt(cell, k, enemies)
+-		if (entry === null) return null
+-		let parts = healingParts.get(enemyId)
+-		if (parts === undefined) healingParts.set(enemyId, parts = new Map())
+-		let found = parts.get(entry)
+-		if (found === undefined) {
+-			budget.tick(1)
+-			parts.set(entry, found = healingPartOf(entry, enemyId, spent.get(enemyId) ?? []))
+-		}
+-		return found
+-	}
+ 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
+ 	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 }
+ 	const lineOfSight = (from: Cell, to: Cell): boolean => {
+@@ -633,7 +602,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
+ 		...(heals.size === 0 ? {} : { heals }),
+ 		...(nurses.size === 0 ? {} : { nurses }),
+-		...(healers.size === 0 ? {} : { healers, healingAt }), ...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
++		...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
+ 		...(shacklers ? { shacklers: true } : {}),
+ 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
+ 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
+@@ -654,13 +623,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
+ 		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+ 	}
+ 	if (heals.size > 0) {
+-		// PT moyens que le soin prend à ses tirs (`healSpentOf`), pour un ennemi dont le soin a un coût.
+-		const tpOf = (id: number): string => {
+-			const tp = spent.get(id)?.reduce((sum, entry) => sum + entry.less * entry.weight, 0)
+-			return tp === undefined ? "" : ` for ${tp.toFixed(1)} TP`
+-		}
+ 		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
+-			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}${tpOf(enemy.id)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
++			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+ 	}
+ 	if (nurses.size > 0) {
+ 		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
+diff --git a/tests/book-follow-up.test.mjs b/tests/book-follow-up.test.mjs
+index 0ecb2fd..ac94d77 100644
+--- a/tests/book-follow-up.test.mjs
++++ b/tests/book-follow-up.test.mjs
+@@ -212,7 +212,7 @@ test("simulated turn with follow-up candidates: pruned scoring identical to the
+ 				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+ 				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 4 + k).entries()]),
+ 				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+diff --git a/tests/care-reading.test.mjs b/tests/care-reading.test.mjs
+index d1d1ee2..13a4093 100644
+--- a/tests/care-reading.test.mjs
++++ b/tests/care-reading.test.mjs
+@@ -13,7 +13,7 @@ globalThis.Effect = {
+ }
+ const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
+ const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+-const { healModelOf } = await import("../dist/Classes/Context/HealModel.js")
++const { healChipsOf } = await import("../dist/Classes/Context/HealModel.js")
+ const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
+ const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+ const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+@@ -130,9 +130,9 @@ test("guards: bandage and cure read as before (wisdom 30, agility 0), no lasting
+ 	for (const step of [bandage, cure]) assert.equal(step.ticks ?? step.lifted ?? step.vitality, undefined)
+ })
+ 
+-test("enemy heal: a heal over time counts all its ticks, with the expected critical (healModelOf, ItemCare.healAt)", () => {
+-	// Vaccin (recharge 4) : 3 x 40 x (1 + 30 / 100) par lancer, un lancer tous les 4 tours ; avant : un seul tick (13 par tour).
+-	near(healModelOf([chipOf("vaccine")], 30).heal, 3 * 40 * 1.3 / 4, "vaccine")
+-	// Soin (recharge 2), agilité 200 : x 1,06.
+-	near(healModelOf([chipOf("cure")], 30, Number.POSITIVE_INFINITY, false, 200).heal, 42 * 1.3 * 1.06 / 2, "cure with criticals")
++test("enemy heal: a heal over time counts all its ticks, with the expected critical (healChipsOf, ItemCare.healAt)", () => {
++	// Vaccin : 3 x 40 x (1 + 30 / 100) par lancer, en un paquet (fiche 149 : sa recharge de 4 dit quand il revient) ; avant la fiche 142 : un tick.
++	near(healChipsOf([chipOf("vaccine")], 30)[0].heal, 3 * 40 * 1.3, "vaccine")
++	// Soin, agilité 200 : x 1,06.
++	near(healChipsOf([chipOf("cure")], 30, false, 200)[0].heal, 42 * 1.3 * 1.06, "cure with criticals")
+ })
+diff --git a/tests/combat-book-beam.test.mjs b/tests/combat-book-beam.test.mjs
+index 3d18f45..0792fb9 100644
+--- a/tests/combat-book-beam.test.mjs
++++ b/tests/combat-book-beam.test.mjs
+@@ -388,7 +388,7 @@ test("simulated turn, learned fractions: pruned scoring identical to the built s
+ 						return total > 0 ? weighted / total : undefined
+ 					}
+ 				} : {}),
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+@@ -432,7 +432,7 @@ test("played turn pruned (fiche 139): the flee penalty reads the best non-lethal
+ 				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+ 				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]),
+ 				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+@@ -495,7 +495,7 @@ test("simulated turn, expected loss capped at my HP: pruned scoring identical to
+ 					}
+ 					return total > 0 ? weighted / total : undefined
+ 				},
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+@@ -685,15 +685,16 @@ test("enemy heal chips are memoized per enemy: a depth-3 beam reads each heal ch
+ 	assert.deepEqual(memory.healOf(w.foes[0]).chips.map((entry) => entry.heal), expected, "et aux appels suivants")
+ })
+ 
+-// Fiche 209 : le soin simulé d'un ennemi lui coûte des PT de tir (même hypothèse que son soin attendu : chaque puce de soin à sa cadence).
++// Fiche 149 (étape 4) : le danger d'un soigneur n'est réduit qu'une fois. Fiches 209 et 211 (retirées) : aux tours simulés, la part d'un
++// soigneur blessé était celle de son plan à PT réduits par son soin, puis la fraction de perte apprise (fiche 116), mesurée sur l'exposition à
++// pleins PT et qui compte déjà ses tours de soin, la réduisait encore (danger réel / prévu au tour 2 : 1,40 avec un soigneur, 1,01 sans).
+ // Moi en (6,5) avec 1 PM (plusieurs tours 1 : le niveau 2 s'ouvre), arme 2 x 20 ; soigneur immobile, pistolet 3 PT x 20 (portée 1-10), 10 PT,
+-// cure 4 PT. Carte du jeu (`buildThreatMap`) : 60 sur chacune de mes cases à 10 PT, 40 à 6 PT. Tour réel : 60 (majorant) ; tour simulé 2 : 40
+-// s'il se soigne (vivant et blessé après mon tour), 60 sinon.
+-// `observed` : ses PT (`tp`) lus par la mémoire comme au début de mon tour (`updateThreatMap`, fiche 211) ; sinon inconnus (soin sans borne).
+-// Ces tests portent sur les PT de son soin : il se rend tout son paquet (part 1, pas la part apprise de la fiche 149, a priori 0,6).
+-const wholeHeal = (memory) => (enemy) => { const heal = memory.healOf(enemy); return heal === null ? null : { ...heal, fraction: 1 } }
+-function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)], effects = [], tp = 10, observed = false } = {}) {
+-	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0, tp }]], effects })
++// cure 4 PT. Carte du jeu (`buildThreatMap`) : 60 sur chacune de mes cases à 10 PT, 40 à 6 PT. `rate` : sa fraction de perte apprise. Modèle
++// des ennemis de la production (`enemyModelOptions`, mémoire du module), comme au tour joué ; un identifiant neuf par monde.
++let healerIds = 1490
++async function mapHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)], effects = [], tp = 10, rate } = {}) {
++	const { enemyMemory, enemyModelOptions } = await import("../dist/Brain/TurnObservation.js")
++	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { id: healerIds++, mp: 0, maxLife, chips, wisdom: 0, tp }]], effects })
+ 	const enemy = w.foes[0]
+ 	const pistol = { id: 50, name: "pistol", cost: 3, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 4, area: 1, features }
+ 	const mapAt = (tp) => buildThreatMap(w.me, w.context.reachable, [{
+@@ -701,80 +702,49 @@ function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5]
+ 		reachable: computeReachableCells(enemy, 0, 1, { ignoreEntityId: w.me.id })
+ 	}], 1)
+ 	w.context.threat = mapAt(tp)
+-	const memory = new EnemyMemory()
+-	memory.identify(enemy, 1)
+-	if (observed) {
+-		memory.updateReachable(w.me, [], [enemy], 1)
+-		memory.updateThreatMap(w.me, [enemy], 1)
+-	}
++	enemyMemory.identify(enemy, 1)
+ 	const best = () => planBeam(w.me, w.context, w.profile, {
+-		depth: 2, deepen: true, mover: stayStill, healOf: wholeHeal(memory), healSpentOf: (id) => memory.healSpent(id)
++		depth: 2, deepen: true, ...enemyModelOptions(), mover: stayStill, ...(rate === undefined ? {} : { lossRateOf: () => rate })
+ 	}).result.best
+ 	return { w, mapAt, steps: () => best().steps, best }
+ }
+ const cureOf = (cooldown, heal = 30) => chip(40, "cure", 4, cooldown, [feature(2, heal, heal)])
+ 
+-test("enemy heal costs TP (fiche 209): a healer of 10 TP whose cure costs 4 TP threatens on simulated turn 2 with its plan of 6 TP", () => {
+-	const healer = paidHealerWorld({ chips: [cureOf(1)] })
++test("healer danger reduced once (fiche 149): a hurt healer threatens on simulated turn 2 with its map part, the loss at its learned fraction", async () => {
++	const healer = await mapHealerWorld({ chips: [cureOf(1)], rate: 0.5 })
+ 	for (const entry of healer.w.context.reachable.entries()) {
+ 		assert.deepEqual([10, 6].map((tp) => healer.mapAt(tp).dangerAt(entry.cell)), [60, 40])
+ 	}
+ 	const [real, simulated] = healer.steps()
+-	assert.equal(real.cellDanger, 60, "tour réel : la carte du tour reste un majorant (tous ses PT)")
+-	assert.equal(simulated.cellDanger, 40, "tour simulé 2 : sa part est celle de son plan à 10 - 4 = 6 PT (avant : 60)")
+-	// Cooldown 2 : une cure une phase sur deux, comme son soin attendu (30 / 2) : 0,5 x 60 + 0,5 x 40.
+-	assert.equal(paidHealerWorld({ chips: [cureOf(2)] }).steps()[1].cellDanger, 50)
+-	// Garde : sans puce de soin, rien ne change.
+-	assert.equal(paidHealerWorld().steps()[1].cellDanger, 60)
+-})
+-
+-// Fiche 211 : son soin est borné par ses PT. Deux cures de 6 PT à cadence 1 : à 10 PT, une seule (plan à 4 PT : un tir de 20 ; avant :
+-// 12 PT retirés, part 0) ; à 12 PT, les deux prennent vraiment tous ses PT : part 0 (garde).
+-test("enemy heal bounded by its TP (fiche 211): a healer of 10 TP with two cures of 6 TP casts one and still threatens with 4 TP", () => {
+-	const cures = [chip(40, "cure", 6, 1, [feature(2, 30, 30)]), chip(41, "cure2", 6, 1, [feature(2, 30, 30)])]
+-	const ten = paidHealerWorld({ chips: cures, observed: true })
+-	assert.equal(ten.mapAt(4).dangerAt(ten.w.me.cell), 20)
+-	const [real, simulated] = ten.steps()
+ 	assert.equal(real.cellDanger, 60, "tour réel : la carte du tour")
+-	assert.equal(simulated.cellDanger, 20, "tour simulé 2 : une cure, plan à 10 - 6 = 4 PT (avant : 0)")
+-	assert.equal(paidHealerWorld({ chips: cures, tp: 12, observed: true }).steps()[1].cellDanger, 0, "12 PT : les deux cures, plus un PT")
+-})
+-
+-test("enemy heal costs TP only when it heals: at full life and out of my reach it keeps its TP; hit by my turn, it heals and loses them", () => {
+-	// Hors de ma portée au tour réel (7 cases au moins, arme 1-6) : à PV pleins il ne se soigne pas (part de 10 PT) ; blessé, il se soigne.
+-	assert.equal(paidHealerWorld({ life: 1100, chips: [cureOf(1)], at: [14, 5] }).steps()[1].cellDanger, 60)
+-	assert.equal(paidHealerWorld({ life: 1000, chips: [cureOf(1)], at: [14, 5] }).steps()[1].cellDanger, 40)
+-	// À portée, PV pleins, cure de 100 > mes 40 : PV pleins au début du tour simulé 2 ; mon tir l'y blesse, il paiera sa cure.
+-	const [, hit] = paidHealerWorld({ life: 1100, chips: [cureOf(1, 100)] }).steps()
+-	assert.equal(hit.cellDanger, 60, "PV pleins dans l'état")
+-	assert.ok(hit.outcome.damage > 0)
+-	assert.equal(hit.danger, 40, "blessé par mon tour, il se soignera (avant : 60)")
++	assert.deepEqual([simulated.cellDanger, simulated.danger, simulated.outcome.exposed], [60, 60, 60], "tour simulé 2 : sa part de la carte (avant : 40)")
++	assert.equal(simulated.outcome.rate, 0.5, "sa perte attendue : 60 x 0,5, la fraction apprise seule")
++	// Garde : sans puce de soin, la même part et la même fraction.
++	const plain = (await mapHealerWorld({ rate: 0.5 })).steps()[1]
++	assert.deepEqual([plain.cellDanger, plain.danger, plain.outcome.exposed, plain.outcome.rate], [60, 60, 60, 0.5])
+ })
+ 
+-// Même modèle pour son poison : pistolet de poison cumulable (10 par tick, 3 tours), 3 tirs à 10 PT, 2 à 6 PT. Les ticks à venir après le
+-// tour simulé 2 sont ceux de son plan à PT réduits (deux tirs : 20, 20), avec le reste du poison du tour réel (plan à 10 PT : 30).
+-test("enemy heal costs TP: on simulated turn 2 the poison still to come from a healer is the one of its plan with fewer TP", () => {
++// Son poison : pistolet de poison cumulable (10 par tick, 3 tours), 3 tirs à 10 PT. Les ticks à venir après le tour simulé 2 sont ceux de son
++// plan de la carte, comme sa part (avant : ceux du plan à PT réduits, 20, 20).
++test("healer danger reduced once (fiche 149): on simulated turn 2 the poison still to come from a healer is the one of its map plan", async () => {
+ 	globalThis.Effect.POISON = 13
+ 	try {
+-		const healer = paidHealerWorld({ chips: [cureOf(1)], features: [{ ...feature(13, 10, 10, 3), modifiers: 1 }] })
+-		assert.deepEqual([10, 6].map((tp) => healer.mapAt(tp).dangerAt(healer.w.me.cell)), [30, 20], "1er tick dans le danger")
++		const healer = await mapHealerWorld({ chips: [cureOf(1)], features: [{ ...feature(13, 10, 10, 3), modifiers: 1 }] })
++		assert.equal(healer.mapAt(10).dangerAt(healer.w.me.cell), 30, "1er tick dans le danger")
+ 		const ticks = healer.best().state.poison.map((entry) => entry.ticks)
+-		assert.deepEqual(ticks, [[30], [20, 20]], "tour réel : 30, 30 ; tour simulé 2 : 20, 20 (avant : 30, 30)")
++		assert.deepEqual(ticks, [[30], [30, 30]], "tour réel : 30, 30 ; tour simulé 2 : 30, 30 (avant : 20, 20)")
+ 	} finally {
+ 		delete globalThis.Effect.POISON
+ 	}
+ })
+ 
+-// Fusion des fiches 209 et 121 : un soigneur qui paie son soin (209) sous mon bouclier absolu de 15 (121, coup par coup). Carte du jeu :
+-// pistolet 3 x 20 à 10 PT, 2 x 20 à 6 PT (cure de 4 PT). Le danger retenu est celui de 209 ; l'exposé se lit sur les coups de CE plan.
+-test("enemy heal costs TP under my absolute shield (fusion 209 + 121): paid danger, exposure hit by hit on the plan with fewer TP", () => {
+-	const [real, hit] = paidHealerWorld({ life: 1100, chips: [cureOf(1, 100)], effects: [{ type: Effect.ABSOLUTE_SHIELD, value: 15, turns: 3 }] }).steps()
++// Fusion des fiches 149 et 121 : un soigneur que mon tir blesse, sous mon bouclier absolu de 15 (121, coup par coup) : danger et coups de la
++// carte (3 coups de 20 : 3 x 5), plus de plan à PT réduits (avant : danger 40, 2 x 5).
++test("healer danger reduced once (fiche 149) under my absolute shield: map danger, exposure hit by hit on the map plan", async () => {
++	const [real, hit] = (await mapHealerWorld({ life: 1100, chips: [cureOf(1, 100)], effects: [{ type: Effect.ABSOLUTE_SHIELD, value: 15, turns: 3 }] })).steps()
+ 	assert.deepEqual([real.danger, real.outcome.exposed], [60, 15], "tour réel : toute la carte, 3 coups de 20 sous le bouclier : 3 x 5")
+-	// Tour simulé 2 : PV pleins dans l'état, blessé par mon tir : danger 40 (209) ; 2 coups de 20 de son plan à 6 PT : 2 x 5 = 10.
+-	// 121 seul : 15 sur un danger de 60 ; 209 seul : borne 40 - 15 = 25.
+-	assert.equal(hit.cellDanger, 60)
+ 	assert.ok(hit.outcome.damage > 0)
+-	assert.deepEqual([hit.danger, hit.outcome.exposed, hit.outcome.shield], [40, 10, 30])
++	assert.deepEqual([hit.danger, hit.outcome.exposed, hit.outcome.shield], [60, 15, 45])
+ })
+ 
+ // Fiche 114, commit 2 : aux tours simulés, le danger de ma case suit la case SIMULÉE de l'ennemi. Un ennemi que l'état a déplacé menace par
+@@ -845,25 +815,23 @@ test("enemy capacity by distance (fiche 114): ThreatMap.reachOf, from a cell wit
+ 	assert.equal(world().context.threat.reachOf(2), null, "carte faite à la main")
+ })
+ 
+-// Fiche 114 et 209 : une seule lecture du danger par tour simulé. Un soigneur blessé qui avance (3 PM) : au tour simulé 2, sa part est sa
+-// capacité depuis sa case simulée (pistolet 3 x 20 = 60), relue avec ses PT moins ceux de sa cure (6 PT : 40), comme une part de la carte.
+-test("simulated danger follows the enemy (fiche 114): a moving healer's capacity is read with its TP minus its heal (fiche 209)", () => {
+-	const w = world({ mp: 1, enemies: [[16, 5, 1000, { mp: 3, maxLife: 1100, chips: [cureOf(1)], wisdom: 0, tp: 10 }]] })
++// Fiche 114 : une seule lecture du danger par tour simulé. Un soigneur blessé qui avance (3 PM) : au tour simulé 2, sa part est sa capacité
++// depuis sa case simulée (pistolet 3 x 20 = 60), comme une part de la carte ; fiche 149 : à pleins PT, sa fraction de perte réduit seule la perte.
++test("simulated danger follows the enemy (fiche 114): a moving healer's capacity is read at full TP (fiche 149)", async () => {
++	const { enemyMemory, enemyModelOptions } = await import("../dist/Brain/TurnObservation.js")
++	const w = world({ mp: 1, enemies: [[16, 5, 1000, { id: healerIds++, mp: 3, maxLife: 1100, chips: [cureOf(1)], wisdom: 0, tp: 10 }]] })
+ 	const enemy = w.foes[0]
+ 	const pistol = { id: 50, name: "pistol", cost: 3, minRange: 1, maxRange: 10, needsLos: false, launchType: 7, maxUses: 4, area: 1, features: [feature(1, 20, 20)] }
+ 	w.context.threat = buildThreatMap(w.me, w.context.reachable, [{
+ 		id: enemy.id, name: enemy.name, strength: 0, tp: 10, weapon: pistol, otherWeapons: [], chips: [], boosts: [],
+ 		reachable: computeReachableCells(enemy, 3, 1, { ignoreEntityId: w.me.id })
+ 	}], 1)
+-	const memory = new EnemyMemory()
+-	memory.identify(enemy, 1)
+-	const [real, simulated] = planBeam(w.me, w.context, w.profile, {
+-		depth: 2, deepen: true, healOf: (enemy) => memory.healOf(enemy), healSpentOf: (id) => memory.healSpent(id)
+-	}).result.best.steps
++	enemyMemory.identify(enemy, 1)
++	const [real, simulated] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, ...enemyModelOptions() }).result.best.steps
+ 	assert.equal(real.cellDanger, 60, "tour réel : la carte")
+ 	assert.notEqual(simulated.plan.state.enemies[0].cell.id, enemy.cell.id, "il a avancé")
+ 	assert.ok(simulatedGap(simulated) <= 3 + 10)
+-	assert.equal(simulated.cellDanger, 40, "sa capacité (60) relue à 10 - 4 PT")
++	assert.equal(simulated.cellDanger, 60, "sa capacité à pleins PT (fiche 149 ; avant : relue à 10 - 4 PT, 40)")
+ })
+ 
+ test("enemy hypotheses are replaceable functions", () => {
+@@ -2044,7 +2012,7 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
+ 				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
+ 				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]),
+ 				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+@@ -2071,15 +2039,13 @@ test("simulated turn with a dead enemy and a finishing shot: dangers without the
+ 	}
+ })
+ 
+-// Fusion des fiches 209 et 121, avec un reste de danger sans coups connus (coffre) : la baisse de la part du soigneur qui paie son soin
+-// reste la sienne, elle n'est pas prise au reste.
+-test("enemy heal costs TP under my absolute shield (fusion 209 + 121): the paid part keeps its own hits, the rest keeps its bound; pruned = built", () => {
+-	// Case : soigneur #2 (1000 / 1000 PV) 60 = 3 coups de 20, 40 = 2 coups de 20 quand il paie sa cure ; 30 sans coups (coffre) ; bouclier
+-	// absolu 15. Mon tir (2 x 20) le blesse : danger 30 + 40 = 70 (209) ; exposé 2 x 5 + borne du reste (30 - 15) = 25. Ses coups de la
+-	// carte sur ce danger donneraient 15 (3 x 5, reste 70 - 60 = 10 sous le bouclier) ; 121 seul : 30 sur 90 ; 209 seul : 70 - 15 = 55.
++// Fusion des fiches 149 et 121, avec un reste de danger sans coups connus (coffre) : le soigneur que mon tir blesse garde sa part et ses coups
++// de la carte ; le reste garde sa borne. Notation sans étape = étapes construites.
++test("healer hit under my absolute shield (fusion 149 + 121): its map part keeps its own hits, the rest keeps its bound; pruned = built", () => {
++	// Case : soigneur #2 (1000 / 1000 PV) 60 = 3 coups de 20 ; 30 sans coups (coffre) ; bouclier absolu 15. Mon tir (2 x 20) le blesse : danger
++	// 90 ; exposé 3 x 5 + borne du reste (30 - 15) = 30 (avant, fiche 209 : 70 et 25, sa part à PT réduits).
+ 	const w = world({ enemies: [[10, 5, 1000]] })
+ 	const catalog = catalogFor(w.me)
+-	const paid = { damage: 40, later: [], hits: [{ amount: 20, count: 2, shielded: true }] }
+ 	for (const allowRetreat of [true, false]) {
+ 		const env = () => {
+ 			const budget = new BookBudget()
+@@ -2092,8 +2058,7 @@ test("enemy heal costs TP under my absolute shield (fusion 209 + 121): the paid
+ 					return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
+ 				},
+ 				dangerAt: () => 90, partAt: (cell, id) => id === 2 ? 60 : 0, partsAt: () => [{ enemyId: 2, damage: 60, hits: [{ amount: 20, count: 3, shielded: true }] }],
+-				healers: new Map([[2, 1000]]), healingAt: (cell, id) => id === 2 ? paid : null,
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				heals: new Map([[2, steadyHeal(30)]]), lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+@@ -2109,9 +2074,8 @@ test("enemy heal costs TP under my absolute shield (fusion 209 + 121): the paid
+ 		const shots = full.filter((step) => step.combo.items.length > 0)
+ 		assert.ok(shots.length > 0, label)
+ 		for (const step of shots) {
+-			assert.deepEqual([step.cellDanger, step.danger, step.outcome.exposed, step.outcome.shield], [90, 70, 25, 45], `${label}: ${step.key}`)
++			assert.deepEqual([step.cellDanger, step.danger, step.outcome.exposed, step.outcome.shield], [90, 90, 30, 60], `${label}: ${step.key}`)
+ 		}
+-		// Sans tir, il reste à PV pleins et ne paie rien : coups de la carte, 3 x 5 + borne du reste 15.
+ 		for (const step of full.filter((step) => step.combo.items.length === 0)) assert.deepEqual([step.danger, step.outcome.exposed], [90, 30], `${label}: ${step.key}`)
+ 		const top = (sink) => selectTop(sink, 5, byRank).map((step) => [step.key, step.score, step.danger, step.lethal])
+ 		assert.deepEqual(top(pruned), top(full), `${label}: pruned scoring = built steps`)
+@@ -2143,7 +2107,7 @@ test("retreat: the danger of a zone cell is read once per expandTurn, not once p
+ 			},
+ 			dangerAt: (cell) => { calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
+ 			partAt: (cell, id) => parts(cell)[id] ?? 0,
+-			lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++			lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 		}
+ 		const state = {
+ 			cell: w.me.cell, life: 150, tp: 10, mp: 8, cooldowns: catalog.chips.map(() => 0), buffs: [], shields: [], bulbs: [],
+@@ -2787,7 +2751,7 @@ test("enemy heal (fiche 113): pruned scoring of a simulated turn identical to th
+ 				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 }, summoners: new Map([[3, 2]]),
+ 				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 4 + k).entries()]),
+ 				dangerAt: () => 90, partAt: (cell, id) => ({ 2: 30, 3: 20, 4: 40 })[id] ?? 0,
+-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
++				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+ 			}
+ 		}
+ 		const state = {
+diff --git a/tests/enemy-memory.test.mjs b/tests/enemy-memory.test.mjs
+index 5a2fd79..8e44ab7 100644
+--- a/tests/enemy-memory.test.mjs
++++ b/tests/enemy-memory.test.mjs
+@@ -185,25 +185,27 @@ test("enemy heal follows a heal chip learned during the fight (memo keyed on the
+ 	assert.deepEqual([0, 1].map((k) => packetAt(heal, heal.ready, k, true).heal), [0, heal.chips[0].heal])
+ })
+ 
+-// Fiche 211 : les lancers de soin d'un tour sont choisis sous ses PT, par soin par PT décroissant ; le soin attendu et les PT qu'il prend
+-// à ses tirs (`spent`) viennent du même choix. Avant : chaque puce comptée à sa cadence, quels que soient ses PT.
++// Fiche 211 : les lancers de soin d'une phase sont choisis sous ses PT, par soin par PT décroissant. Fiche 149 : à chaque phase, ses puces prêtes
++// (`packetAt`), et les PT qu'elles prennent (`less`).
+ const healChip = (id, cost, cooldown, value, extra = {}) =>
+ 	({ id, name: `heal${id}`, cost, cooldown, currentCooldown: 0, maxUses: -1, features: [{ type: 2, minValue: value, maxValue: value }], ...extra })
+ 
+-test("expected heal is bounded by the enemy TP: casts chosen by heal per TP, the TP they cost from the same choice", async () => {
+-	const { healModelOf } = await import("../dist/Classes/Context/EnemyMemory.js")
++test("enemy heal is bounded by the enemy TP: casts chosen by heal per TP, the TP they cost from the same choice", async () => {
++	const { healChipsOf, packetAt } = await import("../dist/Classes/Context/EnemyMemory.js")
++	const packet = (chips, tp = Number.POSITIVE_INFINITY) => {
++		const list = healChipsOf(chips, 0)
++		const { heal, less } = packetAt({ chips: list, tp, ready: list.map(() => 0), fraction: 1 }, list.map(() => 0), 0, true)
++		return { heal, less }
++	}
+ 	const two = [healChip(30, 6, 1, 30), healChip(31, 6, 1, 60)]
+-	// 10 PT, deux puces de 6 PT à cadence 1 : une seule, la meilleure par PT (60 / 6) ; avant : les deux (90 pour 12 PT).
+-	assert.deepEqual(healModelOf(two, 0, 10), { heal: 60, spent: [{ less: 6, weight: 1 }] })
+-	// 12 PT : les deux (garde).
+-	assert.deepEqual(healModelOf(two, 0, 12), { heal: 90, spent: [{ less: 12, weight: 1 }] })
+-	// La meilleure à cadence 1/2 : prête (1/2), elle prend la place de l'autre ; sinon l'autre. 0,5 x 60 + 0,5 x 30, 6 PT à chaque phase.
+-	assert.deepEqual(healModelOf([healChip(30, 6, 1, 30), healChip(31, 6, 2, 60)], 0, 10), { heal: 45, spent: [{ less: 6, weight: 1 }] })
+-	// Sans recharge (cooldown 0, sucre) : relancée dans le tour tant qu'il a des PT (moteur `State.useChip`), au plus `maxUses` fois.
+-	assert.deepEqual(healModelOf([healChip(32, 3, 0, 20)], 0, 10), { heal: 60, spent: [{ less: 9, weight: 1 }] })
+-	assert.deepEqual(healModelOf([healChip(32, 3, 0, 20, { maxUses: 2 })], 0, 10), { heal: 40, spent: [{ less: 6, weight: 1 }] })
+-	// PT inconnus : chaque puce une fois, sans borne (comme avant).
+-	assert.deepEqual(healModelOf(two, 0), { heal: 90, spent: [{ less: 12, weight: 1 }] })
++	// 10 PT, deux puces de 6 PT prêtes : une seule, la meilleure par PT (60 / 6) ; 12 PT : les deux (garde).
++	assert.deepEqual(packet(two, 10), { heal: 60, less: 6 })
++	assert.deepEqual(packet(two, 12), { heal: 90, less: 12 })
++	// Sans recharge (cooldown 0, sucre) : relancée dans la phase tant qu'il a des PT (moteur `State.useChip`), au plus `maxUses` fois.
++	assert.deepEqual(packet([healChip(32, 3, 0, 20)], 10), { heal: 60, less: 9 })
++	assert.deepEqual(packet([healChip(32, 3, 0, 20, { maxUses: 2 })], 10), { heal: 40, less: 6 })
++	// PT inconnus : chaque puce une fois, sans borne.
++	assert.deepEqual(packet(two), { heal: 90, less: 12 })
+ })
+ 
+ test("expected heal reads the TP of the enemy's next turn from the last threat map; the memo follows them", async () => {
+@@ -225,10 +227,8 @@ test("expected heal reads the TP of the enemy's next turn from the last threat m
+ 		}
+ 		observe(10, 1)
+ 		assert.equal(first(), 60)
+-		assert.deepEqual(memory.healSpent(2), [{ less: 6, weight: 1 }])
+ 		observe(12, 2)
+ 		assert.equal(first(), 90, "12 PT : les deux")
+-		assert.deepEqual(memory.healSpent(2), [{ less: 12, weight: 1 }])
+ 	} finally {
+ 		if (field === undefined) delete globalThis.Field
+ 		else globalThis.Field = field
+diff --git a/tests/item-reach.test.mjs b/tests/item-reach.test.mjs
+index 21e2ee3..3876f3f 100644
+--- a/tests/item-reach.test.mjs
++++ b/tests/item-reach.test.mjs
+@@ -15,7 +15,7 @@ globalThis.Fight = { turn: 3 }
+ const reach = await import("../dist/Classes/Context/ItemReach.js")
+ const { isCellInLaunchPattern } = await import("../dist/Classes/Context/LaunchPattern.js")
+ const { selfBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
+-const { healModelOf } = await import("../dist/Classes/Context/HealModel.js")
++const { healChipsOf } = await import("../dist/Classes/Context/HealModel.js")
+ const { boostItemsOf, catalogFor, resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+ const { pickBoost } = await import("../dist/Brain/StrengthBoost.js")
+ 
+@@ -113,10 +113,10 @@ test("enemies: no ferocity on itself, drip heals it from a cell 2 away (zone fac
+ 	assert.deepEqual(selfBoostOf(chipOf("protein"), 0, false), { strength: 90, tp: 0, mp: 0 })
+ 	assert.equal(selfBoostOf(chipOf("whip"), 50, false).tp, 0, "whip (targets 22) on a leek: nothing")
+ 	assert.ok(Math.abs(selfBoostOf(chipOf("whip"), 50, true).tp - 0.65 * 1.5) < 1e-9, "on a bulb casting it on itself: 0.65 x 1.5 TP")
+-	assert.equal(healModelOf([chipOf("sugar")], 0).heal, 0, "range 1-3 without zone: never on itself")
+-	const drip = healModelOf([chipOf("drip")], 0).heal
++	assert.deepEqual(healChipsOf([chipOf("sugar")], 0), [], "range 1-3 without zone: never on itself")
++	const drip = healChipsOf([chipOf("drip")], 0)[0].heal
+ 	assert.ok(Math.abs(drip - 42.5 * 0.6) < 1e-9, `drip: ${drip}`)
+-	assert.equal(healModelOf([chipOf("cure")], 0).heal, 42 / 2, "cure (cooldown 2) as before: half of 42 per turn")
++	assert.equal(healChipsOf([chipOf("cure")], 0)[0].heal, 42, "cure: a whole packet (fiche 149; its cooldown 2 says when it comes back)")
+ })
+ 
+ test("whip (BUFF_TP 0.6-0.7, targets 22) gives my bulb 1 TP, rounded as the engine (`EffectBuffTP`), and nothing to a leek", () => {

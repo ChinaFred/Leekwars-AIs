@@ -1,12 +1,12 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 30 novembre 2026, au déploiement de J5.
+Dernière mise à jour : 3 décembre 2026, après le bilan de tout ce qui est ouvert (question 35).
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J6.1 est déployé** : `Master` = `64ad7bd` puis sa publication `cbe1ec8`, tag
-`leek-20261201-1223` (1er décembre, 10 IA mises à jour).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **J9.3 est déployé** (`5b353d5`, tag `leek-20261203-2117`, deux comptes) ; aucun
+combat archivé sur J9.3 au 3 décembre au soir. La prochaine publication sera la « version 1 » (numérotation de Garden, question 33).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -40,22 +40,25 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J6.1 est déployé** : `Master
   partage des tirs entre poireaux (bulbes non comptés).
 - Questions de la 302 : bulbe simulé par Kassbi qui pèse l'ordre au lieu de filtrer (fiche FSC ?) ; terme de remplacement à juger sur
   des combats d'éleveur de J6 ; relais de l'ordre par le suiveur pour ses bulbes (gardé : une lecture de messages par tour).
-**Questions des agents à poser à l'éleveur, une à une** : J9 : 145 Q1 (coût de l'extension portée + rayon : +12,6 % GrosPoivreau, ×2,2 sur des tours de Kassbi), Q2 (effets rares ennemis) ; 146 Q1 (prix des PV d'un bulbe protégé), Q2 (horizon de 3 phases de la vie max), Q3 (casque des bulbes sur Kassbi dans son faisceau) ; 144 Q1 (mon grappin : fiche dédiée, usage sur un allié), Q2 (saut et boost de PM combinés) ; 141 Q1 (replanifier après un refus du jeu), Q2 (protéine et boosts non réservés sur mon bulbe), Q3 (prix d'un PV de bulbe soigné), Q4 (me soigner ou booster par la zone d'un lancer) ; 142 Q1 (vie max à PV pleins créditée au poids selfHeal), Q2 (vaccin à PV pleins : GrosPoivreau +12 % d'opérations) ; 143 Q1 (libération ennemie : chance mesurée 2,9 %), Q2 (puces sans dégâts lancées par moi : nouveau type de candidat), Q3 (entraves ennemies pondérées par 0,8) ; 140 Q1 (coût de Poireautecteur +5,7 % médian sur ses tours à plusieurs ennemis : fiche de performance, un seul parcours pour toutes les zones), Q2 (avances sans tir vers l'ennemi qui vaut le plus : 55164010 T5, 55176520 T14, à surveiller par N1) ; J8 : 138 Q1 (une zone de tir par ennemi visé : le nul 55176457 n'est pas corrigé, un bulbe visé met 378 dans la zone), Q2 (repli choisi par le score), Q3 (bulbes sans poids de défense : restent sur leur case de tir) ; 314 Q1 (progrès vers les zones de soutien sur une étape qui tire), Q2 (valeur du soin reçu, 24), Q3 (repli qui lit le progrès) ; 139 Q1 (plafond de perte d'une victoire simulée), Q2 (relectures sans les corps), Q3 (bulbes presque morts visés sans mourir) ; J7 : 135 Q1 (garde dans les relectures de `ThreatMap`, résidu 74 000) ; 137 Q1 (moyenne pesée des zones), Q2 (zones de boost pour Kassbi), Q3 (zone de l'objectif exclusive) ; 217 Q1 (a priori mesuré gardé au T7), Q2 (tour 3 optimiste), Q3 (dégâts annoncés des deux mondes) ; 136 Q1 (crédit sur PV perdus en simulation), Q2 (soin de l'allié dans le score de l'étape) ; 310 (noms `SHIELD.inclus`, `ATTACK.appoint`) ; 129 Q1 (survie du bulbe :
-  0 gardé ; coût exact « mort comptée une fois par enchaînement » à écrire) et Q2 (conditions « non mortel » restantes) ; 308 Q1 (protéine
-  d'un bulbe quand Kassbi prévoit la sienne : valeur des PT épargnés), Q2 (collatéral payé aussi par Kassbi), Q3 (objectif « protéger » :
-  bouclier d'allié), Q4 (facteur 1,5 à caler sur les combats) ; 130 Q1 (boosts dans la zone de soutien : progrès pesé par zone), Q2
-  (au-delà des tours annoncés), Q3 (soin ennemi partagé entre alliés), Q4 (bulbes moins près d'un Kassbi indemne) ; 128 Q1 (prix d'un PV
-  de bulbe : valeur / PV, 0,09 avec plusieurs bulbes).
-- **Restent ensuite :** 116 passe 2 (données de J3 dans l'analyse ci-dessous), 121 étape 3, 117, 119, 120, 302 commit 2 et 308
-  (4 combats d'éleveur de J3 archivés), 305 (après 304 validée en combat), 01 partie B ; fiches à écrire :
-  modèle de déplacement ennemi (114 question 2, 123 question 4), soins ennemis multipliés et vampirisation, AFTEREFFECT et NOVA_DAMAGE ;
-  boucliers ennemis relancés bornés par ses PT (118 Q2) ; item multiplié visé sur une case voisine, table par paire (125 Q2) ;
-  vulnérabilité que je pose lue par mes bulbes (125 Q3) ; marche d'un soigneur : progrès pondéré par zone, tir et soutien (126 Q1) ;
-  bouclier d'allié (helmet) au soutien du tour 1 (126 Q4) ; entité enracinée ou plante gardée comme écran, état ROOTED (212 Q2) ;
-  boucle « entrer dans le danger puis se soigner » : un PV perdu vaut moins qu'un PV soigné (126 Q5, 55109808 tour 4, à faire juger) ;
-  deux mondes pesés « il avance », « il reste » (214 Q1, taille L) ; contact des bulbes sur l'avance observée (214 Q3, 309 Q1) ;
-  caillou recalé sur la mesure (309 Q2 : 0,075 contre 0,13) ; progrès des bulbes simulés sur la grille de marche (127 Q3) ;
-  cause du `too_much_ops` d'un bulbe (309 commit 2 non fait ; une ligne de diagnostic au tour d'un bulbe, 309 Q4).
+**Questions des agents (tri du 3 décembre, question 35)** : 62 questions non barrées. 26 réglées ou caduques ; 21 tranchées par la
+  règle du score (ci-dessous) ; restent à l'éleveur, une à une quand leur chantier s'ouvre : prix d'un PV de bulbe (128 Q1, 141 Q3, 146 Q1,
+  138 Q3 : une règle, « ce qu'il change à sa chance de mourir × ce qu'il vaut », avec la 153) ; vie max pour moi et pour un allié (142 Q1,
+  146 Q2) ; soin ennemi partagé en duo (130 Q3) ; sort du plan conjoint gelé (`TacticalPlanner.ts`, 59,7 Ko, 10 tours sur environ 3 600).
+- **Tranché sans l'éleveur (question 35)** : PV simulés sur la fraction apprise plutôt que 0,8 (116 Q1, 143 Q3, 204 a), au banc après la
+  150 ; filtres « non mortel » restants remplacés par le coût de mort probable (129 Q2), rang gagnant gardé ; soins reçus pendant la phase
+  adverse ajoutés à la perte observée (116 Q2) ; même règle partout : protéine et boosts sur mon bulbe (141 Q2), bulbe simulé qui pèse
+  l'ordre (302 Q1), collatéral payé par tout planificateur (308 Q2) ; équipement générique (152 ou P3) : 145 Q2, 144 Q1 et Q2, 141 Q4 ;
+  performance à résultat identique : 140 Q1, 139 Q2 (fiche 315) ; gardés : 141 Q1, 217 Q2, 204 b, 116 Q3, 130 Q2, 210 Q8 a ; 308 Q4 à
+  mesurer par le stratège ; 217 Q3 : espérance pondérée par p ; 139 Q1 : sens perdu, non posée. Geste de l'éleveur : Probe_Team sur le site,
+  branche distante `refactoring/113-baisse-nette-en-attente`.
+- **Restent ensuite (question 35)** : en cours 150, 154 (plantage `group.best` nul, 13 tours depuis J9), 315 (coût de la préparation du
+  duo) ; puis 151 (les sorties comptent : repli dans un coin, bulbes qui ferment la sortie du chef), 152 (puces sans dégâts candidates :
+  libération, antidote, grappin, effets rares ennemis), 153 (aides apprises : casques, boosts d'allié, prix d'un PV de bulbe) ; puis 119,
+  fraction apprise des PV simulés, 120, usages limités (régénération), 121 étape 3, budget sous la garde (largeur par poireau, ex-117).
+  Fiches à écrire plus tard (liste d'avant le 3 décembre, toujours valable) : soins ennemis multipliés et vampirisation, AFTEREFFECT ;
+  boucliers ennemis relancés bornés par ses PT (118 Q2) ; vulnérabilité que je pose lue par mes bulbes (125 Q3) ; entité enracinée
+  (212 Q2) ; contact des bulbes sur l'avance observée (214 Q3, 309 Q1) ; caillou recalé (309 Q2) ; effets de l'audit 121–150
+  (PERMUTATION, arrondi de BUFF_MP, DAMAGE_RETURN, PUSH).
 - **Fusion dans `Master` et déploiement :** seulement à la demande de l'éleveur, jalon par jalon (fusionner le commit du jalon).
 
 ## Quota Fable épuisé
@@ -108,6 +111,32 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
+
+## Bilan de tout ce qui est ouvert (3 décembre, question 35 ; trois agents en lecture seule)
+
+- **Plan initial** : 37 fiches sur 42 faites ; closes le 3 décembre : 01, 113, 117 (caduque), 143, 144, 145, 149. Seuils restants à côté
+  du score : marge 1,1 (`KILL_MARGIN`, 119), duel au-dessus de 50 % de PV, `riskScale`, `STANDOFF_NEVER_EXPOSED`, `duel.accept` (150),
+  borne de 4 ennemis visés, `penalizeFleeNoShot` (gardée, question 4). Le repli gelé joue 0,8 à 1,1 % des tours de poireau (plan B
+  surtout, carte tronquée des poireaux à 1 M) ; le plan conjoint gelé, 10 tours sur environ 3 600.
+- **Dette** : plantage `group.best` nul (154) ; deux taux de perte (0,8 fixe et fraction apprise) ; constantes du livre dans des fichiers
+  gelés (`KILL_MARGIN`, `LETHAL_PENALTY`, `PASSIVE_RISK_STEP`, `TACTICAL_LIMITS`) ; deux lecteurs du soin rendu par un tir à sa cible
+  (`BookItem`, `ShotPlan`) ; 21 commentaires qui renvoient à `BookBeam.ts` pour du code déplacé ; `src/Toolbox/Constants.ts` mort ;
+  `BeamTypes.ts`, `BeamExpand.ts`, `BookPlanner.ts` à 98–99 % de 50 Ko ; `strategies.md`, `observation-et-faisceau.md`, `ChangeLog.md`
+  pleins. Patchs des fiches 148 et 149 rangés dans `refactoring/outils/patches/`. `controle.py` ne contrôle plus que les fiches
+  ouvertes : 119, 120 et 121 citent des lignes d'avant le découpage 134 (`BookBeam.ts`) ; les relire par nom de fonction avant lancement.
+- **Failles chiffrées (stratège, J9 et J9.2, aucun état rejoué : gains supposés)** :
+  1. Repli de kite dans un coin (case finale d'où l'on atteint ≤ 20 % des cases) : 7 replis sur 445 (J9.2), 234 PV subis dans les 3 tours
+     adverses suivants contre 69 ; 5 des 8 morts de Kassbi suivent un tel tour ; défaites 55324915, 55324908, 55324898. Exemple 55324908
+     T52 (`danger 0`), T54 `[Threat] 3/3 cells`, mort T55. Cause : rien ne note les sorties de la case finale après le dernier tour simulé.
+  2. Nouvelle : les bulbes de Kassbi ferment sa seule sortie : 15 tours enfermé dans 2 combats (J9.2), 55324909 T8 (bulbe sur la case 395,
+     seule sortie ; mort T11). Cause : le score du bulbe ne lit pas la mobilité de son chef.
+  3. Budget du duo : Poireautecteur au plafond du tour dans 47 de 166 tours, 71 % des PT perdus ; préparation +45 000 opérations par corps
+     allié (fiche 315).
+  4. Aides surévaluées : casques des bulbes ≥ ×2,2 (65 % n'arrêtent aucun coup) ; 92 % des PT donnés par Kassbi à Poireautecteur non
+     dépensés, 52 % pour PsyKeDiLeek ; boots : 54 % des PM perdus.
+  5. Libération équipée, jamais lancée (0 en 1 557 tours) ; contre Radio (0 V, 5 N, 4 D) 53 % des coups de Kassbi absorbés en entier.
+  6. Usages limités : regeneration rend 45 % du possible. 7. Tir promis au tour 2 tenu à 39 % (J9 : 75 %). 8. Mises à mort limites
+     (≥ vie, < 1,1 × vie) réussies à 75–86 %, comptées 0 par le score. 9. Profondeur 3 : Kassbi 52 % (74 % en J9) sous la garde.
 
 ## Approche des soigneurs, voie (c) (3 décembre, agent `stratege`)
 
@@ -380,6 +409,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+35. ~~Proposition après analyse de tout ce qui est ouvert ?~~ **Réponse : « Oui vas-y »** (3 décembre) : 154 et 315 lancées en parallèle de
+  la 150 ; fiches 01, 113, 117, 143, 144, 145, 149 closes ; puis 151, 152, 153 après la 150.
 34. ~~Fiche « létalité », puis étape 4 de la 149 ?~~ **Réponse : « oui vas-y »** (3 décembre) : fiche 150 ; banc présenté avant déploiement.
 33. **Demande de l'éleveur (3 décembre)** : versions publiées numérotées « version 1, 2, 3… » à partir de maintenant, sans renuméroter le passé
     (Garden : champ `number` de `publications.json`, ligne `Version : <n> (<commit>) — …`) ; la prochaine publication sera la version 1.

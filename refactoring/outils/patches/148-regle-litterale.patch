@@ -1,0 +1,90 @@
+diff --git a/src/Classes/Plannification/BeamNext.ts b/src/Classes/Plannification/BeamNext.ts
+index 68cc7c6..3419de0 100644
+--- a/src/Classes/Plannification/BeamNext.ts
++++ b/src/Classes/Plannification/BeamNext.ts
+@@ -1,5 +1,5 @@
+ // @version:5.8
+-// file version: 11
++// file version: 12
+ import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
+ import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
+ import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
+@@ -257,11 +257,12 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
+ 		const hurt = lives[i]!
+ 		const maxLife = novaOf(enemy, hurt)
+ 		// Phase adverse : un ennemi vivant regagne son soin attendu, plafonné à ses PV manquants (soin réactif) ; un mort ne se soigne
+-		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
+-		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le soin de ses
+-		// bulbes vivants s'il est encore blessé (`bulbHeals`, fiche 142).
++		// pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV que mes dégâts lui
++		// font regagner sont gardés à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à
++		// mort. Avec le soin de ses bulbes vivants s'il est encore blessé (`bulbHeals`, fiche 142).
+ 		const max = Number.isFinite(maxLife ?? enemy.enemy.maxLife) ? Math.max(hurt, maxLife ?? enemy.enemy.maxLife) : hurt
+-		const life = hurt > 0 ? Math.min(max, hurt + (gains?.[i] ?? Math.max(0, env.enemyHeal(enemy.enemy.id)))) : 0
++		const heal = gains?.[i] ?? Math.max(0, env.enemyHeal(enemy.enemy.id))
++		const life = hurt > 0 ? Math.min(max, hurt + heal) : 0
+ 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }
+ 		const marks = during[i]!.shackled
+ 		const cell = moveEnemy(env, enemy, step.finalCell, marks === undefined ? 0 : weakeningOf(marks).mp)
+@@ -273,7 +274,11 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
+ 		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined && maxLife === undefined) {
+ 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
+ 		}
+-		const regained = regainedPart(enemy, hurt) + life - hurt
++		// Fiche 148 : seul le soin que mes dégâts provoquent est regagné. Le soin qu'il aurait eu sans mon étape (depuis ses PV et sa vie max
++		// du début de l'étape) ne retire rien à mes tirs suivants : contre un soigneur déjà blessé, attendre ne vaut plus mieux que tirer.
++		const base = enemy.maxLife ?? enemy.enemy.maxLife
++		const anyway = Number.isFinite(base) ? Math.max(0, Math.min(base, enemy.life + heal) - enemy.life) : 0
++		const regained = regainedPart(enemy, hurt) + Math.max(0, life - hurt - anyway)
+ 		return {
+ 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
+ 			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse }),
+diff --git a/tests/combat-book-beam.test.mjs b/tests/combat-book-beam.test.mjs
+index b43bb59..0562599 100644
+--- a/tests/combat-book-beam.test.mjs
++++ b/tests/combat-book-beam.test.mjs
+@@ -2706,6 +2706,25 @@ test("enemy heal (fiche 113): a kill at a simulated turn credits and rewards onl
+ 	assert.deepEqual([second.outcome.damage, second.outcome.regained, second.outcome.kills, second.outcome.killed, second.score], [80, 50, true, 30, 45])
+ })
+ 
++// Fiche 148 : seul le soin que mes dégâts provoquent entre dans `SimEnemy.regained`. Ennemi à `life` / 1000, soin simulé 100, souffle de 100
++// (10 PT) à chaque tour. Déjà blessé d'au moins 100 (500) : il se serait soigné de toute façon, le tir du tour 2 est crédité en entier (avant :
++// 100 − 100 = 0). À pleins PV : le soin vient de mon tir, crédit 100 − 100 (inchangé). Blessé de 30 : 30 auraient eu lieu, 70 viennent de mon tir.
++// Les PV de l'état suivant restent ceux du soin (400 + 100).
++test("enemy heal (fiche 148): only the heal my damage caused is removed from my next shot; an already hurt healer gives the whole shot", () => {
++	const blast = chip(43, "blast", 10, 0, [feature(1, 100, 100)], { minRange: 1, maxRange: 6 })
++	const secondShot = (life) => {
++		const w = world({ chips: [blast], enemies: [[10, 5, life, { maxLife: 1000 }]] })
++		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, width: 30, healOf: () => 100, ...holding })
++		const node = run.result.beam.find((candidate) => candidate.steps.every((step) => names(run, step).join() === "blast"))
++		assert.ok(node !== undefined, `life ${life}: ${run.result.beam.map((candidate) => candidate.key).join(" | ")}`)
++		const [first, second] = node.steps
++		return [first.outcome.damage, second.plan.state.enemies[0].life, second.outcome.damage, second.outcome.regained ?? 0, second.score]
++	}
++	assert.deepEqual(secondShot(500), [100, 500, 100, 0, 100], "hurt by 500 >= 100: the heal would have happened anyway")
++	assert.deepEqual(secondShot(1000), [100, 1000, 100, 100, 0], "full life: the heal comes from my shot (fiche 113, unchanged)")
++	assert.deepEqual(secondShot(970), [100, 970, 100, 70, 30], "hurt by 30: 30 would have been healed anyway, 70 come from my shot")
++})
++
+ test("enemy heal (fiche 113): objective terms, the progress test reads the useful damage, not the credited part", () => {
+ 	const none = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 4, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+ 	assert.equal(OBJECTIVES.damage.score({ ...none, damage: 50, regained: 50 }), 0, "a shot that only removes regained HP: no attack, no progress")
+diff --git a/tests/enemy-bulb-heal.test.mjs b/tests/enemy-bulb-heal.test.mjs
+index 0f2f15d..b4da9a0 100644
+--- a/tests/enemy-bulb-heal.test.mjs
++++ b/tests/enemy-bulb-heal.test.mjs
+@@ -85,6 +85,14 @@ test("beam: a bulb out of the state (never hit me, not a target) still heals its
+ 	} finally { delete globalThis.Bulb }
+ })
+ 
++// Fiche 148 : même règle que le soin propre de l'ennemi (`SimEnemy.regained` : seul le soin que mes dégâts provoquent). Le poireau (300 / 500), que
++// je ne touche pas, regagne les 30 PV de son bulbe : il se serait soigné de toute façon, aucun PV regagné à retirer sans crédit (avant : 30).
++test("beam: the heal of its bulb on a leek I do not hit is not kept as regained HP (fiche 148)", () => {
++	const w = world({ bulbLife: 50 })
++	const best = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (id) => id === 3 ? 20 : 0, ownerHealOf }).result.best
++	assert.deepEqual(best.steps[1].plan.state.enemies.map((enemy) => [enemy.enemy.id, enemy.life, enemy.regained ?? 0]), [[2, 330, 0], [3, 50, 0]])
++})
++
+ test("beam, guards: a leek at full life keeps its bulb's heal for the bulb; without bulb heal, nothing changes", () => {
+ 	assert.deepEqual(livesAfter(world({ bulbLife: 50, leekLife: 500 }), { ownerHealOf }), [[2, 500], [3, 70]], "nothing to heal on the leek")
+ 	assert.deepEqual(livesAfter(world({ bulbLife: 50 }), { ownerHealOf: () => null }), livesAfter(world({ bulbLife: 50 }), {}), "a bulb without heal")

@@ -1,5 +1,9 @@
 # Décisions qui reviennent à l'éleveur
 
+> **Document historique (30 novembre, jalons J0 et J1).** L'état courant des décisions et des questions est dans `ORCHESTRATION.md`
+> (questions numérotées, tri du 3 décembre). Depuis : `debugPause` est retiré (fiche 08) ; la baisse nette de la 113 est abandonnée
+> (30 novembre), la suite passe par les fiches 149 et 150 ; la 117 est caduque (3 décembre).
+
 Les relecteurs ont relevé, fiche par fiche, les points que le code ne tranche pas. Chaque question est aussi écrite dans sa fiche.
 Répondre ici, ou en une phrase à l'agent qui lance la fiche. Sans réponse, l'agent suit la lecture écrite dans la fiche et le dit.
 
