@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -355,14 +355,6 @@ export function summonValue(
 	const perTurn = decoy + Math.max(((worth.cycle - 1) * steady + boost) / worth.cycle, steady)
 	return { turns, perTurn, heal, boost, pebble, decoy, total: turns * perTurn }
 }
-
-/**
- * Risque qu'un bulbe meure avant son prochain tour quand sa case finale lui est mortelle (danger ≥ ses PV), MESURÉ le 1er décembre 2026 sur
- * les tours de bulbe archivés de J5.1 (ad5441b, 340 tours) et de J5.2 (bc1df04, 155 tours ; combats de `fight.json`, script hors dépôt) : 44
- * morts sur 181 fins de tour sur case mortelle (14 sur 77, 30 sur 104) ; 0,19 à 0,22 tant que le danger reste sous 4 fois ses PV, 0,46
- * au-delà (11 sur 24) ; sur case sûre, 4 morts sur 314. Il pèse le coût de mort d'un bulbe (`BookObjective.deathCost`, fiche 132).
- */
-export const BULB_DEATH_RISK = 0.24
 
 /** Ce que la valeur d'un bulbe vivant lit de son invocateur (mêmes champs que `SummonFacts`). */
 export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "bulbs" | "enemyLife">

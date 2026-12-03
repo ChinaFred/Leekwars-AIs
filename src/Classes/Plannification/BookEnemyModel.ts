@@ -1,8 +1,5 @@
 // @version:5.8
-// file version: 21
-
-import type { HealTp } from "../Context/EnemyMemory.js"
-import { addTicks } from "../Context/ShotPlan.js"
+// file version: 22
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import type { Shield } from "./BookDamage.js"
@@ -199,7 +196,7 @@ export interface KnownDanger {
 	 * prochain tour (`EnemyThreat.later`) et les coups de son plan (`EnemyThreat.hits`) ; absentes : aucune part connue.
 	 */
 	readonly parts?: readonly EnemyPart[]
-	/** Carte d'où viennent les parts : relue à PT réduits pour un ennemi qui paie son soin (`healingPartOf`) ; absente : pas de relecture. */
+	/** Carte d'où viennent les parts : relue sans des corps, à PM réduits ou depuis sa case simulée ; absente : pas de relecture. */
 	readonly source?: ThreatMap
 	/** Entrée suivie : ennemis dont la part est leur capacité depuis leur case simulée (`ThreatMap.reachOf`) ; absente : parts de la carte. */
 	readonly followed?: readonly number[]
@@ -402,40 +399,6 @@ const NO_PARTS: NonNullable<KnownDanger["parts"]> = []
 /** Parts par ennemi de cette case connue (coups des plans compris) ; vide sans case ou sans part. */
 export function partsOf(entry: KnownDanger | null): NonNullable<KnownDanger["parts"]> {
 	return entry === null || entry.parts === undefined ? NO_PARTS : entry.parts
-}
-
-/**
- * Part d'un ennemi qui paie son soin avant de tirer : dégâts sur la case, ticks de poison à venir de ce plan (`EnemyThreat.later`) et ses
- * coups (`ShotPlan.hits`, nombre de chaque coup pondéré par la probabilité de sa dépense : l'exposé sous mes boucliers est linéaire en
- * eux, `BeamFacts.shieldedExposure`) ; `hits` absent : coups inconnus.
- */
-export interface HealingPart { readonly damage: number; readonly later: readonly number[]; readonly hits?: readonly ShotHit[] }
-
-/**
- * Part de l'ennemi `enemyId` sur cette case connue quand son soin lui prend des PT (`spent`, `EnemyMemory.healModelOf`) : espérance des plans relus à
- * PT réduits sur la carte de la case (`ThreatMap.withFewerTp` : même case de tir, mêmes items qui touchent). Null : aucune part de cet
- * ennemi, ou relecture impossible (carte faite à la main) : la part de la carte reste.
- */
-export function healingPartOf(entry: KnownDanger | null, enemyId: number, spent: readonly HealTp[]): HealingPart | null {
-	const part = entry?.parts?.find((candidate) => candidate.enemyId === enemyId)
-	const source = entry?.source
-	if (part === undefined || source === undefined) return null
-	let damage = 0
-	const later: number[] = []
-	let hits: ShotHit[] | null = []
-	for (const { less, weight } of spent) {
-		const plan = source.withFewerTp(part, less)
-		if (plan === null) return null
-		damage += weight * plan.damage
-		addTicks(later, plan.later, weight)
-		// Plan sans coups connus (hors plan vide) : coups inconnus pour toute la part.
-		if (plan.hits === undefined) {
-			if (plan.damage > 0) hits = null
-		} else if (hits !== null) {
-			for (const hit of plan.hits) hits.push({ ...hit, count: hit.count * weight })
-		}
-	}
-	return hits === null ? { damage, later } : { damage, later, hits }
 }
 
 const NO_POISON: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> = []

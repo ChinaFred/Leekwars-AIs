@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
@@ -158,10 +158,10 @@ export interface PlanWeights {
 	 */
 	readonly progress: number
 	/**
-	 * Survie : poids du coût d'un tour mortel (`deathCost` : ce que vaut ma vie), retranché de son score ; aucun rang ne classe les tours
-	 * mortels à part (fiche 129). 0 : kamikaze, la mort ne coûte rien, le score seul décide ; 1 : un poireau perd au moins 1 000 points par
-	 * tour mortel, il ne passe devant un tour sûr que si son score le dépasse d'autant ; un bulbe perd ce qu'il vaut encore × le risque d'en
-	 * mourir, une fois par enchaînement (fiche 132).
+	 * Survie : poids du coût d'un tour mortel (`deathCost` : chance mesurée d'y mourir × ce que vaut ma vie), retranché de son score ; aucun
+	 * rang ne classe les tours mortels à part (fiche 129). 0 : kamikaze, la mort ne coûte rien, le score seul décide ; 1 : un poireau perd
+	 * P × (1 000 + excès) par tour mortel (P de 0,37 à la limite à 0,79 à 5 fois, fiche 150) ; un bulbe perd ce qu'il vaut encore × sa chance
+	 * d'en mourir, une fois par enchaînement (fiche 132).
 	 */
 	readonly survival: number
 }
@@ -173,20 +173,48 @@ export interface PlanWeights {
 export interface LifeValue {
 	/** Ce que je vaux encore, en points de mon score (bulbe : sa valeur moyenne avec SES poids, sans leurre). */
 	readonly value: number
-	/** Risque de mourir avant mon prochain tour quand ma case finale m'est mortelle (bulbe : `BULB_DEATH_RISK`, mesuré). */
-	readonly risk: number
+}
+
+/**
+ * Chance de mourir avant mon prochain tour sur une case mortelle (fiche 150), selon x = borne de l'exposé / mes PV de fin de tour (x ≥ 1) :
+ * P = u / (1 + u), u = (x / `half`)^`slope` (logistique de ln x). En dessous de 1 : 0 (la borne est le meilleur plan des ennemis ; sous mes PV,
+ * il faut de la chance : 3 morts sur 68 tours entre 0,9 et 1, aucune sur 4 390 sous 0,9).
+ */
+export interface DeathCurve { readonly half: number; readonly slope: number }
+
+/**
+ * Poireau, MESURÉ sur l'archive de J6 à J9.2 (fc4719c à d4edf84, 291 combats, tours de nos poireaux dont la case finale est celle du plan ; mort
+ * lue dans `fight.json` avant son tour suivant) : 70 morts sur 128 tours mortels ; par x : 1 à 1,25 : 11 sur 33, 1,25 à 2 : 24 sur 50, 2 à 4 :
+ * 23 sur 29, au-delà : 12 sur 16. La fraction de perte apprise de l'ennemi (fiche 116) ne prédit pas mieux hors de son échantillon (J6-J8
+ * contre J9-J9.2) : elle n'entre pas. Une chance sur deux à 1,6 fois mes PV.
+ */
+export const LEEK_DEATH: DeathCurve = { half: 1.6, slope: 1.14 }
+
+/**
+ * Bulbe, même archive (tours de nos bulbes, morts avec leur invocateur exclues) : 270 morts sur 1 866 tours mortels (0,145) ; 0,06 à la
+ * limite, 0,10 à 2, 0,21 à 5 fois ses PV (avant, fiche 132 : 0,24 partout, J5.1 et J5.2).
+ */
+export const BULB_DEATH: DeathCurve = { half: 21.5, slope: 0.92 }
+
+/** Chance de mourir sur une case de rapport `ratio` (borne / PV, `DeathCurve`) : 0 sous 1 ; 1 à l'infini (mes tirs me tuent). */
+export function deathChance(ratio: number, curve: DeathCurve): number {
+	if (ratio === Number.POSITIVE_INFINITY) return 1
+	if (!(ratio >= 1)) return 0
+	const odds = Math.pow(ratio / curve.half, curve.slope)
+	return odds / (1 + odds)
 }
 
 /**
  * Coût d'un tour mortel (exposition de la case finale ≥ ma limite létale), retranché de son score par le faisceau (`BookBeam.ts`) et par
- * le tour simulé d'un bulbe (`playSimBulb`), même règle : poids de survie de l'objectif × ce que vaut ma vie. Avec `life` (un bulbe, fiche
- * 132) : `risk` × `value`, la perte attendue de ce qu'il vaut encore ; sans (un poireau) : `LETHAL_PENALTY` + `excess` (ce que l'exposition
- * dépasse la limite : entre deux tours mortels, le moins exposé coûte moins). Poids absent, négatif ou non fini : 1.
+ * le tour simulé d'un bulbe (`playSimBulb`), même règle : poids de survie de l'objectif × `chance` d'y mourir (`deathChance`, fiche 150 :
+ * `LEEK_DEATH` pour un poireau, `BULB_DEATH` pour un bulbe) × ce que vaut ma vie. Avec `life` (un bulbe, fiche 132) : sa valeur `value` ; sans
+ * (un poireau) : `LETHAL_PENALTY` + `excess` (ce que l'exposition dépasse la limite : entre deux tours mortels, le moins exposé coûte moins).
+ * Poids absent, négatif ou non fini : 1.
  */
-export function deathCost(objective: BookObjective, excess: number, life?: LifeValue): number {
+export function deathCost(objective: BookObjective, excess: number, chance: number, life?: LifeValue): number {
 	const survival = objective.survival
 	const weight = survival === undefined || !Number.isFinite(survival) || survival < 0 ? 1 : survival
-	return weight * (life === undefined ? LETHAL_PENALTY + excess : life.risk * Math.max(0, life.value))
+	return weight * chance * (life === undefined ? LETHAL_PENALTY + excess : Math.max(0, life.value))
 }
 
 /**
@@ -209,7 +237,7 @@ export const DEFAULT_PLAN_WEIGHTS: PlanWeights = {
  * Poids des bulbes invoqués : soutien qui frappe quand il peut, sans en faire son objectif. Le soin et le boost d'un allié valent
  * 2 et 1,5 (Kassbi : 0,5), l'attaque 0,4 et la mise à mort 0,2 (Kassbi : 1 et 0,5) : un allié blessé ou un boost utile passe devant un
  * tir, allié intact le tir l'emporte (un soin crédité vaut 0 sans PV manquants). Ni danger ni soin personnel. Survie importante (fiche
- * 132) : un tour mortel coûte ce que le bulbe vaut encore × le risque d'en mourir (`deathCost`), un soin ou une protéine sur l'allié le
+ * 132) : un tour mortel coûte ce que le bulbe vaut encore × sa chance d'en mourir (`deathCost`), un soin ou une protéine sur l'allié le
  * paie, un pas ou un caillou non. Non calibrés.
  */
 export const BULB_WEIGHTS: PlanWeights = {

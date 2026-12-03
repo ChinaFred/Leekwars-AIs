@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
 import {
@@ -7,7 +7,7 @@ import {
 } from "./BookSummon.js"
 import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
 import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, TURN_WEIGHTS, type TurnStep } from "./BeamTypes.js"
-import { careStatsOf, dangerWithout, enemyShieldAt, healingAfter, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
+import { careStatsOf, dangerWithout, enemyShieldAt, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
 
 /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
 
@@ -88,7 +88,7 @@ function sceneOf(
 			})
 		}
 	}
-	return { foes, focus, danger: dangerWithout(env, k, state.enemies, dead, healingAfter(env, state.enemies, lives, k)), allies }
+	return { foes, focus, danger: dangerWithout(env, k, state.enemies, dead), allies }
 }
 
 /** Case d'invocation mémoïsée par état simulé : (case finale, ennemis encore vivants, puce). Elle ne lit ni mes PV ni mes boosts. */
@@ -118,10 +118,7 @@ export function summonOf(
 	const targetIdx = p.target === null ? -1 : state.enemies.indexOf(p.target)
 	const followIdx = p.follow === undefined ? -1 : state.enemies.indexOf(p.follow.target)
 	const lives = state.enemies.map((enemy, i) => i === targetIdx ? left : i === followIdx ? followLeft : enemy.life)
-	// Soigneurs qui se soignent après mon tour (`healingAfter`) : ils changent le danger des cases, donc la clé.
-	const healing = healingAfter(env, state.enemies, lives, k)
-	const key = `${from.id}|${lives.map(healing.length === 0 ? (life) => life > 0 ? 1 : 0
-		: (life, i) => !(life > 0) ? 0 : healing.includes(state.enemies[i]!.enemy.id) ? 2 : 1).join("")}|${option.chipIdx}`
+	const key = `${from.id}|${lives.map((life) => life > 0 ? 1 : 0).join("")}|${option.chipIdx}`
 	let memo = summonCellsMemo.get(state)
 	if (memo === undefined) summonCellsMemo.set(state, memo = new Map())
 	let cell = memo.get(key)
@@ -136,7 +133,7 @@ export function summonOf(
 		if (cells.length > 0) {
 			const gone = state.enemies.filter((_, i) => !(lives[i]! > 0)).map((enemy) => enemy.enemy.id)
 			const foes = state.enemies.filter((_, i) => lives[i]! > 0).map((enemy) => enemy.cell)
-			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone, healing),
+			cell = chooseSummonCell(cells, option.model, foes, dangerWithout(env, k, state.enemies, gone.length === 0 ? null : gone),
 				(at) => !option.chip.needsLos || env.lineOfSight(from, at))
 		}
 		memo.set(key, cell)

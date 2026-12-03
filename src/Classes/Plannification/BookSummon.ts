@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
 import { boundExposure } from "./AllyGuard.js"
 import { BoostItem, type ShieldBuff, boostItemsOf, cooldownAfterCast, pureHealOf, shieldBuffsOf } from "./BookCatalog.js"
-import { type BookObjective, type LifeValue, deathCost } from "./BookObjective.js"
+import { BULB_DEATH, type BookObjective, type LifeValue, deathChance, deathCost } from "./BookObjective.js"
 import type { BulbWorth } from "./BookSummonValue.js"
 import { BookItem, bookItemOf } from "./BookItem.js"
 import { CombatBook, CombatTable, Combo, EMPTY_COMBO, NONE, shapeOf } from "./CombatBook.js"
@@ -164,8 +164,9 @@ export interface SimBulb {
 	 */
 	readonly price?: number
 	/**
-	 * Ce que vaut sa vie (fiche 132, `deathCost`) : sa valeur restante avec SES poids et le risque d'en mourir, lus une fois par recherche sur
-	 * mes faits du tour réel (`BookPlanner.ts`, même règle que son vrai tour). Absent : `LETHAL_PENALTY` + excès, au poids de sa survie.
+	 * Ce que vaut sa vie (fiche 132, `deathCost`) : sa valeur restante avec SES poids, lue une fois par recherche sur mes faits du tour réel
+	 * (`BookPlanner.ts`, même règle que son vrai tour), × sa chance d'en mourir (`BULB_DEATH`). Absent : cette chance × (`LETHAL_PENALTY` + excès),
+	 * au poids de sa survie.
 	 */
 	readonly death?: LifeValue
 }
@@ -298,7 +299,7 @@ function castSubsets(casts: readonly BulbCast[], tp: number): BulbCast[][] {
  * positive), puis le meilleur combo des puces à dégâts avec les PT restants. Classement comme son livre (`betterStep`) : score (dégâts
  * plafonnés + prime de mise à mort, soin et boost d'allié, progrès (nul pour un tir : il finit sur sa case de tir, `objectiveOf`, fiche 138),
  * moins le coût de mort d'une case où le danger atteint ses
- * PV, `deathCost` pesé par la survie de son profil, ce qu'il vaut encore × le risque d'en mourir : même règle que le premier tour de son vrai
+ * PV, `deathCost` pesé par la survie de son profil, ce qu'il vaut encore × sa chance d'en mourir (`BULB_DEATH`) : même règle que le premier tour de son vrai
  * enchaînement, fiches 129 et 132), puis moindre danger, moins de PT, moins de
  * PM, ordre des cases. Écarts au vrai livre : pas de tir suivi d'un recul, pas d'autre case que ces candidates, un tour au lieu de 2 ou 3,
  * danger de ma carte.
@@ -342,7 +343,7 @@ export function playSimBulb(world: BulbWorld, bulb: SimBulb, scene: BulbScene): 
 		// Sous ses boucliers (fiche 146) : la borne d'une déduction, comme la létalité de mon tour.
 		const exposed = bulbExposure(bulb, danger)
 		const lethal = exposed >= bulb.life
-		const death = lethal ? deathCost(world.objective, exposed - bulb.life, bulb.death) : 0
+		const death = lethal ? deathCost(world.objective, exposed - bulb.life, deathChance(exposed / bulb.life, BULB_DEATH), bulb.death) : 0
 		const casts = eligible.filter((cast) => { world.tick(1); return canCast(world, cast.aid.chip, cell, scene.allies[cast.ally]!.cell) })
 		const mp = distance(bulb.cell, cell)
 		const progress = Number.isFinite(start) ? start - nearest(cell) : 0

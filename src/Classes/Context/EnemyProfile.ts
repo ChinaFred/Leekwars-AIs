@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -126,7 +126,7 @@ export interface ObservedItem<T extends Weapon | Chip> {
 /** Ce que l'on sait d'un ennemi : instantané à l'identification, enrichi par EnemyMemory.update. */
 export class EnemyProfile extends EntityProfile implements LossRecord, HealRecord {
 	readonly maxLife: number
-	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healModelOf`) et de ceux qui le comptent. */
+	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healChipsOf`) et de ceux qui le comptent. */
 	readonly summoned: boolean
 	/** Son invocateur (`Entity.summoner`, 15 opérations, lu une fois) : le poireau qu'il soigne (fiche 142, `EnemyMemory.expectedOwnerHeal`) ; null : aucun. */
 	readonly summoner: number | null

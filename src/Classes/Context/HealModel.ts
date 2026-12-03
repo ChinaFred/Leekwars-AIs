@@ -1,25 +1,13 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { careAt, careBaseOf, healAt } from "./ItemCare.js"
 import { allyBits, selfBits, selfLaunchFactor } from "./ItemReach.js"
 import { infoOf } from "./ShotPlan.js"
 
 /**
  * Soin d'un ennemi à ses phases adverses simulées (fiche 149 : par paquet, recharge en cours et vitalité ; fiche 211 : borné par ses PT ; fiche 216 :
- * découpage de `EnemyMemory.ts`) et soin moyen d'un bulbe ennemi sur son invocateur (fiche 142).
+ * découpage de `EnemyMemory.ts`) et soin moyen d'un bulbe ennemi sur son invocateur (fiche 142, `meanHealOf`).
  */
-
-/** PT qu'une phase adverse simulée retire des tirs d'un ennemi pour son soin (`less`), avec leur probabilité (`weight`, somme 1). */
-export interface HealTp { readonly less: number; readonly weight: number }
-
-/** Soin attendu d'un ennemi par tour et les PT qu'il prend à ses tirs, du même choix de lancers (`healModelOf`). */
-export interface HealModel {
-	readonly heal: number
-	readonly spent: readonly HealTp[]
-}
-
-const NO_SPENT: readonly HealTp[] = [{ less: 0, weight: 1 }]
-export const NO_HEAL: HealModel = { heal: 0, spent: NO_SPENT }
 
 /**
  * Puce de soin d'un ennemi sur lui-même (fiche 149, `healChipsOf`) : soin d'un lancer (`heal`, non plafonné), vitalité (`vitality`, effet
@@ -126,18 +114,17 @@ export function phaseHealOf(
 	return { heal: fraction * Math.min(packet.heal, missing), vitality: fraction * packet.vitality, ready: readyAfter(heal, now, k, packet.cast) }
 }
 
-/** Soin interne d'une puce du soin moyen (`healModelOf`) : soin moyen d'un lancer, PT payés (0 : coût illisible), cadence, lancers par tour. */
+/** Puce du soin moyen (`meanHealOf`) : soin moyen d'un lancer, PT payés (0 : coût illisible), cadence, lancers par tour. */
 interface HealOption { readonly heal: number; readonly paid: number; readonly rate: number; readonly uses: number; readonly perTp: number }
 
 /**
- * Soin MOYEN d'un ennemi par tour, chaque puce prête une phase sur `cooldown` (probabilité 1 / max(1, cooldown de base), indépendamment des
- * autres), et les PT qu'il prend à ses tirs (`spent`, relus à PT réduits par `ThreatMap.withFewerTp`, fiche 211), du même choix de lancers par soin
- * par PT décroissant sous ses PT (`tp`). Lu pour les PT pris par le soin (`EnemyMemory.healSpent`) et pour le soin d'un bulbe sur son invocateur
- * (`onOwner`, fiche 142 : poireau allié `allyBits(false)`, lancé sur sa case, facteur 1). Une puce à cooldown infini ne compte pas.
+ * Soin MOYEN par tour d'un bulbe ennemi sur son invocateur (fiche 142, `EnemyMemory.expectedOwnerHeal` : poireau allié `allyBits(false)`, lancé sur
+ * sa case, facteur 1 ; `onOwner` faux : sur lui-même), chaque puce prête une phase sur `cooldown` (probabilité 1 / max(1, cooldown de base),
+ * indépendamment des autres), lancers par soin par PT décroissant sous ses PT (`tp`, fiche 211). Une puce à cooldown infini ne compte pas.
  */
-export function healModelOf(
-	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0, onOwner = false
-): HealModel {
+export function meanHealOf(
+	chips: readonly Chip[], wisdom: number, tp: number = Number.POSITIVE_INFINITY, summoned = false, agility = 0, onOwner = true
+): number {
 	const options: HealOption[] = []
 	for (const chip of chips) {
 		const info = infoOf(chip)
@@ -151,7 +138,7 @@ export function healModelOf(
 		const paid = Number.isFinite(info.cost) && info.cost > 0 ? info.cost : 0
 		options.push({ heal, paid, rate: 1 / Math.max(1, cooldown), uses, perTp: paid > 0 ? heal / paid : Number.POSITIVE_INFINITY })
 	}
-	if (options.length === 0) return NO_HEAL
+	if (options.length === 0) return 0
 	options.sort((a, b) => a.perTp === b.perTp ? 0 : b.perTp > a.perTp ? 1 : -1)
 	const bounded = Number.isFinite(tp)
 	// PT dépensés par le soin → probabilité, après chaque puce dans l'ordre : son choix ne dépend que des PT restants et de sa recharge.
@@ -169,5 +156,5 @@ export function healModelOf(
 		}
 		spread = next
 	}
-	return { heal, spent: [...spread].map(([less, weight]) => ({ less, weight })) }
+	return heal
 }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { ShotPlan } from "./ShotPlan.js"
 import { BodyRef, cellKey, EnemyPart, EnemyReach, EnemyThreat, FriendHit, ThreatCell } from "./ThreatTypes.js"
 
@@ -129,7 +129,7 @@ export class ThreatMap {
 	}
 
 	/**
-	 * Plan de l'ennemi d'une part de cette carte (`breakdownAt`) quand il a `less` PT de moins pour tirer (soin payé d'abord : livre, tours
+	 * Plan de l'ennemi d'une part de cette carte (`breakdownAt`) quand il a `less` PT de moins pour tirer (entrave de PT, fiche 143 : tours
 	 * simulés) : même case de tir et mêmes items qui touchent (`EnemyThreat.hit`), configurations de boost et armes rejugées (`pairOutcome`).
 	 * Minorant du meilleur plan à PT réduits : une autre case de tir pourrait faire mieux. Null : carte faite à la main, ou part sans `hit`.
 	 * Une capacité par distance (`reachOf`) se relit de même : mêmes items à portée.

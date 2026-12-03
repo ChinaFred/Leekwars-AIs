@@ -44,9 +44,14 @@ test("fight 55154104, turn 10 of Kassbi, learned loss in force: the chain that f
 		tenth.lines.filter((line) => line.startsWith("[EnemyMemory]")).join("\n"))
 	const chosen = tenth.lines.find((line) => line.startsWith("[Book] chosen:"))
 	assert.match(chosen, /^\[Book\] chosen: \[8>58 double_gun\+double_gun\+double_gun dmg 329\.1 /, `Kassbi fires double_gun x3: ${chosen}`)
-	// La chaîne retenue gagne au tour 12 (3e tour simulé).
-	const best = tenth.lines.find((line) => line.startsWith("[Book] beam "))
-	assert.match(best, /^\[Book\] beam [^:]*: \[8>58 double_gun\+double_gun\+double_gun .* won\]/, best)
+	// La chaîne retenue gagne au tour 12 (3e tour simulé). Fiche 150 : le tour 11 mortel (x = 1,4 à 1,9) ne coûte plus 1 000 mais sa chance
+	// d'y mourir (0,46 à 0,55) × (1 000 + excès) ; les 5 nœuds du niveau 2 tirent tous double_gun x3 et le 3e tour simulé est sauté (tour 1
+	// unanime) : la décision est la même, plus nette.
+	const beams = tenth.lines.filter((line) => line.startsWith("[Book] beam "))
+	const profile = tenth.lines.find((line) => line.startsWith("[Book] profile"))
+	if (/skipped level 3: unanimous turn 1/.test(profile)) {
+		for (const line of beams) assert.match(line, /^\[Book\] beam [^:]*: \[8>58 double_gun\+double_gun\+double_gun /, line)
+	} else assert.match(beams[0], /^\[Book\] beam [^:]*: \[8>58 double_gun\+double_gun\+double_gun .* won\]/, beams[0])
 })
 
 // Fiche 138, sur un état réel : tour 7, duel au risque × 0 (le danger ne coûte rien), Kassbi avance de 2 cases sur 25, tire 3 étincelles et

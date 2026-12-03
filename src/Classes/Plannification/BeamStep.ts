@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 13
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -14,7 +14,7 @@ import { KILL_DAMAGE } from "../Context/RareEffects.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, Plan, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 import {
-	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, healCut, hurtHealersOf, maxLifeOf,
+	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, maxLifeOf,
 	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { guardValueOf } from "./BeamVariants.js"
@@ -180,20 +180,6 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 	return hurts === null ? null : { damage, hurts }
 }
 
-/**
- * Termes de la case finale d'un candidat noté sans étape (`expandTurn`, tours simulés), comme `stepOf` : danger, crédit de mes boucliers et
- * exposé jugé (coup par coup, `shieldedExposure`, sinon la borne), exposé borné d'une déduction (`boundExposure`) et létalité lue sur lui.
- */
-export interface CellTerms {
-	readonly danger: number
-	readonly credit: number
-	readonly exposed: number
-	readonly judged: number
-	readonly lethal: boolean
-	/** Perte attendue de l'exposé coup par coup à la fraction de la case, avant le plafond de mes PV (`TurnOutcome.lossCap`, fiche 131). */
-	readonly loss: number
-}
-
 /** Ce qui ne dépend que de la case finale : lu une fois par case au lieu d'une fois par candidat. */
 export interface CellView {
 	readonly facts: StateFacts
@@ -226,20 +212,12 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	// Cible (et cible de la suite) tuée sans gagner : sa part et celle de ses invocations quittent le danger de ma case finale
 	// (exposition, boucliers, létalité, PV du tour suivant). Même règle que `finishedOf`.
 	let danger = cellDanger
-	// Soigneurs qui paient leur soin après mon tour : blessés dans l'état, et ceux à PV pleins que l'étape blesse sans les tuer.
-	let paying = facts.healing
 	const fallen = won ? NO_DEAD : finishedOf(p, facts)
 	if (!won) {
 		if (sure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, p.target!)
 		if (followSure) danger = withoutFallen(env, facts, danger, p.finalCell, p.k, follow!.target, sure ? p.target! : undefined)
 		// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
 		danger = withFreed(env, facts, danger, p.finalCell, p.k, fallen)
-		// Soigneur à PV pleins que l'étape blesse sans le tuer : il se soignera, sa part baisse comme celle des soigneurs blessés.
-		if (env.healers !== undefined) {
-			const hurt = hurtHealersOf(env, facts, p)
-			for (const id of hurt) danger = Math.max(0, danger - healCut(env, p.finalCell, id, p.k, facts.enemies))
-			if (hurt.length > 0) paying = [...paying, ...hurt]
-		}
 	}
 	let heal = 0
 	let allyHeal = 0
@@ -340,13 +318,12 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		: order.kind === "attack" ? (p.target !== null && p.target.enemy.id === order.target ? first - (facts.regaining ? eatenOf(p.target, first) : 0) : 0)
 		: p.allyAid !== undefined && p.allyAid.kind === order.kind && p.allyAid.ally.entity.id === order.target
 			? (order.kind === "heal" ? allyHeal : order.kind === "boost" ? allyBoost : allyGuard) : 0
-	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure` ; plan à PT réduits d'un soigneur qui paie
-	// son soin, comme son danger) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
+	// Mes boucliers : retirés coup par coup des plans retenus par la carte (`shieldedExposure`) pour le score et mes PV simulés ; la létalité garde la borne d'une déduction (`bound`), sûre tant que la
 	// carte n'optimise pas le plan ennemi sous mon bouclier.
 	const bounded = Math.min(danger, absolute + danger * relative / 100)
 	let bound = won ? 0 : danger - bounded
 	const felt = won || (absolute === 0 && relative === 0) ? null
-		: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative, paying)
+		: shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], absolute, relative)
 	let exposed = felt ?? bound
 	const credit = felt === null ? bounded : danger - felt
 	// Ma vulnérabilité (`hurt`) relève l'exposition, coup par coup, et la borne létale (au moins l'exposition) ; le crédit de mes boucliers reste.
@@ -354,7 +331,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		const weakAbsolute = absolute - hurt.absolute
 		const weakRelative = relative - hurt.relative
 		const weakBound = boundExposure(danger, weakAbsolute, weakRelative)
-		exposed = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], weakAbsolute, weakRelative, paying) ?? weakBound
+		exposed = shieldedExposure(env, p.finalCell, p.k, facts.enemies, danger, [...facts.dead, ...fallen], weakAbsolute, weakRelative) ?? weakBound
 		bound = Math.max(weakBound, exposed)
 	}
 	// Moteur : un bouclier est une statistique, retirée de chaque coup, jamais consommée : actifs puis lancés ce tour, valeurs entières ; ma
@@ -387,6 +364,8 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	const limit = (state.life + restored - self) * (duel === null ? 1 : duel.accept)
 	const lethal = won ? self > 0 && self >= state.life + restored
 		: bound >= limit || (duel !== null && duel.accept > 1 && bound >= STANDOFF_NEVER_EXPOSED * state.life)
+	// Chance d'y mourir (fiche 150, mesurée) : borne / mes PV de fin de tour, sans l'acceptation du duel ; mes tirs qui me tuent : sûre.
+	const chance = !lethal ? 0 : chanceOf(env, self >= state.life + restored ? Number.POSITIVE_INFINITY : bound / (state.life + restored - self))
 	// Soin crédité : seulement sur les PV manquants au tour réel que l'enchaînement ne m'a pas rendus (fiche 130), soin sur la durée compris (crédité
 	// au lancer, comme mon poison ; il rend ses PV aux tours suivants, `nextState`) ; `heal` reste ce que l'état regagne. Les PV d'un gain de vie
 	// max comptent en entier, comme un soin : ils me gardent face au danger sans rendre de PV manquant.
@@ -413,7 +392,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	const judged = duel !== null && duel.riskScale !== 1
 		? { ...outcome, exposed: exposed * duel.riskScale, ...(capped ? { lossCap: standing * duel.riskScale } : {}) } : outcome
 	// La valeur moyenne du bulbe invoqué (mes poids, `summonValue`) s'ajoute au score : ni progrès ni victoire par elle (le danger de ma case reste exposé).
-	let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit) : 0) + (summon?.value.total ?? 0)
+	let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit, chance) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
 	if (friendly !== null) score -= friendly.loss
 	// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
@@ -428,7 +407,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		target: p.target, shotCell: p.shotCell, finalCell: p.finalCell, beforeMp: p.beforeMp, afterMp: p.afterMp, combo: p.combo, net: p.net,
 		boosts: variant.boosts, supports: p.supports, allyAid: p.allyAid ?? null, shields, tpGain: variant.tpGain, tpUsed, danger, cellDanger, outcome, restored,
 		...(lifted > 0 ? { lifted } : {}), ...(vitality > 0 ? { vitality } : {}), ...(ticks === null ? {} : { ticks }),
-		retreat: distance !== null && distance > p.startDistance, certain, lethal, limit, score, fleePenalty: 0,
+		retreat: distance !== null && distance > p.startDistance, certain, lethal, ...(lethal ? { death: chance } : {}), limit, score, fleePenalty: 0,
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
 		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 21
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EnemyHeal } from "../Context/HealModel.js"
@@ -8,7 +8,7 @@ import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
 import type { BoostItem, Buff, Catalog, LeapItem, ShieldBuff, SupportItem } from "./BookCatalog.js"
 import type { LeapRoute } from "../Context/Movement.js"
-import type { EnemyMover, HealingPart } from "./BookEnemyModel.js"
+import type { EnemyMover } from "./BookEnemyModel.js"
 import type { BookObjective, LifeValue, OrderKind, TurnOutcome } from "./BookObjective.js"
 import type { BulbAid, BulbWorld, SimBulb, SummonOption } from "./BookSummon.js"
 import type { SummonFacts, SummonValue, ValueWeights } from "./BookSummonValue.js"
@@ -148,7 +148,7 @@ export interface SimState {
 	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
 	readonly poison?: readonly PendingPoison[]
 	/**
-	 * Chance d'être encore en vie à cet état (fiche 132, ma vie a un prix : `BeamEnv.death`) : 1 − risque après le premier tour mortel de
+	 * Chance d'être encore en vie à cet état (fiche 132, ma vie a un prix : `BeamEnv.death`) : 1 − sa chance d'y mourir après le premier tour mortel de
 	 * l'enchaînement, qui a payé ma mort une fois ; elle pèse les tours suivants (`childOf`), qui ne la paient plus (`deathOf`). Absent : aucun
 	 * tour mortel avant (ou ma vie n'a pas de prix) : 1.
 	 */
@@ -258,9 +258,9 @@ export interface BeamEnv {
 	readonly catalog: Catalog
 	readonly objective: BookObjective
 	/**
-	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookEntities.ts`, `bulbLifeValue`) : un tour mortel coûte `deathCost(objective,
-	 * excès, death)` au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
-	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : `LETHAL_PENALTY` + excès à chaque tour mortel.
+	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookEntities.ts`, `bulbLifeValue`) : un tour mortel coûte sa chance (`BULB_DEATH`) ×
+	 * cette valeur au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
+	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : chance (`LEEK_DEATH`) × (`LETHAL_PENALTY` + excès) à chaque tour mortel.
 	 */
 	readonly death?: LifeValue
 	readonly budget: BookBudget
@@ -364,23 +364,12 @@ export interface BeamEnv {
 	 * soin, il le reçoit au lieu du soin du bulbe sur lui-même (`nextState`). Absent : aucun.
 	 */
 	readonly nurses?: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>
-	/**
-	 * Ennemis de l'état dont le soin simulé coûte des PT (identifiant → PV max) : à une phase adverse simulée où l'un d'eux se soigne
-	 * (vivant et blessé après mon tour, comme le soin de `nextState`), sa part du danger de ma case aux tours simulés (k ≥ 1) est celle de
-	 * son plan avec ses PT moins ceux du soin (`healingAt`, `healCut`). Absent : le soin ne coûte rien.
-	 */
-	readonly healers?: ReadonlyMap<number, number>
 	/** Ennemis à antidote (fiche 143) : identifiant → première phase adverse où il est prêt (`EffectChips.antidote`). Absent : aucun. */
 	readonly cleansers?: ReadonlyMap<number, number>
 	/** Ennemis à réduction d'effets sur moi (fiche 143, libération) : réduction et première phase où elle est prête. Absent : aucun. */
 	readonly debuffers?: ReadonlyArray<{ readonly id: number; readonly reduction: number; readonly ready: number }>
 	/** Un ennemi vivant porte une entrave sur moi (fiche 143, `EffectChips.shackles`) : ses plans sur ma case finale sont lus (`nextState`). */
 	readonly shacklers?: true
-	/**
-	 * Part de l'ennemi sur la case quand il paie son soin avant de tirer (`BookEnemyModel.healingPartOf`, même entrée que `dangerAt`) ; null :
-	 * la part de la carte reste.
-	 */
-	healingAt?(cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): HealingPart | null
 	/**
 	 * Soin et bouclier permis par le profil à cet état ; les poids du profil les départagent par le score (`objectiveOf`). `life` : soin sur la
 	 * durée et vie max (`SupportItem.lasting`), qui valent aussi à PV pleins ; absent : comme `heal`.
@@ -609,6 +598,8 @@ export interface TurnStep {
 	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
 	readonly certain: boolean
 	readonly lethal: boolean
+	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150), au coût de mort et au journal (« mortel probable »). */
+	readonly death?: number
 	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
 	readonly limit: number
 	readonly score: number
@@ -743,11 +734,6 @@ export interface ClassRead {
 	readonly won: boolean
 	readonly kills: boolean
 	readonly finishes: boolean
-	/**
-	 * Ce que la cible perd avant de jouer son prochain tour (`blowOf.before` : direct et 1er tick de poison) : soigneur que le tir blesse
-	 * (`hurtHealer`, PV quand il se soigne, comme `nextState`) ; 0 sans tir.
-	 */
-	readonly before: number
 	/** PV regagnés par le soin simulé que le tir retire d'abord, sans crédit (`TurnOutcome.regained`, comme `stepOf`) ; 0 sans tir. */
 	readonly regained: number
 	/** Vol de vie du tir (`stealOf`), plafonné à mes PV manquants : mon soin du tour sans soin lancé, comme `stepOf` ; 0 sans tir. */

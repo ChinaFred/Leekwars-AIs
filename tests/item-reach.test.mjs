@@ -15,7 +15,7 @@ globalThis.Fight = { turn: 3 }
 const reach = await import("../dist/Classes/Context/ItemReach.js")
 const { isCellInLaunchPattern } = await import("../dist/Classes/Context/LaunchPattern.js")
 const { selfBoostOf } = await import("../dist/Classes/Context/ShotPlan.js")
-const { healModelOf } = await import("../dist/Classes/Context/HealModel.js")
+const { healChipsOf } = await import("../dist/Classes/Context/HealModel.js")
 const { boostItemsOf, catalogFor, resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { pickBoost } = await import("../dist/Brain/StrengthBoost.js")
 
@@ -113,10 +113,10 @@ test("enemies: no ferocity on itself, drip heals it from a cell 2 away (zone fac
 	assert.deepEqual(selfBoostOf(chipOf("protein"), 0, false), { strength: 90, tp: 0, mp: 0 })
 	assert.equal(selfBoostOf(chipOf("whip"), 50, false).tp, 0, "whip (targets 22) on a leek: nothing")
 	assert.ok(Math.abs(selfBoostOf(chipOf("whip"), 50, true).tp - 0.65 * 1.5) < 1e-9, "on a bulb casting it on itself: 0.65 x 1.5 TP")
-	assert.equal(healModelOf([chipOf("sugar")], 0).heal, 0, "range 1-3 without zone: never on itself")
-	const drip = healModelOf([chipOf("drip")], 0).heal
+	assert.deepEqual(healChipsOf([chipOf("sugar")], 0), [], "range 1-3 without zone: never on itself")
+	const drip = healChipsOf([chipOf("drip")], 0)[0].heal
 	assert.ok(Math.abs(drip - 42.5 * 0.6) < 1e-9, `drip: ${drip}`)
-	assert.equal(healModelOf([chipOf("cure")], 0).heal, 42 / 2, "cure (cooldown 2) as before: half of 42 per turn")
+	assert.equal(healChipsOf([chipOf("cure")], 0)[0].heal, 42, "cure: a whole packet (fiche 149; its cooldown 2 says when it comes back)")
 })
 
 test("whip (BUFF_TP 0.6-0.7, targets 22) gives my bulb 1 TP, rounded as the engine (`EffectBuffTP`), and nothing to a leek", () => {

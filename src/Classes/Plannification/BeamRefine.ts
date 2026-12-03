@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
 	type AllyAid, type BeamEnv, type FollowUp, type Group, type Pending, type Plan, type PreparedVariant, REFINE_KEEP, type Reread, type SimState,
 	type TurnStep, type Zone, type ZoneCell
 } from "./BeamTypes.js"
-import { type StateFacts, factsOf, finishedOf, healCut, hurtHealersOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
+import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFreed, withoutPart } from "./BeamFacts.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf } from "./BeamStep.js"
@@ -24,17 +24,16 @@ const NEIGHBORS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0
  * évite et paie le progrès qu'il perd depuis la case de tir (`TurnOutcome.shotProgress`, fiche 138). Une case entre les deux (moins de danger
  * que la case de tir, moins de progrès perdu que le repli) n'est pas candidate. Danger de l'état (`dangers`, même indice que la
  * zone : le `stateDanger` que la boucle des candidats d'`expandTurn` vient de calculer) et, pour un groupe qui tue sans gagner (`spared`,
- * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles (part réduite par son soin pour un ennemi de
- * `healing`), plus ce que leurs corps libèrent pour les survivants (`withFreed`, morts de l'état `facts`) ; pour un groupe qui blesse un
- * soigneur à PV pleins (`hurt`, `hurtHealersOf`), moins ce que son soin lui prend (`healCut`).
+ * `finishedOf` : la cible, et celle de la suite s'il y en a une), sans la part de ces cibles, plus ce que leurs corps libèrent pour les
+ * survivants (`withFreed`, morts de l'état `facts`).
  * Les voisines d'une case sont cherchées à sa première visite et gardées sur la zone (`Zone.neighbors`) pour les groupes et les nœuds suivants.
- * `spared` et `hurt` sont uniformes dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
+ * `spared` est uniforme dans le groupe : même cible, même combo, même variante et, avec une suite, même cible et même combo de
  * suite (le nom du groupe les contient), donc mêmes dégâts. Rend la source d'origine (rang dans `cells`), la case finale et les PM après
  * le tir, ou null si aucune case de moindre danger que le tir lui-même.
  */
 function bestRetreat(
 	env: BeamEnv, zone: Zone, cells: readonly number[], costs: readonly number[], k: number, mp: number, dangers: readonly number[],
-	spared: readonly number[], healing: readonly number[], hurt: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
+	spared: readonly number[], facts: StateFacts, trace?: { reachedMp: number }
 ): { origin: number; finalCell: Cell; afterMp: number } | null {
 	const count = zone.cells.length
 	const neighbors = zone.neighbors ??= new Array(count)
@@ -78,15 +77,14 @@ function bestRetreat(
 	env.budget.tick(visited + count)
 	let best = -1
 	let bestDanger = Infinity
-	const adjusted = spared.length > 0 || hurt.length > 0
+	const adjusted = spared.length > 0
 	for (let index = 0; index < count; index++) {
 		if (distance[index] === Infinity) continue
 		let danger = dangers[index]!
 		if (adjusted) {
 			const cell = zone.cells[index]!.cell
-			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, facts.enemies, healing)
+			for (const id of spared) danger = withoutPart(env, danger, cell, id, k, facts.enemies)
 			danger = withFreed(env, facts, danger, cell, k, spared)
-			for (const id of hurt) danger = Math.max(0, danger - healCut(env, cell, id, k, facts.enemies))
 		}
 		if (danger < bestDanger || (danger === bestDanger && best >= 0 && distance[index]! < distance[best]!)) { best = index; bestDanger = danger }
 		if (trace !== undefined) trace.reachedMp = Math.max(trace.reachedMp, distance[index]!)
@@ -256,8 +254,7 @@ export function refineGroups(
 		const reached = { reachedMp: 0 }
 		const mp = state.mp + group.pv.variant.mpGain
 		if (env.allowRetreat && stay.target !== null && mp > 0) {
-			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts.healing,
-				hurtHealersOf(env, facts, stay.plan), facts, reached)
+			const found = bestRetreat(env, zone, group.cells, group.costs, k, mp, dangers, finishedOf(stay.plan, facts), facts, reached)
 			if (found !== null) {
 				// L'étape de repli part du plan de la case de tir d'origine (et de sa suite).
 				const combo = group.combos[found.origin]!

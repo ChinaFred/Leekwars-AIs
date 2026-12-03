@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Danger d'un soigneur réduit une fois (149, 150) : sa part de la carte × sa fraction apprise ; tour 2 réel/prévu 1,65 -> 1,24 (J9), 1,56 -> 1,21 (J9.2) ; 54 tours sur 1 000 changés (J9).
+- 2026-12-03 — Mort apprise (150) : un tour mortel coûte P × (1 000 + excès), P mesurée (0,37 à mes PV, 0,79 à 5 fois) ; bulbe : P × sa valeur ; J9.2 : 12 tours changés sur 287, J9 : 22 sur 1 001.
 - 2026-12-03 — Journal (149) : ligne `[Book] scout`, l'éclaireur d'approche, son sort dans le faisceau et son meilleur tir du tour 2 ; J9.2 : 0 tour changé sur 287.
 - 2026-12-03 — Soin ennemi appris (149) : part du paquet qu'il se rend, a priori 0,6, poids 4 phases, lancers repérés à leur recharge ; J9.2 : 24 tours sur 287 changés.
 - 2026-12-03 — Soin ennemi par paquet (149) : puces prêtes selon leur recharge en cours, paquet plafonné aux PV manquants, vitalité comptée ; J9.2 : 14 tours sur 287 changés.
@@ -192,9 +194,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Tour condamné (tous les plans létaux) : cible tuée avant le score, crédit futur des boosts à 0 ; soin, protection et case finale inchangés (54969530, 54969527, 54969622).
 - 2026-11-26 — Valeur de position `N` : la case finale est créditée de 0,75 × les dégâts possibles au tour suivant depuis elle ; nul si un kill est possible ce tour ou si la case est létale.
 - 2026-11-26 — Boost d'agilité (Étirement) en remplissage : lancé avec les seuls PT que le plan conjoint n'emploie pas ; le workflow de déploiement pose lui-même le tag `leek-*`.
-- 2026-11-26 — Puce offensive après déplacement (Éclair, en ligne) : créditée sur ses cases natives atteignables, revérifiée à l'arrivée ; garde contre l'auto-dégât des puces à zone.
-- 2026-11-26 — Boost de PM (Bottes en cuir) lancé avant le plan s'il ouvre une case de tir d'arme ; plan conjoint jusqu'à 113 cases (7 PM), 16 000 paires de danger.
+- 2026-11-26 — Éclair après déplacement crédité sur ses cases atteignables, revérifié à l'arrivée ; Bottes en cuir lancées avant le plan si elles ouvrent un tir ; plan conjoint à 113 cases.
 - 2026-11-26 — Puces multi-usages : une puce offensive sans cooldown est lancée autant de fois que les PT le permettent (plans et carte de danger, maximum exact arme + puces) ; combat 54965081.
-- 2026-11-26 — Profil `AGGRESSIVE` par défaut (risque 0,75) ; historique des actions : passivité lue sur les dégâts mesurés, ligne `[History]` en fin de tour.
-- 2026-11-26 — Refus de combat levé (risque 0,5 au 3e tour sans dégât, 0 au 4e) ; boost de force/PT comparé au tir dans le score de `planAct`, lancé avant les tirs.
+- 2026-11-26 — Profil `AGGRESSIVE` par défaut (risque 0,75), passivité lue sur les dégâts (`[History]`) ; refus de combat levé (0,5 puis 0) ; boost de force/PT comparé au tir (`planAct`).
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis ; outillage (`Garden.py archive`, `FightSummary.py`, agents).

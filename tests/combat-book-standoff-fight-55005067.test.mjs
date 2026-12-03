@@ -192,7 +192,8 @@ test("step 1: diagnostic names the best unchosen plan with more damage and why",
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
 	const text = unchosen(run.result.best, run.result.beam, run.trace, run.catalog.book.items, w.me.mp)
 	assert.match(text, /unchosen with more damage: \[.*rock\+spark/)
-	assert.match(text, /reason: lethal \(danger 4\d\d(\.\d)? >= limit 244\.0\); retreat disabled/)
+	// Fiche 150 : la raison donne la chance mesurée d'y mourir.
+	assert.match(text, /reason: lethal, death chance 0\.\d\d \(danger 4\d\d(\.\d)? >= limit 244\.0\); retreat disabled/)
 	// Avec repli (T5) : toujours létal, mais la raison devient « aucune case de moindre danger à portée de PM ».
 	const w2 = replay(5)
 	const run2 = planBeam(w2.me, w2.context, w2.profile, { depth: 1 })

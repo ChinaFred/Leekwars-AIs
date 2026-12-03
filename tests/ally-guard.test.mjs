@@ -7,7 +7,7 @@ import test from "node:test"
 // ABSOLUTE_SHIELD 6 ; BOOST_MAX_LIFE 12 sans nom dans l'objet `Effect`, repli officiel de `ItemCare.ts`).
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { guardCredit, guardDangerOf, mapGuardDanger } = await import("../dist/Classes/Plannification/AllyGuard.js")
-const { DEFAULT_PLAN_WEIGHTS, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
+const { BULB_DEATH, DEFAULT_PLAN_WEIGHTS, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { resetBookCache, catalogFor } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { guardFactsOf } = await import("../dist/Classes/Plannification/BookEntities.js")
@@ -21,6 +21,10 @@ const { followerObjective } = await import("../dist/Team/BulbObjectives.js")
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
 
 const near = (actual, expected, message = "") => assert.ok(Math.abs(actual - expected) < 1e-9, `${message} ${actual} != ${expected}`)
+/** Chance mesurée qu'un bulbe meure sur une case de rapport x = borne / PV (fiche 150, `BULB_DEATH`) : 110 sur 100 PV, 0,061. */
+const bulbDeath = (x) => { const odds = Math.pow(x / BULB_DEATH.half, BULB_DEATH.slope); return odds / (1 + odds) }
+/** Valeur d'une protection qui rend sûres les 3 phases simulées d'un bulbe de valeur `value`, mortelles à x : chance × valeur, pesée par sa survie. */
+const safePhases = (value, x) => { const c = bulbDeath(x); return value * c * (1 + (1 - c) + (1 - c) * (1 - c)) }
 const KASSBI = objectiveOf(DEFAULT_PLAN_WEIGHTS)
 const NO_STATS = { wisdom: 0, resistance: 0, science: 0, agility: 0 }
 /** Lecture de base d'une protection (`ItemCare.CareBase`). */
@@ -64,12 +68,14 @@ test("max life on a leek: the HP it keeps against the danger, min(gain, expected
 	near(guardCredit(armoring, { life: 300, shields: [] }, light, NO_STATS, KASSBI, false), 0.5 * 3 * 4, "4 expected per phase: 12 HP of 30")
 })
 
-test("a bulb is worth its survival value only: each phase the protection makes safe pays risk x value, weighed by its chance to be alive", () => {
+// Fiche 150 : la chance qu'il en meure est mesurée selon x = borne / PV (`BULB_DEATH`) ; avant, 0,24 partout.
+test("a bulb is worth its survival value only: each phase the protection makes safe pays its chance of dying x value, weighed by its chance to be alive", () => {
 	const rampart = { chip: { id: 24, name: "rampart" }, care: care({ relative: 9.5, turns: 3 }), stacks: false, locked: false }
-	const bulb = { life: 100, shields: [], death: () => ({ value: 200, risk: 0.24 }) }
-	// Danger 110 >= 100 PV : mortel ; sous 9,5 % x 1,3 (résistance 30) = 12,35 %, 96,4 : sûr. Survie 1 : 0,24 x 200 = 48 par phase sûre.
+	const bulb = { life: 100, shields: [], death: () => ({ value: 200 }) }
+	// Danger 110 >= 100 PV : mortel ; sous 9,5 % x 1,3 (résistance 30) = 12,35 %, 96,4 : sûr. Survie 1 : 0,061 x 200 = 12,2 par phase sûre.
 	const lethal = guardDangerOf([{ enemyId: 2, damage: 110, hits: [{ amount: 55, count: 2, shielded: true }] }], undefined)
-	near(guardCredit(rampart, bulb, lethal, { ...NO_STATS, resistance: 30 }, KASSBI, false), 48 * (1 + 0.76 + 0.76 * 0.76))
+	assert.ok(Math.abs(bulbDeath(1.1) - 0.061) < 0.001, `${bulbDeath(1.1)}`)
+	near(guardCredit(rampart, bulb, lethal, { ...NO_STATS, resistance: 30 }, KASSBI, false), safePhases(200, 1.1))
 	// Sans résistance, 9,5 % : à 120, 108,6 sous lui, encore mortel : rien.
 	const heavier = guardDangerOf([{ enemyId: 2, damage: 120, hits: [{ amount: 60, count: 2, shielded: true }] }], undefined)
 	assert.equal(guardCredit(rampart, bulb, heavier, NO_STATS, KASSBI, false), 0, "120 x 0.905 = 108.6: still lethal, worth nothing")
@@ -78,7 +84,7 @@ test("a bulb is worth its survival value only: each phase the protection makes s
 	assert.equal(guardCredit(rampart, bulb, safe, { ...NO_STATS, resistance: 30 }, KASSBI, false), 0)
 	// Vie max : 110 < 100 + 59, sûr par la vie gagnée, qui ne tombe pas (3 phases simulées).
 	const loam = { chip: { id: 89, name: "loam" }, care: care({ vitality: 59 }), stacks: false, locked: false }
-	near(guardCredit(loam, bulb, lethal, NO_STATS, KASSBI, false), 48 * (1 + 0.76 + 0.76 * 0.76))
+	near(guardCredit(loam, bulb, lethal, NO_STATS, KASSBI, false), safePhases(200, 1.1))
 })
 
 // ---- Le tour 1 du livre (`allyAidsOf`, `stepOf`) -----------------------------------------------------------------------------------------
@@ -140,11 +146,12 @@ test("GrosPoivreau, rampart: offered on the bulb at contact of a dangerous enemy
 	// Deux coups de 55 sur la case du bulbe (110 >= 100 PV) ; sous 12,35 % (9,5 x 1,3) : 96,4, sûr. Rempart (5 PT) coûte un tir sur deux.
 	const lethal = atAlly({ amount: 55, count: 2 })
 	let w = world({ chips: [rampart()], ally: myBulb(), hits: lethal })
-	// Sa valeur de survie en points de mes poids (fiche 132, `bulbLifeOf`) × le risque 0,24, sur les 3 phases que le rempart rend sûres.
+	// Sa valeur de survie en points de mes poids (fiche 132, `bulbLifeOf`) × sa chance d'en mourir (fiche 150, x = 1,1), sur les 3 phases que le
+	// rempart rend sûres.
 	const facts = guardFactsOf(w.ally, w.me, objectiveOf(GP.weights), [w.enemy])
 	const value = guardCredit({ chip: w.me.chips[0], care: catalogFor(w.me).aids[0].summon.guard, stacks: false, locked: false }, facts,
 		guardDangerOf(w.context.threat.breakdownAt(w.cells.get("6,7")), undefined), { wisdom: 0, resistance: 30, science: 0, agility: 0 }, objectiveOf(GP.weights), false)
-	near(value, facts.death().value * 0.24 * (1 + 0.76 + 0.76 * 0.76), "risk x value on each safe phase")
+	near(value, safePhases(facts.death().value, 1.1), "chance x value on each safe phase")
 	assert.ok(value > 0, `its survival value is read: ${value}`)
 	// Un tir vaut la moitié du rempart : sans lui deux tirs, avec lui un seul (5 PT sur 10) ; le rempart est retenu.
 	w = world({ damage: value / 2, chips: [rampart()], ally: myBulb(), hits: lethal })
@@ -169,7 +176,7 @@ test("GrosPoivreau, loam: +43-48 max life on the bulb makes its lethal cell safe
 	let w = world({ chips: [loam()], ally: myBulb(), hits: atAlly({ amount: 55, count: 2 }), wisdom: 30 })
 	assert.deepEqual(catalogFor(w.me).aids.map((aid) => [aid.chip.name, aid.summon.guard.vitality, aid.leek.guard.vitality]), [["loam", 45.5, 15.5]])
 	// 110 < 100 + 45,5 x 1,3 : sûre les 3 phases simulées par la vie gagnée (elle ne tombe pas).
-	const value = guardFactsOf(w.ally, w.me, objectiveOf(GP.weights), [w.enemy]).death().value * 0.24 * (1 + 0.76 + 0.76 * 0.76)
+	const value = safePhases(guardFactsOf(w.ally, w.me, objectiveOf(GP.weights), [w.enemy]).death().value, 1.1)
 	// Terreau (4 PT) : un tir de moins sur deux ; un tir vaut la moitié du terreau.
 	w = world({ damage: value / 2, chips: [loam()], ally: myBulb(), hits: atAlly({ amount: 55, count: 2 }), wisdom: 30 })
 	const run = planBeam(w.me, w.context, GP, { depth: 1, everyCandidate: true })
