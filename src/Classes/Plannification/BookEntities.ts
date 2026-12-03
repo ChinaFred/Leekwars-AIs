@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { GuardFacts } from "./AllyGuard.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { livingTargets } from "../Context/Targets.js"
@@ -9,7 +9,7 @@ import type { AllyAid, AllyTarget, SimEnemy } from "./BeamTypes.js"
 import { allyAidsOf } from "./BeamVariants.js"
 import { type BulbModel, type SimBulb, bulbModelOfEntity } from "./BookSummon.js"
 import {
-	BULB_DEATH_RISK, type LivingBulb, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
+	BULB_DEATH_RISK, type BulbWorth, type LivingBulb, type SummonFacts, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
 } from "./BookSummonValue.js"
 import type { FriendBody } from "./BookFriendlyFire.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -83,22 +83,28 @@ export function friendsOf(
 	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
 	const boosted = catalog.buffs.some((buff) => buff.stat === "strength" && buff.value > 0)
 	const summoned = friends.filter(isAllySummon)
+	// Fiche 315 : chaque bulbe lu une fois (invocateur, modèle ; recharge de sa protéine au premier bulbe qui le compte), mes faits du tour réel une
+	// fois ; avant, chaque bulbe refaisait le modèle des autres bulbes de son invocateur (n² modèles pour n bulbes : 348 000 opérations modélisées
+	// à 8 bulbes, combat 55324901).
+	const bulbs = new Map(summoned.map((entity) => [entity.id, {
+		owner: entity.summoner?.id, worth: bulbWorthOf(rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)), living: null as LivingBulb | null
+	}]))
+	const livingOf = (entity: Entity): LivingBulb => { const bulb = bulbs.get(entity.id)!; return bulb.living ??= livingBulbOfEntity(entity, rootBulbs, bulb.worth) }
+	let facts: SummonFacts | null = null
 	return friends.map((entity) => {
-		const bulb = isAllySummon(entity)
+		const bulb = bulbs.get(entity.id)
 		let price = allyPrice
-		if (bulb) {
+		if (bulb !== undefined) {
 			weights ??= valueWeights(objective)
-			const model = rootBulbs.find((own) => own.id === entity.id)?.model ?? bulbModelOfEntity(entity)
-			const owner = entity.summoner?.id
-			const others = owner === undefined ? [] : summoned.filter((other) => other.id !== entity.id && other.summoner?.id === owner)
-			const value = summonValue(bulbWorthOf(model), weights, {
-				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force),
-				...(others.length > 0 ? { bulbs: others.map((other) => livingBulbOfEntity(other, rootBulbs)) } : {}), enemyLife
-			})
+			facts ??= {
+				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force), enemyLife
+			}
+			const others = bulb.owner === undefined ? [] : summoned.filter((other) => other.id !== entity.id && bulbs.get(other.id)!.owner === bulb.owner)
+			const value = summonValue(bulb.worth, weights, others.length > 0 ? { ...facts, bulbs: others.map(livingOf) } : facts)
 			price = entity.life > 0 ? Math.max(0, value.total) / entity.life : 0
 		}
 		return {
-			id: entity.id, cell: entity.cell, summoned: bulb, life: entity.life,
+			id: entity.id, cell: entity.cell, summoned: bulb !== undefined, life: entity.life,
 			shield: { relative: entity.relativeShield || 0, absolute: entity.absoluteShield || 0 }, price
 		}
 	})
@@ -138,12 +144,12 @@ export function siblingsOf(me: Entity, rootBulbs: readonly SimBulb[] = []): Livi
 /**
  * Bulbe vivant `entity` tel que la valeur d'un autre bulbe du même invocateur le lit (fiche 133) : le mien, son modèle et ses recharges de
  * l'état (`rootBulbs`) ; sinon son modèle (`bulbModelOfEntity`) et la recharge de sa puce de boost lue sur lui (`currentCooldownOf`, 30
- * opérations), comme `simBulbOf` : 0 ou 1 lue hors de son tour = prête à son prochain tour.
+ * opérations), comme `simBulbOf` : 0 ou 1 lue hors de son tour = prête à son prochain tour. `known` : ce que vaut son modèle, déjà lu.
  */
-function livingBulbOfEntity(entity: Entity, rootBulbs: readonly SimBulb[]): LivingBulb {
+function livingBulbOfEntity(entity: Entity, rootBulbs: readonly SimBulb[], known?: BulbWorth): LivingBulb {
 	const own = rootBulbs.find((bulb) => bulb.id === entity.id)
-	if (own !== undefined) return livingBulbOf(bulbWorthOf(own.model), own.cooldowns)
-	const worth = bulbWorthOf(bulbModelOfEntity(entity))
+	if (own !== undefined) return livingBulbOf(known ?? bulbWorthOf(own.model), own.cooldowns)
+	const worth = known ?? bulbWorthOf(bulbModelOfEntity(entity))
 	const chip = worth.boostAid?.chip
 	const left = chip !== undefined && typeof chip.currentCooldownOf === "function" ? chip.currentCooldownOf(entity) : 0
 	return { worth, ready: Math.max(0, (Number.isFinite(left) ? left : 0) - 1) }

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
 - 2026-12-03 — Journal (149) : ligne `[Book] scout`, l'éclaireur d'approche, son sort dans le faisceau et son meilleur tir du tour 2 ; J9.2 : 0 tour changé sur 287.
 - 2026-12-03 — Soin ennemi appris (149) : part du paquet qu'il se rend, a priori 0,6, poids 4 phases, lancers repérés à leur recharge ; J9.2 : 24 tours sur 287 changés.
 - 2026-12-03 — Soin ennemi par paquet (149) : puces prêtes selon leur recharge en cours, paquet plafonné aux PV manquants, vitalité comptée ; J9.2 : 14 tours sur 287 changés.
@@ -178,13 +179,12 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
 - 2026-11-27 — Boost de PM dans le plan : seconde recherche sur la zone boostée (danger des cases débloquées compté, fuite possible), lancé en première action ; plus rien lancé avant le plan.
 - 2026-11-27 — Boost d'agilité dans le plan : variante comparée par le score (critiques du tour et des suivants), plus de remplissage après la recherche.
-- 2026-11-27 — Zone visée complète : recherche bornée (une à quelques paires par case au lieu de toutes les cases de tir), mêmes dégâts ; arrêt à 50 % des opérations (20 % avant), coût dans le log.
+- 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-27 — Repli historique et code inatteignable supprimés (`Plannification.ts`, `Items/*`, `src/Tests/`… : 52 → 33 fichiers) ; sans API du plan B, `planAct` journalise et ne joue pas.
 - 2026-11-27 — Portée préférée du profil supprimée (sans effet réel) : « trop près » = distance < 2 (`MIN_SAFE_DISTANCE`), arme du chemin de secours choisie aux dégâts du tour.
 - 2026-11-27 — Tour robuste : préambule et historique protégés à part ; alliés (2 → 1 appel) et ennemis vivants (5 → 1) lus une fois par observation ; aucun changement de décision.
 - 2026-11-27 — Observation du tour sortie du point d'entrée : `src/Brain/TurnObservation.ts` (mémoires, cartes, stagnation) ; `Kassbi_Class.ts` 332 → 122 lignes, aucun changement de comportement.
-- 2026-11-27 — Zone visée (`TARGET_ZONE`, actif) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; jusqu'à 20 % des opérations du tour avant le plan.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Rangement : `castMpBoost` dans `StrengthBoost.ts`, code mort supprimé, plan conjoint découpé en six `Tactical*.ts` (90 → 47 Ko) ; aucun changement de comportement.
