@@ -1,11 +1,11 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { LETHAL_PENALTY } from "./TacticalScore.js"
 import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIELD, SURVIVAL } from "./WeightLevels.js"
 
 /**
  * Ce que le faisceau retient d'UN tour simulé (l'état « feuille » noté) : tout est déjà plafonné et net des boucliers
- * de la cible. Un objectif n'en fait qu'un nombre ; le coût d'un tour mortel n'y est pas : `BookBeam.ts` et `playSimBulb` le
+ * de la cible. Un objectif n'en fait qu'un nombre ; le coût d'un tour mortel n'y est pas : `BeamStep.stepOf` et `playSimBulb` le
  * retranchent à part (`deathCost`, pesé par `survival`).
  */
 export interface TurnOutcome {
@@ -42,7 +42,7 @@ export interface TurnOutcome {
 	 */
 	readonly exposed: number
 	/**
-	 * Fraction de la perte attendue de la case finale (fiche 116, `BookBeam.ts`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des
+	 * Fraction de la perte attendue de la case finale (fiche 116, `BeamTypes.ts`, `BeamEnv.lossRateAt`) : moyenne des fractions apprises des
 	 * ennemis vivants qui la menacent (`EnemyProfile.lossFraction`), pondérée par leur part du danger, celui d'un coffre à la fraction de
 	 * l'objectif. Absente : la fraction de l'objectif.
 	 */
@@ -92,7 +92,7 @@ export interface TurnOutcome {
 	readonly shotProgress?: number
 	readonly kills: boolean
 	/**
-	 * Base de la prime de mise à mort : dégâts utiles sur les seules cibles TUÉES (plan avec suite, `BookBeam.ts`, « achever puis entamer »),
+	 * Base de la prime de mise à mort : dégâts utiles sur les seules cibles TUÉES (plan avec suite, `BeamFollow.ts`, « achever puis entamer »),
 	 * sans leurs PV regagnés par le soin simulé (`SimEnemy.regained`). Absent (une seule cible, sans PV regagnés) : `damage` quand `kills`.
 	 */
 	readonly killed?: number
@@ -114,7 +114,7 @@ export interface BookObjective {
 	 * lecteurs la plafonnent à mes PV (fiche 131, `TurnOutcome.lossCap`).
 	 * Seule fonction de la perte attendue (le score l'écrit en ligne) ; ses lecteurs : le terme de défense du score, les dégâts encaissés par
 	 * tour de la valeur du bulbe invoqué (`SummonFacts.taken`) et le collatéral de mes amis (`BookEntities.collateralOf`). Mes PV au tour simulé
-	 * suivant lisent la perte quand l'ennemi tire (`BookBeam.ts`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
+	 * suivant lisent la perte quand l'ennemi tire (`BeamNext.nextState`, `HIT_LOSS_FRACTION`) ; la garde létale compare l'exposition entière à mes PV.
 	 */
 	expectedLoss(exposed: number, rate?: number): number
 	/** Prix d'une perte sûre de `self` PV (`TurnOutcome.self`) : `defense` × `self`, sans la fraction de la perte attendue. */
@@ -205,7 +205,7 @@ export function deathChance(ratio: number, curve: DeathCurve): number {
 }
 
 /**
- * Coût d'un tour mortel (exposition de la case finale ≥ ma limite létale), retranché de son score par le faisceau (`BookBeam.ts`) et par
+ * Coût d'un tour mortel (exposition de la case finale ≥ ma limite létale), retranché de son score par le faisceau (`BeamStep.stepOf`) et par
  * le tour simulé d'un bulbe (`playSimBulb`), même règle : poids de survie de l'objectif × `chance` d'y mourir (`deathChance`, fiche 150 :
  * `LEEK_DEATH` pour un poireau, `BULB_DEATH` pour un bulbe) × ce que vaut ma vie. Avec `life` (un bulbe, fiche 132) : sa valeur `value` ; sans
  * (un poireau) : `LETHAL_PENALTY` + `excess` (ce que l'exposition dépasse la limite : entre deux tours mortels, le moins exposé coûte moins).
