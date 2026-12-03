@@ -1309,5 +1309,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "8cac5dc",
+  "account": "Kassbi",
+  "published_at": 1796315665,
+  "published_at_iso": "2026-12-03T16:34:25Z",
+  "commit": "8cac5dc66ed120b7eaf037df236df25965af6c81",
+  "committed_at": 1796315370,
+  "subject": "fix(budget): garde de temps par tour, loin des 5 s du moteur",
+  "message": "fix(budget): garde de temps par tour, loin des 5 s du moteur\n\nPourquoi : le moteur coupe une exécution de plus de 5 s de temps réel (too_much_ops : tour perdu, module rechargé, IA neutralisée au 3e dépassement) et le compteur d'opérations ne suit pas le temps. En J9 (de569fe), 14 coupures, dont 12 tours de GrosPoivreau (maximum 20 M) coupés entre 4,7 M et 13,6 M d'opérations (data.ops moins les lignes Operations:), 5 combats sur 6 perdus.\nVersion: Chaque tour s'arrête vers 3 millions d'opérations (2,3 au premier tour), loin de la limite de 5 secondes du jeu.\nStratégie: garde de 3 M d'opérations par exécution (poireau depuis 0, bulbe depuis son entrée), 2,3 M à la première exécution d'un contexte (tour 1 ou module rechargé), quel que soit le maximum : livre à garde - max(100 000, garde / 12), carte de danger à 0,6 x garde, searchGlobalCap() (repli gelé compris, sans changement de son code) à la garde. Pire rythme mesuré en J9 : 0,85 µs par opération hors code froid (55262043 T11, déduit), 1,07 à froid (55223142 T1) : 2,5 s au plus. Effet (rejeu modélisé des tours de J9) : profondeur 3 chez GrosPoivreau 181 -> 55 tours sur 233, chez Kassbi 452 -> 276 sur 593 ; plus gros tour 17,0 M -> 3,05 M (GrosPoivreau), 6,37 M -> 2,81 M (Kassbi) ; 55238171 T1 6,27 M -> 2,13 M. Hors jeu (banc de décisions), aucune décision ne change : J8 0 tour sur 186, J9 0 tour sur 1 011. Journal : lignes [Guard] avant la recherche et après chaque niveau (essentielles au tour d'un poireau), et au début d'un tour qui recharge le module.\nTests: npm run typecheck ; npm test ; nouveau tests/time-guard.test.mjs (garde à 3 M, 7 M, 20 M et au 1er tour, cause de coupure, ligne de module rechargé, 55238171 rejoué sous la garde : sans le changement, tour 1 à 6 271 557 opérations modélisées) ; tests/logging.test.mjs : lignes [Guard] ajoutées au contexte operations et aux lignes essentielles d'un journal plein ; bancs npm run bench (--played 00680a7 et de569fe, 307c08c -> build) et npm run bench:ops.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8cac5dc",
+  "account": "Kassbinette",
+  "published_at": 1796315690,
+  "published_at_iso": "2026-12-03T16:34:50Z",
+  "commit": "8cac5dc66ed120b7eaf037df236df25965af6c81",
+  "committed_at": 1796315370,
+  "subject": "fix(budget): garde de temps par tour, loin des 5 s du moteur",
+  "message": "fix(budget): garde de temps par tour, loin des 5 s du moteur\n\nPourquoi : le moteur coupe une exécution de plus de 5 s de temps réel (too_much_ops : tour perdu, module rechargé, IA neutralisée au 3e dépassement) et le compteur d'opérations ne suit pas le temps. En J9 (de569fe), 14 coupures, dont 12 tours de GrosPoivreau (maximum 20 M) coupés entre 4,7 M et 13,6 M d'opérations (data.ops moins les lignes Operations:), 5 combats sur 6 perdus.\nVersion: Chaque tour s'arrête vers 3 millions d'opérations (2,3 au premier tour), loin de la limite de 5 secondes du jeu.\nStratégie: garde de 3 M d'opérations par exécution (poireau depuis 0, bulbe depuis son entrée), 2,3 M à la première exécution d'un contexte (tour 1 ou module rechargé), quel que soit le maximum : livre à garde - max(100 000, garde / 12), carte de danger à 0,6 x garde, searchGlobalCap() (repli gelé compris, sans changement de son code) à la garde. Pire rythme mesuré en J9 : 0,85 µs par opération hors code froid (55262043 T11, déduit), 1,07 à froid (55223142 T1) : 2,5 s au plus. Effet (rejeu modélisé des tours de J9) : profondeur 3 chez GrosPoivreau 181 -> 55 tours sur 233, chez Kassbi 452 -> 276 sur 593 ; plus gros tour 17,0 M -> 3,05 M (GrosPoivreau), 6,37 M -> 2,81 M (Kassbi) ; 55238171 T1 6,27 M -> 2,13 M. Hors jeu (banc de décisions), aucune décision ne change : J8 0 tour sur 186, J9 0 tour sur 1 011. Journal : lignes [Guard] avant la recherche et après chaque niveau (essentielles au tour d'un poireau), et au début d'un tour qui recharge le module.\nTests: npm run typecheck ; npm test ; nouveau tests/time-guard.test.mjs (garde à 3 M, 7 M, 20 M et au 1er tour, cause de coupure, ligne de module rechargé, 55238171 rejoué sous la garde : sans le changement, tour 1 à 6 271 557 opérations modélisées) ; tests/logging.test.mjs : lignes [Guard] ajoutées au contexte operations et aux lignes essentielles d'un journal plein ; bancs npm run bench (--played 00680a7 et de569fe, 307c08c -> build) et npm run bench:ops.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
