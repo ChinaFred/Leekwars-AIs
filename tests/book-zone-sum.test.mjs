@@ -154,3 +154,33 @@ test("CRITICAL_TO_HEAL (passive of a weapon I carry): each cast heals me at its 
 	const plain = { ...blade(), passiveFeatures: [] }
 	near(best(world({ me: [6, 5], tp: 6, life: 200, agility: 200, weapons: [plain], enemies: [[10, 5, 1000]] })).restored, 0, "guard: no passive")
 })
+
+// --- Fiche 154 : groupe sans candidat (combats 55283235, 55319922, 55324880…) ------------------------------------------------------------
+
+// Arme 3 PT (300, une fois), fire_ball, étincelle 6 PT (80, sans zone) ; 9 PT. Tir ordinaire : arme + fire_ball direct (385). Lecture de
+// rechange de la somme de zone (fire_ball direct retiré, éclaboussure permise) : arme + étincelle (380), qui ne lance pas l'éclaboussure : son
+// groupe naissait sans candidat noté (`readOf`) et le raffinement lisait `group.best` nul (`TypeError`, tour passé au repli gelé).
+const spark = () => chip(32, "spark", 6, 0, [feature(1, 80, 80)], { minRange: 1, maxRange: 8, area: 1 })
+const gun = () => ({ id: 5, name: "gun", cost: 3, minRange: 1, maxRange: 8, needsLos: false, launchType: 7, maxUses: 1, area: 1, features: [feature(1, 300, 300)] })
+const spreadWorld = () => world({ me: [6, 5], tp: 9, chips: [fireball(), spark()], weapons: [gun()], enemies: [[10, 5, 1000], [11, 6, 1000]] })
+
+test("a spread read that does not cast the splash chip leaves no group without a candidate: the book plans", () => {
+	// Avant : TypeError (« reading 'built' » au tour joué, « reading 'tpUsed' » avec chaque candidat construit).
+	// Plan du livre au moins aussi bon que le tir ordinaire (arme + fire_ball direct, 385), au tour joué comme avec chaque candidat construit.
+	const w = spreadWorld()
+	const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+	assert.ok(step.outcome.damage >= 300 + 85, `turn played: ${step.outcome.damage}`)
+	assert.ok(best(spreadWorld()).outcome.damage >= 300 + 85, "every candidate built")
+	const v = spreadWorld()
+	assert.ok(planWithBook(v.me, v.context, v.profile, { depth: 1 }) !== null, "planWithBook gives a plan")
+})
+
+test("leadersOf skips a group without a best member (search cut between a read and its first candidate)", async () => {
+	const { leadersOf } = await import("../dist/Classes/Plannification/BeamRefine.js")
+	const pending = (score, seq, direct) => ({ score, danger: 0, tpUsed: 3, beforeMp: 0, afterMp: 0, seq, ...(direct ? { direct } : {}) })
+	const a = pending(10, 1)
+	const b = pending(20, 2)
+	const groups = [{ best: a }, { best: null }, { best: pending(30, 3, true) }, { best: b }]
+	assert.deepEqual(leadersOf(groups, 5), [b, a], "orphan and direct groups take no place")
+	assert.deepEqual(leadersOf([{ best: a }, { best: b }], 1), [b], "guard: without orphan, same leaders")
+})

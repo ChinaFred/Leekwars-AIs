@@ -188,7 +188,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    leur case réelle, zone d'un coffre vivant fermée : `chestZoneOf`, fiche 127 ; route coupée : 0) ; aux tours simulés, l'ennemi est à sa case
    simulée (la réelle reste bloquée). Grille et parcours mémoïsés, comptés dans les opérations du faisceau, pas dans ses unités. Fuite : à vol d'oiseau.
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
-   par item, `signatureOf`, exact pour tout livre) ; on garde les 12 meilleurs
+   par item, `signatureOf`, exact pour tout livre) ; un groupe sans candidat noté (lecture de rechange de la somme de zone qui ne lance pas l'éclaboussure, coupure entre une lecture et son candidat ; fiche 154) est ignoré ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
    restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus), le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
    A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne. Le
