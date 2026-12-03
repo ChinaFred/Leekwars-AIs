@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-90 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+91 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -126,6 +126,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [143](143-effets-de-caracteristique-sur-la-duree.md) | Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus | P2 | Opus | `xhigh` | non | 141, 142 | L | fait sauf les puces sans dégâts lancées par moi (nouveau type de candidat : question de l'agent) |
 | [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | fait sauf mon grappin (attraction lancée par moi : question de l'agent) |
 | [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | fait sauf KILL, NOVA_DAMAGE et soin critique de l'ennemi (question de l'agent) |
+| [150](150-letalite-apprise.md) | Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois | P1 | Opus | `xhigh` | non | 129, 131, 132, 149 | L | à faire |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 

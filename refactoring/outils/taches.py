@@ -993,3 +993,7 @@ _apres("217", id="149", slug="soigneur-ennemi-juste", couloir="ENN", prio="P1", 
 	titre="Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois",
 	par="Non : remplace la 148.", dep=["113", "116", "142", "147"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("149")["etat"] = "étapes 2, 3, 5 faites et déployées ; étape 4 (danger réduit une fois) non gardée : perd la mise à mort de la 131"
+# ---------------------------------------------------------------- Question 34 : létalité apprise, puis étape 4 de la 149
+_apres("149", id="150", slug="letalite-apprise", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois",
+	par="Non : part de l'état déployé.", dep=["129", "131", "132", "149"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

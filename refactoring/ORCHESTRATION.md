@@ -380,6 +380,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+34. ~~Fiche « létalité », puis étape 4 de la 149 ?~~ **Réponse : « oui vas-y »** (3 décembre) : fiche 150 ; banc présenté avant déploiement.
 33. **Demande de l'éleveur (3 décembre)** : versions publiées numérotées « version 1, 2, 3… » à partir de maintenant, sans renuméroter le passé
     (Garden : champ `number` de `publications.json`, ligne `Version : <n> (<commit>) — …`) ; la prochaine publication sera la version 1.
 32. ~~Abandonner (b) pour un soigneur ennemi juste ?~~ **Réponse : « oui »** (3 décembre) : fiche 149 (soin appris par ennemi, recharge en
