@@ -106,6 +106,21 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J9 (3 décembre, agent `stratege`)
+
+154 combats `de569fe` (+ 1 en `307c08c`, profil de Psykedeleek par l'éleveur). Score corrigé par le talent (Elo 400, supposé) : Kassbi seul
+13,0 pour 14,0 attendus (adversaires 618 contre 247 en J7 ; Kassbi passé à 7 M d'opérations, 7 PM, saut, épée) ; GrosPoivreau 9 / 7,4 ;
+AIcoleek 14,5 / 10,1 ; PsyKeDiLeek 35,5 / 25,9 ; Poireautecteur 25 / 19,8. `chip unavailable` : 27, tous des restes de combo après une mise
+à mort. Dégâts de GrosPoivreau prévus / obtenus ×1,02 ; vaccin juste. Kassbi à 3 M : médiane +10 % ; profondeur 3 dans 67 % des tours.
+- **F1, duel au risque ×0** : 46 tours exposés perdants dans 14 combats (prévu 2 003 contre 5 750 de perte attendue ; solde réel ≈ −1 000 PV) ;
+  nuls contre Radio (soigneur tank : 92-94 % des dégâts soignés). `BookStandoff.riskScale` (`PASSIVE_RISK_STEP` 0,5) : seuil à côté du score.
+- **F2, `too_much_ops` hors du compteur** : 12 tours coupés de GrosPoivreau, 1 de Kassbi, 1 de bulbe (0 en J7 et J8) ; 5 des 6 combats
+  concernés perdus (55238171 : tours 1 à 3 coupés puis neutralisé). Règle lue dans la copie du moteur (`PolyglotEntityAI`, 29 novembre) :
+  **5 s de temps réel par tour** (`DEFAULT_TURN_WALL_CLOCK_LIMIT_MS`), neutralisé au 3e dépassement (`MAX_WALL_CLOCK_TIMEOUTS`) ou dès 1 s de
+  calcul natif non payé. Coupures entre 4,7 et 6,3 M d'opérations (J8 : 11,9 M sans incident) : le code de J9 coûte plus de temps par opération.
+- **F3, protections et férocité sur autrui surévaluées** (146, 141) : 66 % des casques de bulbe sur un poireau n'arrêtent aucun coup (prévu
+  ≥ ×2,8 l'absorbé) ; férocité : 12 bulbes boostés sur 17 sans dégât pendant le boost. `AllyGuard` suppose l'allié immobile sous le même danger.
+
 ## Analyse de GrosPoivreau sur J8 (1er décembre, agent `stratege`)
 
 10 combats solo de GrosPoivreau (niveau 118, autre compte), `00680a7` seulement (consigne de l'éleveur) : 5 V, 5 D. 46 % des PT employés.
