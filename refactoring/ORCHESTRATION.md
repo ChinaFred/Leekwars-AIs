@@ -369,6 +369,10 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
 31. ~~Voie de la fiche 148 (a, b ou c) ?~~ **Réponse : « b puis c »** (3 décembre) : chaque enchaînement paie le soin des survivants à chaque phase ;
     puis analyse de l'approche des soigneurs (stratège). Déploiement autorisé dès validation.
+    Résultat (b) : écrite et testée (patch hors dépôt, scratchpad `f148b/voie-b-148.patch`), non commitée : au banc, moins de tirs au tour 1
+    (J9.2 83 → 60, J9 299 → 189), 55324908 T21 attend toujours (Radio regagne le tir entier), tests des fiches 130 et 140 changés.
+    Piste de l'agent : le soin ennemi simulé vaut min(soin attendu, PV manquants) alors qu'il arrive par paquets (une phase sur N) :
+    E[min(paquet, manquants)] est plus petit ; le modèle surestime le soin qui annule un petit tir. Vitalité ennemie non lue.
 30. ~~Fiche F1 de J9.2 (soin ennemi qui aurait eu lieu) ?~~ **Réponse : « premier »** (3 décembre) : fiche 148 lancée. Déploiement autorisé dès validation (« non tu déploieras »).
 29. ~~Garde à 3 M ou 4 M ?~~ **Réponse : « Oui déploie avec 4 M »** (3 décembre) ; demande associée : toute coupure en rouge et en clair.
 28. ~~Garde de temps (F2 de J9) ?~~ **Réponse : « Oui »** (3 décembre) : fiche 147, déployée dès validation.
