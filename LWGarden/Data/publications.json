@@ -1385,5 +1385,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5b353d5",
+  "account": "Kassbi",
+  "published_at": 1796332692,
+  "published_at_iso": "2026-12-03T21:18:12Z",
+  "commit": "5b353d531af74a2107cbfec240241aaed6b57ab3",
+  "committed_at": 1796332595,
+  "subject": "docs(livre): limite du retrait de soin documentée, version J9.3",
+  "message": "docs(livre): limite du retrait de soin documentée, version J9.3\n\nPourquoi : jalon J9.3, fiche 149 (question 32), déploiement autorisé par l'éleveur dès validation. Ce commit, le dernier à toucher src/,\ndécrit tout le delta depuis la publication en ligne (d4edf84). Changement propre : le commentaire de BeamFacts.healCut dit la limite\nmesurée (danger d'un soigneur réduit deux fois aux tours simulés, étape 4 de la fiche 149 non gardée).\nVersion: Le soin des soigneurs ennemis est prévu comme le jeu : par puce prête ou en recharge, vitalité comprise, et corrigé par ce que chaque ennemi soigne vraiment.\nStratégie: depuis J9.2 : soin ennemi simulé par paquet à chaque phase : puces de soin prêtes selon leur recharge en cours puis de base, paquet plafonné aux PV manquants, vitalité (armoring) en PV et en vie max, soin de ses bulbes ensuite ; part du paquet apprise par ennemi (a priori 0,604, poids 4 phases, validation croisée J9/J9.2 ; erreur par phase 94,1 -> 90,6 PV sur J9.2, 62,2 -> 53,4 sur J9) ; ligne de journal [Book] scout (éclaireur : case, progrès, exposition, score, tir du tour 2), sans effet sur les décisions. Banc sur J9.2 : 24 tours changés sur 287, tirs au tour 1 330 -> 330, dégâts prévus +0,6 % ; J9 : 61 sur 1 000. Coût modélisé : médiane +0,23 %. Étape 4 (danger d'un soigneur réduit une seule fois) non incluse.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; tests/enemy-heal-phase.test.mjs (paquet, recharge de Radio, vitalité, part apprise) et ligne scout ; non-régression 113, 130, 131, 140 ; transpilation comme sur le site et liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5b353d5",
+  "account": "Kassbinette",
+  "published_at": 1796332719,
+  "published_at_iso": "2026-12-03T21:18:39Z",
+  "commit": "5b353d531af74a2107cbfec240241aaed6b57ab3",
+  "committed_at": 1796332595,
+  "subject": "docs(livre): limite du retrait de soin documentée, version J9.3",
+  "message": "docs(livre): limite du retrait de soin documentée, version J9.3\n\nPourquoi : jalon J9.3, fiche 149 (question 32), déploiement autorisé par l'éleveur dès validation. Ce commit, le dernier à toucher src/,\ndécrit tout le delta depuis la publication en ligne (d4edf84). Changement propre : le commentaire de BeamFacts.healCut dit la limite\nmesurée (danger d'un soigneur réduit deux fois aux tours simulés, étape 4 de la fiche 149 non gardée).\nVersion: Le soin des soigneurs ennemis est prévu comme le jeu : par puce prête ou en recharge, vitalité comprise, et corrigé par ce que chaque ennemi soigne vraiment.\nStratégie: depuis J9.2 : soin ennemi simulé par paquet à chaque phase : puces de soin prêtes selon leur recharge en cours puis de base, paquet plafonné aux PV manquants, vitalité (armoring) en PV et en vie max, soin de ses bulbes ensuite ; part du paquet apprise par ennemi (a priori 0,604, poids 4 phases, validation croisée J9/J9.2 ; erreur par phase 94,1 -> 90,6 PV sur J9.2, 62,2 -> 53,4 sur J9) ; ligne de journal [Book] scout (éclaireur : case, progrès, exposition, score, tir du tour 2), sans effet sur les décisions. Banc sur J9.2 : 24 tours changés sur 287, tirs au tour 1 330 -> 330, dégâts prévus +0,6 % ; J9 : 61 sur 1 000. Coût modélisé : médiane +0,23 %. Étape 4 (danger d'un soigneur réduit une seule fois) non incluse.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; tests/enemy-heal-phase.test.mjs (paquet, recharge de Radio, vitalité, part apprise) et ligne scout ; non-régression 113, 130, 131, 140 ; transpilation comme sur le site et liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 12,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
