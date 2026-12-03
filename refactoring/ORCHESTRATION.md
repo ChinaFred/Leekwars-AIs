@@ -108,6 +108,22 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Analyse des combats de J9.2 (3 décembre, agent `stratege`)
+
+38 combats distincts `d4edf84` (55324930 compté deux fois : Kassbi contre AIcoleek, nos deux comptes). Kassbi seul 7 V, 5 N, 5 D (9,5 pour
+9,9 attendus, stable) ; duo 1 V, 2 N, 2 D ; GrosPoivreau 6 V, 2 D. **Coupures du jeu : 0** (action `[1002]` sur nos entités ; 14 en J9).
+Garde : opérations par tour de Kassbi au 9e décile 5,65 M → 3,60 M ; la garde limite 49 % de ses tours ; profondeur 3 : Kassbi 75 % → 52 %,
+GrosPoivreau 76 % → 59 %, tour 1 (2,3 M) jamais en profondeur 3 ; aucune décision décisive perdue par la garde trouvée.
+- **F1, soin adverse retiré même quand il aurait eu lieu** (vérifié : `BeamNext.nextState`, `regained = regainedPart + life − hurt`, puis
+  `attack × (damage − regained)`) : un tir des tours 2 et 3 sur un soigneur déjà blessé vaut presque 0, attendre ne paie rien ; 122 tours
+  sans dégât sur 291 (ennemi < 80 % de sa vie, Kassbi ≥ 40 %), 5 108 PV regagnés ; nuls contre Radio, Mangeur, Gorion, MeAndYou ; défaite
+  55324898 (Humble 269 → 832 PV). Alternative : `regained` = seulement le soin que mes dégâts ont provoqué.
+- **F2, repli de kite dans un coin** contre un ennemi lent qui avance (morts contre Radio : 55324915, 55324908 ; cases atteignables 82 → 16,
+  39 → 3) ; danger prévu au tour 2 trop bas. Alternative : au dernier tour simulé, perte attendue de la meilleure sortie de la case finale.
+- **F3, budget du duo** : Poireautecteur (1 M) profondeur 1 par budget 29 % → 68 %, 9 tours à 0 PT dans 55324901 (préparation du tir sur
+  les alliés avec beaucoup de bulbes, supposé) ; Kassbi en duo profondeur 3 71 % → 36 %.
+- F1 de J9 (duel ×0) : moins visible (45 tours contre 100) ; F3 de J9 (casques surévalués) : toujours ×2,2.
+
 ## Analyse des combats de J9 (3 décembre, agent `stratege`)
 
 154 combats `de569fe` (+ 1 en `307c08c`, profil de Psykedeleek par l'éleveur). Score corrigé par le talent (Elo 400, supposé) : Kassbi seul
