@@ -168,16 +168,21 @@ test("a multi-effect chip with different durations is counted again only when re
 	assert.equal(count(), 2)
 })
 
-test("expected heal follows a heal chip learned during the fight (memo keyed on the known chips)", () => {
+test("enemy heal follows a heal chip learned during the fight (memo keyed on the known chips), in recharge after its cast", async () => {
+	const { packetAt } = await import("../dist/Classes/Context/EnemyMemory.js")
 	const memory = new EnemyMemory()
 	const cure = { id: 25, name: "cure", cost: 4, cooldown: 2, currentCooldown: 0, features: [{ type: 2, minValue: 30, maxValue: 50 }] }
 	memory.identify(makeEnemy(), 1)
-	assert.equal(memory.expectedHeal(2), 0, "shield et dart ne soignent pas")
-	assert.equal(memory.expectedHeal(2), 0)
+	assert.equal(memory.healOf(makeEnemy()), null, "shield et dart ne soignent pas")
+	assert.equal(memory.healOf(makeEnemy()), null)
 	memory.update(makeEnemy({ launchedEffects: [effectOf(cure, 2, 2, 1, 2)] }), makeMe(), 2)
 	assert.deepEqual(memory.observedChips(2), [cure])
-	// Critique espéré à son agilité 20 (fiche 142) : x (1 + 0,3 x 0,02).
-	assert.ok(Math.abs(memory.expectedHeal(2) - 40 * 1.3 * 1.006 / 2) < 1e-9, "cure : 40 x (1 + 30/100) x 1,006 / cooldown 2")
+	// Critique espéré à son agilité 20 (fiche 142) : x (1 + 0,3 x 0,02). Fiche 149 : un paquet entier, pas la moitié par phase ; lancée à ce
+	// tour (recharge 2 suivie par la mémoire, sans `currentCooldownOf`), elle n'est prête qu'à sa 2e phase.
+	const heal = memory.healOf(makeEnemy())
+	assert.ok(Math.abs(heal.chips[0].heal - 40 * 1.3 * 1.006) < 1e-9, "cure : 40 x (1 + 30/100) x 1,006")
+	assert.deepEqual(heal.ready, [1])
+	assert.deepEqual([0, 1].map((k) => packetAt(heal, heal.ready, k, true).heal), [0, heal.chips[0].heal])
 })
 
 // Fiche 211 : les lancers de soin d'un tour sont choisis sous ses PT, par soin par PT décroissant ; le soin attendu et les PT qu'il prend
@@ -201,7 +206,8 @@ test("expected heal is bounded by the enemy TP: casts chosen by heal per TP, the
 	assert.deepEqual(healModelOf(two, 0), { heal: 90, spent: [{ less: 12, weight: 1 }] })
 })
 
-test("expected heal reads the TP of the enemy's next turn from the last threat map; the memo follows them", () => {
+test("expected heal reads the TP of the enemy's next turn from the last threat map; the memo follows them", async () => {
+	const { packetAt } = await import("../dist/Classes/Context/EnemyMemory.js")
 	const field = globalThis.Field
 	globalThis.Field = { cellFromXY: () => null }
 	try {
@@ -211,16 +217,17 @@ test("expected heal reads the TP of the enemy's next turn from the last threat m
 		const enemy = (tp) => makeEnemy({ tp, wisdom: 0, agility: 0, chips: two, weapons: [], cell: { id: 9, x: 9, y: 0 } })
 		const memory = new EnemyMemory()
 		memory.identify(enemy(10), 1)
-		assert.equal(memory.expectedHeal(2), 90, "PT pas encore lus : sans borne")
+		const first = () => { const heal = memory.healOf(enemy(10)); return packetAt(heal, heal.ready, 0, true).heal }
+		assert.equal(first(), 90, "PT pas encore lus : sans borne")
 		const observe = (tp, turn) => {
 			memory.updateReachable(me, [], [enemy(tp)], turn)
 			memory.updateThreatMap(me, [enemy(tp)], turn)
 		}
 		observe(10, 1)
-		assert.equal(memory.expectedHeal(2), 60)
+		assert.equal(first(), 60)
 		assert.deepEqual(memory.healSpent(2), [{ less: 6, weight: 1 }])
 		observe(12, 2)
-		assert.equal(memory.expectedHeal(2), 90, "12 PT : les deux")
+		assert.equal(first(), 90, "12 PT : les deux")
 		assert.deepEqual(memory.healSpent(2), [{ less: 12, weight: 1 }])
 	} finally {
 		if (field === undefined) delete globalThis.Field

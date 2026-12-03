@@ -22,6 +22,8 @@ const { initLeekLogging, LogConfig } = await import("../dist/Toolbox/Logger.js")
 const { executeTacticalPlan } = await import("../dist/Classes/Plannification/TacticalExecution.js")
 const { engineLineOfSight } = await import("./helpers/engine-sight.mjs")
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
+const { steadyHeal, probedHeal } = await import("./helpers/enemy-heal.mjs")
+const { packetAt } = await import("../dist/Classes/Context/HealModel.js")
 const { BULB_BEHAVIOR, BULB_SURVIVAL, FIGHT_ONGOING, effectiveBulbTurns } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 
 const config = new LogConfig(); config.setAll(false); initLeekLogging(config)
@@ -644,23 +646,25 @@ test("enemy heals in simulated turns (fight 55080673 turn 3): the melee bet on a
 		w.me.maxLife = 513
 		const memory = new EnemyMemory()
 		memory.identify(w.foes[0], 1)
-		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (id) => memory.expectedHeal(id) })
-		return { heal: memory.expectedHeal(2), names: names(run, run.result.best.steps[0]), danger: run.result.best.steps[0].danger }
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (enemy) => memory.healOf(enemy) })
+		const heal = memory.healOf(w.foes[0])
+		return { heal: heal === null ? 0 : packetAt(heal, heal.ready, 0, true).heal, names: names(run, run.result.best.steps[0]), danger: run.result.best.steps[0].danger }
 	}
 	const plain = first([])
 	assert.equal(plain.heal, 0)
 	assert.deepEqual(plain.names, ["broadsword", "broadsword"], "sans puce de soin : corps à corps, mise à mort au tour simulé suivant")
 	assert.equal(plain.danger, 372.8)
 	const healer = first([cure])
-	assert.ok(Math.abs(healer.heal - 42 * 1.2) < 1e-9, "cure : 42 x (1 + 20/100), cooldown 1")
+	assert.ok(Math.abs(healer.heal - 42 * 1.2) < 1e-9, "cure : 42 x (1 + 20/100), cooldown 1 : prête à chaque phase")
 	assert.ok(healer.names.every((name) => name === "spark"), `soigneur : tir à distance (${healer.names})`)
 	assert.equal(healer.danger, 0)
 })
 
-// Fiche 202 : le soin attendu est relu à chaque état simulé, pour chaque ennemi blessé ; ses puces ne changent pas tant que la liste des
-// puces connues ne grandit pas. Accesseur `features` compté (natif facturé à chaque accès en combat).
-test("expected heal is memoized per enemy: a depth-3 beam reads each heal chip's features at most once, same value", async () => {
-	const { expectedHealOf } = await import("../dist/Classes/Context/EnemyMemory.js")
+// Fiche 202 : le soin de l'ennemi est lu à chaque état simulé, pour chaque ennemi blessé ; ses puces ne changent pas tant que la liste des
+// puces connues ne grandit pas. Accesseur `features` compté (natif facturé à chaque accès en combat). Fiche 149 : puces de soin lues une fois
+// par recherche (`EnemyMemory.healOf`), le paquet de chaque phase se calcule sur elles.
+test("enemy heal chips are memoized per enemy: a depth-3 beam reads each heal chip's features at most once, same value", async () => {
+	const { healChipsOf } = await import("../dist/Classes/Context/EnemyMemory.js")
 	const reads = new Map()
 	const counted = (id, heal, cooldown) => {
 		const features = [feature(2, heal, heal)]
@@ -671,14 +675,14 @@ test("expected heal is memoized per enemy: a depth-3 beam reads each heal chip's
 	const w = world({ chips: [rock()], enemies: [[10, 5, 1000, { mp: 0, chips, wisdom: 20 }]] })
 	const memory = new EnemyMemory()
 	memory.identify(w.foes[0], 1)
-	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: (id) => memory.expectedHeal(id) })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: (enemy) => memory.healOf(enemy) })
 	assert.equal(run.result.depth, 3)
 	for (const chip of chips) assert.ok((reads.get(chip.id) ?? 0) <= 1, `${chip.name} : ${reads.get(chip.id)} lectures de features`)
 	reads.clear()
-	const expected = expectedHealOf(chips, 20)
-	assert.ok(expected > 0)
-	assert.equal(memory.expectedHeal(2), expected, "même valeur qu'un calcul direct")
-	assert.equal(memory.expectedHeal(2), expected, "et aux appels suivants")
+	const expected = healChipsOf(chips, 20).map((entry) => entry.heal)
+	assert.ok(expected.every((heal) => heal > 0))
+	assert.deepEqual(memory.healOf(w.foes[0]).chips.map((entry) => entry.heal), expected, "même valeur qu'un calcul direct")
+	assert.deepEqual(memory.healOf(w.foes[0]).chips.map((entry) => entry.heal), expected, "et aux appels suivants")
 })
 
 // Fiche 209 : le soin simulé d'un ennemi lui coûte des PT de tir (même hypothèse que son soin attendu : chaque puce de soin à sa cadence).
@@ -702,7 +706,7 @@ function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5]
 		memory.updateThreatMap(w.me, [enemy], 1)
 	}
 	const best = () => planBeam(w.me, w.context, w.profile, {
-		depth: 2, deepen: true, mover: stayStill, healOf: (id) => memory.expectedHeal(id), healSpentOf: (id) => memory.healSpent(id)
+		depth: 2, deepen: true, mover: stayStill, healOf: (enemy) => memory.healOf(enemy), healSpentOf: (id) => memory.healSpent(id)
 	}).result.best
 	return { w, mapAt, steps: () => best().steps, best }
 }
@@ -852,7 +856,7 @@ test("simulated danger follows the enemy (fiche 114): a moving healer's capacity
 	const memory = new EnemyMemory()
 	memory.identify(enemy, 1)
 	const [real, simulated] = planBeam(w.me, w.context, w.profile, {
-		depth: 2, deepen: true, healOf: (id) => memory.expectedHeal(id), healSpentOf: (id) => memory.healSpent(id)
+		depth: 2, deepen: true, healOf: (enemy) => memory.healOf(enemy), healSpentOf: (id) => memory.healSpent(id)
 	}).result.best.steps
 	assert.equal(real.cellDanger, 60, "tour réel : la carte")
 	assert.notEqual(simulated.plan.state.enemies[0].cell.id, enemy.cell.id, "il a avancé")
@@ -1282,7 +1286,7 @@ test("a defensive enemy that did not flee (healer holding its cell) is simulated
 	// de l'arme au tour simulé : spark x3 (36). En place : arme + 2 sparks (44), comme au tour réel.
 	const spark = chip(14, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
 	const w2 = world({ me: [6, 5], chips: [spark], enemies: [[12, 5, 1000]], danger: (c) => (c.x >= 7 ? 400 : 0) })
-	const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, advanceOf: () => 0, healOf: () => 30 })
+	const run = planBeam(w2.me, w2.context, w2.profile, { deepen: true, depth: 2, advanceOf: () => 0, healOf: () => steadyHeal(30) })
 	const [first, second] = run.result.best.steps
 	assert.equal(first.outcome.damage, 44)
 	assert.equal(second.plan.state.enemies[0].cell.x, 12, "la cible reste à 6 cases au tour simulé")
@@ -1470,7 +1474,7 @@ function parentEnds() {
 	const w = levelWorld()
 	const budget = new BookBudget()
 	const reads = []
-	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget, healOf: () => { reads.push(budget.work); return 0 } })
+	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 3, budget, healOf: () => { reads.push(budget.work); return probedHeal(() => reads.push(budget.work)) } })
 	const ends = []
 	for (const work of reads) if (ends[ends.length - 1] !== work) ends.push(work)
 	assert.deepEqual(run.result.levels.map((level) => level.nodes), [1, 5, 5])
@@ -1596,7 +1600,8 @@ test("levels: a single complete parent at the cut keeps level 2 (a level opened 
 test("levels: a cut while turn 1 passes to the next state keeps each turn-1 step once, with the scores of a depth-1 search", async () => {
 	const { BookCut } = await import("../dist/Classes/Plannification/BookBudget.js")
 	let reads = 0
-	const healOf = () => { if (++reads === 3) throw new BookCut("operations reserve (global cap)"); return 0 }
+	const read = () => { if (++reads === 3) throw new BookCut("operations reserve (global cap)") }
+	const healOf = () => { read(); return probedHeal(read) }
 	let w = levelWorld()
 	const run = planBeam(w.me, w.context, w.profile, { deepen: true, depth: 2, healOf })
 	assert.ok(reads >= 3)
@@ -2232,7 +2237,7 @@ test("summon near the corner (1,1): the summon cells and the steps of my bulb ar
 const winSpark = () => chip(31, "spark", 3, 0, [feature(1, 20, 20)], { minRange: 0, maxRange: 10 })
 const healerWorld = () => world({ me: [2, 5], chips: [winSpark()], enemies: [[14, 5, 13, { maxLife: 200 }]],
 	danger: (cell) => Math.abs(cell.x - 14) + Math.abs(cell.y - 5) <= 10 ? 108 : 0 })
-const healerOptions = { depth: 3, deepen: true, healOf: () => 31.5, advanceOf: () => 0 }
+const healerOptions = { depth: 3, deepen: true, healOf: () => steadyHeal(31.5), advanceOf: () => 0 }
 
 test("victory rank (a), enemy healer: the sure kill of the last enemy is played now, not delayed for a bigger kill at a simulated turn", () => {
 	let w = healerWorld()
@@ -2424,7 +2429,7 @@ test("journal: enemy heal per simulated turn names every enemy of the state", as
 	try {
 		initLeekLogging(planning)
 		const w = world({ enemies: [[10, 5, 81], [10, 7, 400]] })
-		const lines = captureLines(() => planBeam(w.me, w.context, w.profile, { depth: 1, healOf: () => 10 }))
+		const lines = captureLines(() => planBeam(w.me, w.context, w.profile, { depth: 1, healOf: () => steadyHeal(10) }))
 		assert.ok(lines.includes("[Book] enemy heal per simulated turn: enemy0 #2 10.0, enemy1 #3 10.0"), lines.join("\n"))
 	} finally {
 		globalThis.Debug = oldDebug
@@ -2648,7 +2653,7 @@ test("enemy heal (fiche 113): the kill without margin is tried now, not traded f
 	const spark = chip(31, "spark", 3, 0, [feature(1, 31, 31)], { maxRange: 10 })
 	for (const turns of [2, 3]) {
 		const w = world({ tp: 8, chips: [spark, protein(turns)], enemies: [[10, 5, 60, { maxLife: 300 }]] })
-		const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 111, ...holding })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => steadyHeal(111), ...holding })
 		const first = run.result.best.steps[0]
 		assert.deepEqual([names(run, first), first.boosts.length, first.outcome.kills, first.outcome.won], [["spark", "spark"], 0, true, false], `protein ${turns} turns`)
 		const boosted = run.result.beam.find((node) => node.steps[0].boosts.length > 0)
@@ -2673,7 +2678,7 @@ const pokeWorld = () => {
 }
 test("enemy heal (fiche 113): against a full-life healer the repeated poke is worth 15 HP a turn; placement then salvo is played", () => {
 	const w = pokeWorld()
-	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => steadyHeal(79), ...holding })
 	const [first, second, third] = run.result.best.steps
 	assert.deepEqual([names(run, first), first.finalCell.x, first.danger, first.fleePenalty], [[], 5, 0, 0], "turn 1: one step toward it, out of the danger, no shot")
 	assert.deepEqual([names(run, second), second.outcome.regained ?? 0], [["salvo"], 0], "turn 2: the salvo, on HP of the played turn")
@@ -2687,7 +2692,7 @@ test("enemy heal (fiche 113): against a full-life healer the repeated poke is wo
 test("enemy heal (fiche 113): the unchosen line compares chain totals, or says the plan was not kept in the beam", async () => {
 	const { unchosen } = await import("../dist/Classes/Plannification/BookJournal.js")
 	const w = pokeWorld()
-	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => 79, ...holding })
+	const run = planBeam(w.me, w.context, w.profile, { depth: 3, deepen: true, healOf: () => steadyHeal(79), ...holding })
 	const line = (beam) => unchosen(run.result.best, beam, run.trace, run.catalog.book.items, w.me.mp)
 	// Fiche 307 : totaux 128,7 et 147,9, score d'étape du placement 2,5 avant le progrès en marche (voir le test précédent).
 	assert.match(line(run.result.beam), /\[129>129 pique dmg 94\.0 .* s 94\.0\] reason: chain total 126\.5 < 144\.2$/)
@@ -2700,7 +2705,7 @@ test("enemy heal (fiche 113): the unchosen line compares chain totals, or says t
 test("enemy heal (fiche 113): a kill at a simulated turn credits and rewards only the HP of the played turn", () => {
 	const blast = chip(42, "blast", 10, 0, [feature(1, 100, 100)], { minRange: 1, maxRange: 6 })
 	const w = world({ me: [2, 5], chips: [blast], enemies: [[14, 5, 30, { maxLife: 300 }]] })
-	const [first, second] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: () => 50, ...holding }).result.best.steps
+	const [first, second] = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: () => steadyHeal(50), ...holding }).result.best.steps
 	assert.equal(first.combo.items.length, 0, "turn 1: no shot")
 	assert.equal(second.plan.state.enemies[0].regained, 50, "the simulated state says which HP come from the simulated heal")
 	assert.deepEqual([second.outcome.damage, second.outcome.regained, second.outcome.kills, second.outcome.killed, second.score], [80, 50, true, 30, 45])
@@ -2721,7 +2726,7 @@ test("enemy heal (fiche 113): at a simulated turn the pebble of my bulb on the f
 		w.me.summon = () => 1
 		const field = [bulbOnField(w, 7, [13, 5])]
 		Fight.getAllies = () => [w.me, ...field]
-		const node = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, bulbProfile, healOf: () => heal, ...holding }).result.best
+		const node = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, bulbProfile, healOf: () => steadyHeal(heal), ...holding }).result.best
 		assert.ok(node.steps.every((step) => step.outcome.damage === 0), "out of my range")
 		// Fiche 124 : hors du crédit de la prochaine invocation au-delà de l'horizon (`nextSummon`).
 		return node.score - (node.nextSummon ?? 0) - TURN_WEIGHTS[0] * node.steps[0].score - TURN_WEIGHTS[1] * node.steps[1].score
@@ -2739,7 +2744,7 @@ test("summon net of the enemy heal (fiche 124): the pebble of the summoned bulb 
 		const w = world({ me: [2, 5], chips: [punyBulb(bulbKit())], strength: 160, enemies: [[16, 5, 300, { maxLife: 500 }]] })
 		w.me.level = 49
 		w.me.summon = () => 1
-		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, width: 30, bulbProfile, healOf: () => heal, ...holding })
+		const run = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, width: 30, bulbProfile, healOf: () => steadyHeal(heal), ...holding })
 		const node = run.result.beam.find((candidate) => candidate.steps.length === 2 && candidate.steps[0].summon === null && candidate.steps[1].summon !== null)
 		assert.ok(node !== undefined, run.result.beam.map((candidate) => candidate.key).join(" | "))
 		assert.equal(node.steps[1].outcome.damage, 0, "out of my range on turn 2")
@@ -2752,7 +2757,7 @@ test("summon net of the enemy heal (fiche 124): the pebble of the summoned bulb 
 // (b) Protéine : au contact, l'ennemi (1000 / 2000) regagne 1000 PV après mon tour 1 ; mes 2 tirs des tours 2 et 3 (78) ne retirent que des PV
 // regagnés, avec ou sans +90 de force (105) : la protéine n'y gagne rien de net. Avant : 27 et 27 (gain brut).
 test("summon net of the enemy heal (fiche 124): the planned protein gain is net of the regained HP, like the shot", () => {
-	const { run } = summonBeam(15, { enemies: [[10, 5, 1000, { maxLife: 2000 }]], width: 30, extra: { healOf: () => 1000, ...holding } })
+	const { run } = summonBeam(15, { enemies: [[10, 5, 1000, { maxLife: 2000 }]], width: 30, extra: { healOf: () => steadyHeal(1000), ...holding } })
 	const node = run.result.beam.find((candidate) => candidate.steps.length === 3 && candidate.steps[0].summon !== null &&
 		candidate.steps.slice(1).every((step) => step.combo.weaponShots === 2 && step.boosts.length === 0))
 	assert.ok(node !== undefined, run.result.beam.map((candidate) => candidate.key).join(" | "))
@@ -2987,7 +2992,7 @@ test("scout (fiche 115): the last parent developed at level 2, so the first one 
 	const free = new BookBudget()
 	const reads = []
 	const w0 = approachWorld()
-	planBeam(w0.me, w0.context, w0.profile, { ...approachOptions, depth: 2, budget: free, healOf: () => { reads.push(free.work); return 0 } })
+	planBeam(w0.me, w0.context, w0.profile, { ...approachOptions, depth: 2, budget: free, healOf: () => { reads.push(free.work); return probedHeal(() => reads.push(free.work)) } })
 	const ends = []
 	for (const work of reads) if (ends[ends.length - 1] !== work) ends.push(work)
 	assert.equal(ends.length, 1 + 1 + 6, "one read before the beam, one for level 1, then one per parent of level 2")

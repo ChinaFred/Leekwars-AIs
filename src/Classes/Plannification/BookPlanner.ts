@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 94
+// file version: 95
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -27,7 +27,8 @@ import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
-import type { HealTp } from "../Context/EnemyMemory.js"
+import type { EnemyHeal, HealTp } from "../Context/EnemyMemory.js"
+import { packetAt, readyAfter } from "../Context/HealModel.js"
 import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
 import {
 	type EnemyMover, type HealingPart, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
@@ -44,6 +45,22 @@ import { checkForecast, dangerByEnemy, describe, noteForecast, summonLine, uncho
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
+
+/**
+ * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
+ * puce dès qu'elle est prête), avant plafond et × la part apprise ; `97.0 > 256.9 > 97.0`, `+v` : vitalité.
+ */
+function healPhasesText(heal: EnemyHeal, depth: number): string {
+	const parts: string[] = []
+	const fraction = heal.fraction
+	let ready = heal.ready
+	for (let k = 0; k < depth; k++) {
+		const packet = packetAt(heal, ready, k, true)
+		parts.push(`${(fraction * packet.heal).toFixed(1)}${packet.vitality > 0 ? `+v${(fraction * packet.vitality).toFixed(1)}` : ""}`)
+		ready = readyAfter(heal, ready, k, packet.cast)
+	}
+	return parts.join(" > ")
+}
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -66,8 +83,11 @@ export interface BookOptions {
 	 * aussi notée dans ce monde (`BeamKeep.ts`). Absente : un seul monde.
 	 */
 	readonly keepOf?: (enemyId: number) => number
-	/** Soin attendu par tour de l'ennemi (`EnemyMemory.expectedHeal`), appliqué à chaque phase adverse simulée ; défaut : aucun soin. */
-	readonly healOf?: (enemyId: number) => number
+	/**
+	 * Soin de l'ennemi à ses phases adverses simulées (fiche 149, `EnemyMemory.healOf` : puces de soin, PT, recharges en cours), lu une fois par
+	 * ennemi de l'état (`BeamEnv.heals`) ; null ou défaut : aucun soin.
+	 */
+	readonly healOf?: (enemy: Entity) => EnemyHeal | null
 	/**
 	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur et cet invocateur (`EnemyMemory.ownerHealOf`, fiche 142), ajouté au soin de son
 	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
@@ -396,14 +416,22 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		}
 		return total > 0 ? (weighted + chest * chestRate) / (total + chest) : undefined
 	}
-	// Soin simulé payé en PT : ennemis de l'état dont le soin attendu prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à
-	// PT réduits, une fois par case connue (`healingPartOf`).
+	// Soin des ennemis de l'état à leurs phases simulées (fiche 149), lu une fois par ennemi.
+	const heals = new Map<number, EnemyHeal>()
+	if (options.healOf !== undefined) {
+		for (const enemy of enemies) {
+			const heal = options.healOf(enemy)
+			if (heal !== null) heals.set(enemy.id, heal)
+		}
+	}
+	// Soin simulé payé en PT : ennemis de l'état dont le soin prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à PT réduits,
+	// une fois par case connue (`healingPartOf`).
 	const healers = new Map<number, number>()
 	const spent = new Map<number, readonly HealTp[]>()
-	if (options.healOf !== undefined && options.healSpentOf !== undefined) {
+	if (heals.size > 0 && options.healSpentOf !== undefined) {
 		for (const enemy of enemies) {
 			const paid = options.healSpentOf(enemy.id)
-			const max = paid.some((entry) => entry.less > 0) && options.healOf(enemy.id) > 0 ? enemy.maxLife : Number.NaN
+			const max = paid.some((entry) => entry.less > 0) && heals.has(enemy.id) ? enemy.maxLife : Number.NaN
 			if (!Number.isFinite(max)) continue
 			healers.set(enemy.id, max)
 			spent.set(enemy.id, paid)
@@ -603,7 +631,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		aim: aimer.bits,
 		...(criticalHeal > 0 ? { criticalHeal } : {}),
 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
-		enemyHeal: options.healOf ?? (() => 0),
+		...(heals.size === 0 ? {} : { heals }),
 		...(nurses.size === 0 ? {} : { nurses }),
 		...(healers.size === 0 ? {} : { healers, healingAt }), ...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
 		...(shacklers ? { shacklers: true } : {}),
@@ -625,15 +653,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (patients.length > 0) {
 		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
-	const healed = options.healOf === undefined ? [] : enemies.filter((enemy) => options.healOf!(enemy.id) > 0)
-	if (healed.length > 0) {
+	if (heals.size > 0) {
 		// PT moyens que le soin prend à ses tirs (`healSpentOf`), pour un ennemi dont le soin a un coût.
 		const tpOf = (id: number): string => {
 			const tp = spent.get(id)?.reduce((sum, entry) => sum + entry.less * entry.weight, 0)
 			return tp === undefined ? "" : ` for ${tp.toFixed(1)} TP`
 		}
-		log(() => `[Book] enemy heal per simulated turn: ${healed.map((enemy) => `${enemy.name} #${enemy.id} ${options.healOf!(enemy.id).toFixed(1)}${tpOf(enemy.id)}`).join(", ")}`,
-			LOG_CONTEXT.PLANNING)
+		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
+			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}${tpOf(enemy.id)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	if (nurses.size > 0) {
 		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,

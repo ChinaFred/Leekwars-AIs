@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 51
+// file version: 52
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -120,7 +120,7 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 				: guarded(FILE, "followerOrder", () => followerOrder(me, designatedOf(me, leaderId), allies, leekProfile, dangerOf)) ?? undefined
 			return planWithBook(me, context, leekProfile, {
 				standoff, advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, keepOf: (id) => enemyMemory.keepOf(id).rate,
-				healOf: (id) => enemyMemory.expectedHeal(id), ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
+				healOf: (enemy) => enemyMemory.healOf(enemy), ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
 				healSpentOf: (id) => enemyMemory.healSpent(id), lossRateOf,
 				effectChipsOf: (enemy, self) => enemyMemory.effectChipsOf(enemy, self),
 				allies, leaderId, reachableOf: (id) => enemyMemory.getReachable(id),

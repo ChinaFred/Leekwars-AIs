@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
+import type { EnemyHeal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
@@ -90,9 +91,15 @@ export interface SimEnemy {
 	 */
 	readonly cleanse?: number
 	/**
-	 * Vie max après mes lancers qui en retirent (fiche 145, `BookItem.nova`, `nextState`) : plafond de son soin simulé. Absente : `enemy.maxLife`.
+	 * Vie max après mes lancers qui en retirent (fiche 145, `BookItem.nova`, `nextState`) et après sa vitalité simulée (fiche 149) : plafond de son
+	 * soin simulé. Absente : `enemy.maxLife`.
 	 */
 	readonly maxLife?: number
+	/**
+	 * Première phase adverse où chacune de ses puces de soin est prête (fiche 149, `BeamEnv.heals`, `HealModel.readyAfter`) après les phases
+	 * simulées d'avant. Absente : celle lue au tour réel (`EnemyHeal.ready`).
+	 */
+	readonly ready?: readonly number[]
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -346,8 +353,11 @@ export interface BeamEnv {
 	 * du terrain à ce tour (`sceneOf`). Absente : la valeur lue sur l'entité, à tous les tours.
 	 */
 	shieldAt?(enemy: Entity, k: number): Shield
-	/** Soin attendu de l'ennemi à chaque phase adverse simulée, avant plafond (`EnemyMemory.expectedHeal`) ; 0 sans donnée. */
-	enemyHeal(enemyId: number): number
+	/**
+	 * Soin des ennemis de l'état à leurs phases adverses simulées (fiche 149, `BookOptions.healOf`, `HealModel.phaseHealOf`), par identifiant. Absent
+	 * (ou ennemi absent) : aucun soin.
+	 */
+	readonly heals?: ReadonlyMap<number, EnemyHeal>
 	/**
 	 * Bulbes ennemis vivants qui soignent leur invocateur (`BookOptions.ownerHealOf`, fiche 142), par invocateur : identifiant et soin par tour. À
 	 * une phase adverse simulée où tous deux vivent (un bulbe hors de l'état n'est jamais tué) et où l'invocateur est encore blessé après son propre

@@ -7,6 +7,7 @@ import test from "node:test"
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8, POISON: 13 }
 globalThis.Fight = { turn: 1 }
 const { EnemyMemory } = await import("../dist/Classes/Context/EnemyMemory.js")
+const { steadyHeal } = await import("./helpers/enemy-heal.mjs")
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
@@ -33,7 +34,7 @@ test("expected heal of an enemy bulb on its summoner: its heal chips on an allie
 	assert.deepEqual(memory.ownerHealOf(3), { owner: 2, heal: memory.expectedOwnerHeal(3) })
 	assert.equal(memory.expectedOwnerHeal(2), 0, "a leek is nobody's bulb")
 	assert.equal(memory.ownerHealOf(2), null)
-	assert.equal(memory.expectedHeal(2), 0, "the leek's own heal is unchanged (no heal chip)")
+	assert.equal(memory.healOf(leek), null, "the leek's own heal is unchanged (no heal chip)")
 })
 
 /** Grille ouverte 25 x 11 ; moi en (6,5) sans portée sur eux ; le poireau ennemi #2 (300/500) en (22,5) et son bulbe #3 (`bulbLife`/90) en (22,7). */
@@ -63,7 +64,7 @@ function world({ bulbLife = 90, leekLife = 300, asBulb = false } = {}) {
 }
 /** PV des deux ennemis à l'état du tour simulé suivant du meilleur enchaînement (après la phase adverse). */
 const livesAfter = (w, options) => {
-	const best = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (id) => id === 3 ? 20 : 0, ...options }).result.best
+	const best = planBeam(w.me, w.context, w.profile, { depth: 2, deepen: true, healOf: (enemy) => enemy.id === 3 ? steadyHeal(20) : null, ...options }).result.best
 	return best.steps[1].plan.state.enemies.map((enemy) => [enemy.enemy.id, enemy.life])
 }
 

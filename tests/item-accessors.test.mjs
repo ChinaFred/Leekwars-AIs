@@ -92,7 +92,7 @@ function observe(memory, { me, enemy }, turn, aliveEnemies = 1) {
 	memory.updateReachable(me, [], [enemy], turn)
 	const update = memory.updateThreatMap(me, [enemy], turn, [], [me])
 	memory.computeTargetZone(me)
-	for (let i = 0; i < 20; i++) memory.expectedHeal(enemy.id)
+	for (let i = 0; i < 20; i++) memory.healOf(enemy)
 	memory.endMyTurn(me, turn, [enemy])
 	return update
 }
@@ -112,7 +112,7 @@ test("an observation turn reads each fixed item characteristic at most once per 
 	w.enemy.launchedEffects = []
 	w.me.life = 320
 	observe(memory, w, 3, 2)
-	assert.ok(memory.expectedHeal(2) > 0)
+	assert.ok(memory.healOf(w.enemy).chips[0].heal > 0)
 	const over = [...reads].filter(([, count]) => count > 1).map(([key, count]) => `${key} x${count}`)
 	assert.deepEqual(over, [], "une lecture au plus par caractéristique et par item")
 	for (const item of w.items) assert.equal(reads.get(`${item.name}.features`), 1, `${item.name}.features lu`)
