@@ -108,6 +108,18 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Approche des soigneurs, voie (c) (3 décembre, agent `stratege`)
+
+Le livre a presque toujours raison de ne pas approcher : perte au tour 1 calibrée (réelle / prévue 1,07) ; le tir que l'approche ouvre au
+tour 2 bat rarement le soin simulé (dégâts > soin dans 15 tours sur 47). Pas d'incitation à l'approche (`progress` devrait être ×12).
+Radio : 10 duels depuis `fc4719c`, 0 V ; au contact, Kassbi perd la course (≈ 5 tours contre plus de 15).
+- **F1, soin ennemi attendu faux** : réel / attendu 0,80 au global (0,16 L33kmouth … 0,30 MeAndYou … 0,85 Radio … 2,05 WaffleWrath) ;
+  `healModelOf` ignore la recharge en cours (Radio : 0,94 cure prête, 0,43 en recharge) et la vitalité. Alternative : fraction de soin
+  apprise par ennemi (a priori 0,80, comme `lossFraction`), recharge en cours à la 1re phase simulée, vitalité lue.
+- **F2, danger d'un soigneur réduit deux fois aux tours simulés 2 et 3** : réel / prévu 1,40 avec soigneur contre 1,01 sans ; `healCut`
+  (`BeamFacts.stateDanger`, `shieldedExposure`, `withoutPart`) appliqué en plus de `lossFraction`, déjà apprise sur l'exposition annoncée.
+- **F3, journal** : l'éclaireur et son enchaînement n'apparaissent pas (`scoutOf`) ; une ligne `[Book] scout`.
+
 ## Analyse des combats de J9.2 (3 décembre, agent `stratege`)
 
 38 combats distincts `d4edf84` (55324930 compté deux fois : Kassbi contre AIcoleek, nos deux comptes). Kassbi seul 7 V, 5 N, 5 D (9,5 pour
