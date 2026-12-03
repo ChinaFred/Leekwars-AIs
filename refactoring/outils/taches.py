@@ -983,3 +983,7 @@ _apres("146", id="147", slug="garde-de-temps-par-tour", couloir="FSC", prio="P0"
 	titre="Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations",
 	par="Non : part de l'état déployé.", dep=["135", "146"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("147")["etat"] = "fait (déployée, leek-20261203-1634)"
+# ---------------------------------------------------------------- Question 30 : soin ennemi qui aurait eu lieu (F1 de J9.2)
+_apres("147", id="148", slug="soin-ennemi-qui-aurait-eu-lieu", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre",
+	par="Non : part de l'état déployé J9.2.", dep=["113", "116", "142", "147"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
