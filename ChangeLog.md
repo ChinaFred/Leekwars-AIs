@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Psykedeleek, passion de l'armure : protection d'un allié au poids 2 (avant 0,5) et ×1,5 sur le chef élu (`leaderGuardFactor`) ; autres IA inchangées.
 - 2026-12-02 — Protection d'un allié (146) : bouclier ou vie max sur un allié ou un bulbe, notés par la perte évitée ou sa survie (casque d'un bulbe sur Kassbi) ; GrosPoivreau J8 : 1 tour sur 119.
 - 2026-12-02 — Effets rares (145) : mon KILL tue malgré boucliers et invincibilité ; ennemi invincible : 0 ; moi invincible : danger 0 ; NOVA ôte sa vie max ; soin de mes critiques (passif).
 - 2026-12-02 — Zone (145) : un lancer de zone compte les autres ennemis de sa zone ; case visée la plus riche, cible jusqu’à portée + rayon ; GrosPoivreau J8 : 41 tours sur 119 changés.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Fin du refus de combat : le poids du risque passe à 0,5 au 3e tour sans dégât infligé et à 0 au 4e (danger létal toujours refusé) ; visait 13 nuls de 64 tours sur 100.
 - 2026-11-26 — Boost dans le plan : boost de force/PT comparé au tir dans le score de `planAct` et lancé avant les tirs ; soin, bouclier et repli suivent les seuils du profil `leekProfile`.
 - 2026-11-26 — Outillage : `Garden.py archive` et `push` (tag `leek-*`, `DEPLOYED.ts`), `FightSummary.py --turns` ; agents développeur, testeur, stratège ; combats archivés dans Git (`resume.md`).
-- 2026-11-25 — Garden : client API résilient au 401 ; sortie de stagnation : 2 tours sans progrès, marche vers une zone de tir (54940819) ; plafonds : tactique 30 %, global 80 %.
-- 2026-11-24/25 — V1 : TypeScript 5.8, Garden PUSH/PULL ; carte de danger, mémoire adverse, cases ; plan conjoint (attaque, protection, déplacement), replis, boucliers et boosts adverses.
+- 2026-11-24/25 — V1 : TypeScript 5.8, Garden PUSH/PULL ; carte de danger, mémoire adverse, plan conjoint, replis ; client API résilient au 401, sortie de stagnation, plafonds d'opérations.

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 
 /**
  * NIVEAUX NOMMÉS des poids du profil (`PlanWeights`, `BookObjective.ts`) : un profil s'écrit `survival: SURVIVAL.kamikaze` plutôt que
@@ -100,4 +100,13 @@ export const SURVIVAL = {
 export const ORDER = {
 	/** L'action demandée vaut 1,5 fois son poids ce tour : elle passe devant une option proche, pas devant une option qui vaut bien plus. */
 	suivi: 1.5
+} as const
+
+/**
+ * Armure du chef (`LeekProfile.leaderGuardFactor`, fiche 146 : protection d'un allié) : facteur de la valeur d'un bouclier ou d'un gain de vie
+ * max lancé sur le chef élu de l'équipe (`TeamRoles.ts`), à celle que le même lancer vaut sur un autre allié. Réglé à la main, à mesurer en combat.
+ */
+export const LEADER_GUARD = {
+	/** Le chef est le poireau que je protège avant les autres : son armure vaut 1,5 fois sa valeur. */
+	favori: 1.5
 } as const

@@ -193,6 +193,24 @@ test("Alcoleek, armoring: Kassbi exposed gets the max life it keeps against the 
 	assert.equal(run.result.best.steps[0].allyAid.ally.entity.id, 7)
 })
 
+test("Psykedeleek, armoring: his armor on the elected leader is worth 1.5 times the same armor on another ally", () => {
+	const PSYKEDELEEK = new LeekProfile({ attack: 0.4, kill: 0.5, defense: 1, shield: 0, selfHeal: 0.5, allyHeal: 2, allyBoost: 1.5, progress: 1.25, survival: 1 }).favorLeaderGuard()
+	assert.equal(PSYKEDELEEK.leaderGuardFactor, 1.5)
+	assert.equal(new LeekProfile().leaderGuardFactor, 1, "a profile that does not favor the leader: factor 1")
+	const w = world({ chips: [armoring()], ally: kassbi(), hits: atAlly({ amount: 60, count: 4 }) })
+	const worth = (leaderId) => {
+		const run = planBeam(w.me, w.context, PSYKEDELEEK, { depth: 1, everyCandidate: true, allies: [w.ally], ...(leaderId === undefined ? {} : { leaderId }) })
+		const offered = guarded(run, "armoring", 7)
+		assert.ok(offered.length > 0, "armoring on Kassbi is a candidate")
+		return offered[0].outcome.allyGuard
+	}
+	// Kassbi (#7) exposé : 4 coups de 60 = 120 attendus par phase ; l'armure (27,5) les garde : 2 x 27,5 = 55 au poids prioritaire du soin d'allié.
+	near(worth(undefined), 55, "no leader known")
+	near(worth(3), 55, "the leader is another leek")
+	near(worth(7), 1.5 * 55, "Kassbi is the leader")
+	near(worth(null), 55, "no elected leader")
+})
+
 test("guard: without an exposed ally, no ally shield or max life is offered", () => {
 	for (const chips of [[rampart()], [loam()], [armoring()]]) {
 		for (const ally of [myBulb(), kassbi()]) {

@@ -1,9 +1,9 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { getLogConfig, initLeekLogging, isLeekLoggingInstalled, LogConfig, LOG_CONTEXT, type LogContext } from "../Toolbox/Logger.js"
 import { LeekStory, lifeLinesOf } from "../Toolbox/Speeches.js"
 import { planWeights, type PlanWeights } from "./Plannification/BookObjective.js"
-import { ORDER } from "./Plannification/WeightLevels.js"
+import { LEADER_GUARD, ORDER } from "./Plannification/WeightLevels.js"
 
 /**
  * Profil d'une IA : tout ce qui la configure, en une déclaration (`new LeekProfile({ attack: 1, defense: 1, ... })`).
@@ -19,6 +19,8 @@ import { ORDER } from "./Plannification/WeightLevels.js"
  *   affichées (accessible, danger, visée), coupées par défaut car la zone visée coûte 290k à 690k ops par tour. Pour une
  *   mise au point, on les active par une méthode chaînée : `new LeekProfile().showTargetZone()`. Les messages d'équipe reçus
  *   (`TEAM_MESSAGE`, `[Team] message from …`) sont affichés par défaut : `.showTeamMessages(false)` les coupe.
+ * - `leaderGuardFactor` (`LEADER_GUARD`, `WeightLevels.ts`) : facteur de la valeur d'une protection (bouclier, vie max) lancée sur le chef élu
+ *   (fiche 146) ; 1 par défaut : le chef vaut un allié comme un autre.
  * - Les comportements permis (`allow*`) restent à revoir : tous permis.
  * - Le récit dit en fin de tour (`storyOf`, `TurnSpeech.tellLeekLife`) : choisi par le NOM du poireau qui joue le profil
  *   (`lifeLinesOf`), pas par le fichier d'IA.
@@ -31,6 +33,8 @@ export class LeekProfile {
 	public allowHiding = true
 	/** Facteur du poids de l'action demandée par l'objectif d'un allié qui suit le chef (fiches 308, 312) ; 1 : l'ordre ne change rien. */
 	public orderFactor: number = ORDER.suivi
+	/** Facteur de la valeur d'une protection lancée sur le chef élu (`BookOptions.leaderId`, `alliesOf`) ; 1 : aucun traitement de faveur. */
+	public leaderGuardFactor = 1
 	/** Configuration de journalisation installée par ce profil (modifiable : les méthodes `show*` et `logContext`). */
 	public readonly logConfig: LogConfig
 	/** Récit en cours et nom du poireau pour lequel il a été choisi (curseur propre à ce profil, persiste d'un tour à l'autre). */
@@ -46,6 +50,12 @@ export class LeekProfile {
 			[LOG_CONTEXT.DANGER_ZONE]: false,
 			[LOG_CONTEXT.TARGET_ZONE]: false
 		}))
+	}
+
+	/** Ce profil protège le chef élu plus que les autres alliés : sa protection vaut `factor` fois (`LEADER_GUARD.favori`). */
+	favorLeaderGuard(factor: number = LEADER_GUARD.favori): this {
+		this.leaderGuardFactor = Number.isFinite(factor) && factor >= 0 ? factor : 1
+		return this
 	}
 
 	/** Affiche (ou masque) la zone accessible de chaque poireau (marques + pause). */

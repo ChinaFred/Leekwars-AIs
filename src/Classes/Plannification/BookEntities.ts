@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { GuardFacts } from "./AllyGuard.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { livingTargets } from "../Context/Targets.js"
@@ -174,15 +174,18 @@ export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendB
 
 /**
  * Poireaux alliés vivants (jamais moi) : PV manquants (0 si le profil interdit le soin), cibles possibles du tour 1 ; avec ce qu'une protection
- * lit de chacun (`guardFactsOf`) si une de mes puces protège un poireau allié (fiche 146).
+ * lit de chacun (`guardFactsOf`) si une de mes puces protège un poireau allié (fiche 146) ; `leader` : le chef élu et le facteur de sa protection
+ * (`LeekProfile.leaderGuardFactor`).
  */
 export function alliesOf(
-	me: Me, allies: readonly Entity[] | undefined, healing: boolean, catalog?: Catalog, objective?: BookObjective, enemies: readonly Entity[] = []
+	me: Me, allies: readonly Entity[] | undefined, healing: boolean, catalog?: Catalog, objective?: BookObjective, enemies: readonly Entity[] = [],
+	leader?: { readonly id: number; readonly factor: number }
 ): AllyTarget[] {
 	const guards = catalog !== undefined && objective !== undefined && catalog.aids.some((aid) => aid.leek.guard !== NO_CARE)
 	return (allies ?? []).filter((ally) => ally.id !== me.id && ally.life > 0).map((ally) => ({
 		entity: ally, cell: ally.cell, missing: healing ? Math.max(0, ally.maxLife - ally.life) : 0,
-		...(guards ? { guard: guardFactsOf(ally, me, objective!, enemies) } : {})
+		...(guards ? { guard: guardFactsOf(ally, me, objective!, enemies) } : {}),
+		...(guards && leader !== undefined && leader.id === ally.id && leader.factor !== 1 ? { guardFactor: leader.factor } : {})
 	}))
 }
 
