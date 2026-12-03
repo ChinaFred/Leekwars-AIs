@@ -690,6 +690,8 @@ test("enemy heal chips are memoized per enemy: a depth-3 beam reads each heal ch
 // cure 4 PT. Carte du jeu (`buildThreatMap`) : 60 sur chacune de mes cases à 10 PT, 40 à 6 PT. Tour réel : 60 (majorant) ; tour simulé 2 : 40
 // s'il se soigne (vivant et blessé après mon tour), 60 sinon.
 // `observed` : ses PT (`tp`) lus par la mémoire comme au début de mon tour (`updateThreatMap`, fiche 211) ; sinon inconnus (soin sans borne).
+// Ces tests portent sur les PT de son soin : il se rend tout son paquet (part 1, pas la part apprise de la fiche 149, a priori 0,6).
+const wholeHeal = (memory) => (enemy) => { const heal = memory.healOf(enemy); return heal === null ? null : { ...heal, fraction: 1 } }
 function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5], features = [feature(1, 20, 20)], effects = [], tp = 10, observed = false } = {}) {
 	const w = world({ mp: 1, enemies: [[at[0], at[1], life, { mp: 0, maxLife, chips, wisdom: 0, tp }]], effects })
 	const enemy = w.foes[0]
@@ -706,7 +708,7 @@ function paidHealerWorld({ life = 1000, maxLife = 1100, chips = [], at = [10, 5]
 		memory.updateThreatMap(w.me, [enemy], 1)
 	}
 	const best = () => planBeam(w.me, w.context, w.profile, {
-		depth: 2, deepen: true, mover: stayStill, healOf: (enemy) => memory.healOf(enemy), healSpentOf: (id) => memory.healSpent(id)
+		depth: 2, deepen: true, mover: stayStill, healOf: wholeHeal(memory), healSpentOf: (id) => memory.healSpent(id)
 	}).result.best
 	return { w, mapAt, steps: () => best().steps, best }
 }
@@ -2430,7 +2432,7 @@ test("journal: enemy heal per simulated turn names every enemy of the state", as
 		initLeekLogging(planning)
 		const w = world({ enemies: [[10, 5, 81], [10, 7, 400]] })
 		const lines = captureLines(() => planBeam(w.me, w.context, w.profile, { depth: 1, healOf: () => steadyHeal(10) }))
-		assert.ok(lines.includes("[Book] enemy heal per simulated turn: enemy0 #2 10.0, enemy1 #3 10.0"), lines.join("\n"))
+		assert.ok(lines.includes("[Book] enemy heal per simulated turn: enemy0 #2 10.0 x1.00 (0 phases), enemy1 #3 10.0 x1.00 (0 phases)"), lines.join("\n"))
 	} finally {
 		globalThis.Debug = oldDebug
 		initLeekLogging(previous)

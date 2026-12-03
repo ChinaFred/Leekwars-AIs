@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 52
+// file version: 53
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
-import { EnemyHit, EnemyProfile, lossFraction } from "./EnemyProfile.js"
+import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { computeReachableCells, ReachableCells } from "./ReachableCells.js"
 import { leapOf, pullOf } from "./Movement.js"
@@ -11,7 +11,7 @@ import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from ".
 import {
 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
-import { EnemyHeal, HealChip, healChipsOf, HealModel, healModelOf, HealTp, NO_HEAL } from "./HealModel.js"
+import { EnemyHeal, HealChip, healChipsOf, HealModel, healModelOf, HealTp, NO_HEAL, packetAt } from "./HealModel.js"
 import {
 	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
 } from "./HitAttribution.js"
@@ -194,7 +194,35 @@ export class EnemyMemory {
 				result.newItems.push(item.name)
 			}
 		}
+		this.observeHeal(profile, entity, turn)
 		return result
+	}
+
+	/**
+	 * Fiche 149 : ce que l'ennemi a fait du paquet de soin attendu à la fin de mon tour précédent (`healAnnounced`, consommé). Une puce de soin
+	 * à recharge (≥ 1) lancée pendant sa phase a encore toute sa recharge (`currentCooldownOf`, 30 opérations ; sinon la recharge suivie par la
+	 * mémoire) ; une puce sans recharge ne se voit pas, elle n'entre ni dans l'attendu ni dans le repéré. Repéré : soin de ses puces lancées,
+	 * plafonné aux PV manquants annoncés, plus leur vitalité. Une phase compte si un paquet était attendu ou repéré (`EnemyProfile.healFraction`).
+	 */
+	private observeHeal(profile: EnemyProfile, entity: Entity, turn: number): void {
+		const announced = profile.healAnnounced
+		if (announced === null || announced.turn >= turn) return
+		profile.healAnnounced = null
+		if (!(entity.life > 0)) return
+		let heal = 0
+		let vitality = 0
+		for (const entry of this.healMemo(entity.id, profile).list) {
+			if (!(entry.cooldown >= 1)) continue
+			const left = typeof entry.chip.currentCooldownOf === "function" ? entry.chip.currentCooldownOf(entity) : profile.getCooldown(entry.chip)
+			if (left !== entry.cooldown) continue
+			heal += entry.heal
+			vitality += entry.vitality
+		}
+		const cast = Math.min(heal, announced.missing) + vitality
+		if (!(announced.expected > 0) && !(cast > 0)) return
+		profile.healPhases++
+		profile.healExpected += announced.expected
+		profile.healCast += cast
 	}
 
 	/**
@@ -223,8 +251,28 @@ export class EnemyMemory {
 				profile.afterMyTurn = { turn, cell, life: enemy.life, myCell, ...(pressed ? { pressed } : {}) }
 				profile.announced = part === undefined ? 0 : exposureOf(part, absolute, relative)
 				profile.announcedTurn = turn
+				profile.healAnnounced = this.healAnnounce(enemy, profile, turn)
 			}
 		}
+	}
+
+	/**
+	 * Paquet de soin attendu à la phase de l'ennemi qui suit mon tour (fiche 149, relu par `observeHeal`) : `packetAt` sur ses puces prêtes, PV
+	 * manquants à la fin de mon tour ; seules ses puces à recharge (≥ 1) comptent, les seules dont un lancer se repère. Null sans puce de soin.
+	 */
+	private healAnnounce(enemy: Entity, profile: EnemyProfile, turn: number): EnemyProfile["healAnnounced"] {
+		const heal = this.healOf(enemy)
+		if (heal === null) return null
+		const missing = Math.max(0, enemy.maxLife - enemy.life)
+		const packet = packetAt(heal, heal.ready, 0, missing > 0)
+		let total = 0
+		let vitality = 0
+		heal.chips.forEach((entry, i) => {
+			if ((packet.cast & (1 << i)) === 0 || !(entry.cooldown >= 1)) return
+			total += entry.heal
+			vitality += entry.vitality
+		})
+		return { turn, expected: Math.min(total, missing) + vitality, missing }
 	}
 
 	/**
@@ -298,14 +346,18 @@ export class EnemyMemory {
 	/**
 	 * Soin de l'ennemi `enemy` à ses phases adverses (fiche 149) : ses puces de soin connues (`healChipsOf`), sous ses PT du prochain tour lus à la
 	 * dernière carte de danger (`nextTp`), et la première phase où chacune est prête (`readyPhaseOf` : recharge en cours lue, 30 opérations par
-	 * puce) ; null pour un ennemi inconnu ou sans puce de soin. Puces mémorisées par ennemi tant que ses puces connues et ses PT ne changent pas.
+	 * puce), et la part de son paquet qu'il se rend, apprise sur ses phases (`EnemyProfile.healFraction`) ; null pour un ennemi inconnu ou sans
+	 * puce de soin. Puces mémorisées par ennemi tant que ses puces connues et ses PT ne changent pas.
 	 */
 	healOf(enemy: Entity): EnemyHeal | null {
 		const profile = this.profiles.get(enemy.id)
 		if (profile === undefined) return null
 		const memo = this.healMemo(enemy.id, profile)
 		if (memo.list.length === 0) return null
-		return { chips: memo.list, tp: memo.tp, ready: memo.list.map((entry) => readyPhaseOf(entry.chip, enemy, profile)), fraction: 1 }
+		return {
+			chips: memo.list, tp: memo.tp, ready: memo.list.map((entry) => readyPhaseOf(entry.chip, enemy, profile)), fraction: healFraction(profile),
+			seen: profile.healPhases
+		}
 	}
 
 	/**

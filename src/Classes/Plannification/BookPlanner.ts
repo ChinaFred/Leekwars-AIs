@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 95
+// file version: 96
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -48,7 +48,7 @@ import { leapsOf } from "./BookLeap.js"
 
 /**
  * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
- * puce dès qu'elle est prête), avant plafond et × la part apprise ; `97.0 > 256.9 > 97.0`, `+v` : vitalité.
+ * puce dès qu'elle est prête), avant plafond et × la part apprise ; `58.1 > 154.1 > 58.1 x0.60 (0 phases)`, `+v` : vitalité.
  */
 function healPhasesText(heal: EnemyHeal, depth: number): string {
 	const parts: string[] = []
@@ -59,7 +59,7 @@ function healPhasesText(heal: EnemyHeal, depth: number): string {
 		parts.push(`${(fraction * packet.heal).toFixed(1)}${packet.vitality > 0 ? `+v${(fraction * packet.vitality).toFixed(1)}` : ""}`)
 		ready = readyAfter(heal, ready, k, packet.cast)
 	}
-	return parts.join(" > ")
+	return `${parts.join(" > ")} x${fraction.toFixed(2)} (${heal.seen ?? 0} phases)`
 }
 
 /**

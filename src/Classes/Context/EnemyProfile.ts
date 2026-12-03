@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -55,6 +55,37 @@ export function lossFraction(record: LossRecord | null, leeks: number): number {
 }
 
 /**
+ * A priori (fiche 149) de la part de son paquet de soin attendu (`HealModel.packetAt`, plafonné à ses PV manquants, vitalité comprise) qu'un
+ * ennemi se rend à sa phase. Mesuré sur J9 et J9.2 (de569fe, d4edf84 : 3 369 phases d'un soigneur après un tour de Kassbi ou de
+ * Poireautecteur ; soin réel lu dans `fight.json`, actions 103 et 104 de son tour) : Σ réel / Σ attendu = 0,604 (J9 0,682, J9.2 0,523).
+ */
+export const HEAL_CAST_SHARE = 0.6
+
+/**
+ * Poids de l'a priori, en phases observées. Validation croisée entre J9 et J9.2 (chaque version jugée avec l'a priori de l'autre, part apprise
+ * au fil du combat sur les lancers repérés par leur recharge, erreur quadratique du soin prévu par phase contre le réel) : J9.2 90,6 PV à 4
+ * phases (91,7 à 2, 91,0 à 8 ; ancien modèle 94,1), J9 53,4 (53,4 à 2, 53,9 à 8 ; ancien 62,2).
+ */
+export const HEAL_CAST_WEIGHT = 4
+
+/** Ce qu'un ennemi a fait de ses paquets de soin attendus (`EnemyProfile`, fiche 149) : phases observées, soin attendu et soin repéré. */
+export interface HealRecord {
+	readonly healPhases: number
+	readonly healExpected: number
+	readonly healCast: number
+}
+
+/**
+ * Part de son paquet de soin attendu qu'un ennemi se rend à une phase (fiche 149, `EnemyHeal.fraction`) : moyenne de l'a priori
+ * (`HEAL_CAST_SHARE`) et de ce qu'il a fait (Σ repéré / Σ attendu), pesés par `HEAL_CAST_WEIGHT` phases ; sans observation, l'a priori.
+ */
+export function healFraction(record: HealRecord | null): number {
+	if (record === null || record.healPhases === 0 || !(record.healExpected > 0)) return HEAL_CAST_SHARE
+	const seen = record.healCast / record.healExpected
+	return HEAL_CAST_SHARE + record.healPhases * (seen - HEAL_CAST_SHARE) / (HEAL_CAST_WEIGHT + record.healPhases)
+}
+
+/**
  * Cooldown suivi pour une puce à cooldown infini. Doc officielle de getCooldown :
  * « MAX_TURNS + 2 juste après l'usage » avec MAX_TURNS = 64. On suppose que `Chip.cooldown`
  * vaut -1 pour un cooldown infini (comme getChipCooldown) : non vérifié pour la propriété TS.
@@ -93,7 +124,7 @@ export interface ObservedItem<T extends Weapon | Chip> {
 }
 
 /** Ce que l'on sait d'un ennemi : instantané à l'identification, enrichi par EnemyMemory.update. */
-export class EnemyProfile extends EntityProfile implements LossRecord {
+export class EnemyProfile extends EntityProfile implements LossRecord, HealRecord {
 	readonly maxLife: number
 	/** Invocation (bulbe), lu une fois : cibles des effets qu'il se lance (`selfBoostOf`, `healModelOf`) et de ceux qui le comptent. */
 	readonly summoned: boolean
@@ -130,6 +161,15 @@ export class EnemyProfile extends EntityProfile implements LossRecord {
 	/** Mon exposition annoncée à ses coups sur ma case finale à la fin de mon tour `announcedTurn` (`EnemyMemory.endMyTurn`) ; 0 : aucune. */
 	announced = 0
 	announcedTurn = -1
+	/**
+	 * Soin appris (fiche 149, `EnemyMemory.observeHeal`) : ses phases observées après un de mes tours où un paquet était attendu ou repéré, le
+	 * soin attendu de ces paquets et celui des puces qu'il a lancées (repérées par leur recharge) ; `healAnnounced` : paquet attendu à la fin de
+	 * mon tour (`EnemyMemory.endMyTurn`), consommé au début du suivant.
+	 */
+	healPhases = 0
+	healExpected = 0
+	healCast = 0
+	healAnnounced: { readonly turn: number; readonly expected: number; readonly missing: number } | null = null
 	/** Photographie à la fin de mon dernier tour, consommée par la mise à jour suivante. */
 	afterMyTurn: EnemyAfterMyTurn | null = null
 	/** Distance de ma case à la sienne au début de mon tour `turn` (`EnemyMemory.update`) : dit si mon tour l'a pressé (`endMyTurn`). */

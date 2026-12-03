@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { careAt, careBaseOf, healAt } from "./ItemCare.js"
 import { allyBits, selfBits, selfLaunchFactor } from "./ItemReach.js"
 import { infoOf } from "./ShotPlan.js"
@@ -38,13 +38,14 @@ export interface HealChip {
 /**
  * Soin d'un ennemi à ses phases adverses (fiche 149, `EnemyMemory.healOf`) : ses puces de soin (`healChipsOf`, soin par PT décroissant), ses PT du
  * prochain tour (`tp`, infini : inconnus), la première phase où chaque puce est prête (`ready`, 0 : sa prochaine phase ; `ThreatInputs.readyPhaseOf`)
- * et la part du paquet attendu qu'il se rend (`fraction`).
+ * et la part du paquet attendu qu'il se rend (`fraction`, apprise sur `seen` phases observées : `EnemyProfile.healFraction`).
  */
 export interface EnemyHeal {
 	readonly chips: readonly HealChip[]
 	readonly tp: number
 	readonly ready: readonly number[]
 	readonly fraction: number
+	readonly seen?: number
 }
 
 /** Paquet d'une phase (`packetAt`) : soin et vitalité des puces lancées, PT qu'elles prennent, puces lancées (bits de `EnemyHeal.chips`). */
