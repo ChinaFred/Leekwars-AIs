@@ -1,0 +1,1242 @@
+{
+ "17875": {
+  "1": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : locale (non déployée)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified GerudoPoireau (#1) lvl 116, 1105 HP, 2 weapons, 8 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:51 (5 MP), enemy#1:41 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 51/51 cells, danger max 0.0 min 0.0, safest (-5,6), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1302, reachable 13777, threat 37112"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 13441 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 61928, beam 3068001 (units are not ops), levels 1:1n/294644 (cand 167491, retreat 279, support 5518, rest 121356, LoS 0) 2:5n/669695 (cand 336199, retreat 142878, support 105815, rest 84803, LoS 7) 3:5n/2094333 (cand 551841, retreat 183858, support 1285131, rest 73503, LoS 51), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 635.1: [408>408 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [323>323 spark+stalactite boost:protein dmg 477.4 heal 0.0 danger 152 s 420.5] [270>270 b_laser+iceberg dmg 693.9 heal 0.0 danger 127.3 s 941.4 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 635.1: [408>408 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [323>323 magnum+stalactite dmg 515.5 heal 0.0 danger 152 s 458.6] [270>270 b_laser+iceberg dmg 655.8 heal 0.0 danger 127.3 s 884.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 635.1: [408>408 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [323>323 magnum+stalactite dmg 603.7 heal 0.0 danger 152 s 546.8] [270>270 b_laser+iceberg dmg 567.6 heal 0.0 danger 127.3 s 752.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 623.3: [408>408 - dmg 0.0 heal 0.0 danger 0 s 6.3] [323>323 spark+stalactite boost:protein dmg 477.4 heal 0.0 danger 152 s 400.9] [270>270 b_laser+iceberg dmg 693.9 heal 0.0 danger 127.3 s 941.4 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 623.3: [408>408 - boost:protein dmg 0.0 heal 0.0 danger 0 s 6.3] [323>323 magnum+stalactite dmg 603.7 heal 0.0 danger 152 s 527.2] [270>270 b_laser+iceberg dmg 567.6 heal 0.0 danger 127.3 s 752.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [408>408 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 408: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3137925, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-10}},\"origin\":{\"x\":-5,\"y\":6},\"shotCell\":{\"x\":0,\"y\":6},\"destination\":{\"x\":0,\"y\":6},\"tp\":{\"available\":13,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":635.1209716000001,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":6},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":6},\"mpCost\":5}}"
+   ]
+  ],
+  "2": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":0,\"y\":6},\"tp\":13,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "5": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 10 → 9, result true) source plan: first weapon of the best sequence over 2 later turn(s)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 4/13 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; helmet:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Salutations!\""
+   ]
+  ],
+  "6": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "7": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3229510/20000000 (16.1%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15779480/320000000 (4.9%)"
+   ]
+  ],
+  "28": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau observed: destroyer, wall, helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#2) lvl 48, 146 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (5 MP), enemy#1:32 (5 MP), enemy#2:18 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 108.0 min 0.0, safest (0,6), 2 armed enemies, 10 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3755, reachable 13627, threat 51242"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 323: predicted 152.0, actual 108.0, error -44.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: GerudoPoireau #1 15/4 > 15/4 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 10347 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 27412, beam 2380575 (units are not ops), levels 1:1n/313259 (cand 135121, retreat 279, support 2209, rest 175650, LoS 0) 2:6n/743226 (cand 375618, retreat 137661, support 132470, rest 97477, LoS 15) 3:5n/1313672 (cand 434708, retreat 89730, support 722042, rest 67192, LoS 23), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 386.2: [323>323 - dmg 0.0 heal 0.0 danger 108 s 2.2] [273>273 spark+iceberg* boost:protein dmg 447.8 heal 0.0 danger 198 s 348.2] [293>293 magnum+stalactite dmg 603.7 heal 0.0 danger 198 s 437.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 352.6: [323>323 - dmg 0.0 heal 0.0 danger 108 s 2.2] [273>273 iceberg* boost:protein support:bandage dmg 391.9 heal 0.0 danger 198 s 292.2] [293>293 magnum+stalactite dmg 603.7 heal 0.0 danger 198 s 437.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 349.1: [323>323 - dmg 0.0 heal 0.0 danger 108 s 2.2] [273>273 spark+spark+iceberg* dmg 423.6 heal 0.0 danger 198 s 323.9] [293>293 spark+stalactite boost:protein dmg 477.4 heal 0.0 danger 198 s 311.4] beyond 27.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 347.5: [323>323 - dmg 0.0 heal 0.0 danger 108 s 2.2] [273>273 spark+iceberg* boost:protein dmg 447.8 heal 0.0 danger 198 s 348.2] [293>293 spark+stalactite support:helmet dmg 477.4 heal 0.0 danger 198 s 340.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 343.4: [323>323 - dmg 0.0 heal 0.0 danger 108 s 2.2] [273>273 iceberg* support:armor dmg 332.4 heal 0.0 danger 198 s 281.8] [293>293 spark+stalactite boost:protein dmg 477.4 heal 0.0 danger 198 s 360.5] beyond 27.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [323>323 - dmg 0.0 heal 0.0 danger 108 s 2.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 323: GerudoPoireau #1 leek 108.0; danger 108.0, exposed 8.0, loss 4.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2416667, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-9}},\"origin\":{\"x\":0,\"y\":6},\"shotCell\":{\"x\":0,\"y\":1},\"destination\":{\"x\":0,\"y\":1},\"tp\":{\"available\":13,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":13},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":108,\"score\":386.1974600000001,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":6},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":1},\"mpCost\":5}}"
+   ]
+  ],
+  "29": [
+   [
+    0,
+    1,
+    "[History] T2 TP 0/13 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2500134/20000000 (12.5%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15925512/320000000 (5.0%)"
+   ]
+  ],
+  "43": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 0.5"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); GerudoPoireau #1 announced 8.0 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:51 (5 MP), enemy#1:37 (5 MP), enemy#2:19 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 51/51 cells, danger max 258.8 min 0.0, safest (0,4), 2 armed enemies, 124 pairs, 101 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3591, reachable 15475, threat 136820"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 273: predicted 198.0, actual 258.8, error +60.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: GerudoPoireau #1 21/4 > 21/0 > 15/4.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7926 work units, 10 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28925, beam 1789056 (units are not ops), levels 1:1n/332019 (cand 131493, retreat 10170, support 5306, rest 185050, LoS 9) 2:5n/515160 (cand 335096, retreat 71976, support 37351, rest 70737, LoS 3) 3:5n/932969 (cand 327387, retreat 70793, support 458731, rest 76058, LoS 3), tables 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 230.0: [306>374 spark+spark+spark boost:protein dmg 149.9 heal 0.0 danger 0 s 149.9] [358>392 spark+spark+spark+spark dmg 211.7 heal 0.0 danger 162 s 80.1] [375>428 spark+spark+spark+spark dmg 181.1 heal 0.0 danger 86.4 s 80.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 224.9: [306>374 spark+spark+spark boost:protein dmg 149.9 heal 0.0 danger 0 s 149.9] [358>392 spark+spark+spark support:helmet dmg 158.8 heal 0.0 danger 162 s 50.8] [375>428 spark+spark+spark+spark dmg 181.1 heal 0.0 danger 86.4 s 111.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 224.4: [306>374 spark+spark+spark boost:protein dmg 149.9 heal 0.0 danger 0 s 149.9] [358>392 spark+spark+spark+spark dmg 211.7 heal 0.0 danger 162 s 80.1] [375>428 spark+spark+spark support:helmet dmg 135.8 heal 0.0 danger 86.4 s 66.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 223.2: [306>374 spark+spark+spark+spark dmg 158.4 heal 0.0 danger 0 s 158.4] [358>392 spark+spark+spark boost:protein dmg 158.8 heal 0.0 danger 162 s 27.2] [375>428 spark+spark+spark+spark dmg 222.4 heal 0.0 danger 86.4 s 121.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 220.6: [306>374 spark+spark+spark+spark dmg 158.4 heal 0.0 danger 0 s 158.4] [358>392 spark+spark+spark support:helmet dmg 126.4 heal 0.0 danger 162 s 18.4] [375>428 spark+spark+spark boost:protein dmg 166.8 heal 0.0 danger 86.4 s 97.1] beyond 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [306>374 spark+spark+spark+spark dmg 158.4 heal 0.0 danger 0 s 158.4] reason: chain total 223.2 < 230.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [306>374 spark+spark+spark boost:protein dmg 149.9 heal 0.0 danger 0 s 149.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 374: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1828698, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-9}},\"origin\":{\"x\":0,\"y\":1},\"shotCell\":{\"x\":0,\"y\":0},\"destination\":{\"x\":0,\"y\":4},\"tp\":{\"available\":13,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":1,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":149.8896,\"danger\":0,\"score\":229.98489177600007,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":1},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":0},\"mpCost\":1}}"
+   ]
+  ],
+  "44": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":0,\"y\":0},\"tp\":13,\"mp\":4,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "46": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":0},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":0},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "50": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":0},\"tp\":4,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":0,\"y\":0},\"tp\":1,\"mp\":4,\"details\":{\"to\":{\"x\":0,\"y\":4},\"mpCost\":4}}"
+   ]
+  ],
+  "53": [
+   [
+    0,
+    1,
+    "[History] T3 TP 12/13 MP 5/5 dealt 170 taken 0 passive 0 | move:1:-; protein:1:-; spark:1:57; spark:1:41; spark:1:72; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "54": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2017562/20000000 (10.1%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 16078880/320000000 (5.0%)"
+   ]
+  ],
+  "66": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau stance mixed over 3 turns (attack 0, approach 1 / flee 0, heal 1, shield 1), advance 0.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:44 (5 MP), enemy#1:38 (5 MP), enemy#2:21 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 44/44 cells, danger max 231.0 min 0.0, safest (0,4), 2 armed enemies, 44 pairs, 24 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2663, reachable 14800, threat 97194"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 392: predicted 162.0, actual 91.2, error -70.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: GerudoPoireau #1 21/0 > 15/4.5 > 21.2/4.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 10285 work units, 13 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28010, beam 2706435 (units are not ops), levels 1:1n/159332 (cand 100377, retreat 2255, support 7429, rest 49271, LoS 1) 2:6n/1228403 (cand 401989, retreat 117551, support 626860, rest 82003, LoS 15) 3:5n/1308463 (cand 377192, retreat 105137, support 757673, rest 68461, LoS 9), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 403.4: [324>324 spark+spark+spark support:helmet dmg 162.0 heal 0.0 danger 132.24 s 146.9] [272>236 magnum+magnum dmg 296.5 heal 0.0 danger 68.39999999999999 s 226.2] [272>236 magnum+magnum boost:protein dmg 339.9 heal 0.0 danger 68.39999999999999 s 246.1] beyond 22.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 403.4: [324>324 spark+spark+spark support:helmet dmg 162.0 heal 0.0 danger 132.24 s 146.9] [272>236 magnum+magnum support:bandage dmg 296.5 heal 0.0 danger 68.39999999999999 s 226.2] [272>236 magnum+magnum boost:protein dmg 339.9 heal 0.0 danger 68.39999999999999 s 246.1] beyond 22.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 401.0: [324>324 spark+spark+spark+spark dmg 216.0 heal 0.0 danger 132.24 s 158.6] [272>236 magnum+magnum dmg 296.5 heal 0.0 danger 68.39999999999999 s 202.7] [272>236 magnum+magnum boost:protein dmg 339.9 heal 0.0 danger 68.39999999999999 s 246.1] beyond 22.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 401.0: [324>324 spark+spark+spark+spark dmg 216.0 heal 0.0 danger 132.24 s 158.6] [272>236 magnum+magnum support:bandage dmg 296.5 heal 0.0 danger 68.39999999999999 s 202.7] [272>236 magnum+magnum boost:protein dmg 339.9 heal 0.0 danger 68.39999999999999 s 246.1] beyond 22.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 374.4: [324>324 spark+spark+spark support:helmet dmg 162.0 heal 0.0 danger 132.24 s 146.9] [272>236 magnum+magnum dmg 296.5 heal 0.0 danger 68.39999999999999 s 226.2] [272>236 magnum+magnum+spark dmg 323.1 heal 0.0 danger 68.39999999999999 s 229.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [324>324 spark+spark+spark+spark dmg 216.0 heal 0.0 danger 132.24 s 158.6] reason: chain total 401.0 < 403.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [324>324 spark+spark+spark support:helmet dmg 162.0 heal 0.0 danger 132.24 s 146.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 324: GerudoPoireau #1 leek 91.2, puny_bulb #2 summon 41.0; danger 132.2, exposed 34.7, loss 15.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2744243, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-9}},\"origin\":{\"x\":0,\"y\":4},\"shotCell\":{\"x\":1,\"y\":0},\"destination\":{\"x\":1,\"y\":0},\"tp\":{\"available\":13,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":162,\"danger\":132.24,\"score\":403.44080687310344,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":4},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":1,\"y\":0},\"mpCost\":5}}"
+   ]
+  ],
+  "67": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":0},\"tp\":13,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "69": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "71": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "73": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":4,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "75": [
+   [
+    0,
+    1,
+    "[History] T4 TP 12/13 MP 5/5 dealt 183 taken 0 passive 0 | move:5:-; helmet:1:-; spark:1:58; spark:1:62; spark:1:63"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a arraché du sol, mais jamais du combat.\""
+   ]
+  ],
+  "76": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2891106/20000000 (14.5%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 16137768/320000000 (5.0%)"
+   ]
+  ],
+  "97": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau stance defensive over 4 turns (attack 0, approach 1 / flee 0, heal 2, shield 2), advance 0.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 1.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); GerudoPoireau #1 announced 11.2 share 0.0 fraction 0.336, puny_bulb #2 announced 21.0 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (5 MP), enemy#1:40 (5 MP), enemy#2:23 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 262.7 min 109.8, safest (3,2), 2 armed enemies, 186 pairs, 170 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3842, reachable 15686, threat 182031"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 236: predicted 68.4, actual 262.7, error +194.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: GerudoPoireau #1 15/4 > 15/4 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 10753 work units, 14 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28080, beam 2075799 (units are not ops), levels 1:1n/308091 (cand 153827, retreat 17565, support 8839, rest 127860, LoS 12) 2:5n/1067440 (cand 456604, retreat 107667, support 440154, rest 63015, LoS 14) 3:5n/692914 (cand 187798, retreat 62999, support 417210, rest 24907, LoS 16), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 766.3: [272>273 magnum+magnum dmg 298.2 heal 0.0 danger 134.64000000000001 s 293.1] [239>239 stalactite+iceberg dmg 592.1 heal 0.0 danger 112.68 s 788.7 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 753.1: [272>273 magnum boost:ferocity dmg 166.3 heal 0.0 danger 134.64000000000001 s 161.2] [239>239 stalactite+iceberg dmg 724.0 heal 0.0 danger 112.68 s 986.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 585.1: [272>273 magnum+magnum dmg 298.2 heal 0.0 danger 134.64000000000001 s 293.1] [239>239 iceberg boost:protein support:bandage dmg 493.6 heal 0.0 danger 112.68 s 388.1] [239>149 stalactite support:drip dmg 164.8 heal 0.0 danger 87.84 s 147.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 585.1: [272>273 magnum+magnum dmg 298.2 heal 0.0 danger 134.64000000000001 s 293.1] [239>239 iceberg boost:protein support:bandage dmg 493.6 heal 0.0 danger 112.68 s 388.1] [149>149 spark+spark+spark support:bandage dmg 164.8 heal 0.0 danger 87.84 s 147.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 585.1: [272>273 magnum+magnum dmg 298.2 heal 0.0 danger 134.64000000000001 s 293.1] [239>239 iceberg boost:protein support:bandage dmg 493.6 heal 0.0 danger 112.68 s 388.1] [149>149 spark+spark+spark+spark dmg 164.8 heal 0.0 danger 87.84 s 147.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [272>273 magnum+magnum dmg 298.2 heal 0.0 danger 134.64000000000001 s 293.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 273: GerudoPoireau #1 leek 109.8, puny_bulb #2 summon 24.8; danger 134.6, exposed 14.6, loss 5.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2112957, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-9}},\"origin\":{\"x\":1,\"y\":0},\"shotCell\":{\"x\":0,\"y\":-2},\"destination\":{\"x\":1,\"y\":-3},\"tp\":{\"available\":13,\"planned\":11,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":298.224,\"danger\":134.64000000000001,\"score\":766.3281500353369,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":0},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":-2},\"mpCost\":3}}"
+   ]
+  ],
+  "98": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":0,\"y\":-2},\"tp\":13,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"tpCost\":1}}"
+   ]
+  ],
+  "99": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":0,\"y\":-2},\"tp\":12,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "101": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":0,\"y\":-2},\"tp\":7,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "103": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":0,\"y\":-2},\"tp\":2,\"mp\":2,\"details\":{\"to\":{\"x\":1,\"y\":-3},\"mpCost\":2}}"
+   ]
+  ],
+  "104": [
+   [
+    0,
+    1,
+    "[History] T5 TP 11/13 MP 5/5 dealt 345 taken 0 passive 0 | move:3:-; equip:true:-; magnum:1:176; magnum:1:169; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je n'ai pas grandi pour finir dans une soupe.\""
+   ]
+  ],
+  "105": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Ma seule marmite, c'est l'arène.\""
+   ]
+  ],
+  "106": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2338759/20000000 (11.7%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 16312648/320000000 (5.1%)"
+   ]
+  ],
+  "128": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau stance defensive over 5 turns (attack 0, approach 1 / flee 0, heal 3, shield 2), advance 0.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 4 turns (attack 0, approach 3 / flee 0, heal 0, shield 2), advance 0.5"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#3) lvl 48, 146 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 18 HP (old poison 0); GerudoPoireau #1 announced 9.8 share 12.0 fraction 0.415, puny_bulb #2 announced 4.8 share 6.0 fraction 0.484"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:49 (5 MP), enemy#1:32 (5 MP), enemy#2:19 (3 MP), enemy#3:17 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 49/49 cells, danger max 303.2 min 141.8, safest (1,-3), 3 armed enemies, 349 pairs, 333 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6749, reachable 17195, threat 259340"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 239: predicted 112.7, actual 303.2, error +190.5 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP, puny_bulb #2 35.2 for 2.0 TP, puny_bulb #3 35.2 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: GerudoPoireau #1 15/4 > 0/0 > 15/4.5, puny_bulb #2 21/0 > 21/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 22656 work units, 14 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 31370, beam 6819255 (units are not ops), levels 1:1n/2026025 (cand 1186220, retreat 147830, support 298906, rest 393069, LoS 117) 2:5n/4789077 (cand 1591865, retreat 546704, support 2496638, rest 153870, LoS 84), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 605.3: [275>275 magnum>#3 puis stalactite>#1 support:bandage dmg 461.7 heal 17.0 danger 278.34 s 426.0] [275>273 magnum+magnum support:bandage dmg 265.6 heal 0.0 danger 118.44 s 298.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 605.3: [275>275 magnum>#3 puis stalactite>#1 support:bandage dmg 461.7 heal 17.0 danger 278.34 s 426.0] [275>273 magnum+magnum+spark dmg 265.6 heal 0.0 danger 118.44 s 298.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 605.3: [275>275 magnum>#3 puis stalactite>#1 support:bandage dmg 461.7 heal 17.0 danger 278.34 s 426.0] [275>273 magnum+magnum boost:protein dmg 265.6 heal 0.0 danger 118.44 s 298.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 605.3: [275>275 magnum>#3 puis stalactite>#1 support:bandage dmg 461.7 heal 17.0 danger 278.34 s 426.0] [188>188 sword+spark support:bandage dmg 265.6 heal 0.0 danger 239.33999999999997 s 298.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 605.3: [275>275 magnum>#3 puis stalactite>#1 support:bandage dmg 461.7 heal 17.0 danger 278.34 s 426.0] [188>188 sword boost:protein support:bandage dmg 265.6 heal 0.0 danger 239.33999999999997 s 298.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [275>275 magnum+stalactite support:bandage dmg 464.9 heal 17.0 danger 303.17999999999995 s 343.6] reason: not kept in the beam (step score 343.6; chosen: step score 426.0, chain total 605.3)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [275>275 magnum>#3 puis stalactite>#1 support:bandage dmg 461.7 heal 17.0 danger 278.34 s 426.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 275: GerudoPoireau #1 leek 253.5, puny_bulb #2 summon 24.8, puny_bulb #3 summon 24.8; danger 278.3, exposed 278.3, loss 117.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 6865175, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"follow-up\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-7}},\"origin\":{\"x\":1,\"y\":-3},\"shotCell\":{\"x\":3,\"y\":-5},\"destination\":{\"x\":3,\"y\":-5},\"tp\":{\"available\":13,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"followUp\":{\"target\":{\"id\":1,\"position\":{\"x\":1,\"y\":-9}},\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"weaponSegments\":[],\"usefulDamage\":315.74879999999996},\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":461.74879999999996,\"danger\":278.34,\"score\":605.3025400056206,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":-3},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":3,\"y\":-5},\"mpCost\":4}}"
+   ]
+  ],
+  "129": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":-5},\"tp\":13,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":0,\"tpCost\":2}}"
+   ]
+  ],
+  "131": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":-5},\"tp\":11,\"mp\":1,\"details\":{\"weapon\":\"magnum\",\"target\":3,\"shot\":1,\"atMost\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "135": [
+   [
+    0,
+    1,
+    "[Tactical] follow-up: #3 dead, actions on #1"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"follow-up chip\",\"from\":{\"x\":3,\"y\":-5},\"tp\":6,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "137": [
+   [
+    0,
+    1,
+    "[History] T6 TP 13/13 MP 4/5 dealt 462 taken 18 passive 0 | move:4:-; bandage:1:-; magnum:1:146; stalactite:1:316"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 7176860/20000000 (35.9%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 16816984/320000000 (5.3%)"
+   ]
+  ],
+  "164": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau observed: sword"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GerudoPoireau stance defensive over 5 turns (attack 1, approach 1 / flee 0, heal 4, shield 1), advance 2.5"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 2), advance -0.5"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 125 HP (old poison 0); GerudoPoireau #1 announced 253.5 share 113.8 fraction 0.406, puny_bulb #2 announced 24.8 share 11.2 fraction 0.476"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:33 (5 MP), enemy#1:34 (5 MP), enemy#2:20 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 33/33 cells, danger max 250.0 min 209.0, safest (6,-3), 2 armed enemies, 94 pairs, 110 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3734, reachable 12571, threat 156883"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 273: predicted 118.4, actual 250.0, error +131.6 (chests in both; enemies the chain kills by then: #1 #2 #3)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: GerudoPoireau #1 66.3 for 2.0 TP, puny_bulb #2 35.2 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: GerudoPoireau #1 0/16 > 15/20.5 > 15/4.5, puny_bulb #2 21/0 > 0/0 > 21.2/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 4541 work units, 15 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28022, beam 1022960 (units are not ops), levels 1:1n/1021160 (cand 359551, retreat 46306, support 447592, rest 167711, LoS 63), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 378.8: [309>363 b_laser+iceberg dmg 250.0 heal 7.5 danger 209 s 378.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 378.8: [309>363 spark+iceberg boost:protein dmg 250.0 heal 7.5 danger 209 s 378.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 378.8: [360>360 b_laser+b_laser dmg 250.0 heal 7.5 danger 209 s 378.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 378.8: [275>363 sword+sword dmg 250.0 heal 7.5 danger 209 s 378.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 422.6: [309>363 iceberg support:bandage+cure dmg 250.0 heal 95.3 danger 209 s 422.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [241>241 b_laser>#2 puis sword>#1 dmg 389.0 heal 11.7 danger 209 s 382.9] reason: the chosen turn wins the fight; not kept in the beam (step score 382.9; chosen: step score 378.8, chain total 378.8)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [309>363 b_laser+iceberg dmg 250.0 heal 7.5 danger 209 s 378.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 363: GerudoPoireau #1 leek 209.0; danger 209.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1060569, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":-6}},\"origin\":{\"x\":3,\"y\":-5},\"shotCell\":{\"x\":3,\"y\":-3},\"destination\":{\"x\":6,\"y\":-3},\"tp\":{\"available\":13,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":2,\"after\":3},\"weapon\":{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":1,\"shots\":1}],\"chips\":[{\"name\":\"iceberg\",\"cost\":7}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":250,\"danger\":209,\"score\":378.75,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":-5},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":3,\"y\":-3},\"mpCost\":2}}"
+   ]
+  ],
+  "165": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":3,\"y\":-3},\"tp\":13,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"tpCost\":1}}"
+   ]
+  ],
+  "166": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":-3},\"tp\":12,\"mp\":3,\"details\":{\"chip\":\"iceberg\",\"target\":1,\"tpCost\":7}}"
+   ]
+  ],
+  "173": [
+   [
+    0,
+    1,
+    "[Tactical] execution: weapon/target unavailable"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":-3},\"tp\":5,\"mp\":3,\"details\":{\"to\":{\"x\":6,\"y\":-3},\"mpCost\":3}}"
+   ]
+  ],
+  "174": [
+   [
+    0,
+    1,
+    "[History] T7 TP 8/13 MP 5/5 dealt 250 taken 125 passive 0 | move:2:-; equip:true:-; iceberg:1:250; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai affûté mes feuilles comme des lames.\""
+   ]
+  ],
+  "175": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc encaisse les coups sans broncher.\""
+   ]
+  ],
+  "176": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1254517/20000000 (6.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 16750432/320000000 (5.2%)"
+   ]
+  ]
+ }
+}

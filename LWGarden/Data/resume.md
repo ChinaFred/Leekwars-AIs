@@ -2,16 +2,57 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## d4edf84 — fix(budget): garde de temps à 4 M, version J9.2
+Compte Kassbinette, publié le 2026-12-03T16:52:06Z.
+Stratégie : depuis 8cac5dc : garde de temps OPS_BUDGET.TIME_GUARD 3 M -> 4 M par exécution (premier tour d'un contexte : 2,3 M inchangé) : livre à 3 666 667, carte de danger à 2,4 M ; 3,4 s au pire rythme mesuré en J9 (0,85 µs/op), aucune coupure de J9 sous 4,7 M ; rejeu modélisé de J9 : profondeur 3 GrosPoivreau 24 % -> 35 % des tours, Kassbi 47 % -> 61 %. Journal : toute coupure écrit une ligne rouge en clair « COUPURE [origine] : raison — N opérations utilisées sur M permises[, limitées à G par la garde de temps] ; détail » avant la ligne technique SEARCH CUT ; un tour coupé par le jeu (5 s) : « COUPURE [jeu] : … » au tour suivant.
+Combats : 39 — 22 victoires, 9 défaites, 8 nuls (56 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek : 1 combats — 0 victoires, 0 défaites, 1 nuls (0 % de victoires).
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 6 combats — 6 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- GrosPoivreau : 8 combats — 6 victoires, 2 défaites, 0 nuls (75 % de victoires).
+- Kassbi : 17 combats — 7 victoires, 5 défaites, 5 nuls (41 % de victoires).
+- Kassbi + Poireautecteur : 5 combats — 1 victoires, 2 défaites, 2 nuls (20 % de victoires).
+- PsyKeDiLeek : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 100 % (combat 55324901), médiane des pics 52 %.
+Ressources : 2881 tours joués, 976 sans aucune action payante (34 %), 35 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 37 % inutilisés sur 13869 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55324862 (70/111, victoire), 55324864 (67/107, défaite), 55324930 (180/321, nul), 55324910 (146/288, nul), 55324872 (20/42, victoire).
+
+Défaites :
+- 55324864 : 29 tours · vs PIOUUPIOUU · pic ops 22 %
+- 55324870 : 5 tours · vs Wolfen · pic ops 19 %
+- 55324898 : 28 tours · vs Humble, MoneyTrees · pic ops 94 %
+- 55324899 : 22 tours · vs Glavio, Molard · pic ops 95 %
+- 55324908 : 55 tours · vs Radio · pic ops 53 %
+- 55324909 : 11 tours · vs LeekBaume · pic ops 53 %
+- 55324915 : 16 tours · vs Radio · pic ops 52 %
+- 55324918 : 14 tours · vs LeekBaume · pic ops 53 %
+- 55324925 : 15 tours · vs KrazyKlick · pic ops 51 %
+
+## 8cac5dc — fix(budget): garde de temps par tour, loin des 5 s du moteur
+Compte Kassbinette, publié le 2026-12-03T16:34:50Z.
+Stratégie : garde de 3 M d'opérations par exécution (poireau depuis 0, bulbe depuis son entrée), 2,3 M à la première exécution d'un contexte (tour 1 ou module rechargé), quel que soit le maximum : livre à garde - max(100 000, garde / 12), carte de danger à 0,6 x garde, searchGlobalCap() (repli gelé compris, sans changement de son code) à la garde. Pire rythme mesuré en J9 : 0,85 µs par opération hors code froid (55262043 T11, déduit), 1,07 à froid (55223142 T1) : 2,5 s au plus. Effet (rejeu modélisé des tours de J9) : profondeur 3 chez GrosPoivreau 181 -> 55 tours sur 233, chez Kassbi 452 -> 276 sur 593 ; plus gros tour 17,0 M -> 3,05 M (GrosPoivreau), 6,37 M -> 2,81 M (Kassbi) ; 55238171 T1 6,27 M -> 2,13 M. Hors jeu (banc de décisions), aucune décision ne change : J8 0 tour sur 186, J9 0 tour sur 1 011. Journal : lignes [Guard] avant la recherche et après chaque niveau (essentielles au tour d'un poireau), et au début d'un tour qui recharge le module.
+Combats : 1 — 1 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 13 % (combat 55324438), médiane des pics 13 %.
+Ressources : 6 tours joués, 1 sans aucune action payante (17 %), 17 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 35 % inutilisés sur 60 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55324438 (1/6, victoire).
+
 ## 307c08c — feat(psykedeleek): armure favorisée, surtout celle du chef
 Compte Kassbinette, publié le 2026-12-03T14:36:17Z.
 Stratégie : allyHeal accessoire 0,5 -> prioritaire 2 pour Psykedeleek ; facteur leaderGuardFactor 1,5 sur la protection du chef élu ; autres IA : aucun changement de comportement.
-Combats : 1 — 1 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Combats : 4 — 4 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
 Par poireau :
 - AIcoleek + GrosPoivreau + PsyKeDiLeek : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
-Ops : pic maximal 54 % (combat 55319922), médiane des pics 54 %.
-Ressources : 43 tours joués, 10 sans aucune action payante (23 %), 41 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 55 % inutilisés sur 366 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55319922 (10/43, victoire).
+- GrosPoivreau : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi + Poireautecteur : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 94 % (combat 55323140), médiane des pics 52 %.
+Ressources : 98 tours joués, 14 sans aucune action payante (14 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 38 % inutilisés sur 776 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55322858 (2/7, victoire), 55319922 (10/43, victoire), 55323140 (2/40, victoire), 55322911 (0/8, victoire).
 
 ## de569fe — docs(equipe): armure de Psykedeleek à jour, version J9
 Compte Kassbi, publié le 2026-12-02T07:39:47Z.
@@ -692,20 +733,20 @@ Défaites :
 - 55026416 : 8 tours · vs Billloute · pic ops 54 %
 
 ## unknown-version — version inconnue
-Combats : 410 — 340 victoires, 46 défaites, 24 nuls (83 % de victoires), 0 sans logs.
+Combats : 419 — 349 victoires, 46 défaites, 24 nuls (83 % de victoires), 0 sans logs.
 Par poireau :
-- AIcoleek : 38 combats — 35 victoires, 3 défaites, 0 nuls (92 % de victoires).
+- AIcoleek : 39 combats — 36 victoires, 3 défaites, 0 nuls (92 % de victoires).
 - AIcoleek + GrosPoivreau + PsyKeDiLeek : 15 combats — 15 victoires, 0 défaites, 0 nuls (100 % de victoires).
 - Altan + EmeraldLeek3 + Grub + Jeez + Kassbi + Mironor + RootOfUnity + Seigen + SweetDude + Zombizou : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
-- GrosPoivreau : 61 combats — 53 victoires, 4 défaites, 4 nuls (87 % de victoires).
+- GrosPoivreau : 68 combats — 60 victoires, 4 défaites, 4 nuls (88 % de victoires).
 - Jeez + Kassbi + Matux + Peuwareau + PoirBio + RootOfUnity + SupDeSup + SweetDude + Zombizou : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 - Kassbi : 261 combats — 206 victoires, 35 défaites, 20 nuls (79 % de victoires).
 - Kassbi + Katarn + Zombizou + hypernavette + thepouaro : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
-- PsyKeDiLeek : 32 combats — 30 victoires, 2 défaites, 0 nuls (94 % de victoires).
+- PsyKeDiLeek : 33 combats — 31 victoires, 2 défaites, 0 nuls (94 % de victoires).
 Ops : pic maximal 98 % (combat 54942202), médiane des pics 32 %.
-Ressources : 4730 tours joués, 1604 sans aucune action payante (34 %), 49 % des PM inutilisés, 19 tours interrompus ou en erreur.
-PT (ligne [History]) : 46 % inutilisés sur 28235 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55166623 (64/64, nul), 55166630 (64/64, nul), 55166635 (8/8, défaite), 55166638 (12/12, défaite), 55166643 (21/21, défaite).
+Ressources : 4798 tours joués, 1633 sans aucune action payante (34 %), 49 % des PM inutilisés, 43 tours interrompus ou en erreur.
+PT (ligne [History]) : 46 % inutilisés sur 28696 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55127678 (24/24, victoire), 55166623 (64/64, nul), 55166630 (64/64, nul), 55166635 (8/8, défaite), 55166638 (12/12, défaite).
 
 Défaites :
 - 54981768 : 11 tours · vs Poireaufesseur · pic ops 13 %

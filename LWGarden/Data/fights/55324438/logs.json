@@ -1,0 +1,1179 @@
+{
+ "17875": {
+  "13": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 8cac5dc — Chaque tour s'arrête vers 3 millions d'opérations (2,3 au premier tour), loin de la limite de 5 secondes du jeu."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Alahel (#0) lvl 77, 528 HP, 2 weapons, 6 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel observed: armor"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#2) lvl 48, 114 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:67 (6 MP), enemy#0:28 (4 MP), enemy#2:14 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 67/67 cells, danger max 0.0 min 0.0, safest (7,-4), 2 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3870, reachable 15600, threat 43572"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Alahel #0 42.2 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Alahel #0 53/0 > 53/0 > 53/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 158821 ops, guard ceiling 2300000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 536297 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1486371 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 1857236 ops"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=1857439/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 7221 work units, 2 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 71891, beam 1699613 (units are not ops), levels 1:1n/377169 (cand 144229, retreat 3073, support 16658, rest 213209, LoS 0) 2:5n/948929 (cand 364005, retreat 140198, support 345432, rest 99294, LoS 20) 3:1n/368486 (cand 153715, retreat 92333, support 79040, rest 43398, LoS 28), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 169.2: [256>256 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [256>256 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 169.2: [256>256 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [256>256 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 169.2: [256>256 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [256>256 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 169.2: [256>256 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [256>256 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 169.2: [256>256 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [256>256 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [256>256 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 256: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1779892, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-3,\"y\":10}},\"origin\":{\"x\":7,\"y\":-4},\"shotCell\":{\"x\":1,\"y\":-4},\"destination\":{\"x\":1,\"y\":-4},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":169.2,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":1,\"y\":-4},\"mpCost\":6}}"
+   ]
+  ],
+  "14": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":-4},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "17": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 5 → 4, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [8..14] (distance 18, MP 6+4)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 6/10 MP 6/6 dealt 0 taken 0 passive 0 | move:6:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Par ici, mes amis.\""
+   ]
+  ],
+  "18": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "19": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1888091/20000000 (9.4%)"
+   ]
+  ],
+  "31": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel observed: protein"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:46 (6 MP), enemy#0:34 (4 MP), enemy#2:18 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 46/46 cells, danger max 553.3 min 0.0, safest (1,-4), 2 armed enemies, 35 pairs, 17 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3432, reachable 14100, threat 77355"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 256: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Alahel #0 42.2 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Alahel #0 53/0 > 53/0 > 53/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 132169 ops, guard ceiling 3000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 531640 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2270927 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 2555759 ops"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=2555961/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 10515 work units, 2 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 32273, beam 2424789 (units are not ops), levels 1:1n/399163 (cand 148557, retreat 21936, support 62366, rest 166304, LoS 15) 2:6n/1738323 (cand 694396, retreat 487804, support 362704, rest 193419, LoS 75) 3:1n/281355 (cand 159860, retreat 31414, support 48391, rest 41690, LoS 45), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 68.2: [256>256 - dmg 0.0 heal 0.0 danger 0 s 0.0] [273>328 rockfall* boost:protein dmg 99.3 heal 0.0 danger 0 s 94.3] beyond 11.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 68.2: [256>256 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0] [273>328 rockfall* boost:protein dmg 99.3 heal 0.0 danger 0 s 94.3] beyond 11.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 60.5: [256>256 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.0] [273>328 spark+rockfall* dmg 105.8 heal 0.0 danger 0 s 100.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 60.5: [256>256 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0] [273>328 spark+rockfall* dmg 105.8 heal 0.0 danger 0 s 100.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 56.6: [256>256 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.0] [273>328 rockfall* support:helmet dmg 99.3 heal 0.0 danger 0 s 94.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [288>288 rockfall* boost:protein dmg 150.0 heal 0.0 danger 553.285 s -1161.8] reason: lethal (danger 553.3 >= limit 520.0); no cell with a lower danger within 6 MP (farthest reached: 6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [256>256 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 256: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2466193, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":7}},\"origin\":{\"x\":1,\"y\":-4},\"shotCell\":{\"x\":1,\"y\":-4},\"destination\":{\"x\":1,\"y\":-4},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":68.232,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[History] T2 TP 0/10 MP 0/6 dealt 0 taken 0 passive 0 |"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "32": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "33": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2570254/20000000 (12.9%)"
+   ]
+  ],
+  "42": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:46 (6 MP), enemy#0:32 (4 MP), enemy#2:21 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 46/46 cells, danger max 448.1 min 0.0, safest (5,-4), 2 armed enemies, 56 pairs, 41 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3050, reachable 14000, threat 109718"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 328: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Alahel #0 42.2 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Alahel #0 53/0 > 53/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 164121 ops, guard ceiling 3000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 511992 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2015664 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 2400129 ops"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=2400331/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 9490 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 32343, beam 2237164 (units are not ops), levels 1:1n/347563 (cand 165717, retreat 44078, support 76305, rest 61463, LoS 32) 2:5n/1502723 (cand 675057, retreat 382454, support 335910, rest 109302, LoS 63) 3:1n/381880 (cand 220745, retreat 29396, support 89345, rest 42394, LoS 92), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 112.4: [255>327 rockfall* boost:protein dmg 150.0 heal 0.0 danger 162 s 66.0] [327>435 spark+rockfall* dmg 156.6 heal 0.0 danger 0 s 77.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 110.2: [273>328 rockfall* boost:protein dmg 99.3 heal 0.0 danger 0 s 94.3] [310>400 spark+rockfall* dmg 105.8 heal 0.0 danger 0 s 26.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 108.4: [255>327 rockfall* boost:protein dmg 150.0 heal 0.0 danger 162 s 66.0] [327>435 rockfall* support:helmet dmg 150.0 heal 0.0 danger 0 s 70.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 106.3: [273>328 rockfall* boost:protein dmg 99.3 heal 0.0 danger 0 s 94.3] [310>400 rockfall* support:helmet dmg 99.3 heal 0.0 danger 0 s 20.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 104.9: [273>328 rockfall* boost:protein dmg 99.3 heal 0.0 danger 0 s 94.3] [274>274 stalactite support:helmet dmg 254.9 heal 0.0 danger 346.875 s 17.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [272>272 stalactite boost:protein dmg 254.9 heal 0.0 danger 448.125 s 29.3] reason: not kept in the beam (step score 29.3; chosen: step score 66.0, chain total 112.4)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [255>327 rockfall* boost:protein dmg 150.0 heal 0.0 danger 162 s 66.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 327: Alahel #0 leek 162.0; danger 162.0, exposed 162.0, loss 81.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2278788, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-1,\"y\":4}},\"origin\":{\"x\":1,\"y\":-4},\"shotCell\":{\"x\":0,\"y\":-3},\"destination\":{\"x\":4,\"y\":-3},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":2,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-1,\"y\":3}}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":150.04000000000002,\"danger\":162,\"score\":112.37598054255322,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":0,\"y\":-3},\"mpCost\":2}}"
+   ]
+  ],
+  "43": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":0,\"y\":-3},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "45": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":-3},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"cell\":{\"x\":-1,\"y\":3},\"tpCost\":5}}"
+   ]
+  ],
+  "47": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":0,\"y\":-3},\"tp\":2,\"mp\":4,\"details\":{\"to\":{\"x\":4,\"y\":-3},\"mpCost\":4}}"
+   ]
+  ],
+  "48": [
+   [
+    1,
+    1,
+    "[History] T3 TP 8/10 MP 6/6 dealt 153 taken 0 passive 0 | move:2:-; protein:1:-; rockfall:1:153; move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "49": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "50": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2431729/20000000 (12.2%)"
+   ]
+  ],
+  "62": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Alahel #0 announced 162.0 share 0.0 fraction 0.403"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:68 (6 MP), enemy#0:38 (4 MP), enemy#2:24 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 68/68 cells, danger max 448.1 min 0.0, safest (10,-3), 2 armed enemies, 158 pairs, 122 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3677, reachable 18461, threat 236333"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 435: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Alahel #0 42.2 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Alahel #0 53/0 > 0/0 > 55.9/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 298279 ops, guard ceiling 3000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 672846 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2041675 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 2466417 ops"
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=2466619/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 10552 work units, 6 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 34801, beam 2169295 (units are not ops), levels 1:1n/374260 (cand 241753, retreat 34535, support 46325, rest 51647, LoS 74) 2:5n/1367932 (cand 775944, retreat 157432, support 316155, rest 118401, LoS 171) 3:1n/422211 (cand 210888, retreat 38384, support 133404, rest 39535, LoS 91), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 253.4: [309>399 stalactite support:helmet dmg 252.2 heal 0.0 danger 200.88000000000002 s 175.1] [399>507 spark+rockfall* dmg 209.8 heal 0.0 danger 0 s 130.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 253.4: [309>399 spark+stalactite dmg 258.5 heal 0.0 danger 200.88000000000002 s 175.1] [399>507 spark+rockfall* dmg 209.8 heal 0.0 danger 0 s 130.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 228.8: [309>399 stalactite support:helmet dmg 252.2 heal 0.0 danger 200.88000000000002 s 175.1] [382>472 spark+rockfall* dmg 168.7 heal 0.0 danger 0 s 89.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 228.7: [309>399 spark+stalactite dmg 258.5 heal 0.0 danger 200.88000000000002 s 175.1] [382>472 spark+rockfall* dmg 168.7 heal 0.0 danger 0 s 89.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 226.0: [309>399 stalactite support:helmet dmg 252.2 heal 0.0 danger 200.88000000000002 s 175.1] [399>507 rockfall* support:wall dmg 164.2 heal 0.0 danger 0 s 84.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [309>399 spark+stalactite dmg 258.5 heal 0.0 danger 200.88000000000002 s 175.1] reason: chain total 253.4 < 253.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [309>399 stalactite support:helmet dmg 252.2 heal 0.0 danger 200.88000000000002 s 175.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 399: Alahel #0 leek 200.9; danger 200.9, exposed 185.3, loss 74.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2212944, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":1,\"y\":2}},\"origin\":{\"x\":4,\"y\":-3},\"shotCell\":{\"x\":3,\"y\":-3},\"destination\":{\"x\":8,\"y\":-3},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":252.23000000000002,\"danger\":200.88000000000002,\"score\":253.400281828,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":3,\"y\":-3},\"mpCost\":1}}"
+   ]
+  ],
+  "63": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":-3},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "65": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":-3},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "67": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":-3},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":8,\"y\":-3},\"mpCost\":5}}"
+   ]
+  ],
+  "68": [
+   [
+    1,
+    1,
+    "[History] T4 TP 9/10 MP 6/6 dealt 257 taken 0 passive 0 | move:1:-; helmet:1:-; stalactite:1:257; move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "69": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2499626/20000000 (12.5%)"
+   ]
+  ],
+  "82": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel stance aggressive over 4 turns (attack 0, approach 4 / flee 0, heal 1, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 4 turns (attack 0, approach 4 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Alahel #0 announced 184.9 share 0.0 fraction 0.336"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:65 (6 MP), enemy#0:37 (4 MP), enemy#2:20 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 65/65 cells, danger max 544.9 min 0.0, safest (14,-3), 2 armed enemies, 290 pairs, 205 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3820, reachable 16809, threat 376819"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 507: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Alahel #0 42.2 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Alahel #0 0/0 > 55.9/0 > 55.9/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 436913 ops, guard ceiling 3000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 758446 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1959649 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 2153441 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7888 work units, 6 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 34458, beam 1718195 (units are not ops), levels 1:1n/321225 (cand 195426, retreat 39506, support 33893, rest 52400, LoS 89) 2:5n/1200306 (cand 612489, retreat 169207, support 275604, rest 143006, LoS 206) 3:5n/191660 (cand 78570, retreat 21341, support 49247, rest 42502, LoS 23), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 320.9: [399>507 spark+rockfall* dmg 209.8 heal 0.0 danger 0 s 204.8] [436>436 rockfall* support:armoring dmg 95.5 heal 80.8 danger 421.80000000000007 s 193.6 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 320.9: [399>507 spark+rockfall* dmg 209.8 heal 0.0 danger 0 s 204.8] [400>400 rockfall support:armoring dmg 95.5 heal 80.8 danger 421.80000000000007 s 193.6 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 302.3: [381>451 spark+rockfall dmg 231.0 heal 0.0 danger 147.74400000000003 s 302.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 243.6: [381>451 rockfall support:wall dmg 205.2 heal 0.0 danger 147.74400000000003 s 163.3] [400>400 rockfall support:armoring dmg 100.1 heal 80.8 danger 421.80000000000007 s 200.4 won keep #0 0.38:25.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 186.4: [399>507 spark+rockfall* dmg 209.8 heal 0.0 danger 0 s 204.8] [576>612 - support:wall+armoring dmg 0.0 heal 80.8 danger 331.05600000000004 s 53.3] [594>594 - boost:protein support:cure+helmet dmg 0.0 heal 0.0 danger 421.80000000000007 s -125.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [381>451 spark+rockfall dmg 231.0 heal 0.0 danger 147.74400000000003 s 302.3] reason: chain total 302.3 < 320.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [399>507 spark+rockfall* dmg 209.8 heal 0.0 danger 0 s 204.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 507: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1761508, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":2,\"y\":-1}},\"origin\":{\"x\":8,\"y\":-3},\"shotCell\":{\"x\":8,\"y\":-3},\"destination\":{\"x\":14,\"y\":-3},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":0,\"after\":6},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":2,\"y\":-2}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":209.76000000000002,\"danger\":0,\"score\":320.89599999999996,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":8,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "84": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":8,\"y\":-3},\"tp\":7,\"mp\":6,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"cell\":{\"x\":2,\"y\":-2},\"tpCost\":5}}"
+   ]
+  ],
+  "86": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":8,\"y\":-3},\"tp\":2,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":-3},\"mpCost\":6}}"
+   ]
+  ],
+  "87": [
+   [
+    1,
+    1,
+    "[History] T5 TP 8/10 MP 6/6 dealt 210 taken 0 passive 0 | spark:1:47; rockfall:1:163; move:6:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma respiration sent le fût de chêne et le coup de poing mal placé.\""
+   ]
+  ],
+  "88": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai déjà mis KO un tonneau de cidre rien qu'en le regardant de travers.\""
+   ]
+  ],
+  "89": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2188634/20000000 (10.9%)"
+   ]
+  ],
+  "103": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Alahel stance mixed over 5 turns (attack 0, approach 5 / flee 0, heal 2, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:41 (6 MP), enemy#0:32 (4 MP), enemy#2:23 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 41/41 cells, danger max 448.1 min 0.0, safest (17,0), 2 armed enemies, 184 pairs, 276 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3224, reachable 13535, threat 234785"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 436: predicted 421.8, actual 448.1, error +26.3 (chests in both; enemies the chain kills by then: #0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Alahel #0 42.2 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Alahel #0 53/0 > 53/0 > 53/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 288436 ops, guard ceiling 3000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 649668 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1902 work units, 6 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31805, beam 363437 (units are not ops), levels 1:1n/360924 (cand 185761, retreat 35300, support 71912, rest 67951, LoS 108), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 142.5: [400>400 rockfall boost:protein dmg 95.0 heal 0.0 danger 448.125 s 142.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 142.5: [400>400 spark+rockfall dmg 95.0 heal 0.0 danger 448.125 s 142.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 304.2: [400>400 rockfall support:armoring dmg 95.0 heal 80.8 danger 448.125 s 304.2 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 142.5: [436>436 rockfall* boost:protein dmg 95.0 heal 0.0 danger 448.125 s 142.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 142.5: [436>436 spark+rockfall* dmg 95.0 heal 0.0 danger 448.125 s 142.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [400>400 rockfall boost:protein dmg 95.0 heal 0.0 danger 448.125 s 142.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 400: Alahel #0 leek 448.1; danger 448.1, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 402331, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":6,\"y\":-1}},\"origin\":{\"x\":14,\"y\":-3},\"shotCell\":{\"x\":9,\"y\":-4},\"destination\":{\"x\":9,\"y\":-4},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":95,\"danger\":448.125,\"score\":142.5,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":14,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":9,\"y\":-4},\"mpCost\":6}}"
+   ]
+  ],
+  "104": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":9,\"y\":-4},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "106": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":9,\"y\":-4},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "112": [
+   [
+    1,
+    1,
+    "[History] T6 TP 8/10 MP 6/6 dealt 95 taken 0 passive 0 | move:6:-; protein:1:-; rockfall:1:95"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Le soir, je tourne dans l'arène comme une toupie bourrée.\""
+   ]
+  ],
+  "113": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mes feuilles titubent, mais mon crochet du gauche tape toujours juste.\""
+   ]
+  ],
+  "114": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 678873/20000000 (3.4%)"
+   ]
+  ]
+ }
+}
