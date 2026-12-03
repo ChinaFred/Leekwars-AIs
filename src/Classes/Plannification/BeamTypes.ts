@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EnemyHeal } from "../Context/HealModel.js"
@@ -148,7 +148,7 @@ export interface SimState {
 	/** Poison des phases adverses déjà simulées qui tombe aux tours suivants (`nextPoison`) ; absent : aucun. */
 	readonly poison?: readonly PendingPoison[]
 	/**
-	 * Chance d'être encore en vie à cet état (fiche 132, ma vie a un prix : `BeamEnv.death`) : 1 − risque après le premier tour mortel de
+	 * Chance d'être encore en vie à cet état (fiche 132, ma vie a un prix : `BeamEnv.death`) : 1 − sa chance d'y mourir après le premier tour mortel de
 	 * l'enchaînement, qui a payé ma mort une fois ; elle pèse les tours suivants (`childOf`), qui ne la paient plus (`deathOf`). Absent : aucun
 	 * tour mortel avant (ou ma vie n'a pas de prix) : 1.
 	 */
@@ -258,9 +258,9 @@ export interface BeamEnv {
 	readonly catalog: Catalog
 	readonly objective: BookObjective
 	/**
-	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookEntities.ts`, `bulbLifeValue`) : un tour mortel coûte `deathCost(objective,
-	 * excès, death)` au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
-	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : `LETHAL_PENALTY` + excès à chaque tour mortel.
+	 * Ce que vaut ma vie quand je suis un bulbe (fiche 132, `BookEntities.ts`, `bulbLifeValue`) : un tour mortel coûte sa chance (`BULB_DEATH`) ×
+	 * cette valeur au PREMIER tour mortel de l'enchaînement seulement (`deathOf`) ; les tours suivants sont pesés par la chance d'être encore
+	 * en vie (`SimState.alive`, `childOf`). Absent (un poireau) : chance (`LEEK_DEATH`) × (`LETHAL_PENALTY` + excès) à chaque tour mortel.
 	 */
 	readonly death?: LifeValue
 	readonly budget: BookBudget
@@ -609,6 +609,8 @@ export interface TurnStep {
 	/** Étape gagnante du tour joué dont le jet minimal tue chaque cible (`minRollKills`) ; faux pour toute autre étape. */
 	readonly certain: boolean
 	readonly lethal: boolean
+	/** Étape mortelle : chance mesurée d'y mourir (`chanceOf`, fiche 150), au coût de mort et au journal (« mortel probable »). */
+	readonly death?: number
 	/** Limite létale appliquée (PV + soin, × acceptation du duel) : pour le journal. */
 	readonly limit: number
 	readonly score: number

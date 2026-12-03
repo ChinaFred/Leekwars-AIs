@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
-import { deathCost } from "./BookObjective.js"
+import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
 import type { CareStats } from "../Context/ItemCare.js"
 import type { Combo } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
@@ -451,12 +451,21 @@ export function maxLifeOf(env: BeamEnv, state: SimState): number {
 }
 
 /**
- * Coût de mort d'une étape mortelle depuis `state`, `excess` : ce que l'exposition dépasse ma limite létale. Sans prix de ma vie (un poireau) :
- * `deathCost` à chaque tour mortel. Ma vie a un prix (un bulbe, `BeamEnv.death`, fiche 132) : compté au premier tour mortel de l'enchaînement,
- * rien aux suivants (`SimState.alive` posé : ils sont déjà pesés par la chance d'être encore en vie).
+ * Chance de mourir sur une case mortelle de rapport `ratio` (borne de l'exposition / mes PV de fin de tour, sans l'acceptation du duel ;
+ * infini : mes tirs me tuent), courbe mesurée du poireau ou du bulbe (`BeamEnv.death`, fiche 150, `deathChance`).
  */
-export function deathOf(env: BeamEnv, state: SimState, excess: number): number {
-	return env.death === undefined ? deathCost(env.objective, excess) : state.alive === undefined ? deathCost(env.objective, excess, env.death) : 0
+export function chanceOf(env: BeamEnv, ratio: number): number {
+	return deathChance(ratio, env.death === undefined ? LEEK_DEATH : BULB_DEATH)
+}
+
+/**
+ * Coût de mort d'une étape mortelle depuis `state`, `excess` : ce que l'exposition dépasse ma limite létale ; `chance` : celle d'y mourir
+ * (`chanceOf`). Sans prix de ma vie (un poireau) : `deathCost` à chaque tour mortel. Ma vie a un prix (un bulbe, `BeamEnv.death`, fiche 132) :
+ * compté au premier tour mortel de l'enchaînement, rien aux suivants (`SimState.alive` posé : ils sont déjà pesés par la chance d'être encore en vie).
+ */
+export function deathOf(env: BeamEnv, state: SimState, excess: number, chance: number): number {
+	return env.death === undefined ? deathCost(env.objective, excess, chance)
+		: state.alive === undefined ? deathCost(env.objective, excess, chance, env.death) : 0
 }
 
 /** Boucliers de l'ennemi à mon tour simulé `k` (`BeamEnv.shieldAt` ; absente : lus sur l'entité, la même valeur à tous les tours). */

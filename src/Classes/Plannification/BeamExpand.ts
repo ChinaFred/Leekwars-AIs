@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -11,7 +11,7 @@ import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, careStatsOf, castsAny, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	blowOf, careStatsOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
 	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
@@ -503,7 +503,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							scratch.progress = progress
 							if (facts.regaining) { scratch.regained = read.regained; scratch.killed = read.killed }
 							scratch.ordered = read.ordered
-							score = env.objective.score(scratch) - (atLethal ? deathOf(env, state, cellExposed - (state.life + heal) * accept) : 0)
+							score = env.objective.score(scratch) -
+								(atLethal ? deathOf(env, state, cellExposed - (state.life + heal) * accept, chanceOf(env, cellExposed / (state.life + heal))) : 0)
 							if (charged) score -= collateral ??= env.collateral!(cell)
 							if (!shot) idleScore = score
 						} else score = idleScore
@@ -670,7 +671,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						followScratch.killed = followRead.killed!
 						if (facts.regaining) followScratch.regained = followRead.regained
 						followScratch.ordered = followRead.ordered
-						let score = env.objective.score(followScratch) - (atLethal ? deathOf(env, state, bare - (state.life + heal) * accept) : 0)
+						let score = env.objective.score(followScratch) -
+							(atLethal ? deathOf(env, state, bare - (state.life + heal) * accept, chanceOf(env, bare / (state.life + heal))) : 0)
 						if (charged && !won) score -= collateral ??= env.collateral!(cell)
 						if (played && !atLethal && followRead.damage > fleeing.lost) fleeing.lost = followRead.damage
 						probe.score = score; probe.danger = rankDanger; probe.tpUsed = tpUsed; probe.beforeMp = entry.cost; probe.seq = arrival

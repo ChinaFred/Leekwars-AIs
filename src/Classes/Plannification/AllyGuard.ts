@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { ShieldBuff } from "./BookCatalog.js"
-import { type BookObjective, type LifeValue, type TurnOutcome, deathCost } from "./BookObjective.js"
+import { BULB_DEATH, type BookObjective, type LifeValue, type TurnOutcome, deathChance, deathCost } from "./BookObjective.js"
 import { BULB_SURVIVAL } from "./BookSummonValue.js"
 import { BEAM_DEPTH } from "./BeamTypes.js"
 
@@ -18,7 +18,7 @@ import { BEAM_DEPTH } from "./BeamTypes.js"
  *   puis l'absolu retirés de CHAQUE coup, jamais consommés ; à la fraction apprise de sa case, fiche 116 ; au plus ses PV par phase, fiche 131),
  *   sommée sur les phases adverses que le bouclier couvre ; un gain de vie, les PV qu'il lui garde face au danger : min(vie gagnée, perte attendue
  *   des `BEAM_DEPTH` phases que le faisceau simule) ; le tout au poids du soin d'un allié (`allyHeal`) ;
- * - bulbe : sa seule valeur de survie (fiche 132, `deathCost` : ce qu'il vaut encore × le risque d'en mourir, au poids de survie de mon
+ * - bulbe : sa seule valeur de survie (fiche 132, `deathCost` : ce qu'il vaut encore × sa chance d'en mourir, `BULB_DEATH`, au poids de survie de mon
  *   objectif) sur chaque phase qu'elle rend sûre (borne de l'exposition sous ses boucliers sous sa vie, comme la létalité de mon tour), pesée par
  *   la chance qu'il vive encore (fiche 132) ;
  * - durée : un effet que je lance perd un tour au début de MON tour, il couvre les `turns` phases qui suivent ; ses boucliers actifs (`shields`)
@@ -173,13 +173,16 @@ export function guardCredit(
 			losses += kept
 			continue
 		}
-		if (boundExposure(danger.danger, absolute, Math.min(100, relative)) < facts.life) continue
+		const bare = boundExposure(danger.danger, absolute, Math.min(100, relative))
+		if (bare < facts.life) continue
 		// Phase mortelle sans la protection : sûre par la vie gagnée seule (elle ne tombe pas), ou par ses boucliers (tant que le lanceur vit).
-		const byLife = vitality > 0 && boundExposure(danger.danger, absolute, Math.min(100, relative)) < facts.life + vitality
+		const byLife = vitality > 0 && bare < facts.life + vitality
 		const byShield = covered && boundExposure(danger.danger, guardedAbsolute, Math.min(100, guardedRelative)) < facts.life + vitality
 		life ??= death()
-		avoided += alive * deathCost(objective, 0, life) * (byLife ? 1 : byShield ? survival : 0)
-		alive *= 1 - life.risk
+		// Chance mesurée qu'il en meure (fiche 150), sur sa borne sans la protection.
+		const chance = deathChance(bare / facts.life, BULB_DEATH)
+		avoided += alive * deathCost(objective, 0, chance, life) * (byLife ? 1 : byShield ? survival : 0)
+		alive *= 1 - chance
 	}
 	if (death !== undefined) return avoided
 	const kept = avoided + Math.min(vitality, losses)

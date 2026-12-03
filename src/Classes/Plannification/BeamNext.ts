@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -341,8 +341,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	}
 	const carriedBuffs = hobbled.length === 0 ? buffs : [...buffs, ...hobbled]
 	const debuff = debuffAt(env.debuffers, enemies, step.plan.k + 1)
-	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − risque ; une fois.
-	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - env.death.risk : undefined)
+	// Ma vie a un prix (fiche 132) : après le premier tour mortel de l'enchaînement, je ne suis plus en vie qu'à 1 − sa chance d'y mourir
+	// (`TurnStep.death`, fiche 150) ; une fois.
+	const alive = env.death === undefined ? undefined : state.alive ?? (step.lethal ? 1 - (step.death ?? 0) : undefined)
 	let life = Math.min(maxLife, Math.max(1, state.life + step.restored - (step.outcome.self ?? 0) + received - HIT_LOSS_FRACTION * (step.outcome.exposed + due)))
 	// Soin sur la durée de mes soutiens (`SimState.healing`, moteur `EffectHeal.applyStartTurn`) : un tick au début de mon prochain tour, après la
 	// phase adverse, plafonné à mes PV manquants ; le reste à venir passe à l'état suivant. Déjà crédité au lancer (`TurnOutcome.heal`).

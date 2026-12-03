@@ -170,7 +170,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
      n'est consommé, seule la durée les fait tomber), retirés de chaque coup des plans retenus par la carte (`EnemyThreat.hits`,
      `shieldedExposure`) ; reste du danger : une déduction ; 0 si le tir tue le dernier ennemi ;
    - le candidat est **létal** si le danger exposé, boucliers retirés une fois du total (borne sûre : sous bouclier l'ennemi peut
-     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × ce que vaut ma vie, sans rang à part (fiche 129) : poireau, 1000 + excès à chaque tour mortel ; bulbe (fiche 132, `BeamEnv.death`), ce qu'il vaut encore × 0,24, au premier tour mortel de l'enchaînement seulement (`deathOf`). Un tour gagné n'est létal que si mes tirs me tuent ;
+     changer de plan), atteint mes PV (soin compris) : son score perd `deathCost` = survie × P × ma vie, sans rang (129) ; P, chance mesurée d'y mourir (150, `chanceOf`, `TurnStep.death`) ; poireau, P × (1000 + excès) à chaque tour mortel ; bulbe (132, `BeamEnv.death`), P × sa valeur, au 1er tour mortel seulement (`deathOf`). Un tour gagné n'est létal que si mes tirs me tuent ;
    - dégâts sur moi (`TurnOutcome.self`, `selfHurtOf`) : effets « sur le lanceur » de mes tirs, coup par coup dans l'ordre joué sous mes boucliers ; ils baissent la limite létale et mes PV simulés en entier ; ma vulnérabilité relève l'exposition, un bouclier brut sur moi (épée) la baisse.
 3. **Score d'un tour** (poids de Kassbi) :
    `1 × dégâts + 0,5 × soin (le mien, vol de vie compris, et celui d'un allié) + protection d'un allié (allyGuard, en points, 146) − 1 × perte attendue − 1 × dégâts sur moi − prix des PV de mes amis touchés par ma zone (allyLoss) + 0,5 × dégâts des cibles tuées`, et `+ 1,25 × progrès`
@@ -227,7 +227,7 @@ soigneur (fiche 136, `allyHealAfter`) : ma case finale à sa portée (sa zone du
 un ennemi resté sur sa case garde sa part de la carte, lue sur la case connue la plus proche hors de la carte réelle (`nearestKnownOf`). **Entravé** (fiche 143, `SimEnemy.shackled`) : sa part est relue à PM réduits (`withFewerMp` : cases de tir à max(0, PM − n) ; déplacé : `reachOf` à PM − n), à PT réduits (`withFewerTp`), force et magie réduites (coups × (1 + (stat − n)/100) / (1 + stat/100)).
 Une entrée par (ennemis, case) (`followedDangerOf`, `weakenedDangerOf`) : danger, part des morts, coups sous mes boucliers, poison à venir, relecture sans les corps (`followedFreedOf`) et à PT réduits d'un soigneur la lisent toutes. L'étape qui pose une entrave lit les ennemis qui la portent (`phaseEnemiesOf`), notée par son étape. Tour 1, ou carte faite à la main : la carte.
 
-Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − 0,24 (`SimState.alive`, fiche 132) : le tour réel compte plus que
+Le score d'une suite est la somme des scores de ses tours, pondérés **1, 0,6 et 0,4** (`TURN_WEIGHTS`) ; un bulbe pèse en plus les tours qui suivent son premier tour mortel (et le crédit au-delà) par sa chance d'être encore en vie, 1 − P (`SimState.alive`, fiche 132) : le tour réel compte plus que
 les tours imaginés. S'y ajoute le crédit de mes bonus de force, d'agilité et de PT encore actifs après son dernier tour (`BeamNode.beyond`,
 fiche 123, hypothèse de modèle) : à chacun de leurs tours restants, le gain lu sur ce dernier tour (l'étape relue à sa case et sur sa cible,
 avec et sans le bonus : `stepReader` ; cible de la suite s'il y en a une), plafonné tour par tour aux PV qu'elle garde, au poids que ce tour
@@ -293,12 +293,12 @@ Lignes de journal (contexte `planning`, sauf mention) :
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
 - `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
   tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
-- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score[ keep #<id> <p>:<b>]][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>][ ally heal <PV>]` : les 5
-  suites gardées. Un score très négatif (autour de −1000) : plan létal. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
+- `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score[ won][ lethal <p>][ keep #<id> <p>:<b>]][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>][ ally heal <PV>]` : les 5
+  suites gardées. ` lethal <p>` : étape mortelle, chance mesurée d'y mourir (150), coût déjà dans s. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` allies` : PV que mes coups de zone retirent à mes entités amies et leur prix retranché (fiche 128). ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
   l'étape (fiche 124). ` beyond` : crédit des bonus encore actifs après le dernier tour (fiche 123) ; ` next summon` : crédit de la
   prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total. ` keep` (tour 2, fiche 217) : chance p qu'il garde sa distance, score b de l'étape dans ce monde (attendre s'il vaut plus) ; elle compte s + p × (b − s). ` ally heal` : PV que mes alliés soigneurs me rendent en espérance (`SimState.aided`, fiche 136), compris dans le total.
-- `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
+- `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (`death chance`, limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon. `[Book] scout: [<étape>] progress <p> exposed <e>; chain total <t> (chosen <c>)` ou `dropped at level <n>`; `turn-2 shot [<étape>] healed <regagné> exposed <e>` ou `none` (149) : l'éclaireur, son sort, son meilleur tir du tour 2 ; rien n'en dépend.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case dont la zone contient la

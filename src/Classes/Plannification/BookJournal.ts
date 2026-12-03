@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
@@ -19,7 +19,8 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	// mes coups de zone retirent à mes entités amies et leur prix retranché du score (fiche 128). ` won` après le
 	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
 	// ` keep #<id> <p>:<b>` : monde où l'ennemi pressé au tour joué garde sa distance (fiche 217, `TurnStep.keep`), chance p et score b de
-	// l'étape dans ce monde (attendre s'il vaut plus) ; l'enchaînement compte l'étape pour s + p × (b − s).
+	// l'étape dans ce monde (attendre s'il vaut plus) ; l'enchaînement compte l'étape pour s + p × (b − s). ` lethal <p>` : étape mortelle,
+	// chance mesurée d'y mourir (`TurnStep.death`, fiche 150), déjà payée dans s.
 	const namesOf = (combo: TurnStep["combo"]): string =>
 		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
 	return node.steps.map((step) => {
@@ -35,7 +36,7 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 					: step.outcome.allyGuard ?? 0).toFixed(1)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
-			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
+			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.death === undefined ? "" : ` lethal ${step.death.toFixed(2)}`}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
 			`${step.keep === undefined ? "" : ` keep ${step.keep.map((world) => `#${world.enemyId} ${world.p.toFixed(2)}:${world.score.toFixed(1)}`).join(" ")}`}]`
 	}).join(" ")
 }
@@ -151,7 +152,7 @@ export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamT
 	const opened = beam.find((other) => other.steps[0]?.key === key)
 	const total = node.score.toFixed(1)
 	const reason = alt.lethal
-		? `lethal (danger ${alt.danger.toFixed(1)} >= limit ${alt.limit.toFixed(1)})` + (record === undefined
+		? `lethal, death chance ${(alt.death ?? 0).toFixed(2)} (danger ${alt.danger.toFixed(1)} >= limit ${alt.limit.toFixed(1)})` + (record === undefined
 			? `; group outside the ${REFINE_KEEP} best: no retreat tried`
 			: !trace.retreat ? "; retreat disabled (no MP or hiding not allowed)"
 			: record.retreat === null ? `; no cell with a lower danger within ${mp} MP (farthest reached: ${record.reachedMp} MP)` : "")

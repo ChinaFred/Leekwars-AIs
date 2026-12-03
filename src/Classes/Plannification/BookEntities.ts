@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { GuardFacts } from "./AllyGuard.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { livingTargets } from "../Context/Targets.js"
@@ -9,7 +9,7 @@ import type { AllyAid, AllyTarget, SimEnemy } from "./BeamTypes.js"
 import { allyAidsOf } from "./BeamVariants.js"
 import { type BulbModel, type SimBulb, bulbModelOfEntity } from "./BookSummon.js"
 import {
-	BULB_DEATH_RISK, type LivingBulb, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
+	type LivingBulb, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
 } from "./BookSummonValue.js"
 import type { FriendBody } from "./BookFriendlyFire.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -107,8 +107,8 @@ export function friendsOf(
 /**
  * Ce que vaut la vie d'un bulbe de modèle `model` (fiche 132, `BeamEnv.death`, `SimBulb.death`) : ce qu'il vaut encore avec les poids de SON
  * objectif (`lifeWeights`), lu sur son invocateur `summoner` (`bulbLifeValue` : ses PV manquants, sa force et ses dégâts par tour à cette force,
- * les autres bulbes vivants du même invocateur `others`, fiche 133, les PV des ennemis `enemies`), et le risque mesuré d'en mourir sur une case
- * mortelle (`BULB_DEATH_RISK`). Même règle à son vrai tour (je suis le bulbe) et à son tour simulé par son invocateur (je suis l'invocateur).
+ * les autres bulbes vivants du même invocateur `others`, fiche 133, les PV des ennemis `enemies`) ; sa chance d'en mourir sur une case mortelle
+ * est lue au coût de mort (`BookObjective.BULB_DEATH`, fiche 150). Même règle à son vrai tour (je suis le bulbe) et à son tour simulé par son invocateur (je suis l'invocateur).
  * Invocateur mort ou inconnu : rien de lui (il reste le caillou).
  */
 export function bulbLifeOf(
@@ -121,7 +121,7 @@ export function bulbLifeOf(
 		damage: owner === null ? 0 : allyTurnDamage(owner, force, allyTp(owner), owner.agility || 0),
 		...(owner !== null && others.length > 0 ? { bulbs: others } : {}), enemyLife: enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0)
 	})
-	return { value, risk: BULB_DEATH_RISK }
+	return { value }
 }
 
 /**

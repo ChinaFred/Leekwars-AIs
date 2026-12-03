@@ -1035,6 +1035,10 @@ test("profile weights pick the scenario: a profile that values healing heals fir
 	assert.ok(bold.outcome.damage >= cautious.outcome.damage)
 })
 
+// Fiche 150 : la chance de mourir sur une case mortelle, MESURÉE (J6 à J9.2, 128 tours mortels de nos poireaux, 70 morts), est une logistique de
+// x = borne / PV : P = u / (1 + u), u = (x / 1,6)^1,14 ; la fraction de perte apprise de l'ennemi ne la prédit pas mieux hors échantillon.
+const leekDeath = (x) => { const u = Math.pow(x / 1.6, 1.14); return u / (1 + u) }
+
 // Fiche 129 (décision de l'éleveur : le profil décide). Avant : un tour mortel n'était jamais choisi s'il existait un autre plan, quel que
 // soit le poids de survie (rang « non mortel d'abord »). Maintenant, aucun rang : son coût de mort (`deathCost`, survie × (1 000 + excès))
 // est retranché du score. Même monde : kamikaze (survie 0, défense 0), le tir depuis la case mortelle l'emporte ; survie 1, le plan sûr.
@@ -1056,7 +1060,8 @@ test("a lethal turn pays its death in the score, weighed by survival: kamikaze s
 
 // Fiche 129, garde de Kassbi (survie 1, ses poids) : à 100 PV, un tir mortel meilleur qu'un tir sûr (pierre courte de 100 + pistolet, 120,
 // sous un danger de 100 : 120 − 0,5 × 100 = 70, contre deux tirs de pistolet, 40, à danger nul) reste derrière lui, à profondeur 2 : son coût
-// de mort (1 000 + excès) passe l'écart, comme le rang d'avant. Le score de l'étape mortelle est celui de l'objectif moins ce coût.
+// de mort passe l'écart, comme le rang d'avant. Le score de l'étape mortelle est celui de l'objectif moins ce coût : depuis la fiche 150, sa
+// chance mesurée d'y mourir × (1 000 + excès) (x = 1 : 0,37 × 1 000 ; avant : 1 000 + excès).
 test("Kassbi (survival 1): a lethal shot a little better than a safe one stays behind it, its death cost in its score", () => {
 	const shortRock = chip(10, "rock", 5, 3, [feature(1, 100, 100)], { maxRange: 3 })
 	const w = world({ life: 100, mp: 3, chips: [shortRock], enemies: [[10, 5, 1000]],
@@ -1069,17 +1074,75 @@ test("Kassbi (survival 1): a lethal shot a little better than a safe one stays b
 	assert.ok(lethal.length > 0 && safe.length > 0, "a lethal shot and a safe shot exist")
 	const raw = (step) => objective.score(step.outcome)
 	assert.ok(Math.max(...lethal.map(raw)) > Math.max(...safe.map(raw)), "before its death cost, the lethal shot scores more")
-	for (const step of lethal) assert.ok(Math.abs(step.score - (raw(step) - (1000 + step.outcome.exposed - step.limit))) < 1e-9, step.key)
+	for (const step of lethal) {
+		const cost = leekDeath(step.outcome.exposed / step.limit) * (1000 + step.outcome.exposed - step.limit)
+		assert.ok(Math.abs(step.score - (raw(step) - cost)) < 1e-9, step.key)
+	}
 	const first = run.result.best.steps[0]
 	assert.ok(!first.lethal && first.outcome.damage > 0, "the safe shot is played")
 })
 
+// Fiche 150 (a) : une case juste au-dessus de mes PV (danger 105 sur 100 PV, x = 1,05) ne coûte plus 1 000 + excès mais sa chance d'y mourir
+// (0,38) × (1 000 + excès), que l'ennemi ait une fraction de perte apprise basse (0,1) ou haute (1). Échouait avant : 1 005 retranchés.
+test("a lethal turn just above my HP pays its measured chance of dying x (1 000 + excess), not 1 000, whatever the learned fraction (fiche 150)", () => {
+	for (const rate of [0.1, 1]) {
+		const w = world({ life: 100, threats: () => [[2, 105]] })
+		w.profile.allowHiding = false
+		const run = planBeam(w.me, w.context, w.profile, { depth: 1, lossRateOf: () => rate, everyCandidate: true })
+		const objective = objectiveOf(w.profile.weights)
+		const lethal = run.trace.candidates.filter((step) => step.lethal && step.outcome.heal === 0)
+		assert.ok(lethal.length > 0, "lethal candidates")
+		for (const step of lethal) {
+			const x = step.outcome.exposed / step.limit
+			assert.ok(Math.abs(x - 1.05) < 1e-9, `x = ${x}`)
+			const cost = leekDeath(x) * (1000 + step.outcome.exposed - step.limit)
+			assert.ok(cost > 370 && cost < 400, `${cost}: about 0.38 x 1 005`)
+			assert.ok(Math.abs(step.score - (objective.score(step.outcome) - cost)) < 1e-9, `fraction ${rate}, ${step.key}: ${step.score}`)
+		}
+	}
+})
+
+// Fiche 150 (b), garde : loin au-dessus de mes PV (danger 1 000 sur 100 PV, x = 10), la chance d'y mourir est 0,89 : le coût reste proche de
+// celui d'avant (1 000 + excès), un tir mortel ne passe pas devant le plan sûr.
+test("far above my HP (x = 10) the death cost stays close to 1 000 + excess, the safe plan is kept (fiche 150 guard)", () => {
+	const w = world({ life: 100, mp: 3, chips: [rock()], danger: (cell) => Math.abs(cell.x - 10) + Math.abs(cell.y - 5) <= 6 ? 1000 : 0 })
+	w.profile.allowHiding = false
+	const run = planBeam(w.me, w.context, w.profile, { depth: 1, everyCandidate: true })
+	const objective = objectiveOf(w.profile.weights)
+	const lethal = run.trace.candidates.filter((step) => step.lethal && step.outcome.damage > 0)
+	assert.ok(lethal.length > 0, "a lethal shot exists")
+	for (const step of lethal) {
+		const cost = objective.score(step.outcome) - step.score
+		assert.ok(cost >= 0.88 * (1000 + step.outcome.exposed - step.limit), `${step.key}: ${cost}`)
+		assert.ok(Math.abs(step.death - leekDeath(10)) < 1e-9 && step.death > 0.88, `${step.death}`)
+	}
+	assert.ok(!run.result.best.steps[0].lethal, "the safe plan is played")
+})
+
+// Fiche 150, étalonnage : sur les tours mortels de l'archive (rapport x de 20 quantiles), la courbe du poireau redonne la part des morts mesurée
+// (70 sur 128 : 0,547) et celle du bulbe la sienne (270 sur 1 866 : 0,145 ; avant, fiche 132 : 0,24 partout, sur J5.1 et J5.2).
+test("the measured death curves give back the measured death rates over the archived lethal turns (fiche 150)", async () => {
+	const { BULB_DEATH, LEEK_DEATH, deathChance } = await import("../dist/Classes/Plannification/BookObjective.js")
+	assert.deepEqual(LEEK_DEATH, { half: 1.6, slope: 1.14 })
+	const leeks = [1.02, 1.05, 1.13, 1.17, 1.19, 1.26, 1.33, 1.44, 1.54, 1.62, 1.7, 1.86, 1.93, 2.14, 2.54, 2.93, 3.28, 4.08, 4.68, 18.17]
+	const bulbs = [1.06, 1.2, 1.3, 1.43, 1.53, 1.62, 1.71, 1.86, 2.03, 2.23, 2.44, 2.7, 2.92, 3.24, 3.59, 3.89, 4.29, 4.86, 6.93, 18.58]
+	const mean = (xs, curve) => xs.reduce((sum, x) => sum + deathChance(x, curve), 0) / xs.length
+	assert.ok(Math.abs(mean(leeks, LEEK_DEATH) - 0.547) < 0.01, `${mean(leeks, LEEK_DEATH)}`)
+	assert.ok(Math.abs(mean(bulbs, BULB_DEATH) - 0.145) < 0.01, `${mean(bulbs, BULB_DEATH)}`)
+	// Sous mes PV, aucune chance (3 morts sur 68 entre 0,9 et 1, aucune sur 4 390 en dessous) ; mes tirs qui me tuent : sûre.
+	assert.equal(deathChance(0.99, LEEK_DEATH), 0)
+	assert.equal(deathChance(Number.POSITIVE_INFINITY, LEEK_DEATH), 1)
+	assert.ok(Math.abs(deathChance(1.6, LEEK_DEATH) - 0.5) < 1e-12, "one chance in two at 1.6 x my HP")
+})
+
 // Fiche 132. Je suis un bulbe (`summoned`) : ma vie a un prix, ce que je vaux encore pour mon invocateur (`bulbLifeValue`, ses PV manquants
-// et sa force, avec les poids de MON objectif) × le risque mesuré d'en mourir (`BULB_DEATH_RISK`). Tout est mortel (danger 1 000, 0 PM) : le
-// premier tour mortel de l'enchaînement paie cette perte attendue, une fois ; le tour suivant, mortel lui aussi, ne la paie plus et compte à
-// la chance d'être encore en vie (1 − risque). Avant : survie 0, la mort ne coûtait rien ; à survie 1, elle coûtait 1 000 + excès à chaque tour.
-test("a bulb's death costs what it is still worth x the risk, once per chain; the next turn weighs the chance of being alive (fiche 132)", async () => {
-	const { BULB_DEATH_RISK, bulbLifeValue, bulbWorthOf, lifeWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+// et sa force, avec les poids de MON objectif) × la chance mesurée d'en mourir (fiche 150, `BULB_DEATH` : à 10 fois ses PV, 0,33 ; avant :
+// 0,24 partout). Tout est mortel (danger 1 000, 0 PM) : le premier tour mortel de l'enchaînement paie cette perte attendue, une fois ; le tour
+// suivant, mortel lui aussi, ne la paie plus et compte à la chance d'être encore en vie (1 − chance). Avant la fiche 132 : survie 0, la mort ne
+// coûtait rien ; à survie 1, elle coûtait 1 000 + excès à chaque tour.
+test("a bulb's death costs what it is still worth x its chance of dying, once per chain; the next turn weighs the chance of being alive (fiche 132)", async () => {
+	const { bulbLifeValue, bulbWorthOf, lifeWeights } = await import("../dist/Classes/Plannification/BookSummonValue.js")
+	const { BULB_DEATH } = await import("../dist/Classes/Plannification/BookObjective.js")
 	const { bulbModelOfEntity } = await import("../dist/Classes/Plannification/BookSummon.js")
 	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 	const w = world({ mp: 0, life: 100, chips: [rock(), cure()], danger: () => 1000 })
@@ -1092,14 +1155,19 @@ test("a bulb's death costs what it is still worth x the risk, once per chain; th
 		missing: 300, force: 100, damage: 2 * 20 * 2, hasBulb: false, enemyLife: 1000
 	})
 	assert.ok(value > 0, `what the bulb is still worth: ${value}`)
-	const cost = BULB_DEATH_RISK * value
+	// Sans bouclier : x = 1 000 / (100 PV + mon soin du tour) ; sans soin, 10 fois mes PV : 0,33.
+	const chanceOf = (step) => { const odds = Math.pow(step.outcome.exposed / step.limit / BULB_DEATH.half, BULB_DEATH.slope); return odds / (1 + odds) }
+	assert.ok(Math.abs(chanceOf({ outcome: { exposed: 1000 }, limit: 100 }) - 0.33) < 0.01)
 	assert.ok(run.result.depth === 2 && run.result.beam.length > 0, "two simulated turns")
 	for (const node of run.result.beam) {
 		const [one, two] = node.steps
+		const chance = chanceOf(one)
+		const cost = chance * value
 		assert.ok(one.lethal && two.lethal, "every turn is lethal")
+		assert.ok(Math.abs(one.death - chance) < 1e-9, `its chance is journaled: ${one.death}`)
 		assert.ok(Math.abs(one.score - (objective.score(one.outcome) - cost)) < 1e-9, `turn 1 pays its death once: ${one.score}`)
 		assert.ok(Math.abs(two.score - objective.score(two.outcome)) < 1e-9, `turn 2 does not pay it again: ${two.score}`)
-		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - BULB_DEATH_RISK) * two.score
+		const expected = TURN_WEIGHTS[0] * one.score + TURN_WEIGHTS[1] * (1 - chance) * two.score
 		assert.ok(Math.abs(node.score - expected) < 1e-9, `turn 2 at the chance of being alive: ${node.score} vs ${expected}`)
 	}
 })
@@ -1941,14 +2009,16 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 })
 
 // Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290) ; fiche 142 :
-// soin du bulbe × 1,0048 de critique espéré, valeurs relevées de nouveau, enchaînement inchangé.
+// soin du bulbe × 1,0048 de critique espéré, valeurs relevées de nouveau, enchaînement inchangé. Fiche 150 : sous un danger de 200, chaque tour
+// mortel paie sa chance d'y mourir × (1 000 + excès) au lieu de 1 000 + excès : total relevé de nouveau (−1 074,4 → −733,9), valeur et
+// enchaînement inchangés.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
 	assert.deepEqual(at({ life: 200 }), ["30.962615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "177.846919"])
-	assert.deepEqual(at({ danger: () => 200 }), ["49.174615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-1074.404633"])
+	assert.deepEqual(at({ danger: () => 200 }), ["49.174615", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-733.947461"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
