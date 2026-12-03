@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EnemyHeal } from "../Context/HealModel.js"
@@ -681,7 +681,12 @@ export interface BeamResult {
 	 * `BeamMeter` de ce niveau (sous-phases d'`expandTurn`, lignes de vue réelles). Mesure du coût par niveau.
 	 */
 	readonly levels: ReadonlyArray<BeamLevel>
+	/** Éclaireur du tour 1 (fiche 115, `scoutOf`) et ce qu'il devient, pour le journal `[Book] scout` (fiche 149) ; absent : aucun éclaireur. */
+	readonly scout?: ScoutTrace
 }
+
+/** Éclaireur (fiche 149) : son étape du tour 1, son étape du tour 2 qui inflige le plus (null : aucune lue), niveau qui l'écarte (null : gardé). */
+export interface ScoutTrace { readonly step: TurnStep; readonly shot: TurnStep | null; readonly dropped: number | null }
 
 /**
  * `rest` : opérations du niveau hors des quatre sous-phases d'`expandTurn`, soit la mise en place de chaque nœud (variantes de boost,

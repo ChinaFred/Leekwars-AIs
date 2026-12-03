@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 103
+// file version: 104
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -190,6 +190,12 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let later: readonly number[] | null = null
 	let reached = 0
 	let scout: BeamNode | null = null
+	// Journal de l'éclaireur (fiche 149) : son étape du tour 2 qui inflige le plus, et le premier niveau dont le faisceau ne garde aucun de ses nœuds.
+	let scoutShot: TurnStep | null = null
+	let scoutDropped: number | null = null
+	const scoutKept = (k: number): void => {
+		if (scout !== null && scoutDropped === null && !beam.some((node) => node.steps[0]?.key === scout!.steps[0]!.key)) scoutDropped = k + 1
+	}
 	let cut: string | null = null
 	let skipped: string | null = null
 	let nodeOps = 0
@@ -250,6 +256,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				else {
 					sink = []
 					expandTurn(env, node.state, k, sink, width, flee)
+					if (k === 1 && node === scout) for (const step of sink) if (step.outcome.damage > (scoutShot?.outcome.damage ?? 0)) scoutShot = step
 					if (k === 0) { penalizeFleeNoShot(sink, flee.lost); penalized = true }
 					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
 					if (k === 0) chosen = kept
@@ -281,7 +288,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				}
 			}
 			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
-			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1 }
+			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1; scoutKept(k) }
 			break
 		}
 		levels.push(levelOf(complete, startOps, startMeter, false))
@@ -292,14 +299,18 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		beam = selectNodes(next, width)
 		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2) ; les niveaux suivants gardent `width` nœuds.
 		if (k === 0 && scout !== null) beam.push(scout)
+		if (k > 0) scoutKept(k)
 		reached = k + 1
 		nodeOps = (env.budget.ops() - startOps) / complete
 	}
 	// Niveau 2 non ouvert, arrêté ou jeté : l'éclaireur n'a pas de tour 2 qui le juge, il quitte le faisceau rendu (au plus `width` plans).
-	if (reached === 1 && scout !== null) beam = beam.filter((node) => node !== scout)
+	if (reached === 1 && scout !== null) { beam = beam.filter((node) => node !== scout); scoutDropped ??= 2 }
 	// Un seul tour simulé : le boost posé sans tir n'a pas de tour suivant où payer, son crédit estimé le remplace. Seulement
 	// s'il n'y a aucun tir non létal ce tour-ci : un boost seul ne doit jamais l'emporter sur un tir (combat 55005891, tour 2).
 	const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal)
 	if (reached === 1 && !shootable) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
-	return { best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels }
+	return {
+		best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels,
+		...(scout === null ? {} : { scout: { step: scout.steps[0]!, shot: scoutShot, dropped: scoutDropped } })
+	}
 }

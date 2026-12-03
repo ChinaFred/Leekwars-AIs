@@ -2965,6 +2965,31 @@ test("scout (fiche 115): no shot this turn, the approach through the danger is k
 	assert.ok(run.result.best.score > 1.25, `total ${run.result.best.score} (1.25 without the scout)`)
 })
 
+// Fiche 149 : journal de l'éclaireur (`[Book] scout`), contexte PLANNING ; aucune décision ne le lit. Ici l'éclaireur est l'approche retenue :
+// son total est celui du choix, son tour 2 tire depuis sa case. Le même faisceau sans journal donne le même plan.
+test("journal (fiche 149): the scout line names its cell, progress, exposure, chain total and best turn-2 shot; no decision changes", async () => {
+	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const { captureLines } = await import("./helpers/turn-world.mjs")
+	const oldDebug = globalThis.Debug, previous = getLogConfig()
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	try {
+		initLeekLogging(planning)
+		let run = null
+		const lines = captureLines(() => { const w = approachWorld(); run = planBeam(w.me, w.context, w.profile, approachOptions) })
+		const scout = lines.filter((line) => line.startsWith("[Book] scout: "))
+		assert.equal(scout.length, 1, lines.join("\n"))
+		assert.match(scout[0], /^\[Book\] scout: \[\d+>\d+ - dmg 0\.0 heal 0\.0 danger 40 s -?[\d.]+\] progress [\d.]+ exposed 40\.0; chain total [\d.]+ \(chosen [\d.]+\); turn-2 shot \[\d+>\d+ \S+ dmg [1-9][\d.]* .* healed 0\.0 exposed [\d.]+$/, scout[0])
+		assert.equal(Number(/chain total ([\d.]+)/.exec(scout[0])[1]), Number(run.result.best.score.toFixed(1)), "the scout's chain is the chosen one")
+		initLeekLogging(config)
+		const w = approachWorld()
+		const quiet = planBeam(w.me, w.context, w.profile, approachOptions)
+		assert.deepEqual(quiet.result.beam.map((node) => [node.key, node.score]), run.result.beam.map((node) => [node.key, node.score]))
+	} finally {
+		globalThis.Debug = oldDebug
+		initLeekLogging(previous)
+	}
+})
+
 test("scout (fiche 115): an opening with protein and motivation ready keeps its boosts at turn 1, total not lower", () => {
 	// Ennemi à 14 cases qui avance de 4 PM, aucun danger, aucun tir au tour 1. Relevé avant le changement (73006e9) : protéine au tour 1,
 	// total 99,75. Garde contre « un groupe sans tir par case » (variante écartée : à note égale, `betterStep` garde la variante sans boost).

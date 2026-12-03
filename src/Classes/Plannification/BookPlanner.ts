@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 96
+// file version: 97
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -41,7 +41,7 @@ import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { TACTICAL_LIMITS, type TacticalContext, type TacticalPlan } from "./TacticalTypes.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
-import { checkForecast, dangerByEnemy, describe, noteForecast, summonLine, unchosen } from "./BookJournal.js"
+import { checkForecast, dangerByEnemy, describe, noteForecast, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
@@ -702,6 +702,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Zones de la marche du tour joué et leur valeur (fiche 137), déjà calculées par la recherche ; absente avec une seule zone.
 	const walked = walkLine(env, root)
 	if (walked !== null) log(() => `[Book] walk zones: ${walked}`, LOG_CONTEXT.PLANNING)
+	// Éclaireur d'approche (fiche 149) : ce que le faisceau en a fait ; aucune ligne sans éclaireur.
+	const scout = result.scout
+	if (scout !== undefined) log(() => scoutLine(scout, result.beam, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
 		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective

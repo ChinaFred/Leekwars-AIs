@@ -300,7 +300,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   prochaine invocation au-delà du dernier tour (fiche 124) ; tous deux compris dans le total. ` keep` (tour 2, fiche 217) : chance p qu'il garde sa distance, score b de l'étape dans ce monde (attendre s'il vaut plus) ; elle compte s + p × (b − s). ` ally heal` : PV que mes alliés soigneurs me rendent en espérance (`SimState.aided`, fiche 136), compris dans le total.
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
-  nœud du faisceau ; `none` sinon.
+  nœud du faisceau ; `none` sinon. `[Book] scout: [<étape>] progress <p> exposed <e>; chain total <t> (chosen <c>)` ou `dropped at level <n>`; `turn-2 shot [<étape>] healed <regagné> exposed <e>` ou `none` (149) : l'éclaireur, son sort, son meilleur tir du tour 2 ; rien n'en dépend.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case dont la zone contient la
   cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de

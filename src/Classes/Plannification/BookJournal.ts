@@ -1,15 +1,18 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
-import { type BeamNode, type BeamResult, type BeamTrace, REFINE_KEEP, type SimState, type SummonEnv, type TurnStep } from "./BeamTypes.js"
+import { type BeamNode, type BeamResult, type BeamTrace, REFINE_KEEP, type ScoutTrace, type SimState, type SummonEnv, type TurnStep } from "./BeamTypes.js"
 import type { SummonValue } from "./BookSummonValue.js"
 import type { Catalog } from "./BookCatalog.js"
 import type { BookObjective } from "./BookObjective.js"
 import type { TacticalContext } from "./TacticalTypes.js"
 
-/** Journal du livre : enchaînements (`describe`), invocation, danger par ennemi, prévision du tour 2 et étapes non choisies (`unchosen`). */
+/**
+ * Journal du livre : enchaînements (`describe`), invocation, danger par ennemi, prévision du tour 2, étapes non choisies (`unchosen`) et éclaireur
+ * (`scoutLine`).
+ */
 
 export function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
 	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). `allies h (-p)` : PV que
@@ -156,4 +159,24 @@ export function unchosen(node: BeamNode, beam: readonly BeamNode[], trace: BeamT
 			? `not kept in the beam (step score ${alt.score.toFixed(1)}; chosen: step score ${chosen.score.toFixed(1)}, chain total ${total})`
 			: `chain total ${opened.score.toFixed(1)} ${opened.score < node.score ? "<" : "vs"} ${total}`)
 	return `[Book] unchosen with more damage: ${describe({ state: chosen.plan.state, score: alt.score, steps: [alt], key: "", group: "" }, items)} reason: ${reason}`
+}
+
+/**
+ * Éclaireur d'approche du tour 1 (fiche 115, journal de la fiche 149 ; aucune décision ne le lit) : son étape (cases, score), son progrès et son
+ * exposition ; le meilleur total des enchaînements qu'il ouvre dans le faisceau rendu (et celui du retenu), sinon le niveau qui l'écarte ; son
+ * étape du tour 2 qui inflige le plus depuis sa case (dégâts, part effacée par le soin simulé de l'ennemi, `regained`, exposition), ou aucune.
+ */
+export function scoutLine(scout: ScoutTrace, beam: readonly BeamNode[], items: Catalog["book"]["items"]): string {
+	const step = scout.step
+	const head = `${describe({ state: step.plan.state, score: step.score, steps: [step], key: "", group: "" }, items)} progress ${step.outcome.progress.toFixed(1)} ` +
+		`exposed ${step.outcome.exposed.toFixed(1)}`
+	let total: number | null = null
+	for (const node of beam) if (node.steps[0]?.key === step.key && (total === null || node.score > total)) total = node.score
+	const fate = total !== null ? `chain total ${total.toFixed(1)} (chosen ${(beam[0]?.score ?? 0).toFixed(1)})`
+		: `dropped at level ${scout.dropped ?? "?"}`
+	const shot = scout.shot
+	const second = shot === null ? "turn-2 shot: none"
+		: `turn-2 shot ${describe({ state: shot.plan.state, score: shot.score, steps: [shot], key: "", group: "" }, items)} healed ${(shot.outcome.regained ?? 0).toFixed(1)} ` +
+			`exposed ${shot.outcome.exposed.toFixed(1)}`
+	return `[Book] scout: ${head}; ${fate}; ${second}`
 }

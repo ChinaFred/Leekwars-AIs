@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Journal (149) : ligne `[Book] scout`, l'éclaireur d'approche, son sort dans le faisceau et son meilleur tir du tour 2 ; J9.2 : 0 tour changé sur 287.
 - 2026-12-03 — Soin ennemi appris (149) : part du paquet qu'il se rend, a priori 0,6, poids 4 phases, lancers repérés à leur recharge ; J9.2 : 24 tours sur 287 changés.
 - 2026-12-03 — Soin ennemi par paquet (149) : puces prêtes selon leur recharge en cours, paquet plafonné aux PV manquants, vitalité comptée ; J9.2 : 14 tours sur 287 changés.
 - 2026-12-03 — Garde de temps montée de 3 M à 4 M d'opérations par tour (2,3 M au premier), décision de l'éleveur : 3,4 s au pire rythme de J9 ; profondeur 3 : GrosPoivreau 24 -> 35 %.
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Puce offensive après déplacement (Éclair, en ligne) : créditée sur ses cases natives atteignables, revérifiée à l'arrivée ; garde contre l'auto-dégât des puces à zone.
 - 2026-11-26 — Boost de PM (Bottes en cuir) lancé avant le plan s'il ouvre une case de tir d'arme ; plan conjoint jusqu'à 113 cases (7 PM), 16 000 paires de danger.
 - 2026-11-26 — Puces multi-usages : une puce offensive sans cooldown est lancée autant de fois que les PT le permettent (plans et carte de danger, maximum exact arme + puces) ; combat 54965081.
-- 2026-11-26 — Profil `AGGRESSIVE` par défaut (agressivité 50) : poids du risque 0,75 au lieu de 1 ; soin à ≤ 32,5 % de vie, bouclier à ≤ 37,5 %, repli à ≤ 22,5 %.
-- 2026-11-26 — Historique des actions : la passivité vient des dégâts mesurés de mes actions, ligne `[History]` en fin de tour (PT/PM, résultats) ; marge de 75 % des PV à poids réduit.
+- 2026-11-26 — Profil `AGGRESSIVE` par défaut (risque 0,75) ; historique des actions : passivité lue sur les dégâts mesurés, ligne `[History]` en fin de tour.
 - 2026-11-26 — Refus de combat levé (risque 0,5 au 3e tour sans dégât, 0 au 4e) ; boost de force/PT comparé au tir dans le score de `planAct`, lancé avant les tirs.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis ; outillage (`Garden.py archive`, `FightSummary.py`, agents).
