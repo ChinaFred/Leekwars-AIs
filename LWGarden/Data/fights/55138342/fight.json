@@ -1,0 +1,998 @@
+{
+ "id": 55138342,
+ "date": 1796083395,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 20259,
+   "name": "GrosPoivreau",
+   "level": 115,
+   "talent": 852,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 1,
+   "face": 2,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 65962,
+   "name": "InvocatorThree",
+   "level": 115,
+   "talent": 0,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 60560,
+   "weapon": 0,
+   "title": [],
+   "metal": 1,
+   "face": 2,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "60560": {
+   "id": 60560,
+   "name": "TheInvocator",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 5,
+  "win": 1,
+  "season": "christmas",
+  "leeks1": [
+   {
+    "id": 20259,
+    "name": "GrosPoivreau",
+    "dead": false,
+    "td": -272,
+    "resources": {
+     "191": 1
+    },
+    "talent": 63,
+    "talent_gain": 13,
+    "xp": 847,
+    "cur_xp": 868951,
+    "next_xp": 881036,
+    "prev_xp": 857297,
+    "level": 115,
+    "money": 765,
+    "appearance": 6,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 65962,
+    "name": "InvocatorThree",
+    "dead": true,
+    "td": -335,
+    "resources": {},
+    "talent": 0,
+    "talent_gain": 0,
+    "xp": 221,
+    "cur_xp": 871799,
+    "next_xp": 881036,
+    "prev_xp": 857297,
+    "level": 115,
+    "money": 214,
+    "appearance": 6,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   5,
+   11
+  ],
+  "flags2": [
+   5
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 2,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 1364219081,
+ "team1_name": "GrosPoivreau",
+ "team2_name": "InvocatorThree",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 1,
+    "level": 115,
+    "skin": 1,
+    "hat": null,
+    "metal": true,
+    "face": 2,
+    "life": 442,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 21,
+    "mp": 3,
+    "team": 2,
+    "name": "InvocatorThree",
+    "cellPos": 52,
+    "farmer": 60560,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [],
+     "chips": [
+      73,
+      76
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 0,
+    "level": 115,
+    "skin": 1,
+    "hat": null,
+    "metal": true,
+    "face": 2,
+    "life": 738,
+    "strength": 426,
+    "wisdom": 30,
+    "agility": 0,
+    "resistance": 30,
+    "frequency": 102,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "GrosPoivreau",
+    "cellPos": 142,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      45,
+      42
+     ],
+     "chips": [
+      3,
+      4,
+      8,
+      11,
+      18,
+      21,
+      30
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 2,
+    "level": 105,
+    "skin": 4,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 476,
+    "strength": 76,
+    "wisdom": 0,
+    "agility": 38,
+    "resistance": 76,
+    "frequency": 0,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 5,
+    "mp": 2,
+    "team": 2,
+    "name": "rocky_bulb",
+    "cellPos": 16,
+    "farmer": 60560,
+    "type": 1,
+    "orientation": -1,
+    "summon": true,
+    "owner": 1,
+    "critical": false
+   },
+   {
+    "id": 3,
+    "level": 48,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 145,
+    "strength": 38,
+    "wisdom": 38,
+    "agility": 38,
+    "resistance": 38,
+    "frequency": 0,
+    "science": 38,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 5,
+    "mp": 3,
+    "team": 2,
+    "name": "puny_bulb",
+    "cellPos": 17,
+    "farmer": 60560,
+    "type": 1,
+    "orientation": -1,
+    "summon": true,
+    "owner": 1,
+    "critical": false
+   },
+   {
+    "id": 4,
+    "level": 48,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 145,
+    "strength": 38,
+    "wisdom": 38,
+    "agility": 38,
+    "resistance": 38,
+    "frequency": 0,
+    "science": 38,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 5,
+    "mp": 3,
+    "team": 2,
+    "name": "puny_bulb",
+    "cellPos": 34,
+    "farmer": 60560,
+    "type": 1,
+    "orientation": -1,
+    "summon": true,
+    "owner": 1,
+    "critical": false
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "8": 1,
+    "12": 2,
+    "15": 2,
+    "20": 2,
+    "28": 2,
+    "41": 2,
+    "42": 1,
+    "53": 2,
+    "57": 2,
+    "95": 1,
+    "104": 1,
+    "113": 1,
+    "135": 2,
+    "136": 1,
+    "138": 2,
+    "139": 1,
+    "147": 2,
+    "154": 2,
+    "159": 1,
+    "166": 1,
+    "194": 2,
+    "198": 2,
+    "200": 1,
+    "208": 2,
+    "218": 2,
+    "240": 2,
+    "261": 2,
+    "287": 1,
+    "290": 1,
+    "292": 2,
+    "294": 1,
+    "305": 1,
+    "311": 2,
+    "324": 1,
+    "330": 1,
+    "337": 1,
+    "340": 1,
+    "354": 2,
+    "366": 2,
+    "367": 1,
+    "381": 2,
+    "387": 2,
+    "400": 1,
+    "414": 1,
+    "417": 1,
+    "420": 1,
+    "464": 1,
+    "469": 1,
+    "476": 2,
+    "486": 2,
+    "488": 2,
+    "490": 1,
+    "509": 1,
+    "525": 1,
+    "543": 1,
+    "544": 2,
+    "548": 1,
+    "552": 1,
+    "559": 1,
+    "582": 1,
+    "595": 1
+   },
+   "type": 3,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    12,
+    43,
+    16,
+    1
+   ],
+   [
+    9,
+    1,
+    2,
+    16,
+    1
+   ],
+   [
+    12,
+    40,
+    17,
+    1
+   ],
+   [
+    9,
+    1,
+    3,
+    17,
+    1
+   ],
+   [
+    8,
+    1,
+    21,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    3,
+    0
+   ],
+   [
+    8,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    9,
+    0
+   ],
+   [
+    8,
+    2,
+    5,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    232,
+    [
+     160,
+     178,
+     196,
+     214,
+     232
+    ]
+   ],
+   [
+    13,
+    6
+   ],
+   [
+    203,
+    "Ravi de vous voir."
+   ],
+   [
+    203,
+    "Je suis né dans la terre, prêt à en découdre."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    8,
+    1,
+    21,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    28,
+    1
+   ],
+   [
+    8,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    41,
+    2
+   ],
+   [
+    8,
+    2,
+    5,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    252,
+    [
+     250,
+     268,
+     251,
+     269,
+     252
+    ]
+   ],
+   [
+    203,
+    "J'ai poussé à la dure, sous la pluie et le vent."
+   ],
+   [
+    203,
+    "Dès le potager, j'ai compris la loi du plus fort."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    8,
+    1,
+    21,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    26,
+    1
+   ],
+   [
+    8,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    36,
+    2
+   ],
+   [
+    8,
+    2,
+    5,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    272,
+    [
+     270,
+     288,
+     271,
+     289,
+     272
+    ]
+   ],
+   [
+    12,
+    24,
+    272,
+    1
+   ],
+   [
+    302,
+    8,
+    0,
+    0,
+    0,
+    38,
+    98,
+    2
+   ],
+   [
+    203,
+    "Mes racines ont appris à s'ancrer pour encaisser."
+   ],
+   [
+    203,
+    "On m'a arraché du sol, mais jamais du combat."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    8,
+    1,
+    21,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    14,
+    1
+   ],
+   [
+    8,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    42,
+    2
+   ],
+   [
+    8,
+    2,
+    5,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    222,
+    [
+     255,
+     238,
+     256,
+     239,
+     222
+    ]
+   ],
+   [
+    12,
+    9,
+    52,
+    1
+   ],
+   [
+    101,
+    1,
+    63,
+    3
+   ],
+   [
+    12,
+    9,
+    52,
+    1
+   ],
+   [
+    101,
+    1,
+    85,
+    4
+   ],
+   [
+    12,
+    9,
+    52,
+    1
+   ],
+   [
+    101,
+    1,
+    93,
+    5
+   ],
+   [
+    203,
+    "Je n'ai pas grandi pour finir dans une soupe."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    12,
+    40,
+    34,
+    1
+   ],
+   [
+    9,
+    1,
+    4,
+    34,
+    1
+   ],
+   [
+    8,
+    1,
+    21,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    10,
+    4,
+    51,
+    [
+     51
+    ]
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    18,
+    1
+   ],
+   [
+    10,
+    4,
+    68,
+    [
+     68
+    ]
+   ],
+   [
+    10,
+    4,
+    85,
+    [
+     85
+    ]
+   ],
+   [
+    8,
+    4,
+    5,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    15,
+    1
+   ],
+   [
+    8,
+    3,
+    5,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    12,
+    12,
+    16,
+    1
+   ],
+   [
+    101,
+    2,
+    41,
+    2
+   ],
+   [
+    8,
+    2,
+    5,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    303,
+    0
+   ],
+   [
+    12,
+    9,
+    52,
+    1
+   ],
+   [
+    101,
+    1,
+    58,
+    3
+   ],
+   [
+    12,
+    9,
+    52,
+    1
+   ],
+   [
+    101,
+    1,
+    82,
+    4
+   ],
+   [
+    12,
+    9,
+    52,
+    1
+   ],
+   [
+    101,
+    1,
+    61,
+    3
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    203,
+    "Ma seule marmite, c'est l'arène."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ]
+  ],
+  "dead": {
+   "20259": false,
+   "65962": true
+  },
+  "ops": {
+   "0": 3585325,
+   "1": 1659939
+  }
+ }
+}
