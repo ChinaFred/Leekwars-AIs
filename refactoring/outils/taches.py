@@ -982,3 +982,4 @@ _fiche("146")["etat"] = "fait"
 _apres("146", id="147", slug="garde-de-temps-par-tour", couloir="FSC", prio="P0", moteur="opus", effort="xhigh", taille="M",
 	titre="Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations",
 	par="Non : part de l'état déployé.", dep=["135", "146"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("147")["etat"] = "fait (déployée, leek-20261203-1634)"
