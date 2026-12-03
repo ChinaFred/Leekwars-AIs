@@ -1,0 +1,675 @@
+{
+ "id": 55228886,
+ "date": 1796233757,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 69058,
+   "name": "PsyKeDiLeek",
+   "level": 15,
+   "talent": 238,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 73112,
+   "name": "TrivialBot",
+   "level": 15,
+   "talent": 56,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 68158,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "68158": {
+   "id": 68158,
+   "name": "CestTrivial",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 5,
+  "win": 1,
+  "season": "christmas",
+  "anniversary_bonus": 120,
+  "leeks1": [
+   {
+    "id": 69058,
+    "name": "PsyKeDiLeek",
+    "dead": false,
+    "tb": 134,
+    "td": 103,
+    "resources": {
+     "628": 1
+    },
+    "talent": 173,
+    "talent_gain": 2,
+    "xp": 251,
+    "cur_xp": 6782,
+    "next_xp": 7557,
+    "prev_xp": 6616,
+    "level": 16,
+    "money": 317,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 73112,
+    "name": "TrivialBot",
+    "dead": true,
+    "td": -12,
+    "resources": {
+     "193": 1
+    },
+    "talent": 58,
+    "talent_gain": -2,
+    "xp": 59,
+    "cur_xp": 6668,
+    "next_xp": 7557,
+    "prev_xp": 6616,
+    "level": 16,
+    "money": 79,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   11
+  ],
+  "flags2": [
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 1456826840,
+ "team1_name": "PsyKeDiLeek",
+ "team2_name": "TrivialBot",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 0,
+    "level": 15,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 142,
+    "strength": 20,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 60,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "PsyKeDiLeek",
+    "cellPos": 456,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37,
+      38
+     ],
+     "chips": [
+      1,
+      2,
+      7,
+      8,
+      15,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 1,
+    "level": 15,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 238,
+    "strength": 44,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 28,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "TrivialBot",
+    "cellPos": 576,
+    "farmer": 68158,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "4": 1,
+    "11": 1,
+    "21": 2,
+    "46": 1,
+    "50": 2,
+    "63": 1,
+    "69": 2,
+    "73": 2,
+    "98": 1,
+    "105": 1,
+    "130": 1,
+    "134": 2,
+    "167": 1,
+    "172": 2,
+    "203": 2,
+    "205": 1,
+    "212": 1,
+    "230": 1,
+    "245": 1,
+    "247": 2,
+    "255": 2,
+    "303": 2,
+    "305": 1,
+    "313": 2,
+    "332": 1,
+    "347": 1,
+    "355": 1,
+    "357": 2,
+    "364": 1,
+    "380": 1,
+    "385": 1,
+    "406": 2,
+    "409": 2,
+    "412": 1,
+    "413": 2,
+    "415": 2,
+    "417": 2,
+    "437": 1,
+    "462": 1,
+    "467": 1,
+    "487": 1,
+    "490": 1,
+    "492": 1,
+    "497": 2,
+    "499": 2,
+    "504": 1,
+    "513": 1,
+    "527": 1,
+    "529": 2,
+    "545": 1,
+    "553": 2,
+    "554": 1,
+    "563": 1,
+    "565": 1,
+    "569": 2,
+    "593": 1,
+    "601": 1,
+    "603": 1,
+    "608": 1,
+    "612": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    371,
+    [
+     439,
+     422,
+     405,
+     388,
+     371
+    ]
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    203,
+    "Salut à vous."
+   ],
+   [
+    203,
+    "Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    592,
+    [
+     558,
+     575,
+     592
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    356,
+    [
+     389,
+     407,
+     390,
+     373,
+     356
+    ]
+   ],
+   [
+    203,
+    "Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo."
+   ],
+   [
+    203,
+    "J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    573,
+    [
+     609,
+     591,
+     573
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    376,
+    [
+     339,
+     322,
+     340,
+     358,
+     376
+    ]
+   ],
+   [
+    12,
+    33,
+    376,
+    1
+   ],
+   [
+    302,
+    15,
+    0,
+    0,
+    0,
+    32,
+    2,
+    3
+   ],
+   [
+    12,
+    24,
+    376,
+    1
+   ],
+   [
+    302,
+    8,
+    1,
+    0,
+    0,
+    38,
+    98,
+    2
+   ],
+   [
+    203,
+    "Les murs du potager ondulent quand je cligne des feuilles."
+   ],
+   [
+    203,
+    "Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire."
+   ],
+   [
+    8,
+    0,
+    12,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    519,
+    [
+     555,
+     537,
+     519
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    411,
+    [
+     393,
+     411
+    ]
+   ],
+   [
+    16,
+    519,
+    1
+   ],
+   [
+    101,
+    1,
+    25,
+    1
+   ],
+   [
+    101,
+    1,
+    25,
+    1
+   ],
+   [
+    101,
+    1,
+    25,
+    1
+   ],
+   [
+    16,
+    519,
+    1
+   ],
+   [
+    101,
+    1,
+    25,
+    1
+   ],
+   [
+    101,
+    1,
+    25,
+    1
+   ],
+   [
+    101,
+    1,
+    25,
+    1
+   ],
+   [
+    16,
+    519,
+    1
+   ],
+   [
+    101,
+    1,
+    28,
+    1
+   ],
+   [
+    101,
+    1,
+    28,
+    1
+   ],
+   [
+    101,
+    1,
+    28,
+    1
+   ],
+   [
+    10,
+    0,
+    394,
+    [
+     394
+    ]
+   ],
+   [
+    8,
+    0,
+    12,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    465,
+    [
+     501,
+     483,
+     465
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    303,
+    1
+   ],
+   [
+    10,
+    0,
+    411,
+    [
+     411
+    ]
+   ],
+   [
+    16,
+    465,
+    1
+   ],
+   [
+    101,
+    1,
+    4,
+    0
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    10,
+    0,
+    395,
+    [
+     394,
+     377,
+     395
+    ]
+   ],
+   [
+    203,
+    "J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée."
+   ],
+   [
+    203,
+    "Le ciel est violet, le sol est mou, et ta garde est complètement absurde."
+   ],
+   [
+    8,
+    0,
+    12,
+    5
+   ]
+  ],
+  "dead": {
+   "69058": false,
+   "73112": true
+  },
+  "ops": {
+   "0": 4496281,
+   "1": 50165
+  }
+ }
+}

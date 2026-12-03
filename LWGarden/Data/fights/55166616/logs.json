@@ -1,0 +1,784 @@
+{
+ "17875": {
+  "6": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : locale (non déployée)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Saykuri (#1) lvl 117, 944 HP, 1 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Saykuri observed: laser"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:27 (5 MP), enemy#1:15 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 27/27 cells, danger max 0.0 min 0.0, safest (-12,5), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1566, reachable 6634, threat 21249"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Saykuri #1 80.9 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 3725 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 58261, beam 1127255 (units are not ops), levels 1:1n/198698 (cand 138255, retreat 278, support 5519, rest 54646, LoS 0) 2:5n/371480 (cand 267067, retreat 16364, support 16792, rest 71257, LoS 0) 3:5n/547710 (cand 302786, retreat 128283, support 40827, rest 75814, LoS 9), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 126.8: [265>265 - dmg 0.0 heal 0.0 danger 0 s 6.3] [319>319 - boost:protein dmg 0.0 heal 0.0 danger 0 s 3.8] [337>265 spark+spark+spark+spark dmg 295.7 heal 0.0 danger 0 s 295.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 126.8: [265>265 - dmg 0.0 heal 0.0 danger 0 s 6.3] [319>319 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 3.8] [337>265 spark+spark+spark+spark dmg 295.7 heal 0.0 danger 0 s 295.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 110.2: [265>265 - dmg 0.0 heal 0.0 danger 0 s 6.3] [319>319 - dmg 0.0 heal 0.0 danger 0 s 3.8] [337>265 spark+spark+spark boost:protein dmg 221.8 heal 0.0 danger 0 s 221.8] beyond 13.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 110.2: [265>265 - dmg 0.0 heal 0.0 danger 0 s 6.3] [319>319 - support:helmet dmg 0.0 heal 0.0 danger 0 s 3.8] [337>265 spark+spark+spark boost:protein dmg 221.8 heal 0.0 danger 0 s 221.8] beyond 13.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 109.5: [265>265 - dmg 0.0 heal 0.0 danger 0 s 6.3] [319>319 - dmg 0.0 heal 0.0 danger 0 s 3.8] [337>265 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 252.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [265>265 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 265: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1192760, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":5,\"y\":-3}},\"origin\":{\"x\":-12,\"y\":5},\"shotCell\":{\"x\":-7,\"y\":5},\"destination\":{\"x\":-7,\"y\":5},\"tp\":{\"available\":13,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":13},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":126.772,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-12,\"y\":5},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":5},\"mpCost\":5}}"
+   ]
+  ],
+  "8": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 13 → 12, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [4..9] (distance 20, MP 5+3)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 1/13 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Hi!\""
+   ]
+  ],
+  "9": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "10": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1255659/20000000 (6.3%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15744112/320000000 (4.9%)"
+   ]
+  ],
+  "16": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Saykuri stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:53 (5 MP), enemy#1:18 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 53/53 cells, danger max 188.3 min 0.0, safest (-7,5), 1 armed enemies, 17 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1332, reachable 10065, threat 33753"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 319: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Saykuri #1 80.9 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 10100 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 26748, beam 2985126 (units are not ops), levels 1:1n/300886 (cand 165324, retreat 279, support 5500, rest 129783, LoS 0) 2:6n/1018875 (cand 394383, retreat 179463, support 323680, rest 121349, LoS 22) 3:5n/1655326 (cand 308546, retreat 94509, support 1187095, rest 65176, LoS 35), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 508.9: [354>354 - dmg 0.0 heal 0.0 danger 0 s 3.8] [391>391 magnum+stalactite dmg 515.5 heal 0.0 danger 202.66250000000002 s 413.5] [410>410 sword+sword dmg 509.4 heal 0.0 danger 202.66250000000002 s 642.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 508.9: [354>354 - dmg 0.0 heal 0.0 danger 0 s 3.8] [391>391 spark+stalactite boost:protein dmg 477.4 heal 0.0 danger 202.66250000000002 s 375.4] [410>410 sword+sword dmg 547.5 heal 0.0 danger 202.66250000000002 s 699.9 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 416.7: [355>355 - dmg 0.0 heal 0.0 danger 188.28000000000003 s -88.5] [410>410 stalactite+iceberg dmg 796.9 heal 0.0 danger 202.66250000000002 s 694.9] [410>410 sword support:cure dmg 228.0 heal 0.0 danger 202.66250000000002 s 220.7 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 416.7: [355>355 - dmg 0.0 heal 0.0 danger 188.28000000000003 s -88.5] [410>410 stalactite+iceberg dmg 796.9 heal 0.0 danger 202.66250000000002 s 694.9] [392>392 magnum+magnum dmg 228.0 heal 0.0 danger 202.66250000000002 s 220.7 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 416.7: [355>355 - dmg 0.0 heal 0.0 danger 188.28000000000003 s -88.5] [410>410 stalactite+iceberg dmg 796.9 heal 0.0 danger 202.66250000000002 s 694.9] [359>359 b_laser support:bandage+cure dmg 228.0 heal 0.0 danger 202.66250000000002 s 220.7 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [354>354 - dmg 0.0 heal 0.0 danger 0 s 3.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 354: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3020199, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-1}},\"origin\":{\"x\":-7,\"y\":5},\"shotCell\":{\"x\":-3,\"y\":6},\"destination\":{\"x\":-3,\"y\":6},\"tp\":{\"available\":13,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":13},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":508.940493645,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":5},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":6},\"mpCost\":5}}"
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "[History] T2 TP 0/13 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "18": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3081057/20000000 (15.4%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15887592/320000000 (5.0%)"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Saykuri stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), enemy#1:15 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 405.3 min 0.0, safest (-6,6), 1 armed enemies, 152 pairs, 62 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1361, reachable 9005, threat 74243"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 391: predicted 202.7, actual 405.3, error +202.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Saykuri #1 80.9 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 6044 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 25959, beam 1569696 (units are not ops), levels 1:1n/228046 (cand 131863, retreat 9952, support 13316, rest 72915, LoS 9) 2:5n/642788 (cand 442349, retreat 88513, support 34035, rest 77891, LoS 11) 3:5n/690251 (cand 386127, retreat 121966, support 104673, rest 77485, LoS 12), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 505.3: [372>300 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 252.5] [318>246 spark+spark+spark boost:protein dmg 221.8 heal 0.0 danger 0 s 140.9] [318>318 magnum+stalactite dmg 603.7 heal 0.0 danger 202.66250000000002 s 420.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 501.1: [372>300 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 252.5] [318>246 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 171.6] [318>318 spark+stalactite boost:protein dmg 477.4 heal 0.0 danger 202.66250000000002 s 294.5] beyond 27.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 488.4: [372>300 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 252.5] [318>246 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 171.6] [318>318 magnum+stalactite dmg 515.5 heal 0.0 danger 202.66250000000002 s 332.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 483.6: [372>300 spark+spark+spark boost:protein dmg 221.8 heal 0.0 danger 0 s 221.8] [318>246 spark+spark+spark+spark dmg 295.7 heal 0.0 danger 0 s 214.8] [318>318 magnum+stalactite dmg 515.5 heal 0.0 danger 202.66250000000002 s 332.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 471.2: [372>300 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 252.5] [318>246 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 171.6] [318>318 stalactite boost:protein support:helmet dmg 403.5 heal 0.0 danger 202.66250000000002 s 230.4] beyond 23.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [372>300 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 0 s 252.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 300: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1605069, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":2}},\"origin\":{\"x\":-3,\"y\":6},\"shotCell\":{\"x\":-2,\"y\":6},\"destination\":{\"x\":-6,\"y\":6},\"tp\":{\"available\":13,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":1,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":252.48,\"danger\":0,\"score\":505.2916624300001,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":6},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":6},\"mpCost\":1}}"
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":6},\"tp\":13,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "28": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":6},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":6},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "32": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":6},\"tp\":4,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "34": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-2,\"y\":6},\"tp\":1,\"mp\":4,\"details\":{\"to\":{\"x\":-6,\"y\":6},\"mpCost\":4}}"
+   ]
+  ],
+  "35": [
+   [
+    0,
+    1,
+    "[History] T3 TP 12/13 MP 5/5 dealt 256 taken 0 passive 0 | move:1:-; spark:1:59; spark:1:66; spark:1:84; spark:1:47; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "36": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1721760/20000000 (8.6%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15904272/320000000 (5.0%)"
+   ]
+  ],
+  "42": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Saykuri stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:52 (5 MP), enemy#1:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 52/52 cells, danger max 405.3 min 0.0, safest (-9,6), 1 armed enemies, 98 pairs, 40 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1377, reachable 9528, threat 70389"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 246: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Saykuri #1 80.9 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 8245 work units, 1 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 26709, beam 2254814 (units are not ops), levels 1:1n/284717 (cand 157038, retreat 18319, support 29782, rest 79578, LoS 10) 2:5n/1964698 (cand 515453, retreat 143501, support 1228347, rest 77397, LoS 46), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.6: [354>389 magnum+magnum dmg 341.9 heal 0.0 danger 188.28000000000003 s 247.1] [371>371 magnum+stalactite dmg 427.0 heal 0.0 danger 202.66250000000002 s 519.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.6: [354>389 magnum+magnum dmg 341.9 heal 0.0 danger 188.28000000000003 s 247.1] [371>371 spark+stalactite boost:protein dmg 427.0 heal 0.0 danger 202.66250000000002 s 519.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.6: [354>389 magnum+magnum dmg 341.9 heal 0.0 danger 188.28000000000003 s 247.1] [338>338 b_laser+stalactite dmg 427.0 heal 0.0 danger 202.66250000000002 s 519.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.6: [354>389 magnum+magnum dmg 341.9 heal 0.0 danger 188.28000000000003 s 247.1] [320>320 iceberg boost:protein support:bandage dmg 427.0 heal 0.0 danger 202.66250000000002 s 519.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.6: [354>389 magnum+magnum dmg 341.9 heal 0.0 danger 188.28000000000003 s 247.1] [371>371 magnum+stalactite support:bandage dmg 427.0 heal 0.0 danger 202.66250000000002 s 519.2 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [337>337 magnum+stalactite dmg 515.5 heal 0.0 danger 405.32500000000005 s 311.4] reason: not kept in the beam (step score 311.4; chosen: step score 247.1, chain total 558.6)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [354>389 magnum+magnum dmg 341.9 heal 0.0 danger 188.28000000000003 s 247.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 389: Saykuri #1 leek 188.3; danger 188.3, exposed 188.3, loss 94.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2289873, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":2,\"y\":3}},\"origin\":{\"x\":-6,\"y\":6},\"shotCell\":{\"x\":-3,\"y\":6},\"destination\":{\"x\":-2,\"y\":7},\"tp\":{\"available\":13,\"planned\":11,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":341.9,\"danger\":188.28000000000003,\"score\":558.61399016,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":6},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":6},\"mpCost\":3}}"
+   ]
+  ],
+  "43": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-3,\"y\":6},\"tp\":13,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"tpCost\":1}}"
+   ]
+  ],
+  "44": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-3,\"y\":6},\"tp\":12,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "46": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-3,\"y\":6},\"tp\":7,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":6},\"tp\":2,\"mp\":2,\"details\":{\"to\":{\"x\":-2,\"y\":7},\"mpCost\":2}}"
+   ]
+  ],
+  "49": [
+   [
+    0,
+    1,
+    "[History] T4 TP 11/13 MP 5/5 dealt 372 taken 0 passive 0 | move:3:-; equip:true:-; magnum:1:163; magnum:1:209; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a arraché du sol, mais jamais du combat.\""
+   ]
+  ],
+  "50": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je n'ai pas grandi pour finir dans une soupe.\""
+   ]
+  ],
+  "51": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2395328/20000000 (12.0%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15958352/320000000 (5.0%)"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Saykuri stance aggressive over 4 turns (attack 0, approach 4 / flee 0, heal 0, shield 0), advance 3.0"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Saykuri #1 announced 188.3 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (5 MP), enemy#1:13 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 405.3 min 188.3, safest (-1,8), 1 armed enemies, 125 pairs, 139 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1901, reachable 8664, threat 94370"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 371: predicted 202.7, actual 405.3, error +202.7 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Saykuri #1 80.9 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1057 work units, 1 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 25692, beam 266866 (units are not ops), levels 1:1n/265226 (cand 116494, retreat 25625, support 45252, rest 77855, LoS 36), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 474.0: [371>424 magnum+stalactite dmg 316.0 heal 0.0 danger 188.28000000000003 s 474.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 474.0: [371>424 spark+stalactite boost:protein dmg 316.0 heal 0.0 danger 188.28000000000003 s 474.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 474.0: [371>424 spark+stalactite support:helmet dmg 316.0 heal 0.0 danger 188.28000000000003 s 474.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 474.0: [371>424 stalactite boost:protein support:helmet dmg 316.0 heal 0.0 danger 188.28000000000003 s 474.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 474.0: [320>320 stalactite+iceberg dmg 316.0 heal 0.0 danger 405.32500000000005 s 474.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [371>424 magnum+stalactite dmg 316.0 heal 0.0 danger 188.28000000000003 s 474.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 424: Saykuri #1 leek 188.3; danger 188.3, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 299021, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":0,\"y\":4}},\"origin\":{\"x\":-2,\"y\":7},\"shotCell\":{\"x\":-3,\"y\":7},\"destination\":{\"x\":-1,\"y\":8},\"tp\":{\"available\":13,\"planned\":11,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":1,\"after\":3},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":316,\"danger\":188.28000000000003,\"score\":474,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":7},\"tp\":13,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":7},\"mpCost\":1}}"
+   ]
+  ],
+  "58": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":7},\"tp\":13,\"mp\":4,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "61": [
+   [
+    0,
+    1,
+    "[Tactical] execution: weapon/target unavailable"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":7},\"tp\":7,\"mp\":4,\"details\":{\"to\":{\"x\":-1,\"y\":8},\"mpCost\":3}}"
+   ]
+  ],
+  "62": [
+   [
+    0,
+    1,
+    "[History] T5 TP 6/13 MP 4/5 dealt 316 taken 0 passive 0 | move:1:-; stalactite:1:316; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Ma seule marmite, c'est l'arène.\""
+   ]
+  ],
+  "63": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai affûté mes feuilles comme des lames.\""
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 422488/20000000 (2.1%)"
+   ],
+   [
+    0,
+    1,
+    "RAM: 15958352/320000000 (5.0%)"
+   ]
+  ]
+ }
+}

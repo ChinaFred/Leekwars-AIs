@@ -1,0 +1,732 @@
+{
+ "id": 55228903,
+ "date": 1796233770,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 69058,
+   "name": "PsyKeDiLeek",
+   "level": 15,
+   "talent": 238,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 6692,
+   "name": "Roipeau",
+   "level": 15,
+   "talent": 55,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 6521,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "6521": {
+   "id": 6521,
+   "name": "Veurele",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 5,
+  "win": 1,
+  "season": "christmas",
+  "anniversary_bonus": 120,
+  "leeks1": [
+   {
+    "id": 69058,
+    "name": "PsyKeDiLeek",
+    "dead": false,
+    "tb": 137,
+    "td": 112,
+    "resources": {
+     "628": 1,
+     "193": 1,
+     "231": 1
+    },
+    "talent": 181,
+    "talent_gain": 2,
+    "xp": 282,
+    "cur_xp": 7864,
+    "next_xp": 8572,
+    "prev_xp": 7557,
+    "level": 17,
+    "money": 330,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 6692,
+    "name": "Roipeau",
+    "dead": true,
+    "td": -13,
+    "resources": {
+     "628": 1
+    },
+    "talent": 57,
+    "talent_gain": -2,
+    "xp": 60,
+    "cur_xp": 6121,
+    "next_xp": 6616,
+    "prev_xp": 5747,
+    "level": 15,
+    "money": 80,
+    "appearance": 2,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   11
+  ],
+  "flags2": [
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 806893289,
+ "team1_name": "PsyKeDiLeek",
+ "team2_name": "Roipeau",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 1,
+    "level": 15,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 142,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "Roipeau",
+    "cellPos": 225,
+    "farmer": 6521,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 2,
+    "level": 100,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 2000,
+    "strength": 500,
+    "wisdom": 200,
+    "agility": 200,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 10,
+    "tp": 20,
+    "mp": 0,
+    "team": 3,
+    "name": "wood_chest",
+    "cellPos": 142,
+    "farmer": -1,
+    "type": 3,
+    "orientation": -1,
+    "summon": false
+   },
+   {
+    "id": 0,
+    "level": 17,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 148,
+    "strength": 20,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 60,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "PsyKeDiLeek",
+    "cellPos": 598,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      38,
+      37
+     ],
+     "chips": [
+      1,
+      2,
+      7,
+      8,
+      15,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "52": 1,
+    "59": 1,
+    "71": 2,
+    "103": 2,
+    "113": 1,
+    "116": 1,
+    "129": 1,
+    "130": 2,
+    "135": 1,
+    "136": 2,
+    "139": 2,
+    "143": 1,
+    "152": 1,
+    "164": 1,
+    "176": 1,
+    "179": 2,
+    "181": 2,
+    "182": 1,
+    "203": 2,
+    "210": 1,
+    "227": 1,
+    "235": 1,
+    "241": 1,
+    "244": 1,
+    "245": 1,
+    "256": 2,
+    "270": 1,
+    "276": 1,
+    "288": 2,
+    "290": 2,
+    "301": 1,
+    "312": 2,
+    "317": 1,
+    "331": 1,
+    "332": 1,
+    "340": 2,
+    "344": 1,
+    "346": 1,
+    "350": 1,
+    "355": 1,
+    "359": 2,
+    "368": 1,
+    "385": 1,
+    "389": 1,
+    "390": 2,
+    "414": 1,
+    "416": 2,
+    "418": 2,
+    "423": 1,
+    "429": 1,
+    "441": 1,
+    "445": 2,
+    "447": 1,
+    "452": 2,
+    "456": 2,
+    "458": 2,
+    "490": 1,
+    "498": 1,
+    "508": 2,
+    "539": 2,
+    "552": 1,
+    "575": 1,
+    "576": 2,
+    "578": 1,
+    "580": 1,
+    "584": 1,
+    "602": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    206,
+    [
+     242,
+     224,
+     206
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    583,
+    [
+     581,
+     564,
+     582,
+     600,
+     583
+    ]
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Salut à vous."
+   ],
+   [
+    203,
+    "Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    187,
+    [
+     223,
+     205,
+     187
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    533,
+    [
+     566,
+     549,
+     532,
+     550,
+     533
+    ]
+   ],
+   [
+    203,
+    "Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo."
+   ],
+   [
+    203,
+    "J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    168,
+    [
+     204,
+     186,
+     168
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    448,
+    [
+     516,
+     499,
+     482,
+     465,
+     448
+    ]
+   ],
+   [
+    203,
+    "Les murs du potager ondulent quand je cligne des feuilles."
+   ],
+   [
+    203,
+    "Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    222,
+    [
+     186,
+     204,
+     222
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    379,
+    [
+     430,
+     413,
+     396,
+     379
+    ]
+   ],
+   [
+    12,
+    24,
+    379,
+    1
+   ],
+   [
+    302,
+    8,
+    0,
+    0,
+    0,
+    38,
+    91,
+    2
+   ],
+   [
+    203,
+    "J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée."
+   ],
+   [
+    203,
+    "Le ciel est violet, le sol est mou, et ta garde est complètement absurde."
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    275,
+    [
+     239,
+     257,
+     275
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    8,
+    2,
+    20,
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    360,
+    [
+     396,
+     378,
+     360
+    ]
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    12,
+    13,
+    275,
+    1
+   ],
+   [
+    101,
+    1,
+    80,
+    4
+   ],
+   [
+    16,
+    275,
+    1
+   ],
+   [
+    101,
+    1,
+    24,
+    1
+   ],
+   [
+    101,
+    1,
+    24,
+    1
+   ],
+   [
+    101,
+    1,
+    14,
+    1
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    10,
+    0,
+    342,
+    [
+     342
+    ]
+   ],
+   [
+    8,
+    0,
+    10,
+    5
+   ]
+  ],
+  "dead": {
+   "69058": false,
+   "6692": true,
+   "0": false
+  },
+  "ops": {
+   "0": 4621325,
+   "1": 30425,
+   "2": 890
+  }
+ }
+}

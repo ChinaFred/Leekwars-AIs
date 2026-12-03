@@ -1,0 +1,530 @@
+{
+ "id": 55213465,
+ "date": 1796213880,
+ "year": 2026,
+ "type": 0,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 136559,
+   "name": "Poireautecteur",
+   "level": 20,
+   "talent": 281,
+   "hat": 0,
+   "skin": 2,
+   "farmer": 98285,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 1093,
+   "name": "leekuid",
+   "level": 20,
+   "talent": 58,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 956,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 2,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "98285": {
+   "id": 98285,
+   "name": "Kassbi",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "956": {
+   "id": 956,
+   "name": "pije",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 3,
+  "win": 1,
+  "season": "christmas",
+  "anniversary_bonus": 80,
+  "leeks1": [
+   {
+    "id": 136559,
+    "name": "Poireautecteur",
+    "dead": false,
+    "tb": 157,
+    "td": 171,
+    "resources": {
+     "628": 1
+    },
+    "talent": 238,
+    "talent_gain": 2,
+    "xp": 290,
+    "cur_xp": 11900,
+    "next_xp": 12078,
+    "prev_xp": 10830,
+    "level": 20,
+    "money": 378,
+    "appearance": 3,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 1093,
+    "name": "leekuid",
+    "dead": true,
+    "td": -7,
+    "resources": {},
+    "talent": 60,
+    "talent_gain": -2,
+    "xp": 70,
+    "cur_xp": 11956,
+    "next_xp": 12078,
+    "prev_xp": 10830,
+    "level": 20,
+    "money": 96,
+    "appearance": 3,
+    "xp_locked": false
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   3,
+   5,
+   11
+  ],
+  "flags2": [
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 2,
+ "starter": 98285,
+ "trophies": [],
+ "seed": 1482881083,
+ "team1_name": "Poireautecteur",
+ "team2_name": "leekuid",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 0,
+    "level": 20,
+    "skin": 2,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 477,
+    "strength": 60,
+    "wisdom": 100,
+    "agility": 40,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 10,
+    "mp": 4,
+    "team": 1,
+    "name": "Poireautecteur",
+    "cellPos": 529,
+    "farmer": 98285,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      38,
+      37
+     ],
+     "chips": [
+      4,
+      7,
+      18,
+      19,
+      21,
+      23
+     ],
+     "components": [
+      {
+       "template": 297
+      },
+      {
+       "template": 321
+      }
+     ]
+    }
+   },
+   {
+    "id": 1,
+    "level": 20,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 2,
+    "life": 157,
+    "strength": 0,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 0,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 3,
+    "team": 2,
+    "name": "leekuid",
+    "cellPos": 503,
+    "farmer": 956,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37
+     ],
+     "chips": [],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "5": 2,
+    "9": 1,
+    "25": 1,
+    "35": 1,
+    "52": 1,
+    "61": 1,
+    "69": 2,
+    "74": 1,
+    "77": 1,
+    "83": 1,
+    "103": 2,
+    "119": 1,
+    "122": 1,
+    "137": 1,
+    "141": 1,
+    "152": 2,
+    "155": 1,
+    "158": 2,
+    "183": 1,
+    "184": 1,
+    "225": 1,
+    "226": 2,
+    "229": 2,
+    "235": 1,
+    "236": 2,
+    "248": 1,
+    "249": 1,
+    "250": 1,
+    "263": 1,
+    "270": 1,
+    "298": 2,
+    "303": 1,
+    "308": 1,
+    "314": 1,
+    "317": 1,
+    "325": 2,
+    "326": 1,
+    "332": 1,
+    "353": 2,
+    "374": 1,
+    "376": 2,
+    "405": 1,
+    "426": 1,
+    "428": 2,
+    "435": 2,
+    "442": 2,
+    "450": 1,
+    "464": 1,
+    "491": 2,
+    "493": 2,
+    "505": 1,
+    "525": 1,
+    "532": 1,
+    "549": 2,
+    "559": 2,
+    "569": 1,
+    "572": 1,
+    "573": 1,
+    "581": 1,
+    "588": 1,
+    "599": 1
+   },
+   "type": 2,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    531,
+    [
+     512,
+     530,
+     548,
+     531
+    ]
+   ],
+   [
+    12,
+    19,
+    531,
+    1
+   ],
+   [
+    302,
+    21,
+    0,
+    0,
+    0,
+    6,
+    15,
+    2
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Bien le bonjour."
+   ],
+   [
+    203,
+    "Je suis né au fond du potager, juste sous la fenêtre de la cuisine."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    519,
+    [
+     520,
+     537,
+     519
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    514,
+    [
+     514
+    ]
+   ],
+   [
+    12,
+    9,
+    519,
+    1
+   ],
+   [
+    101,
+    1,
+    19,
+    1
+   ],
+   [
+    12,
+    9,
+    519,
+    1
+   ],
+   [
+    101,
+    1,
+    23,
+    1
+   ],
+   [
+    12,
+    9,
+    519,
+    1
+   ],
+   [
+    101,
+    1,
+    22,
+    1
+   ],
+   [
+    10,
+    0,
+    531,
+    [
+     531
+    ]
+   ],
+   [
+    203,
+    "Mon premier souvenir : l'odeur d'un pot-au-feu qui mijote."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    10,
+    1,
+    535,
+    [
+     536,
+     553,
+     535
+    ]
+   ],
+   [
+    8,
+    1,
+    10,
+    3
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    303,
+    0
+   ],
+   [
+    10,
+    0,
+    515,
+    [
+     514,
+     497,
+     515
+    ]
+   ],
+   [
+    12,
+    13,
+    535,
+    1
+   ],
+   [
+    101,
+    1,
+    62,
+    3
+   ],
+   [
+    12,
+    12,
+    535,
+    1
+   ],
+   [
+    101,
+    1,
+    31,
+    2
+   ],
+   [
+    5,
+    1,
+    0
+   ],
+   [
+    203,
+    "Petit, je dormais sous la grande table des banquets."
+   ],
+   [
+    203,
+    "J'ai appris à compter avec les plats d'un menu de fête."
+   ],
+   [
+    8,
+    0,
+    10,
+    4
+   ]
+  ],
+  "dead": {
+   "136559": false,
+   "1093": true
+  },
+  "ops": {
+   "0": 1712980,
+   "1": 11462
+  }
+ }
+}

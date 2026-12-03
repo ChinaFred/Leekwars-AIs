@@ -1,0 +1,1836 @@
+{
+ "17875": {
+  "1": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : de569fe — Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified MaggieKauffman (#0) lvl 126, 635 HP, 3 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (5 MP), enemy#0:60 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 0.0 min 0.0, safest (6,-3), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1499, reachable 12503, threat 92792"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 13350 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 106963, beam 5266496 (units are not ops), levels 1:1n/177499 (cand 33108, retreat 663, support 11859, summon 15500, rest 116369, LoS 2) 2:5n/1265184 (cand 545569, retreat 122117, support 191533, summon 241078, rest 164887, LoS 32) 3:5n/3816859 (cand 731846, retreat 132024, support 2302046, summon 577374, rest 73569, LoS 99), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 311.9: [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6] [324>324 spark+spark+rockfall* support:helmet dmg 353.5 heal 0.0 danger 379.2875 s 174.7] [306>306 axe+axe dmg 577.5 heal 0.0 danger 379.2875 s 422.3 won] next summon 4.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 311.9: [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6] [324>324 spark+spark+rockfall* support:helmet dmg 353.5 heal 0.0 danger 379.2875 s 174.7] [360>360 stalactite+iceberg* dmg 577.5 heal 0.0 danger 379.2875 s 422.3 won] next summon 4.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 311.9: [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6] [324>324 spark+spark+rockfall* support:helmet dmg 353.5 heal 0.0 danger 379.2875 s 174.7] [377>377 stalactite+iceberg dmg 577.5 heal 0.0 danger 379.2875 s 422.3 won] next summon 4.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 311.9: [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6] [324>324 spark+spark+rockfall* support:helmet dmg 353.5 heal 0.0 danger 379.2875 s 174.7] [414>414 spark+stalactite+rockfall dmg 577.5 heal 0.0 danger 379.2875 s 422.3 won] next summon 4.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 304.6: [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6] [324>324 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 379.2875 s 225.7] [324>324 destroyer+stalactite dmg 514.3 heal 0.0 danger 379.2875 s 327.6 won] next summon 4.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6], in beam 5/5; my bulbs 0, team slots 8"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [379>379 - summon:rocky_bulb@360 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 379: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 5383514, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":0,\"position\":{\"x\":-3,\"y\":10}},\"origin\":{\"x\":6,\"y\":-3},\"shotCell\":{\"x\":5,\"y\":-1},\"destination\":{\"x\":5,\"y\":-1},\"tp\":{\"available\":14,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"rocky_bulb\",\"cost\":10,\"cell\":{\"x\":3,\"y\":0}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":311.91287898987997,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":-3},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":5,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "2": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":5,\"y\":-1},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"rocky_bulb\",\"cell\":{\"x\":3,\"y\":0},\"tpCost\":10}}"
+   ]
+  ],
+  "4": [
+   [
+    1,
+    1,
+    "[Tactical] summon: rocky_bulb on (3,0) -> 1 SUCCESS, tp left 4"
+   ]
+  ],
+  "5": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: axe (1 TP, 4 → 3, result true) source plan: first weapon of the best sequence over 2 later turn(s)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 11/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; rocky_bulb:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Salut à vous.\""
+   ]
+  ],
+  "6": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "7": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 5528040/20000000 (27.6%)"
+   ]
+  ],
+  "9": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: attack #0 value 39.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [359>359 - dmg 0.0 heal 0.0 danger 319.2 s 2.5]"
+   ]
+  ],
+  "10": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 400219, end 3079584/20000000 (15.4 %), leader ended at 5528008"
+   ]
+  ],
+  "25": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman observed: neutrino, knowledge, protein"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:33 (5 MP), ally#2:9 (2 MP), enemy#0:63 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 33/33 cells, danger max 724.9 min 0.0, safest (9,-2), 1 armed enemies, 231 pairs, 406 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2410, reachable 15760, threat 652773"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 324: predicted 379.3, actual 692.2, error +312.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.22/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 15300 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 69455, beam 6057284 (units are not ops), levels 1:1n/401843 (cand 128220, retreat 13856, support 77688, summon 360, rest 181719, LoS 102) 2:6n/4399840 (cand 1106199, retreat 181139, support 2647579, summon 2972, rest 461951, LoS 228) 3:5n/1249689 (cand 547484, retreat 101373, support 490135, summon 1026, rest 109671, LoS 68), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 375.7: [324>324 spark+spark+rockfall* support:helmet dmg 353.5 heal 0.0 danger 692.185 s 34.1] [272>272 stalactite+iceberg dmg 720.1 heal 0.0 danger 462.131875 s 636.2 won keep #0 0.38:-6.1] next summon 8.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 374.6: [324>324 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 692.185 s 68.2] [272>272 stalactite+iceberg dmg 657.0 heal 0.0 danger 462.131875 s 541.6 won keep #0 0.38:-6.1] next summon 8.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 171.1: [434>434 - support:helmet dmg 0.0 heal 0.0 danger 0 s -6.2] [449>449 spark+rockfall* support:armor dmg 290.4 heal 0.0 danger 462.131875 s -8.3] [449>449 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 462.131875 s 188.9] next summon 8.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 145.9: [434>434 - support:helmet dmg 0.0 heal 0.0 danger 0 s -6.2] [449>449 spark+rockfall* support:armor dmg 290.4 heal 0.0 danger 462.131875 s -8.3] [449>449 stalactite+rockfall support:bandage dmg 628.6 heal 0.0 danger 462.131875 s 125.8] next summon 8.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 137.5: [434>434 - support:helmet dmg 0.0 heal 0.0 danger 0 s -6.2] [449>449 spark+rockfall* support:armor dmg 290.4 heal 0.0 danger 462.131875 s -8.3] [448>448 destroyer+stalactite dmg 607.5 heal 0.0 danger 462.131875 s 104.8] next summon 8.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 4; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 796.9 at 3, boost:ferocity>#2 20.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [324>324 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 692.185 s 68.2] reason: chain total 374.6 < 375.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [324>324 spark+spark+rockfall* support:helmet dmg 353.5 heal 0.0 danger 692.185 s 34.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 324: MaggieKauffman #0 leek 692.2; danger 692.2, exposed 634.4, loss 319.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 6137088, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-1,\"y\":6}},\"origin\":{\"x\":5,\"y\":-1},\"shotCell\":{\"x\":1,\"y\":0},\"destination\":{\"x\":1,\"y\":0},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-1,\"y\":5}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":353.472,\"danger\":692.185,\"score\":375.7301609018164,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":1,\"y\":0},\"mpCost\":5}}"
+   ]
+  ],
+  "26": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":0},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "28": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":11,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "30": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":8,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "32": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":5,\"mp\":0,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"cell\":{\"x\":-1,\"y\":5},\"tpCost\":5}}"
+   ]
+  ],
+  "34": [
+   [
+    1,
+    1,
+    "[History] T2 TP 14/14 MP 5/5 dealt 340 taken 0 passive 0 | move:5:-; helmet:1:-; spark:1:43; spark:1:70; rockfall:1:227"
+   ],
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 6845339/20000000 (34.2%)"
+   ]
+  ],
+  "36": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: protect:helmet #1 value 41.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [377>377 - ally protect:helmet>#1 41.3 dmg 0.0 heal 0.0 danger 701.4449999999999 s -160.8]"
+   ]
+  ],
+  "40": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 498232, end 3888523/20000000 (19.4 %), leader ended at 6845308"
+   ]
+  ],
+  "59": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman observed: destroyer"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance mixed over 2 turns (attack 1, approach 1 / flee 1, heal 2, shield 0), advance 2.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 421 HP (old poison 0); MaggieKauffman #0 announced 632.2 share 421.0 fraction 0.542"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:31 (5 MP), ally#2:8 (2 MP), enemy#0:68 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 31/31 cells, danger max 575.7 min 123.1, safest (4,-2), 1 armed enemies, 294 pairs, 475 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4124, reachable 16154, threat 785615"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 272: predicted 462.1, actual 575.7, error +113.6 (chests in both; enemies the chain kills by then: #0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.20/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7419 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 69460, beam 3231436 (units are not ops), levels 1:1n/568684 (cand 213383, retreat 30775, support 242003, summon 426, rest 82097, LoS 53) 2:5n/1511879 (cand 449475, retreat 145492, support 657120, summon 1332, rest 258460, LoS 66) 3:5n/1145156 (cand 416687, retreat 110585, support 408802, summon 968, rest 208114, LoS 57), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 241.7: [324>344 spark+spark+spark+spark support:bandage dmg 236.2 heal 40.2 danger 123.11999999999999 s 197.8] [433>433 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 164.16 s 43.6] [470>470 - support:bandage dmg 0.0 heal 33.1 danger 0 s 11.6] next summon 13.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 235.1: [324>344 spark+spark+spark+spark support:bandage dmg 236.2 heal 40.2 danger 123.11999999999999 s 197.8] [433>433 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 164.16 s 43.6] [470>470 - dmg 0.0 heal 0.0 danger 0 s -5.0] next summon 13.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 225.1: [324>344 spark+spark+spark+spark dmg 236.2 heal 7.1 danger 123.11999999999999 s 181.2] [433>433 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 164.16 s 43.6] [470>470 - support:bandage dmg 0.0 heal 33.1 danger 0 s 11.6] next summon 13.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 218.5: [324>344 spark+spark+spark+spark dmg 236.2 heal 7.1 danger 123.11999999999999 s 181.2] [433>433 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 164.16 s 43.6] [470>470 - dmg 0.0 heal 0.0 danger 0 s -5.0] next summon 13.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 210.7: [324>344 spark+spark+spark+spark support:bandage dmg 236.2 heal 40.2 danger 123.11999999999999 s 197.8] [433>433 - dmg 0.0 heal 0.0 danger 164.16 s -78.3] [470>470 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 0 s 116.9] next summon 13.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [339>339 iceberg*+rockfall* support:bandage dmg 497.9 heal 48.1 danger 575.7 s -930.1] reason: lethal (danger 575.7 >= limit 380.1); group outside the 12 best: no retreat tried"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [324>344 spark+spark+spark+spark support:bandage dmg 236.2 heal 40.2 danger 123.11999999999999 s 197.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 344: MaggieKauffman #0 leek 123.1; danger 123.1, exposed 96.4, loss 52.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3311550, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":7}},\"origin\":{\"x\":1,\"y\":0},\"shotCell\":{\"x\":1,\"y\":0},\"destination\":{\"x\":4,\"y\":-2},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":0,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":236.16,\"danger\":123.11999999999999,\"score\":241.72375581920434,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":0},\"tp\":14,\"mp\":5,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "61": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":12,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "64": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":9,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "67": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "70": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":0},\"tp\":3,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "73": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":1,\"y\":0},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":-2},\"mpCost\":5}}"
+   ]
+  ],
+  "74": [
+   [
+    1,
+    1,
+    "[History] T3 TP 14/14 MP 5/5 dealt 251 taken 421 passive 0 | bandage:1:-; spark:1:68; spark:1:55; spark:1:71; spark:1:57; move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 4156848/20000000 (20.8%)"
+   ]
+  ],
+  "76": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: attack #0 value 39.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [341>341 - dmg 0.0 heal 0.0 danger 568.0999999999999 s -1.4]"
+   ]
+  ],
+  "77": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 356459, end 2265917/20000000 (11.3 %), leader ended at 4156817"
+   ]
+  ],
+  "94": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman observed: sword, vaccine"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance defensive over 3 turns (attack 1, approach 1 / flee 2, heal 3, shield 0), advance -4.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MaggieKauffman #0 announced 96.1 share 0.0 fraction 0.452"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (5 MP), ally#2:9 (2 MP), enemy#0:55 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 203.0 min 0.0, safest (4,-2), 1 armed enemies, 22 pairs, 13 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3125, reachable 12626, threat 118289"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 433: predicted 164.2, actual 0.0, error -164.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.08/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 3124 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 69271, beam 1288756 (units are not ops), levels 1:1n/266551 (cand 53699, retreat 1357, support 35980, summon 121, rest 175394, LoS 92) 2:6n/577822 (cand 155170, retreat 20579, support 199289, summon 363, rest 202421, LoS 0) 3:5n/438398 (cand 130475, retreat 17164, support 104979, summon 80043, rest 105737, LoS 1), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 166.2: [360>360 - support:bandage+vaccine ally boost:ferocity>#2 40.0 dmg 0.0 heal 189.2 danger 0 s 118.3] [360>360 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 43.9] [360>360 - support:bandage summon:rocky_bulb@306 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 33.1 danger 0 s 43.9] next summon 4.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 161.4: [360>360 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 0 s 125.6] [360>360 - support:bandage dmg 0.0 heal 33.1 danger 0 s 16.6] [360>360 - support:cure summon:rocky_bulb@306 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 54.6 danger 0 s 54.7] next summon 4.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 156.8: [360>360 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 0 s 125.6] [360>360 - support:bandage dmg 0.0 heal 33.1 danger 0 s 16.6] [360>360 - support:bandage+cure dmg 0.0 heal 80.1 danger 0 s 40.0] next summon 5.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 156.5: [360>360 - support:bandage+vaccine ally boost:ferocity>#2 40.0 dmg 0.0 heal 189.2 danger 0 s 118.3] [360>360 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 43.9] [360>360 - support:bandage dmg 0.0 heal 33.1 danger 0 s 16.6] next summon 5.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 151.5: [360>360 - support:bandage+cure+vaccine dmg 0.0 heal 243.8 danger 0 s 125.6] [360>360 - dmg 0.0 heal 0.0 danger 0 s 0.0] [360>360 - support:cure summon:rocky_bulb@306 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 54.6 danger 0 s 54.7] next summon 4.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 745.4 at 11, boost:ferocity>#2 20.0 at 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [360>360 - support:bandage+vaccine ally boost:ferocity>#2 40.0 dmg 0.0 heal 189.2 danger 0 s 118.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 360: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1368045, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-4,\"y\":11}},\"origin\":{\"x\":4,\"y\":-2},\"shotCell\":{\"x\":3,\"y\":0},\"destination\":{\"x\":3,\"y\":0},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"vaccine\",\"cost\":6}],\"allySupports\":[{\"name\":\"ferocity\",\"cost\":5,\"ally\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":166.176954597836,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":-2},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":3,\"y\":0},\"mpCost\":3}}"
+   ]
+  ],
+  "95": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":0},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "97": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":0},\"tp\":12,\"mp\":2,\"details\":{\"chip\":\"vaccine\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "99": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":3,\"y\":0},\"tp\":6,\"mp\":2,\"details\":{\"chip\":\"ferocity\",\"target\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "101": [
+   [
+    1,
+    1,
+    "[History] T4 TP 13/14 MP 3/5 dealt 0 taken 0 passive 0 | move:3:-; bandage:1:-; vaccine:1:-; ferocity:1:0"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "102": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1529359/20000000 (7.6%)"
+   ]
+  ],
+  "105": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: attack #0 value 50.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [305>305 - dmg 0.0 heal 0.0 danger 454.09999999999997 s 2.5]"
+   ]
+  ],
+  "106": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 157019, end 1102160/20000000 (5.5 %), leader ended at 1529328"
+   ]
+  ],
+  "126": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman observed: leather_boots"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance mixed over 4 turns (attack 2, approach 2 / flee 2, heal 3, shield 0), advance -1.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:33 (5 MP), ally#2:9 (2 MP), enemy#0:102 (8 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 33/33 cells, danger max 719.6 min 0.0, safest (7,0), 1 armed enemies, 167 pairs, 247 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2748, reachable 22327, threat 521467"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 360: predicted 0.0, actual 710.1, error +710.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.23/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MaggieKauffman #0 0/8 > 0/8 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 5927 work units, 4 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 68908, beam 2602560 (units are not ops), levels 1:1n/266849 (cand 83385, retreat 6595, support 66606, summon 121, rest 110142, LoS 6) 2:5n/1580764 (cand 281891, retreat 106109, support 579512, summon 368892, rest 244360, LoS 39) 3:5n/749322 (cand 181203, retreat 29648, support 280830, summon 120845, rest 136796, LoS 4), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 159.4: [432>432 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 38.9] [518>518 - support:bandage summon:rocky_bulb@534 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 33.1 danger 0 s 47.7] [533>533 spark+spark+spark+spark support:bandage dmg 252.5 heal 40.7 danger 134.66250000000002 s 212.0] next summon 7.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 152.8: [432>432 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 38.9] [518>518 - support:bandage summon:rocky_bulb@534 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 33.1 danger 0 s 47.7] [533>533 spark+spark+spark+spark dmg 252.5 heal 7.6 danger 134.66250000000002 s 195.4] next summon 7.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 144.6: [432>432 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 38.9] [518>518 - support:bandage dmg 0.0 heal 33.1 danger 0 s 20.3] [533>533 spark+spark+spark+spark support:bandage dmg 252.5 heal 40.7 danger 134.66250000000002 s 212.0] next summon 8.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 137.9: [432>432 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 38.9] [518>518 - support:bandage dmg 0.0 heal 33.1 danger 0 s 20.3] [533>533 spark+spark+spark+spark dmg 252.5 heal 7.6 danger 134.66250000000002 s 195.4] next summon 8.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 134.6: [432>432 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 38.9] [518>518 - dmg 0.0 heal 0.0 danger 0 s 3.8] [533>533 spark+spark+spark+spark support:bandage dmg 252.5 heal 40.7 danger 134.66250000000002 s 212.0] next summon 8.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [288>288 spark+spark+spark+spark support:bandage dmg 232.3 heal 40.1 danger 710.125 s -1281.4] reason: lethal (danger 710.1 >= limit 497.1); group outside the 12 best: no retreat tried"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [432>432 - support:bandage+cure dmg 0.0 heal 87.8 danger 0 s 38.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 432: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2681932, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-4,\"y\":7}},\"origin\":{\"x\":3,\"y\":0},\"shotCell\":{\"x\":7,\"y\":0},\"destination\":{\"x\":7,\"y\":0},\"tp\":{\"available\":14,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":159.38849027961575,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":0},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":7,\"y\":0},\"mpCost\":4}}"
+   ]
+  ],
+  "127": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":0},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "129": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":0},\"tp\":12,\"mp\":1,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "131": [
+   [
+    1,
+    1,
+    "[History] T5 TP 6/14 MP 4/5 dealt 0 taken 0 passive 1 | move:4:-; bandage:1:-; cure:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "132": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "133": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3255455/20000000 (16.3%)"
+   ]
+  ],
+  "135": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: protect:helmet #1 value 102.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [287>305 rockfall* dmg 93.3 heal 0.0 danger 710.125 s 33.6]"
+   ]
+  ],
+  "139": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 299505, end 1415079/20000000 (7.1 %), leader ended at 3255424"
+   ]
+  ],
+  "155": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance mixed over 5 turns (attack 3, approach 3 / flee 2, heal 3, shield 0), advance 6.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:43 (5 MP), ally#2:9 (2 MP), enemy#0:55 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 43/43 cells, danger max 575.7 min 0.0, safest (6,-4), 1 armed enemies, 291 pairs, 416 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2268, reachable 16757, threat 581042"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 518: predicted 0.0, actual 568.1, error +568.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.18/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MaggieKauffman #0 0/24 > 0/16 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 21610 work units, 6 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 71617, beam 8564473 (units are not ops), levels 1:1n/520217 (cand 285644, retreat 17664, support 49198, summon 25276, rest 142435, LoS 150) 2:5n/3561073 (cand 603278, retreat 208829, support 1651936, summon 894258, rest 202772, LoS 105) 3:5n/4476726 (cand 1196341, retreat 105743, support 2337696, summon 697821, rest 139125, LoS 196), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 538.1: [432>346 spark+spark+spark+spark support:bandage dmg 191.9 heal 38.9 danger 0 s 205.1] [432>432 iceberg+rockfall* support:bandage dmg 570.9 heal 50.3 danger 379.2875 s 207.9] [484>484 stalactite+rockfall* support:bandage dmg 507.2 heal 48.4 danger 379.2875 s 341.0 won] next summon 11.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 538.1: [432>346 spark+spark+spark+spark support:bandage dmg 191.9 heal 38.9 danger 0 s 205.1] [432>432 iceberg+rockfall* support:bandage dmg 570.9 heal 50.3 danger 379.2875 s 207.9] [502>502 stalactite+rockfall support:bandage dmg 507.2 heal 48.4 danger 379.2875 s 341.0 won] next summon 11.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 538.1: [432>346 spark+spark+spark+spark support:bandage dmg 191.9 heal 38.9 danger 0 s 205.1] [432>432 iceberg+rockfall* support:bandage dmg 570.9 heal 50.3 danger 379.2875 s 207.9] [432>432 axe+axe support:bandage dmg 507.2 heal 48.4 danger 379.2875 s 341.0 won] next summon 11.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 538.1: [432>346 spark+spark+spark+spark support:bandage dmg 191.9 heal 38.9 danger 0 s 205.1] [432>432 iceberg+rockfall* support:bandage dmg 570.9 heal 50.3 danger 379.2875 s 207.9] [450>450 b_laser+stalactite support:bandage dmg 507.2 heal 48.4 danger 379.2875 s 341.0 won] next summon 11.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 531.4: [432>346 spark+spark+spark+spark support:bandage dmg 191.9 heal 38.9 danger 0 s 205.1] [432>432 iceberg+rockfall* support:bandage dmg 570.9 heal 50.3 danger 379.2875 s 207.9] [432>432 axe+axe dmg 507.2 heal 15.2 danger 379.2875 s 324.5 won] next summon 11.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [432>346 spark summon:rocky_bulb@363 bulb 25.6 (3.14 x 8.1: heal 0.0, boost 0.0, pebble 8.1, decoy 0.0) dmg 48.0 heal 1.4 danger 0 s 68.0], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 605.6 at 0, boost:ferocity>#2 15.0 at 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [432>346 spark+spark+spark+spark support:bandage dmg 191.9 heal 38.9 danger 0 s 205.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 346: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 8647487, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":0,\"y\":3}},\"origin\":{\"x\":7,\"y\":0},\"shotCell\":{\"x\":7,\"y\":0},\"destination\":{\"x\":6,\"y\":-4},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":0,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":191.88479999999998,\"danger\":0,\"score\":538.0609801475864,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":0},\"tp\":14,\"mp\":5,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "157": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":0},\"tp\":12,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "160": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":0},\"tp\":9,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "163": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":0},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "166": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":0},\"tp\":3,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "169": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":7,\"y\":0},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":6,\"y\":-4},\"mpCost\":5}}"
+   ]
+  ],
+  "170": [
+   [
+    1,
+    1,
+    "[History] T6 TP 14/14 MP 5/5 dealt 179 taken 0 passive 2 | bandage:1:-; spark:1:62; spark:1:43; spark:1:35; spark:1:39; move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 9286960/20000000 (46.4%)"
+   ]
+  ],
+  "172": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: protect:helmet #1 value 102.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [323>323 rock dmg 53.3 heal 0.0 danger 575.7 s 17.5]"
+   ]
+  ],
+  "175": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 737053, end 3450917/20000000 (17.3 %), leader ended at 9286929"
+   ]
+  ],
+  "195": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance mixed over 5 turns (attack 4, approach 3 / flee 2, heal 3, shield 0), advance 5.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (5 MP), ally#2:10 (2 MP), enemy#0:34 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 658.0 min 0.0, safest (6,-4), 1 armed enemies, 91 pairs, 94 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1902, reachable 9774, threat 351985"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 432: predicted 379.3, actual 658.0, error +278.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.08/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MaggieKauffman #0 0/32 > 0/16 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 15139 work units, 7 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 69219, beam 8041554 (units are not ops), levels 1:1n/465582 (cand 77913, retreat 11534, support 147759, summon 48657, rest 179719, LoS 108) 2:6n/3985940 (cand 421262, retreat 177377, support 2251081, summon 928876, rest 207344, LoS 84) 3:5n/3583807 (cand 1057036, retreat 88631, support 1894563, summon 403160, rest 140417, LoS 149), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 473.9: [363>346 spark+spark+spark+spark support:bandage dmg 171.7 heal 38.3 danger 0 s 189.6] [432>432 stalactite+iceberg dmg 669.4 heal 14.7 danger 379.2875 s 216.0] [432>432 axe+axe dmg 372.9 heal 0.0 danger 379.2875 s 115.5 won] next summon 11.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 473.9: [363>346 spark+spark+spark+spark support:bandage dmg 171.7 heal 38.3 danger 0 s 189.6] [432>432 stalactite+iceberg dmg 669.4 heal 14.7 danger 379.2875 s 216.0] [432>432 axe+spark support:helmet dmg 372.9 heal 0.0 danger 379.2875 s 115.5 won] next summon 11.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 473.9: [363>346 spark+spark+spark+spark support:bandage dmg 171.7 heal 38.3 danger 0 s 189.6] [432>432 stalactite+iceberg dmg 669.4 heal 14.7 danger 379.2875 s 216.0] [502>502 destroyer+rockfall dmg 372.9 heal 0.0 danger 379.2875 s 115.5 won] next summon 11.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 473.9: [363>346 spark+spark+spark+spark support:bandage dmg 171.7 heal 38.3 danger 0 s 189.6] [432>432 stalactite+iceberg dmg 669.4 heal 14.7 danger 379.2875 s 216.0] [450>450 destroyer+destroyer dmg 372.9 heal 0.0 danger 379.2875 s 115.5 won] next summon 11.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 473.9: [363>346 spark+spark+spark+spark support:bandage dmg 171.7 heal 38.3 danger 0 s 189.6] [432>432 stalactite+iceberg dmg 669.4 heal 14.7 danger 379.2875 s 216.0] [450>450 b_laser+b_laser support:bandage dmg 372.9 heal 0.0 danger 379.2875 s 115.5 won] next summon 11.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [363>346 spark summon:rocky_bulb@363 bulb 25.6 (3.14 x 8.1: heal 0.0, boost 0.0, pebble 8.1, decoy 0.0) dmg 42.9 heal 1.3 danger 0 s 67.9], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 541.9 at 1, boost:ferocity>#2 9.2 at 5"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [432>432 b_laser+b_laser+spark dmg 293.4 heal 8.8 danger 658 s 0.6] reason: not kept in the beam (step score 0.6; chosen: step score 189.6, chain total 473.9)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [363>346 spark+spark+spark+spark support:bandage dmg 171.7 heal 38.3 danger 0 s 189.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 346: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 8122237, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-1,\"y\":0}},\"origin\":{\"x\":6,\"y\":-4},\"shotCell\":{\"x\":6,\"y\":-3},\"destination\":{\"x\":6,\"y\":-4},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":1,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":171.6864,\"danger\":0,\"score\":473.9052149079064,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":-4},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":6,\"y\":-3},\"mpCost\":1}}"
+   ]
+  ],
+  "196": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":-3},\"tp\":14,\"mp\":4,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "198": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":-3},\"tp\":12,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "201": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":-3},\"tp\":9,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "204": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":-3},\"tp\":6,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "207": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":6,\"y\":-3},\"tp\":3,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "210": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":6,\"y\":-3},\"tp\":0,\"mp\":4,\"details\":{\"to\":{\"x\":6,\"y\":-4},\"mpCost\":1}}"
+   ]
+  ],
+  "211": [
+   [
+    1,
+    1,
+    "[History] T7 TP 14/14 MP 2/5 dealt 181 taken 0 passive 0 | move:1:-; bandage:1:-; spark:1:38; spark:1:49; spark:1:42; spark:1:52; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 8521309/20000000 (42.6%)"
+   ]
+  ],
+  "213": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: protect:helmet #1 value 102.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [341>341 rock dmg 47.7 heal 0.0 danger 577.1600000000001 s 15.2]"
+   ]
+  ],
+  "216": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 639052, end 3663588/20000000 (18.3 %), leader ended at 8521278"
+   ]
+  ],
+  "231": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance mixed over 5 turns (attack 3, approach 3 / flee 2, heal 3, shield 0), advance -2.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (5 MP), ally#2:9 (2 MP), enemy#0:59 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 206.1 min 0.0, safest (6,-4), 1 armed enemies, 6 pairs, 11 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2136, reachable 12559, threat 50540"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 432: predicted 379.3, actual 206.1, error -173.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.08/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MaggieKauffman #0 0/16 > 0/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7390 work units, 7 tables, duel +0 (accept 1, risk x0.5)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 68144, beam 3667378 (units are not ops), levels 1:1n/296233 (cand 22840, retreat 989, support 63617, summon 18814, rest 189973, LoS 96) 2:6n/1196038 (cand 237452, retreat 40981, support 347075, summon 176300, rest 394230, LoS 21) 3:5n/2168143 (cand 288014, retreat 106042, support 1196058, summon 417522, rest 160507, LoS 44), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 275.6: [415>415 - support:bandage+armor ally boost:ferocity>#2 18.4 dmg 0.0 heal 12.0 danger 154.54799999999997 s -7.4] [360>360 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 180.306 s 192.1 keep #0 0.54:0.0] [270>270 stalactite+iceberg* dmg 706.4 heal 0.0 danger 180.306 s 376.1] next summon 9.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 275.6: [415>415 - support:bandage+armor ally boost:ferocity>#2 18.4 dmg 0.0 heal 12.0 danger 154.54799999999997 s -7.4] [360>360 spark+spark+spark+spark support:bandage dmg 252.5 heal 0.0 danger 180.306 s 192.1 keep #0 0.54:0.0] [270>270 stalactite+iceberg* dmg 706.4 heal 0.0 danger 180.306 s 376.1] next summon 9.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 269.7: [415>415 - support:bandage+armor ally boost:ferocity>#2 18.4 dmg 0.0 heal 12.0 danger 154.54799999999997 s -7.4] [360>360 spark+spark+spark+spark dmg 252.5 heal 0.0 danger 180.306 s 192.1 keep #0 0.54:0.0] [288>288 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 180.306 s 361.4] next summon 9.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 269.7: [415>415 - support:bandage+armor ally boost:ferocity>#2 18.4 dmg 0.0 heal 12.0 danger 154.54799999999997 s -7.4] [360>360 spark+spark+spark+spark support:bandage dmg 252.5 heal 0.0 danger 180.306 s 192.1 keep #0 0.54:0.0] [288>288 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 180.306 s 361.4] next summon 9.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 260.0: [415>415 - ally boost:ferocity>#2 18.4 dmg 0.0 heal 0.0 danger 154.54799999999997 s -20.7] [360>360 spark+spark+spark+spark dmg 252.5 heal 7.6 danger 180.306 s 189.5 keep #0 0.54:0.0] [270>270 stalactite+iceberg* dmg 706.4 heal 4.4 danger 180.306 s 372.0] next summon 9.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [398>398 - support:bandage summon:rocky_bulb@414 bulb 27.4 (3.14 x 8.7: heal 0.0, boost 0.0, pebble 8.7, decoy 0.0) dmg 0.0 heal 12.0 danger 0 s 37.1], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 669.4 at 9, boost:ferocity>#2 9.2 at 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [415>415 - support:bandage+armor ally boost:ferocity>#2 18.4 dmg 0.0 heal 12.0 danger 154.54799999999997 s -7.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 415: MaggieKauffman #0 leek 154.5; danger 154.5, exposed 122.4, loss 55.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3746853, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-3,\"y\":4}},\"origin\":{\"x\":6,\"y\":-4},\"shotCell\":{\"x\":7,\"y\":-1},\"destination\":{\"x\":7,\"y\":-1},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"armor\",\"cost\":6}],\"allySupports\":[{\"name\":\"ferocity\",\"cost\":5,\"ally\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":154.54799999999997,\"score\":275.63150800664414,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":-4},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":7,\"y\":-1},\"mpCost\":4}}"
+   ]
+  ],
+  "232": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":-1},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "234": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":-1},\"tp\":12,\"mp\":1,\"details\":{\"chip\":\"armor\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "236": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":7,\"y\":-1},\"tp\":6,\"mp\":1,\"details\":{\"chip\":\"ferocity\",\"target\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "238": [
+   [
+    1,
+    1,
+    "[History] T8 TP 13/14 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-; bandage:1:-; armor:1:-; ferocity:1:0"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "239": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3839321/20000000 (19.2%)"
+   ]
+  ],
+  "241": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: protect:helmet #1 value 102.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [305>305 rockfall* dmg 85.6 heal 0.0 danger 713.1149999999999 s 29.2]"
+   ]
+  ],
+  "244": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 328952, end 1503727/20000000 (7.5 %), leader ended at 3839290"
+   ]
+  ],
+  "259": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MaggieKauffman stance mixed over 5 turns (attack 4, approach 4 / flee 1, heal 3, shield 0), advance 0.0, kept 1/2 0.43"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 126 HP (old poison 0); MaggieKauffman #0 announced 121.5 share 126.0 fraction 0.493"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:38 (5 MP), ally#2:6 (2 MP), enemy#0:48 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 38/38 cells, danger max 575.7 min 425.6, safest (6,-3), 1 armed enemies, 278 pairs, 372 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3653, reachable 14732, threat 519839"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 360: predicted 180.3, actual 575.7, error +395.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 0.22/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MaggieKauffman #0 295.9 for 5.5 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MaggieKauffman #0 0/8 > 0/8 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 17227 work units, 7 tables, duel +1 (accept 1.25, risk x0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 69461, beam 6933991 (units are not ops), levels 1:1n/1317256 (cand 460045, retreat 50324, support 559513, summon 166695, rest 80679, LoS 53) 2:5n/5612410 (cand 1066111, retreat 225439, support 2922672, summon 960186, rest 438002, LoS 42) 3:5n/229 (cand 0, retreat 0, support 0, summon 0, rest 229, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 748.8: [413>430 stalactite+iceberg dmg 733.1 heal 22.0 allies 361.9 (-78.1) danger 568.0999999999999 s 666.0] [378>361 destroyer+destroyer dmg 336.7 heal 10.1 danger 300.01 s 66.3 won keep #0 0.43:29.5] next summon 13.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 723.6: [413>430 stalactite+iceberg dmg 733.1 heal 22.0 allies 361.9 (-78.1) danger 568.0999999999999 s 666.0] [341>341 axe+spark support:cure dmg 336.7 heal 64.7 danger 379.2875 s 93.6 won keep #0 0.43:-105.0] next summon 13.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 715.5: [378>361 stalactite+iceberg* dmg 566.7 heal 17.0 danger 527.06 s 575.2] [306>306 axe+axe support:bandage dmg 503.2 heal 48.2 danger 379.2875 s 335.0 won keep #0 0.43:-105.0] next summon 13.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 714.2: [413>430 stalactite+iceberg dmg 733.1 heal 22.0 allies 361.9 (-78.1) danger 568.0999999999999 s 666.0] [449>466 b_laser+b_laser+spark dmg 336.7 heal 10.1 danger 321.09999999999997 s 66.3 won keep #0 0.43:-105.0] next summon 13.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 714.2: [413>430 stalactite+iceberg dmg 733.1 heal 22.0 allies 361.9 (-78.1) danger 568.0999999999999 s 666.0] [341>341 axe+axe dmg 336.7 heal 10.1 danger 379.2875 s 66.3 won keep #0 0.43:-105.0] next summon 13.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [413>430 spark summon:rocky_bulb@395 bulb 38.2 (3.14 x 12.2: heal 0.0, boost 0.0, pebble 12.2, decoy 0.0) dmg 58.1 heal 1.7 danger 568.0999999999999 s 97.2], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [413>430 stalactite+iceberg dmg 733.1 heal 22.0 allies 361.9 (-78.1) danger 568.0999999999999 s 666.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 430: MaggieKauffman #0 leek 568.1; danger 568.1, exposed 470.2, loss 231.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 7013519, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":0,\"y\":1}},\"origin\":{\"x\":7,\"y\":-1},\"shotCell\":{\"x\":5,\"y\":1},\"destination\":{\"x\":5,\"y\":2},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":4,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"iceberg\",\"cost\":7}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":733.1388,\"danger\":568.0999999999999,\"score\":748.7974394945929,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":5,\"y\":1},\"mpCost\":4}}"
+   ]
+  ],
+  "260": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":5,\"y\":1},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "263": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":5,\"y\":1},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"iceberg\",\"target\":0,\"tpCost\":7}}"
+   ]
+  ],
+  "268": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":5,\"y\":1},\"tp\":1,\"mp\":1,\"details\":{\"to\":{\"x\":5,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "269": [
+   [
+    1,
+    1,
+    "[History] T9 TP 13/14 MP 5/5 dealt 741 taken 126 passive 0 | move:4:-; stalactite:1:313; iceberg:1:428; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"La faim me rend colérique ; et j'ai faim en permanence.\""
+   ]
+  ],
+  "270": [
+   [
+    1,
+    1,
+    "[Team] orders: focus #0 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 7581915/20000000 (37.9%)"
+   ]
+  ],
+  "272": [
+   [
+    1,
+    1,
+    "[Team] bulb #2: leader #1, focus #0"
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #2: protect:helmet #1 value 102.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [287>287 rock dmg 72.0 heal 0.0 danger 575.7 s 43.2 won]"
+   ]
+  ],
+  "279": [
+   [
+    1,
+    1,
+    "[Bulb] #2 ops: entry 471262, end 807277/20000000 (4.0 %), leader ended at 7581884"
+   ]
+  ]
+ }
+}

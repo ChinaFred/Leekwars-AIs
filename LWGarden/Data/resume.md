@@ -2,19 +2,71 @@
 
 Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 307c08c — feat(psykedeleek): armure favorisée, surtout celle du chef
+Compte Kassbinette, publié le 2026-12-03T14:36:17Z.
+Stratégie : allyHeal accessoire 0,5 -> prioritaire 2 pour Psykedeleek ; facteur leaderGuardFactor 1,5 sur la protection du chef élu ; autres IA : aucun changement de comportement.
+Combats : 1 — 1 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 54 % (combat 55319922), médiane des pics 54 %.
+Ressources : 43 tours joués, 10 sans aucune action payante (23 %), 41 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 55 % inutilisés sur 366 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55319922 (10/43, victoire).
+
+## de569fe — docs(equipe): armure de Psykedeleek à jour, version J9
+Compte Kassbi, publié le 2026-12-02T07:39:47Z.
+Stratégie : depuis J8 : lancer légal et cibles exactes (ItemReach.ts, règles du moteur : portée, case du lanceur, motif, bits de cibles) pour tous les lecteurs ; ferocity et whip sur mes bulbes ; lancers sur soi refusés au banc 38 -> 0 (141). Un seul lecteur de soin, vie et protection (ItemCare.ts) : vaccine sur 3 tours, armoring et loam (vie max), mur × résistance, critique espéré ; le soin du b_laser sur sa cible est retranché de ses dégâts ; soin des bulbes ennemis sur leur poireau attendu (142). Effets datés : entraves de l'axe et du destroyer, libération et antidote ennemis (chances mesurées), vulnérabilités sur moi (143). Saut et grappin ennemis dans le danger, mon saut (144). Un lancer de zone compte tous les ennemis de sa zone, case visée jusqu'à portée + rayon (145 ; Kassbi : éclair visé sur une case voisine) ; KILL, invincibilité, NOVA, soin critique lus pour moi. Boucliers et vie max sur un allié ou un bulbe, notés par la perte évitée (146). Banc : Kassbi J7 16 tours changés sur 115 (7 sur 70 à mémoire fidèle) ; autre compte J8 129 sur 186 ; e5a40ce 37 sur 151. Coût modélisé : Kassbi +10,7 % médian, 9e décile +28,7 %, pic 2,81 M -> 2,88 M ; AIcoleek +16 à +20 % ; GrosPoivreau +7 à +15 %, pic 16,6 M sur 20 M ; garde de budget (135) inchangée.
+Combats : 153 — 114 victoires, 28 défaites, 11 nuls (75 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek : 18 combats — 14 victoires, 3 défaites, 1 nuls (78 % de victoires).
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 13 combats — 9 victoires, 4 défaites, 0 nuls (69 % de victoires).
+- GrosPoivreau : 16 combats — 9 victoires, 7 défaites, 0 nuls (56 % de victoires).
+- Kassbi : 23 combats — 10 victoires, 7 défaites, 6 nuls (43 % de victoires).
+- Kassbi + Poireautecteur : 17 combats — 12 victoires, 2 défaites, 3 nuls (71 % de victoires).
+- Poireautecteur : 28 combats — 25 victoires, 3 défaites, 0 nuls (89 % de victoires).
+- PsyKeDiLeek : 38 combats — 35 victoires, 2 défaites, 1 nuls (92 % de victoires).
+Ops : pic maximal 96 % (combat 55203248), médiane des pics 56 %.
+Ressources : 3851 tours joués, 1069 sans aucune action payante (28 %), 33 % des PM inutilisés, 19 tours interrompus ou en erreur.
+PT (ligne [History]) : 37 % inutilisés sur 24909 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55238171 (5/5, défaite), 55283559 (62/64, nul), 55203248 (54/76, nul), 55265434 (51/77, nul), 55283239 (11/19, défaite).
+
+Défaites :
+- 55265489 : 12 tours · vs Lolomiche, MicheMiche · pic ops 92 %
+- 55265605 : 21 tours · vs Bragon · pic ops 75 %
+- 55265626 : 51 tours · vs Radio · pic ops 89 %
+- 55265634 : 11 tours · vs Bragon · pic ops 73 %
+- 55282877 : 5 tours · vs Leballon · pic ops 8 %
+- 55283239 : 7 tours · vs Aleksix, Aleksix2, Aleksix3 · pic ops 53 %
+- 55283243 : 13 tours · vs Eiden, Darcia, Valentine · pic ops 51 %
+- 55283244 : 7 tours · vs BONJOURMANGEMOI, AGA · pic ops 69 %
+- 55283477 : 10 tours · vs Zen1eeK · pic ops 17 %
+- 55298284 : 14 tours · vs BobArt · pic ops 93 %
+- 55298301 : 11 tours · vs BobArt · pic ops 14 %
+- 55298305 : 9 tours · vs BobArt · pic ops 93 %
+- 55306556 : 10 tours · vs KrazyKlick · pic ops 85 %
+- 55306610 : 10 tours · vs KrazyKlick · pic ops 81 %
+- 55316430 : 8 tours · vs ABitSlow · pic ops 87 %
+- … et 13 plus anciennes.
+
 ## e5a40ce — fix(paroles): AIcoleek et PsyKeDiLeek disent leur propre récit
 Compte Kassbinette, publié le 2026-12-01T22:09:31Z.
 Stratégie : aucun changement de comportement au combat ; seul le récit dit change (les noms réels du site n'étaient pas reconnus : alcoleek, psykedeleek).
-Combats : 42 — 42 victoires, 0 défaites, 0 nuls (100 % de victoires), 0 sans logs.
+Combats : 46 — 43 victoires, 3 défaites, 0 nuls (93 % de victoires), 0 sans logs.
 Par poireau :
-- AIcoleek : 6 combats — 6 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- AIcoleek : 7 combats — 6 victoires, 1 défaites, 0 nuls (86 % de victoires).
 - GrosPoivreau : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi : 3 combats — 1 victoires, 2 défaites, 0 nuls (33 % de victoires).
 - Poireautecteur : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
 - PsyKeDiLeek : 32 combats — 32 victoires, 0 défaites, 0 nuls (100 % de victoires).
-Ops : pic maximal 93 % (combat 55191871), médiane des pics 8 %.
-Ressources : 324 tours joués, 67 sans aucune action payante (21 %), 25 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 41 % inutilisés sur 3238 disponibles.
+Ops : pic maximal 93 % (combat 55191871), médiane des pics 9 %.
+Ressources : 383 tours joués, 74 sans aucune action payante (19 %), 27 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 39 % inutilisés sur 3624 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55191569 (14/20, victoire), 55185679 (4/7, victoire), 55185665 (3/6, victoire), 55185681 (4/9, victoire), 55185710 (3/7, victoire).
+
+Défaites :
+- 55196542 : 14 tours · vs KrazyKlick · pic ops 13 %
+- 55196561 : 5 tours · vs KrazyKlick · pic ops 71 %
+- 55196571 : 11 tours · vs KrazyKlick · pic ops 91 %
 
 ## 00680a7 — docs(profil): commentaires du progrès à jour, version J8
 Compte Kassbinette, publié le 2026-12-01T21:11:00Z.
@@ -640,20 +692,20 @@ Défaites :
 - 55026416 : 8 tours · vs Billloute · pic ops 54 %
 
 ## unknown-version — version inconnue
-Combats : 397 — 328 victoires, 46 défaites, 23 nuls (83 % de victoires), 0 sans logs.
+Combats : 410 — 340 victoires, 46 défaites, 24 nuls (83 % de victoires), 0 sans logs.
 Par poireau :
 - AIcoleek : 38 combats — 35 victoires, 3 défaites, 0 nuls (92 % de victoires).
 - AIcoleek + GrosPoivreau + PsyKeDiLeek : 15 combats — 15 victoires, 0 défaites, 0 nuls (100 % de victoires).
 - Altan + EmeraldLeek3 + Grub + Jeez + Kassbi + Mironor + RootOfUnity + Seigen + SweetDude + Zombizou : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
-- GrosPoivreau : 48 combats — 41 victoires, 4 défaites, 3 nuls (85 % de victoires).
+- GrosPoivreau : 61 combats — 53 victoires, 4 défaites, 4 nuls (87 % de victoires).
 - Jeez + Kassbi + Matux + Peuwareau + PoirBio + RootOfUnity + SupDeSup + SweetDude + Zombizou : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 - Kassbi : 261 combats — 206 victoires, 35 défaites, 20 nuls (79 % de victoires).
 - Kassbi + Katarn + Zombizou + hypernavette + thepouaro : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
 - PsyKeDiLeek : 32 combats — 30 victoires, 2 défaites, 0 nuls (94 % de victoires).
-Ops : pic maximal 98 % (combat 54942202), médiane des pics 33 %.
-Ressources : 4610 tours joués, 1531 sans aucune action payante (33 %), 49 % des PM inutilisés, 18 tours interrompus ou en erreur.
-PT (ligne [History]) : 46 % inutilisés sur 27507 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55166630 (64/64, nul), 55166635 (8/8, défaite), 55166638 (12/12, défaite), 55166643 (21/21, défaite), 55167306 (10/10, défaite).
+Ops : pic maximal 98 % (combat 54942202), médiane des pics 32 %.
+Ressources : 4730 tours joués, 1604 sans aucune action payante (34 %), 49 % des PM inutilisés, 19 tours interrompus ou en erreur.
+PT (ligne [History]) : 46 % inutilisés sur 28235 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55166623 (64/64, nul), 55166630 (64/64, nul), 55166635 (8/8, défaite), 55166638 (12/12, défaite), 55166643 (21/21, défaite).
 
 Défaites :
 - 54981768 : 11 tours · vs Poireaufesseur · pic ops 13 %

@@ -1,0 +1,635 @@
+{
+ "17875": {
+  "6": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : de569fe — Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Poupoule (#1) lvl 77, 688 HP, 2 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Poupoule observed: magnum"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:32 (6 MP), enemy#1:25 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 32/32 cells, danger max 201.6 min 0.0, safest (-14,-1), 1 armed enemies, 3 pairs, 3 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1851, reachable 9080, threat 33748"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Poupoule #1 36.9 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 12591 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 62182, beam 3070405 (units are not ops), levels 1:1n/248353 (cand 82105, retreat 1713, support 11389, rest 153146, LoS 0) 2:6n/1514844 (cand 539875, retreat 370699, support 429775, rest 174495, LoS 61) 3:5n/1300841 (cand 720190, retreat 163756, support 317151, rest 99744, LoS 171), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 334.6: [57>57 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [94>94 spark+stalactite dmg 364.3 heal 0.0 danger 273 s 226.8] [128>128 spark+rockfall dmg 250.8 heal 0.0 danger 273 s 76.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 330.1: [57>57 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [94>94 spark+stalactite dmg 364.3 heal 0.0 danger 273 s 226.8] [112>112 laser+spark dmg 239.4 heal 0.0 danger 273 s 65.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 324.6: [57>57 - support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [94>94 stalactite boost:protein dmg 307.8 heal 0.0 danger 273 s 170.4] [128>128 spark+rockfall dmg 310.2 heal 0.0 danger 273 s 135.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 322.7: [57>57 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [94>94 spark+stalactite dmg 364.3 heal 0.0 danger 273 s 226.8] [128>128 rockfall support:helmet dmg 205.2 heal 0.0 danger 273 s 46.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 318.9: [57>57 - support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [94>94 stalactite boost:protein dmg 307.8 heal 0.0 danger 273 s 170.4] [112>112 laser+spark dmg 296.1 heal 0.0 danger 273 s 121.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [57>57 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 57: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3141210, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":-8}},\"origin\":{\"x\":-14,\"y\":-1},\"shotCell\":{\"x\":-11,\"y\":-3},\"destination\":{\"x\":-11,\"y\":-3},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":334.646566,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-14,\"y\":-1},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-11,\"y\":-3},\"mpCost\":5}}"
+   ]
+  ],
+  "7": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-11,\"y\":-3},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "9": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-11,\"y\":-3},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"armoring\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [5..11] (distance 15, MP 6+4)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 9/10 MP 5/6 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"On se retrouve enfin.\""
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3230168/20000000 (16.2%)"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Poupoule stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (6 MP), enemy#1:30 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 344.2 min 0.0, safest (-14,-2), 1 armed enemies, 148 pairs, 148 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1596, reachable 11090, threat 108884"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 94: predicted 273.0, actual 344.2, error +71.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Poupoule #1 36.9 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 14498 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28848, beam 3063410 (units are not ops), levels 1:1n/286977 (cand 193491, retreat 19207, support 24896, rest 49383, LoS 57) 2:5n/1125170 (cand 602628, retreat 100864, support 187191, rest 234487, LoS 140) 3:5n/1643327 (cand 838049, retreat 261761, support 437407, rest 106110, LoS 245), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [77>77 spark+stalactite dmg 367.4 heal 0.0 danger 344.2 s 194.1] [112>112 laser support:helmet dmg 193.8 heal 0.0 danger 273 s 35.2 keep #1 0.38:-6.3] [183>183 spark+rockfall dmg 200.6 heal 0.0 danger 273 s 245.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [77>77 spark+stalactite dmg 367.4 heal 0.0 danger 344.2 s 194.1] [112>112 laser support:helmet dmg 193.8 heal 0.0 danger 273 s 35.2 keep #1 0.38:-6.3] [183>183 rockfall boost:protein dmg 200.6 heal 0.0 danger 273 s 245.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [77>77 spark+stalactite dmg 367.4 heal 0.0 danger 344.2 s 194.1] [112>112 laser support:helmet dmg 193.8 heal 0.0 danger 273 s 35.2 keep #1 0.38:-6.3] [129>129 laser+spark dmg 200.6 heal 0.0 danger 273 s 245.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [77>77 spark+stalactite dmg 367.4 heal 0.0 danger 344.2 s 194.1] [112>112 laser support:helmet dmg 193.8 heal 0.0 danger 273 s 35.2 keep #1 0.38:-6.3] [129>129 laser boost:protein dmg 200.6 heal 0.0 danger 273 s 245.6 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 301.4: [77>77 spark+stalactite dmg 367.4 heal 0.0 danger 344.2 s 194.1] [128>128 rockfall support:helmet dmg 205.2 heal 0.0 danger 273 s 46.6 keep #1 0.38:-6.3] [182>182 spark+rockfall* dmg 189.2 heal 0.0 danger 273 s 228.5 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [77>77 spark+stalactite dmg 367.4 heal 0.0 danger 344.2 s 194.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 77: Poupoule #1 leek 344.2; danger 344.2, exposed 344.2, loss 173.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3101428, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-6}},\"origin\":{\"x\":-11,\"y\":-3},\"shotCell\":{\"x\":-8,\"y\":-5},\"destination\":{\"x\":-8,\"y\":-5},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":367.35,\"danger\":344.2,\"score\":303.97057639144003,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-11,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-8,\"y\":-5},\"mpCost\":5}}"
+   ]
+  ],
+  "21": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-8,\"y\":-5},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "23": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-8,\"y\":-5},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[History] T2 TP 9/10 MP 5/6 dealt 378 taken 0 passive 0 | move:5:-; spark:1:73; stalactite:1:305"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3246511/20000000 (16.2%)"
+   ]
+  ],
+  "42": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Poupoule observed: shotgun, protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Poupoule stance aggressive over 2 turns (attack 1, approach 2 / flee 0, heal 1, shield 0), advance 2.5, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Poupoule hit 112 with spark (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 112 HP (old poison 0); Poupoule #1 announced 344.2 share 112.0 fraction 0.518"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:53 (6 MP), enemy#1:30 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 53/53 cells, danger max 410.3 min 243.4, safest (-11,-4), 1 armed enemies, 310 pairs, 348 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3683, reachable 12357, threat 170135"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 112: predicted 273.0, actual 410.3, error +137.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Poupoule #1 36.9 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 6693 work units, 1 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 29894, beam 1611924 (units are not ops), levels 1:1n/355753 (cand 211962, retreat 28468, support 68185, rest 47138, LoS 131) 2:5n/1252818 (cand 532173, retreat 222126, support 396084, rest 102435, LoS 123), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 387.8: [93>40 rockfall* support:cure dmg 164.2 heal 107.0 danger 243.36 s 252.0] [57>3 spark+rockfall dmg 187.7 heal 0.0 danger 225.615 s 226.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 387.8: [93>40 rockfall* support:cure dmg 164.2 heal 107.0 danger 243.36 s 252.0] [57>3 rockfall boost:protein dmg 187.7 heal 0.0 danger 225.615 s 226.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 387.8: [93>40 rockfall* support:cure dmg 164.2 heal 107.0 danger 243.36 s 252.0] [39>3 spark+rockfall* dmg 187.7 heal 0.0 danger 225.615 s 226.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 387.8: [93>40 rockfall* support:cure dmg 164.2 heal 107.0 danger 243.36 s 252.0] [94>94 laser+spark dmg 187.7 heal 0.0 danger 410.32000000000005 s 226.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 387.8: [93>40 rockfall* support:cure dmg 164.2 heal 107.0 danger 243.36 s 252.0] [94>94 laser boost:protein dmg 187.7 heal 0.0 danger 410.32000000000005 s 226.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [62>44 spark+rockfall dmg 250.8 heal 48.7 danger 329.55 s 177.3] reason: not kept in the beam (step score 177.3; chosen: step score 252.0, chain total 387.8)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [93>40 rockfall* support:cure dmg 164.2 heal 107.0 danger 243.36 s 252.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 40: Poupoule #1 leek 243.4; danger 243.4, exposed 243.4, loss 126.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1650003, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-5}},\"origin\":{\"x\":-8,\"y\":-5},\"shotCell\":{\"x\":-9,\"y\":-3},\"destination\":{\"x\":-11,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":3,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-3,\"y\":-4}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":164.16000000000003,\"danger\":243.36,\"score\":387.76959256767,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-8,\"y\":-5},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-9,\"y\":-3},\"mpCost\":3}}"
+   ]
+  ],
+  "43": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-9,\"y\":-3},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"cure\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "45": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":-3},\"tp\":6,\"mp\":3,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"cell\":{\"x\":-3,\"y\":-4},\"tpCost\":5}}"
+   ]
+  ],
+  "47": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-9,\"y\":-3},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":-11,\"y\":-4},\"mpCost\":3}}"
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[History] T3 TP 9/10 MP 6/6 dealt 163 taken 112 passive 0 | move:3:-; cure:1:-; rockfall:1:163; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "49": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1862539/20000000 (9.3%)"
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Poupoule stance aggressive over 3 turns (attack 2, approach 3 / flee 0, heal 2, shield 0), advance 2.5, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 213 HP (old poison 0); Poupoule #1 announced 243.4 share 213.0 fraction 0.552"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:32 (6 MP), enemy#1:36 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 32/32 cells, danger max 344.2 min 201.6, safest (-11,-4), 1 armed enemies, 268 pairs, 301 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2906, reachable 9832, threat 134637"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 3: predicted 225.6, actual 344.2, error +118.6 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Poupoule #1 36.9 for 2.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1143 work units, 1 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 27643, beam 302509 (units are not ops), levels 1:1n/300486 (cand 143913, retreat 40142, support 61724, rest 54707, LoS 68), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [57>40 rockfall boost:protein dmg 161.0 heal 31.2 danger 201.60000000000002 s 304.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [57>40 spark+rockfall dmg 161.0 heal 31.2 danger 201.60000000000002 s 304.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [39>40 spark+rockfall* dmg 161.0 heal 31.2 danger 201.60000000000002 s 304.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [57>40 rockfall support:helmet dmg 161.0 heal 31.2 danger 201.60000000000002 s 304.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 304.0: [39>40 rockfall* boost:protein dmg 161.0 heal 31.2 danger 201.60000000000002 s 304.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [57>40 rockfall boost:protein dmg 161.0 heal 31.2 danger 201.60000000000002 s 304.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 40: Poupoule #1 leek 201.6; danger 201.6, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 336985, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-6,\"y\":-4}},\"origin\":{\"x\":-11,\"y\":-4},\"shotCell\":{\"x\":-11,\"y\":-3},\"destination\":{\"x\":-11,\"y\":-4},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":1,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":161,\"danger\":201.60000000000002,\"score\":303.968,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-11,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-11,\"y\":-3},\"mpCost\":1}}"
+   ]
+  ],
+  "66": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-11,\"y\":-3},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "68": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-11,\"y\":-3},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "73": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-11,\"y\":-3},\"tp\":2,\"mp\":5,\"details\":{\"to\":{\"x\":-11,\"y\":-4},\"mpCost\":1}}"
+   ]
+  ],
+  "74": [
+   [
+    0,
+    1,
+    "[History] T4 TP 8/10 MP 2/6 dealt 161 taken 213 passive 0 | move:1:-; protein:1:-; rockfall:1:161; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "75": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "76": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 506132/20000000 (2.5%)"
+   ]
+  ]
+ }
+}

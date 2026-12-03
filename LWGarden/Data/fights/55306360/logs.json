@@ -1,0 +1,789 @@
+{
+ "17875": {
+  "12": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : de569fe — Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified undertaker866 (#0) lvl 70, 747 HP, 2 weapons, 11 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] undertaker866 observed: motivation, leather_boots, solidification, protein"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (6 MP), enemy#0:70 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 63/63 cells, danger max 402.5 min 0.0, safest (3,-10), 1 armed enemies, 83 pairs, 28 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3126, reachable 19683, threat 191914"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: undertaker866 #0 61.5 for 7.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 17505 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 68310, beam 3947439 (units are not ops), levels 1:1n/331540 (cand 134110, retreat 2879, support 11389, rest 183162, LoS 0) 2:5n/1774129 (cand 722076, retreat 580091, support 362651, rest 109311, LoS 67) 3:5n/1834869 (cand 1199126, retreat 171551, support 317020, rest 147172, LoS 420), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 280.3: [187>187 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [205>260 spark+rockfall* dmg 208.7 heal 0.0 danger 126.7425 s 139.9] [312>312 spark+stalactite dmg 294.5 heal 0.0 danger 327.9825 s 67.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 280.1: [187>187 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [169>169 spark+stalactite dmg 364.3 heal 0.0 danger 327.9825 s 199.2] [100>100 rockfall support:cure dmg 205.2 heal 0.0 danger 327.9825 s -21.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 276.3: [187>187 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [169>169 stalactite support:helmet dmg 307.8 heal 0.0 danger 327.9825 s 154.5] [100>100 spark+rockfall dmg 250.8 heal 0.0 danger 327.9825 s 35.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 271.7: [187>187 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [169>169 stalactite support:helmet dmg 307.8 heal 0.0 danger 327.9825 s 154.5] [152>152 laser+spark dmg 239.4 heal 0.0 danger 327.9825 s 24.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 266.7: [187>187 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [205>260 spark+rockfall* dmg 208.7 heal 0.0 danger 126.7425 s 139.9] [312>312 stalactite support:helmet dmg 248.9 heal 0.0 danger 327.9825 s 34.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [187>187 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 187: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 4025215, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":5}},\"origin\":{\"x\":3,\"y\":-10},\"shotCell\":{\"x\":0,\"y\":-7},\"destination\":{\"x\":0,\"y\":-7},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":280.273458347,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":-10},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":0,\"y\":-7},\"mpCost\":6}}"
+   ]
+  ],
+  "13": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":0,\"y\":-7},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "15": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":0,\"y\":-7},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "18": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [2..8] (distance 14, MP 6+6)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 9/10 MP 6/6 dealt 0 taken 0 passive 0 | move:6:-; protein:1:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Bien le bonjour.\""
+   ]
+  ],
+  "19": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 4288719/20000000 (21.4%)"
+   ]
+  ],
+  "27": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] undertaker866 observed: knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] undertaker866 stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:65 (6 MP), enemy#0:36 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 65/65 cells, danger max 402.0 min 0.0, safest (4,-9), 1 armed enemies, 233 pairs, 145 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2596, reachable 13975, threat 259618"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 260: predicted 126.7, actual 286.5, error +159.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: undertaker866 #0 61.5 for 7.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 4741 work units, 1 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31504, beam 1147466 (units are not ops), levels 1:1n/311236 (cand 196203, retreat 35550, support 28730, rest 50753, LoS 70) 2:5n/832966 (cand 516954, retreat 123169, support 113888, rest 78955, LoS 95), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 398.7: [134>81 spark+stalactite dmg 361.9 heal 0.0 danger 0 s 361.9] [136>136 spark+rockfall dmg 250.8 heal 0.0 danger 254.25 s 61.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 391.9: [134>81 spark+stalactite dmg 361.9 heal 0.0 danger 0 s 361.9] [117>117 laser+spark dmg 239.4 heal 0.0 danger 254.25 s 49.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 378.4: [134>81 spark+stalactite dmg 361.9 heal 0.0 danger 0 s 361.9] [136>136 rockfall support:helmet dmg 205.2 heal 0.0 danger 254.25 s 27.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 374.1: [134>81 spark+stalactite dmg 361.9 heal 0.0 danger 0 s 361.9] [64>64 spark+rockfall* dmg 209.8 heal 0.0 danger 254.25 s 20.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 371.6: [134>81 spark+stalactite dmg 361.9 heal 0.0 danger 0 s 361.9] [117>117 laser support:helmet dmg 193.8 heal 0.0 danger 254.25 s 16.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [134>81 spark+stalactite dmg 361.9 heal 0.0 danger 0 s 361.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 81: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1186604, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":-1}},\"origin\":{\"x\":0,\"y\":-7},\"shotCell\":{\"x\":-2,\"y\":-8},\"destination\":{\"x\":-4,\"y\":-9},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":3,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":361.92499999999995,\"danger\":0,\"score\":398.69182609999996,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":-7},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-2,\"y\":-8},\"mpCost\":3}}"
+   ]
+  ],
+  "28": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":-8},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "30": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":-8},\"tp\":7,\"mp\":3,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "32": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-2,\"y\":-8},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":-4,\"y\":-9},\"mpCost\":3}}"
+   ]
+  ],
+  "33": [
+   [
+    1,
+    1,
+    "[History] T2 TP 9/10 MP 6/6 dealt 370 taken 0 passive 0 | move:3:-; spark:1:67; stalactite:1:303; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "34": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1487650/20000000 (7.4%)"
+   ]
+  ],
+  "45": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] undertaker866 stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 0), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:37 (6 MP), enemy#0:37 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 37/37 cells, danger max 405.6 min 286.5, safest (-5,-12), 1 armed enemies, 160 pairs, 143 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1894, reachable 10959, threat 199197"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 136: predicted 254.3, actual 405.6, error +151.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: undertaker866 #0 61.5 for 7.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11925 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 30630, beam 3149911 (units are not ops), levels 1:1n/260843 (cand 156505, retreat 24890, support 31702, rest 47746, LoS 104) 2:5n/1995048 (cand 898301, retreat 254552, support 502617, rest 339578, LoS 272) 3:5n/887203 (cand 369935, retreat 100366, support 332017, rest 84885, LoS 83), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 202.6: [82>12 rockfall* support:helmet dmg 164.2 heal 0.0 danger 286.5 s 35.6] [11>11 rockfall boost:protein dmg 253.8 heal 0.0 danger 185.475 s 106.8] [11>11 spark+stalactite dmg 233.1 heal 0.0 danger 185.475 s 257.4 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 202.6: [82>12 rockfall* support:helmet dmg 164.2 heal 0.0 danger 286.5 s 35.6] [11>11 rockfall boost:protein dmg 253.8 heal 0.0 danger 185.475 s 106.8] [11>11 stalactite support:wall dmg 233.1 heal 0.0 danger 185.475 s 257.4 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 200.5: [82>12 spark+rockfall* dmg 209.8 heal 0.0 danger 286.5 s 65.5] [81>81 laser boost:protein dmg 239.7 heal 0.0 danger 185.475 s 84.8] [10>10 spark+rockfall* dmg 201.6 heal 0.0 danger 185.475 s 210.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 200.5: [82>12 spark+rockfall* dmg 209.8 heal 0.0 danger 286.5 s 65.5] [81>81 laser boost:protein dmg 239.7 heal 0.0 danger 185.475 s 84.8] [64>64 spark+stalactite dmg 201.6 heal 0.0 danger 185.475 s 210.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 200.5: [82>12 spark+rockfall* dmg 209.8 heal 0.0 danger 286.5 s 65.5] [81>81 laser boost:protein dmg 239.7 heal 0.0 danger 185.475 s 84.8] [64>64 stalactite support:helmet dmg 201.6 heal 0.0 danger 185.475 s 210.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [135>135 spark+rockfall dmg 250.8 heal 0.0 danger 405.6 s 46.6] reason: not kept in the beam (step score 46.6; chosen: step score 35.6, chain total 202.6)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [82>12 rockfall* support:helmet dmg 164.2 heal 0.0 danger 286.5 s 35.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 12: undertaker866 #0 leek 286.5 leap; danger 286.5, exposed 255.3, loss 128.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3189953, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":-5}},\"origin\":{\"x\":-4,\"y\":-9},\"shotCell\":{\"x\":-3,\"y\":-10},\"destination\":{\"x\":-5,\"y\":-12},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":2,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-1,\"y\":-5}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":164.16000000000003,\"danger\":286.5,\"score\":202.64479395,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-9},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-3,\"y\":-10},\"mpCost\":2}}"
+   ]
+  ],
+  "46": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":-10},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "48": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-10},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"cell\":{\"x\":-1,\"y\":-5},\"tpCost\":5}}"
+   ]
+  ],
+  "50": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":-10},\"tp\":2,\"mp\":4,\"details\":{\"to\":{\"x\":-5,\"y\":-12},\"mpCost\":4}}"
+   ]
+  ],
+  "51": [
+   [
+    1,
+    1,
+    "[History] T3 TP 8/10 MP 6/6 dealt 159 taken 0 passive 0 | move:2:-; helmet:1:-; rockfall:1:159; move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "52": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "53": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3428678/20000000 (17.1%)"
+   ]
+  ],
+  "64": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] undertaker866 stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); undertaker866 #0 announced 254.5 share 0.0 fraction 0.403"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:16 (6 MP), enemy#0:30 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 16/16 cells, danger max 489.4 min 372.4, safest (-7,-9), 1 armed enemies, 103 pairs, 94 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2487, reachable 7303, threat 126673"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 11: predicted 185.5, actual 489.4, error +304.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: undertaker866 #0 61.5 for 7.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2384 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 26082, beam 828931 (units are not ops), levels 1:1n/194461 (cand 83943, retreat 37141, support 19402, rest 53975, LoS 48) 2:5n/630034 (cand 206785, retreat 86678, support 139440, rest 197131, LoS 24) 3:5n/229 (cand 0, retreat 0, support 0, rest 229, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 220.4: [10>27 rockfall boost:protein dmg 253.8 heal 0.0 danger 372.45 s 116.7] [10>10 spark+rockfall* dmg 176.7 heal 0.0 danger 208.64999999999998 s 172.8 won keep #0 0.38:172.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 220.4: [10>27 rockfall boost:protein dmg 253.8 heal 0.0 danger 372.45 s 116.7] [46>46 spark+stalactite dmg 176.7 heal 0.0 danger 208.64999999999998 s 172.8 won keep #0 0.38:172.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 220.4: [10>27 rockfall boost:protein dmg 253.8 heal 0.0 danger 372.45 s 116.7] [64>64 magnum+spark dmg 176.7 heal 0.0 danger 208.64999999999998 s 172.8 won keep #0 0.38:172.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 184.8: [10>27 spark+rockfall dmg 250.8 heal 0.0 danger 372.45 s 113.7] [46>46 spark+stalactite dmg 179.7 heal 0.0 danger 208.64999999999998 s 177.3 won keep #0 0.38:23.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 183.3: [10>27 rockfall boost:protein dmg 253.8 heal 0.0 danger 372.45 s 116.7] [46>46 stalactite support:wall dmg 176.7 heal 0.0 danger 208.64999999999998 s 172.8 won keep #0 0.38:10.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [10>27 rockfall boost:protein dmg 253.8 heal 0.0 danger 372.45 s 116.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 27: undertaker866 #0 leek 372.4 leap; danger 372.4, exposed 340.4, loss 137.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 863083, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":-9}},\"origin\":{\"x\":-5,\"y\":-12},\"shotCell\":{\"x\":-7,\"y\":-10},\"destination\":{\"x\":-7,\"y\":-9},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":4,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":253.8,\"danger\":372.45,\"score\":220.37996792,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":-12},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-7,\"y\":-10},\"mpCost\":4}}"
+   ]
+  ],
+  "65": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-7,\"y\":-10},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "67": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":-10},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "69": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-7,\"y\":-10},\"tp\":2,\"mp\":2,\"details\":{\"to\":{\"x\":-7,\"y\":-9},\"mpCost\":1}}"
+   ]
+  ],
+  "70": [
+   [
+    1,
+    1,
+    "[History] T4 TP 8/10 MP 5/6 dealt 266 taken 0 passive 0 | move:4:-; protein:1:-; rockfall:1:266; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "71": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "72": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1022323/20000000 (5.1%)"
+   ]
+  ],
+  "81": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] undertaker866 stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 2, shield 0), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); undertaker866 #0 announced 340.4 share 0.0 fraction 0.336"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:8 (6 MP), enemy#0:14 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 8/8 cells, danger max 376.5 min 376.5, safest (-7,-9), 1 armed enemies, 20 pairs, 25 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2386, reachable 4791, threat 82270"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 10: predicted 208.6, actual 376.5, error +167.9 (chests in both; enemies the chain kills by then: #0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: undertaker866 #0 61.5 for 7.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 206 work units, 1 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 25194, beam 80011 (units are not ops), levels 1:1n/78363 (cand 29739, retreat 5703, support 7427, rest 35494, LoS 14), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 234.0: [9>9 spark+stalactite dmg 156.0 heal 0.0 danger 376.5 s 234.0 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 234.0: [9>9 stalactite support:wall dmg 156.0 heal 0.0 danger 376.5 s 234.0 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 234.0: [27>27 spark+rockfall* dmg 156.0 heal 0.0 danger 376.5 s 234.0 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 234.0: [28>28 magnum+spark dmg 156.0 heal 0.0 danger 376.5 s 234.0 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 107.7: [44>44 spark+spark+spark dmg 156.0 heal 0.0 danger 376.5 s 107.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [9>9 spark+stalactite dmg 156.0 heal 0.0 danger 376.5 s 234.0 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 9: undertaker866 #0 leek 376.5; danger 376.5, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 111456, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-5,\"y\":-10}},\"origin\":{\"x\":-7,\"y\":-9},\"shotCell\":{\"x\":-8,\"y\":-9},\"destination\":{\"x\":-8,\"y\":-9},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":156,\"danger\":376.5,\"score\":234,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":-9},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-8,\"y\":-9},\"mpCost\":1}}"
+   ]
+  ],
+  "82": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-8,\"y\":-9},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "84": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-8,\"y\":-9},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "88": [
+   [
+    1,
+    1,
+    "[History] T5 TP 9/10 MP 1/6 dealt 156 taken 0 passive 0 | move:1:-; spark:1:60; stalactite:1:96"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "89": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 220283/20000000 (1.1%)"
+   ]
+  ]
+ }
+}

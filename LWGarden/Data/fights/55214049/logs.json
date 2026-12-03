@@ -1,0 +1,4002 @@
+{
+ "17875": {
+  "11": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : de569fe — Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified ThePoireauKiller (#0) lvl 75, 710 HP, 2 weapons, 18 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#2) lvl 48, 112 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:62 (6 MP), enemy#0:47 (5 MP), enemy#2:19 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 62/62 cells, danger max 186.5 min 0.0, safest (8,-3), 2 armed enemies, 8 pairs, 3 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3287, reachable 19060, threat 158959"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9521 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 64957, beam 3023312 (units are not ops), levels 1:1n/317497 (cand 149279, retreat 2883, support 11425, rest 153910, LoS 0) 2:6n/1489422 (cand 500409, retreat 294665, support 533004, rest 161344, LoS 10) 3:5n/1209679 (cand 625619, retreat 124780, support 364868, rest 94412, LoS 76), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 317.0: [344>344 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [271>271 spark+stalactite dmg 364.3 heal 0.0 danger 263.20000000000005 s 231.8] [306>306 laser+spark dmg 239.4 heal 0.0 danger 263.20000000000005 s 24.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 305.8: [344>344 - support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [271>271 stalactite boost:protein dmg 307.8 heal 0.0 danger 263.20000000000005 s 175.4] [306>306 laser+spark dmg 296.1 heal 0.0 danger 263.20000000000005 s 81.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 303.4: [344>344 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [271>271 spark+stalactite dmg 364.3 heal 0.0 danger 263.20000000000005 s 231.8] [306>306 laser support:helmet dmg 193.8 heal 0.0 danger 263.20000000000005 s -8.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 298.1: [344>344 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [342>342 laser+spark dmg 296.1 heal 0.0 danger 263.20000000000005 s 163.6] [342>342 spark+stalactite dmg 294.5 heal 0.0 danger 263.20000000000005 s 80.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 294.9: [344>344 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9] [271>271 stalactite support:helmet dmg 307.8 heal 0.0 danger 263.20000000000005 s 187.1] [306>306 laser+spark dmg 239.4 heal 0.0 danger 263.20000000000005 s 36.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [344>344 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 167.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 344: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3098208, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-12,\"y\":0}},\"origin\":{\"x\":8,\"y\":-3},\"shotCell\":{\"x\":4,\"y\":-2},\"destination\":{\"x\":4,\"y\":-2},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":316.97269339999997,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":8,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":4,\"y\":-2},\"mpCost\":5}}"
+   ]
+  ],
+  "12": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":-2},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "14": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":4,\"y\":-2},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "17": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source plan: first weapon of the best sequence over 2 later turn(s)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 9/10 MP 5/6 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Hi!\""
+   ]
+  ],
+  "18": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3325244/20000000 (16.6%)"
+   ]
+  ],
+  "32": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller observed: solidification, shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:36 (6 MP), enemy#0:50 (5 MP), enemy#2:20 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 36/36 cells, danger max 405.9 min 0.0, safest (6,-3), 2 armed enemies, 126 pairs, 87 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4470, reachable 15344, threat 481882"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 271: predicted 263.2, actual 405.9, error +142.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 78/0 > 78/0 > 78/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7587 work units, 4 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 30467, beam 1956078 (units are not ops), levels 1:1n/172127 (cand 74091, retreat 973, support 3526, rest 93537, LoS 1) 2:6n/751071 (cand 480181, retreat 27267, support 44977, rest 198646, LoS 30) 3:5n/1025848 (cand 622149, retreat 104228, support 195936, rest 103535, LoS 30), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 29.2: [363>363 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8] [360>360 laser support:wall dmg 115.8 heal 0.0 danger 263.20000000000005 s 1.3] [360>360 stalactite boost:protein dmg 229.9 heal 0.0 danger 263.20000000000005 s 21.6] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 27.7: [363>363 - dmg 0.0 heal 0.0 danger 0 s -3.8] [360>360 laser support:helmet dmg 115.8 heal 0.0 danger 263.20000000000005 s -4.9] [360>360 stalactite boost:protein dmg 229.9 heal 0.0 danger 263.20000000000005 s 27.1] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 23.0: [363>363 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8] [360>360 laser dmg 115.8 heal 0.0 danger 263.20000000000005 s -4.9] [360>360 stalactite boost:protein dmg 229.9 heal 0.0 danger 263.20000000000005 s 15.4] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -3.2: [363>363 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8] [360>360 laser support:wall dmg 115.8 heal 0.0 danger 263.20000000000005 s 1.3] [396>396 laser boost:protein dmg 161.7 heal 0.0 danger 263.20000000000005 s -46.6] beyond 18.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -4.7: [363>363 - dmg 0.0 heal 0.0 danger 0 s -3.8] [360>360 laser support:helmet dmg 115.8 heal 0.0 danger 263.20000000000005 s -4.9] [396>396 laser boost:protein dmg 161.7 heal 0.0 danger 263.20000000000005 s -41.0] beyond 18.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [363>363 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 363: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1995744, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-8,\"y\":1}},\"origin\":{\"x\":4,\"y\":-2},\"shotCell\":{\"x\":6,\"y\":-3},\"destination\":{\"x\":6,\"y\":-3},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":6,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":29.23060991328,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":-2},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":6,\"y\":-3},\"mpCost\":3}}"
+   ]
+  ],
+  "33": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":6,\"y\":-3},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "35": [
+   [
+    1,
+    1,
+    "[History] T2 TP 3/10 MP 3/6 dealt 0 taken 0 passive 0 | move:3:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "36": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "37": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2513628/20000000 (12.6%)"
+   ]
+  ],
+  "50": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller observed: motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:52 (6 MP), enemy#0:45 (5 MP), enemy#2:20 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 52/52 cells, danger max 479.7 min 0.0, safest (9,-3), 2 armed enemies, 296 pairs, 150 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3850, reachable 16679, threat 628215"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 360: predicted 263.2, actual 440.0, error +176.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 78/0 > 78/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 4363 work units, 4 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 35788, beam 1376160 (units are not ops), levels 1:1n/199832 (cand 102058, retreat 1277, support 1324, rest 95173, LoS 1) 2:6n/690058 (cand 429945, retreat 23915, support 26132, rest 210066, LoS 8) 3:5n/478328 (cand 252770, retreat 83944, support 43158, rest 98456, LoS 2), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 1.6: [382>382 - dmg 0.0 heal 0.0 danger 0 s -3.8] [402>402 - boost:protein support:wall dmg 0.0 heal 0.0 danger 0 s -1.3] [312>330 spark+spark+spark dmg 169.2 heal 0.0 danger 318.15 s 15.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.4: [382>382 - dmg 0.0 heal 0.0 danger 0 s -3.8] [402>402 - boost:protein dmg 0.0 heal 0.0 danger 0 s -1.3] [312>330 spark+spark+spark dmg 169.2 heal 0.0 danger 318.15 s 7.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -6.8: [417>417 - support:wall dmg 0.0 heal 0.0 danger 0 s -3.8] [488>488 - dmg 0.0 heal 0.0 danger 0 s -5.0] [488>488 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -6.8: [417>417 - support:wall dmg 0.0 heal 0.0 danger 0 s -3.8] [488>488 - dmg 0.0 heal 0.0 danger 0 s -5.0] [488>488 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -6.8: [417>417 - support:wall dmg 0.0 heal 0.0 danger 0 s -3.8] [488>488 - dmg 0.0 heal 0.0 danger 0 s -5.0] [488>488 - support:helmet dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [382>382 - dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 382: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1420737, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-6,\"y\":-2}},\"origin\":{\"x\":6,\"y\":-3},\"shotCell\":{\"x\":8,\"y\":-4},\"destination\":{\"x\":8,\"y\":-4},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":6,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":1.6181183043039944,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":8,\"y\":-4},\"mpCost\":3}}"
+   ]
+  ],
+  "51": [
+   [
+    1,
+    1,
+    "[History] T3 TP 0/10 MP 3/6 dealt 0 taken 0 passive 0 | move:3:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "52": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "53": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2082233/20000000 (10.4%)"
+   ]
+  ],
+  "66": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:56 (6 MP), enemy#0:51 (5 MP), enemy#2:16 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 56/56 cells, danger max 452.2 min 0.0, safest (12,-5), 2 armed enemies, 726 pairs, 450 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3416, reachable 18523, threat 1066942"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 402: predicted 0.0, actual 109.9, error +109.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 78/0 > 0/0 > 78.9/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7098 work units, 6 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 32635, beam 2441918 (units are not ops), levels 1:1n/276125 (cand 150343, retreat 2654, support 2625, rest 120503, LoS 5) 2:6n/1040222 (cand 412720, retreat 222557, support 215120, rest 189825, LoS 43) 3:5n/1117761 (cand 451424, retreat 83258, support 468177, rest 114902, LoS 91), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.4: [437>437 - boost:protein support:wall dmg 0.0 heal 0.0 danger 0 s -6.3] [400>401 spark+spark+spark dmg 169.2 heal 0.0 danger 307.75 s 19.0] [401>401 - support:helmet+armoring dmg 0.0 heal 80.8 danger 336.55 s 8.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.0: [437>437 - boost:protein dmg 0.0 heal 0.0 danger 0 s -6.3] [400>401 spark+spark+spark dmg 169.2 heal 0.0 danger 307.75 s 11.8] [401>401 - support:helmet+armoring dmg 0.0 heal 80.8 danger 336.55 s 8.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -11.1: [437>437 - support:wall dmg 0.0 heal 0.0 danger 0 s -6.3] [400>401 spark+spark+spark dmg 136.8 heal 0.0 danger 307.75 s -13.4] [401>401 - support:helmet+armoring dmg 0.0 heal 80.8 danger 336.55 s 8.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -15.4: [437>437 - dmg 0.0 heal 0.0 danger 0 s -6.3] [400>401 spark+spark+spark dmg 136.8 heal 0.0 danger 307.75 s -20.6] [401>401 - support:helmet+armoring dmg 0.0 heal 80.8 danger 336.55 s 8.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -17.4: [437>437 - support:wall dmg 0.0 heal 0.0 danger 0 s -6.3] [400>401 spark+spark+spark dmg 136.8 heal 0.0 danger 307.75 s -13.4] [401>401 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 336.55 s -7.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [437>437 - boost:protein support:wall dmg 0.0 heal 0.0 danger 0 s -6.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 437: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2484693, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":-1}},\"origin\":{\"x\":8,\"y\":-4},\"shotCell\":{\"x\":12,\"y\":-5},\"destination\":{\"x\":12,\"y\":-5},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"wall\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":8.368664772359999,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":8,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":12,\"y\":-5},\"mpCost\":5}}"
+   ]
+  ],
+  "67": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":12,\"y\":-5},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "69": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":12,\"y\":-5},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"wall\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "71": [
+   [
+    1,
+    1,
+    "[History] T4 TP 6/10 MP 5/6 dealt 0 taken 0 passive 1 | move:5:-; protein:1:-; wall:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "72": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "73": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3598995/20000000 (18.0%)"
+   ]
+  ],
+  "92": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller observed: helmet, wall, protein"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 0, shield 2), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 4 turns (attack 0, approach 3 / flee 0, heal 0, shield 2), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:24 (6 MP), enemy#0:35 (5 MP), enemy#2:16 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 24/24 cells, danger max 472.7 min 193.9, safest (10,-6), 2 armed enemies, 139 pairs, 114 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4680, reachable 11252, threat 323308"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 401: predicted 307.8, actual 337.3, error +29.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 29/9 > 67.4/9 > 38.4/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 8408 work units, 10 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 33235, beam 2624372 (units are not ops), levels 1:1n/145025 (cand 32461, retreat 10068, support 3477, rest 99019, LoS 8) 2:6n/1177652 (cand 429695, retreat 151880, support 251481, rest 344596, LoS 52) 3:5n/1294517 (cand 537951, retreat 250481, support 388900, rest 117185, LoS 88), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -57.9: [418>384 spark+spark+spark dmg 67.3 heal 0.0 danger 193.92000000000002 s -27.9] [384>384 - support:bandage+helmet+armoring dmg 0.0 heal 80.8 danger 472.68000000000006 s -52.7 keep #0 0.38:-23.9] [419>419 stalactite support:cure dmg 210.5 heal 0.0 danger 332.29 s -12.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -75.8: [418>384 spark+spark support:helmet dmg 44.9 heal 0.0 danger 193.92000000000002 s -19.0] [418>418 stalactite dmg 159.1 heal 0.0 danger 332.29 s -41.3 keep #0 0.38:-185.6] [418>418 - support:bandage+wall+armoring dmg 0.0 heal 80.8 danger 332.29 s 2.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -75.8: [418>384 spark+spark support:helmet dmg 44.9 heal 0.0 danger 193.92000000000002 s -19.0] [418>418 stalactite support:bandage dmg 159.1 heal 0.0 danger 332.29 s -41.3 keep #0 0.38:-185.6] [418>418 - support:wall+armoring dmg 0.0 heal 80.8 danger 332.29 s 2.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -79.0: [418>384 spark+spark support:helmet dmg 44.9 heal 0.0 danger 193.92000000000002 s -19.0] [418>418 stalactite dmg 159.1 heal 0.0 danger 332.29 s -41.3 keep #0 0.38:-185.6] [418>418 - boost:protein support:bandage+armoring dmg 0.0 heal 80.8 danger 332.29 s -5.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -79.0: [418>384 spark+spark support:helmet dmg 44.9 heal 0.0 danger 193.92000000000002 s -19.0] [418>418 stalactite support:bandage dmg 159.1 heal 0.0 danger 332.29 s -41.3 keep #0 0.38:-185.6] [418>418 - boost:protein support:bandage+armoring dmg 0.0 heal 80.8 danger 332.29 s -5.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [418>384 spark+spark+spark dmg 67.3 heal 0.0 danger 193.92000000000002 s -27.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 384: ThePoireauKiller #0 leek 193.9; danger 193.9, exposed 184.2, loss 92.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2667482, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":3,\"y\":-1}},\"origin\":{\"x\":12,\"y\":-5},\"shotCell\":{\"x\":10,\"y\":-4},\"destination\":{\"x\":10,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":67.2996,\"danger\":193.92000000000002,\"score\":-57.900169743104044,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":12,\"y\":-5},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":10,\"y\":-4},\"mpCost\":3}}"
+   ]
+  ],
+  "93": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":-4},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "95": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":-4},\"tp\":7,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "97": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":-4},\"tp\":4,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "99": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":10,\"y\":-4},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":10,\"y\":-6},\"mpCost\":2}}"
+   ]
+  ],
+  "100": [
+   [
+    1,
+    1,
+    "[History] T5 TP 9/10 MP 5/6 dealt 75 taken 0 passive 2 | move:3:-; spark:1:24; spark:1:34; spark:1:17; move:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma respiration sent le fût de chêne et le coup de poing mal placé.\""
+   ]
+  ],
+  "101": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3034158/20000000 (15.2%)"
+   ]
+  ],
+  "120": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 3), advance 1.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); ThePoireauKiller #0 announced 184.2 share 0.0 fraction 0.403"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:39 (6 MP), enemy#0:48 (5 MP), enemy#2:22 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 39/39 cells, danger max 374.4 min 115.2, safest (12,-5), 2 armed enemies, 504 pairs, 315 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4189, reachable 15710, threat 673625"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 384: predicted 472.7, actual 222.4, error -250.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 67/9 > 38/0 > 67.3/8.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 3670 work units, 13 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31253, beam 1478428 (units are not ops), levels 1:1n/183818 (cand 55193, retreat 1030, support 3634, rest 123961, LoS 1) 2:5n/1291061 (cand 360306, retreat 191419, support 487364, rest 251972, LoS 19), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 104.9: [437>437 - support:helmet+armoring dmg 0.0 heal 80.8 danger 115.20000000000002 s 132.9] [382>382 spark+spark boost:protein dmg 36.8 heal 0.0 danger 263.20000000000005 s -59.8] beyond 7.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 96.8: [437>437 - support:helmet+armoring dmg 0.0 heal 80.8 danger 115.20000000000002 s 132.9] [437>437 - support:wall dmg 0.0 heal 0.0 danger 222.40000000000003 s -60.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 96.8: [437>437 - support:helmet+armoring dmg 0.0 heal 80.8 danger 115.20000000000002 s 132.9] [437>437 - boost:protein support:wall dmg 0.0 heal 0.0 danger 222.40000000000003 s -60.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 94.2: [437>437 - support:helmet+armoring dmg 0.0 heal 80.8 danger 115.20000000000002 s 132.9] [437>437 - dmg 0.0 heal 0.0 danger 222.40000000000003 s -64.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 94.2: [437>437 - support:helmet+armoring dmg 0.0 heal 80.8 danger 115.20000000000002 s 132.9] [437>437 - boost:protein dmg 0.0 heal 0.0 danger 222.40000000000003 s -64.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [437>437 - support:helmet+armoring dmg 0.0 heal 80.8 danger 115.20000000000002 s 132.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 437: ThePoireauKiller #0 leek 115.2; danger 115.2, exposed 68.4, loss 27.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1517964, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-1,\"y\":-2}},\"origin\":{\"x\":10,\"y\":-6},\"shotCell\":{\"x\":12,\"y\":-5},\"destination\":{\"x\":12,\"y\":-5},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3},{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":115.20000000000002,\"score\":104.92858984714893,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":10,\"y\":-6},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":12,\"y\":-5},\"mpCost\":3}}"
+   ]
+  ],
+  "121": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":12,\"y\":-5},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "123": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":12,\"y\":-5},\"tp\":7,\"mp\":3,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "125": [
+   [
+    1,
+    1,
+    "[History] T6 TP 8/10 MP 3/6 dealt 0 taken 0 passive 0 | move:3:-; helmet:1:-; armoring:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai déjà mis KO un tonneau de cidre rien qu'en le regardant de travers.\""
+   ]
+  ],
+  "126": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Le soir, je tourne dans l'arène comme une toupie bourrée.\""
+   ]
+  ],
+  "127": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2232992/20000000 (11.2%)"
+   ]
+  ],
+  "149": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 2), advance 0.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#3) lvl 48, 112 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); ThePoireauKiller #0 announced 67.2 share 0.0 fraction 0.336"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:24 (6 MP), enemy#0:35 (5 MP), enemy#2:16 (3 MP), enemy#3:17 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 24/24 cells, danger max 405.9 min 153.6, safest (10,-6), 3 armed enemies, 187 pairs, 164 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5847, reachable 13362, threat 451867"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 382: predicted 263.2, actual 378.4, error +115.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 38/0 > 67.3/8.6 > 29.3/8.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 4398 work units, 17 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31683, beam 1762655 (units are not ops), levels 1:1n/203578 (cand 44714, retreat 13798, support 6774, rest 138292, LoS 8) 2:6n/992621 (cand 461553, retreat 131595, support 106626, rest 292847, LoS 17) 3:5n/560227 (cand 261812, retreat 89245, support 153947, rest 55223, LoS 0), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -45.6: [418>384 spark+spark+spark dmg 25.6 heal 0.0 danger 153.60000000000002 s -6.9] [348>384 spark boost:protein support:wall dmg 0.0 heal 0.0 danger 96.00000000000001 s -33.2 keep #0 0.54:-101.3] [348>384 spark+spark+spark dmg 66.6 heal 0.0 danger 96.00000000000001 s 7.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -45.6: [418>384 spark+spark boost:protein dmg 36.8 heal 0.0 danger 153.60000000000002 s 4.2] [348>384 spark support:bandage+wall dmg 0.0 heal 0.0 danger 96.00000000000001 s -33.2 keep #0 0.54:-101.3] [348>384 spark support:bandage+helmet dmg 12.4 heal 0.0 danger 96.00000000000001 s -20.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -47.7: [418>384 spark+spark boost:protein dmg 36.8 heal 0.0 danger 153.60000000000002 s 4.2] [348>384 spark+spark+spark dmg 0.1 heal 0.0 danger 96.00000000000001 s -34.7 keep #0 0.54:-106.3] [348>384 spark support:helmet+wall dmg 12.4 heal 0.0 danger 96.00000000000001 s -20.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -48.9: [418>384 spark+spark boost:protein dmg 36.8 heal 0.0 danger 153.60000000000002 s 4.2] [348>384 spark support:bandage+wall dmg 0.0 heal 0.0 danger 96.00000000000001 s -33.2 keep #0 0.54:-101.3] [384>384 - support:helmet dmg 0.0 heal 0.0 danger 153.60000000000002 s -28.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -49.3: [418>384 spark+spark+spark dmg 25.6 heal 0.0 danger 153.60000000000002 s -6.9] [348>384 spark boost:protein support:wall dmg 0.0 heal 0.0 danger 96.00000000000001 s -33.2 keep #0 0.54:-101.3] [348>384 spark+spark support:helmet dmg 44.4 heal 0.0 danger 96.00000000000001 s -1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [418>384 spark+spark boost:protein dmg 36.8 heal 0.0 danger 153.60000000000002 s 4.2] reason: chain total -45.6 < -45.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [418>384 spark+spark+spark dmg 25.6 heal 0.0 danger 153.60000000000002 s -6.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 384: ThePoireauKiller #0 leek 153.6; danger 153.6, exposed 89.6, loss 30.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1805206, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":3,\"y\":-1}},\"origin\":{\"x\":12,\"y\":-5},\"shotCell\":{\"x\":10,\"y\":-4},\"destination\":{\"x\":10,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":25.65,\"danger\":153.60000000000002,\"score\":-45.63124384412717,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":12,\"y\":-5},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":10,\"y\":-4},\"mpCost\":3}}"
+   ]
+  ],
+  "150": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":-4},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "152": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":-4},\"tp\":7,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "154": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":-4},\"tp\":4,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "156": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":10,\"y\":-4},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":10,\"y\":-6},\"mpCost\":2}}"
+   ]
+  ],
+  "157": [
+   [
+    1,
+    1,
+    "[History] T7 TP 9/10 MP 5/6 dealt 25 taken 0 passive 1 | move:3:-; spark:1:5; spark:1:7; spark:1:13; move:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mes feuilles titubent, mais mon crochet du gauche tape toujours juste.\""
+   ]
+  ],
+  "158": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2304051/20000000 (11.5%)"
+   ]
+  ],
+  "181": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 3 / flee 2, heal 2, shield 3), advance 0.0, kept 2/2 0.63"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 0, shield 2), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 0 / flee 1, heal 0, shield 1), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); ThePoireauKiller #0 announced 89.6 share 0.0 fraction 0.288"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:39 (6 MP), enemy#0:47 (5 MP), enemy#2:22 (3 MP), enemy#3:15 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 39/39 cells, danger max 485.6 min 149.4, safest (12,-5), 3 armed enemies, 504 pairs, 315 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6215, reachable 17898, threat 782651"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 384: predicted 96.0, actual 288.4, error +192.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 67/0 > 29/0 > 38.4/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 6650 work units, 21 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31146, beam 2075631 (units are not ops), levels 1:1n/269186 (cand 80570, retreat 8751, support 4813, rest 175052, LoS 2) 2:6n/1015642 (cand 314470, retreat 183956, support 322728, rest 194488, LoS 11) 3:5n/783086 (cand 348246, retreat 121765, support 243737, rest 69338, LoS 16), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 15.1: [364>364 - dmg 0.0 heal 0.0 danger 199.20000000000002 s -51.0] [396>396 magnum boost:protein dmg 123.8 heal 0.0 danger 160.81250000000003 s 77.5 keep #0 0.63:-5.0] [378>396 spark+stalactite dmg 287.4 heal 0.0 danger 160.81250000000003 s 127.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 9.7: [364>364 - dmg 0.0 heal 0.0 danger 199.20000000000002 s -51.0] [396>396 magnum boost:protein dmg 123.8 heal 0.0 danger 160.81250000000003 s 77.5 keep #0 0.63:-5.0] [378>396 stalactite support:helmet dmg 269.4 heal 0.0 danger 160.81250000000003 s 113.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -5.2: [364>364 - dmg 0.0 heal 0.0 danger 199.20000000000002 s -51.0] [396>396 magnum boost:protein dmg 123.8 heal 0.0 danger 160.81250000000003 s 77.5 keep #0 0.63:-5.0] [396>469 magnum+magnum dmg 228.6 heal 0.0 danger 124.5 s 76.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -17.3: [437>437 - support:wall dmg 0.0 heal 0.0 danger 149.4 s -42.2] [364>364 spark+spark boost:protein dmg 54.8 heal 0.0 danger 124.5 s 20.7] [396>396 magnum+spark dmg 132.3 heal 0.0 danger 160.81250000000003 s 31.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -22.3: [437>437 - boost:protein support:wall dmg 0.0 heal 0.0 danger 149.4 s -42.2] [364>364 spark+spark+spark dmg 82.2 heal 0.0 danger 124.5 s 48.1] [364>437 spark support:bandage+helmet dmg 8.2 heal 0.0 danger 74.7 s -22.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [364>364 spark+spark boost:protein dmg 1.8 heal 0.0 danger 199.20000000000002 s -55.5] reason: not kept in the beam (step score -55.5; chosen: step score -51.0, chain total 15.1)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [364>364 - dmg 0.0 heal 0.0 danger 199.20000000000002 s -51.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 364: ThePoireauKiller #0 leek 199.2; danger 199.2, exposed 199.2, loss 57.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2117326, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-1,\"y\":-2}},\"origin\":{\"x\":10,\"y\":-6},\"shotCell\":{\"x\":7,\"y\":-4},\"destination\":{\"x\":7,\"y\":-4},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":199.20000000000002,\"score\":15.1391506912408,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":10,\"y\":-6},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":7,\"y\":-4},\"mpCost\":5}}"
+   ]
+  ],
+  "182": [
+   [
+    1,
+    1,
+    "[History] T8 TP 0/10 MP 5/6 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Un adversaire qui sent la lavande, ça me donne envie de vomir.\""
+   ]
+  ],
+  "183": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je bois ta défaite cul sec ; pas besoin de glaçons.\""
+   ]
+  ],
+  "184": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2939379/20000000 (14.7%)"
+   ]
+  ],
+  "207": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 2 / flee 3, heal 2, shield 3), advance -2.0, kept 3/3 0.69"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 2), advance -1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 238 HP (old poison 0); ThePoireauKiller #0 announced 199.2 share 238.0 fraction 0.362"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:59 (6 MP), enemy#0:48 (5 MP), enemy#2:21 (3 MP), enemy#3:22 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 59/59 cells, danger max 396.9 min 115.2, safest (10,-2), 3 armed enemies, 684 pairs, 439 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6634, reachable 21148, threat 951266"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 396: predicted 160.8, actual 153.6, error -7.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 29/0 > 38.4/0 > 67.8/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 3926 work units, 21 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 33201, beam 1223222 (units are not ops), levels 1:1n/343059 (cand 134607, retreat 18814, support 68000, rest 121638, LoS 12) 2:5n/876727 (cand 404399, retreat 165389, support 226577, rest 80362, LoS 2), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 377.3: [452>452 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 115.20000000000002 s 365.9] [345>345 spark boost:protein support:bandage dmg 18.0 heal 20.6 danger 156.10000000000002 s 12.5] beyond 3.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 376.9: [452>452 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 115.20000000000002 s 365.9] [452>452 - support:bandage+wall dmg 0.0 heal 20.6 danger 115.20000000000002 s 18.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 376.9: [452>452 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 115.20000000000002 s 365.9] [452>452 - boost:protein support:bandage+wall dmg 0.0 heal 20.6 danger 115.20000000000002 s 18.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 375.7: [452>452 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 115.20000000000002 s 365.9] [345>345 spark+spark boost:protein dmg 35.9 heal 7.0 danger 156.10000000000002 s 3.3] beyond 7.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 372.5: [452>452 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 115.20000000000002 s 365.9] [345>345 spark+spark support:bandage dmg 16.4 heal 20.6 danger 156.10000000000002 s 11.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [347>381 spark+spark boost:protein dmg 54.8 heal 10.6 danger 153.60000000000002 s 18.0] reason: not kept in the beam (step score 18.0; chosen: step score 365.9, chain total 377.3)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [452>452 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 115.20000000000002 s 365.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 452: ThePoireauKiller #0 leek 115.2; danger 115.2, exposed 68.4, loss 24.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1266291, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-1,\"y\":-7}},\"origin\":{\"x\":7,\"y\":-4},\"shotCell\":{\"x\":10,\"y\":-2},\"destination\":{\"x\":10,\"y\":-2},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"cure\",\"cost\":4},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":115.20000000000002,\"score\":377.3126121913085,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":10,\"y\":-2},\"mpCost\":5}}"
+   ]
+  ],
+  "208": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":10,\"y\":-2},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "210": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":10,\"y\":-2},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "212": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":10,\"y\":-2},\"tp\":4,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "214": [
+   [
+    1,
+    1,
+    "[History] T9 TP 9/10 MP 5/6 dealt 0 taken 238 passive 0 | move:5:-; bandage:1:-; cure:1:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Chaque coup que je prends me réveille ; chaque coup que je donne me fait trinquer.\""
+   ]
+  ],
+  "215": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2275031/20000000 (11.4%)"
+   ]
+  ],
+  "239": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 2 / flee 3, heal 2, shield 3), advance 2.0, kept 3/3 0.69"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 1), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 3 turns (attack 0, approach 2 / flee 1, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); ThePoireauKiller #0 announced 67.2 share 0.0 fraction 0.322"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (6 MP), enemy#0:31 (5 MP), enemy#2:21 (3 MP), enemy#3:16 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 63/63 cells, danger max 405.9 min 0.0, safest (14,-1), 3 armed enemies, 555 pairs, 411 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5803, reachable 19115, threat 972209"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 9 at cell 345: predicted 156.1, actual 403.7, error +247.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 75/0 > 131.7/0 > 131.7/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 4295 work units, 25 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 33750, beam 1366510 (units are not ops), levels 1:1n/343973 (cand 178097, retreat 17117, support 12021, rest 136738, LoS 18) 2:6n/747511 (cand 441476, retreat 30851, support 106379, rest 168805, LoS 44) 3:5n/268538 (cand 133137, retreat 21554, support 66499, rest 47348, LoS 0), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 86.1: [541>541 - support:bandage dmg 0.0 heal 15.0 danger 0 s 23.8] [612>612 - support:wall+armoring dmg 0.0 heal 80.8 danger 109.88 s 123.0] [612>612 - support:helmet dmg 0.0 heal 0.0 danger 109.88 s -28.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 86.1: [541>541 - support:bandage dmg 0.0 heal 15.0 danger 0 s 23.8] [612>612 - support:wall+armoring dmg 0.0 heal 80.8 danger 109.88 s 123.0] [612>612 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 109.88 s -28.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 86.1: [541>541 - boost:protein support:bandage dmg 0.0 heal 15.0 danger 0 s 23.8] [612>612 - support:wall+armoring dmg 0.0 heal 80.8 danger 109.88 s 123.0] [612>612 - support:helmet dmg 0.0 heal 0.0 danger 109.88 s -28.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 85.1: [541>541 - support:bandage dmg 0.0 heal 15.0 danger 0 s 23.8] [612>612 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 109.88 s 121.4] [612>612 - support:helmet+wall dmg 0.0 heal 0.0 danger 109.88 s -28.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 84.1: [541>541 - support:bandage dmg 0.0 heal 15.0 danger 0 s 23.8] [612>612 - support:wall+armoring dmg 0.0 heal 80.8 danger 109.88 s 123.0] [612>612 - dmg 0.0 heal 0.0 danger 109.88 s -33.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [434>505 spark+spark boost:protein dmg 0.0 heal 0.0 danger 115.20000000000002 s -26.6] reason: not kept in the beam (step score -26.6; chosen: step score 23.8, chain total 86.1)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [541>541 - support:bandage dmg 0.0 heal 15.0 danger 0 s 23.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 541: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1410681, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":2,\"y\":-5}},\"origin\":{\"x\":10,\"y\":-2},\"shotCell\":{\"x\":14,\"y\":-1},\"destination\":{\"x\":14,\"y\":-1},\"tp\":{\"available\":10,\"planned\":2,\"gainedFromBoost\":0,\"remainingIfExecuted\":8},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":86.09758879823268,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":10,\"y\":-2},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "240": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":14,\"y\":-1},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "242": [
+   [
+    1,
+    1,
+    "[History] T10 TP 2/10 MP 5/6 dealt 0 taken 0 passive 1 | move:5:-; bandage:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai perdu mon bouchon dans une rixe derrière la taverne.\""
+   ]
+  ],
+  "243": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ne me parle pas de régime ; je ne mange que des cacahuètes et des dents.\""
+   ]
+  ],
+  "244": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2429507/20000000 (12.1%)"
+   ]
+  ],
+  "267": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 1, shield 3), advance 3.5, kept 3/3 0.69"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 4 turns (attack 0, approach 2 / flee 2, heal 0, shield 2), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:41 (6 MP), enemy#0:41 (5 MP), enemy#2:21 (3 MP), enemy#3:20 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 41/41 cells, danger max 484.4 min 0.0, safest (17,0), 3 armed enemies, 438 pairs, 247 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5616, reachable 18691, threat 693621"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 10 at cell 612: predicted 109.9, actual 0.0, error -109.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 131/15 > 131/15 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 5312 work units, 27 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31661, beam 1879051 (units are not ops), levels 1:1n/260094 (cand 103992, retreat 5232, support 8496, rest 142374, LoS 3) 2:6n/795631 (cand 310684, retreat 63637, support 171933, rest 249377, LoS 58) 3:5n/816761 (cand 323648, retreat 155811, support 261784, rest 75518, LoS 24), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 196.1: [612>612 - support:armoring dmg 0.0 heal 80.8 danger 0 s 156.7] [594>594 - support:helmet+wall dmg 0.0 heal 0.0 danger 409.86 s -114.3] [542>542 stalactite boost:protein dmg 307.8 heal 0.0 danger 340.515 s 211.0] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 195.1: [612>612 - support:armoring dmg 0.0 heal 80.8 danger 0 s 156.7] [594>594 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 409.86 s -114.3] [542>542 spark+stalactite dmg 364.3 heal 0.0 danger 340.515 s 267.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 181.3: [612>612 - support:armoring dmg 0.0 heal 80.8 danger 0 s 156.7] [594>594 - dmg 0.0 heal 0.0 danger 409.86 s -130.5] [542>542 stalactite boost:protein dmg 307.8 heal 0.0 danger 340.515 s 198.4] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 180.3: [612>612 - support:armoring dmg 0.0 heal 80.8 danger 0 s 156.7] [594>594 - boost:protein dmg 0.0 heal 0.0 danger 409.86 s -130.5] [542>542 spark+stalactite dmg 364.3 heal 0.0 danger 340.515 s 254.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 172.5: [612>612 - support:armoring dmg 0.0 heal 80.8 danger 0 s 156.7] [594>594 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 409.86 s -114.3] [542>542 stalactite support:bandage dmg 307.8 heal 0.0 danger 340.515 s 211.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [434>434 magnum boost:protein dmg 6.9 heal 0.0 danger 469.8900000000001 s -144.2] reason: not kept in the beam (step score -144.2; chosen: step score 156.7, chain total 196.1)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [612>612 - support:armoring dmg 0.0 heal 80.8 danger 0 s 156.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 612: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1920974, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":5,\"y\":-6}},\"origin\":{\"x\":14,\"y\":-1},\"shotCell\":{\"x\":17,\"y\":0},\"destination\":{\"x\":17,\"y\":0},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":6,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":196.0764571938838,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":14,\"y\":-1},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":17,\"y\":0},\"mpCost\":4}}"
+   ]
+  ],
+  "268": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":17,\"y\":0},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "270": [
+   [
+    1,
+    1,
+    "[History] T11 TP 5/10 MP 4/6 dealt 0 taken 0 passive 2 | move:4:-; armoring:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Quand mon vert vire au violet, c'est que la tournée générale commence.\""
+   ]
+  ],
+  "271": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai oublié mon nom hier soir ; je me souviens juste d'avoir cassé une chaise.\""
+   ]
+  ],
+  "272": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2658165/20000000 (13.3%)"
+   ]
+  ],
+  "295": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 1, shield 3), advance 3.0, kept 3/3 0.69"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 2), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#4) lvl 48, 112 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: protein"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:24 (6 MP), enemy#0:39 (5 MP), enemy#2:18 (3 MP), enemy#3:21 (3 MP), enemy#4:14 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 24/24 cells, danger max 440.0 min 201.0, safest (14,-2), 4 armed enemies, 224 pairs, 179 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6903, reachable 17769, threat 406896"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 11 at cell 594: predicted 409.9, actual 332.8, error -77.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3, puny_bulb #4"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 131/15 > 0/0 > 132.6/17.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 6941 work units, 29 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 35860, beam 2343518 (units are not ops), levels 1:1n/147960 (cand 45620, retreat 4440, support 12397, rest 85503, LoS 3) 2:5n/1408541 (cand 483941, retreat 208711, support 411834, rest 304055, LoS 77) 3:5n/780378 (cand 524552, retreat 73615, support 107104, rest 75107, LoS 61), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -27.6: [524>524 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 200.96000000000004 s -36.5] [487>487 spark+stalactite dmg 364.3 heal 0.0 danger 320.80000000000007 s 278.5 keep #0 0.69:-3.8] [487>487 - dmg 0.0 heal 0.0 danger 320.80000000000007 s -103.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -27.6: [524>524 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 200.96000000000004 s -36.5] [487>487 spark+stalactite dmg 364.3 heal 0.0 danger 320.80000000000007 s 278.5 keep #0 0.69:-3.8] [487>487 - support:bandage dmg 0.0 heal 0.0 danger 320.80000000000007 s -103.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -27.6: [524>524 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 200.96000000000004 s -36.5] [487>487 spark+stalactite dmg 364.3 heal 0.0 danger 320.80000000000007 s 278.5 keep #0 0.69:-3.8] [504>504 laser dmg 28.0 heal 0.0 danger 320.80000000000007 s -103.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -27.6: [524>524 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 200.96000000000004 s -36.5] [487>487 spark+stalactite dmg 364.3 heal 0.0 danger 320.80000000000007 s 278.5 keep #0 0.69:-3.8] [504>504 - support:bandage+cure dmg 0.0 heal 0.0 danger 320.80000000000007 s -103.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -38.1: [524>524 - support:helmet+wall dmg 0.0 heal 0.0 danger 200.96000000000004 s -36.5] [487>487 stalactite boost:protein dmg 307.8 heal 0.0 danger 320.80000000000007 s 222.1 keep #0 0.69:-3.8] [559>559 - dmg 0.0 heal 0.0 danger 320.80000000000007 s -103.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [504>504 magnum boost:protein dmg 6.9 heal 0.0 danger 440 s -134.6] reason: not kept in the beam (step score -134.6; chosen: step score -36.5, chain total -27.6)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [524>524 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 200.96000000000004 s -36.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 524: ThePoireauKiller #0 leek 201.0; danger 201.0, exposed 129.2, loss 41.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2390061, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":8,\"y\":-5}},\"origin\":{\"x\":17,\"y\":0},\"shotCell\":{\"x\":14,\"y\":-2},\"destination\":{\"x\":14,\"y\":-2},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3},{\"name\":\"wall\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":200.96000000000004,\"score\":-27.635391609708236,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":17,\"y\":0},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":-2},\"mpCost\":5}}"
+   ]
+  ],
+  "296": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":14,\"y\":-2},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "298": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":14,\"y\":-2},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "300": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":14,\"y\":-2},\"tp\":4,\"mp\":1,\"details\":{\"chip\":\"wall\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "302": [
+   [
+    1,
+    1,
+    "[History] T12 TP 9/10 MP 5/6 dealt 0 taken 0 passive 3 | move:5:-; protein:1:-; helmet:1:-; wall:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Tu as la tête d'un apéro tiède qui va finir par terre.\""
+   ]
+  ],
+  "303": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2848127/20000000 (14.2%)"
+   ]
+  ],
+  "338": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 0, shield 2), advance 3.5, kept 3/4 0.59"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 1), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 67 HP (old poison 0); ThePoireauKiller #0 announced 126.9 share 67.0 fraction 0.362"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:35 (6 MP), enemy#0:24 (5 MP), enemy#2:20 (3 MP), enemy#3:21 (3 MP), enemy#4:22 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 35/35 cells, danger max 502.2 min 208.3, safest (14,-2), 4 armed enemies, 266 pairs, 255 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 8422, reachable 17960, threat 549687"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 12 at cell 487: predicted 320.8, actual 474.7, error +153.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3, puny_bulb #4"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 0/0 > 67.8/8.6 > 67.8/8.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 4898 work units, 31 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31169, beam 1584667 (units are not ops), levels 1:1n/118398 (cand 61122, retreat 11021, support 8963, rest 37292, LoS 24) 2:5n/531327 (cand 242180, retreat 71911, support 57212, rest 160024, LoS 29) 3:5n/928028 (cand 330460, retreat 127541, support 392344, rest 77683, LoS 0), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 134.1: [524>524 spark+spark+spark dmg 168.8 heal 32.8 danger 208.27999999999997 s 180.1] [577>577 - support:bandage+cure dmg 0.0 heal 30.2 danger 336.55 s -61.3] [542>542 stalactite boost:protein dmg 213.5 heal 0.0 danger 336.55 s -77.1] beyond 21.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 109.5: [524>524 spark+spark+spark dmg 168.8 heal 32.8 danger 208.27999999999997 s 180.1] [542>542 stalactite dmg 159.7 heal 30.2 danger 336.55 s -47.8] [542>542 - support:bandage+helmet+wall dmg 0.0 heal 0.0 danger 336.55 s -104.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 109.5: [524>524 spark+spark+spark dmg 168.8 heal 32.8 danger 208.27999999999997 s 180.1] [542>542 stalactite support:bandage dmg 159.7 heal 30.2 danger 336.55 s -47.8] [542>542 - support:helmet+wall dmg 0.0 heal 0.0 danger 336.55 s -104.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 109.5: [524>524 spark+spark+spark dmg 168.8 heal 32.8 danger 208.27999999999997 s 180.1] [542>542 stalactite support:bandage dmg 159.7 heal 30.2 danger 336.55 s -47.8] [542>542 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 336.55 s -104.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 107.2: [524>524 spark+spark+spark dmg 168.8 heal 32.8 danger 208.27999999999997 s 180.1] [542>542 stalactite dmg 159.7 heal 30.2 danger 336.55 s -47.8] [542>542 - boost:protein support:cure+helmet dmg 0.0 heal 0.0 danger 336.55 s -110.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [524>524 spark+spark+spark dmg 168.8 heal 32.8 danger 208.27999999999997 s 180.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 524: ThePoireauKiller #0 leek 208.3; danger 208.3, exposed 149.9, loss 54.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1625717, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":11,\"y\":-5}},\"origin\":{\"x\":14,\"y\":-2},\"shotCell\":{\"x\":14,\"y\":-2},\"destination\":{\"x\":14,\"y\":-2},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":168.83999999999997,\"danger\":208.27999999999997,\"score\":134.06798131310376,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":14,\"y\":-2},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "341": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":14,\"y\":-2},\"tp\":7,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "344": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":14,\"y\":-2},\"tp\":4,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "347": [
+   [
+    1,
+    1,
+    "[History] T13 TP 9/10 MP 0/6 dealt 169 taken 67 passive 3 | spark:1:63; spark:1:42; spark:1:64"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Dans ce tournoi, je suis le seul poireau qui a besoin d'une rampe pour frapper.\""
+   ]
+  ],
+  "348": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2224728/20000000 (11.1%)"
+   ]
+  ],
+  "378": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller observed: knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 5 / flee 0, heal 1, shield 3), advance 3.0, kept 3/4 0.59"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 2), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 2 / flee 1, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); ThePoireauKiller #0 announced 149.9 share 0.0 fraction 0.329"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:34 (6 MP), enemy#0:38 (5 MP), enemy#2:20 (3 MP), enemy#3:21 (3 MP), enemy#4:21 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 34/34 cells, danger max 428.4 min 363.2, safest (13,-4), 4 armed enemies, 422 pairs, 469 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7680, reachable 20164, threat 498190"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 13 at cell 577: predicted 336.6, actual 428.4, error +91.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3, puny_bulb #4"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 38/0 > 38/0 > 38/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 4283 work units, 31 tables, duel +0 (accept 1, risk x0.5)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 34076, beam 1777607 (units are not ops), levels 1:1n/111092 (cand 42476, retreat 16991, support 13642, rest 37983, LoS 34) 2:5n/1094379 (cand 313711, retreat 139820, support 540451, rest 100397, LoS 38) 3:5n/565588 (cand 146609, retreat 79933, support 282376, rest 56670, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 234.0: [507>472 spark+stalactite dmg 219.4 heal 31.0 danger 363.20000000000005 s 221.7] [472>472 - support:bandage+helmet+wall dmg 0.0 heal 0.0 danger 263.20000000000005 s -37.4] [472>472 spark support:armoring dmg 8.5 heal 80.8 danger 263.20000000000005 s 86.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 234.0: [507>472 spark+stalactite dmg 219.4 heal 31.0 danger 363.20000000000005 s 221.7] [472>472 - boost:protein support:helmet+wall dmg 0.0 heal 0.0 danger 263.20000000000005 s -37.4] [472>472 spark support:armoring dmg 18.4 heal 80.8 danger 263.20000000000005 s 86.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 228.9: [507>472 spark+stalactite dmg 219.4 heal 31.0 danger 363.20000000000005 s 221.7] [489>472 magnum boost:protein dmg 114.8 heal 0.0 danger 263.20000000000005 s -43.3] [472>472 - support:bandage+helmet+armoring dmg 0.0 heal 80.8 danger 263.20000000000005 s 82.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 225.8: [507>472 spark+stalactite dmg 219.4 heal 31.0 danger 363.20000000000005 s 221.7] [472>472 spark+spark boost:protein dmg 36.8 heal 0.0 danger 263.20000000000005 s -43.3] [472>472 spark support:bandage+armoring dmg 18.4 heal 80.8 danger 263.20000000000005 s 75.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 220.3: [507>472 stalactite support:bandage dmg 210.9 heal 31.0 danger 363.20000000000005 s 213.2] [489>472 magnum boost:protein dmg 114.8 heal 0.0 danger 263.20000000000005 s -43.3] [472>472 - support:bandage+helmet+armoring dmg 0.0 heal 80.8 danger 263.20000000000005 s 82.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [507>472 spark+stalactite dmg 219.4 heal 31.0 danger 363.20000000000005 s 221.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 472: ThePoireauKiller #0 leek 363.2; danger 363.2, exposed 363.2, loss 119.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1821649, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":11,\"y\":-2}},\"origin\":{\"x\":14,\"y\":-2},\"shotCell\":{\"x\":14,\"y\":-3},\"destination\":{\"x\":13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":219.45,\"danger\":363.20000000000005,\"score\":234.01891070927968,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":14,\"y\":-2},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":-3},\"mpCost\":1}}"
+   ]
+  ],
+  "379": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":14,\"y\":-3},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "382": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":14,\"y\":-3},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "385": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":14,\"y\":-3},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":13,\"y\":-4},\"mpCost\":2}}"
+   ]
+  ],
+  "386": [
+   [
+    1,
+    1,
+    "[History] T14 TP 9/10 MP 3/6 dealt 217 taken 0 passive 0 | move:1:-; spark:1:12; stalactite:1:205; move:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma gueule de bois est plus lourde que ton arbre généalogique.\""
+   ]
+  ],
+  "387": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2370528/20000000 (11.9%)"
+   ]
+  ],
+  "418": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 5 / flee 0, heal 2, shield 2), advance 2.0, kept 3/4 0.59"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 2), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 2 / flee 1, heal 0, shield 2), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 396 HP (old poison 0); ThePoireauKiller #0 announced 363.2 share 396.0 fraction 0.380"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (6 MP), enemy#0:37 (5 MP), enemy#2:20 (3 MP), enemy#3:20 (3 MP), enemy#4:19 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 372.5 min 306.7, safest (13,-3), 4 armed enemies, 203 pairs, 254 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7686, reachable 15683, threat 292261"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 14 at cell 472: predicted 263.2, actual 345.0, error +81.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #4 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 38/0 > 38/0 > 0/0, puny_bulb #4 0/0 > 19.1/0 > 19.1/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9172 work units, 33 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31028, beam 3757966 (units are not ops), levels 1:1n/316967 (cand 105245, retreat 24727, support 117372, rest 69623, LoS 25) 2:5n/1362883 (cand 361279, retreat 175185, support 596369, rest 230050, LoS 29) 3:5n/2071605 (cand 664137, retreat 378394, support 898777, rest 130297, LoS 65), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 563.5: [472>472 spark support:bandage+cure dmg 45.6 heal 207.3 danger 345.0199999999999 s 324.3] [489>489 - boost:protein support:bandage+armoring dmg 0.0 heal 155.8 danger 306.67999999999995 s 195.1] [593>593 stalactite support:cure dmg 307.8 heal 93.7 danger 226.4 s 305.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 562.6: [472>472 spark support:bandage+cure dmg 45.6 heal 207.3 danger 345.0199999999999 s 324.3] [489>489 spark support:bandage+armoring dmg 8.5 heal 157.5 danger 210.07999999999998 s 235.1] [593>593 stalactite support:bandage dmg 248.9 heal 92.1 danger 226.4 s 243.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 556.5: [472>472 spark support:bandage+cure dmg 45.6 heal 207.3 danger 345.0199999999999 s 324.3] [489>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 306.67999999999995 s 212.9] [593>593 stalactite support:bandage dmg 248.9 heal 93.7 danger 226.4 s 261.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 555.7: [489>489 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 306.67999999999995 s 298.1] [593>593 spark support:bandage+armoring dmg 8.5 heal 157.5 danger 226.4 s 243.7 keep #0 0.59:243.7] [593>593 stalactite boost:protein dmg 307.8 heal 59.7 danger 264.74 s 219.3] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 541.5: [489>489 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 306.67999999999995 s 298.1] [593>593 spark support:bandage+armoring dmg 8.5 heal 157.5 danger 226.4 s 243.7 keep #0 0.59:243.7] [593>593 stalactite support:cure dmg 112.0 heal 100.9 danger 334.15 s 242.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 164.4 at 0, fire>#4 168.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [489>489 magnum boost:protein dmg 114.8 heal 22.3 danger 306.67999999999995 s -1003.7] reason: lethal (danger 306.7 >= limit 260.3); no cell with a lower danger within 6 MP (farthest reached: 6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [472>472 spark support:bandage+cure dmg 45.6 heal 207.3 danger 345.0199999999999 s 324.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 472: ThePoireauKiller #0 leek 306.7, puny_bulb #4 summon 38.3; danger 345.0, exposed 345.0, loss 135.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3800196, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":10,\"y\":-4}},\"origin\":{\"x\":13,\"y\":-4},\"shotCell\":{\"x\":13,\"y\":-4},\"destination\":{\"x\":13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":45.599999999999994,\"danger\":345.0199999999999,\"score\":563.480089621682,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "420": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":8,\"mp\":6,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "422": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":4,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "425": [
+   [
+    1,
+    1,
+    "[History] T15 TP 9/10 MP 0/6 dealt 50 taken 396 passive 0 | bandage:1:-; cure:1:-; spark:1:50"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Allez, approche que je te serve une rasade de torgnoles.\""
+   ]
+  ],
+  "426": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 4139121/20000000 (20.7%)"
+   ]
+  ],
+  "462": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 3, shield 1), advance -2.0, kept 3/4 0.59"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 4 turns (attack 0, approach 3 / flee 1, heal 1, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 168 HP (old poison 0); ThePoireauKiller #0 announced 306.7 share 149.3 fraction 0.395, puny_bulb #4 announced 38.3 share 18.7 fraction 0.530"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (6 MP), enemy#0:45 (5 MP), enemy#2:18 (3 MP), enemy#3:15 (3 MP), enemy#4:10 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 433.5 min 360.9, safest (13,-3), 4 armed enemies, 147 pairs, 155 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7506, reachable 15618, threat 240391"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 15 at cell 489: predicted 306.7, actual 360.9, error +54.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #4 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 38/0 > 0/0 > 38.4/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 8376 work units, 33 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 29557, beam 3610104 (units are not ops), levels 1:1n/346703 (cand 78765, retreat 41354, support 156893, rest 69691, LoS 23) 2:5n/1680890 (cand 438358, retreat 254589, support 758488, rest 229455, LoS 24) 3:5n/1575807 (cand 552560, retreat 372875, support 547341, rest 103031, LoS 18), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 485.6: [472>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 360.9 s 187.5] [489>489 spark support:bandage+cure dmg 45.6 heal 207.3 danger 237.035 s 334.7 keep #0 0.59:313.4] [524>489 stalactite boost:protein dmg 269.4 heal 49.7 danger 237.035 s 203.3] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 474.3: [472>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 360.9 s 187.5] [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 237.035 s 442.6 keep #0 0.59:247.1] [507>489 magnum support:bandage dmg 109.0 heal 85.3 danger 214.535 s 226.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 464.5: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 360.9 s 232.2] [489>489 spark support:bandage+cure dmg 45.6 heal 207.3 danger 237.035 s 319.0 keep #0 0.59:291.4] [524>489 stalactite support:bandage dmg 210.5 heal 40.9 danger 237.035 s 126.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 444.1: [472>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 360.9 s 187.5] [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 237.035 s 442.6 keep #0 0.59:247.1] [489>489 spark+spark support:bandage dmg 91.2 heal 85.3 danger 237.035 s 151.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 438.4: [472>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 360.9 s 187.5] [489>489 spark support:bandage+cure dmg 45.6 heal 207.3 danger 237.035 s 334.7 keep #0 0.59:313.4] [524>489 stalactite support:bandage dmg 210.5 heal 49.7 danger 237.035 s 144.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 164.4 at 0, fire>#4 141.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [472>489 magnum boost:protein dmg 114.8 heal 22.3 danger 360.9 s -1048.1] reason: lethal (danger 360.9 >= limit 296.3)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [472>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 360.9 s 187.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 489: ThePoireauKiller #0 leek 360.9; danger 360.9, exposed 314.1, loss 124.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3650726, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":11,\"y\":-6}},\"origin\":{\"x\":13,\"y\":-4},\"shotCell\":{\"x\":13,\"y\":-4},\"destination\":{\"x\":13,\"y\":-3},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":0,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"helmet\",\"cost\":3},{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":360.9,\"score\":485.59781405544476,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "464": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":8,\"mp\":6,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "466": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":5,\"mp\":6,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "468": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":13,\"y\":-4},\"tp\":0,\"mp\":6,\"details\":{\"to\":{\"x\":13,\"y\":-3},\"mpCost\":1}}"
+   ]
+  ],
+  "469": [
+   [
+    1,
+    1,
+    "[History] T16 TP 10/10 MP 1/6 dealt 0 taken 168 passive 0 | bandage:1:-; helmet:1:-; armoring:1:-; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3938952/20000000 (19.7%)"
+   ]
+  ],
+  "500": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 3 / flee 2, heal 4, shield 2), advance -3.5, kept 4/5 0.64"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 2), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 47 HP (old poison 0); ThePoireauKiller #0 announced 312.9 share 47.0 fraction 0.393"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (6 MP), enemy#0:24 (5 MP), enemy#2:10 (3 MP), enemy#3:8 (3 MP), enemy#4:6 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 396.9 min 195.3, safest (13,-4), 4 armed enemies, 166 pairs, 165 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7840, reachable 11711, threat 386852"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 16 at cell 489: predicted 237.0, actual 332.8, error +95.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #4 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 29/0 > 67.4/0 > 38.4/0, puny_bulb #4 19/0 > 19/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 4991 work units, 37 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 30981, beam 1952398 (units are not ops), levels 1:1n/399921 (cand 106185, retreat 63612, support 117013, rest 113111, LoS 32) 2:5n/710804 (cand 285705, retreat 120923, support 158740, rest 145436, LoS 2) 3:5n/835695 (cand 228021, retreat 124739, support 403915, rest 79020, LoS 8), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 494.8: [472>472 spark support:bandage+cure dmg 26.6 heal 203.6 danger 195.3 s 380.1] [472>472 stalactite support:bandage dmg 99.5 heal 94.3 danger 172.8 s 221.7 keep #4 0.38:111.8] [472>472 spark+spark boost:protein dmg 35.9 heal 3.1 danger 105.60000000000001 s -2.4] beyond 7.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 494.5: [472>472 spark support:bandage+cure dmg 16.6 heal 201.7 danger 195.3 s 366.2] [472>472 stalactite support:bandage dmg 109.0 heal 96.1 danger 172.8 s 265.3 keep #4 0.38:128.9] [472>472 spark+spark boost:protein dmg 35.9 heal 3.2 danger 105.60000000000001 s -18.8] beyond 7.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 490.2: [472>472 spark support:bandage+cure dmg 16.6 heal 201.7 danger 195.3 s 366.2] [472>472 stalactite support:bandage dmg 109.0 heal 96.1 danger 172.8 s 265.3 keep #4 0.38:128.9] [472>472 spark boost:protein support:helmet dmg 18.0 heal 3.2 danger 105.60000000000001 s -19.8] beyond 3.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 489.9: [472>472 spark support:bandage+cure dmg 26.6 heal 203.6 danger 195.3 s 380.1] [472>472 stalactite support:bandage dmg 99.5 heal 94.3 danger 172.8 s 221.7 keep #4 0.38:111.8] [472>472 spark boost:protein support:helmet dmg 18.0 heal 3.1 danger 105.60000000000001 s -5.0] beyond 3.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 486.3: [472>472 spark support:bandage+cure dmg 16.6 heal 201.7 danger 195.3 s 366.2] [472>472 stalactite support:bandage dmg 109.0 heal 96.1 danger 172.8 s 265.3 keep #4 0.38:128.9] [472>472 spark support:bandage+helmet dmg 8.2 heal 3.2 danger 105.60000000000001 s -19.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 236.5 at 0, fire>#4 141.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [472>472 stalactite>#4 puis spark>#0 dmg 110.6 heal 21.5 danger 172.8 s 151.4] reason: not kept in the beam (step score 151.4; chosen: step score 380.1, chain total 494.8)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [472>472 spark support:bandage+cure dmg 26.6 heal 203.6 danger 195.3 s 380.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 472: ThePoireauKiller #0 leek 172.8, puny_bulb #4 summon 22.5; danger 195.3, exposed 131.3, loss 53.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1994875, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":12,\"y\":-5}},\"origin\":{\"x\":13,\"y\":-3},\"shotCell\":{\"x\":13,\"y\":-4},\"destination\":{\"x\":13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":26.599999999999994,\"danger\":195.3,\"score\":494.84575572031304,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":13,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":13,\"y\":-4},\"mpCost\":1}}"
+   ]
+  ],
+  "501": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "503": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":8,\"mp\":5,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "505": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":4,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "508": [
+   [
+    1,
+    1,
+    "[History] T17 TP 9/10 MP 1/6 dealt 37 taken 47 passive 1 | move:1:-; bandage:1:-; cure:1:-; spark:1:37"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je cogne comme un ivrogne qui veut rentrer payer sa dette.\""
+   ]
+  ],
+  "509": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2426525/20000000 (12.1%)"
+   ]
+  ],
+  "537": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 2 / flee 2, heal 4, shield 3), advance -1.0, kept 4/5 0.64"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 2), advance 2.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 2, shield 1), advance -0.5, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 60 HP (old poison 0); ThePoireauKiller #0 announced 124.8 share 57.0 fraction 0.409, puny_bulb #4 announced 6.5 share 3.0 fraction 0.542"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (6 MP), enemy#0:24 (5 MP), enemy#2:13 (3 MP), enemy#3:22 (3 MP), enemy#4:16 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 450.9 min 195.3, safest (13,-4), 4 armed enemies, 174 pairs, 172 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7335, reachable 13598, threat 522465"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 17 at cell 472: predicted 172.8, actual 195.3, error +22.5 (chests in both; enemies the chain kills by then: #4)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2, puny_bulb #3"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #4 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 67/0 > 38/0 > 67.3/0, puny_bulb #4 19/0 > 0/0 > 19.1/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2917 work units, 39 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 30269, beam 1689419 (units are not ops), levels 1:1n/150709 (cand 52640, retreat 10889, support 18742, rest 68438, LoS 14) 2:5n/1117114 (cand 454034, retreat 145194, support 443223, rest 74663, LoS 0) 3:5n/415392 (cand 142564, retreat 46638, support 158043, rest 68147, LoS 0), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 189.7: [472>472 spark+spark support:bandage dmg 53.2 heal 85.3 danger 195.3 s 140.9] [472>472 spark+spark support:bandage dmg 66.9 heal 58.7 danger 172.8 s 98.9] [472>472 spark boost:protein support:helmet dmg 0.8 heal 0.0 danger 105.60000000000001 s -27.2] beyond 0.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 186.2: [472>472 spark+spark support:bandage dmg 53.2 heal 85.3 danger 195.3 s 140.9] [472>472 spark support:bandage+helmet dmg 8.5 heal 58.7 danger 128.10000000000002 s 91.8] [472>472 spark+spark boost:protein dmg 74.6 heal 0.0 danger 195.3 s -46.1] beyond 8.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 184.8: [472>472 spark+spark support:bandage dmg 53.2 heal 85.3 danger 195.3 s 140.9] [472>472 spark support:bandage+helmet dmg 8.5 heal 58.7 danger 128.10000000000002 s 91.8] [472>472 spark boost:protein support:wall dmg 0.8 heal 0.0 danger 128.10000000000002 s -28.6] beyond 0.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 184.2: [472>472 spark+spark support:bandage dmg 53.2 heal 85.3 danger 195.3 s 140.9] [472>472 spark support:bandage+helmet dmg 8.5 heal 58.7 danger 128.10000000000002 s 91.8] [472>472 spark+spark boost:protein dmg 1.7 heal 0.0 danger 128.10000000000002 s -31.2] beyond 0.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 183.7: [472>472 spark+spark support:bandage dmg 53.2 heal 85.3 danger 195.3 s 140.9] [472>472 spark+spark support:bandage dmg 66.9 heal 58.7 danger 172.8 s 98.9] [472>472 spark+spark boost:protein dmg 1.7 heal 0.0 danger 105.60000000000001 s -43.2] beyond 0.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 181.9 at 0, fire>#4 132.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [472>472 spark+spark+spark dmg 79.8 heal 15.5 danger 195.3 s 27.9] reason: not kept in the beam (step score 27.9; chosen: step score 140.9, chain total 189.7)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [472>472 spark+spark support:bandage dmg 53.2 heal 85.3 danger 195.3 s 140.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 472: ThePoireauKiller #0 leek 172.8, puny_bulb #4 summon 22.5; danger 195.3, exposed 195.3, loss 82.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1731055, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":10,\"y\":-6}},\"origin\":{\"x\":13,\"y\":-4},\"shotCell\":{\"x\":13,\"y\":-4},\"destination\":{\"x\":13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":53.19999999999999,\"danger\":195.3,\"score\":189.70568797463372,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "539": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":8,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "542": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":5,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "545": [
+   [
+    1,
+    1,
+    "[History] T18 TP 8/10 MP 0/6 dealt 58 taken 60 passive 0 | bandage:1:-; spark:1:27; spark:1:31"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Sers-moi un dernier verre ; ce sera ton enterrement.\""
+   ]
+  ],
+  "546": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Hic ; pardon, c'était ton fût qui est passé devant mon poing.\""
+   ]
+  ],
+  "547": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2298194/20000000 (11.5%)"
+   ]
+  ],
+  "581": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 1 / flee 2, heal 3, shield 2), advance 0.0, kept 4/5 0.64"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance defensive over 5 turns (attack 0, approach 2 / flee 3, heal 3, shield 1), advance -2.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 152 HP (old poison 0); ThePoireauKiller #0 announced 172.8 share 134.5 fraction 0.429, puny_bulb #4 announced 22.5 share 17.5 fraction 0.568"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (6 MP), enemy#0:24 (5 MP), enemy#2:13 (3 MP), enemy#3:18 (3 MP), enemy#4:17 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 546.8 min 256.9, safest (13,-4), 4 armed enemies, 148 pairs, 128 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7815, reachable 13273, threat 362170"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 18 at cell 472: predicted 172.8, actual 256.9, error +84.1 (chests in both; enemies the chain kills by then: #4)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #3 32.1 for 2.0 TP, puny_bulb #4 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 38/0 > 67.3/0 > 29.3/0, puny_bulb #3 0/0 > 19.1/0 > 19.1/0, puny_bulb #4 0/0 > 19.1/0 > 19.1/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7765 work units, 41 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 32571, beam 3182737 (units are not ops), levels 1:1n/574358 (cand 169590, retreat 44047, support 269973, rest 90748, LoS 20) 2:5n/1439703 (cand 672935, retreat 147785, support 368702, rest 250281, LoS 72) 3:5n/1161428 (cand 397878, retreat 111420, support 559425, rest 92705, LoS 0), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 363.1: [472>472 spark support:bandage+cure dmg 45.6 heal 206.0 danger 256.86 s 344.3] [472>472 spark+spark support:helmet dmg 52.9 heal 0.0 danger 295.92 s -45.0] [472>472 spark support:armoring dmg 16.3 heal 80.8 danger 204.78 s 114.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 358.2: [472>472 spark support:bandage+cure dmg 45.6 heal 206.0 danger 256.86 s 344.3] [472>472 spark boost:protein support:helmet dmg 0.8 heal 0.0 danger 204.78 s -60.5] [472>472 spark support:armoring dmg 27.1 heal 80.8 danger 204.78 s 125.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 358.1: [472>472 spark support:bandage+cure dmg 45.6 heal 206.0 danger 256.86 s 344.3] [472>472 spark boost:protein support:helmet dmg 37.3 heal 0.0 danger 295.92 s -60.6] [472>472 spark support:armoring dmg 27.1 heal 80.8 danger 204.78 s 125.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 346.8: [472>472 spark support:bandage+cure dmg 45.6 heal 206.0 danger 256.86 s 344.3] [472>472 spark+spark boost:protein dmg 74.6 heal 0.0 danger 295.92 s -58.4] [472>472 spark support:armoring dmg 27.1 heal 80.8 danger 204.78 s 93.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 345.4: [472>472 spark support:bandage+cure dmg 45.6 heal 206.0 danger 256.86 s 344.3] [472>472 spark+spark+spark dmg 79.4 heal 0.0 danger 295.92 s -53.5] [472>472 spark support:armoring dmg 16.3 heal 80.8 danger 204.78 s 83.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 219.4 at 0, fire>#3 168.0 at 0, fire>#4 97.5 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [505>505 stalactite>#3 puis spark>#4 dmg 157.6 heal 30.6 danger 507.7799999999999 s -949.2] reason: lethal (danger 507.8 >= limit 501.6); no cell with a lower danger within 6 MP (farthest reached: 6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [472>472 spark support:bandage+cure dmg 45.6 heal 206.0 danger 256.86 s 344.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 472: ThePoireauKiller #0 leek 234.4, puny_bulb #4 summon 22.5; danger 256.9, exposed 256.9, loss 113.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3226822, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":9,\"y\":-6}},\"origin\":{\"x\":13,\"y\":-4},\"shotCell\":{\"x\":13,\"y\":-4},\"destination\":{\"x\":13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":45.599999999999994,\"danger\":256.86,\"score\":363.14052536789467,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "583": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":8,\"mp\":6,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "585": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":4,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "587": [
+   [
+    1,
+    1,
+    "[History] T19 TP 9/10 MP 0/6 dealt 38 taken 152 passive 0 | bandage:1:-; cure:1:-; spark:1:38"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "588": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3633923/20000000 (18.2%)"
+   ]
+  ],
+  "618": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 0 / flee 2, heal 2, shield 2), advance 0.0, kept 4/5 0.64"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 2), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance defensive over 5 turns (attack 0, approach 2 / flee 3, heal 4, shield 1), advance 0.0, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 237 HP (old poison 0); ThePoireauKiller #0 announced 234.4 share 216.2 fraction 0.453, puny_bulb #4 announced 22.5 share 20.8 fraction 0.597"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (6 MP), enemy#0:24 (5 MP), enemy#2:13 (3 MP), enemy#3:16 (3 MP), enemy#4:13 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 396.9 min 217.8, safest (13,-4), 4 armed enemies, 166 pairs, 153 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7289, reachable 12728, threat 368786"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 19 at cell 472: predicted 295.9, actual 217.8, error -78.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #3 32.1 for 2.0 TP, puny_bulb #4 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1, #4 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 38/0 > 0/0 > 38.4/0, puny_bulb #3 19/0 > 19/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 5158 work units, 41 tables, duel +0 (accept 1, risk x0.5)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 31118, beam 2846664 (units are not ops), levels 1:1n/346001 (cand 120614, retreat 39238, support 96019, rest 90130, LoS 25) 2:5n/1572696 (cand 481425, retreat 162444, support 831299, rest 97528, LoS 0) 3:5n/922215 (cand 414287, retreat 128795, support 296164, rest 82969, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 494.2: [472>472 spark+spark support:bandage dmg 57.0 heal 86.0 danger 195.3 s 212.8] [472>472 - support:cure+armoring dmg 0.0 heal 204.3 danger 195.3 s 363.9] [472>472 spark+spark+spark dmg 112.0 heal 14.5 danger 172.8 s 157.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 492.0: [472>472 spark+spark support:bandage dmg 57.0 heal 86.0 danger 195.3 s 212.8] [472>472 - support:cure+armoring dmg 0.0 heal 204.3 danger 195.3 s 363.9] [472>472 spark+spark boost:protein dmg 112.0 heal 14.5 danger 195.3 s 152.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 472.6: [472>472 spark+spark support:bandage dmg 57.0 heal 86.0 danger 195.3 s 212.8] [472>472 - boost:protein support:bandage+armoring dmg 0.0 heal 155.8 danger 195.3 s 266.9] [472>472 spark+spark support:bandage dmg 112.0 heal 63.0 danger 195.3 s 249.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 467.0: [472>472 spark+spark support:bandage dmg 57.0 heal 86.0 danger 195.3 s 212.8] [472>472 - support:cure+armoring dmg 0.0 heal 204.3 danger 195.3 s 363.9] [472>472 spark+spark support:helmet dmg 91.2 heal 14.5 danger 195.3 s 89.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 460.7: [472>472 spark+spark support:bandage dmg 57.0 heal 86.0 danger 195.3 s 212.8] [472>472 spark boost:protein support:cure dmg 56.4 heal 134.4 danger 128.10000000000002 s 292.9] [472>472 spark support:armoring dmg 56.4 heal 84.4 danger 195.3 s 180.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 219.4 at 0, fire>#3 168.0 at 0, fire>#4 85.5 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [472>472 spark+spark>#4 puis spark>#3 dmg 83.6 heal 16.2 danger 195.3 s 99.7] reason: not kept in the beam (step score 99.7; chosen: step score 212.8, chain total 494.2)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [472>472 spark+spark support:bandage dmg 57.0 heal 86.0 danger 195.3 s 212.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 472: ThePoireauKiller #0 leek 172.8, puny_bulb #3 summon 22.5, puny_bulb #4 summon 22.5; danger 195.3, exposed 195.3, loss 89.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2889274, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":10,\"y\":-6}},\"origin\":{\"x\":13,\"y\":-4},\"shotCell\":{\"x\":13,\"y\":-4},\"destination\":{\"x\":13,\"y\":-4},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":57,\"danger\":195.3,\"score\":494.2361460732527,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "620": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":8,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "623": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-4},\"tp\":5,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "627": [
+   [
+    1,
+    1,
+    "[History] T20 TP 8/10 MP 0/6 dealt 57 taken 237 passive 0 | bandage:1:-; spark:1:44; spark:1:13"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "628": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "629": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3302556/20000000 (16.5%)"
+   ]
+  ],
+  "653": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance defensive over 5 turns (attack 0, approach 1 / flee 1, heal 1, shield 2), advance 1.5, kept 4/5 0.64"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 2 / flee 0, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 214 HP (old poison 0); ThePoireauKiller #0 announced 172.8 share 189.3 fraction 0.477, puny_bulb #3 announced 22.5 share 24.7 fraction 0.572"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:14 (6 MP), enemy#0:40 (5 MP), enemy#2:13 (3 MP), enemy#3:10 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 14/14 cells, danger max 428.4 min 363.2, safest (13,-3), 3 armed enemies, 173 pairs, 183 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5432, reachable 12028, threat 436124"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 20 at cell 472: predicted 195.3, actual 385.7, error +190.4 (chests in both; enemies the chain kills by then: #4)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #3 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: ThePoireauKiller #0 0/0 > 38.4/0 > 38.4/0, puny_bulb #3 19/0 > 0/0 > 19.1/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 9808 work units, 41 tables, duel +1 (accept 1.25, risk x0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 29675, beam 4267193 (units are not ops), levels 1:1n/474886 (cand 53041, retreat 49848, support 304341, rest 67656, LoS 23) 2:5n/2000194 (cand 526280, retreat 278913, support 994310, rest 200691, LoS 26) 3:5n/1786053 (cand 496150, retreat 258698, support 912561, rest 118644, LoS 62), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 625.7: [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 363.20000000000005 s 419.0] [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 263.20000000000005 s 249.3 keep #0 0.64:249.3] [507>507 magnum support:cure dmg 66.4 heal 84.4 danger 263.20000000000005 s 142.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 622.2: [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 363.20000000000005 s 419.0] [489>489 - boost:protein support:bandage+armoring dmg 0.0 heal 155.8 danger 263.20000000000005 s 186.0 keep #0 0.64:186.0] [507>507 magnum support:cure dmg 112.0 heal 93.3 danger 263.20000000000005 s 228.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 607.0: [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 363.20000000000005 s 419.0] [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 263.20000000000005 s 249.3 keep #0 0.64:249.3] [489>489 spark+spark support:cure dmg 52.9 heal 84.4 danger 263.20000000000005 s 96.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 606.1: [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 363.20000000000005 s 419.0] [489>489 - support:bandage+helmet+armoring dmg 0.0 heal 155.8 danger 263.20000000000005 s 197.2 keep #0 0.64:197.2] [507>507 magnum support:cure dmg 104.4 heal 93.3 danger 285.70000000000005 s 171.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 605.1: [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 363.20000000000005 s 419.0] [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 263.20000000000005 s 249.3 keep #0 0.64:249.3] [489>489 spark boost:protein support:cure dmg 37.3 heal 84.4 danger 263.20000000000005 s 80.4] beyond 4.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 294.5 at 0, fire>#3 168.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [524>489 stalactite boost:protein dmg 307.8 heal 59.7 danger 363.20000000000005 s 253.9] reason: not kept in the beam (step score 253.9; chosen: step score 419.0, chain total 625.7)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [524>489 stalactite support:cure dmg 248.9 heal 171.8 danger 363.20000000000005 s 419.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 489: ThePoireauKiller #0 leek 363.2; danger 363.2, exposed 363.2, loss 173.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 4308095, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":12,\"y\":2}},\"origin\":{\"x\":13,\"y\":-4},\"shotCell\":{\"x\":14,\"y\":-2},\"destination\":{\"x\":13,\"y\":-3},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":248.89999999999998,\"danger\":363.20000000000005,\"score\":625.7027846068004,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":13,\"y\":-4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":-2},\"mpCost\":3}}"
+   ]
+  ],
+  "654": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":14,\"y\":-2},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "656": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":14,\"y\":-2},\"tp\":6,\"mp\":3,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "659": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":14,\"y\":-2},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":13,\"y\":-3},\"mpCost\":2}}"
+   ]
+  ],
+  "660": [
+   [
+    1,
+    1,
+    "[History] T21 TP 10/10 MP 5/6 dealt 253 taken 214 passive 0 | move:3:-; cure:1:-; stalactite:1:253; move:2:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 4784920/20000000 (23.9%)"
+   ]
+  ],
+  "685": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] ThePoireauKiller stance mixed over 5 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 3.0, kept 4/6 0.57"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 0, shield 1), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 278 HP (old poison 0); ThePoireauKiller #0 announced 363.2 share 278.0 fraction 0.492"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (6 MP), enemy#0:42 (5 MP), enemy#2:13 (3 MP), enemy#3:6 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 452.5 min 384.1, safest (13,-3), 3 armed enemies, 227 pairs, 283 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5675, reachable 12391, threat 337614"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 21 at cell 489: predicted 263.2, actual 384.1, error +120.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: ThePoireauKiller #0 49.9 for 4.0 TP, puny_bulb #3 32.1 for 2.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 32.1, #3 > #0 32.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: puny_bulb #3 0/0 > 19.1/0 > 19.1/0"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 8525 work units, 41 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 29948, beam 3590811 (units are not ops), levels 1:1n/421901 (cand 143767, retreat 52779, support 161234, rest 64121, LoS 39) 2:5n/1715947 (cand 454589, retreat 195663, support 925842, rest 139853, LoS 22) 3:5n/1446816 (cand 520356, retreat 300619, support 543231, rest 82610, LoS 0), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1605.7: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 384.0589999999999 s -823.5] [489>489 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 285.12249999999995 s -727.9] [507>507 stalactite support:bandage dmg 112.0 heal 96.7 danger 285.12249999999995 s -863.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1632.8: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 384.0589999999999 s -823.5] [489>489 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 285.12249999999995 s -727.9] [489>489 stalactite support:bandage dmg 248.9 heal 123.3 danger 285.12249999999995 s -931.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1632.9: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 384.0589999999999 s -823.5] [489>489 - support:bandage+cure+helmet dmg 0.0 heal 198.4 danger 285.12249999999995 s -727.9] [577>577 magnum support:bandage dmg 104.4 heal 95.2 danger 285.12249999999995 s -931.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1642.7: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 384.0589999999999 s -823.5] [489>489 - boost:protein support:bandage+cure dmg 0.0 heal 198.4 danger 285.12249999999995 s -762.7] [489>489 stalactite support:bandage dmg 307.8 heal 134.7 danger 285.12249999999995 s -904.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1645.5: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 384.0589999999999 s -823.5] [489>489 spark support:bandage+cure dmg 26.5 heal 203.6 danger 285.12249999999995 s -720.8] [507>507 stalactite support:bandage dmg 85.5 heal 91.6 danger 285.12249999999995 s -973.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#0 239.4 at 0, fire>#3 168.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [507>489 magnum+spark dmg 169.1 heal 32.8 danger 384.0589999999999 s -1095.6] reason: lethal (danger 384.1 >= limit 242.8)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [489>489 spark support:bandage+armoring dmg 45.6 heal 164.7 danger 384.0589999999999 s -823.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 489: ThePoireauKiller #0 leek 384.1; danger 384.1, exposed 384.1, loss 189.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3631764, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":11,\"y\":-2}},\"origin\":{\"x\":13,\"y\":-3},\"shotCell\":{\"x\":13,\"y\":-3},\"destination\":{\"x\":13,\"y\":-3},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"bandage\",\"cost\":2},{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":45.599999999999994,\"danger\":384.0589999999999,\"score\":-1605.717391938043,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"bandage\",\"target\":1,\"tpCost\":2}}"
+   ]
+  ],
+  "687": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":13,\"y\":-3},\"tp\":8,\"mp\":6,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "689": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":13,\"y\":-3},\"tp\":3,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "692": [
+   [
+    1,
+    1,
+    "[History] T22 TP 10/10 MP 0/6 dealt 55 taken 278 passive 0 | bandage:1:-; armoring:1:-; spark:1:55"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 4010042/20000000 (20.1%)"
+   ]
+  ]
+ }
+}

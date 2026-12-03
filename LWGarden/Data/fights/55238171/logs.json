@@ -1,0 +1,235 @@
+{
+ "17875": {
+  "9": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : de569fe — Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Aleksix (#0) lvl 121, 1278 HP, 2 weapons, 11 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Aleksix observed: double_gun, knowledge"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:46 (5 MP), enemy#0:75 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 46/46 cells, danger max 172.7 min 0.0, safest (1,-10), 1 armed enemies, 186 pairs, 158 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2208, reachable 17672, threat 229679"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Aleksix #0 286.8 for 4.0 TP"
+   ]
+  ],
+  "10": [
+   [
+    1,
+    8,
+    "",
+    101,
+    [
+     null
+    ]
+   ],
+   [
+    1,
+    6,
+    "",
+    113,
+    [
+     "too_much_ops"
+    ]
+   ]
+  ],
+  "21": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Aleksix (#0) lvl 121, 1278 HP, 2 weapons, 11 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Aleksix observed: double_gun, knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#2) lvl 48, 150 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:46 (5 MP), enemy#0:58 (6 MP), enemy#2:24 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 46/46 cells, danger max 250.9 min 94.5, safest (3,-11), 2 armed enemies, 243 pairs, 238 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3380, reachable 18568, threat 298899"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Aleksix #0 286.8 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 36.1"
+   ]
+  ],
+  "22": [
+   [
+    1,
+    8,
+    "",
+    101,
+    [
+     null
+    ]
+   ],
+   [
+    1,
+    6,
+    "",
+    113,
+    [
+     "too_much_ops"
+    ]
+   ]
+  ],
+  "38": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Aleksix (#0) lvl 121, 1278 HP, 2 weapons, 11 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Aleksix observed: double_gun, venom"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified puny_bulb (#2) lvl 48, 150 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] puny_bulb observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:46 (5 MP), enemy#0:45 (6 MP), enemy#2:20 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 46/46 cells, danger max 250.9 min 94.5, safest (4,-12), 2 armed enemies, 188 pairs, 187 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4074, reachable 16421, threat 263395"
+   ],
+   [
+    1,
+    1,
+    "[Book] summons not targeted (never hit me): puny_bulb #2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Aleksix #0 168.4 for 4.0 TP"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #2 > #0 36.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Aleksix #0 21/0 > 21/0 > 0/0"
+   ]
+  ],
+  "39": [
+   [
+    1,
+    8,
+    "",
+    101,
+    [
+     null
+    ]
+   ],
+   [
+    1,
+    6,
+    "",
+    113,
+    [
+     "too_much_ops"
+    ]
+   ]
+  ]
+ }
+}
