@@ -1015,3 +1015,7 @@ _fiche("150")["etat"] = "fait (intégrée, non déployée : banc présenté à l
 _fiche("150")["etat"] = "fait (déployée : version 1, leek-20261203-2311)"
 _fiche("154")["etat"] = "fait (déployée : version 1, leek-20261203-2311)"
 _fiche("315")["etat"] = "fait (intégrée, non déployée ; 0 tour changé à budget égal sur la version 1)"
+# ---------------------------------------------------------------- Question 35, suite : 151 (sorties), après la version 1
+_apres("154", id="151", slug="les-sorties-comptent", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Les sorties comptent : la case finale du dernier tour simulé vaut aussi la perte attendue de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef",
+	par="Non : part de la version 1 avec la 315.", dep=["116", "150", "154", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
