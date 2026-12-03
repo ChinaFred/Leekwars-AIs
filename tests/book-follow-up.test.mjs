@@ -212,7 +212,7 @@ test("simulated turn with follow-up candidates: pruned scoring identical to the 
 				meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
 				zone: (state, k, mp) => toZone([...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 4 + k).entries()]),
 				dangerAt: (cell) => Object.values(parts(cell)).reduce((sum, value) => sum + value, 0), partAt: (cell, id) => parts(cell)[id] ?? 0,
-				lineOfSight: () => true, aim: () => 0, enemyHeal: () => 0, supportAllowed: () => ({ heal: true, shield: true })
+				lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
 			}
 		}
 		const state = {

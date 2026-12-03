@@ -185,25 +185,27 @@ test("enemy heal follows a heal chip learned during the fight (memo keyed on the
 	assert.deepEqual([0, 1].map((k) => packetAt(heal, heal.ready, k, true).heal), [0, heal.chips[0].heal])
 })
 
-// Fiche 211 : les lancers de soin d'un tour sont choisis sous ses PT, par soin par PT décroissant ; le soin attendu et les PT qu'il prend
-// à ses tirs (`spent`) viennent du même choix. Avant : chaque puce comptée à sa cadence, quels que soient ses PT.
+// Fiche 211 : les lancers de soin d'une phase sont choisis sous ses PT, par soin par PT décroissant. Fiche 149 : à chaque phase, ses puces prêtes
+// (`packetAt`), et les PT qu'elles prennent (`less`).
 const healChip = (id, cost, cooldown, value, extra = {}) =>
 	({ id, name: `heal${id}`, cost, cooldown, currentCooldown: 0, maxUses: -1, features: [{ type: 2, minValue: value, maxValue: value }], ...extra })
 
-test("expected heal is bounded by the enemy TP: casts chosen by heal per TP, the TP they cost from the same choice", async () => {
-	const { healModelOf } = await import("../dist/Classes/Context/EnemyMemory.js")
+test("enemy heal is bounded by the enemy TP: casts chosen by heal per TP, the TP they cost from the same choice", async () => {
+	const { healChipsOf, packetAt } = await import("../dist/Classes/Context/EnemyMemory.js")
+	const packet = (chips, tp = Number.POSITIVE_INFINITY) => {
+		const list = healChipsOf(chips, 0)
+		const { heal, less } = packetAt({ chips: list, tp, ready: list.map(() => 0), fraction: 1 }, list.map(() => 0), 0, true)
+		return { heal, less }
+	}
 	const two = [healChip(30, 6, 1, 30), healChip(31, 6, 1, 60)]
-	// 10 PT, deux puces de 6 PT à cadence 1 : une seule, la meilleure par PT (60 / 6) ; avant : les deux (90 pour 12 PT).
-	assert.deepEqual(healModelOf(two, 0, 10), { heal: 60, spent: [{ less: 6, weight: 1 }] })
-	// 12 PT : les deux (garde).
-	assert.deepEqual(healModelOf(two, 0, 12), { heal: 90, spent: [{ less: 12, weight: 1 }] })
-	// La meilleure à cadence 1/2 : prête (1/2), elle prend la place de l'autre ; sinon l'autre. 0,5 x 60 + 0,5 x 30, 6 PT à chaque phase.
-	assert.deepEqual(healModelOf([healChip(30, 6, 1, 30), healChip(31, 6, 2, 60)], 0, 10), { heal: 45, spent: [{ less: 6, weight: 1 }] })
-	// Sans recharge (cooldown 0, sucre) : relancée dans le tour tant qu'il a des PT (moteur `State.useChip`), au plus `maxUses` fois.
-	assert.deepEqual(healModelOf([healChip(32, 3, 0, 20)], 0, 10), { heal: 60, spent: [{ less: 9, weight: 1 }] })
-	assert.deepEqual(healModelOf([healChip(32, 3, 0, 20, { maxUses: 2 })], 0, 10), { heal: 40, spent: [{ less: 6, weight: 1 }] })
-	// PT inconnus : chaque puce une fois, sans borne (comme avant).
-	assert.deepEqual(healModelOf(two, 0), { heal: 90, spent: [{ less: 12, weight: 1 }] })
+	// 10 PT, deux puces de 6 PT prêtes : une seule, la meilleure par PT (60 / 6) ; 12 PT : les deux (garde).
+	assert.deepEqual(packet(two, 10), { heal: 60, less: 6 })
+	assert.deepEqual(packet(two, 12), { heal: 90, less: 12 })
+	// Sans recharge (cooldown 0, sucre) : relancée dans la phase tant qu'il a des PT (moteur `State.useChip`), au plus `maxUses` fois.
+	assert.deepEqual(packet([healChip(32, 3, 0, 20)], 10), { heal: 60, less: 9 })
+	assert.deepEqual(packet([healChip(32, 3, 0, 20, { maxUses: 2 })], 10), { heal: 40, less: 6 })
+	// PT inconnus : chaque puce une fois, sans borne.
+	assert.deepEqual(packet(two), { heal: 90, less: 12 })
 })
 
 test("expected heal reads the TP of the enemy's next turn from the last threat map; the memo follows them", async () => {
@@ -225,10 +227,8 @@ test("expected heal reads the TP of the enemy's next turn from the last threat m
 		}
 		observe(10, 1)
 		assert.equal(first(), 60)
-		assert.deepEqual(memory.healSpent(2), [{ less: 6, weight: 1 }])
 		observe(12, 2)
 		assert.equal(first(), 90, "12 PT : les deux")
-		assert.deepEqual(memory.healSpent(2), [{ less: 12, weight: 1 }])
 	} finally {
 		if (field === undefined) delete globalThis.Field
 		else globalThis.Field = field

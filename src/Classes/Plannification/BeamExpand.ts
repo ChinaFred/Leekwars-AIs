@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -11,12 +11,12 @@ import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, careStatsOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, healCut, hurtHealer, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	blowOf, careStatsOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
 	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
 import { NO_BOOST, allyAidsOf, boostVariants, guardValueOf, prepareVariants } from "./BeamVariants.js"
-import { type CellTerms, type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
+import { type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
@@ -26,7 +26,7 @@ import { otherCells } from "./BookZoneSum.js"
 
 const NO_PREPARED: readonly PreparedVariant[] = []
 
-const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, before: 0, regained: 0, heal: 0 }
+const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
 
 /**
  * Étapes candidates du tour simulé `k` depuis `state`, ajoutées à `sink` : un candidat par (case atteignable, cible, variante de
@@ -127,7 +127,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const orderTarget = k === 0 && env.order !== undefined && env.order.kind === "attack" ? env.order.target : null
 	/** Issue d'un combo sur la cible `enemyIdx` (variante `pv`), comme `stepOf` : groupe, dégâts plafonnés, victoire, mise à mort, vol de vie. */
 	const readOf = (pv: PreparedVariant, enemyIdx: number, combo: Combo, net: number): ClassRead => {
-		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, before: 0, regained: 0, heal: 0 }
+		if (combo.items.length === 0) return { combo, net, group: null, damage: 0, won: false, kills: false, finishes: false, regained: 0, heal: 0 }
 		const name = shotGroup(pv.variantIdx, enemyIdx, combo)
 		let group = shotGroups.get(name)
 		if (group === undefined) shotGroups.set(name, group = newGroup(name, pv, enemyIdx))
@@ -138,15 +138,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		const won = sure && wins(facts, target)
 		const kills = blow.before >= target.life
 		const heal = Math.min(missing, stealOf(blow, target, pv.wisdom) + critHealOf(env, combo, pv.stats.critical))
-		const before = blow.before
 		const ordered = orderTarget !== null && orderTarget === target.enemy.id
 		if (target.regained === undefined) {
-			return { combo, net, group, damage, won, kills, finishes: sure && !won, before, regained: 0, heal, ...(ordered ? { ordered: damage } : {}) }
+			return { combo, net, group, damage, won, kills, finishes: sure && !won, regained: 0, heal, ...(ordered ? { ordered: damage } : {}) }
 		}
 		// Soin ennemi simulé, mêmes calculs que `stepOf` : PV regagnés retirés d'abord sans crédit, prime sur le reste.
 		const regained = eatenOf(target, damage)
 		return {
-			combo, net, group, damage, won, kills, finishes: sure && !won, before, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
+			combo, net, group, damage, won, kills, finishes: sure && !won, regained, heal, ...(kills && regained > 0 ? { killed: damage - regained } : {}),
 			...(ordered ? { ordered: damage - (facts.regaining ? regained : 0) } : {})
 		}
 	}
@@ -277,8 +276,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	let richDamage = 0
 	let richScore = 0
 	const richer = (damage: number, score: number): boolean => damage > richDamage || (damage === richDamage && damage > 0 && score > richScore)
-	// Tours simulés avec un soigneur dont le soin coûte des PT (`BeamEnv.healers`) : seul cas où un tir change sa part du danger (`hurtHealer`).
-	const paying = k > 0 && env.healers !== undefined
 	// Notation sans étape : `scratch` (champs de `TurnOutcome`) et `probe` (rang) notent un candidat sans allocation ; `top` : les `keep`
 	// meilleurs ; `direct` : candidats du tour joué versés au puits quels qu'ils soient ; `arrival` : rang d'arrivée (soutiens d'allié compris).
 	const scratch = {
@@ -371,8 +368,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			let exposed = 0
 			let judged = 0
 			let lethal = false
-			// Fraction de la perte attendue de la case (fiche 116), sans les morts de l'état : un soigneur blessé garde sa part (`hurt`). Perte
-			// attendue à cette fraction (`loss`), plafonnée par mes PV de chaque candidat (fiche 131, `TurnOutcome.lossCap`).
+			// Fraction de la perte attendue de la case (fiche 116), sans les morts de l'état. Perte attendue à cette fraction (`loss`), plafonnée
+			// par mes PV de chaque candidat (fiche 131, `TurnOutcome.lossCap`).
 			let rate: number | undefined
 			let loss = 0
 			let idleScore: number | null = null
@@ -387,8 +384,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				let killLethal = false
 				let killRate: number | undefined
 				let killLoss = 0
-				// Tir qui blesse sans le tuer un soigneur à PV pleins (`hurtHealer`) : mêmes termes moins ce que son soin lui prend, au premier besoin.
-				let hurt: CellTerms | null = null
 				const distance = distances[enemyIdx]!
 				const inRange = distance <= book.maxDistance
 				geometry(enemyIdx, cell, cellIdx, distance)
@@ -433,7 +428,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							// Borne pour la létalité (`exposed`), coups des plans retenus pour le score (`felt`), comme `stepOf`.
 							const bounded = Math.min(danger, facts.absolute + danger * relative / 100)
 							exposed = danger - bounded
-							const hits = shielded ? shieldedExposure(env, cell, k, facts.enemies, danger, facts.dead, facts.absolute, relative, facts.healing) : null
+							const hits = shielded ? shieldedExposure(env, cell, k, facts.enemies, danger, facts.dead, facts.absolute, relative) : null
 							const felt = hits ?? exposed
 							credit = hits === null ? bounded : danger - hits
 							judged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
@@ -449,7 +444,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							const bounded = Math.min(killDanger, facts.absolute + killDanger * relative / 100)
 							killExposed = killDanger - bounded
 							const hits = shielded
-								? shieldedExposure(env, cell, k, facts.enemies, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative, facts.healing) : null
+								? shieldedExposure(env, cell, k, facts.enemies, killDanger, [...facts.dead, ...fallenWith(facts, enemy)], facts.absolute, relative) : null
 							const felt = hits ?? killExposed
 							killCredit = hits === null ? bounded : killDanger - hits
 							killJudged = facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt
@@ -457,9 +452,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							killRate = env.lossRateAt === undefined ? undefined : env.lossRateAt(cell, k, facts.enemies, [...facts.dead, ...fallenWith(facts, enemy)])
 							killLoss = env.objective.expectedLoss(felt, killRate)
 						}
-						// Termes du candidat : ceux de la case ; sans la part de la cible qu'il tue (`kill*`) ; ou moins ce que son soin prend à un
-						// soigneur à PV pleins qu'il blesse sans le tuer (`hurtHealer`, `hurt`, une fois par case et cible). Sur ce danger, comme
-						// `stepOf` : crédit et exposé jugé coup par coup sous mes boucliers (`shieldedExposure`), létalité sur la borne (`cellExposed`).
+						// Termes du candidat : ceux de la case, ou sans la part de la cible qu'il tue (`kill*`). Sur ce danger, comme `stepOf` : crédit et
+						// exposé jugé coup par coup sous mes boucliers (`shieldedExposure`), létalité sur la borne (`cellExposed`).
 						let rankDanger = danger
 						let cellCredit = credit
 						let cellExposed = exposed
@@ -470,23 +464,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						if (finishes) {
 							rankDanger = killDanger; cellCredit = killCredit; cellExposed = killExposed; cellJudged = killJudged; cellLethal = killLethal; cellRate = killRate
 							cellLoss = killLoss
-						} else if (paying && shot && !read.won && hurtHealer(env, facts, enemy, enemy.life - read.before, k)) {
-							if (hurt === null) {
-								const hurtDanger = Math.max(0, danger - healCut(env, cell, enemy.enemy.id, k, facts.enemies))
-								const bounded = Math.min(hurtDanger, facts.absolute + hurtDanger * relative / 100)
-								const hurtExposed = hurtDanger - bounded
-								const hits = shielded
-									? shieldedExposure(env, cell, k, facts.enemies, hurtDanger, facts.dead, facts.absolute, relative, [...facts.healing, enemy.enemy.id]) : null
-								const felt = hits ?? hurtExposed
-								hurt = {
-									danger: hurtDanger, credit: hits === null ? bounded : hurtDanger - hits, exposed: hurtExposed,
-									judged: facts.duel !== null && facts.duel.riskScale !== 1 ? felt * facts.duel.riskScale : felt,
-									lethal: hurtExposed >= limit || (facts.duel !== null && facts.duel.accept > 1 && hurtExposed >= STANDOFF_NEVER_EXPOSED * state.life),
-									loss: env.objective.expectedLoss(felt, rate)
-								}
-							}
-							rankDanger = hurt.danger; cellCredit = hurt.credit; cellExposed = hurt.exposed; cellJudged = hurt.judged; cellLethal = hurt.lethal
-							cellLoss = hurt.loss
 						}
 						const heal = read.heal
 						const atLethal = !read.won && (heal > 0 ? lethalOf(cellExposed, heal) : cellLethal)
@@ -636,24 +613,15 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const tpUsed = followRead.combo.tp + follow.combo.tp + pv.variant.cost
 						const won = followRead.won
 						// Corps de la cible de la suite aussi retiré (fiche 210) : relecture sans les deux, moins celle sans la cible seule (dans `killDanger`).
-						let rankDanger = won ? danger : !followRead.followSure ? killDanger : Math.max(0,
+						const rankDanger = won ? danger : !followRead.followSure ? killDanger : Math.max(0,
 							withoutFallen(env, facts, killDanger, cell, k, follow.target, enemy) +
 							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy), ...fallenWith(facts, follow.target)], facts.enemies) -
 							freedGain(env, cell, k, [...facts.dead, ...fallenWith(facts, enemy)], facts.enemies))
-						// Cible de la suite blessée sans être tuée : un soigneur à PV pleins se soignera (`hurtHealer`), même calcul que `stepOf`.
-						let payers = facts.healing
-						if (paying && !won) {
-							const hit = follow.target
-							if (hurtHealer(env, facts, hit, hit.life - blowOf(hit, follow.combo, follow.net).before, k)) {
-								rankDanger = Math.max(0, rankDanger - healCut(env, cell, hit.enemy.id, k, facts.enemies))
-								payers = [...payers, hit.enemy.id]
-							}
-						}
 						// Sur ce danger, comme `stepOf` : mes boucliers coup par coup pour le score, la borne pour la létalité.
 						const bounded = Math.min(rankDanger, facts.absolute + rankDanger * relative / 100)
 						const bare = won ? 0 : rankDanger - bounded
 						const hits = won || !shielded ? null : shieldedExposure(env, cell, k, facts.enemies, rankDanger,
-							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])], facts.absolute, relative, payers)
+							[...facts.dead, ...fallenWith(facts, enemy), ...(followRead.followSure ? fallenWith(facts, follow.target) : [])], facts.absolute, relative)
 						const felt = hits ?? bare
 						const shield = hits === null ? bounded : rankDanger - hits
 						const heal = followRead.heal

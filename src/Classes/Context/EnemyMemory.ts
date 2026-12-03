@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 53
+// file version: 54
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -11,7 +11,7 @@ import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from ".
 import {
 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
-import { EnemyHeal, HealChip, healChipsOf, HealModel, healModelOf, HealTp, NO_HEAL, packetAt } from "./HealModel.js"
+import { EnemyHeal, HealChip, healChipsOf, meanHealOf, packetAt } from "./HealModel.js"
 import {
 	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
 } from "./HitAttribution.js"
@@ -25,8 +25,8 @@ import { EffectChips, effectChipsOf } from "./StatEffects.js"
  * coups et des pertes `HitAttribution.ts` ; entrées de la carte de danger lues sur les entités `ThreatInputs.ts`. Aucun de ces
  * modules n'importe ce fichier (pas de cycle).
  */
-export { healChipsOf, healModelOf, packetAt, phaseHealOf } from "./HealModel.js"
-export type { EnemyHeal, HealChip, HealModel, HealPacket, HealTp } from "./HealModel.js"
+export { healChipsOf, meanHealOf, packetAt, phaseHealOf } from "./HealModel.js"
+export type { EnemyHeal, HealChip, HealPacket } from "./HealModel.js"
 export { CRITICAL_FACTOR, DAMAGE_TOLERANCE } from "./HitAttribution.js"
 export { nextTurnStats } from "./ThreatInputs.js"
 export type { NextTurnStats } from "./ThreatInputs.js"
@@ -89,8 +89,8 @@ export interface ThreatUpdate {
 	lineOfSightCalls: number
 }
 
-/** Soin d'un ennemi gardé par `EnemyMemory` : nombre de puces connues et PT du calcul, ses puces de soin, son soin moyen (lu à la demande). */
-interface HealMemo { readonly chips: number; readonly tp: number; readonly list: readonly HealChip[]; model?: HealModel }
+/** Soin d'un ennemi gardé par `EnemyMemory` : nombre de puces connues et PT du calcul, ses puces de soin. */
+interface HealMemo { readonly chips: number; readonly tp: number; readonly list: readonly HealChip[] }
 
 /**
  * Mémoire de l'adversaire : collecte de données uniquement, aucune décision tactique.
@@ -124,12 +124,12 @@ export class EnemyMemory {
 	/** Clé de vue de `threatMap` (`sightKeyOf`), reprise par `threatMapFor` et `computeTargetZone` (mêmes positions). */
 	private threatSightKey = ""
 	/**
-	 * Puces de soin par ennemi (`healOf`) et PT de son soin moyen (`healSpent`), avec le nombre de puces connues et les PT du calcul : relus à
-	 * chaque recherche du livre, ils ne changent que si `knownChips` grandit (`observeChip`) ou si ses PT changent ; sagesse et puces sont fixes.
+	 * Puces de soin par ennemi (`healOf`), avec le nombre de puces connues et les PT du calcul : relues à chaque recherche du livre, elles ne
+	 * changent que si `knownChips` grandit (`observeChip`) ou si ses PT changent ; sagesse et puces sont fixes.
 	 */
 	private readonly heals = new Map<number, HealMemo>()
 	/** Soin attendu d'un bulbe ennemi sur son invocateur (`ownerHealOf`, fiche 142), même mémo que `heals`. */
-	private readonly ownerHeals = new Map<number, { chips: number; tp: number; model: HealModel }>()
+	private readonly ownerHeals = new Map<number, { chips: number; tp: number; heal: number }>()
 	/** Lecture des puces d'effet (`effectChipsOf`, fiche 143) : items connus lus, et s'ils en portent une. */
 	private readonly effectScans = new Map<number, { chips: number; weapons: number; mine: boolean; any: boolean }>()
 	/** PT du prochain tour de chaque ennemi (`nextTurnStats`), lus à la dernière carte de danger (`enemyInputs`) ; absents : inconnus. */
@@ -362,7 +362,7 @@ export class EnemyMemory {
 
 	/**
 	 * Soin attendu par tour d'un bulbe ennemi sur son invocateur (fiche 142 ; archive : 777 bandages de bulbes ennemis sur leur poireau, 26 sur
-	 * eux-mêmes) : `healModelOf` sur ses puces connues, sur un poireau allié, sous ses PT du prochain tour ; 0 pour un ennemi inconnu, qui n'est
+	 * eux-mêmes) : `meanHealOf` sur ses puces connues, sur un poireau allié, sous ses PT du prochain tour ; 0 pour un ennemi inconnu, qui n'est
 	 * pas une invocation ou dont l'invocateur est illisible. Ses PT ne sont pas ceux de son poireau : ce soin n'en prend aucun à ses tirs.
 	 */
 	expectedOwnerHeal(bulbId: number): number {
@@ -370,10 +370,10 @@ export class EnemyMemory {
 		if (profile === undefined || profile.summoner === null) return 0
 		const tp = this.nextTp.get(bulbId) ?? Number.POSITIVE_INFINITY
 		const known = this.ownerHeals.get(bulbId)
-		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.model.heal
-		const model = healModelOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility, true)
-		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, model })
-		return model.heal
+		if (known !== undefined && known.chips === profile.knownChips.length && known.tp === tp) return known.heal
+		const heal = meanHealOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility)
+		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, heal })
+		return heal
 	}
 
 	/** Invocateur d'un bulbe ennemi et son soin attendu sur lui (`expectedOwnerHeal`) ; null sans invocateur connu ni soin. */
@@ -397,15 +397,6 @@ export class EnemyMemory {
 		const read = effectChipsOf(profile.knownChips, (chip) => readyPhaseOf(chip, enemy, profile), profile.summoned, mine, profile.knownWeapons)
 		this.effectScans.set(enemy.id, { chips: profile.knownChips.length, weapons: profile.knownWeapons.length, mine, any: read !== null })
 		return read
-	}
-
-	/** PT que son soin moyen prend à ses tirs (`healModelOf`, même mémo que `healOf`) ; aucun pour un ennemi inconnu. */
-	healSpent(enemyId: number): readonly HealTp[] {
-		const profile = this.profiles.get(enemyId)
-		if (profile === undefined) return NO_HEAL.spent
-		const memo = this.healMemo(enemyId, profile)
-		memo.model ??= healModelOf(profile.knownChips, profile.stats.wisdom, memo.tp, profile.summoned, profile.stats.agility)
-		return memo.model.spent
 	}
 
 	private healMemo(enemyId: number, profile: EnemyProfile): HealMemo {

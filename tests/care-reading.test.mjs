@@ -13,7 +13,7 @@ globalThis.Effect = {
 }
 const { planBeam } = await import("../dist/Classes/Plannification/BookPlanner.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
-const { healModelOf } = await import("../dist/Classes/Context/HealModel.js")
+const { healChipsOf } = await import("../dist/Classes/Context/HealModel.js")
 const { computeReachableCells } = await import("../dist/Classes/Context/ReachableCells.js")
 const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
 const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
@@ -130,9 +130,9 @@ test("guards: bandage and cure read as before (wisdom 30, agility 0), no lasting
 	for (const step of [bandage, cure]) assert.equal(step.ticks ?? step.lifted ?? step.vitality, undefined)
 })
 
-test("enemy heal: a heal over time counts all its ticks, with the expected critical (healModelOf, ItemCare.healAt)", () => {
-	// Vaccin (recharge 4) : 3 x 40 x (1 + 30 / 100) par lancer, un lancer tous les 4 tours ; avant : un seul tick (13 par tour).
-	near(healModelOf([chipOf("vaccine")], 30).heal, 3 * 40 * 1.3 / 4, "vaccine")
-	// Soin (recharge 2), agilité 200 : x 1,06.
-	near(healModelOf([chipOf("cure")], 30, Number.POSITIVE_INFINITY, false, 200).heal, 42 * 1.3 * 1.06 / 2, "cure with criticals")
+test("enemy heal: a heal over time counts all its ticks, with the expected critical (healChipsOf, ItemCare.healAt)", () => {
+	// Vaccin : 3 x 40 x (1 + 30 / 100) par lancer, en un paquet (fiche 149 : sa recharge de 4 dit quand il revient) ; avant la fiche 142 : un tick.
+	near(healChipsOf([chipOf("vaccine")], 30)[0].heal, 3 * 40 * 1.3, "vaccine")
+	// Soin, agilité 200 : x 1,06.
+	near(healChipsOf([chipOf("cure")], 30, false, 200)[0].heal, 42 * 1.3 * 1.06, "cure with criticals")
 })

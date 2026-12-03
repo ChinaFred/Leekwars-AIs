@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 97
+// file version: 98
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -27,12 +27,12 @@ import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
-import type { EnemyHeal, HealTp } from "../Context/EnemyMemory.js"
+import type { EnemyHeal } from "../Context/EnemyMemory.js"
 import { packetAt, readyAfter } from "../Context/HealModel.js"
 import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
 import {
-	type EnemyMover, type HealingPart, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
-	followedDangerOf, followedFreedOf, healingPartOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
+	type EnemyMover, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
+	followedDangerOf, followedFreedOf, moverByAdvance, nearestKnownOf, partOf, partsOf, poisonOf, shieldAt, weakenedDangerOf
 } from "./BookEnemyModel.js"
 import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
 import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective.js"
@@ -93,11 +93,6 @@ export interface BookOptions {
 	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
 	 */
 	readonly ownerHealOf?: (bulbId: number) => { readonly owner: number; readonly heal: number } | null
-	/**
-	 * PT que ce soin prend à ses tirs (`EnemyMemory.healSpent`, même choix de lancers que `healOf`) : retirés de ses tirs aux tours simulés
-	 * où il se soigne (`BeamEnv.healers`) ; défaut : soin sans coût en PT.
-	 */
-	readonly healSpentOf?: (enemyId: number) => readonly HealTp[]
 	/**
 	 * Puces d'effet d'un ennemi face à moi (fiche 143, `EnemyMemory.effectChipsOf`) : antidote (mon poison sur lui vaut moins) et réduction d'effets
 	 * (mes boucliers valent moins), avec la première phase où chacune est prête. Défaut : aucune.
@@ -424,19 +419,6 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			if (heal !== null) heals.set(enemy.id, heal)
 		}
 	}
-	// Soin simulé payé en PT : ennemis de l'état dont le soin prend des PT (`healSpentOf`), PV max lus une fois ; leur part relue à PT réduits,
-	// une fois par case connue (`healingPartOf`).
-	const healers = new Map<number, number>()
-	const spent = new Map<number, readonly HealTp[]>()
-	if (heals.size > 0 && options.healSpentOf !== undefined) {
-		for (const enemy of enemies) {
-			const paid = options.healSpentOf(enemy.id)
-			const max = paid.some((entry) => entry.less > 0) && heals.has(enemy.id) ? enemy.maxLife : Number.NaN
-			if (!Number.isFinite(max)) continue
-			healers.set(enemy.id, max)
-			spent.set(enemy.id, paid)
-		}
-	}
 	// Fiche 210 : corps des ennemis morts (de l'état, ou tués par l'étape) retirés des chemins et de la vue des survivants, relus sur la carte
 	// de la case connue (`ThreatMap.withoutBodies`) aux positions du tour réel (le moteur les y bloque) ; mémoïsé par (case connue, morts).
 	const bodyAt = new Map<number, BodyRef>()
@@ -472,19 +454,6 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		if (entry === null || entry.source === undefined) return null
 		const ids = [...new Set(gone)].sort((a, b) => a - b)
 		return freedOf(entry, ids, ids.join(","))
-	}
-	const healingParts = new Map<number, Map<KnownDanger, HealingPart | null>>()
-	const healingAt = (cell: Cell, enemyId: number, k: number, enemies?: readonly SimEnemy[]): HealingPart | null => {
-		const entry = entryAt(cell, k, enemies)
-		if (entry === null) return null
-		let parts = healingParts.get(enemyId)
-		if (parts === undefined) healingParts.set(enemyId, parts = new Map())
-		let found = parts.get(entry)
-		if (found === undefined) {
-			budget.tick(1)
-			parts.set(entry, found = healingPartOf(entry, enemyId, spent.get(enemyId) ?? []))
-		}
-		return found
 	}
 	const trace: BeamTrace = { retreat: profile.allowHiding && me.mp > 0, candidates: [], groups: new Map() }
 	const meter: BeamMeter = { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 }
@@ -633,7 +602,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
 		...(heals.size === 0 ? {} : { heals }),
 		...(nurses.size === 0 ? {} : { nurses }),
-		...(healers.size === 0 ? {} : { healers, healingAt }), ...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
+		...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
 		...(shacklers ? { shacklers: true } : {}),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
 		allies, ...(bulbTargets.length === 0 ? {} : { aidTargets }), ...(needy.length === 0 ? {} : { needy }), ...(allyHealers.length === 0 ? {} : { allyHealers }),
@@ -654,13 +623,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] support walk: ${patients.map((ally) => `${ally.entity.name} #${ally.entity.id} missing ${ally.missing}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	if (heals.size > 0) {
-		// PT moyens que le soin prend à ses tirs (`healSpentOf`), pour un ennemi dont le soin a un coût.
-		const tpOf = (id: number): string => {
-			const tp = spent.get(id)?.reduce((sum, entry) => sum + entry.less * entry.weight, 0)
-			return tp === undefined ? "" : ` for ${tp.toFixed(1)} TP`
-		}
 		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
-			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}${tpOf(enemy.id)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	if (nurses.size > 0) {
 		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,

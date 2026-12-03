@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
@@ -165,11 +165,6 @@ export interface StateFacts {
 	readonly duel: DuelState | null
 	/** Un ennemi vivant de l'état a des PV regagnés (`SimEnemy.regained`) ; faux : rien de plus n'est calculé pour eux. */
 	readonly regaining: boolean
-	/**
-	 * Soigneurs (`BeamEnv.healers`) vivants et blessés dans l'état : ils se soignent après mon tour, leur part du danger des tours simulés
-	 * est celle de leur plan à PT réduits (`stateDanger`). Un soigneur à PV pleins que mon tour blesse les rejoint (`hurtHealer`).
-	 */
-	readonly healing: readonly number[]
 }
 
 export const NO_DEAD: readonly number[] = []
@@ -185,9 +180,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	let dead: number[] | null = null
 	let summons: Map<number, number[]> | null = null
 	let regaining = false
-	let healing: number[] | null = null
 	const summoners = env.summoners !== undefined && env.summoners.size > 0 ? env.summoners : null
-	const healers = env.healers !== undefined && env.healers.size > 0 ? env.healers : null
 	// Mon poison déjà posé qui le tue au début de son prochain tour (marge `KILL_MARGIN`, comme une mise à mort) : il ne joue plus, ses
 	// invocations non plus (`Entity.die`) ; mort pour l'état (danger, victoire).
 	let doomed: Set<number> | null = null
@@ -208,10 +201,6 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 		if (enemy.life > 0 && (doomed === null || !doomed.has(enemy.enemy.id))) {
 			alive++
 			if (enemy.regained !== undefined) regaining = true
-			if (healers !== null) {
-				const max = healers.get(enemy.enemy.id)
-				if (max !== undefined && enemy.life < max) (healing ??= []).push(enemy.enemy.id)
-			}
 			// Chaque invocateur connu, et le sien (borné par le nombre d'ennemis contre une boucle) : l'invocation meurt avec chacun.
 			if (summoners !== null) {
 				let id = enemy.enemy.id
@@ -226,7 +215,7 @@ export function factsOf(env: BeamEnv, state: SimState): StateFacts {
 	}
 	return {
 		enemies: state.enemies, absolute, relative, alive, dead: dead ?? NO_DEAD, summons: summons ?? NO_SUMMONS,
-		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining, healing: healing ?? NO_DEAD
+		duel: env.duel !== null && state.life / env.me.maxLife >= MIN_LIFE_RATIO_FOR_BOOST ? env.duel : null, regaining
 	}
 }
 
@@ -258,11 +247,11 @@ export function withoutFallen(env: BeamEnv, facts: StateFacts, danger: number, c
 	const id = enemy.enemy.id
 	const prior = before === undefined ? undefined : facts.summons.get(before.enemy.id)
 	if (prior?.includes(id)) return danger
-	danger = withoutPart(env, danger, cell, id, k, facts.enemies, facts.healing)
+	danger = withoutPart(env, danger, cell, id, k, facts.enemies)
 	const summons = facts.summons.get(id)
 	if (summons !== undefined) {
 		for (const summon of summons) {
-			if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k, facts.enemies, facts.healing)
+			if (summon !== before?.enemy.id && !prior?.includes(summon)) danger = withoutPart(env, danger, cell, summon, k, facts.enemies)
 		}
 	}
 	return danger
@@ -286,15 +275,9 @@ export function killSummonsOfDead(env: BeamEnv, enemies: readonly SimEnemy[], li
 	}
 }
 
-/**
- * `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. Ennemi de `healing` : sa
- * part déjà réduite par son soin (`healCut`) est seule retirée.
- */
-export function withoutPart(
-	env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[], healing: readonly number[] = NO_DEAD
-): number {
-	let part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k, enemies)
-	if (part > 0 && healing.length > 0 && healing.includes(enemyId)) part -= healCut(env, cell, enemyId, k, enemies)
+/** `danger` sans la part de l'ennemi `enemyId` sur la case (`BeamEnv.partAt`), plancher 0 ; inchangé sans part. */
+export function withoutPart(env: BeamEnv, danger: number, cell: Cell, enemyId: number, k: number, enemies: readonly SimEnemy[]): number {
+	const part = env.partAt === undefined ? 0 : env.partAt(cell, enemyId, k, enemies)
 	return part > 0 ? Math.max(0, danger - part) : danger
 }
 
@@ -310,12 +293,11 @@ export { boundExposure }
  * n'est pas retiré (`removed` : morts de l'état, cibles tuées sans gagner, leurs invocations) : Σ coups × max(0, valeur × (1 − (relatif −
  * vulnérabilité) / 100) − (absolu − vulnérabilité absolue)) ; le reste du danger (coffres, coups inconnus) garde la borne d'une déduction.
  * Minorant : sous bouclier, l'ennemi peut préférer un autre plan à gros coups ; la létalité lit donc `boundExposure`. Null si aucun coup
- * n'est connu sur la case : la borne seule vaut alors. Soigneur de `paying` (il paie son soin, tours simulés : `healCut` a réduit sa part
- * dans `danger`) : sa part et ses coups sont ceux de son plan à PT réduits (`BeamEnv.healingAt`), pas ceux de la carte.
+ * n'est connu sur la case : la borne seule vaut alors. Un soigneur garde la part et les coups de la carte (fiche 149 : la fraction de perte
+ * apprise, `lossFraction`, compte déjà ses phases de soin).
  */
 export function shieldedExposure(
-	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], danger: number, removed: readonly number[], absolute: number,
-	relative: number, paying: readonly number[] = NO_DEAD
+	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], danger: number, removed: readonly number[], absolute: number, relative: number
 ): number | null {
 	// Morts retirés : les parts des survivants relues sans leurs corps (`BeamEnv.freedAt`), sinon celles de la carte.
 	const parts = (removed.length === 0 ? undefined : env.freedAt?.(cell, k, removed, enemies)?.parts) ?? env.partsAt?.(cell, k, enemies)
@@ -324,13 +306,9 @@ export function shieldedExposure(
 	let exposed = 0
 	for (const part of parts) {
 		if (removed.includes(part.enemyId)) continue
-		// Même part que `healCut` : celle du plan à PT réduits quand elle est plus petite que celle de la carte.
-		const paid = k > 0 && paying.length > 0 && env.healingAt !== undefined && paying.includes(part.enemyId)
-			? env.healingAt(cell, part.enemyId, k, enemies) : null
-		const reduced = paid !== null && paid.damage < part.damage ? paid : null
-		const hits = reduced === null ? part.hits : reduced.hits
+		const hits = part.hits
 		if (hits === undefined) continue
-		known += reduced === null ? part.damage : reduced.damage
+		known += part.damage
 		// Coup par coup, même calcul que les boucliers d'un allié (`AllyGuard.addHitsExposure`, fiche 146).
 		exposed = addHitsExposure(exposed, hits, absolute, relative)
 	}
@@ -352,8 +330,8 @@ export function fallenWith(facts: StateFacts, enemy: SimEnemy): readonly number[
 
 /**
  * Danger de la case dans l'état simulé : `dangerAt` sans la part des ennemis morts (`facts.dead`), plus ce que leurs corps libèrent pour les
- * survivants (`freedGain`) et, aux tours simulés, moins ce que le soin des soigneurs blessés leur prend (`facts.healing`, `healCut`) ; rien
- * de plus sans mort ni soigneur blessé.
+ * survivants (`freedGain`) ; rien de plus sans mort. Un soigneur garde sa part de la carte (fiche 149 : sa fraction de perte apprise,
+ * `lossFraction`, réduit seule la perte attendue, une fois).
  */
 export function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: number): number {
 	const { enemies } = facts
@@ -361,62 +339,7 @@ export function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: numb
 	for (const id of facts.dead) danger = withoutPart(env, danger, cell, id, k, enemies)
 	// Leurs corps ne bouchent plus les chemins ni la vue des survivants (fiche 210).
 	if (facts.dead.length > 0) danger += freedGain(env, cell, k, facts.dead, enemies)
-	if (facts.healing.length > 0 && k > 0) for (const id of facts.healing) danger = Math.max(0, danger - healCut(env, cell, id, k, enemies))
 	return danger
-}
-
-/**
- * Danger de la case que le soin de l'ennemi `id` lui retire au tour simulé `k` : sa part de la carte moins sa part quand il paie son soin
- * avant de tirer (`BeamEnv.healingAt`), plancher 0. Le soin simulé et ce retrait reposent sur la même hypothèse (`nextState` : il se
- * soigne, vivant et blessé après mon tour). 0 au tour réel (k = 0 : la carte du tour reste un majorant, il peut tirer de tous ses PT) ou
- * sans relecture. Limite mesurée (fiche 149, étape 4 non gardée) : la part du soigneur est aussi multipliée par sa fraction de perte apprise,
- * qui contient déjà ses tours de soin ; le danger réel au tour 2 vaut 1,6 fois le prévu face à un soigneur. Retirer ce retrait seul fait
- * perdre la mise à mort de la fiche 131 (la létalité lit l'exposition entière) : à reprendre avec la létalité.
- */
-export function healCut(env: BeamEnv, cell: Cell, id: number, k: number, enemies: readonly SimEnemy[]): number {
-	if (k === 0 || env.healingAt === undefined) return 0
-	const healing = env.healingAt(cell, id, k, enemies)
-	if (healing === null) return 0
-	const part = env.partAt === undefined ? 0 : env.partAt(cell, id, k, enemies)
-	return Math.max(0, part - healing.damage)
-}
-
-/**
- * Soigneur (`BeamEnv.healers`) à PV pleins dans l'état que mon tour laisse vivant et blessé (`left` PV quand il se soigne : vie moins
- * `blowOf.before`, mes dégâts directs et le 1er tick de mon poison, comme `nextState`) : il se soignera après mon tour comme ceux de
- * `StateFacts.healing`, sa part baisse (`healCut`). Faux au tour réel.
- */
-export function hurtHealer(env: BeamEnv, facts: StateFacts, enemy: SimEnemy, left: number, k: number): boolean {
-	if (k === 0 || env.healers === undefined) return false
-	const max = env.healers.get(enemy.enemy.id)
-	return max !== undefined && left > 0 && left < max && !facts.healing.includes(enemy.enemy.id)
-}
-
-/** Soigneurs à PV pleins que le plan blesse sans les tuer (`hurtHealer`) : sa cible, et celle de la suite. Même calcul que `stepOf`. */
-export function hurtHealersOf(env: BeamEnv, facts: StateFacts, p: Plan): readonly number[] {
-	if (env.healers === undefined || p.k === 0 || p.target === null) return NO_DEAD
-	let ids: number[] | null = null
-	if (hurtHealer(env, facts, p.target, p.target.life - blowOf(p.target, p.combo, p.net).before, p.k)) (ids ??= []).push(p.target.enemy.id)
-	const follow = p.follow
-	if (follow !== undefined && hurtHealer(env, facts, follow.target, follow.target.life - blowOf(follow.target, follow.combo, follow.net).before, p.k)) {
-		(ids ??= []).push(follow.target.enemy.id)
-	}
-	return ids ?? NO_DEAD
-}
-
-/**
- * Soigneurs vivants et blessés après mon tour, d'après les PV `lives` (même rang que `enemies`) : ceux qui se soignent à la phase adverse
- * (tour d'un bulbe, case d'invocation). Aucun au tour réel.
- */
-export function healingAfter(env: BeamEnv, enemies: readonly SimEnemy[], lives: readonly number[], k: number): readonly number[] {
-	const healers = env.healers
-	if (k === 0 || healers === undefined) return NO_DEAD
-	let ids: number[] | null = null
-	for (let i = 0; i < enemies.length; i++) {
-		const max = healers.get(enemies[i]!.enemy.id)
-		if (max !== undefined && lives[i]! > 0 && lives[i]! < max) (ids ??= []).push(enemies[i]!.enemy.id)
-	}
-	return ids ?? NO_DEAD
 }
 
 /**
@@ -529,15 +452,12 @@ export function countsOf(env: BeamEnv, state: SimState, enemy: SimEnemy): readon
 
 /**
  * Danger d'une case au tour simulé `k`, ennemis aux cases de l'état (`enemies`), sans la part des ennemis `gone` (morts après mon tour : ils
- * ne frappent plus ; null : aucun mort), moins ce que leur soin prend aux soigneurs `healing` (`healingAfter`, `healCut`).
+ * ne frappent plus ; null : aucun mort).
  */
-export function dangerWithout(
-	env: BeamEnv, k: number, enemies: readonly SimEnemy[], gone: readonly number[] | null, healing: readonly number[] = NO_DEAD
-): (cell: Cell) => number {
-	return gone === null && healing.length === 0 ? (cell) => env.dangerAt(cell, k, enemies) : (cell) => {
+export function dangerWithout(env: BeamEnv, k: number, enemies: readonly SimEnemy[], gone: readonly number[] | null): (cell: Cell) => number {
+	return gone === null ? (cell) => env.dangerAt(cell, k, enemies) : (cell) => {
 		let value = env.dangerAt(cell, k, enemies)
-		for (const id of gone ?? NO_DEAD) value = withoutPart(env, value, cell, id, k, enemies)
-		for (const id of healing) value = Math.max(0, value - healCut(env, cell, id, k, enemies))
+		for (const id of gone) value = withoutPart(env, value, cell, id, k, enemies)
 		return value
 	}
 }

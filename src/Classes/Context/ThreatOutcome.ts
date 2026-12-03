@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
@@ -18,7 +18,7 @@ export function topOf(prepared: PreparedEnemy): number {
 
 /**
  * Plan de l'ennemi pour une configuration, une arme (`slot` 0 = aucune) et un masque de puces qui touchent ; `less` PT de moins que ceux de
- * la configuration (soin payé avant de tirer, `withFewerTp`) : plan non gardé (`fewerTpPlan` garde le meilleur de la paire).
+ * la configuration (entrave de PT, `withFewerTp`) : plan non gardé (`fewerTpPlan` garde le meilleur de la paire).
  */
 function planFor(
 	prepared: PreparedEnemy, variantIndex: number, weaponIndex: number, mask: number, less = 0

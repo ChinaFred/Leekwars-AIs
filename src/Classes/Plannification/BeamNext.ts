@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -9,7 +9,7 @@ import {
 	type BeamEnv, type ExposedMark, HIT_LOSS_FRACTION, type PendingPoison, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep
 } from "./BeamTypes.js"
 import {
-	type StateFacts, blowOf, factsOf, finishedOf, hurtHealersOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
+	type StateFacts, blowOf, factsOf, finishedOf, killSummonsOfDead, maxLifeOf, regainedPart, targetOf, unhealedOf, wisdomOf
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
@@ -107,24 +107,6 @@ function firedBuffs(items: readonly BookItem[], step: TurnStep): Buff[] {
 	count(step.combo)
 	if (step.follow !== null) count(step.follow.combo)
 	return [...shots].map(([item, n]) => ({ stat: "strength", value: selfGain(items[item]!, n), turns: items[item]!.self!.turns, item }))
-}
-
-/**
- * Ticks de poison à venir des plans des ennemis sur la case (`BeamEnv.poisonAt`) : ceux d'un ennemi de `healing` (il se soigne après mon tour)
- * viennent de son plan à PT réduits (`BeamEnv.healingAt`), qui donne aussi sa part du danger ; sans relecture, ceux de la carte restent.
- */
-function healingPoison(
-	env: BeamEnv, cell: Cell, k: number, enemies: readonly SimEnemy[], fresh: ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }>,
-	healing: readonly number[]
-): ReadonlyArray<{ readonly enemyId: number; readonly later: readonly number[] }> {
-	if (healing.length === 0 || env.healingAt === undefined) return fresh
-	const read = env.healingAt
-	const kept = fresh.filter((part) => !healing.includes(part.enemyId) || read(cell, part.enemyId, k, enemies) === null)
-	for (const id of healing) {
-		const part = read(cell, id, k, enemies)
-		if (part !== null && part.later.length > 0) kept.push({ enemyId: id, later: part.later })
-	}
-	return kept
 }
 
 /** Ce qu'un ennemi regagne à une phase adverse simulée (`phaseGains`) : soin, vitalité, et recharge de ses puces de soin après la phase. */
@@ -320,11 +302,6 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			for (const part of freed.parts) if (part.later !== undefined && part.later.length > 0) ticks.push({ enemyId: part.enemyId, later: part.later })
 			fresh = ticks
 		}
-	}
-	// Aux tours simulés, le poison d'un ennemi qui se soigne vient de son plan à PT réduits, comme sa part du danger (`healingPoison`).
-	if (env.healers !== undefined && step.plan.k > 0 && !step.outcome.won) {
-		facts ??= factsOf(env, state)
-		fresh = healingPoison(env, step.finalCell, step.plan.k, during, fresh, [...facts.healing, ...hurtHealersOf(env, facts, step.plan)])
 	}
 	if (fresh.length > 0 || (poison?.length ?? 0) > 0) {
 		facts ??= factsOf(env, state)
