@@ -1423,5 +1423,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "2313b85",
+  "number": 1,
+  "account": "Kassbi",
+  "published_at": 1796339530,
+  "published_at_iso": "2026-12-03T23:12:10Z",
+  "commit": "2313b8597530425fb28a2d7a3a57c09e44c1bba2",
+  "committed_at": 1796339438,
+  "subject": "docs(livre): renvois de BookObjective à jour, version 1 (150 et 154)",
+  "message": "docs(livre): renvois de BookObjective à jour, version 1 (150 et 154)\n\nPourquoi : version 1 (question 36 : fiches 150 et 154 ensemble). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (5b353d5, J9.3). Changement propre : les commentaires de BookObjective renvoient au code découpé (BeamStep,\nBeamTypes, BeamFollow, BeamNext) au lieu de BookBeam.ts.\nVersion: Le risque de mourir est pesé par sa chance mesurée plutôt qu'en tout ou rien, le danger d'un soigneur n'est plus compté deux fois, et la recherche ne plante plus sur un tir de zone.\nStratégie: depuis J9.3 : coût d'un tour mortel = survie × chance de mourir × (1 000 + excès) pour un poireau (chance mesurée sur 291 combats selon exposition / PV : 0,37 à 1, 0,5 à 1,6, 0,79 à 5 ; sous 0,9 : 0 mort sur 4 390), bulbe : chance × sa valeur (0,06 à 1, 0,21 à 5 ; ancien risque fixe 0,24) ; duel, KILL_MARGIN et rangs inchangés ; danger d'un soigneur aux tours simulés = part de la carte × sa fraction apprise, sans retrait du soin en plus (réel / prévu au tour 2 : 1,56 -> 1,21 en J9.2, 1,64 -> 1,24 en J9) ; un groupe sans candidat (somme de zone qui ne lance pas l'éclaboussure) ne fait plus planter la recherche (13 tours de J9 à J9.2 joués par le repli gelé). Banc J9.2 : 33 tours changés sur 288 ; J9 : 63 sur 1 000 ; dégâts prévus -2,1 % (J9.2) ; coût modélisé -5,5 %.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; chance de mourir (exposition 1,05 et 10 fois les PV), étalonnage des courbes, mise à mort de 55154104 T10, danger d'un soigneur réduit une fois, groupe sans candidat (book-zone-sum) ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 24,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "2313b85",
+  "number": 1,
+  "account": "Kassbinette",
+  "published_at": 1796339559,
+  "published_at_iso": "2026-12-03T23:12:39Z",
+  "commit": "2313b8597530425fb28a2d7a3a57c09e44c1bba2",
+  "committed_at": 1796339438,
+  "subject": "docs(livre): renvois de BookObjective à jour, version 1 (150 et 154)",
+  "message": "docs(livre): renvois de BookObjective à jour, version 1 (150 et 154)\n\nPourquoi : version 1 (question 36 : fiches 150 et 154 ensemble). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (5b353d5, J9.3). Changement propre : les commentaires de BookObjective renvoient au code découpé (BeamStep,\nBeamTypes, BeamFollow, BeamNext) au lieu de BookBeam.ts.\nVersion: Le risque de mourir est pesé par sa chance mesurée plutôt qu'en tout ou rien, le danger d'un soigneur n'est plus compté deux fois, et la recherche ne plante plus sur un tir de zone.\nStratégie: depuis J9.3 : coût d'un tour mortel = survie × chance de mourir × (1 000 + excès) pour un poireau (chance mesurée sur 291 combats selon exposition / PV : 0,37 à 1, 0,5 à 1,6, 0,79 à 5 ; sous 0,9 : 0 mort sur 4 390), bulbe : chance × sa valeur (0,06 à 1, 0,21 à 5 ; ancien risque fixe 0,24) ; duel, KILL_MARGIN et rangs inchangés ; danger d'un soigneur aux tours simulés = part de la carte × sa fraction apprise, sans retrait du soin en plus (réel / prévu au tour 2 : 1,56 -> 1,21 en J9.2, 1,64 -> 1,24 en J9) ; un groupe sans candidat (somme de zone qui ne lance pas l'éclaboussure) ne fait plus planter la recherche (13 tours de J9 à J9.2 joués par le repli gelé). Banc J9.2 : 33 tours changés sur 288 ; J9 : 63 sur 1 000 ; dégâts prévus -2,1 % (J9.2) ; coût modélisé -5,5 %.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; chance de mourir (exposition 1,05 et 10 fois les PV), étalonnage des courbes, mise à mort de 55154104 T10, danger d'un soigneur réduit une fois, groupe sans candidat (book-zone-sum) ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 24,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
