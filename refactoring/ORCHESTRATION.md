@@ -367,7 +367,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
-30. ~~Fiche F1 de J9.2 (soin ennemi qui aurait eu lieu) ?~~ **Réponse : « premier »** (3 décembre) : fiche 148 lancée.
+30. ~~Fiche F1 de J9.2 (soin ennemi qui aurait eu lieu) ?~~ **Réponse : « premier »** (3 décembre) : fiche 148 lancée. Déploiement autorisé dès validation (« non tu déploieras »).
 29. ~~Garde à 3 M ou 4 M ?~~ **Réponse : « Oui déploie avec 4 M »** (3 décembre) ; demande associée : toute coupure en rouge et en clair.
 28. ~~Garde de temps (F2 de J9) ?~~ **Réponse : « Oui »** (3 décembre) : fiche 147, déployée dès validation.
 27. ~~Déployer J9 ?~~ **Réponse : « Déploie »** (2 décembre).
