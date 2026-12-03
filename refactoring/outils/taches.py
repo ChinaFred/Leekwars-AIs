@@ -1011,3 +1011,4 @@ _apres("150", id="154", slug="groupe-sans-candidat", couloir="FSC", prio="P0", m
 _apres("314", id="315", slug="cout-de-la-preparation-du-duo", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique",
 	par="Oui : en parallèle de la 150 et de la 154.", dep=["128", "136", "140", "147", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("150")["etat"] = "fait (intégrée, non déployée : banc présenté à l'éleveur)"
