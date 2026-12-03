@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 14
-import { bookSearchCap } from "./ExecutionBudget.js"
+// file version: 15
+import { bookSearchCap, timeGuardBookCap } from "./ExecutionBudget.js"
 
 /**
  * Part du total d'opérations que le faisceau peut consommer depuis sa création (0,75 → 0,95) : seul le plafond absolu du livre la borne
@@ -18,7 +18,8 @@ const NO_CLOCK: { readonly operations: number } = { operations: 0 }
 
 /**
  * Budget du faisceau : unités de travail (itérations élémentaires, pas des opérations du jeu), plafond optionnel pour les
- * tests, et garde sur `System.operations` (plafond global du livre, `bookSearchCap()`). Lève `BookCut` à la coupure.
+ * tests, et garde sur `System.operations` (plafond global du livre, `bookSearchCap()`, et garde de temps, `timeGuardBookCap()`). Lève
+ * `BookCut` à la coupure.
  * `link` rattache le compteur de travail d'un livre (construction des tables) aux unités du faisceau.
  */
 export class BookBudget {
@@ -29,8 +30,13 @@ export class BookBudget {
 	private readonly clock: { readonly operations: number } = typeof System === "undefined" ? NO_CLOCK : System
 	private readonly start = this.clock.operations
 	readonly fraction: number
-	/** Plafond absolu du tour, en opérations : maximum × `bookSearchCap()` (0,90 à 1 M, 0,9167 à 2 M et 3 M) ; Infinity hors jeu. */
+	/**
+	 * Plafond absolu du tour, en opérations : min(maximum × `bookSearchCap()` (0,90 à 1 M, 0,9167 à 2 M et 3 M) ; garde de temps
+	 * `timeGuardBookCap()`, fiche 147) ; Infinity hors jeu.
+	 */
 	private readonly capOps: number
+	/** La garde de temps est le plafond absolu (cause de la coupure). */
+	private readonly timeGuarded: boolean
 	/**
 	 * Opérations où le livre coupe, calculées une fois à la création (fiche 135) : min(plafond absolu ; début + maximum × `fraction`) ;
 	 * Infinity hors jeu ou maximum invalide. `guard` les compare au compteur à chaque unité de travail.
@@ -41,7 +47,10 @@ export class BookBudget {
 		this.fraction = fraction
 		const maximum = this.clock === NO_CLOCK ? Number.NaN : System.maxOperations
 		const valid = Number.isFinite(maximum) && maximum > 0
-		this.capOps = valid ? maximum * bookSearchCap() : Infinity
+		const globalCap = valid ? maximum * bookSearchCap() : Infinity
+		const guardCap = valid ? timeGuardBookCap() : Infinity
+		this.capOps = Math.min(globalCap, guardCap)
+		this.timeGuarded = guardCap < globalCap
 		this.limit = valid ? Math.min(this.capOps, this.start + maximum * fraction) : Infinity
 	}
 
@@ -56,10 +65,11 @@ export class BookBudget {
 		this.guard()
 	}
 
-	/** Une comparaison : coupe par le plafond global s'il est la limite (il borne le tour), sinon par la part du livre. */
+	/** Une comparaison : coupe par le plafond absolu s'il est la limite (garde de temps ou plafond global), sinon par la part du livre. */
 	guard(): void {
 		if (this.clock.operations >= this.limit) {
-			throw new BookCut(this.limit === this.capOps ? "operations reserve (global cap)" : "operations reserve (book fraction)")
+			throw new BookCut(this.limit !== this.capOps ? "operations reserve (book fraction)"
+				: this.timeGuarded ? "operations reserve (time guard)" : "operations reserve (global cap)")
 		}
 	}
 

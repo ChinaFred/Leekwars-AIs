@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 102
+// file version: 103
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
+import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
 import {
 	BEAM_DEPTH, BEAM_WIDTH, type BeamEnv, type BeamLevel, type BeamMeter, type BeamNode, type BeamResult, FLEE_NO_SHOT_WEIGHT, NODE_COST_MARGIN,
@@ -206,6 +207,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		}
 	}
 	const opsDetail = (): string => `ops=${env.budget.ops()}/${typeof System === "undefined" ? "?" : System.maxOperations}`
+	// Journal de la garde de temps (fiche 147) : opérations atteintes avant la recherche et après chaque niveau ; un tour coupé par le moteur
+	// n'écrit pas la ligne `[Book] ops` de la fin, la dernière de ces lignes situe la coupure.
+	logGuard(() => `[Guard] search at ${env.budget.ops()} ops, guard ceiling ${timeGuardCeiling()}`)
 	for (let k = 0; k < depth; k++) {
 		if (k >= 1) {
 			// Tour 1 gagnant en tête : le rang de victoire le garde premier quoi qu'ajoutent les niveaux suivants, ils ne sont pas ouverts.
@@ -262,6 +266,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (!(error instanceof BookCut)) throw error
 			cut = error.message
 			levels.push(levelOf(complete + 1, startOps, startMeter, true))
+			logGuard(() => `[Guard] level ${k + 1} cut at ${env.budget.ops()} ops`)
 			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures. Pas de `nextState` : il jouerait le tour de mes
 			// bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état suivant ne sert pas, et la
@@ -280,6 +285,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			break
 		}
 		levels.push(levelOf(complete, startOps, startMeter, false))
+		logGuard(() => `[Guard] level ${k + 1} at ${env.budget.ops()} ops`)
 		if (stopped) logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
 		if (next.length === 0 || (stopped && complete < 2)) break

@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 54
+// file version: 55
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
+import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "./ReachableCells.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
@@ -76,7 +77,8 @@ export function buildThreatMap(
 	const label = "carte de danger"
 	logPrepareCuts(label, cuts)
 
-	const ceiling = operationsCeiling(options.ceilingFraction ?? OPS_BUDGET.THREAT_MAP)
+	// Plafond absolu : part du maximum (`operationsCeiling`) et, sous la garde de temps (fiche 147), début de l'exécution + `THREAT_MAP` × garde.
+	const ceiling = Math.min(operationsCeiling(options.ceilingFraction ?? OPS_BUDGET.THREAT_MAP), timeGuardCeiling(OPS_BUDGET.THREAT_MAP))
 	const byKey = new Map<number, ThreatCell>()
 	let truncated = false
 	let cause = ""

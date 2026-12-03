@@ -1,9 +1,10 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 
 /**
- * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN` (un nombre d'opérations). Politiques, pas des mesures du moteur. Les limites
- * de volume (cases, ennemis, unités de travail) et les seuils de stratégie restent dans leurs fichiers.
+ * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_COLD` (des nombres d'opérations). Politiques, pas des
+ * mesures du moteur, sauf la garde de temps (bornes chiffrées sur les coupures de J9). Les limites de volume (cases, ennemis, unités de
+ * travail) et les seuils de stratégie restent dans leurs fichiers.
  */
 export const OPS_BUDGET = {
 	/** Arrêt de la recherche tactique, depuis son entrée (0,30 → 0,60 ; le plafond global SEARCH_GLOBAL borne toujours le tour). */
@@ -48,6 +49,23 @@ export const OPS_BUDGET = {
 	 * d'exécution 1 % + deux segments) : limite du tour dépassée, deux tours perdus. 1/12 : 250 000 à 3 M. Borne de budget.
 	 */
 	BOOK_END_SHARE: 1 / 12,
+	/**
+	 * Garde de temps par tour (fiche 147), en opérations depuis le début de l'exécution (tour d'un poireau : 0 ; tour d'un bulbe : son
+	 * compteur d'entrée), quel que soit le maximum du poireau ; lue par `timeGuardCeiling` et `timeGuardBookCap` (`ExecutionBudget.ts`).
+	 * Moteur (`PolyglotEntityAI`, copie du 29 novembre) : une exécution de plus de 5 s de temps réel est coupée (`too_much_ops`, tour perdu,
+	 * module rechargé), l'IA est neutralisée au 3e dépassement ; le compteur d'opérations ne suit pas le temps. Mesure de J9 (`de569fe`,
+	 * opérations à la coupure = `data.ops` − lignes `Operations:`) : hors premier tour d'un contexte, la plus basse coupure est le tour 11 de
+	 * 55262043, entre 5,9 M et 8,4 M (déduit : sa somme avec le tour 1 vaut 12,1 M, chacun borné par son coût complet rejoué), soit au pire
+	 * 0,85 µs par opération ; ailleurs 12,7 M à 13,6 M (0,37 à 0,39 µs). 3 M : 2,55 s à ce pire rythme, la moitié des 5 s. Effet : 74 % des
+	 * tours de GrosPoivreau (20 M) et 49 % de ceux de Kassbi (7 M) de J9 dépassaient 3 M ; leur recherche s'arrête plus tôt (moins profond).
+	 * Borne de budget, pas une règle tactique.
+	 */
+	TIME_GUARD: 3000000,
+	/**
+	 * Garde du premier tour d'un contexte (tour 1, ou tour qui recharge le module après une coupure) : code froid. Mesure de J9 : 55223142
+	 * tour 1 coupé à 4,68 M (1,07 µs par opération), Kassbi 55265644 tour 1 à 5,12 M (0,98 µs). 2,3 M : 2,46 s au pire rythme.
+	 */
+	TIME_GUARD_COLD: 2300000,
 	/**
 	 * Réserve de fin de tour du garde d'exécution, en plus de deux fois le plus gros segment observé (la protection mesurée).
 	 * 0,03 → 0,01 avec la recherche à 0,95 : à 3 %, il ne restait presque rien pour jouer le plan (exécution ~52 000 ops, 2,6 % de

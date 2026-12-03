@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
 import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
@@ -29,7 +30,8 @@ const FILE = "src/Team/BulbTurn.ts"
  * de la zone des items ennemis). Exécution par `executeTacticalPlan`. Sans plan du
  * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Son compteur ne repart pas de zéro
  * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
- * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels.
+ * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels. Garde de
+ * temps (fiche 147) : son exécution a sa propre échéance de 5 s ; carte et livre s'arrêtent à son entrée plus la garde (`openTurnGuard`).
  * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops`
  * et les erreurs.
  */
@@ -40,6 +42,8 @@ export function playBulbTurn(profile: LeekProfile): void {
 	const entry = readOperations()
 	try {
 		guarded(FILE, "playBulbTurn", () => {
+			// Garde de temps de son exécution (fiche 147) : comptée depuis son entrée, elle borne sa carte et son livre.
+			openTurnGuard(entry, Fight.turn)
 			const me = Fight.me
 			// Le bulbe ne peut être chef, même si le jeu ne le marque pas comme invocation.
 			const leaderId = electLeader(teamMembers().map((member) => member.id === me.id ? { ...member, summon: true } : member))

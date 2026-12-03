@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -101,6 +101,11 @@ let bulbTurn = false
 /** Ouvre (vrai) ou ferme (faux) le journal réduit du tour d'un bulbe. */
 export function setBulbTurnLogging(enabled: boolean): void {
 	bulbTurn = enabled === true
+}
+
+/** Vrai pendant le tour d'un bulbe (journal réduit). */
+export function isBulbTurnLogging(): boolean {
+	return bulbTurn
 }
 
 /**

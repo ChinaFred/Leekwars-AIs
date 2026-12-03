@@ -85,20 +85,19 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   tour du poireau de ce module au même tour de combat (`noteLeekTurnEnd`, juste avant `Operations:`), `?` sinon. Début figé jusqu'à
   `(<p> %)` (lu par `FightSummary`) ; jamais `Operations:` ni `TURN END`, que `FightSummary` attribuerait au tour du poireau.
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
+- Garde de temps (fiche 147, contexte `operations`, `essential` au tour d'un poireau, rien au tour d'un bulbe) : `[Guard] search at <n> ops, guard ceiling <c>` au début du faisceau, `[Guard] level <k> at <n> ops` après chaque niveau (`cut at` s'il est coupé) ; un tour coupé par le moteur n'écrit pas `[Book] ops`, la dernière de ces lignes situe la coupure.
+  `[Guard] context reloaded at turn <t>: …; guard <g>` : première exécution d'un module rechargé après le tour 1 (tour ou tour de bulbe coupé, module reconstruit) ; elle a la garde du code froid.
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
   si aucun message ; contexte coupé : rien n'est lu. Un bulbe ne lit pas ses messages (fiche 304) et n'écrit pas l'ordre lu sur le tableau.
-- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au
-  début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et
-  le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte. Objectif (fiches 308, 312 ;
-  au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible>
-  value <v>` (`v` : points de mon score), `none (no order)` (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
+- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte.
+  Objectif (fiches 308, 312 ; au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points de mon score), `none (no order)` (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
 - **Budget du journal sur le combat** (fiche 313, `openJournalTurn` de `Logger.ts`, ouvert au début du tour du poireau) : le moteur garde
   500 000 caractères par éleveur et par combat (`FarmerLog.MAX_LENGTH`, 20 + longueur par ligne), puis plus rien ; l'API n'en donne pas la
   taille, le module compte ce qu'il écrit. Part du module : 500 000 / poireaux de mon éleveur (250 000 en combat d'éleveur), bulbes compris.
   Une ligne ordinaire ne sort que si elle laisse la réserve : manches restantes (`Fight.MAX_TURNS`, 64) × la plus grosse manche de lignes
-  essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`,
+  essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
   `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`). Marques de
   zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
@@ -245,7 +244,7 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que
   si le contrôle du laser écarte le plan.
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour, sans
-  dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ;
+  dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ni la garde de temps (`timeGuardBookCap()`, fiche 147 : début de l'exécution + 3 M, 2,3 M à la première d'un contexte, moins la même marge) ;
   limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
   (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,

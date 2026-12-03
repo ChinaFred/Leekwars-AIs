@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 50
+// file version: 51
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -10,6 +10,7 @@ import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, rec
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { livingTargets } from "../Classes/Context/Targets.js"
 import { executeTacticalPlan } from "../Classes/Plannification/TacticalExecution.js"
@@ -75,6 +76,8 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		if (Fight.turn === 1) {
 			log(`Version : ${DEPLOYED_VERSION}`, LOG_CONTEXT.SYSTEM)
 		}
+		// Garde de temps du tour (fiche 147) : le compteur du poireau part de 0 ; module rechargé après le tour 1 : ligne `[Guard]`.
+		openTurnGuard(0, Fight.turn)
 		startTurnSpeech()
 		// Chef élu ce tour (règle déterministe sur l'état visible) : un suiveur relaie son ordre à ses bulbes, le chef publie le sien en fin de tour.
 		const leaderId = guarded(FILE, "electLeader", () => electLeader(members))

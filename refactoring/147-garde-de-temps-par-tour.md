@@ -10,7 +10,7 @@ depend_de: [135, 146]
 parallele_avec_precedente: non
 autres_couloirs: [EQP, ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 147 · Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations
 

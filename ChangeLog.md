@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Garde de temps (147) : 3 M d'opérations par tour (2,3 M au 1er d'un contexte), loin des 5 s du moteur ; lignes `[Guard]` ; GrosPoivreau J9 : profondeur 3 de 78 % à 24 % des tours.
 - 2026-12-03 — Visée de zone (`BookAim.ts`) : coordonnées, cases et zones lues une fois par faisceau ; GrosPoivreau J9 : appels au jeu −24 % par opération, opérations −2,5 %, 0 tour changé (147).
 - 2026-12-03 — Psykedeleek, passion de l'armure : protection d'un allié au poids 2 (avant 0,5) et ×1,5 sur le chef élu (`leaderGuardFactor`) ; autres IA inchangées.
 - 2026-12-02 — Protection d'un allié (146) : bouclier ou vie max sur un allié ou un bulbe, notés par la perte évitée ou sa survie (casque d'un bulbe sur Kassbi) ; GrosPoivreau J8 : 1 tour sur 119.
@@ -178,8 +179,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-27 — Repli historique et code inatteignable supprimés (`Plannification.ts`, `Items/*`, `src/Tests/`… : 52 → 33 fichiers) ; sans API du plan B, `planAct` journalise et ne joue pas.
 - 2026-11-27 — Portée préférée du profil supprimée (sans effet réel) : « trop près » = distance < 2 (`MIN_SAFE_DISTANCE`), arme du chemin de secours choisie aux dégâts du tour.
-- 2026-11-27 — Alliés lus une fois par observation (`Fight.getAllies` : 2 → 1 appel par tour, zones affichées ou non) ; aucun changement de décision.
-- 2026-11-27 — Tour robuste : préambule et historique protégés à part, ennemis vivants lus une fois par observation (5 → 1 appel), `Kassbi_test` joue avec le contexte de `Kassbi_Class`.
+- 2026-11-27 — Tour robuste : préambule et historique protégés à part ; alliés (2 → 1 appel) et ennemis vivants (5 → 1) lus une fois par observation ; aucun changement de décision.
 - 2026-11-27 — Observation du tour sortie du point d'entrée : `src/Brain/TurnObservation.ts` (mémoires, cartes, stagnation) ; `Kassbi_Class.ts` 332 → 122 lignes, aucun changement de comportement.
 - 2026-11-27 — Zone visée (`TARGET_ZONE`, actif) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; jusqu'à 20 % des opérations du tour avant le plan.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.

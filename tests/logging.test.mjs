@@ -430,8 +430,9 @@ const CONTEXT_LINES = {
 	[LOG_CONTEXT.ACCESSIBLE_ZONE]: (line) => line.startsWith("Accessible zone:"),
 	[LOG_CONTEXT.DANGER_ZONE]: (line) => line.startsWith("Danger zone:"),
 	[LOG_CONTEXT.TARGET_ZONE]: (line) => line.startsWith("Target zone:"),
+	// Fiche 147 : lignes `[Guard]` de la garde de temps (opérations atteintes avant la recherche et après chaque niveau).
 	[LOG_CONTEXT.OPERATIONS]: (line) => line.startsWith("Operations: ") || line.startsWith("[Book] planning ops") ||
-		line.startsWith("[Observe] ops: memory "),
+		line.startsWith("[Observe] ops: memory ") || line.startsWith("[Guard] "),
 	[LOG_CONTEXT.WEAPON]: (line) => line.startsWith("[Weapon] "),
 	[LOG_CONTEXT.CHIP]: (line) => line.startsWith("[Boost] "),
 	[LOG_CONTEXT.PLANNING]: (line) => /^\[(Tactical|Reserve|Plannification)\] |^\[Book\] (?!planning ops)/.test(line),
@@ -522,12 +523,14 @@ test("turn() with setAll(false): no log line at all, same actions; the config is
 	assert.deepEqual(getLogConfig().enabledContexts(), [...LOG_CONTEXTS])
 })
 
-test("turn() with the fight's journal spent: only chosen, History, TURN END, Operations come out, same actions; 2 leeks of the farmer", async () => {
+// Fiche 147 : les lignes `[Guard]` (garde de temps, avant la recherche et après chaque niveau) sont essentielles : elles situent une coupure du
+// moteur, journal plein compris.
+test("turn() with the fight's journal spent: only chosen, Guard, History, TURN END, Operations come out, same actions; 2 leeks of the farmer", async () => {
 	const originalRandom = Math.random
 	Math.random = () => 0
 	try {
 		const baseline = await playTurn(new LogConfig(), { enemyLife: 10 })
-		const kept = (line) => /^(\[Book\] chosen|\[History\] |=== KASSBI BOOK TURN END ===|Operations: )/.test(line)
+		const kept = (line) => /^(\[Book\] chosen|\[Guard\] |\[History\] |=== KASSBI BOOK TURN END ===|Operations: )/.test(line)
 		const { turn } = await import("../dist/Main/Kassbi_Book.js")
 		const { actions } = makeCombatWorld(runCounter++, { enemyLife: 10 })
 		initLeekLogging(new LogConfig())
@@ -546,7 +549,8 @@ test("turn() with the fight's journal spent: only chosen, History, TURN END, Ope
 		}
 		assert.equal(logger.journalState().share, 250000)
 		assert.deepEqual(lines, baseline.lines.filter(kept))
-		assert.deepEqual(lines, ["[Book] chosen", "[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22",
+		assert.deepEqual(lines, ["[Guard] search at 10 ops, guard ceiling 3000000", "[Guard] level 1 at 10 ops", "[Book] chosen",
+			"[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22",
 			"=== KASSBI BOOK TURN END ===\n", "Operations: 10/100 (10.0%)"])
 		assert.deepEqual(actions, baseline.actions)
 	} finally {
