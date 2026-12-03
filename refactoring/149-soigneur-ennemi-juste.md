@@ -10,7 +10,7 @@ depend_de: [113, 116, 142, 147]
 parallele_avec_precedente: non
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 149 · Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois
 
