@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -323,11 +323,55 @@ function emit(value: unknown, options?: LogOptions): void {
 	}
 }
 
+/** Nombre lisible par l'éleveur : milliers séparés par une espace (2 750 000). */
+export function readableNumber(value: number): string {
+	return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+}
+
+/** Raison d'une coupure en clair, d'après sa cause technique (même cause pour toute origine) ; une cause inconnue reste telle quelle. */
+const CUT_REASONS: readonly (readonly [RegExp, string])[] = [
+	[/time guard/, "garde de temps atteinte"],
+	[/global cap/, "plafond d'opérations du tour atteint"],
+	[/book fraction/, "part d'opérations du livre épuisée"],
+	[/remaining ops < node cost/, "plus assez d'opérations pour ouvrir le niveau suivant"],
+	[/beam nodes bound/, "niveau développé en partie faute d'opérations"],
+	[/operations ceiling|allowance/, "plafond d'opérations de cette recherche atteint"],
+	[/work limit/, "borne de travail atteinte"],
+	[/pairs (cap|bound)/, "trop de paires case × ennemi à évaluer"],
+	[/candidate bound/, "trop de candidats"],
+	[/cells bound/, "trop de cases"],
+	[/enemies bound/, "trop d'ennemis"],
+	[/book items bound/, "trop d'objets pour le livre"],
+	[/truncated data/, "données de la carte incomplètes"],
+	[/threat (weapons|boosts) bound/, "trop d'armes ou de puces ennemies"],
+	[/route/, "route de marche bornée"]
+]
+/** Causes de coupure par manque d'opérations : la note de la garde de temps (`setCutLimitNote`) s'y ajoute quand elle est la limite. */
+const OPERATIONS_CAUSE = /time guard|global cap|book fraction|remaining ops|beam nodes bound|operations ceiling|allowance/
+
 /**
- * Une recherche coupée par son plafond : UNE ligne rouge (contexte ERROR, donc ses drapeaux et sa protection).
- * Format : `SEARCH CUT [origine] cause=<cause> <détail>`. À appeler une seule fois, au point où la coupure est attrapée.
+ * Note de la limite d'opérations de l'exécution, fournie par la garde de temps (`ExecutionBudget.ts`, fiche 147) sans que ce module l'importe :
+ * texte en clair si la garde est plus basse que le maximum du poireau, null sinon.
+ */
+let cutLimitNote: () => string | null = () => null
+export function setCutLimitNote(note: () => string | null): void {
+	cutLimitNote = note
+}
+
+/**
+ * Une recherche coupée : DEUX lignes rouges (contexte ERROR, toujours écrites, au tour d'un poireau comme d'un bulbe). D'abord, en clair
+ * (demande de l'éleveur, 3 décembre : « un message clair en rouge, quelle que soit la raison de la coupe ») : `COUPURE [origine] : <raison> — N
+ * opérations utilisées sur M permises[, garde de temps …] ; <détail>`. Puis la ligne technique, lue par le banc et l'analyse :
+ * `SEARCH CUT [origine] cause=<cause> <détail>`. À appeler une seule fois, au point où la coupure est attrapée.
  */
 export function logSearchCut(origin: string, cause: string, detail: string): void {
+	log(() => {
+		const reason = CUT_REASONS.find(([pattern]) => pattern.test(cause))?.[1] ?? cause
+		const inGame = typeof System !== "undefined"
+		const ops = inGame ? ` — ${readableNumber(System.operations)} opérations utilisées sur ${readableNumber(System.maxOperations)} permises` : ""
+		const note = inGame && OPERATIONS_CAUSE.test(cause) ? cutLimitNote() : null
+		return `COUPURE [${origin}] : ${reason}${ops}${note === null ? "" : `, ${note}`}${detail ? ` ; ${detail}` : ""}`
+	}, LOG_CONTEXT.ERROR)
 	log(`SEARCH CUT [${origin}] cause=${cause} ${detail}`, LOG_CONTEXT.ERROR)
 }
 

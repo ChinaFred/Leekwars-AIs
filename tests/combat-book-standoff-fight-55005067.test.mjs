@@ -343,8 +343,8 @@ test("heavy turn: 8.0 x the level-1 cost remaining opens 3 of 5 nodes, one by on
 		remainingOps() { return cap - this.work * 250 }
 		guard() {}
 	}()
-	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
-	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	const lines = [], clear = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
+	globalThis.Debug = { log: (text) => { if (String(text).startsWith("COUPURE ")) clear.push(String(text)); else lines.push(String(text)) }, pause() {} }
 	globalThis.Color = { rgb: () => 0xff0000 }
 	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
 	try {
@@ -371,8 +371,8 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 		remainingOps() { return cap - this.work * 250 }
 		guard() {}
 	}()
-	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
-	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	const lines = [], clear = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
+	globalThis.Debug = { log: (text) => { if (String(text).startsWith("COUPURE ")) clear.push(String(text)); else lines.push(String(text)) }, pause() {} }
 	globalThis.Color = { rgb: () => 0xff0000 }
 	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
 	const run = (options) => { const w = replay(5); initLeekLogging(errors); lines.length = 0; const result = planBeam(w.me, w.context, w.profile, { standoff: duel(6), ...options }); return { result, lines: [...lines] } }
@@ -409,8 +409,8 @@ test("fight 55027536: level-2 nodes at half the level-1 cost, 4.6 x the level-1 
 	const { NODE_COST_MARGIN } = await import("../dist/Classes/Plannification/BeamTypes.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	assert.equal(NODE_COST_MARGIN, 1.0)
-	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
-	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	const lines = [], clear = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color, previous = getLogConfig()
+	globalThis.Debug = { log: (text) => { if (String(text).startsWith("COUPURE ")) clear.push(String(text)); else lines.push(String(text)) }, pause() {} }
 	globalThis.Color = { rgb: () => 0xff0000 }
 	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
 	try {
@@ -537,8 +537,8 @@ test("book budget: up to 95 % of the operations the beam goes on (before: 75 %, 
 
 test("search cut: a cut of the book emits exactly one red SEARCH CUT line with its cause; no cut, no line", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
-	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color
-	globalThis.Debug = { log: (text, color) => lines.push({ text, color }) }
+	const lines = [], clear = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color
+	globalThis.Debug = { log: (text, color) => { if (String(text).startsWith("COUPURE ")) clear.push({ text, color }); else lines.push({ text, color }) } }
 	globalThis.Color = { rgb: () => 0xff0000 }
 	const errors = new LogConfig(); errors.setAll(false).setEnabled("error", true); initLeekLogging(errors)
 	try {
@@ -551,6 +551,10 @@ test("search cut: a cut of the book emits exactly one red SEARCH CUT line with i
 		assert.equal(lines.length, 1)
 		assert.equal(lines[0].color, 0xff0000)
 		assert.match(lines[0].text, /^SEARCH CUT \[livre\] cause=work limit ops=0\/\? profondeur=1 niveau_atteint=0$/)
+		// Et sa ligne en clair, rouge elle aussi (demande de l'éleveur, 3 décembre).
+		assert.equal(clear.length, 1)
+		assert.equal(clear[0].color, 0xff0000)
+		assert.match(clear[0].text, /^COUPURE \[livre\] : borne de travail atteinte ; ops=0\/\? profondeur=1 niveau_atteint=0$/)
 	} finally {
 		globalThis.Debug = oldDebug; globalThis.Color = oldColor
 		const off = new LogConfig(); off.setAll(false); initLeekLogging(off)
@@ -559,8 +563,8 @@ test("search cut: a cut of the book emits exactly one red SEARCH CUT line with i
 
 test("search cut: the book names both operations causes (book fraction, global cap) on its single red line", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
-	const lines = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color
-	globalThis.Debug = { log: (text, color) => lines.push({ text, color }) }
+	const lines = [], clear = [], oldDebug = globalThis.Debug, oldColor = globalThis.Color
+	globalThis.Debug = { log: (text, color) => { if (String(text).startsWith("COUPURE ")) clear.push({ text, color }); else lines.push({ text, color }) } }
 	globalThis.Color = { rgb: () => 0xff0000 }
 	const errors = new LogConfig(); errors.setAll(false).setEnabled("error", true); initLeekLogging(errors)
 	try {

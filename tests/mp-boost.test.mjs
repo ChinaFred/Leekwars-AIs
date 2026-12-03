@@ -258,8 +258,9 @@ test("(c) not cast when the boosted zone exceeds the joint-plan bound, or when +
 
 test("(c) search cut: a boosted zone over the cell bound is one red line with value and bound; under the bound, none", async () => {
 	const { initLeekLogging, getLogConfig, LogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
-	const lines = [], oldDebug = globalThis.Debug, previous = getLogConfig()
-	globalThis.Debug = { log: (text) => lines.push(String(text)), pause() {} }
+	// Deux lignes rouges par coupure (3 décembre) : la ligne en clair `COUPURE`, gardée à part, puis la ligne technique, vérifiée ici.
+	const lines = [], clear = [], oldDebug = globalThis.Debug, previous = getLogConfig()
+	globalThis.Debug = { log: (text) => { if (String(text).startsWith("COUPURE ")) clear.push(String(text)); else lines.push(String(text)) }, pause() {} }
 	const config = new LogConfig(); config.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
 	const open = { height: 17, meAt: [8, 8], mp: 6, enemyAt: [21, 8] }
 	try {
@@ -267,6 +268,7 @@ test("(c) search cut: a boosted zone over the cell bound is one red line with va
 		assert.equal(decide(open).decision.option, null)
 		assert.equal(lines.length, 1, lines.join("\n"))
 		assert.match(lines[0], /^SEARCH CUT \[boost PM\] cause=cells bound \(145 > 113\) ops=\?\/\? repli=plan sans boost$/)
+		assert.deepEqual(clear, ["COUPURE [boost PM] : trop de cases ; ops=?/? repli=plan sans boost"])
 		lines.length = 0
 		assert.ok(decide(open, { limit: 145 }).decision.option)
 		assert.deepEqual(lines, [])

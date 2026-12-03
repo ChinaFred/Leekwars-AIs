@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
-import { isBulbTurnLogging, log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
+import { isBulbTurnLogging, log, LOG_CONTEXT, readableNumber, setCutLimitNote } from "../../Toolbox/Logger.js"
 
 // Politique prudente, PAS une borne mesurée des primitives natives :
 // garder une petite réserve fixe (`EXECUTION_TAIL`, 1 %) en fin de tour,
@@ -52,8 +52,6 @@ export function bookSearchCap(): number {
 let executions = 0
 let guardStart = 0
 let guardOps: number = Number.POSITIVE_INFINITY
-/** Recherches déjà signalées en rouge dans l'exécution en cours (`logTimeGuardCut`) : une ligne par recherche et par exécution. */
-let reported: string[] = []
 
 /**
  * Ouvre la garde d'une exécution : tour d'un poireau (`start` 0 : le moteur remet son compteur à zéro), tour d'un bulbe (`start` : son
@@ -63,7 +61,6 @@ export function openTimeGuard(start: number): number {
 	const rank = executions++
 	guardStart = Number.isFinite(start) && start > 0 ? start : 0
 	guardOps = rank === 0 ? OPS_BUDGET.TIME_GUARD_COLD : OPS_BUDGET.TIME_GUARD
-	reported = []
 	return rank
 }
 
@@ -85,25 +82,16 @@ export function timeGuardBookCap(): number {
 	return Number.isFinite(ceiling) ? ceiling - Math.max(OPS_BUDGET.BOOK_END_MARGIN, guardOps * OPS_BUDGET.BOOK_END_SHARE) : ceiling
 }
 
-/** Nombre d'opérations lisible par l'éleveur : milliers séparés par une espace (2 750 000). */
-function readableOps(ops: number): string {
-	return String(Math.round(ops)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
-}
-
 /**
- * Message rouge d'une recherche arrêtée par la garde de temps (fiche 147 ; demande de l'éleveur, 3 décembre : « quand on coupe, un message clair
- * en rouge dans le log »), écrit dans le contexte `ERROR`, donc toujours, au tour d'un poireau comme d'un bulbe : la recherche `search` (« le
- * livre », « la carte de danger ») s'est arrêtée à N opérations alors que le poireau en avait M, pour rester sous la limite de 5 s par tour du
- * jeu ; `detail` dit où (niveau, profondeur atteinte, cases lues). Une ligne par recherche et par exécution ; hors jeu, rien.
+ * Note de la ligne rouge d'une coupure par manque d'opérations (`logSearchCut`, demande de l'éleveur : message clair) : en jeu, si la garde de
+ * l'exécution est plus basse que le maximum du poireau, c'est elle qui limitait : « limitées à G par la garde de temps (5 s par tour du jeu) ».
  */
-export function logTimeGuardCut(search: string, detail: string): void {
-	if (typeof System === "undefined" || !Number.isFinite(guardOps) || reported.includes(search)) return
-	reported.push(search)
-	const ops = System.operations
+setCutLimitNote(() => {
+	if (typeof System === "undefined" || !Number.isFinite(guardOps)) return null
 	const maximum = System.maxOperations
-	log(() => `GARDE DE TEMPS : ${search} s'arrête à ${readableOps(ops)} opérations sur ${readableOps(maximum)} permises (garde de ${readableOps(guardOps)} ` +
-		`par tour pour rester sous les 5 s du jeu)${detail ? ` ; ${detail}` : ""}`, LOG_CONTEXT.ERROR)
-}
+	if (!Number.isFinite(maximum) || timeGuardCeiling(1) >= maximum) return null
+	return `limitées à ${readableNumber(guardOps)} par la garde de temps (pour rester sous les 5 s par tour du jeu)`
+})
 
 /**
  * Ligne `[Guard]` du journal (fiche 147), en jeu seulement : essentielle au tour d'un poireau (elle situe une coupure du moteur dans le
@@ -121,6 +109,12 @@ export function logGuard(text: () => string): void {
 export function openTurnGuard(start: number, turn: number): void {
 	const rank = openTimeGuard(start)
 	if (rank === 0 && turn > 1) {
+		// Coupure par le jeu lui-même (fiche 147, demande de l'éleveur : message clair en rouge quelle que soit la raison) : l'IA ne peut rien
+		// écrire pendant le tour coupé ; elle le voit au tour suivant, quand son module est rechargé.
+		if (typeof System !== "undefined") {
+			log(`COUPURE [jeu] : un tour précédent de cette IA ou de ses bulbes a dépassé les 5 s du jeu (too_much_ops, tour perdu) ou son module a ` +
+				`été reconstruit ; module rechargé au tour ${turn}. Au 3e dépassement du combat, le jeu neutralise l'IA.`, LOG_CONTEXT.ERROR)
+		}
 		logGuard(() => `[Guard] context reloaded at turn ${turn}: an earlier execution was cut (too_much_ops) or the module rebuilt; guard ${guardOps}`)
 	}
 }

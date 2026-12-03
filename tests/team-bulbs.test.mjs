@@ -390,7 +390,7 @@ test("bulb ops: leader ended at = the counter read at the end of the leek turn o
 // Fiche 309 : un tour de bulbe écrivait 18 lignes, 3 476 caractères en médiane (J4, 45 % du journal ; 55129193 plein au tour 30). Il
 // n'écrit plus que ce que l'analyse lit : `[Team] bulb #… focus #…`, `[Book] chosen`, `[Bulb] … ops` et les erreurs (contexte ERROR).
 // Fiche 308 : plus son objectif du tour, `[Team] objective #…`.
-const KEPT_IN_BULB_TURN = /^(\[Team\] bulb #9: |\[Team\] objective #9: |\[Book\] chosen|\[Bulb\] #9 ops: |SEARCH CUT |\{"level":"ERROR")/
+const KEPT_IN_BULB_TURN = /^(\[Team\] bulb #9: |\[Team\] objective #9: |\[Book\] chosen|\[Bulb\] #9 ops: |COUPURE |SEARCH CUT |\{"level":"ERROR")/
 test("bulb journal (fiche 309): a bulb turn writes only its focus, its choice, its ops line and the errors", () => {
 	bulbWorld()
 	const lines = withSystem({ operations: 900_000, maxOperations: 3_000_000 }, () => captureLines(() => bulbTurn.playBulbTurn(bulbProfile)))

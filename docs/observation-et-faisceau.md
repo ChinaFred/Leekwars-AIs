@@ -87,7 +87,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
 - Garde de temps (fiche 147, contexte `operations`, `essential` au tour d'un poireau, rien au tour d'un bulbe) : `[Guard] search at <n> ops, guard ceiling <c>` au début du faisceau, `[Guard] level <k> at <n> ops` après chaque niveau (`cut at` s'il est coupé) ; un tour coupé par le moteur n'écrit pas `[Book] ops`, la dernière de ces lignes situe la coupure.
   `[Guard] context reloaded at turn <t>: …; guard <g>` : première exécution d'un module rechargé après le tour 1 (tour ou tour de bulbe coupé, module reconstruit) ; elle a la garde du code froid.
-  Recherche arrêtée par la garde (et non par le maximum du poireau) : ligne rouge `GARDE DE TEMPS : <le livre|la carte de danger> s'arrête à N opérations sur M permises (garde de G par tour pour rester sous les 5 s du jeu) ; <où>` (`logTimeGuardCut`, contexte `ERROR`, une par recherche et par exécution, bulbes compris).
+  Coupures (toute cause) : ligne rouge en clair `COUPURE [origine] : <raison> — N opérations utilisées sur M permises[, limitées à G par la garde de temps] ; <détail>` avant la ligne technique `SEARCH CUT` (`logSearchCut`) ; tour coupé par le jeu (module rechargé) : `COUPURE [jeu] : …` en rouge au tour suivant.
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
@@ -280,7 +280,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
 - `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
-  tronquées : ligne rouge `SEARCH CUT`.
+  tronquées : lignes rouges `COUPURE` (en clair) puis `SEARCH CUT`.
 - `[Book] ops: prepare ..., beam ... (units are not ops), levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...), tables 3` :
   opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les
   parents dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par

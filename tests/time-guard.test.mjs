@@ -10,7 +10,8 @@ import { instrumentBuild } from "../scripts/bench/instrument.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 import { captureLines } from "./helpers/turn-world.mjs"
 import { BookBudget } from "../dist/Classes/Plannification/BookBudget.js"
-import { logTimeGuardCut, openTimeGuard, timeGuardCeiling } from "../dist/Classes/Plannification/ExecutionBudget.js"
+import { openTimeGuard, timeGuardCeiling } from "../dist/Classes/Plannification/ExecutionBudget.js"
+import { logSearchCut } from "../dist/Toolbox/Logger.js"
 import { OPS_BUDGET } from "../dist/Toolbox/Budgets.js"
 
 // Fiche 147 : garde de temps par tour. Le moteur coupe une exécution (tour d'un poireau, tour d'un bulbe) au-delà de 5 s de temps réel
@@ -47,26 +48,27 @@ test("time guard (fiche 147): the book stops at 2 108 333 on the first turn of a
 	assert.equal(timeGuardCeiling(), Number.POSITIVE_INFINITY)
 })
 
-// Demande de l'éleveur (3 décembre) : quand la garde coupe, un message clair en rouge (contexte ERROR, toujours écrit) ; une ligne par
-// recherche et par exécution ; hors jeu, rien.
-test("time guard (fiche 147): a cut by the guard writes one clear red line per search and per execution", () => {
+// Demande de l'éleveur (3 décembre) : « quand on coupe, un message clair en rouge, quelle que soit la raison de la coupe ». Chaque coupure écrit
+// une ligne en clair (`COUPURE [origine] : raison — opérations, garde de temps si elle limitait ; détail`), puis la ligne technique `SEARCH CUT`
+// que lisent le banc et l'analyse ; une coupure du jeu (module rechargé après un tour coupé) écrit aussi une ligne rouge en clair.
+test("cut log: every cut writes a clear line, with the time guard when it was the limit, then the technical SEARCH CUT line", () => {
 	openTimeGuard(0)
 	openTimeGuard(0)
-	const lines = withSystem({ operations: 2750000, maxOperations: 20000000 }, () => captureLines(() => {
-		logTimeGuardCut("le livre", "coupé pendant le niveau 2 sur 3 (4 parents complets)")
-		logTimeGuardCut("le livre", "encore")
-		logTimeGuardCut("la carte de danger", "40 cases lues sur 113")
-	}))
-	const red = lines.filter((line) => line.includes("GARDE DE TEMPS"))
-	assert.equal(red.length, 2, lines.join("\n"))
-	assert.match(red[0], /GARDE DE TEMPS : le livre s'arrête à 2 750 000 opérations sur 20 000 000 permises \(garde de 3 000 000 par tour pour rester sous les 5 s du jeu\) ; coupé pendant le niveau 2 sur 3/)
-	assert.match(red[1], /la carte de danger s'arrête .* ; 40 cases lues sur 113/)
-	// Exécution suivante : la recherche coupée est signalée de nouveau.
-	openTimeGuard(0)
-	const again = withSystem({ operations: 2750000, maxOperations: 20000000 }, () => captureLines(() => logTimeGuardCut("le livre", "")))
-	assert.equal(again.filter((line) => line.includes("GARDE DE TEMPS : le livre")).length, 1)
-	// Hors jeu : aucune ligne.
-	assert.deepEqual(captureLines(() => logTimeGuardCut("le livre", "")).filter((line) => line.includes("GARDE DE TEMPS")), [])
+	const guarded = withSystem({ operations: 2750000, maxOperations: 20000000 }, () => captureLines(() =>
+		logSearchCut("livre", "operations reserve (time guard)", "ops=2750000/20000000 profondeur=2 niveau_atteint=1")))
+	assert.equal(guarded.length, 2, guarded.join("\n"))
+	assert.match(guarded[0], /^COUPURE \[livre\] : garde de temps atteinte — 2 750 000 opérations utilisées sur 20 000 000 permises, limitées à 3 000 000 par la garde de temps \(pour rester sous les 5 s par tour du jeu\) ; ops=/)
+	assert.match(guarded[1], /^SEARCH CUT \[livre\] cause=operations reserve \(time guard\) ops=2750000\/20000000/)
+	// Maximum sous la garde (1 M) : la garde ne limite pas, la ligne ne la cite pas.
+	const plain = withSystem({ operations: 900000, maxOperations: 1000000 }, () => captureLines(() =>
+		logSearchCut("carte de danger", "operations ceiling", "paires=10/20")))
+	assert.match(plain[0], /^COUPURE \[carte de danger\] : plafond d'opérations de cette recherche atteint — 900 000 opérations utilisées sur 1 000 000 permises ; paires=10\/20$/)
+	// Borne de volume (pas d'opérations) : raison en clair, sans note de garde.
+	const bound = withSystem({ operations: 100, maxOperations: 20000000 }, () => captureLines(() =>
+		logSearchCut("plan B", "candidate bound (300)", "repli=candidats retenus seuls")))
+	assert.match(bound[0], /^COUPURE \[plan B\] : trop de candidats — 100 opérations utilisées sur 20 000 000 permises ; repli=candidats retenus seuls$/)
+	// Cause inconnue : gardée telle quelle.
+	assert.match(withSystem({ operations: 1, maxOperations: 2 }, () => captureLines(() => logSearchCut("x", "something new", "")))[0], /^COUPURE \[x\] : something new/)
 })
 
 test("time guard (fiche 147): a cut by the guard names it, a cut by the maximum keeps its cause", () => {
@@ -88,9 +90,13 @@ test("time guard (fiche 147): a module reloaded after turn 1 writes one [Guard] 
 	assert.deepEqual(lines.filter((line) => line.startsWith("[Guard]")), [
 		"[Guard] context reloaded at turn 7: an earlier execution was cut (too_much_ops) or the module rebuilt; guard 2300000"
 	])
+	// Coupure par le jeu, en clair et en rouge (demande de l'éleveur, 3 décembre) : une ligne, au tour du rechargement seulement.
+	const red = lines.filter((line) => line.startsWith("COUPURE [jeu]"))
+	assert.equal(red.length, 1, lines.join("\n"))
+	assert.match(red[0], /a dépassé les 5 s du jeu \(too_much_ops, tour perdu\).*module rechargé au tour 7\. Au 3e dépassement du combat, le jeu neutralise l'IA\./)
 	const fresh = await import(`../dist/Classes/Plannification/ExecutionBudget.js?fresh=${Date.now()}`)
 	const first = withSystem({ operations: 0, maxOperations: 20000000 }, () => captureLines(() => fresh.openTurnGuard(0, 1)))
-	assert.deepEqual(first.filter((line) => line.startsWith("[Guard]")), [])
+	assert.deepEqual(first.filter((line) => line.startsWith("[Guard]") || line.startsWith("COUPURE")), [])
 })
 
 // Combat 55238171 (J9, `de569fe`, GrosPoivreau, maximum 20 M, contre Aleksix) : tours 1 à 3 coupés par le moteur (6,3 M d'opérations par tour

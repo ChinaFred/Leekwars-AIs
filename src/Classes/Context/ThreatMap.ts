@@ -1,7 +1,7 @@
 // @version:5.8
-// file version: 56
+// file version: 55
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
-import { logTimeGuardCut, timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
+import { timeGuardCeiling } from "../Plannification/ExecutionBudget.js"
 import { cutOperations, logSearchCut } from "../../Toolbox/Logger.js"
 import { ReachableCells } from "./ReachableCells.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
@@ -125,10 +125,6 @@ export function buildThreatMap(
 
 	if (truncated) {
 		logSearchCut(label, cause, `${cutOperations()} paires=${budget.pairs}/${budget.max} cases=${byKey.size}/${myReachable.size}`)
-		// Plafond venu de la garde de temps (fiche 147) et non du maximum : message rouge en clair.
-		if (cause === "operations ceiling" && timeGuardCeiling(OPS_BUDGET.THREAT_MAP) <= ceiling) {
-			logTimeGuardCut("la carte de danger", `${byKey.size} cases lues sur ${myReachable.size}`)
-		}
 	}
 	// Capacité par distance de chaque ennemi (`reachOf`), bâtie à la première demande du livre ; la carte ne la lit pas.
 	const reaches = new Map<number, EnemyReach | null>()

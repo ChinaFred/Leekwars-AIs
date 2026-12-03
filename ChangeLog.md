@@ -4,7 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
-- 2026-12-03 — Journal : une recherche arrêtée par la garde de temps écrit une ligne rouge en clair, « GARDE DE TEMPS : le livre s'arrête à N opérations sur M permises… » (livre, carte).
+- 2026-12-03 — Journal : toute coupure écrit une ligne rouge en clair, « COUPURE [livre] : raison — N opérations sur M permises… » ; un tour coupé par le jeu (5 s) aussi.
 - 2026-12-03 — Garde de temps (147) : 3 M d'opérations par tour (2,3 M au 1er d'un contexte), loin des 5 s du moteur ; lignes `[Guard]` ; GrosPoivreau J9 : profondeur 3 de 78 % à 24 % des tours.
 - 2026-12-03 — Visée de zone (`BookAim.ts`) : coordonnées, cases et zones lues une fois par faisceau ; GrosPoivreau J9 : appels au jeu −24 % par opération, opérations −2,5 %, 0 tour changé (147).
 - 2026-12-03 — Psykedeleek, passion de l'armure : protection d'un allié au poids 2 (avant 0,5) et ×1,5 sur le chef élu (`leaderGuardFactor`) ; autres IA inchangées.

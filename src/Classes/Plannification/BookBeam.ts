@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 104
+// file version: 103
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
-import { logGuard, logTimeGuardCut, timeGuardCeiling } from "./ExecutionBudget.js"
+import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
 import { FIGHT_ONGOING, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, summonValue } from "./BookSummonValue.js"
 import {
 	BEAM_DEPTH, BEAM_WIDTH, type BeamEnv, type BeamLevel, type BeamMeter, type BeamNode, type BeamResult, FLEE_NO_SHOT_WEIGHT, NODE_COST_MARGIN,
@@ -222,7 +222,6 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (env.budget.remainingOps() < Math.max(1, nodeOps * NODE_COST_MARGIN)) {
 				skipped = `level ${k + 1}: remaining ops ${Math.round(env.budget.remainingOps())} < ${Math.round(nodeOps * NODE_COST_MARGIN)}`
 				logSearchCut("livre", "remaining ops < node cost", `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-				if (env.budget.limitedByTimeGuard()) logTimeGuardCut("le livre", `niveau ${k + 1} non ouvert, profondeur atteinte ${reached} sur ${depth}`)
 				break
 			}
 		}
@@ -269,7 +268,6 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			levels.push(levelOf(complete + 1, startOps, startMeter, true))
 			logGuard(() => `[Guard] level ${k + 1} cut at ${env.budget.ops()} ops`)
 			logSearchCut("livre", cut, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-			if (env.budget.limitedByTimeGuard()) logTimeGuardCut("le livre", `coupé pendant le niveau ${k + 1} sur ${depth} (${complete} parents complets)`)
 			// Tour 1 coupé : les étapes déjà produites sont complètes, on garde les meilleures. Pas de `nextState` : il jouerait le tour de mes
 			// bulbes et compterait du budget (donc lèverait `BookCut` hors du `try`) ; la boucle s'arrête, l'état suivant ne sert pas, et la
 			// part des bulbes est omise pour toutes les étapes. Coupé pendant leur état suivant (`childOf`, fiche 135) : pénalité et sélection
@@ -289,7 +287,6 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		levels.push(levelOf(complete, startOps, startMeter, false))
 		logGuard(() => `[Guard] level ${k + 1} at ${env.budget.ops()} ops`)
 		if (stopped) logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
-		if (stopped && env.budget.limitedByTimeGuard()) logTimeGuardCut("le livre", `niveau ${k + 1} réduit à ${complete} parents sur ${beam.length}`)
 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
 		if (next.length === 0 || (stopped && complete < 2)) break
 		beam = selectNodes(next, width)
