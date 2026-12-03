@@ -5,7 +5,7 @@ couloir: FSC
 priorite: P1
 moteur: opus
 reflexion: xhigh
-taille: S
+taille: M
 depend_de: [113, 116, 142, 147]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
@@ -27,6 +27,18 @@ etat: a-faire
 
 Avant de commencer : lire `refactoring/CONTRAT.md`. Fiche écrite par l'orchestrateur le 3 décembre 2026 sur l'analyse de J9.2 (agent
 `stratege`, faille F1), à la demande de l'éleveur (question 30), sans relecture contre le code par un tiers : relire chaque emplacement cité.
+
+## Décision de l'éleveur (3 décembre 2026, question 31 : « b puis c »)
+
+Première passe de l'agent (branche `refactoring/148-soin-ennemi-deja-du`, règle non commitée, patch dans le scratchpad `f148/`) : la règle de
+l'étape 2 telle qu'écrite fait perdre la mise à mort de la fiche 113 (a) (148,8 contre 90 : une mise à mort n'est pas créditée du soin qu'elle
+empêche), fait attendre au tour 1 au cas central 55324908 T21 (tir 44,4 sous un danger de 109,9 remplacé par « rien »), et remplace des tirs par
+des boosts au banc de J9 (13 → 33). **Décision : voie (b)** : chaque enchaînement paie, à chaque phase adverse, les PV que chaque ennemi
+survivant regagne (son soin attendu, celui de ses bulbes, sa vitalité ; plafonnés à ses PV manquants comme aujourd'hui), au poids `attack` du
+tour de cette phase ; les PV regagnés ne sont plus retirés des tirs suivants (`regained`) : un tir vaut ses dégâts. Attendre paie donc autant
+que tirer, et une mise à mort évite tout le soin qui aurait suivi. **Puis (c)** : l'approche d'un soigneur quand aucun tir n'est possible
+(104 des 161 tours de J9.2 sans dégât contre un soigneur blessé) est confiée au stratège, pour une fiche à part. L'étape 2 ci-dessous est
+remplacée par cette décision ; les étapes 3 à 5 restent.
 
 ## Ce qui est établi
 
