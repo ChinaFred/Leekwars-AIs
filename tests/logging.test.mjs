@@ -549,7 +549,7 @@ test("turn() with the fight's journal spent: only chosen, Guard, History, TURN E
 		}
 		assert.equal(logger.journalState().share, 250000)
 		assert.deepEqual(lines, baseline.lines.filter(kept))
-		assert.deepEqual(lines, ["[Guard] search at 10 ops, guard ceiling 3000000", "[Guard] level 1 at 10 ops", "[Book] chosen",
+		assert.deepEqual(lines, ["[Guard] search at 10 ops, guard ceiling 4000000", "[Guard] level 1 at 10 ops", "[Book] chosen",
 			"[History] TN TP 4/10 MP 0/3 dealt 22 taken 0 passive N | machine_gun:1:22",
 			"=== KASSBI BOOK TURN END ===\n", "Operations: 10/100 (10.0%)"])
 		assert.deepEqual(actions, baseline.actions)

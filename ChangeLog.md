@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Garde de temps montée de 3 M à 4 M d'opérations par tour (2,3 M au premier), décision de l'éleveur : 3,4 s au pire rythme de J9 ; profondeur 3 : GrosPoivreau 24 -> 35 %.
 - 2026-12-03 — Journal : toute coupure écrit une ligne rouge en clair, « COUPURE [livre] : raison — N opérations sur M permises… » ; un tour coupé par le jeu (5 s) aussi.
 - 2026-12-03 — Garde de temps (147) : 3 M d'opérations par tour (2,3 M au 1er d'un contexte), loin des 5 s du moteur ; lignes `[Guard]` ; GrosPoivreau J9 : profondeur 3 de 78 % à 24 % des tours.
 - 2026-12-03 — Visée de zone (`BookAim.ts`) : coordonnées, cases et zones lues une fois par faisceau ; GrosPoivreau J9 : appels au jeu −24 % par opération, opérations −2,5 %, 0 tour changé (147).
@@ -128,7 +129,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : un tour 1 coupé par le budget garde son plan même avec un bulbe vivant (plus d'exception, plus de repli) ; défaut latent, aucun cas archivé.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
 - 2026-11-30 — Journal : coût de l'observation (`[Observe] ops`), du tour de bulbe (`[Bulb] … ops`) et reste non ventilé du faisceau (`rest`) ; aucun changement de décision.
-- 2026-11-29 — Bulbes : soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4) au lieu de kamikazes ; profil unique `BULB_WEIGHTS`.
+- 2026-11-29 — Bulbes : invoqués jusqu'à la limite du jeu (8 vivants, au lieu de 3) ; soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4), profil `BULB_WEIGHTS`.
 - 2026-11-29 — Livre : l'invocation vaut une moyenne par tour × durée utile (3,1 tours), sans simuler le bulbe ; sa protéine couvre 2 tours (avant 1) ; invoquer perd plus souvent face aux tirs.
 - 2026-11-29 — Livre, cible désignée : tous les ennemis restent simulés ; la tuer n'est plus une fausse victoire (danger nul, plus de tour simulé) ; ciblage libre une fois morte.
 - 2026-11-29 — Équipe : la recherche du chef réserve des ops aux plans d'allié (amorce 0,20, puis coût mesuré, au plus 0,475) ; avant : jusqu'à 95 % pour lui seul, l'allié sans plan.
@@ -139,7 +140,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Poireautecteur soigneur : soin perso et allié pesés 2 (avant 0,5 comme Kassbi), le reste inchangé ; effet seul quand il planifie lui-même.
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
-- 2026-11-29 — Bulbes : invocation jusqu'à la limite du jeu `Fight.SUMMON_LIMIT` (8 invocations vivantes par équipe, repli 8) au lieu de notre borne de 3.
 - 2026-11-29 — Équipe : canal limité à `Network` et `Message.Type.CUSTOM` ; Livre : booster un poireau allié devient une option du plan (`allyBoost` : Kassbi 0,5, bulbes 1).
 - 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %, livre 75 % / 70 % en duel) ; réserve d'exécution 1 % + 2 segments (avant 3 %).

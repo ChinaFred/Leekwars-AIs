@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 
 /**
  * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_COLD` (des nombres d'opérations). Politiques, pas des
@@ -56,11 +56,12 @@ export const OPS_BUDGET = {
 	 * module rechargé), l'IA est neutralisée au 3e dépassement ; le compteur d'opérations ne suit pas le temps. Mesure de J9 (`de569fe`,
 	 * opérations à la coupure = `data.ops` − lignes `Operations:`) : hors premier tour d'un contexte, la plus basse coupure est le tour 11 de
 	 * 55262043, entre 5,9 M et 8,4 M (déduit : sa somme avec le tour 1 vaut 12,1 M, chacun borné par son coût complet rejoué), soit au pire
-	 * 0,85 µs par opération ; ailleurs 12,7 M à 13,6 M (0,37 à 0,39 µs). 3 M : 2,55 s à ce pire rythme, la moitié des 5 s. Effet : 74 % des
-	 * tours de GrosPoivreau (20 M) et 49 % de ceux de Kassbi (7 M) de J9 dépassaient 3 M ; leur recherche s'arrête plus tôt (moins profond).
+	 * 0,85 µs par opération ; ailleurs 12,7 M à 13,6 M (0,37 à 0,39 µs). 3 M → 4 M (décision de l'éleveur, 3 décembre, question 29 : « déploie
+	 * avec 4 M ») : 3,4 s à ce pire rythme, sous les 5 s ; aucune coupure de J9 sous 4,7 M. Au rejeu modélisé de J9, la profondeur 3 passe de 24 %
+	 * à 35 % des tours de GrosPoivreau (20 M) et de 47 % à 61 % de ceux de Kassbi (7 M) ; les lignes rouges `COUPURE` diront si la marge suffit.
 	 * Borne de budget, pas une règle tactique.
 	 */
-	TIME_GUARD: 3000000,
+	TIME_GUARD: 4000000,
 	/**
 	 * Garde du premier tour d'un contexte (tour 1, ou tour qui recharge le module après une coupure) : code froid. Mesure de J9 : 55223142
 	 * tour 1 coupé à 4,68 M (1,07 µs par opération), Kassbi 55265644 tour 1 à 5,12 M (0,98 µs). 2,3 M : 2,46 s au pire rythme.
