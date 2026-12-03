@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, type CareStats, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -95,7 +95,7 @@ export function guardValueOf(
 		value = guardCredit({ chip, care, ...relaunch }, facts, danger, stats, env.objective, isAllySummon(env.me))
 		memo.values.set(key, value)
 	}
-	return value
+	return value * (ally.guardFactor ?? 1)
 }
 
 /** Variante sans boost : statistiques du tour réel d'une protection notée avant le choix des boosts (`allyAidsOf`, `careStatsOf`). */

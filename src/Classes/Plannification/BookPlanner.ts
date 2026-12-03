@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 93
+// file version: 94
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -94,6 +94,8 @@ export interface BookOptions {
 	 * profil permet le soin) ou un boost (`BeamEnv.allies`) ; le score le compare aux tirs et à mon propre soin. Absent : aucun.
 	 */
 	readonly allies?: readonly Entity[]
+	/** Chef élu de l'équipe (`TeamRoles.electLeader`) : sa protection vaut `LeekProfile.leaderGuardFactor` fois (`alliesOf`). Absent : aucun. */
+	readonly leaderId?: number | null
 	/**
 	 * Zone atteignable d'un allié calculée à l'observation de ce tour (`EnemyMemory.getReachable`, ses PM du prochain tour) : un poireau allié de
 	 * `allies` qui a une puce de soin pur me soigne depuis elle après mes tours simulés (fiche 136, `BeamEnv.allyHealers`). Absent : aucun.
@@ -539,7 +541,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	// Poireaux alliés, avec ce qu'une protection lit d'eux si une de mes puces les protège (fiche 146).
-	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, enemies)
+	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, enemies,
+		options.leaderId == null ? undefined : { id: options.leaderId, factor: profile.leaderGuardFactor })
 	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141), les bulbes de mon camp mes protections (fiche 146) : cibles des
 	// soutiens du tour 1 avec les poireaux alliés.
 	const bulbTargets = bulbAidTargets(me, catalog, objective, enemies, rootBulbs)

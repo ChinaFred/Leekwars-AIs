@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -225,6 +225,8 @@ export interface AllyTarget {
 	readonly missing: number
 	readonly guard?: GuardFacts
 	readonly guardOnly?: true
+	/** Facteur de la valeur d'une protection lancée sur lui (le chef élu d'un profil qui le favorise, `LeekProfile.leaderGuardFactor`) ; absent : 1. */
+	readonly guardFactor?: number
 }
 
 /**
