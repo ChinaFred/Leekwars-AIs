@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { OPS_BUDGET } from "../../Toolbox/Budgets.js"
 import { isBulbTurnLogging, log, LOG_CONTEXT } from "../../Toolbox/Logger.js"
 
@@ -52,6 +52,8 @@ export function bookSearchCap(): number {
 let executions = 0
 let guardStart = 0
 let guardOps: number = Number.POSITIVE_INFINITY
+/** Recherches déjà signalées en rouge dans l'exécution en cours (`logTimeGuardCut`) : une ligne par recherche et par exécution. */
+let reported: string[] = []
 
 /**
  * Ouvre la garde d'une exécution : tour d'un poireau (`start` 0 : le moteur remet son compteur à zéro), tour d'un bulbe (`start` : son
@@ -61,6 +63,7 @@ export function openTimeGuard(start: number): number {
 	const rank = executions++
 	guardStart = Number.isFinite(start) && start > 0 ? start : 0
 	guardOps = rank === 0 ? OPS_BUDGET.TIME_GUARD_COLD : OPS_BUDGET.TIME_GUARD
+	reported = []
 	return rank
 }
 
@@ -80,6 +83,26 @@ export function timeGuardCeiling(share = 1): number {
 export function timeGuardBookCap(): number {
 	const ceiling = timeGuardCeiling(1)
 	return Number.isFinite(ceiling) ? ceiling - Math.max(OPS_BUDGET.BOOK_END_MARGIN, guardOps * OPS_BUDGET.BOOK_END_SHARE) : ceiling
+}
+
+/** Nombre d'opérations lisible par l'éleveur : milliers séparés par une espace (2 750 000). */
+function readableOps(ops: number): string {
+	return String(Math.round(ops)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+}
+
+/**
+ * Message rouge d'une recherche arrêtée par la garde de temps (fiche 147 ; demande de l'éleveur, 3 décembre : « quand on coupe, un message clair
+ * en rouge dans le log »), écrit dans le contexte `ERROR`, donc toujours, au tour d'un poireau comme d'un bulbe : la recherche `search` (« le
+ * livre », « la carte de danger ») s'est arrêtée à N opérations alors que le poireau en avait M, pour rester sous la limite de 5 s par tour du
+ * jeu ; `detail` dit où (niveau, profondeur atteinte, cases lues). Une ligne par recherche et par exécution ; hors jeu, rien.
+ */
+export function logTimeGuardCut(search: string, detail: string): void {
+	if (typeof System === "undefined" || !Number.isFinite(guardOps) || reported.includes(search)) return
+	reported.push(search)
+	const ops = System.operations
+	const maximum = System.maxOperations
+	log(() => `GARDE DE TEMPS : ${search} s'arrête à ${readableOps(ops)} opérations sur ${readableOps(maximum)} permises (garde de ${readableOps(guardOps)} ` +
+		`par tour pour rester sous les 5 s du jeu)${detail ? ` ; ${detail}` : ""}`, LOG_CONTEXT.ERROR)
 }
 
 /**

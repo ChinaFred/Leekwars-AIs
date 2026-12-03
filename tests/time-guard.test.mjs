@@ -10,7 +10,7 @@ import { instrumentBuild } from "../scripts/bench/instrument.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 import { captureLines } from "./helpers/turn-world.mjs"
 import { BookBudget } from "../dist/Classes/Plannification/BookBudget.js"
-import { openTimeGuard, timeGuardCeiling } from "../dist/Classes/Plannification/ExecutionBudget.js"
+import { logTimeGuardCut, openTimeGuard, timeGuardCeiling } from "../dist/Classes/Plannification/ExecutionBudget.js"
 import { OPS_BUDGET } from "../dist/Toolbox/Budgets.js"
 
 // Fiche 147 : garde de temps par tour. Le moteur coupe une exécution (tour d'un poireau, tour d'un bulbe) au-delà de 5 s de temps réel
@@ -45,6 +45,28 @@ test("time guard (fiche 147): the book stops at 2 108 333 on the first turn of a
 	assert.equal(bookLimit(7000000, 1200000), 1200000 + 2750000)
 	// Hors jeu (tests, banc de décisions) : aucune garde.
 	assert.equal(timeGuardCeiling(), Number.POSITIVE_INFINITY)
+})
+
+// Demande de l'éleveur (3 décembre) : quand la garde coupe, un message clair en rouge (contexte ERROR, toujours écrit) ; une ligne par
+// recherche et par exécution ; hors jeu, rien.
+test("time guard (fiche 147): a cut by the guard writes one clear red line per search and per execution", () => {
+	openTimeGuard(0)
+	openTimeGuard(0)
+	const lines = withSystem({ operations: 2750000, maxOperations: 20000000 }, () => captureLines(() => {
+		logTimeGuardCut("le livre", "coupé pendant le niveau 2 sur 3 (4 parents complets)")
+		logTimeGuardCut("le livre", "encore")
+		logTimeGuardCut("la carte de danger", "40 cases lues sur 113")
+	}))
+	const red = lines.filter((line) => line.includes("GARDE DE TEMPS"))
+	assert.equal(red.length, 2, lines.join("\n"))
+	assert.match(red[0], /GARDE DE TEMPS : le livre s'arrête à 2 750 000 opérations sur 20 000 000 permises \(garde de 3 000 000 par tour pour rester sous les 5 s du jeu\) ; coupé pendant le niveau 2 sur 3/)
+	assert.match(red[1], /la carte de danger s'arrête .* ; 40 cases lues sur 113/)
+	// Exécution suivante : la recherche coupée est signalée de nouveau.
+	openTimeGuard(0)
+	const again = withSystem({ operations: 2750000, maxOperations: 20000000 }, () => captureLines(() => logTimeGuardCut("le livre", "")))
+	assert.equal(again.filter((line) => line.includes("GARDE DE TEMPS : le livre")).length, 1)
+	// Hors jeu : aucune ligne.
+	assert.deepEqual(captureLines(() => logTimeGuardCut("le livre", "")).filter((line) => line.includes("GARDE DE TEMPS")), [])
 })
 
 test("time guard (fiche 147): a cut by the guard names it, a cut by the maximum keeps its cause", () => {

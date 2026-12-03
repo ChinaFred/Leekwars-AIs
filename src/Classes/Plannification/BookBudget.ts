@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { bookSearchCap, timeGuardBookCap } from "./ExecutionBudget.js"
 
 /**
@@ -72,6 +72,9 @@ export class BookBudget {
 				: this.timeGuarded ? "operations reserve (time guard)" : "operations reserve (global cap)")
 		}
 	}
+
+	/** Vrai si la limite du livre est la garde de temps (fiche 147) et non le maximum du poireau ni la part du livre : message rouge. */
+	limitedByTimeGuard(): boolean { return this.timeGuarded && this.limit === this.capOps }
 
 	/** `System.operations` (0 hors jeu) : pour mesurer une phase par différence. */
 	ops(): number { return typeof System === "undefined" ? 0 : System.operations }

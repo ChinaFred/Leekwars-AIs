@@ -87,6 +87,7 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
 - `SEARCH CUT [origine] cause=... ops=...` (en rouge) : une recherche a été coupée par un plafond. Une ligne par coupure (origines et causes : `docs/strategies.md`, « Journalisation »).
 - Garde de temps (fiche 147, contexte `operations`, `essential` au tour d'un poireau, rien au tour d'un bulbe) : `[Guard] search at <n> ops, guard ceiling <c>` au début du faisceau, `[Guard] level <k> at <n> ops` après chaque niveau (`cut at` s'il est coupé) ; un tour coupé par le moteur n'écrit pas `[Book] ops`, la dernière de ces lignes situe la coupure.
   `[Guard] context reloaded at turn <t>: …; guard <g>` : première exécution d'un module rechargé après le tour 1 (tour ou tour de bulbe coupé, module reconstruit) ; elle a la garde du code froid.
+  Recherche arrêtée par la garde (et non par le maximum du poireau) : ligne rouge `GARDE DE TEMPS : <le livre|la carte de danger> s'arrête à N opérations sur M permises (garde de G par tour pour rester sous les 5 s du jeu) ; <où>` (`logTimeGuardCut`, contexte `ERROR`, une par recherche et par exécution, bulbes compris).
 - `[Team] message from #<auteur> type <type>: <paramètres JSON>` (contexte `team_message`, vert foncé) : au tour d'un poireau suiveur
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien

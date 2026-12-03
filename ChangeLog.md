@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-03 — Journal : une recherche arrêtée par la garde de temps écrit une ligne rouge en clair, « GARDE DE TEMPS : le livre s'arrête à N opérations sur M permises… » (livre, carte).
 - 2026-12-03 — Garde de temps (147) : 3 M d'opérations par tour (2,3 M au 1er d'un contexte), loin des 5 s du moteur ; lignes `[Guard]` ; GrosPoivreau J9 : profondeur 3 de 78 % à 24 % des tours.
 - 2026-12-03 — Visée de zone (`BookAim.ts`) : coordonnées, cases et zones lues une fois par faisceau ; GrosPoivreau J9 : appels au jeu −24 % par opération, opérations −2,5 %, 0 tour changé (147).
 - 2026-12-03 — Psykedeleek, passion de l'armure : protection d'un allié au poids 2 (avant 0,5) et ×1,5 sur le chef élu (`leaderGuardFactor`) ; autres IA inchangées.
@@ -146,8 +147,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Plans d'alliés : plafond propre à 95 % des ops (avant : carte coupée à 60 % dès le 2e allié) et PT/PM `maxTP`/`maxMP` (avant : plan à 0 PT après invocation).
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).
-- 2026-11-29 — Équipe : en fin de tour, le chef calcule le plan complet de ses bulbes ; le bulbe l'exécute s'il vaut encore, sinon il cherche lui-même.
-- 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre avec un profil kamikaze) ; leur soin passe par le plan, fin de `TeamHeal.ts`.
+- 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre) ; le chef calcule leur plan complet en fin de tour, le bulbe l'exécute s'il vaut encore, sinon il cherche.
 - 2026-11-29 — Livre : poids de survie (× pénalité d'un tour mortel) ; un tour mortel n'est jamais choisi s'il existe un autre plan, quels que soient les poids.
 - 2026-11-29 — Profil : l'IA se configure par des poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès) ; fin de l'agressivité du livre.
 - 2026-11-29 — Livre : soigner un poireau allié devient une option du plan, notée par le score (poids du soin), sans seuil ; fin de la règle d'urgence à 50 %.
