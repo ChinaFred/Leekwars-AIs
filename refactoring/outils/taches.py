@@ -978,3 +978,7 @@ _fiche("144")["etat"] = "fait sauf mon grappin (attraction lancée par moi : que
 # ---------------------------------------------------------------- 145 et 146 intégrées : J9 complet
 _fiche("145")["etat"] = "fait sauf KILL, NOVA_DAMAGE et soin critique de l'ennemi (question de l'agent)"
 _fiche("146")["etat"] = "fait"
+# ---------------------------------------------------------------- Question 28 : garde de temps par tour (F2 de J9)
+_apres("146", id="147", slug="garde-de-temps-par-tour", couloir="FSC", prio="P0", moteur="opus", effort="xhigh", taille="M",
+	titre="Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations",
+	par="Non : part de l'état déployé.", dep=["135", "146"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
