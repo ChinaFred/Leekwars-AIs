@@ -1347,5 +1347,43 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "d4edf84",
+  "account": "Kassbi",
+  "published_at": 1796316702,
+  "published_at_iso": "2026-12-03T16:51:42Z",
+  "commit": "d4edf84e4cc02cafcae2a59f261ad6978324d41d",
+  "committed_at": 1796316608,
+  "subject": "fix(budget): garde de temps à 4 M, version J9.2",
+  "message": "fix(budget): garde de temps à 4 M, version J9.2\n\nPourquoi : décision de l'éleveur (question 29 : « Oui déploie avec 4 M »). Ce commit, le dernier à toucher src/, décrit tout le delta\ndepuis la publication en ligne (8cac5dc, garde de temps à 3 M).\nVersion: La recherche va plus loin (garde de temps à 4 millions d'opérations par tour), et toute coupure s'écrit en rouge et en clair dans le journal.\nStratégie: depuis 8cac5dc : garde de temps OPS_BUDGET.TIME_GUARD 3 M -> 4 M par exécution (premier tour d'un contexte : 2,3 M inchangé) : livre à 3 666 667, carte de danger à 2,4 M ; 3,4 s au pire rythme mesuré en J9 (0,85 µs/op), aucune coupure de J9 sous 4,7 M ; rejeu modélisé de J9 : profondeur 3 GrosPoivreau 24 % -> 35 % des tours, Kassbi 47 % -> 61 %. Journal : toute coupure écrit une ligne rouge en clair « COUPURE [origine] : raison — N opérations utilisées sur M permises[, limitées à G par la garde de temps] ; détail » avant la ligne technique SEARCH CUT ; un tour coupé par le jeu (5 s) : « COUPURE [jeu] : … » au tour suivant.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; tests/time-guard.test.mjs (TIME_GUARD = 4 M : échoue à 3 M ; plafonds du livre à 7 M et 20 M, carte à 2,4 M) ; transpilation comme sur le site et liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "d4edf84",
+  "account": "Kassbinette",
+  "published_at": 1796316726,
+  "published_at_iso": "2026-12-03T16:52:06Z",
+  "commit": "d4edf84e4cc02cafcae2a59f261ad6978324d41d",
+  "committed_at": 1796316608,
+  "subject": "fix(budget): garde de temps à 4 M, version J9.2",
+  "message": "fix(budget): garde de temps à 4 M, version J9.2\n\nPourquoi : décision de l'éleveur (question 29 : « Oui déploie avec 4 M »). Ce commit, le dernier à toucher src/, décrit tout le delta\ndepuis la publication en ligne (8cac5dc, garde de temps à 3 M).\nVersion: La recherche va plus loin (garde de temps à 4 millions d'opérations par tour), et toute coupure s'écrit en rouge et en clair dans le journal.\nStratégie: depuis 8cac5dc : garde de temps OPS_BUDGET.TIME_GUARD 3 M -> 4 M par exécution (premier tour d'un contexte : 2,3 M inchangé) : livre à 3 666 667, carte de danger à 2,4 M ; 3,4 s au pire rythme mesuré en J9 (0,85 µs/op), aucune coupure de J9 sous 4,7 M ; rejeu modélisé de J9 : profondeur 3 GrosPoivreau 24 % -> 35 % des tours, Kassbi 47 % -> 61 %. Journal : toute coupure écrit une ligne rouge en clair « COUPURE [origine] : raison — N opérations utilisées sur M permises[, limitées à G par la garde de temps] ; détail » avant la ligne technique SEARCH CUT ; un tour coupé par le jeu (5 s) : « COUPURE [jeu] : … » au tour suivant.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; tests/time-guard.test.mjs (TIME_GUARD = 4 M : échoue à 3 M ; plafonds du livre à 7 M et 20 M, carte à 2,4 M) ; transpilation comme sur le site et liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
