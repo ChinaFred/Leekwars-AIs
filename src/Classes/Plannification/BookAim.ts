@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { LaserKind } from "../Context/LaserLine.js"
 import { laserKinds } from "../Context/LaserShot.js"
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
@@ -56,10 +56,15 @@ function inZone(offsets: readonly AreaOffset[], dx: number, dy: number): boolean
 	return (dx === 0 && dy === 0) || offsets.some(([x, y]) => x === dx && y === dy)
 }
 
-/** Aucun coffre ni allié vivant dans la zone de `center` (centre compris) ; mon entité (`self`) n'est pas lue ici. */
+/**
+ * Aucun coffre ni allié vivant dans la zone de `center` (centre compris) ; mon entité (`self`) n'est pas lue ici. Coordonnées du centre lues
+ * une fois (fiche 147 : `cell.x` et `cell.y` sont des appels au jeu, facturés à chaque accès).
+ */
 function zoneClear(world: Pick<AimWorld, "cellAt" | "kindOf">, offsets: readonly AreaOffset[], center: Cell): boolean {
+	const cx = center.x
+	const cy = center.y
 	for (let i = -1; i < offsets.length; i++) {
-		const cell = i < 0 ? center : world.cellAt(center.x + offsets[i]![0], center.y + offsets[i]![1])
+		const cell = i < 0 ? center : world.cellAt(cx + offsets[i]![0], cy + offsets[i]![1])
 		const entity = cell?.entity ?? null
 		if (entity === null || !(entity.life > 0)) continue
 		const kind = world.kindOf(entity)
@@ -68,22 +73,72 @@ function zoneClear(world: Pick<AimWorld, "cellAt" | "kindOf">, offsets: readonly
 	return true
 }
 
-/** La cible E est strictement entre S et T = (x, y) sur une même ligne ou colonne (la ligne S → T passe par sa case). */
-function behindTarget(shot: Cell, enemy: Cell, x: number, y: number): boolean {
-	if (shot.x === x) return enemy.x === x && (enemy.y - shot.y) * (enemy.y - y) < 0
-	if (shot.y === y) return enemy.y === y && (enemy.x - shot.x) * (enemy.x - x) < 0
+/** La cible E = (ex, ey) est strictement entre S = (sx, sy) et T = (x, y) sur une même ligne ou colonne (la ligne S → T passe par sa case). */
+function behindTarget(sx: number, sy: number, ex: number, ey: number, x: number, y: number): boolean {
+	if (sx === x) return ex === x && (ey - sy) * (ey - y) < 0
+	if (sy === y) return ey === y && (ex - sx) * (ex - x) < 0
 	return false
 }
 
-/** Somme des facteurs de zone des autres ennemis `others` dans la zone de (x, y), centre compris ; sans appel au jeu. */
-function gainAt(offsets: readonly AreaOffset[], others: readonly Cell[], x: number, y: number): number {
+/** Somme des facteurs de zone des autres ennemis dans la zone de (x, y), centre compris : `xy` = leurs coordonnées à plat (x0, y0, x1…). */
+function gainAt(offsets: readonly AreaOffset[], xy: readonly number[], x: number, y: number): number {
 	let gain = 0
-	for (const other of others) {
-		const dx = other.x - x
-		const dy = other.y - y
+	for (let i = 0; i < xy.length; i += 2) {
+		const dx = xy[i]! - x
+		const dy = xy[i + 1]! - y
 		if (inZone(offsets, dx, dy)) gain += areaFactor(Math.abs(dx) + Math.abs(dy))
 	}
 	return gain
+}
+
+/** Coordonnées à plat (x0, y0, x1, y1…) des cases `cells`, lues une fois. */
+function coordinatesOf(cells: readonly Cell[]): number[] {
+	const xy: number[] = []
+	for (const cell of cells) xy.push(cell.x, cell.y)
+	return xy
+}
+
+/**
+ * Lectures du jeu de la visée, mémoïsées pour la durée du faisceau (fiche 147) : la case de coordonnées (x, y) (`Field.cellFromXY`), la case
+ * visable (non obstacle) et « zone libre » d'une case visée pour une zone (`zoneClear`). Les entités ne bougent pas pendant la recherche :
+ * mêmes réponses, sans nouvel appel. Rejeu des combats de GrosPoivreau de J9 (`de569fe`, échantillon des appelants) : la visée faisait 48 %
+ * des appels au jeu du tour (coordonnées, case, entité de la case), relus pour chaque case de tir.
+ */
+interface AimReads {
+	/** Case visable de coordonnées (x, y) : sur la carte et non obstacle, sinon null. */
+	centerAt(x: number, y: number): Cell | null
+	clear(offsets: readonly AreaOffset[], center: Cell): boolean
+}
+
+function aimReads(world: AimWorld): AimReads {
+	const cells = new Map<number, Cell | null>()
+	const clearByZone = new Map<readonly AreaOffset[], Map<number, boolean>>()
+	const cellAt = (x: number, y: number): Cell | null => {
+		const key = (x + 2048) * 4096 + y + 2048
+		let cell = cells.get(key)
+		if (cell === undefined) cells.set(key, cell = world.cellAt(x, y))
+		return cell
+	}
+	const centers = new Map<number, Cell | null>()
+	const view = { cellAt, kindOf: (entity: Entity) => world.kindOf(entity) }
+	return {
+		centerAt(x, y) {
+			const key = (x + 2048) * 4096 + y + 2048
+			let center = centers.get(key)
+			if (center === undefined) {
+				const cell = cellAt(x, y)
+				centers.set(key, center = cell === null || cell.obstacle ? null : cell)
+			}
+			return center
+		},
+		clear(offsets, center) {
+			let byCenter = clearByZone.get(offsets)
+			if (byCenter === undefined) clearByZone.set(offsets, byCenter = new Map())
+			let clear = byCenter.get(center.id)
+			if (clear === undefined) byCenter.set(center.id, clear = zoneClear(view, offsets, center))
+			return clear
+		}
+	}
 }
 
 /**
@@ -92,11 +147,18 @@ function gainAt(offsets: readonly AreaOffset[], others: readonly Cell[], x: numb
  * une case convient, puis la case de ce niveau la plus riche en autres ennemis. À valeur égale, la première. Null sans case convenable.
  */
 function bestCell(
-	book: CombatBook, world: AimWorld, group: SplashGroup, shot: Cell, enemy: Cell, levels: readonly number[], others: readonly Cell[], spread: boolean
+	book: CombatBook, world: AimWorld, reads: AimReads, group: SplashGroup, shot: Cell, enemy: Cell, levels: readonly number[],
+	others: readonly Cell[], spread: boolean
 ): { index: number; cell: Cell } | null {
 	const direct = book.items[group.of]!
 	const offsets = areaOffsets((direct.ref as Chip).area)
 	const touchesMe = (direct.selfRadius ?? 0) > 0
+	// Coordonnées lues une fois par appel (fiche 147), celles des autres ennemis à la première case qui les compte.
+	const ex = enemy.x
+	const ey = enemy.y
+	const sx = shot.x
+	const sy = shot.y
+	let othersXY: readonly number[] | null = null
 	let best: { index: number; cell: Cell } | null = null
 	let bestValue = 0
 	for (const index of levels) {
@@ -106,21 +168,21 @@ function bestCell(
 			if (Math.abs(dx) + Math.abs(dy) !== level) continue
 			world.tick(1)
 			// Géométrie seule d'abord (sans appel au jeu), puis la case, sa zone, et la ligne de vue en dernier.
-			const x = enemy.x + dx
-			const y = enemy.y + dy
-			const ox = x - shot.x
-			const oy = y - shot.y
+			const x = ex + dx
+			const y = ey + dy
+			const ox = x - sx
+			const oy = y - sy
 			const reach = Math.abs(ox) + Math.abs(oy)
 			if (reach < direct.minRange || reach > direct.maxRange || !isCellInLaunchPattern(direct.launchType, ox, oy)) continue
 			if (touchesMe && inZone(offsets, -ox, -oy)) continue
-			if (direct.needsLos && behindTarget(shot, enemy, x, y)) continue
-			const gain = others.length === 0 ? 0 : gainAt(offsets, others, x, y)
+			if (direct.needsLos && behindTarget(sx, sy, ex, ey, x, y)) continue
+			const gain = others.length === 0 ? 0 : gainAt(offsets, othersXY ??= coordinatesOf(others), x, y)
 			if (spread && !(gain > 0)) continue
 			const value = factor + gain
 			if (best !== null && !(value > bestValue)) continue
-			const center = world.cellAt(x, y)
-			if (center === null || center.obstacle) continue
-			if (!zoneClear(world, offsets, center)) continue
+			const center = reads.centerAt(x, y)
+			if (center === null) continue
+			if (!reads.clear(offsets, center)) continue
 			if (direct.needsLos && !world.lineOfSight(shot, center)) continue
 			best = { index, cell: center }
 			bestValue = value
@@ -145,6 +207,7 @@ export function bookAimer(book: CombatBook, world: AimWorld): {
 	const memo = new Map<number, AimSet>()
 	const cells = new Map<string, Cell | null>()
 	const spreads = new Map<string, AimSet>()
+	const reads = aimReads(world)
 	// Plus grand rayon des zones de puce : un autre ennemi à plus de deux rayons de E n'est dans aucune zone qui touche E.
 	let radius = 0
 	for (const group of book.splashGroups) for (const index of group.levels) radius = Math.max(radius, book.items[index]!.splash!.distance)
@@ -168,7 +231,7 @@ export function bookAimer(book: CombatBook, world: AimWorld): {
 				const found = new Map<number, Cell>()
 				for (const group of book.splashGroups) {
 					if (!triggered(book, group.of, distance, los, shape)) continue
-					const aim = bestCell(book, world, group, shot, enemy, group.levels, NO_CELLS, false)
+					const aim = bestCell(book, world, reads, group, shot, enemy, group.levels, NO_CELLS, false)
 					if (aim !== null) { bits |= 1 << aim.index; found.set(aim.index, aim.cell) }
 				}
 				memo.set(key, set = bits === 0 ? NO_AIM : { bits, cells: found })
@@ -185,7 +248,7 @@ export function bookAimer(book: CombatBook, world: AimWorld): {
 			let cell = cells.get(key)
 			if (cell === undefined) {
 				const group = book.splashGroups.find((entry) => entry.levels.includes(index))
-				cell = group === undefined ? null : bestCell(book, world, group, shot, enemy, [index], close, false)?.cell ?? null
+				cell = group === undefined ? null : bestCell(book, world, reads, group, shot, enemy, [index], close, false)?.cell ?? null
 				cells.set(key, cell)
 			}
 			return cell
@@ -199,7 +262,7 @@ export function bookAimer(book: CombatBook, world: AimWorld): {
 				let bits = 0
 				const found = new Map<number, Cell>()
 				for (const group of book.splashGroups) {
-					const aim = bestCell(book, world, group, shot, enemy, group.levels, close, true)
+					const aim = bestCell(book, world, reads, group, shot, enemy, group.levels, close, true)
 					if (aim !== null) { bits |= 1 << aim.index; found.set(aim.index, aim.cell) }
 				}
 				spreads.set(key, set = bits === 0 ? NO_AIM : { bits, cells: found })

@@ -136,7 +136,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
   (critique espéré avant le bouclier, plancher à 0 pris sur le jet : une table par chance de critique ; par sorte de cible si les cibles d'un item distinguent invocation et poireau, `reachesTarget` ; par mes PV avec un item à dégâts selon mes PV ; par nombre de cibles de la zone d'un item multiplié, `countsOf`). Le
   faisceau la lit au lieu de recalculer les tirs. Une puce de zone qui toucherait le lanceur n'y figure pas aux distances où je serais dans
   sa zone (`selfHitRadius`) ; son **item d'éclaboussure** (`withSplashItems`, cible jusqu'à portée + rayon) n'est lu que si le tir direct est
-  impossible, ou en combo de rechange (fiche 145, `BookAim.ts` ; « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
+  impossible, ou en combo de rechange (fiche 145, `BookAim.ts` : coordonnées, cases et « zone libre » lues une fois par faisceau, fiche 147 ; « Limites connues », « Puces de zone »). Une arme qui pose un **bonus de force sur son lanceur** (`BookItem.self`, lu dans ses effets :
   épée large +40 par tir, cumulable) : son n-ième tir lit la force de ses tirs d'avant, la 2e arme et la suite celle de tous ; les puces,
   lancées avant les tirs, aucune (ordre joué). Un boost de force lit alors la table de l'état boosté, pas un facteur. Un item qui pose une **vulnérabilité** sur la cible (`BookItem.poses`, fiche 125 : shotgun, shuriken) relève les coups qui le suivent : puces qui en posent jouées d'abord, nombres de lancers et ordre exacts (`posingOption`), puis les autres puces et les armes tir par tir.
 
