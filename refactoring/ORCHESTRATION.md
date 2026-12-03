@@ -27,6 +27,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **J6.1 est déployé** : `Master
 | J8 | `00680a7` (puis `e5a40ce` : noms réels AIcoleek et PsyKeDiLeek, autre session, `leek-20261201-2208`) | J7 + 138 (progrès sur une étape qui tire), 139 (le tour joué ne construit que les candidats lus), 314 (zone « soin reçu »), 140 (une zone de tir par ennemi visé) ; IA de GrosPoivreau, Alcoleek, Psykedeleek et leurs récits | **Déployé le 1er décembre** (`leek-20261201-2110`, compte principal et compte supplémentaire) ; banc sur J7 : 5 des 112 états changés ; combats à jouer |
 | J9 | `de569fe` | J8 + 141 (lancer légal et cibles exactes, `ItemReach.ts`), 142 (soins, vie et protections selon le moteur, `ItemCare.ts`), 143 (effets sur la durée), 144 (sauts et grappin ennemis, mon saut), 145 (somme de zone, effets rares), 146 (boucliers et vie sur autrui) | **Déployé le 2 décembre** (`leek-20261202-0739`, deux comptes) ; combats à jouer |
 | J9.1 | `8cac5dc` | J9 + profil de Psykedeleek (`307c08c`, éleveur) + 147 (garde de temps : 3 M d'opérations par exécution, 2,3 M à la 1re d'un contexte ; visée de zone moins coûteuse) | **Déployé le 3 décembre** (`leek-20261203-1634`, deux comptes) ; banc : 0 tour changé à budget égal ; profondeur 3 : GrosPoivreau 78 % → 24 %, Kassbi 76 % → 47 % (modèle) ; combats à jouer |
+| J9.2 | `d4edf84` | J9.1 + garde de temps à 4 M (question 29) + toute coupure en rouge et en clair (`COUPURE [origine] : …`, tour coupé par le jeu : `COUPURE [jeu]`), demandes de l'éleveur | **Déployé le 3 décembre** (`leek-20261203-1651`, deux comptes) ; combats à jouer |
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
   J6 (308, 302 commit 2 ; 116 passe 2 après la question 6) se prépare ensuite, déployé seulement après les combats de J5.2.
@@ -350,6 +351,7 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+29. ~~Garde à 3 M ou 4 M ?~~ **Réponse : « Oui déploie avec 4 M »** (3 décembre) ; demande associée : toute coupure en rouge et en clair.
 28. ~~Garde de temps (F2 de J9) ?~~ **Réponse : « Oui »** (3 décembre) : fiche 147, déployée dès validation.
 27. ~~Déployer J9 ?~~ **Réponse : « Déploie »** (2 décembre).
 25. ~~Fiches de l'audit des effets ?~~ **Réponse : « Oui go »** (1er décembre) : fiches 141 à 145 lancées à la suite (un couloir).
