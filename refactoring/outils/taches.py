@@ -987,3 +987,8 @@ _fiche("147")["etat"] = "fait (déployée, leek-20261203-1634)"
 _apres("147", id="148", slug="soin-ennemi-qui-aurait-eu-lieu", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
 	titre="Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre",
 	par="Non : part de l'état déployé J9.2.", dep=["113", "116", "142", "147"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 32 : soigneur ennemi juste (remplace la 148)
+_fiche("148")["etat"] = "remplacée par la 149 (voies a et b arrêtées au banc)"
+_apres("217", id="149", slug="soigneur-ennemi-juste", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois",
+	par="Non : remplace la 148.", dep=["113", "116", "142", "147"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

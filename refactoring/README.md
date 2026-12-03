@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-89 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+90 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -127,7 +127,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | fait sauf mon grappin (attraction lancée par moi : question de l'agent) |
 | [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | fait sauf KILL, NOVA_DAMAGE et soin critique de l'ennemi (question de l'agent) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
-| [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | à faire |
+| [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 
@@ -150,6 +150,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | fait |
 | [216](216-decoupage-des-gros-fichiers-de-la-carte.md) | Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 215 | M | fait |
 | [217](217-recul-de-l-ennemi-a-mon-approche.md) | L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait | P1 | Opus | `xhigh` | non | 214, 216 | M | fait |
+| [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | à faire |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 

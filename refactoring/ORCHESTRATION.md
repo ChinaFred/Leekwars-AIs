@@ -379,6 +379,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+32. ~~Abandonner (b) pour un soigneur ennemi juste ?~~ **Réponse : « oui »** (3 décembre) : fiche 149 (soin appris par ennemi, recharge en
+    cours, vitalité, paquets ; danger réduit une fois ; ligne de l'éclaireur) ; 148 remplacée ; déploiement autorisé dès validation.
 31. ~~Voie de la fiche 148 (a, b ou c) ?~~ **Réponse : « b puis c »** (3 décembre) : chaque enchaînement paie le soin des survivants à chaque phase ;
     puis analyse de l'approche des soigneurs (stratège). Déploiement autorisé dès validation.
     Résultat (b) : écrite et testée (patch hors dépôt, scratchpad `f148b/voie-b-148.patch`), non commitée : au banc, moins de tirs au tour 1

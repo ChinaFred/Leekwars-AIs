@@ -10,7 +10,7 @@ depend_de: [113, 116, 142, 147]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: remplacée
 ---
 # 148 · Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre
 
