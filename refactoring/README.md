@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-94 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+96 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -129,6 +129,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [150](150-letalite-apprise.md) | Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois | P1 | Opus | `xhigh` | non | 129, 131, 132, 149 | L | fait (déployée : version 1, leek-20261203-2311) |
 | [154](154-groupe-sans-candidat.md) | Un groupe sans candidat ne fait plus planter la recherche du livre | P0 | Opus | `high` | oui | 139, 147 | S | fait (déployée : version 1, leek-20261203-2311) |
 | [151](151-les-sorties-comptent.md) | Les sorties comptent : la case finale du dernier tour simulé vaut aussi la perte attendue de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef | P1 | Opus | `xhigh` | non | 116, 150, 154, 308 | L | à faire |
+| [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | à faire |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 
@@ -175,6 +176,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [146](146-boucliers-et-vie-sur-un-allie.md) | Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent | P1 | Opus | `xhigh` | non | 141, 142, 145 | M | fait |
 | [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | fait |
 | [315](315-cout-de-la-preparation-du-duo.md) | Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique | P1 | Opus | `xhigh` | oui | 128, 136, 140, 147, 308 | M | fait (intégrée, non déployée ; 0 tour changé à budget égal sur la version 1) |
+| [153](153-aides-apprises.md) | Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment | P1 | Opus | `xhigh` | oui | 116, 146, 308, 312 | M | à faire |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 
 ### Couloir REP — repli gelé

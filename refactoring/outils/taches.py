@@ -1019,3 +1019,10 @@ _fiche("315")["etat"] = "fait (intégrée, non déployée ; 0 tour changé à bu
 _apres("154", id="151", slug="les-sorties-comptent", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
 	titre="Les sorties comptent : la case finale du dernier tour simulé vaut aussi la perte attendue de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef",
 	par="Non : part de la version 1 avec la 315.", dep=["116", "150", "154", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 37 : « prends les bonnes décisions et déploie » : 152, 153
+_apres("151", id="152", slug="puces-sans-degats-candidates", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger",
+	par="Oui : en parallèle de la 151.", dep=["118", "143", "150"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("315", id="153", slug="aides-apprises", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment",
+	par="Oui : en parallèle de la 151 et de la 152.", dep=["116", "146", "308", "312"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

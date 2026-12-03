@@ -412,6 +412,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+37. **Délégation de l'éleveur (4 décembre, nuit)** : « OK je jouerai demain prends les bonnes décisions et déploie ». Appliqué ainsi : 151,
+  152 et 153 en parallèle ; chaque fiche intégrée seulement si son banc est bon (tests de non-régression verts, indicateurs mesurés en
+  progrès, coût sous la garde) ; un seul déploiement (« version 2 ») avec la 315 et les fiches retenues, avant ses combats du 4 décembre.
 36. ~~Déployer la 150 seule ou avec la 154 ?~~ **Réponse : « Comme tu recommandés »** (3 décembre) : 150 et 154 ensemble, déployées
   dès que la 154 est validée, sans redemander ; ce sera la « version 1 ». La 315 n'en fait pas partie.
 35. ~~Proposition après analyse de tout ce qui est ouvert ?~~ **Réponse : « Oui vas-y »** (3 décembre) : 154 et 315 lancées en parallèle de
