@@ -121,7 +121,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
   à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et
   invocations ennemies »). Ligne `[Book] summons not targeted`.
 - **Amis sous mes coups de zone** (fiche 128, `BeamEnv.friends`) : si un item de zone du livre peut toucher mon camp, les alliés vivants (poireaux et
-  bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV. Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
+  bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV (chaque bulbe lu une fois par recherche, fiche 315). Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
   soignables s'ils sont blessés, boostables sinon aussi ; au tour 1 seulement. Protections (146) : eux et les bulbes de mon camp (`aidTargets`), PV, boucliers et survie d'un bulbe lus (`guardFactsOf`) si une de mes puces les protège. Soigneurs (fiche 136, `BeamEnv.allyHealers`) : puce de soin pur prête un jour et payable, zone de l'observation ; aucun pour un bulbe.
 - **Cible désignée** (équipe, `Team/TeamOrders.ts`) : elle ne restreint plus le livre d'aucun allié (fiche 302). Un suiveur recopie l'ordre

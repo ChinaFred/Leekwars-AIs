@@ -1012,3 +1012,6 @@ _apres("314", id="315", slug="cout-de-la-preparation-du-duo", couloir="EQP", pri
 	titre="Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique",
 	par="Oui : en parallèle de la 150 et de la 154.", dep=["128", "136", "140", "147", "308"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("150")["etat"] = "fait (intégrée, non déployée : banc présenté à l'éleveur)"
+_fiche("150")["etat"] = "fait (déployée : version 1, leek-20261203-2311)"
+_fiche("154")["etat"] = "fait (déployée : version 1, leek-20261203-2311)"
+_fiche("315")["etat"] = "fait (intégrée, non déployée ; 0 tour changé à budget égal sur la version 1)"

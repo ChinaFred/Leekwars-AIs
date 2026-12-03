@@ -126,8 +126,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [143](143-effets-de-caracteristique-sur-la-duree.md) | Effets de caractéristique sur la durée : entraves, libération, antidote et boucliers d'arme, lancés et lus | P2 | Opus | `xhigh` | non | 141, 142 | L | fait ; puces sans dégâts lancées par moi reprises par la 152 |
 | [144](144-deplacements-par-effet.md) | Déplacements par effet : saut et attraction, lancés par moi et attendus de l'ennemi | P2 | Opus | `xhigh` | non | 141 | M | fait ; mon grappin repris par la 152 |
 | [145](145-zone-multi-cibles-et-effets-rares.md) | Un lancer de zone vaut la somme sur toutes les entités de sa zone ; effets rares lus (NOVA_DAMAGE, KILL, invincible, passifs) | P3 | Opus | `high` | non | 141, 142 | M | fait ; effets rares de l'ennemi repris par la 152 |
-| [150](150-letalite-apprise.md) | Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois | P1 | Opus | `xhigh` | non | 129, 131, 132, 149 | L | fait (intégrée, non déployée : banc présenté à l'éleveur) |
-| [154](154-groupe-sans-candidat.md) | Un groupe sans candidat ne fait plus planter la recherche du livre | P0 | Opus | `high` | oui | 139, 147 | S | à faire |
+| [150](150-letalite-apprise.md) | Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois | P1 | Opus | `xhigh` | non | 129, 131, 132, 149 | L | fait (déployée : version 1, leek-20261203-2311) |
+| [154](154-groupe-sans-candidat.md) | Un groupe sans candidat ne fait plus planter la recherche du livre | P0 | Opus | `high` | oui | 139, 147 | S | fait (déployée : version 1, leek-20261203-2311) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 
@@ -173,7 +173,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [313](313-panne-too-much-ops.md) | Un dépassement d'opérations n'arrête plus l'IA jusqu'à la fin du combat | P1 | Opus | `max` | non | 304, 309, 132 | M | fait |
 | [146](146-boucliers-et-vie-sur-un-allie.md) | Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent | P1 | Opus | `xhigh` | non | 141, 142, 145 | M | fait |
 | [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | fait |
-| [315](315-cout-de-la-preparation-du-duo.md) | Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique | P1 | Opus | `xhigh` | oui | 128, 136, 140, 147, 308 | M | à faire |
+| [315](315-cout-de-la-preparation-du-duo.md) | Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique | P1 | Opus | `xhigh` | oui | 128, 136, 140, 147, 308 | M | fait (intégrée, non déployée ; 0 tour changé à budget égal sur la version 1) |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 
 ### Couloir REP — repli gelé

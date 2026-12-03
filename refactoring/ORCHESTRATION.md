@@ -5,8 +5,8 @@ Dernière mise à jour : 3 décembre 2026, après le bilan de tout ce qui est ou
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **J9.3 est déployé** (`5b353d5`, tag `leek-20261203-2117`, deux comptes) ; aucun
-combat archivé sur J9.3 au 3 décembre au soir. La prochaine publication sera la « version 1 » (numérotation de Garden, question 33).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 1 est déployée** (`2313b85` : fiches 150 et 154 sur J9.3, tag
+`leek-20261203-2311`, deux comptes ; numérotation de Garden, question 33). Aucun combat archivé sur J9.3 ; la 315 est intégrée sans être déployée.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -29,6 +29,8 @@ combat archivé sur J9.3 au 3 décembre au soir. La prochaine publication sera l
 | J9.1 | `8cac5dc` | J9 + profil de Psykedeleek (`307c08c`, éleveur) + 147 (garde de temps : 3 M d'opérations par exécution, 2,3 M à la 1re d'un contexte ; visée de zone moins coûteuse) | **Déployé le 3 décembre** (`leek-20261203-1634`, deux comptes) ; banc : 0 tour changé à budget égal ; profondeur 3 : GrosPoivreau 78 % → 24 %, Kassbi 76 % → 47 % (modèle) ; combats à jouer |
 | J9.2 | `d4edf84` | J9.1 + garde de temps à 4 M (question 29) + toute coupure en rouge et en clair (`COUPURE [origine] : …`, tour coupé par le jeu : `COUPURE [jeu]`), demandes de l'éleveur | **Déployé le 3 décembre** (`leek-20261203-1651`, deux comptes) ; combats à jouer |
 | J9.3 | `5b353d5` | J9.2 + 149 étapes 2, 3, 5 (soin ennemi par paquet, recharge en cours, vitalité ; part de soin apprise par ennemi ; ligne `[Book] scout`) ; étape 4 non gardée | **Déployé le 3 décembre** (`leek-20261203-2117`, deux comptes) ; banc J9.2 : 24 des 287 états changés ; combats à jouer |
+| — | à venir | Version 1 + 315 (préparation du duo : chaque bulbe lu une fois, Poireautecteur à 8 bulbes 348 000 -> 48 000 opérations modélisées) | Intégrée, validée ; banc J9.2 depuis la version 1 : 0 tour changé sur 288 à budget égal (vérifié) ; non déployée |
+| **Version 1** | `2313b85` | J9.3 + 150 + 154 (groupe sans candidat : 13 tours de J9 à J9.2 joués par le repli) ; puis la ligne suivante | **Déployée le 3 décembre** (`leek-20261203-2311`, deux comptes, 24 IA mises à jour par compte) ; combats à jouer |
 | — | `dc641f8` | J9.3 + 150 (coût de mort = chance mesurée × valeur de la vie ; danger d'un soigneur réduit une fois) ; test de taille 50 Ko | Intégré, validé (1 421 tests) ; banc J9.2 sur 5b353d5 : 33 des 288 états changés (vérifié) ; J9 : 63 sur 1 000 (agent) ; opérations −5,5 % (agent) ; non déployé |
 
 - **Décision de l'éleveur (30 novembre, soir)** : **J5.2 = 215, 128, 310, 129, 130, à déployer dès qu'il est intégré et validé** ;
