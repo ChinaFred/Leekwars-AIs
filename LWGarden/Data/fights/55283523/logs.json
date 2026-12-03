@@ -1,0 +1,1302 @@
+{
+ "17875": {
+  "9": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : de569fe — Chaque arme et puce est lue comme le moteur : plus de lancers refusés, le b_laser ne compte plus le soin qu'il rend, soins sur la durée, entraves, sauts, zones et boucliers sur un allié ou un bulbe."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified DeltairLeekers (#1) lvl 77, 956 HP, 2 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:42 (6 MP), enemy#1:24 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 42/42 cells, danger max 0.0 min 0.0, safest (-9,4), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2116, reachable 10257, threat 20267"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 30/0 > 30/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 13800 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 64502, beam 2932973 (units are not ops), levels 1:1n/289362 (cand 102076, retreat 2093, support 11389, rest 173804, LoS 0) 2:5n/1110600 (cand 448518, retreat 278165, support 285473, rest 98444, LoS 43) 3:5n/1526842 (cand 822912, retreat 235159, support 381704, rest 87067, LoS 117), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 374.9: [250>250 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [165>165 stalactite boost:protein dmg 277.9 heal 0.0 danger 111.50999999999999 s 221.7] [147>165 spark+rockfall dmg 310.2 heal 0.0 danger 100.005 s 181.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 369.3: [250>250 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [165>165 stalactite boost:protein dmg 277.9 heal 0.0 danger 111.50999999999999 s 221.7] [183>183 laser+spark dmg 296.1 heal 0.0 danger 100.005 s 167.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 367.0: [250>250 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [165>165 spark+stalactite dmg 304.3 heal 0.0 danger 111.50999999999999 s 248.1] [147>165 spark+rockfall dmg 250.8 heal 0.0 danger 100.005 s 122.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 362.4: [250>250 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [165>165 spark+stalactite dmg 304.3 heal 0.0 danger 111.50999999999999 s 248.1] [183>183 laser+spark dmg 239.4 heal 0.0 danger 100.005 s 110.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 360.6: [250>250 - boost:protein support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [165>165 stalactite support:helmet dmg 277.9 heal 0.0 danger 111.50999999999999 s 229.6] [147>165 spark+rockfall dmg 250.8 heal 0.0 danger 100.005 s 134.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [250>250 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 250: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3006393, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-11}},\"origin\":{\"x\":-9,\"y\":4},\"shotCell\":{\"x\":-5,\"y\":2},\"destination\":{\"x\":-5,\"y\":2},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":374.92686477599995,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-9,\"y\":4},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-5,\"y\":2},\"mpCost\":6}}"
+   ]
+  ],
+  "10": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-5,\"y\":2},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 5 → 4, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [6..12] (distance 15, MP 6+3)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 6/10 MP 6/6 dealt 0 taken 0 passive 0 | move:6:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Soyez les bienvenus.\""
+   ]
+  ],
+  "14": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "15": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3081525/20000000 (15.4%)"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers observed: shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (6 MP), enemy#1:21 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 230.1 min 0.0, safest (-7,2), 1 armed enemies, 105 pairs, 90 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2203, reachable 9699, threat 76189"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 165: predicted 111.5, actual 230.1, error +118.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 70/0 > 40/0 > 70/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 13509 work units, 7 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 30112, beam 2753667 (units are not ops), levels 1:1n/401722 (cand 180298, retreat 32451, support 41035, rest 147938, LoS 39) 2:6n/2348304 (cand 1211676, retreat 307257, support 505079, rest 324292, LoS 251), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 158.7: [165>165 stalactite boost:protein dmg 237.9 heal 0.0 danger 230.1 s 122.0] [147>165 spark+rockfall dmg 230.3 heal 0.0 danger 100.005 s 101.8 keep #1 0.38:-5.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 156.9: [165>165 stalactite boost:protein dmg 237.9 heal 0.0 danger 230.1 s 122.0] [147>165 rockfall support:helmet dmg 213.8 heal 0.0 danger 100.005 s 97.1 keep #1 0.38:-5.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 153.5: [165>165 stalactite boost:protein dmg 237.9 heal 0.0 danger 230.1 s 122.0] [183>183 laser+spark dmg 216.2 heal 0.0 danger 100.005 s 87.7 keep #1 0.38:-5.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 151.7: [165>165 stalactite boost:protein dmg 237.9 heal 0.0 danger 230.1 s 122.0] [183>183 laser support:helmet dmg 199.7 heal 0.0 danger 100.005 s 83.0 keep #1 0.38:-5.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 139.8: [165>165 stalactite boost:protein dmg 237.9 heal 0.0 danger 230.1 s 122.0] [165>165 spark+rockfall* dmg 179.5 heal 0.0 danger 100.005 s 51.1 keep #1 0.38:-5.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [165>165 stalactite boost:protein dmg 237.9 heal 0.0 danger 230.1 s 122.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 165: DeltairLeekers #1 leek 230.1; danger 230.1, exposed 230.1, loss 115.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2792261, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-8}},\"origin\":{\"x\":-5,\"y\":2},\"shotCell\":{\"x\":-5,\"y\":-3},\"destination\":{\"x\":-5,\"y\":-3},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":237.85000000000002,\"danger\":230.1,\"score\":158.6942881666285,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":2},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-5,\"y\":-3},\"mpCost\":5}}"
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-5,\"y\":-3},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "28": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":-3},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[History] T2 TP 9/10 MP 5/6 dealt 227 taken 0 passive 0 | move:5:-; protein:1:-; stalactite:1:227"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2903819/20000000 (14.5%)"
+   ]
+  ],
+  "47": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers observed: magnum"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance mixed over 2 turns (attack 1, approach 2 / flee 0, heal 1, shield 1), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers hit 242 with magnum (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 242 HP (old poison 0); DeltairLeekers #1 announced 230.1 share 242.0 fraction 0.569"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:62 (6 MP), enemy#1:23 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 62/62 cells, danger max 230.1 min 127.4, safest (0,-2), 1 armed enemies, 164 pairs, 162 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3605, reachable 11977, threat 129201"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 165: predicted 100.0, actual 230.1, error +130.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 40/0 > 70/0 > 30/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 17460 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 32152, beam 3449137 (units are not ops), levels 1:1n/415848 (cand 258691, retreat 39879, support 72790, rest 44488, LoS 128) 2:5n/1169854 (cand 818994, retreat 116635, support 149979, rest 84246, LoS 154) 3:5n/1857507 (cand 1060241, retreat 272150, support 395974, rest 129142, LoS 191), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 596.7: [182>272 rockfall support:cure dmg 210.6 heal 164.3 danger 127.44000000000001 s 466.7] [240>240 rockfall support:helmet dmg 135.2 heal 26.2 danger 147.795 s 34.3] [240>240 stalactite boost:protein dmg 277.9 heal 39.4 danger 136.29 s 214.4] beyond 23.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 595.5: [182>272 rockfall support:cure dmg 210.6 heal 164.3 danger 127.44000000000001 s 466.7] [221>221 laser support:helmet dmg 123.8 heal 24.0 danger 136.29 s 29.5] [239>239 stalactite boost:protein dmg 277.9 heal 41.7 danger 136.29 s 218.8] beyond 23.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 586.0: [182>272 rockfall support:cure dmg 210.6 heal 164.3 danger 127.44000000000001 s 466.7] [240>240 rockfall dmg 135.2 heal 26.2 danger 147.795 s 25.5] [240>240 stalactite boost:protein dmg 277.9 heal 39.4 danger 136.29 s 201.1] beyond 23.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 582.2: [182>272 rockfall support:cure dmg 210.6 heal 164.3 danger 127.44000000000001 s 466.7] [221>221 laser dmg 123.8 heal 24.0 danger 136.29 s 16.2] [239>239 stalactite boost:protein dmg 277.9 heal 41.7 danger 136.29 s 205.5] beyond 23.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 579.5: [200>272 laser support:cure dmg 196.6 heal 161.6 danger 127.44000000000001 s 447.4] [240>240 rockfall support:helmet dmg 135.2 heal 26.2 danger 147.795 s 34.3] [240>240 stalactite boost:protein dmg 277.9 heal 42.1 danger 136.29 s 219.8] beyond 23.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [182>272 spark+rockfall dmg 226.4 heal 43.9 danger 127.44000000000001 s 241.7] reason: not kept in the beam (step score 241.7; chosen: step score 466.7, chain total 596.7)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [182>272 rockfall support:cure dmg 210.6 heal 164.3 danger 127.44000000000001 s 466.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 272: DeltairLeekers #1 leek 127.4; danger 127.4, exposed 127.4, loss 72.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3490807, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-4,\"y\":-6}},\"origin\":{\"x\":-5,\"y\":-3},\"shotCell\":{\"x\":-5,\"y\":-2},\"destination\":{\"x\":0,\"y\":-2},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":210.56,\"danger\":127.44000000000001,\"score\":596.6645621361263,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-5,\"y\":-2},\"mpCost\":1}}"
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-5,\"y\":-2},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"cure\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "50": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":-2},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "53": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-5,\"y\":-2},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":-2},\"mpCost\":5}}"
+   ]
+  ],
+  "54": [
+   [
+    0,
+    1,
+    "[History] T3 TP 9/10 MP 6/6 dealt 216 taken 242 passive 0 | move:1:-; cure:1:-; rockfall:1:216; move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "55": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3663614/20000000 (18.3%)"
+   ]
+  ],
+  "72": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance mixed over 3 turns (attack 2, approach 3 / flee 0, heal 2, shield 2), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 89 HP (old poison 0); DeltairLeekers #1 announced 127.4 share 89.0 fraction 0.602"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:59 (6 MP), enemy#1:14 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 59/59 cells, danger max 230.1 min 127.4, safest (-1,-2), 1 armed enemies, 344 pairs, 476 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3085, reachable 10676, threat 153153"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 240: predicted 147.8, actual 230.1, error +82.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 70/0 > 30/0 > 40/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 18690 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 31842, beam 4171590 (units are not ops), levels 1:1n/420143 (cand 316200, retreat 25609, support 26580, rest 51754, LoS 171) 2:5n/2042711 (cand 1096500, retreat 270615, support 394985, rest 280611, LoS 256) 3:5n/1702560 (cand 962658, retreat 276940, support 313714, rest 149248, LoS 222), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 348.7: [308>254 rockfall* support:helmet dmg 94.2 heal 18.3 danger 127.44000000000001 s 82.2] [273>273 stalactite support:cure dmg 218.9 heal 131.7 danger 136.29 s 336.3 keep #1 0.29:324.7] [343>326 rockfall support:armoring dmg 165.2 heal 80.8 danger 136.29 s 166.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 343.3: [308>254 rockfall* support:helmet dmg 94.2 heal 18.3 danger 127.44000000000001 s 82.2] [273>273 stalactite boost:protein dmg 277.9 heal 53.9 danger 136.29 s 239.6 keep #1 0.29:228.0] [343>326 rockfall support:armoring dmg 213.8 heal 122.3 danger 136.29 s 298.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 332.3: [308>254 rockfall* support:helmet dmg 94.2 heal 18.3 danger 127.44000000000001 s 82.2] [273>273 stalactite support:cure dmg 218.9 heal 131.7 danger 136.29 s 336.3 keep #1 0.29:324.7] [326>326 rockfall* support:armoring dmg 124.2 heal 80.8 danger 136.29 s 125.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 326.9: [240>240 rockfall support:helmet dmg 135.2 heal 26.2 danger 230.1 s 68.0] [240>240 stalactite support:cure dmg 218.9 heal 123.8 danger 136.29 s 320.4] [277>259 rockfall support:armoring dmg 165.2 heal 80.8 danger 136.29 s 166.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 318.1: [308>254 rockfall* support:helmet dmg 94.2 heal 18.3 danger 127.44000000000001 s 82.2] [273>273 stalactite boost:protein dmg 277.9 heal 53.9 danger 136.29 s 239.6 keep #1 0.29:228.0] [273>273 - support:cure+armoring dmg 0.0 heal 158.7 danger 136.29 s 235.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [240>240 rockfall support:helmet dmg 135.2 heal 26.2 danger 230.1 s 68.0] reason: chain total 326.9 < 348.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [308>254 rockfall* support:helmet dmg 94.2 heal 18.3 danger 127.44000000000001 s 82.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 254: DeltairLeekers #1 leek 127.4; danger 127.4, exposed 80.6, loss 48.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 4213305, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-2,\"y\":-5}},\"origin\":{\"x\":0,\"y\":-2},\"shotCell\":{\"x\":2,\"y\":-2},\"destination\":{\"x\":-1,\"y\":-2},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-1,\"y\":-5}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":94.16000000000003,\"danger\":127.44000000000001,\"score\":348.67014420431804,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":-2},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":2,\"y\":-2},\"mpCost\":2}}"
+   ]
+  ],
+  "73": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":2,\"y\":-2},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "75": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":-2},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"cell\":{\"x\":-1,\"y\":-5},\"tpCost\":5}}"
+   ]
+  ],
+  "78": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":2,\"y\":-2},\"tp\":2,\"mp\":4,\"details\":{\"to\":{\"x\":-1,\"y\":-2},\"mpCost\":3}}"
+   ]
+  ],
+  "79": [
+   [
+    0,
+    1,
+    "[History] T4 TP 8/10 MP 5/6 dealt 100 taken 89 passive 0 | move:2:-; helmet:1:-; rockfall:1:100; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "80": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "81": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 4406539/20000000 (22.0%)"
+   ]
+  ],
+  "99": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance mixed over 4 turns (attack 3, approach 4 / flee 0, heal 3, shield 2), advance 2.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers hit 65 with spark (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 65 HP (old poison 0); DeltairLeekers #1 announced 79.4 share 65.0 fraction 0.630"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:50 (6 MP), enemy#1:16 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 50/50 cells, danger max 230.1 min 127.4, safest (-3,-3), 1 armed enemies, 217 pairs, 283 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3265, reachable 9889, threat 121858"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 273: predicted 136.3, actual 230.1, error +93.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 30/0 > 40/0 > 70/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 9331 work units, 8 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 30956, beam 1884152 (units are not ops), levels 1:1n/469769 (cand 272417, retreat 54285, support 51370, rest 91697, LoS 155) 2:5n/1411015 (cand 791573, retreat 231505, support 290642, rest 97295, LoS 83), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 629.7: [272>201 stalactite support:cure dmg 218.9 heal 165.9 danger 127.44000000000001 s 500.7] [252>218 rockfall support:armoring dmg 165.2 heal 106.9 danger 136.29 s 215.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 602.7: [272>201 stalactite support:cure dmg 218.9 heal 165.9 danger 127.44000000000001 s 500.7] [253>253 rockfall* support:armoring dmg 124.2 heal 104.9 danger 136.29 s 170.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 581.3: [272>201 stalactite support:cure dmg 218.9 heal 165.9 danger 127.44000000000001 s 500.7] [252>218 rockfall boost:protein dmg 213.8 heal 26.1 danger 136.29 s 101.9] beyond 19.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 571.7: [272>201 stalactite support:cure dmg 218.9 heal 165.9 danger 127.44000000000001 s 500.7] [289>289 laser boost:protein dmg 199.7 heal 26.1 danger 136.29 s 87.8] beyond 18.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 568.5: [272>201 stalactite support:cure dmg 218.9 heal 165.9 danger 127.44000000000001 s 500.7] [183>183 rockfall* support:armoring dmg 83.1 heal 97.0 danger 136.29 s 113.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [272>201 stalactite boost:protein dmg 277.9 heal 53.9 danger 127.44000000000001 s 335.6] reason: not kept in the beam (step score 335.6; chosen: step score 500.7, chain total 629.7)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [272>201 stalactite support:cure dmg 218.9 heal 165.9 danger 127.44000000000001 s 500.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 201: DeltairLeekers #1 leek 127.4; danger 127.4, exposed 79.4, loss 50.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1923484, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":0,\"y\":-4}},\"origin\":{\"x\":-1,\"y\":-2},\"shotCell\":{\"x\":0,\"y\":-2},\"destination\":{\"x\":-3,\"y\":-3},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":1,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":218.89999999999998,\"danger\":127.44000000000001,\"score\":629.7098012176521,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":-2},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":0,\"y\":-2},\"mpCost\":1}}"
+   ]
+  ],
+  "100": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":0,\"y\":-2},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"cure\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "102": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":-2},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "105": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":0,\"y\":-2},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":-3},\"mpCost\":4}}"
+   ]
+  ],
+  "106": [
+   [
+    0,
+    1,
+    "[History] T5 TP 10/10 MP 5/6 dealt 214 taken 65 passive 0 | move:1:-; cure:1:-; stalactite:1:214; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2082712/20000000 (10.4%)"
+   ]
+  ],
+  "123": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance mixed over 5 turns (attack 4, approach 5 / flee 0, heal 4, shield 3), advance 1.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers hit 32 with spark (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 32 HP (old poison 0); DeltairLeekers #1 announced 79.4 share 32.0 fraction 0.636"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (6 MP), enemy#1:17 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 230.1 min 127.4, safest (-3,-6), 1 armed enemies, 151 pairs, 173 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3341, reachable 9712, threat 101823"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 218: predicted 136.3, actual 230.1, error +93.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 40/0 > 70/0 > 70/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 15860 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 30559, beam 3352061 (units are not ops), levels 1:1n/344287 (cand 178060, retreat 57724, support 47455, rest 61048, LoS 99) 2:5n/1953913 (cand 1000864, retreat 237224, support 612198, rest 103627, LoS 181) 3:5n/1048086 (cand 606066, retreat 108352, support 240992, rest 92676, LoS 107), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 348.2: [166>150 rockfall* support:armoring dmg 124.2 heal 104.9 danger 127.44000000000001 s 252.9] [148>166 rockfall boost:protein dmg 183.8 heal 35.7 danger 136.29 s 90.3] [166>166 spark+stalactite dmg 142.3 heal 3.3 danger 136.29 s 102.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 348.2: [166>150 rockfall* support:armoring dmg 124.2 heal 104.9 danger 127.44000000000001 s 252.9] [148>166 rockfall boost:protein dmg 183.8 heal 35.7 danger 136.29 s 90.3] [166>166 stalactite support:helmet dmg 142.3 heal 3.3 danger 136.29 s 102.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 347.1: [166>150 rockfall* support:armoring dmg 124.2 heal 104.9 danger 127.44000000000001 s 252.9] [200>200 laser boost:protein dmg 169.7 heal 32.9 danger 136.29 s 70.7] [182>182 spark+stalactite dmg 156.4 heal 6.0 danger 136.29 s 129.4 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 347.1: [166>150 rockfall* support:armoring dmg 124.2 heal 104.9 danger 127.44000000000001 s 252.9] [200>200 laser boost:protein dmg 169.7 heal 32.9 danger 136.29 s 70.7] [182>182 stalactite support:helmet dmg 156.4 heal 6.0 danger 136.29 s 129.4 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 345.3: [165>165 rockfall boost:protein dmg 213.8 heal 41.5 danger 230.1 s 150.3] [147>165 rockfall support:armoring dmg 158.3 heal 102.4 danger 136.29 s 325.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [165>165 rockfall boost:protein dmg 213.8 heal 41.5 danger 230.1 s 150.3] reason: chain total 345.3 < 348.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [166>150 rockfall* support:armoring dmg 124.2 heal 104.9 danger 127.44000000000001 s 252.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 150: DeltairLeekers #1 leek 127.4; danger 127.4, exposed 127.4, loss 81.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3392101, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":-2}},\"origin\":{\"x\":-3,\"y\":-3},\"shotCell\":{\"x\":-4,\"y\":-4},\"destination\":{\"x\":-3,\"y\":-6},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-1,\"y\":-1}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":124.16000000000003,\"danger\":127.44000000000001,\"score\":348.1860914774252,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":-3},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-4,\"y\":-4},\"mpCost\":2}}"
+   ]
+  ],
+  "124": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-4,\"y\":-4},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"armoring\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "126": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-4},\"tp\":5,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"cell\":{\"x\":-1,\"y\":-1},\"tpCost\":5}}"
+   ]
+  ],
+  "129": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-4,\"y\":-4},\"tp\":0,\"mp\":4,\"details\":{\"to\":{\"x\":-3,\"y\":-6},\"mpCost\":3}}"
+   ]
+  ],
+  "130": [
+   [
+    0,
+    1,
+    "[History] T6 TP 10/10 MP 5/6 dealt 113 taken 32 passive 0 | move:2:-; armoring:1:-; rockfall:1:113; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3531858/20000000 (17.7%)"
+   ]
+  ],
+  "146": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance mixed over 5 turns (attack 5, approach 5 / flee 0, heal 5, shield 3), advance 2.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers hit 85 with spark (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 85 HP (old poison 0); DeltairLeekers #1 announced 127.4 share 85.0 fraction 0.644"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:68 (6 MP), enemy#1:16 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 68/68 cells, danger max 230.1 min 127.4, safest (-2,-6), 1 armed enemies, 354 pairs, 424 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3437, reachable 11919, threat 162238"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 166: predicted 136.3, actual 230.1, error +93.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 70/0 > 70/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 10511 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 32746, beam 2095629 (units are not ops), levels 1:1n/550029 (cand 318416, retreat 56847, support 117338, rest 57428, LoS 167) 2:5n/1541103 (cand 929641, retreat 227229, support 205412, rest 178821, LoS 195) 3:5n/230 (cand 0, retreat 0, support 0, rest 230, LoS 0), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 337.6: [116>168 rockfall* support:cure dmg 94.2 heal 121.0 danger 127.44000000000001 s 254.1] [96>96 stalactite boost:protein dmg 171.0 heal 0.0 danger 136.29 s 139.3 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 333.5: [133>168 rockfall* support:cure dmg 53.1 heal 121.0 danger 127.44000000000001 s 213.0] [96>96 stalactite boost:protein dmg 212.0 heal 0.0 danger 136.29 s 200.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 294.0: [116>168 rockfall* support:cure dmg 94.2 heal 121.0 danger 127.44000000000001 s 254.1] [96>96 stalactite support:helmet dmg 171.0 heal 0.0 danger 136.29 s 66.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 285.0: [116>168 rockfall* support:cure dmg 94.2 heal 121.0 danger 127.44000000000001 s 254.1] [96>96 stalactite dmg 171.0 heal 0.0 danger 136.29 s 51.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 275.6: [96>96 rockfall support:cure dmg 135.2 heal 121.0 danger 230.1 s 229.0] [96>96 stalactite dmg 129.9 heal 0.0 danger 136.29 s 77.7 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [96>96 rockfall boost:protein dmg 183.8 heal 35.7 danger 230.1 s 106.9] reason: not kept in the beam (step score 106.9; chosen: step score 254.1, chain total 337.6)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [116>168 rockfall* support:cure dmg 94.2 heal 121.0 danger 127.44000000000001 s 254.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 168: DeltairLeekers #1 leek 127.4; danger 127.4, exposed 127.4, loss 82.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2137098, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":-3}},\"origin\":{\"x\":-3,\"y\":-6},\"shotCell\":{\"x\":-3,\"y\":-8},\"destination\":{\"x\":-2,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-4,\"y\":-3}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":94.16000000000003,\"danger\":127.44000000000001,\"score\":337.6311821966564,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":-6},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-3,\"y\":-8},\"mpCost\":2}}"
+   ]
+  ],
+  "147": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":-8},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"cure\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "149": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-8},\"tp\":6,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"cell\":{\"x\":-4,\"y\":-3},\"tpCost\":5}}"
+   ]
+  ],
+  "151": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":-8},\"tp\":1,\"mp\":4,\"details\":{\"to\":{\"x\":-2,\"y\":-6},\"mpCost\":3}}"
+   ]
+  ],
+  "152": [
+   [
+    0,
+    1,
+    "[History] T7 TP 9/10 MP 5/6 dealt 90 taken 85 passive 0 | move:2:-; cure:1:-; rockfall:1:90; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "153": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2340514/20000000 (11.7%)"
+   ]
+  ],
+  "169": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] DeltairLeekers stance mixed over 5 turns (attack 5, approach 5 / flee 0, heal 5, shield 3), advance 2.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 92 HP (old poison 0); DeltairLeekers #1 announced 127.4 share 92.0 fraction 0.653"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:61 (6 MP), enemy#1:19 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 61/61 cells, danger max 230.1 min 127.4, safest (0,-3), 1 armed enemies, 206 pairs, 248 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3009, reachable 11395, threat 136498"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 96: predicted 136.3, actual 230.1, error +93.8 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: DeltairLeekers #1 78.1 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: DeltairLeekers #1 70/0 > 0/0 > 70/0"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1768 work units, 8 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 32116, beam 438145 (units are not ops), levels 1:1n/436905 (cand 282549, retreat 51976, support 47354, rest 55026, LoS 153), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 322.8: [150>150 stalactite boost:protein dmg 171.0 heal 33.2 danger 230.1 s 322.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 193.0: [150>150 stalactite support:helmet dmg 171.0 heal 33.2 danger 230.1 s 193.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 172.6: [150>150 stalactite dmg 171.0 heal 33.2 danger 230.1 s 172.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 124.8: [221>255 rockfall* boost:protein dmg 133.0 heal 25.8 danger 127.44000000000001 s 101.5] beyond 23.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 78.1: [221>255 rockfall* support:helmet dmg 94.2 heal 18.3 danger 127.44000000000001 s 78.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [150>150 stalactite boost:protein dmg 171.0 heal 33.2 danger 230.1 s 322.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 150: DeltairLeekers #1 leek 230.1; danger 230.1, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 477097, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-4,\"y\":-5}},\"origin\":{\"x\":-2,\"y\":-6},\"shotCell\":{\"x\":-3,\"y\":-6},\"destination\":{\"x\":-3,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":171,\"danger\":230.1,\"score\":322.848,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":-6},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-3,\"y\":-6},\"mpCost\":1}}"
+   ]
+  ],
+  "170": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-3,\"y\":-6},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "172": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-6},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "178": [
+   [
+    0,
+    1,
+    "[History] T8 TP 9/10 MP 1/6 dealt 171 taken 92 passive 0 | move:1:-; protein:1:-; stalactite:1:171"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Ma respiration sent le fût de chêne et le coup de poing mal placé.\""
+   ]
+  ],
+  "179": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 647406/20000000 (3.2%)"
+   ]
+  ]
+ }
+}

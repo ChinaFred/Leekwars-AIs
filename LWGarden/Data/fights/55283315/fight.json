@@ -1,0 +1,2340 @@
+{
+ "id": 55283315,
+ "date": 1796250191,
+ "year": 2026,
+ "type": 1,
+ "context": 2,
+ "status": 2,
+ "winner": 1,
+ "leeks1": [
+  {
+   "id": 20259,
+   "name": "GrosPoivreau",
+   "level": 120,
+   "talent": 789,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 1,
+   "face": 2,
+   "gender": 1
+  },
+  {
+   "id": 21994,
+   "name": "AIcoleek",
+   "level": 77,
+   "talent": 481,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 2,
+   "gender": 1
+  },
+  {
+   "id": 69058,
+   "name": "PsyKeDiLeek",
+   "level": 17,
+   "talent": 238,
+   "hat": 0,
+   "skin": 1,
+   "farmer": 17875,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "leeks2": [
+  {
+   "id": 134538,
+   "name": "BerzerKING",
+   "level": 100,
+   "talent": 429,
+   "hat": 7,
+   "skin": 4,
+   "farmer": 127812,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  },
+  {
+   "id": 134591,
+   "name": "BerzerQUEEN",
+   "level": 100,
+   "talent": 685,
+   "hat": 41,
+   "skin": 4,
+   "farmer": 127812,
+   "weapon": 0,
+   "title": [],
+   "metal": 0,
+   "face": 0,
+   "gender": 1
+  }
+ ],
+ "farmers1": {
+  "17875": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "avatar_changed": 1415293488,
+   "muted": false
+  }
+ },
+ "farmers2": {
+  "127812": {
+   "id": 127812,
+   "name": "MrJAVATAR",
+   "avatar_changed": 0,
+   "muted": false
+  }
+ },
+ "report": {
+  "duration": 6,
+  "win": 1,
+  "season": "christmas",
+  "anniversary_bonus": 240,
+  "farmer1": {
+   "id": 17875,
+   "name": "Kassbinette",
+   "talent": 257,
+   "talent_gain": 13
+  },
+  "farmer2": {
+   "id": 127812,
+   "name": "MrJAVATAR",
+   "talent": 290,
+   "talent_gain": -13
+  },
+  "leeks1": [
+   {
+    "id": 20259,
+    "name": "GrosPoivreau",
+    "dead": false,
+    "tb": 124,
+    "td": 71,
+    "resources": {
+     "628": 1,
+     "194": 1
+    },
+    "xp": 1995,
+    "cur_xp": 990682,
+    "next_xp": 1004598,
+    "prev_xp": 979230,
+    "level": 120,
+    "money": 1046,
+    "appearance": 6,
+    "xp_locked": false
+   },
+   {
+    "id": 21994,
+    "name": "AIcoleek",
+    "dead": false,
+    "tb": 124,
+    "td": 71,
+    "resources": {
+     "208": 1,
+     "194": 1
+    },
+    "xp": 925,
+    "cur_xp": 276630,
+    "next_xp": 280142,
+    "prev_xp": 271039,
+    "level": 77,
+    "money": 620,
+    "appearance": 4,
+    "xp_locked": false
+   },
+   {
+    "id": 69058,
+    "name": "PsyKeDiLeek",
+    "dead": false,
+    "tb": 124,
+    "td": 71,
+    "resources": {},
+    "xp": 330,
+    "cur_xp": 23019,
+    "next_xp": 23217,
+    "prev_xp": 21354,
+    "level": 27,
+    "money": 378,
+    "appearance": 3,
+    "xp_locked": false
+   }
+  ],
+  "leeks2": [
+   {
+    "id": 134538,
+    "name": "BerzerKING",
+    "dead": true,
+    "tb": 141,
+    "td": 123,
+    "resources": {},
+    "xp": 326,
+    "cur_xp": 553543,
+    "next_xp": 557620,
+    "prev_xp": 538468,
+    "level": 100,
+    "money": 195,
+    "appearance": 6,
+    "xp_locked": false
+   },
+   {
+    "id": 134591,
+    "name": "BerzerQUEEN",
+    "dead": true,
+    "tb": 141,
+    "td": 123,
+    "resources": {
+     "194": 1,
+     "233": 1
+    },
+    "xp": 0,
+    "cur_xp": 539937,
+    "next_xp": 557620,
+    "prev_xp": 538468,
+    "level": 100,
+    "money": 195,
+    "appearance": 6,
+    "xp_locked": true
+   }
+  ],
+  "bonus": 1,
+  "flags1": [
+   2,
+   11
+  ],
+  "flags2": [
+   5,
+   7
+  ]
+ },
+ "comments": [],
+ "tournament": -1,
+ "views": 1,
+ "starter": 17875,
+ "trophies": [],
+ "seed": 732429321,
+ "farmer1": 17875,
+ "farmer2": 127812,
+ "team1_name": "(Kassbinette)",
+ "team2_name": "(MrJAVATAR)",
+ "data": {
+  "version": 1,
+  "leeks": [
+   {
+    "id": 3,
+    "level": 100,
+    "skin": 4,
+    "hat": 7,
+    "metal": false,
+    "face": 0,
+    "life": 797,
+    "strength": 330,
+    "wisdom": 100,
+    "agility": 90,
+    "resistance": -20,
+    "frequency": 120,
+    "science": 20,
+    "magic": 0,
+    "cores": 7,
+    "ram": 12,
+    "tp": 13,
+    "mp": 5,
+    "team": 2,
+    "name": "BerzerKING",
+    "cellPos": 258,
+    "farmer": 127812,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      42,
+      41
+     ],
+     "chips": [
+      2,
+      3,
+      6,
+      8,
+      10,
+      14,
+      15,
+      20,
+      30,
+      67,
+      73,
+      155
+     ],
+     "components": [
+      {
+       "template": 290
+      },
+      {
+       "template": 321
+      },
+      {
+       "template": 316
+      },
+      {
+       "template": 297
+      },
+      {
+       "template": 317
+      },
+      {
+       "template": 313
+      },
+      {
+       "template": 304
+      },
+      {
+       "template": 293
+      }
+     ]
+    }
+   },
+   {
+    "id": 0,
+    "level": 120,
+    "skin": 1,
+    "hat": null,
+    "metal": true,
+    "face": 2,
+    "life": 753,
+    "strength": 426,
+    "wisdom": 30,
+    "agility": 0,
+    "resistance": 30,
+    "frequency": 102,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 14,
+    "mp": 5,
+    "team": 1,
+    "name": "GrosPoivreau",
+    "cellPos": 108,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      60,
+      109,
+      40
+     ],
+     "chips": [
+      3,
+      4,
+      10,
+      11,
+      18,
+      21,
+      22,
+      24,
+      30,
+      31,
+      32,
+      76,
+      89,
+      102,
+      159
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 4,
+    "level": 100,
+    "skin": 4,
+    "hat": 41,
+    "metal": false,
+    "face": 0,
+    "life": 977,
+    "strength": 60,
+    "wisdom": 110,
+    "agility": 60,
+    "resistance": 220,
+    "frequency": 120,
+    "science": 20,
+    "magic": 400,
+    "cores": 3,
+    "ram": 12,
+    "tp": 12,
+    "mp": 5,
+    "team": 2,
+    "name": "BerzerQUEEN",
+    "cellPos": 296,
+    "farmer": 127812,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      39,
+      46
+     ],
+     "chips": [
+      3,
+      4,
+      10,
+      11,
+      14,
+      15,
+      20,
+      22,
+      67,
+      73,
+      97,
+      155
+     ],
+     "components": [
+      {
+       "template": 313
+      },
+      {
+       "template": 311
+      },
+      {
+       "template": 297
+      },
+      {
+       "template": 317
+      },
+      {
+       "template": 316
+      },
+      {
+       "template": 321
+      },
+      {
+       "template": 294
+      },
+      {
+       "template": 293
+      }
+     ]
+    }
+   },
+   {
+    "id": 1,
+    "level": 77,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 2,
+    "life": 424,
+    "strength": 280,
+    "wisdom": 194,
+    "agility": 0,
+    "resistance": 4,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 6,
+    "team": 1,
+    "name": "AIcoleek",
+    "cellPos": 107,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      42,
+      45
+     ],
+     "chips": [
+      4,
+      8,
+      18,
+      21,
+      23,
+      30,
+      32,
+      67
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 2,
+    "level": 27,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 178,
+    "strength": 100,
+    "wisdom": 0,
+    "agility": 0,
+    "resistance": 60,
+    "frequency": 100,
+    "science": 0,
+    "magic": 0,
+    "cores": 20,
+    "ram": 20,
+    "tp": 10,
+    "mp": 5,
+    "team": 1,
+    "name": "PsyKeDiLeek",
+    "cellPos": 2,
+    "farmer": 17875,
+    "type": 0,
+    "orientation": -1,
+    "summon": false,
+    "equipment": {
+     "weapons": [
+      37,
+      38
+     ],
+     "chips": [
+      1,
+      2,
+      7,
+      8,
+      15,
+      19
+     ],
+     "components": [
+      {
+       "template": 406
+      },
+      {
+       "template": 407
+      }
+     ]
+    }
+   },
+   {
+    "id": 5,
+    "level": 105,
+    "skin": 4,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 480,
+    "strength": 80,
+    "wisdom": 0,
+    "agility": 40,
+    "resistance": 80,
+    "frequency": 0,
+    "science": 0,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 5,
+    "mp": 2,
+    "team": 1,
+    "name": "rocky_bulb",
+    "cellPos": 111,
+    "farmer": 17875,
+    "type": 1,
+    "orientation": -1,
+    "summon": true,
+    "owner": 0,
+    "critical": false
+   },
+   {
+    "id": 6,
+    "level": 48,
+    "skin": 1,
+    "hat": null,
+    "metal": false,
+    "face": 0,
+    "life": 133,
+    "strength": 33,
+    "wisdom": 33,
+    "agility": 33,
+    "resistance": 33,
+    "frequency": 0,
+    "science": 33,
+    "magic": 0,
+    "cores": 1,
+    "ram": 6,
+    "tp": 5,
+    "mp": 3,
+    "team": 2,
+    "name": "Pleasant Dreams",
+    "cellPos": 220,
+    "farmer": 127812,
+    "type": 1,
+    "orientation": -1,
+    "summon": true,
+    "owner": 3,
+    "critical": false
+   }
+  ],
+  "map": {
+   "obstacles": {
+    "0": 1,
+    "6": 2,
+    "9": 1,
+    "30": 1,
+    "42": 1,
+    "60": 1,
+    "61": 2,
+    "64": 2,
+    "69": 1,
+    "75": 2,
+    "76": 1,
+    "85": 1,
+    "98": 1,
+    "101": 1,
+    "112": 1,
+    "115": 2,
+    "117": 1,
+    "120": 2,
+    "122": 1,
+    "139": 1,
+    "142": 1,
+    "154": 2,
+    "160": 2,
+    "161": 1,
+    "183": 2,
+    "187": 1,
+    "197": 1,
+    "205": 2,
+    "208": 2,
+    "229": 2,
+    "236": 1,
+    "260": 1,
+    "261": 1,
+    "269": 1,
+    "272": 2,
+    "276": 1,
+    "283": 2,
+    "287": 2,
+    "288": 1,
+    "293": 1,
+    "294": 1,
+    "311": 2,
+    "341": 2,
+    "354": 2,
+    "362": 1,
+    "370": 1,
+    "383": 2,
+    "384": 1,
+    "390": 1,
+    "396": 1,
+    "413": 2,
+    "422": 1,
+    "426": 2,
+    "434": 2,
+    "449": 1,
+    "453": 1,
+    "455": 1,
+    "479": 2,
+    "485": 2,
+    "499": 1,
+    "500": 1,
+    "508": 1,
+    "509": 2,
+    "510": 1,
+    "512": 1,
+    "549": 1,
+    "562": 1,
+    "564": 1,
+    "566": 2,
+    "568": 1,
+    "574": 2,
+    "578": 1,
+    "582": 1,
+    "585": 1
+   },
+   "type": 1,
+   "width": 18,
+   "height": 18
+  },
+  "actions": [
+   [
+    0
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    13,
+    6
+   ],
+   [
+    10,
+    3,
+    256,
+    [
+     275,
+     292,
+     274,
+     256
+    ]
+   ],
+   [
+    12,
+    30,
+    256,
+    1
+   ],
+   [
+    302,
+    14,
+    0,
+    3,
+    3,
+    31,
+    2,
+    2
+   ],
+   [
+    10,
+    3,
+    257,
+    [
+     239,
+     257
+    ]
+   ],
+   [
+    10,
+    3,
+    275,
+    [
+     275
+    ]
+   ],
+   [
+    12,
+    24,
+    275,
+    2
+   ],
+   [
+    302,
+    8,
+    1,
+    3,
+    3,
+    38,
+    124,
+    2
+   ],
+   [
+    12,
+    18,
+    275,
+    2
+   ],
+   [
+    302,
+    20,
+    2,
+    3,
+    3,
+    6,
+    21,
+    3
+   ],
+   [
+    203,
+    "Truth needs no decoration."
+   ],
+   [
+    8,
+    3,
+    13,
+    7
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    162,
+    [
+     126,
+     144,
+     162
+    ]
+   ],
+   [
+    12,
+    43,
+    111,
+    1
+   ],
+   [
+    9,
+    0,
+    5,
+    111,
+    1
+   ],
+   [
+    13,
+    13
+   ],
+   [
+    203,
+    "Hé, par là!"
+   ],
+   [
+    203,
+    "Je suis né énorme ; la terre a dû s'écarter pour me faire de la place."
+   ],
+   [
+    8,
+    0,
+    14,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    10,
+    5,
+    94,
+    [
+     94
+    ]
+   ],
+   [
+    12,
+    19,
+    162,
+    1
+   ],
+   [
+    302,
+    21,
+    3,
+    5,
+    0,
+    6,
+    27,
+    2
+   ],
+   [
+    8,
+    5,
+    5,
+    2
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    13,
+    8
+   ],
+   [
+    10,
+    4,
+    364,
+    [
+     313,
+     330,
+     347,
+     364
+    ]
+   ],
+   [
+    12,
+    30,
+    364,
+    1
+   ],
+   [
+    302,
+    14,
+    4,
+    4,
+    4,
+    31,
+    2,
+    2
+   ],
+   [
+    10,
+    4,
+    365,
+    [
+     347,
+     365
+    ]
+   ],
+   [
+    10,
+    4,
+    348,
+    [
+     348
+    ]
+   ],
+   [
+    12,
+    18,
+    348,
+    1
+   ],
+   [
+    302,
+    20,
+    5,
+    4,
+    4,
+    6,
+    64,
+    3
+   ],
+   [
+    203,
+    "The truth has found you."
+   ],
+   [
+    8,
+    4,
+    12,
+    7
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    127,
+    [
+     90,
+     73,
+     91,
+     109,
+     127
+    ]
+   ],
+   [
+    12,
+    38,
+    127,
+    1
+   ],
+   [
+    104,
+    1,
+    79
+   ],
+   [
+    12,
+    24,
+    162,
+    1
+   ],
+   [
+    302,
+    8,
+    6,
+    1,
+    0,
+    38,
+    94,
+    2
+   ],
+   [
+    13,
+    6
+   ],
+   [
+    203,
+    "Soyez les bienvenus."
+   ],
+   [
+    8,
+    1,
+    10,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    10,
+    2,
+    73,
+    [
+     19,
+     37,
+     55,
+     73
+    ]
+   ],
+   [
+    12,
+    33,
+    162,
+    1
+   ],
+   [
+    302,
+    15,
+    7,
+    2,
+    0,
+    32,
+    2,
+    3
+   ],
+   [
+    13,
+    1
+   ],
+   [
+    203,
+    "Par ici, mes amis."
+   ],
+   [
+    203,
+    "Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune."
+   ],
+   [
+    8,
+    2,
+    10,
+    5
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    10,
+    3,
+    237,
+    [
+     292,
+     274,
+     256,
+     238,
+     255,
+     237
+    ]
+   ],
+   [
+    10,
+    3,
+    255,
+    [
+     255
+    ]
+   ],
+   [
+    12,
+    38,
+    255,
+    1
+   ],
+   [
+    104,
+    3,
+    60
+   ],
+   [
+    12,
+    40,
+    220,
+    1
+   ],
+   [
+    9,
+    3,
+    6,
+    220,
+    1
+   ],
+   [
+    203,
+    "A victory for reality."
+   ],
+   [
+    8,
+    3,
+    13,
+    7
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    10,
+    6,
+    166,
+    [
+     202,
+     184,
+     166
+    ]
+   ],
+   [
+    8,
+    6,
+    5,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    252,
+    [
+     180,
+     198,
+     216,
+     234,
+     252
+    ]
+   ],
+   [
+    12,
+    9,
+    255,
+    1
+   ],
+   [
+    101,
+    3,
+    61,
+    3
+   ],
+   [
+    12,
+    16,
+    255,
+    1
+   ],
+   [
+    101,
+    3,
+    384,
+    19
+   ],
+   [
+    12,
+    14,
+    255,
+    1
+   ],
+   [
+    101,
+    3,
+    297,
+    15
+   ],
+   [
+    203,
+    "J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser."
+   ],
+   [
+    203,
+    "Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles."
+   ],
+   [
+    8,
+    0,
+    16,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    10,
+    5,
+    95,
+    [
+     77,
+     95
+    ]
+   ],
+   [
+    12,
+    14,
+    221,
+    1
+   ],
+   [
+    101,
+    3,
+    40,
+    2
+   ],
+   [
+    8,
+    5,
+    5,
+    2
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    10,
+    4,
+    345,
+    [
+     365,
+     382,
+     399,
+     381,
+     363,
+     345
+    ]
+   ],
+   [
+    10,
+    4,
+    363,
+    [
+     363
+    ]
+   ],
+   [
+    12,
+    20,
+    363,
+    1
+   ],
+   [
+    302,
+    22,
+    8,
+    4,
+    4,
+    6,
+    80,
+    4
+   ],
+   [
+    12,
+    38,
+    363,
+    1
+   ],
+   [
+    104,
+    4,
+    63
+   ],
+   [
+    203,
+    "There is nowhere for falsehood to hide."
+   ],
+   [
+    8,
+    4,
+    12,
+    7
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    199,
+    [
+     145,
+     163,
+     181,
+     199
+    ]
+   ],
+   [
+    12,
+    21,
+    252,
+    1
+   ],
+   [
+    302,
+    23,
+    9,
+    1,
+    0,
+    5,
+    4,
+    2
+   ],
+   [
+    12,
+    9,
+    255,
+    1
+   ],
+   [
+    101,
+    3,
+    38,
+    2
+   ],
+   [
+    12,
+    9,
+    255,
+    1
+   ],
+   [
+    101,
+    3,
+    19,
+    1
+   ],
+   [
+    10,
+    1,
+    165,
+    [
+     182,
+     165
+    ]
+   ],
+   [
+    203,
+    "Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père."
+   ],
+   [
+    8,
+    1,
+    10,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    10,
+    2,
+    143,
+    [
+     90,
+     107,
+     125,
+     143
+    ]
+   ],
+   [
+    203,
+    "Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo."
+   ],
+   [
+    203,
+    "J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale."
+   ],
+   [
+    8,
+    2,
+    10,
+    5
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    7,
+    3
+   ],
+   [
+    303,
+    0
+   ],
+   [
+    303,
+    1
+   ],
+   [
+    10,
+    3,
+    185,
+    [
+     237,
+     220,
+     203,
+     185
+    ]
+   ],
+   [
+    12,
+    33,
+    185,
+    1
+   ],
+   [
+    302,
+    15,
+    10,
+    3,
+    3,
+    32,
+    2,
+    3
+   ],
+   [
+    12,
+    81,
+    185,
+    1
+   ],
+   [
+    302,
+    155,
+    11,
+    3,
+    3,
+    44,
+    257,
+    2
+   ],
+   [
+    12,
+    1,
+    185,
+    1
+   ],
+   [
+    103,
+    3,
+    121
+   ],
+   [
+    10,
+    3,
+    203,
+    [
+     203
+    ]
+   ],
+   [
+    203,
+    "Truth does not require belief to exist."
+   ],
+   [
+    8,
+    3,
+    15,
+    5
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    12,
+    1,
+    203,
+    1
+   ],
+   [
+    103,
+    3,
+    36
+   ],
+   [
+    12,
+    24,
+    203,
+    1
+   ],
+   [
+    302,
+    8,
+    12,
+    6,
+    3,
+    38,
+    93,
+    2
+   ],
+   [
+    10,
+    6,
+    185,
+    [
+     149,
+     167,
+     185
+    ]
+   ],
+   [
+    8,
+    6,
+    5,
+    3
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    12,
+    9,
+    203,
+    1
+   ],
+   [
+    101,
+    3,
+    62,
+    3
+   ],
+   [
+    12,
+    9,
+    203,
+    1
+   ],
+   [
+    101,
+    3,
+    57,
+    3
+   ],
+   [
+    12,
+    9,
+    203,
+    1
+   ],
+   [
+    101,
+    3,
+    56,
+    3
+   ],
+   [
+    5,
+    3,
+    0
+   ],
+   [
+    303,
+    2
+   ],
+   [
+    303,
+    10
+   ],
+   [
+    303,
+    11
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    10,
+    0,
+    286,
+    [
+     234,
+     251,
+     268,
+     286
+    ]
+   ],
+   [
+    203,
+    "Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent."
+   ],
+   [
+    203,
+    "J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre."
+   ],
+   [
+    8,
+    0,
+    16,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    303,
+    3
+   ],
+   [
+    10,
+    5,
+    113,
+    [
+     113
+    ]
+   ],
+   [
+    8,
+    5,
+    5,
+    2
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    303,
+    4
+   ],
+   [
+    10,
+    4,
+    291,
+    [
+     345,
+     327,
+     309,
+     291
+    ]
+   ],
+   [
+    12,
+    33,
+    291,
+    1
+   ],
+   [
+    302,
+    15,
+    13,
+    4,
+    4,
+    32,
+    2,
+    3
+   ],
+   [
+    13,
+    3
+   ],
+   [
+    10,
+    4,
+    308,
+    [
+     308
+    ]
+   ],
+   [
+    203,
+    "The mystery ends here."
+   ],
+   [
+    8,
+    4,
+    14,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    303,
+    6
+   ],
+   [
+    10,
+    1,
+    166,
+    [
+     148,
+     166
+    ]
+   ],
+   [
+    12,
+    14,
+    291,
+    1
+   ],
+   [
+    101,
+    4,
+    15,
+    1
+   ],
+   [
+    10,
+    1,
+    165,
+    [
+     148,
+     165
+    ]
+   ],
+   [
+    203,
+    "Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines."
+   ],
+   [
+    203,
+    "J'ai grandi entre deux bouteilles vides et un cendrier qui déborde."
+   ],
+   [
+    8,
+    1,
+    10,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    10,
+    2,
+    128,
+    [
+     126,
+     109,
+     127,
+     145,
+     128
+    ]
+   ],
+   [
+    12,
+    24,
+    165,
+    1
+   ],
+   [
+    302,
+    8,
+    14,
+    2,
+    1,
+    38,
+    95,
+    2
+   ],
+   [
+    203,
+    "Les murs du potager ondulent quand je cligne des feuilles."
+   ],
+   [
+    203,
+    "Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire."
+   ],
+   [
+    8,
+    2,
+    10,
+    5
+   ],
+   [
+    6,
+    4
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    216,
+    [
+     268,
+     250,
+     233,
+     216
+    ]
+   ],
+   [
+    203,
+    "La faim me rend colérique ; et j'ai faim en permanence."
+   ],
+   [
+    203,
+    "Je ne fais pas dans la finesse ; je fais dans le fracas."
+   ],
+   [
+    8,
+    0,
+    16,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    10,
+    5,
+    147,
+    [
+     130,
+     147
+    ]
+   ],
+   [
+    12,
+    19,
+    216,
+    1
+   ],
+   [
+    302,
+    21,
+    15,
+    5,
+    0,
+    6,
+    27,
+    2
+   ],
+   [
+    8,
+    5,
+    5,
+    2
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    303,
+    5
+   ],
+   [
+    10,
+    4,
+    238,
+    [
+     291,
+     273,
+     255,
+     238
+    ]
+   ],
+   [
+    12,
+    1,
+    238,
+    1
+   ],
+   [
+    103,
+    4,
+    14
+   ],
+   [
+    13,
+    8
+   ],
+   [
+    10,
+    4,
+    255,
+    [
+     255
+    ]
+   ],
+   [
+    203,
+    "The facts are against you."
+   ],
+   [
+    8,
+    4,
+    14,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    303,
+    9
+   ],
+   [
+    10,
+    1,
+    148,
+    [
+     148
+    ]
+   ],
+   [
+    12,
+    24,
+    216,
+    1
+   ],
+   [
+    302,
+    8,
+    16,
+    1,
+    0,
+    38,
+    85,
+    2
+   ],
+   [
+    12,
+    16,
+    255,
+    1
+   ],
+   [
+    101,
+    4,
+    232,
+    12
+   ],
+   [
+    10,
+    1,
+    182,
+    [
+     165,
+     182
+    ]
+   ],
+   [
+    203,
+    "À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève."
+   ],
+   [
+    8,
+    1,
+    10,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    303,
+    7
+   ],
+   [
+    10,
+    2,
+    196,
+    [
+     145,
+     162,
+     179,
+     196
+    ]
+   ],
+   [
+    203,
+    "J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée."
+   ],
+   [
+    203,
+    "Le ciel est violet, le sol est mou, et ta garde est complètement absurde."
+   ],
+   [
+    8,
+    2,
+    10,
+    5
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    10,
+    0,
+    252,
+    [
+     234,
+     252
+    ]
+   ],
+   [
+    12,
+    19,
+    182,
+    1
+   ],
+   [
+    302,
+    21,
+    17,
+    0,
+    1,
+    6,
+    20,
+    2
+   ],
+   [
+    12,
+    16,
+    255,
+    1
+   ],
+   [
+    101,
+    4,
+    327,
+    16
+   ],
+   [
+    12,
+    14,
+    255,
+    1
+   ],
+   [
+    101,
+    4,
+    252,
+    13
+   ],
+   [
+    8,
+    0,
+    14,
+    5
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    10,
+    5,
+    148,
+    [
+     130,
+     148
+    ]
+   ],
+   [
+    12,
+    14,
+    255,
+    1
+   ],
+   [
+    101,
+    4,
+    12,
+    1
+   ],
+   [
+    8,
+    5,
+    5,
+    2
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    10,
+    4,
+    253,
+    [
+     237,
+     254,
+     271,
+     253
+    ]
+   ],
+   [
+    12,
+    81,
+    253,
+    1
+   ],
+   [
+    302,
+    155,
+    18,
+    4,
+    4,
+    44,
+    269,
+    2
+   ],
+   [
+    12,
+    1,
+    253,
+    1
+   ],
+   [
+    103,
+    4,
+    132
+   ],
+   [
+    12,
+    5,
+    253,
+    1
+   ],
+   [
+    302,
+    11,
+    19,
+    4,
+    4,
+    2,
+    196,
+    3
+   ],
+   [
+    10,
+    4,
+    271,
+    [
+     271
+    ]
+   ],
+   [
+    203,
+    "Truth is not cruel. It is simply true."
+   ],
+   [
+    8,
+    4,
+    14,
+    5
+   ],
+   [
+    7,
+    1
+   ],
+   [
+    10,
+    1,
+    163,
+    [
+     199,
+     181,
+     163
+    ]
+   ],
+   [
+    12,
+    19,
+    196,
+    1
+   ],
+   [
+    302,
+    21,
+    20,
+    1,
+    2,
+    6,
+    16,
+    2
+   ],
+   [
+    12,
+    14,
+    271,
+    1
+   ],
+   [
+    101,
+    4,
+    170,
+    9
+   ],
+   [
+    10,
+    1,
+    164,
+    [
+     146,
+     164
+    ]
+   ],
+   [
+    203,
+    "On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur."
+   ],
+   [
+    203,
+    "Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres."
+   ],
+   [
+    8,
+    1,
+    10,
+    6
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    303,
+    14
+   ],
+   [
+    10,
+    2,
+    176,
+    [
+     213,
+     230,
+     212,
+     194,
+     176
+    ]
+   ],
+   [
+    203,
+    "Je ne combats pas avec des muscles ; je combats avec des spirales cosmiques."
+   ],
+   [
+    203,
+    "Regarde mes stries ; elles tournent jusqu'à te faire perdre l'équilibre."
+   ],
+   [
+    8,
+    2,
+    10,
+    5
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    7,
+    0
+   ],
+   [
+    13,
+    9
+   ],
+   [
+    16,
+    271,
+    1
+   ],
+   [
+    101,
+    4,
+    178,
+    9
+   ],
+   [
+    5,
+    4,
+    0
+   ],
+   [
+    303,
+    8
+   ],
+   [
+    303,
+    13
+   ],
+   [
+    303,
+    18
+   ],
+   [
+    303,
+    19
+   ],
+   [
+    203,
+    "Un seul de mes coups de boule peut aplatir une rangée de carottes."
+   ],
+   [
+    203,
+    "Les petits adversaires me servent de cure-dents après le repas."
+   ],
+   [
+    8,
+    0,
+    14,
+    5
+   ]
+  ],
+  "dead": {
+   "20259": false,
+   "21994": false,
+   "69058": false,
+   "134538": true,
+   "134591": true
+  },
+  "ops": {
+   "0": 39098229,
+   "1": 21723351,
+   "2": 9077473,
+   "3": 305480,
+   "4": 518860
+  }
+ }
+}
