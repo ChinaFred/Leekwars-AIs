@@ -992,3 +992,4 @@ _fiche("148")["etat"] = "remplacée par la 149 (voies a et b arrêtées au banc)
 _apres("217", id="149", slug="soigneur-ennemi-juste", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="L",
 	titre="Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois",
 	par="Non : remplace la 148.", dep=["113", "116", "142", "147"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("149")["etat"] = "étapes 2, 3, 5 faites et déployées ; étape 4 (danger réduit une fois) non gardée : perd la mise à mort de la 131"

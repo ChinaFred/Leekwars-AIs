@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { deathCost } from "./BookObjective.js"
@@ -369,7 +369,9 @@ export function stateDanger(env: BeamEnv, facts: StateFacts, cell: Cell, k: numb
  * Danger de la case que le soin de l'ennemi `id` lui retire au tour simulé `k` : sa part de la carte moins sa part quand il paie son soin
  * avant de tirer (`BeamEnv.healingAt`), plancher 0. Le soin simulé et ce retrait reposent sur la même hypothèse (`nextState` : il se
  * soigne, vivant et blessé après mon tour). 0 au tour réel (k = 0 : la carte du tour reste un majorant, il peut tirer de tous ses PT) ou
- * sans relecture.
+ * sans relecture. Limite mesurée (fiche 149, étape 4 non gardée) : la part du soigneur est aussi multipliée par sa fraction de perte apprise,
+ * qui contient déjà ses tours de soin ; le danger réel au tour 2 vaut 1,6 fois le prévu face à un soigneur. Retirer ce retrait seul fait
+ * perdre la mise à mort de la fiche 131 (la létalité lit l'exposition entière) : à reprendre avec la létalité.
  */
 export function healCut(env: BeamEnv, cell: Cell, id: number, k: number, enemies: readonly SimEnemy[]): number {
 	if (k === 0 || env.healingAt === undefined) return 0

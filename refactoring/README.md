@@ -150,7 +150,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [215](215-coups-de-zone-sur-mes-allies-voisins.md) | Un coup de zone ennemi qui me vise touche aussi mes alliés voisins : la carte le compte | P1 | Opus | `xhigh` | non | 208, 212, 213 | M | fait |
 | [216](216-decoupage-des-gros-fichiers-de-la-carte.md) | Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 215 | M | fait |
 | [217](217-recul-de-l-ennemi-a-mon-approche.md) | L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait | P1 | Opus | `xhigh` | non | 214, 216 | M | fait |
-| [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | à faire |
+| [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | étapes 2, 3, 5 faites et déployées ; étape 4 (danger réduit une fois) non gardée : perd la mise à mort de la 131 |
 
 ### Couloir EQP — équipe, bulbes et déroulé du tour
 
