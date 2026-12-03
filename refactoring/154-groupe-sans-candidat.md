@@ -10,7 +10,7 @@ depend_de: [139, 147]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 154 · Un groupe sans candidat ne fait plus planter la recherche du livre
 

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -181,11 +181,15 @@ function bestSummon(
 
 /**
  * Meilleurs membres (`Group.best`) des `keep` meilleurs groupes (`rankOrder`) : la 1re passe de `selectTop` ne prend qu'un meilleur de groupe.
- * Un groupe dont le meilleur est versé au puits de toute façon (`Pending.direct`, tour joué) n'y prend pas de place.
+ * Un groupe dont le meilleur est versé au puits de toute façon (`Pending.direct`, tour joué) n'y prend pas de place, ni un groupe sans membre
+ * (`best` nul : lecture sans candidat noté, ou coupure entre la lecture qui crée le groupe et son premier candidat).
  */
 export function leadersOf(groups: readonly Group[], keep: number): Pending[] {
 	const leaders: Pending[] = []
-	for (const group of groups) if (group.best!.direct !== true) insertTop(leaders, group.best!, keep)
+	for (const group of groups) {
+		const best = group.best
+		if (best !== null && best.direct !== true) insertTop(leaders, best, keep)
+	}
 	return leaders
 }
 
@@ -226,24 +230,33 @@ export function refineGroups(
 	let summonOps = 0
 	// Raffinement par GROUPE d'actions, classé sur le potentiel (danger final nul) et non sur le score « sur place » : une
 	// attaque dont la case de tir est létale vaut tout autant si on la quitte après le tir (combat 55005067, tour 5).
-	const ranked = groups.map((group) => {
+	// Un groupe sans membre n'a rien à raffiner : la lecture de rechange de la somme de zone (`expandTurn`, fiche 145) crée le groupe de
+	// son combo avant de savoir s'il lance l'éclaboussure, et n'en note aucun candidat sinon (fiche 154).
+	const rated: Array<{ group: Group; tpUsed: number; ceiling: number }> = []
+	for (const group of groups) {
 		if (!prune) {
-			const stay = group.stay!
-			return { group, tpUsed: stay.tpUsed, ceiling: stay.target === null ? stay.score : ceilingOf(env, stay) }
+			const stay = group.stay
+			if (stay !== null) rated.push({ group, tpUsed: stay.tpUsed, ceiling: stay.target === null ? stay.score : ceilingOf(env, stay) })
+			continue
 		}
-		const best = group.best!
+		const best = group.best
+		if (best === null) continue
 		// Étape déjà construite : même plafond que la construction complète (sans tir : son score).
 		const built = best.built
-		if (built !== undefined) return { group, tpUsed: best.tpUsed, ceiling: built.target === null ? built.score : ceilingOf(env, built) }
+		if (built !== undefined) {
+			rated.push({ group, tpUsed: best.tpUsed, ceiling: built.target === null ? built.score : ceilingOf(env, built) })
+			continue
+		}
 		const { damage, kills, won, killed, regained, heal } = best.read
-		return {
+		rated.push({
 			group, tpUsed: best.tpUsed, ceiling: best.read.group === null ? best.score : env.objective.score({
 				damage, heal, shield: 0, exposed: 0, kills, won, progress: best.progress, tpSpent: best.tpUsed,
 				boostsCast: group.pv.variant.boosts.length, ...(killed === undefined ? {} : { killed }), ...(regained > 0 ? { regained } : {}),
 				...(best.read.ordered === undefined ? {} : { ordered: best.read.ordered })
 			})
-		}
-	}).sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
+		})
+	}
+	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
 	// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
 	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
 	for (const { group } of ranked) {
