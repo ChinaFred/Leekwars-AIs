@@ -1583,5 +1583,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "9a4b453",
+  "number": 5,
+  "account": "Kassbi",
+  "published_at": 1796395014,
+  "published_at_iso": "2026-12-04T14:36:54Z",
+  "commit": "9a4b45319e8448bd9e01ddbabb68072426cded44",
+  "committed_at": 1796393525,
+  "subject": "feat(profil): plus de niveaux nommés pour chaque poids",
+  "message": "feat(profil): plus de niveaux nommés pour chaque poids\n\nPourquoi : l'éleveur veut régler ses profils plus finement depuis HQ ; ATTACK n'avait que appoint et principal, SHIELD, PROGRESS, ORDER et LEADER_GUARD un seul niveau.\nVersion: Chaque poids du profil offre de 5 à 7 niveaux nommés et commentés, que HQ propose au choix.\nStratégie: aucun changement de comportement (aucun profil ne change) ; WeightLevels.ts passe de 1-3 à 5-7 niveaux par groupe, triés par valeur croissante, noms et valeurs existants gardés ; sens de 0 relu dans objectiveOf, valueWeights, FriendBody.price et needyAids (ATTACK.nul garde la prime de mise à mort ; ALLY_HEAL.indifferent coupe aussi la protection d'un poireau allié et le prix de mes tirs de zone sur lui ; ORDER.neutre dirige encore la marche).\nTests: profile-levels (groupes triés, au moins 2 niveaux ; lecture par les expressions de parseLevels de HQ identique au module, commentaires non vides) ; npm run typecheck, npm test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "9a4b453",
+  "number": 5,
+  "account": "Kassbinette",
+  "published_at": 1796395040,
+  "published_at_iso": "2026-12-04T14:37:20Z",
+  "commit": "9a4b45319e8448bd9e01ddbabb68072426cded44",
+  "committed_at": 1796393525,
+  "subject": "feat(profil): plus de niveaux nommés pour chaque poids",
+  "message": "feat(profil): plus de niveaux nommés pour chaque poids\n\nPourquoi : l'éleveur veut régler ses profils plus finement depuis HQ ; ATTACK n'avait que appoint et principal, SHIELD, PROGRESS, ORDER et LEADER_GUARD un seul niveau.\nVersion: Chaque poids du profil offre de 5 à 7 niveaux nommés et commentés, que HQ propose au choix.\nStratégie: aucun changement de comportement (aucun profil ne change) ; WeightLevels.ts passe de 1-3 à 5-7 niveaux par groupe, triés par valeur croissante, noms et valeurs existants gardés ; sens de 0 relu dans objectiveOf, valueWeights, FriendBody.price et needyAids (ATTACK.nul garde la prime de mise à mort ; ALLY_HEAL.indifferent coupe aussi la protection d'un poireau allié et le prix de mes tirs de zone sur lui ; ORDER.neutre dirige encore la marche).\nTests: profile-levels (groupes triés, au moins 2 niveaux ; lecture par les expressions de parseLevels de HQ identique au module, commentaires non vides) ; npm run typecheck, npm test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
