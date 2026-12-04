@@ -1077,3 +1077,6 @@ _fiche("120")["etat"] = "remplacée par la 160"
 _apres("159", id="160", slug="bulbes-de-soutien-ennemis", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
 	titre="Bulbes de soutien ennemis : un bulbe qui a lancé un effet sur un ennemi de l'état devient une cible, et sa mort retire ce qu'il a lancé",
 	par="Non : part de la version 4 intégrée.", dep=["118", "149", "152", "157", "158", "159", "218"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 218 (4 décembre)
+_fiche("218")["etat"] = "fait (intégrée, bba642a : version 3 8/286, version 2 17/444, J9.2 7/594 tours changés ; +0,14 % ; a priori du soin 0,55)"
+_fiche("317")["etat"] = "en cours (lancée sur bba642a)"

@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158 intégrée (`139592e`) ; 316 close ; 159 et 218 en cours ; 317 après la 218 ; 160 après la version 4.
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158 et 218 intégrées (`bba642a`) ; 316 close ; 159 et 317 en cours ; 160 après la version 4.
 
 ## Où on en est
 
@@ -14,6 +14,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** 
   (caduque) : les casques sur soi viennent de la 150 (tours vides) et ne sont pas surévalués (3 morts évitées pour 1,55 prévues, 252
   casques) ; gardés. Seul coût vu : la recharge (aide sur un allié notée au tour 1 seulement ; 20 casques du chef bloqués sur 124 tours de
   recharge au banc) : fiche 318 à écrire, après la 317. La 317 part de l'état intégré quand la 218 finit (deux agents à la fois).
+- **Retour de la 218 (4 décembre)** : intégrée (`bba642a`, banc dans le commit) ; avec la 158, mêmes décisions aux tours tests, valeurs
+  attendues mises à jour. Mesuré : le vol de vie fait 9,1 % des PV regagnés par les ennemis (J9 à version 3) ; 25 des 134 mises à mort
+  prévues échouées l'ont été contre un ennemi qui volait. Questions de l'agent, tranchées : a priori du soin 0,55 gardé dans le même commit
+  (c'est le retrait du double compte que la fiche demandait) ; vol de vie sur mes alliés : le faisceau ne simule aucun coup ennemi sur eux,
+  limite plus large que le vol (à reprendre avec le soin ennemi partagé en duo) ; autres passifs ennemis : aucun vu, pas de fiche.
+  `BookPlanner.ts` à 49 890 octets : la 159 devra sortir du code de ce fichier à l'intégration.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
