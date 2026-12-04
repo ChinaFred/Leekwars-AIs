@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-111 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+112 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -142,6 +142,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 | [318](318-recharge-d-une-aide.md) | Recharge d'une aide : les aides d'allié comptent aussi aux tours simulés, et une puce lancée au tour joué paie l'aide que sa recharge empêche | P2 | Opus | `xhigh` | non | 146, 150, 153, 317, 160, 161 | M | fait (intégrée, 38834d2 : bulbes v3 76/882 tours changés, casques sur soi 10,1 -> 6,8 % ; poireaux v3 0/286 ; bulbes +12,7 % d'opérations ; reste : guardCredit lit le danger du tour de lancer pour ses deux phases) |
 | [320](320-casque-reporte-de-tour-en-tour.md) | Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour | P1 | Opus | `xhigh` | oui | 146, 150, 153, 317, 318 | M | fait (intégrée, 8532514 : séries de tours vides avant une protection 8 -> 4 ; reste : phases couvertes sans escompte, protections posées tôt à 1re phase 0, 17 des 21 tours fidèles changés) |
+| [321](321-phases-d-une-aide-escomptees-au-poids-de-leur-tour.md) | Phases d'une aide d'allié escomptées au poids de leur tour : poser maintenant ou plus tard pèse pareil pour un même tour couvert | P1 | Opus | `xhigh` | non | 146, 141, 318, 320 | S | en cours (lancée sur 8532514 + version 11) |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 

@@ -1122,3 +1122,8 @@ _apres("319", id="320", slug="casque-reporte-de-tour-en-tour", couloir="FSC", pr
 _fiche("162")["etat"] = "fait (intégrée, 49790e4 : voie (a) ; banc v9 2/37 tours changés, les deux visés (danger 151 et 104 -> 0), v3 1/326, v2 1/444)"
 _fiche("163")["etat"] = "fait (intégrée, 92f1372 : 0 tour changé à horizon égal ; repli du niveau 1 -24 %, 3e tour simulé 62 -> 68 % pour Kassbi seul, modélisé ; pas de garde)"
 _fiche("320")["etat"] = "fait (intégrée, 8532514 : séries de tours vides avant une protection 8 -> 4 ; reste : phases couvertes sans escompte, protections posées tôt à 1re phase 0, 17 des 21 tours fidèles changés)"
+# ---------------------------------------------------------------- Question 45 : « 162+163, puis 321 » (version 11 = 162 + 163 ; 320 attend la 321)
+_apres("320", id="321", slug="phases-d-une-aide-escomptees-au-poids-de-leur-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Phases d'une aide d'allié escomptées au poids de leur tour : poser maintenant ou plus tard pèse pareil pour un même tour couvert",
+	par="Non : part de la branche qui porte la 320 ; touche AllyGuard et BeamGuard.", dep=["146", "141", "318", "320"], etat="en cours (lancée sur 8532514 + version 11)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
