@@ -1743,5 +1743,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "38834d2",
+  "number": 9,
+  "account": "Kassbi",
+  "published_at": 1796404520,
+  "published_at_iso": "2026-12-04T17:15:20Z",
+  "commit": "38834d238a3164332fec8a8c4960752629a6cfed",
+  "committed_at": 1796404306,
+  "subject": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)",
+  "message": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)\n\nVersion: Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser.\nStratégie: aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.\nTests: ally-aid-recharge (5 tests, rouges sur 441d892 et sans la mémoire) ; npm run typecheck et npm test passent sur la fusion (profils de référence des tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "38834d2",
+  "number": 9,
+  "account": "Kassbinette",
+  "published_at": 1796404549,
+  "published_at_iso": "2026-12-04T17:15:49Z",
+  "commit": "38834d238a3164332fec8a8c4960752629a6cfed",
+  "committed_at": 1796404306,
+  "subject": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)",
+  "message": "chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)\n\nVersion: Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser.\nStratégie: aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.\nTests: ally-aid-recharge (5 tests, rouges sur 441d892 et sans la mémoire) ; npm run typecheck et npm test passent sur la fusion (profils de référence des tests).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 13,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
