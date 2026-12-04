@@ -1,13 +1,30 @@
 // @version:5.8
-// file version: 8
-import { careAt, careBaseOf, healAt } from "./ItemCare.js"
+// file version: 9
+import { careAt, careBaseOf, criticalChanceOf, healAt } from "./ItemCare.js"
 import { allyBits, selfBits, selfLaunchFactor } from "./ItemReach.js"
+import { criticalHealOf } from "./RareEffects.js"
 import { infoOf } from "./ShotPlan.js"
 
 /**
  * Soin d'un ennemi à ses phases adverses simulées (fiche 149 : par paquet, recharge en cours et vitalité ; fiche 211 : borné par ses PT ; fiche 216 :
- * découpage de `EnemyMemory.ts`) et soin moyen d'un bulbe ennemi sur son invocateur (fiche 142, `meanHealOf`).
+ * découpage de `EnemyMemory.ts`), soin moyen d'un bulbe ennemi sur son invocateur (fiche 142, `meanHealOf`) et vol de vie (fiche 218, `enemyStealOf`).
  */
+
+/**
+ * Ce qu'un ennemi regagne par ses propres coups (fiche 218) : vol de vie (moteur `EffectDamage` : round(dégâts directs × sagesse / 1000), dégâts plafonnés
+ * aux PV de la victime, rien sur lui-même ni à PV pleins) à sa sagesse courante, boosts actifs compris (`wisdom`) ; soin moyen d'un de ses coups critiques
+ * (`critHeal`, passif `CRITICAL_TO_HEAL` de chacune de ses armes connues, en main ou non, `RareEffects.criticalHealOf` ; moteur `onCritical` : arme ou
+ * puce, avant les dégâts) et sa chance de critique (`critical`, agilité / 1000, 0 sans ce passif).
+ */
+export interface EnemySteal { readonly wisdom: number; readonly critHeal: number; readonly critical: number }
+
+/** Vol de vie de `enemy` à ses phases (`EnemySteal`), ses armes connues `weapons` (`EnemyProfile.knownWeapons`) ; null : ni sagesse ni ce passif. */
+export function enemyStealOf(enemy: Entity, weapons: readonly Weapon[]): EnemySteal | null {
+	const wisdom = Number.isFinite(enemy.wisdom) ? Math.max(0, enemy.wisdom) : 0
+	const critHeal = criticalHealOf(weapons)
+	const critical = critHeal > 0 ? criticalChanceOf(enemy.agility) : 0
+	return wisdom > 0 || critical > 0 ? { wisdom, critHeal, critical } : null
+}
 
 /**
  * Puce de soin d'un ennemi sur lui-même (fiche 149, `healChipsOf`) : soin d'un lancer (`heal`, non plafonné), vitalité (`vitality`, effet

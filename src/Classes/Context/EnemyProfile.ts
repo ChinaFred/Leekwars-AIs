@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { EnemyAfterMyTurn, EnemyTurnRecord, MAX_TURN_LOG } from "./EnemyBehavior.js"
 import { EntityProfile } from "./EntityProfile.js"
 import { infoOf } from "./ShotPlan.js"
@@ -57,9 +57,10 @@ export function lossFraction(record: LossRecord | null, leeks: number): number {
 /**
  * A priori (fiche 149) de la part de son paquet de soin attendu (`HealModel.packetAt`, plafonné à ses PV manquants, vitalité comprise) qu'un
  * ennemi se rend à sa phase. Mesuré sur J9 et J9.2 (de569fe, d4edf84 : 3 369 phases d'un soigneur après un tour de Kassbi ou de
- * Poireautecteur ; soin réel lu dans `fight.json`, actions 103 et 104 de son tour) : Σ réel / Σ attendu = 0,604 (J9 0,682, J9.2 0,523).
+ * Poireautecteur ; soin réel lu dans `fight.json`, actions 103 et 104 de son tour) : Σ réel / Σ attendu = 0,604 (J9 0,682, J9.2 0,523). Sans son
+ * vol de vie (fiche 218 : 9,4 % de ce réel, compté à part à la phase simulée, `BeamSteal.phaseSteals`) : 0,604 × 0,906 = 0,55.
  */
-export const HEAL_CAST_SHARE = 0.6
+export const HEAL_CAST_SHARE = 0.55
 
 /**
  * Poids de l'a priori, en phases observées. Validation croisée entre J9 et J9.2 (chaque version jugée avec l'a priori de l'autre, part apprise

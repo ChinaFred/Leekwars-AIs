@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
-import type { EnemyHeal } from "../Context/HealModel.js"
+import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
 import type { BookBudget } from "./BookBudget.js"
@@ -372,6 +372,8 @@ export interface BeamEnv {
 	 * soin, il le reçoit au lieu du soin du bulbe sur lui-même (`nextState`). Absent : aucun.
 	 */
 	readonly nurses?: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>
+	/** Vol de vie des ennemis aux phases simulées et fraction de perte, par identifiant (fiche 218, `BeamSteal.ts`). */
+	readonly steals?: ReadonlyMap<number, EnemySteal & { readonly rate: number }>
 	/** Ennemis à antidote (fiche 143) : identifiant → première phase adverse où il est prêt (`EffectChips.antidote`). Absent : aucun. */
 	readonly cleansers?: ReadonlyMap<number, number>
 	/** Ennemis à réduction d'effets sur moi (fiche 143, libération) : réduction et première phase où elle est prête. Absent : aucun. */

@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 32
-import { EnemyHeal, EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+// file version: 33
+import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
@@ -414,17 +414,17 @@ export function observeForBulb(me: Me, ceilingFraction: number): TacticalContext
 
 /**
  * Règle des cibles et modèle des ennemis lus par le livre, les mêmes pour mon tour et le tour d'un bulbe : `hitMe` (invocations qui
- * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin à ses phases (fiche 149), soin de ses bulbes sur lui (fiche 142).
+ * ont pu me toucher, `mayHaveHitMe`), avance nette observée, soin à ses phases (fiche 149), soin de ses bulbes sur lui (fiche 142), vol de vie (218).
  */
 export const teamTargetRule = (id: number): boolean => enemyMemory.mayHaveHitMe(id)
 export function enemyModelOptions(): {
 	advanceOf: (id: number) => number | null; healOf: (enemy: Entity) => EnemyHeal | null; ownerHealOf: (id: number) => { readonly owner: number; readonly heal: number } | null
-	effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null
+	effectChipsOf: (enemy: Entity, me: Entity) => EffectChips | null; stealOf: (enemy: Entity) => EnemySteal | null
 } {
 	return {
 		advanceOf: (id) => enemyMemory.stanceOf(id)?.advance ?? null, healOf: (enemy) => enemyMemory.healOf(enemy),
 		ownerHealOf: (id) => enemyMemory.ownerHealOf(id),
-		effectChipsOf: (enemy, me) => enemyMemory.effectChipsOf(enemy, me)
+		effectChipsOf: (enemy, me) => enemyMemory.effectChipsOf(enemy, me), stealOf: (enemy) => enemyMemory.stealOf(enemy)
 	}
 }
 

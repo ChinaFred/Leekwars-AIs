@@ -10,7 +10,7 @@ depend_de: [121, 145, 149, 156, 157]
 parallele_avec_precedente: oui
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 218 · Vol de vie de l'ennemi : à la phase adverse simulée, l'ennemi qui me touche regagne ses dégâts × sagesse / 1000 et le soin de ses passifs
 
