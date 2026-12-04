@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -176,7 +176,8 @@ function zoneOf(env: BeamEnv, p: Plan): { readonly damage: number; readonly hurt
 		for (const shot of shots) taken += zone.hurtOn(shot, enemy.cell, enemy.enemy.summoned === true, shield, stats)
 		taken = Math.min(Math.max(0, enemy.life), taken)
 		if (!(taken > 0)) return
-		damage += taken
+		// Bulbe de soutien (fiche 160) : ses PV retirés, sans crédit.
+		if (enemy.support !== true) damage += taken
 		;(hurts ??= new Array<number>(enemies.length).fill(0))[i] = taken
 	})
 	return hurts === null ? null : { damage, hurts }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 107
+// file version: 108
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -41,7 +41,7 @@ import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective
 import type { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
 import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
-import { bookStateTargets } from "./BookTargetCap.js"
+import { bookEnemiesOf, supportLine } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
@@ -166,10 +166,6 @@ export interface BeamRun {
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
 	const { living, eligible } = bookTargets(context)
-	if (eligible.length < living.length) {
-		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
-			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
-	}
 	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Carte coupée après une case
 	// lue au moins : le livre joue (fiche 159, `BookCutMap.ts`).
 	if (eligible.length > 0 && (reachable?.truncated || threat?.inputsTruncated || threat?.size === 0)) {
@@ -192,8 +188,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (threat.candidateCells !== reachable.size) return refuse(`threat map cells (${threat.candidateCells}) differ from the reachable zone (${reachable.size})`)
 	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
 	// Fiche 157 : ennemis de l'état, les cibles sous le plafond (`BookTargetCap.ts`) ; null : ligne rouge `enemies bound`, le livre ne peut pas jouer.
-	const enemies = bookStateTargets(eligible, me, threat)
-	if (enemies === null) return null
+	// Fiche 160 : et les bulbes de soutien ennemis (`BookSupportBulbs.ts`) ; `foes` : sans eux, pour les valeurs de mes bulbes et alliés.
+	const stateEnemies = bookEnemiesOf(living, eligible, me, threat)
+	if (stateEnemies === null) return null
+	const { enemies, foes, supports, effectsOf } = stateEnemies
 
 	const order = options.order
 	const objective = options.objective ?? objectiveOf(profile.weights, undefined, undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
@@ -232,7 +230,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		// Ce que vaut la vie de chacun (fiche 132), lu une fois sur mon état du tour réel avec les poids des bulbes : son coût de mort simulé.
 		const mine = summons.filter((ally) => ally.summoner?.id === me.id).sort((a, b) => b.id - a.id).map((entity) => simBulbOf(entity, bulbModelOfEntity(entity)))
 		const living = mine.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), bulb.cooldowns))
-		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(bulb.model, me, bulbObjective, enemies, living.filter((_, j) => j !== i)) }))
+		rootBulbs = mine.map((bulb, i) => ({ ...bulb, death: bulbLifeOf(bulb.model, me, bulbObjective, foes, living.filter((_, j) => j !== i)) }))
 	}
 	const rootCells = [...reachable.entries()]
 	// Les coffres sont déjà dans la carte de danger du jeu (`ChestDanger.ts` via `EnemyMemory.updateThreatMap`) : `known` garde le
@@ -277,13 +275,13 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const releaseItems = releaseItemsOf(catalog)
 	const releasables = new Map<number, Releasable>()
 	const rootEnemies = enemies.map((enemy) => {
-		const effects = enemy.effects ?? []
+		const effects = effectsOf(enemy)
 		const reading = shieldReadingOf(enemy, effects, foeIds)
 		shieldReadings.set(enemy.id, reading)
 		if (releaseItems.length > 0) releasables.set(enemy.id, releasableOf(enemy, effects, reading))
 		const end = invincibleEnd(enemy, effects)
 		if (end > 0) invincibleUntil.set(enemy.id, end)
-		const read = poisonedOf({ enemy, cell: enemy.cell, life: enemy.life }, effects)
+		const read = poisonedOf({ enemy, cell: enemy.cell, life: enemy.life, ...(supports.has(enemy.id) ? { support: true as const } : {}) }, effects)
 		return cleansers.get(enemy.id) === 0 ? { ...read, cleanse: ANTIDOTE_CAST_CHANCE } : read
 	})
 	const rootDebuff = debuffAt(debuffers, rootEnemies, 0)
@@ -297,11 +295,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue. Sous ma
 	// réduction d'effets (fiche 152, `released`) : relu, sans mémo.
 	const shieldsByTurn = new Map<number, Shield[]>()
-	const shieldsAt = (enemy: Entity, k: number, released?: Released): Shield => {
-		if (released !== undefined) {
+	const shieldsAt = (enemy: Entity, k: number, released?: Released, gone?: readonly number[]): Shield => {
+		if (released !== undefined || gone !== undefined) {
 			const reading = shieldReadings.get(enemy.id)
 			if (reading === undefined) return shieldsAt(enemy, k)
-			const shield = shieldAt(reading, k, released)
+			const shield = shieldAt(reading, k, released, gone)
 			return k < (invincibleUntil.get(enemy.id) ?? 0) ? { ...shield, invincible: true } : shield
 		}
 		let byTurn = shieldsByTurn.get(enemy.id)
@@ -394,8 +392,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Les lectures d'un même état se suivent (`expandTurn`, `nextState`) : son suiveur est gardé jusqu'à l'état suivant.
 	let lastEnemies: readonly SimEnemy[] | null = null
 	let lastFollower: ((cell: Cell) => KnownDanger | null) | null = null
-	// Tour réel sans item qui entrave (fiche 143) ni réduction d'effets (fiche 152) : la carte, sans suiveur (aucun ennemi entravé ni réduit).
-	const shackling = catalog.book.shackling !== 0 || release !== undefined
+	// Tour réel sans item qui entrave (fiche 143), réduction d'effets (fiche 152) ni boost de bulbe de soutien (fiche 160) : la carte, sans suiveur.
+	const shackling = catalog.book.shackling !== 0 || release !== undefined || stateEnemies.boosted
 	const entryAt = (cell: Cell, k: number, enemies: readonly SimEnemy[] | undefined): KnownDanger | null => {
 		// Moi invincible pendant la phase adverse qui suit mon tour simulé k (fiche 145) : aucun coup, aucun poison ne me retire rien.
 		if (k < meInvincible) return null
@@ -541,7 +539,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const fire = friendlyFireOf(catalog.book.items)
 	const pricedFriends = (): FriendBody[] => friendsOf(me, objective, catalog, rootBulbs,
 		(known.get(me.cell.id)?.danger ?? 0) + chestDanger(me.cell), rateOfEntry(known.get(me.cell.id) ?? null, NO_REMOVED, chestDanger(me.cell)),
-		enemies.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
+		foes.reduce((sum, enemy) => sum + Math.max(0, enemy.life), 0),
 		(force) => summon?.damageAt(force) ?? allyTurnDamage(me, force, catalog.base.tp, catalog.base.agility))
 	const bodies = fire.bits === 0 ? [] : pricedFriends()
 	const friends = fire.bits !== 0 && (bodies.length > 0 || summon !== null) ? { fire, bodies } : null
@@ -551,11 +549,11 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Prix lus seulement si une case a du collatéral (sans item de zone ennemi qui touche un ami avec moi : aucun).
 	const collateral = options.collateral === true ? collateralOf(threat, fire.bits === 0 ? pricedFriends : () => bodies, objective) : null
 	// Poireaux alliés, avec ce qu'une protection lit d'eux si une de mes puces les protège (fiche 146).
-	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, enemies,
+	const allies = alliesOf(me, options.allies, profile.allowHealing, catalog, objective, foes,
 		options.leaderId == null ? undefined : { id: options.leaderId, factor: profile.leaderGuardFactor })
 	// Mes bulbes reçoivent les boosts dont un effet les atteint (fiche 141), les bulbes de mon camp mes protections (fiche 146) : cibles des
 	// soutiens du tour 1 avec les poireaux alliés.
-	const bulbTargets = bulbAidTargets(me, catalog, objective, enemies, rootBulbs)
+	const bulbTargets = bulbAidTargets(me, catalog, objective, foes, rootBulbs)
 	const aidTargets = bulbTargets.length === 0 ? allies : [...allies, ...bulbTargets]
 	// Zones de soutien de ma marche (fiches 126, 130 et 137) : les soins et boosts d'allié que le tour 1 note, si mon profil note leur terme.
 	const needy = needyAids(me, catalog, aidTargets, profile.weights)
@@ -567,9 +565,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const advanceOf = options.advanceOf
 	// Je suis un bulbe (fiche 132) : ma vie a un prix, ce que je vaux encore pour mon invocateur ; un tour mortel le paie une fois par enchaînement.
 	// Ses autres bulbes vivants passent avant moi (fiche 133).
-	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, enemies, siblingsOf(me)) : undefined
-	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (un bulbe qui n'a pas pu me toucher n'est pas
-	// dans l'état, il vit à chaque phase simulée).
+	const death = isAllySummon(me) ? bulbLifeOf(bulbModelOfEntity(me), me.summoner ?? null, objective, foes, siblingsOf(me)) : undefined
+	// Bulbes ennemis vivants qui soignent leur invocateur (fiche 142), par invocateur : ciblés ou non (hors de l'état, il vit à chaque phase simulée).
 	const nurses = new Map<number, Array<{ readonly id: number; readonly heal: number }>>()
 	if (options.ownerHealOf !== undefined) {
 		for (const enemy of living) {
@@ -604,7 +601,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			}
 			return zone
 		},
-		shieldAt: shieldsAt, ...(release === undefined ? {} : { release }),
+		shieldAt: shieldsAt, ...(release === undefined ? {} : { release }), ...(supports.size === 0 ? {} : { supports }),
 		dangerAt: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
@@ -648,6 +645,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
 			LOG_CONTEXT.PLANNING)
 	}
+	if (eligible.length < living.length) log(() => supportLine(living, eligible, supports, nurses), LOG_CONTEXT.PLANNING)
 	// Ennemis protégés à l'un des tours de la recherche : `absolu/relatif` à chacun (fiche 118 ; la ligne se compare au journal des tours suivants).
 	const shielded = root.enemies.filter((enemy) => {
 		const reading = shieldReadings.get(enemy.enemy.id)

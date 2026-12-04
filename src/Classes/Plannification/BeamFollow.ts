@@ -1,11 +1,12 @@
 // @version:5.8
-// file version: 4
+// file version: 5
 import { type CombatTable, type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { selfGainOf } from "./BookItem.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type { BeamEnv, ClassRead, Finisher, FollowQuery, Group, Plan, PreparedVariant, Reread, SimEnemy, SimState } from "./BeamTypes.js"
 import { type StateFacts, blowOf, critHealOf, eatenOf, signatureOf, stealOf, wins } from "./BeamFacts.js"
+import { carries } from "./BookSupportBulbs.js"
 
 /**
  * Suites d'un tour simulé du faisceau (« achever puis entamer », `FollowUp`) pour `expandTurn` : combo le moins cher qui achève la cible,
@@ -28,7 +29,7 @@ export interface FollowReaders {
  */
 export function followReaders(
 	env: BeamEnv, state: SimState, alive: readonly SimEnemy[], prepared: readonly PreparedVariant[], mask: number, readySplash: number, facts: StateFacts,
-	missing: number, shieldOf: (enemy: SimEnemy) => Shield, distances: readonly number[], shapes: readonly number[], sights: readonly boolean[],
+	missing: number, shieldOf: (enemy: SimEnemy, gone?: number) => Shield, distances: readonly number[], shapes: readonly number[], sights: readonly boolean[],
 	splashes: readonly number[], geometry: (e: number, cell: Cell, cellIdx: number, distance: number) => void, shotGroups: Map<string, Group>,
 	newGroup: (name: string, pv: PreparedVariant, enemyIdx: number) => Group, orderTarget: number | null
 ): FollowReaders {
@@ -37,16 +38,21 @@ export function followReaders(
 	const classCount = (book.maxDistance + 1) * 6
 	// Famille d'un item, à l'indice de l'arme ou de la puce : un item d'éclaboussure partage les lancers de sa puce.
 	const rootOf = (index: number): number => book.items[index]!.splash?.of ?? index
-	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible, dont les tirs d'arme à bonus posent de la
-	// force sur moi (`selfGainOf`) ; sans bonus, la table de la variante. Mémoïsée par (variante, ennemi, force posée).
+	// Table de la suite sur l'ennemi `b` : elle est jouée après le combo `combo` sur la cible `a`, dont les tirs d'arme à bonus posent de la
+	// force sur moi (`selfGainOf`) ; `a` bulbe de soutien qui a lancé des effets sur `b` (fiche 160, `carries`) : boucliers de `b` sans ses effets
+	// (`targetOf`, la réduction d'effets de la variante comprise). Sinon, la table de la variante. Mémoïsée par (variante, ennemi, force, bulbe mort).
 	const boostedFollow = new Map<string, { readonly table: CombatTable; readonly netFactor: number }>()
-	const followResolved = (pv: PreparedVariant, b: number, combo: Combo): { readonly table: CombatTable; readonly netFactor: number } => {
+	const followResolved = (pv: PreparedVariant, a: number, b: number, combo: Combo): { readonly table: CombatTable; readonly netFactor: number } => {
 		const gain = book.selfBoosted ? selfGainOf(book.items, combo.items) : 0
-		if (gain === 0) return pv.resolved[b]!
-		const key = `${pv.variantIdx}:${b}:${gain}`
+		const dead = carries(env, alive[a]!, alive[b]!) ? alive[a]!.enemy.id : undefined
+		if (gain === 0 && dead === undefined) return pv.resolved[b]!
+		const key = `${pv.variantIdx}:${b}:${gain}:${dead ?? -1}`
 		let found = boostedFollow.get(key)
 		if (found === undefined) {
-			boostedFollow.set(key, found = book.resolveBoost(pv.stats, [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0, shieldOf(alive[b]!)))
+			const release = pv.variant.release
+			const target = dead !== undefined && release !== undefined && release.enemyId === alive[b]!.enemy.id ? { ...alive[b]!, released: release.released } : alive[b]!
+			boostedFollow.set(key, found = book.resolveBoost(pv.stats, gain === 0 ? pv.boosts : [...pv.boosts, { stat: "strength", value: gain, turns: 1 }], 0,
+				shieldOf(target, dead)))
 		}
 		return found
 	}
@@ -75,7 +81,7 @@ export function followReaders(
 	const reread = (plan: Plan, tp: number): Reread => {
 		const follow = plan.follow
 		if (follow !== undefined && plan.combo.tp <= tp) {
-			const resolved = followResolved(prepared[plan.variantIdx]!, follow.enemyIdx, plan.combo)
+			const resolved = followResolved(prepared[plan.variantIdx]!, plan.enemyIdx, follow.enemyIdx, plan.combo)
 			const combo = followCombo(resolved.table, follow.query, tp - plan.combo.tp, false)
 			return combo.items.length === 0 ? { combo: plan.combo, net: plan.net }
 				: { combo: plan.combo, net: plan.net, follow: { ...follow, combo, net: combo.total * resolved.netFactor } }
@@ -162,7 +168,7 @@ export function followReaders(
 		const known = finisher.follows.get(slot)
 		if (known !== undefined) return known
 		budget.tick(1)
-		const resolved = followResolved(pv, b, finisher.combo)
+		const resolved = followResolved(pv, a, b, finisher.combo)
 		const followQuery: FollowQuery = {
 			distance, los, shape, mask: (mask | splash) & ~finisher.used, wide: (mask | splash) & ~finisher.spent, held: finisher.held, casts: finisher.casts
 		}

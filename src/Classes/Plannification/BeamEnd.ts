@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type StateFacts, blowOf, factsOf, wins } from "./BeamFacts.js"
 import type { BeamEnv, BeamResult, FreedParts, Plan, SimEnemy } from "./BeamTypes.js"
 import type { DeathCurve } from "./BookObjective.js"
@@ -153,7 +153,8 @@ export function winChance(env: BeamEnv, facts: StateFacts, p: Plan): number {
 export function endScore(env: BeamEnv, facts: StateFacts, p: Plan): number {
 	const chance = winChance(env, facts, p)
 	if (!(chance > 0)) return 0
-	const killed = p.target!.life + (p.follow?.target.life ?? 0)
+	// PV des cibles, sans ceux d'un bulbe de soutien (fiche 160 : sa mort ne vaut que ce qu'elle retire).
+	const killed = (p.target!.support === true ? 0 : p.target!.life) + (p.follow === undefined || p.follow.target.support === true ? 0 : p.follow.target.life)
 	return chance * env.objective.score({ damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: true, killed, won: true, tpSpent: 0, boostsCast: 0 })
 }
 
