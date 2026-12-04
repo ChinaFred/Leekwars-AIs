@@ -509,6 +509,48 @@ test("summon hits (fight 55082494): an armed bulb in reach when I lose life with
 	}
 })
 
+// Fiche 157 (combat 55352224, tour 24) : WaffleWrath, magnum en main à 2 cases, touche Kassbi pour 248 ; ses 5 bulbes à portée devenaient
+// suspects, donc cibles (6 > 4 : le livre rendait la main au plan B). L'arme tenue d'un ennemi (l'item observé de son tour) compatible avec la
+// perte (`isCompatible`) et à portée l'explique : les autres ne deviennent pas suspects. Sinon, règle d'avant.
+test("an observed weapon in reach that explains the loss keeps the other enemies from becoming suspects (fight 55352224, turn 24)", async () => {
+	const { targetEnemies } = await import("../dist/Classes/Context/Targets.js")
+	globalThis.Bulb = class Bulb {}
+	try {
+		const magnum = { id: 45, name: "magnum", cost: 5, minRange: 1, maxRange: 8, features: [{ type: 1, minValue: 25, maxValue: 40 }] }
+		const pebble = { id: 19, name: "pebble", cost: 2, cooldown: 1, currentCooldown: 0, minRange: 0, maxRange: 5, features: [{ type: 1, minValue: 2, maxValue: 34 }] }
+		const me = (life) => ({ ...makeMe(life), maxLife: 600, cell: { x: 0, y: 0 } })
+		// Poireau : force 190, 12 PT (2 tirs de magnum : 72,5 à 301,6 PV) ; bulbe à 4 cases, pebble portée 5.
+		const leek = (weapon, x) => makeEnemy({ id: 2, name: "WaffleWrath", life: 545, maxLife: 545, strength: 190, tp: 12, mp: 6, weapon, weapons: [magnum],
+			chips: [], cell: { x, y: 0 } })
+		const bulb = () => Object.setPrototypeOf(makeEnemy({ id: 3, name: "puny_bulb", life: 113, maxLife: 113, mp: 3, tp: 4, weapons: [], chips: [pebble],
+			cell: { x: 4, y: 0 } }), Bulb.prototype)
+		const round = (lifeAfter, weapon = magnum, x = 2) => {
+			const all = [leek(weapon, x), bulb()]
+			const memory = new EnemyMemory()
+			for (const enemy of all) { memory.identify(enemy, 1); memory.update(enemy, me(521), 1, all.length) }
+			memory.endMyTurn(me(521), 1, all)
+			const explained = memory.explainLoss(me(lifeAfter), 2, all)
+			const suspected = all.filter((enemy) => memory.update(enemy, me(lifeAfter), 2, all.length).suspected).map((enemy) => enemy.id)
+			return { memory, all, explained, suspected }
+		}
+		// 248 PV perdus, magnum en main à 2 cases : expliqués ; le bulbe n'est pas suspect, il n'est pas une cible.
+		const hit = round(521 - 248)
+		assert.equal(hit.explained?.enemy.id, 2)
+		assert.equal(hit.explained?.weapon, magnum)
+		assert.equal(hit.explained?.loss, 248)
+		assert.equal(hit.memory.mayHaveHitMe(3), false, "avant : le bulbe à portée devenait suspect")
+		assert.deepEqual(targetEnemies(hit.all, (id) => hit.memory.mayHaveHitMe(id)).map((enemy) => enemy.id), [2])
+		// Gardes, règle d'avant : perte hors de la plage du magnum (20 < 72,5) ; poireau sans arme en main ; magnum hors de portée (6 PM + 8 < 20).
+		assert.equal(round(521 - 20).explained, null)
+		assert.deepEqual(round(521 - 20).suspected, [2, 3])
+		assert.deepEqual(round(521 - 248, null).suspected, [2, 3])
+		assert.equal(round(521 - 248, magnum, 20).explained, null)
+		assert.deepEqual(round(521 - 248, magnum, 20).suspected, [3])
+	} finally {
+		delete globalThis.Bulb
+	}
+})
+
 // Fiche 116, perte attendue apprise par ennemi : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte de danger
 // du tour sur ma case finale, sous mes boucliers de fin de tour ; au début du suivant, les PV perdus, sans les ticks de mes poisons d'avant,
 // sont répartis entre les ennemis annoncés vivants au prorata de leur exposition. Sa fraction part de l'a priori de l'archive (0,503 seul,
