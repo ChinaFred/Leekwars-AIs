@@ -1,12 +1,12 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 déployée (156, 157) ; 158, 316, 317 lancées (question 40).
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158, 316, 317 en cours (question 40).
 
 ## Où on en est
 
 Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** (`1a77a01` : version 2 + 156, 157 ; tag
-`leek-20261204-1053`, deux comptes ; numérotation de Garden, question 33). Version 2 jouée et analysée ; version 3 : combats à jouer.
+`leek-20261204-1053`, deux comptes ; numérotation de Garden, question 33). Versions 2 et 3 jouées et analysées.
 155 en cours, mise de côté (sa mesure contredit la fiche) : travail gardé dans `refactoring/outils/patches/155-repli-sortie.patch`.
 
 | Jalon | Commit | Contenu | État |
@@ -117,6 +117,24 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
+
+## Analyse des combats de la version 3 (4 décembre, agent `stratege`)
+
+28 combats distincts (`1a77a01` ; le résumé en compte 31 : 3 combats Kassbi contre AIcoleek archivés une fois par compte, exclus de l'Elo).
+Écart corrigé par le talent : Kassbi seul +0,10 par combat (18 ; version 2 −0,09, J9.2 +0,02) ; duo −0,32 (5 ; 1 victoire) ; tous +0,04 (25).
+Rien de significatif. Verdict : la version 3 reste en ligne. Kassbi : niveau 79 -> 81, sinon caractéristiques inchangées (mesuré).
+- **156** : 3 combats au tour 55, 3 nuls sans victoire possible (« win chance 0.0 ») ; 0 défaite après T55 ; T64 : 0 PT sur 10, voulu.
+  `[Book] fight end` absente de 55360495 : ligne ordinaire coupée par le quota du journal dès T60 (à rendre essentielle sur les 3 derniers tours).
+- **157** : 63 pertes expliquées par une arme ; 0 coupure « enemies bound », 0 tour de plan B pour trop d'ennemis (version 2 : 10).
+- **F1 (nouvelle, ~1,08 point)** : la carte de danger de Poireautecteur (1 M d'opérations) est coupée (`OPS_BUDGET.THREAT_MAP` 0,60) ; `planBeam`
+  rend null sur `threat.truncated` (BookPlanner l. 184 à 188) et le plan B avance à l'aveugle : 295 PV perdus à la phase suivante contre 47
+  après un tour du livre ; morts T4, T6, T9 en duo. Alternative : le livre joue sur la carte coupée, case non lue au danger le plus fort de
+  l'anneau lu (`nearestKnown`). Test : 55360525 T2.
+- **F2 (supposée, 0,3 à 1,8 point)** : les bulbes qui soignent ou protègent l'ennemi ne sont jamais des cibles (`Targets.targetEnemies`,
+  « never hit me » : 91 %) ; contre WaffleWrath ils portent la moitié de son bouclier par coup. Alternative : un bulbe de soutien d'un ennemi
+  visé entre dans l'état comme cible, sa mort retire soin et boucliers ; touche la valeur des bulbes ennemis. Test : 55360495 T60.
+- Références des fiches en cours : casques de bulbe sur eux-mêmes 123 (85 % sans coup ; version 2 : 179, 91 %) ; replis en coin 8/226 ;
+  Kassbi enfermé par ses bulbes 10 tours ; libération : bouclier remis 3 fois sur 10 (aucun combat contre Radio).
 
 ## Analyse des combats de la version 2 (4 décembre, agent `stratege`)
 
@@ -431,6 +449,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+41. ~~Répondre à la session « Kass'leek HQ » (méthode de revue des combats) ?~~ **Réponse : « Oui »**, puis « donne lui aussi » la construction
+    des correctifs et le niveau de modèle par tâche (4 décembre) : deux messages envoyés, méthode seulement.
 40. ~~Pendant les combats de la version 3 : reprendre la 155 autrement (meilleure sortie en 2e case de repli, le bulbe paie la sortie qu'il
     ferme) et corriger les casques que les bulbes se posent sur eux-mêmes ?~~ **Réponse : « oui pour les deux »** (4 décembre) : fiches 158
     (FSC, repli à deux candidats), 316 (EQP, casques des bulbes) puis 317 (EQP, le bulbe paie la sortie), lancées sur la version 3 ; banc
