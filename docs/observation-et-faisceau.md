@@ -145,7 +145,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV ; avec un saut prêt, chaque variante sans PM aussi avec lui, sur les cases qu'il atteint : `ZoneCell.leap`, fiche 144), on lit le combo
-   dans la table, une fois par classe de case (distance, ligne de vue, alignement). Sans tir possible, un candidat par case et par variante
+   dans la table, une fois par classe de case (distance, ligne de vue, alignement ; coordonnées des ennemis et de la case lues une fois, fiche 161). Sans tir possible, un candidat par case et par variante
    (contre l'ennemi le plus proche). Tour 1 : une variante « réduction d'effets sur E » (fiche 152, `BeamRelease.ts`) par ennemi à portée qui porte un bouclier ou un boost réductible, sans boost : sa puce, lançable de la case, part avant les tirs ; table de E relue sur ses boucliers réduits ; noté par son étape (poison retiré payé, boosts réduits en entraves) ; jamais sans tir.
    Les candidats sont notés sans être construits (même calcul que `stepOf`) ; seuls sont construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) et, au tour 1, ceux que lisent la pénalité de fuite et l'éclaireur (sans dégâts), le rang de victoire (gagnants) et `unchosen` (le plus riche en dégâts) ;
    plancher de la pénalité relevé sur tous (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M, chaque tir qui achève une invocation presque morte et chaque suite construits ; `everyCandidate` : tout construire, tests). Le repli relit

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 19
+// file version: 20
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -35,8 +35,8 @@ const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0,
  * boost) dont la table donne un tir, et un sans tir par (case, variante) contre l'ennemi le plus proche. La table est lue une fois
  * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case. Un tir qui achève sa
  * cible sans gagner (`ClassRead.finishes`) ajoute un candidat « achever puis entamer » par autre ennemi touché (`followOf`, mémoïsé
- * par classe de case des deux ennemis), en concurrence avec le tir ordinaire (tout sur la cible) : le score tranche. Pas de suite
- * avec un soutien d'allié (tour 1). Aucun ennemi achevable : aucune lecture de plus.
+ * par classe de case des deux ennemis), en concurrence avec le tir ordinaire : le score tranche. Pas de suite avec un soutien d'allié
+ * (tour 1). Aucun ennemi achevable : aucune lecture de plus.
  *
  * Sans `keep`, ou au tour joué avec `env.everyCandidate` (tests, diagnostic complet) : chaque candidat est construit en étape dès sa lecture.
  *
@@ -44,11 +44,11 @@ const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0,
  * tir, une note par case, car l'objectif ne lit ni `tpSpent` ni `boostsCast`, laissés à 0) et seuls ceux que `selectTop` ou le raffinement
  * peuvent lire sont construits, à leur rang d'arrivée dans `sink` : les `keep` meilleurs (la 2e passe de `selectTop` ne prend que les
  * premiers), le meilleur des `keep` meilleurs groupes (la 1re passe ne prend qu'un meilleur de groupe) et le meilleur des groupes raffinés.
- * Les candidats ont des clés distinctes : le résultat de `selectTop` est identique (tri stable). Le budget compte tous les candidats,
- * construits ou non. Tours simulés : une coupure abandonne le nœud en cours (`runBeam` ne garde que les parents complets).
+ * Clés distinctes : `selectTop` rend le même résultat (tri stable). Le budget compte tous les candidats, construits ou non. Tours
+ * simulés : une coupure abandonne le nœud en cours (`runBeam` ne garde que les parents complets).
  *
- * Tour joué (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M d'opérations quand des invocations presque mortes devenaient des cibles, chaque
- * tir qui les achève et chaque suite construits en étape) : aussi noté sans étape, avec ce que lisent en plus `runBeam` et le journal.
+ * Tour joué (fiche 139 : niveau 1 jusqu'à 1,4 M d'opérations quand chaque tir sur des invocations presque mortes et chaque suite étaient
+ * construits en étape) : aussi noté sans étape, avec ce que lisent en plus `runBeam` et le journal.
  * Versés au puits quels qu'ils soient (`Pending.direct`) : les candidats sans dégâts (pénalité de fuite `penalizeFleeNoShot`, éclaireur
  * `scoutOf`), sauf un tir sur un bulbe de soutien (fiche 160), et ceux qui gagnent (rang de victoire de `betterPlayedStep`). `flee.lost` reçoit les dégâts du meilleur candidat non létal,
  * construit ou non (plancher de la pénalité). Crédit de l'ordre de tir et collatéral (fiche 308) notés comme `stepOf`. Le candidat noté le
@@ -175,6 +175,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Bulbes de soutien dont la mort entrave un porteur boosté (fiche 160, `deathMarksOf`) : tir sur eux noté par son étape, comme une entrave.
 	const boosting = alive.map((enemy) => boostsOn(env, enemy))
 	const lag = alive.map((enemy) => enemy.support === true ? 1e6 : 0)
+	// Coordonnées (appels au jeu) lues une fois (fiche 161) : ennemis vivants, case courante.
+	const ex = alive.map((enemy) => enemy.cell.x), ey = alive.map((enemy) => enemy.cell.y)
+	let cx = 0, cy = 0
 	// Somme de zone (fiche 145, `BookZoneSum.ts`) : autres ennemis vivants de chaque cible (cases, pour `BookAim`), items de zone prêts dont la zone
 	// visée sur elle touche un autre ennemi (`touching`), et, par case, items d'éclaboussure dont la case visée en touche un (`splashTouch`) ou
 	// qui visent une case qui en touche un (`spreading`, lus en combo de rechange). Un combo qui en lance un est noté par son étape (`stepOf`).
@@ -227,8 +230,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		startDistance: startNearest.distance, idleCredit: pv.idle, ...(allyAid === undefined ? {} : { allyAid }), ...(follow === undefined ? {} : { follow }),
 		...(entry.leap === undefined ? {} : { leap: entry.leap })
 	})
-	// Géométrie (forme, ligne de vue, éclaboussure) de chaque ennemi vivant depuis la case courante, calculée au premier besoin : par la
-	// boucle des ennemis, ou plus tôt par une suite qui vise un ennemi pas encore parcouru (mêmes appels, une fois par case et ennemi).
+	// Géométrie (forme, ligne de vue, éclaboussure) de chaque ennemi vivant depuis la case courante, au premier besoin (boucle des ennemis,
+	// ou plus tôt une suite qui vise un ennemi pas encore parcouru), une fois par case et ennemi.
 	const geoAt: number[] = new Array(alive.length).fill(-1)
 	const shapes: number[] = new Array(alive.length)
 	const sights: boolean[] = new Array(alive.length)
@@ -237,7 +240,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		if (geoAt[e] === cellIdx) return
 		geoAt[e] = cellIdx
 		const enemy = alive[e]!
-		const shape = shapeOf(cell.x - enemy.cell.x, cell.y - enemy.cell.y)
+		const shape = shapeOf(cx - ex[e]!, cy - ey[e]!)
 		const inRange = distance <= book.maxDistance
 		let los = false
 		if (inRange && book.usableAt(distance, true, shape) !== book.usableAt(distance, false, shape)) los = env.lineOfSight(cell, enemy.cell)
@@ -346,11 +349,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		(facts.duel !== null && facts.duel.accept > 1 && bare >= STANDOFF_NEVER_EXPOSED * state.life)
 	// Case (indice) du dernier candidat sans tir de chaque variante : un seul par case et variante, combos de rechange compris.
 	const idleAt: number[] = new Array(prepared.length).fill(-1)
-	// Danger de l'état de chaque case de la zone (même indice que `zone.cells`) : la boucle le calcule pour toutes, le repli le relit.
+	// Danger de l'état de chaque case de la zone (indice de `zone.cells`) : calculé par la boucle, relu par le repli.
 	const dangers: number[] = new Array(zone.cells.length)
 	let candidates = 0
 	// Sous-phases mesurées (`env.meter`) : quelques lectures d'opérations par appel, jamais par candidat. Coupure : la boucle des candidats
-	// est comptée jusqu'à la coupure, le raffinement du nœud coupé ne l'est pas (le total du niveau reste exact).
+	// est comptée jusqu'à elle, pas le raffinement du nœud coupé (total du niveau exact).
 	const meter = env.meter
 	let mark = budget.ops()
 	try {
@@ -358,15 +361,17 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			const entry = zone.cells[cellIdx]!
 			budget.tick(1)
 			const cell = entry.cell
-			// Distance à chaque ennemi vivant (les suites les lisent) ; le plus proche (ennemi du candidat sans tir, recul) est le premier à
-			// égalité, un bulbe de soutien après les autres, comme `nearestAlive`.
+			cx = cell.x
+			cy = cell.y
+			// Distance à chaque ennemi vivant (lue par les suites) ; le plus proche (candidat sans tir, recul) : le premier à égalité, un bulbe
+			// de soutien après les autres, comme `nearestAlive`.
 			let closest = 0
 			for (let e = 0; e < alive.length; e++) {
-				distances[e] = Math.abs(alive[e]!.cell.x - cell.x) + Math.abs(alive[e]!.cell.y - cell.y)
+				distances[e] = Math.abs(ex[e]! - cx) + Math.abs(ey[e]! - cy)
 				if (distances[e]! + lag[e]! < distances[closest]! + lag[closest]!) closest = e
 			}
 			const nearest = distances[closest]!
-			// Variantes de la case : celles sans saut, ou celles de son saut (fiche 144, `ZoneCell.leap`).
+			// Variantes de la case : sans saut, ou de son saut (fiche 144, `ZoneCell.leap`).
 			const variantsAt = entry.leap === undefined ? plainPrepared : leapPrepared.get(entry.leap.item) ?? NO_PREPARED
 			const progress = progressOf(walk, cell)
 			const danger = stateDanger(env, facts, cell, k)
