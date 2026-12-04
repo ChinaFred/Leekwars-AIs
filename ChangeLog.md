@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Niveaux des profils (319) : 5 à 7 niveaux nommés par poids, triés et commentés pour HQ ; aucun profil ni comportement changé.
 - 2026-12-04 — Sortie du chef (317) : la case finale d'un bulbe paie la sortie qu'elle ferme à son chef, au prix d'un allié protégé ; J9-v2 rejoué : cases qui ferment 78 → 10, casques 856 → 855.
 - 2026-12-04 — Carte coupée (159) : le livre joue, case non lue au plus fort danger lu de l'anneau (21 refus de J9 à v3 : 0 plan B) ; `[Book] fight end` essentielle aux 3 derniers tours.
 - 2026-12-04 — Vol de vie ennemi (218) : à sa phase simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin de ses critiques ; a priori du soin 0,6 → 0,55.
@@ -189,8 +190,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Repli historique et code inatteignable supprimés (52 → 33 fichiers) ; portée préférée du profil supprimée (« trop près » : distance < 2, `MIN_SAFE_DISTANCE`).
 - 2026-11-27 — Tour robuste : préambule et historique protégés à part ; alliés (2 → 1 appel) et ennemis vivants (5 → 1) lus une fois par observation ; aucun changement de décision.
 - 2026-11-27 — Rangement à comportement égal : observation du tour dans `TurnObservation.ts` (`Kassbi_Class.ts` 332 → 122 lignes), `castMpBoost` dans `StrengthBoost.ts`, six `Tactical*.ts`.
-- 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
-- 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Rangement : observation du tour dans `TurnObservation.ts`, `castMpBoost` dans `StrengthBoost.ts`, plan conjoint en six `Tactical*.ts` ; aucun changement de comportement.
