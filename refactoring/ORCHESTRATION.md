@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; version 4 intégrée (`2e088d5` : version 3 + 158, 218, 159, 317), banc à présenter ; 316 close ; 160 en cours ; 318 à écrire.
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; version 4 intégrée (`2e088d5` : version 3 + 158, 218, 159, 317), banc à présenter ; 316 close ; 160 en cours ; 318 après la 160.
 
 ## Où on en est
 

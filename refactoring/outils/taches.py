@@ -1083,3 +1083,6 @@ _fiche("317")["etat"] = "en cours (lancée sur bba642a)"
 _fiche("159")["etat"] = "fait (intégrée, fa8e3c7 : 21 refus de J9 à v3 rejoués, 0 plan B, danger final 9 370 -> 3 985 ; carte complète 0 tour changé)"
 _fiche("317")["etat"] = "fait (intégrée, 2e088d5 : cases de bulbe qui ferment la sortie du chef 78 -> 10 sur J9 à v2, 27 -> 7 sur v3 ; +17 600 ops par tour de bulbe)"
 _fiche("160")["etat"] = "en cours (lancée sur 2e088d5, version 4 intégrée)"
+_apres("317", id="318", slug="recharge-d-une-aide", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
+	titre="Recharge d'une aide : les aides d'allié comptent aussi aux tours simulés, et une puce lancée au tour joué paie l'aide que sa recharge empêche",
+	par="Non : part de l'état intégré après la 160.", dep=["146", "150", "153", "317", "160"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
