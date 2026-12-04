@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 103
+// file version: 104
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -50,6 +50,7 @@ import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
 import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
+import { cutMapLine, readCutMap } from "./BookCutMap.js"
 
 /**
  * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
@@ -181,9 +182,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
-	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
-	if (eligible.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
-		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
+	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Carte coupée après une case
+	// lue au moins : le livre joue (fiche 159, `BookCutMap.ts`).
+	if (eligible.length > 0 && (reachable?.truncated || threat?.inputsTruncated || threat?.size === 0)) {
+		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.inputsTruncated ? "données de la carte de danger" : "carte de danger"})`,
 			`${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
@@ -253,12 +255,15 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const chestDanger = chestDangerOf(chests, me.maxLife)
 	const chestZone = chestZoneOf(chests)
 	const known = new Map<number, KnownDanger>()
+	const unread: Cell[] = []
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
+		if (danger === null && threat.truncated) { unread.push(entry.cell); continue }
 		if (danger === null || !Number.isFinite(danger) || danger < 0) return refuse(`danger of a cell unknown, not finite or negative (${danger})`)
 		const cell = entry.cell
 		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell), source: threat })
 	}
+	if (unread.length > 0) { const cut = readCutMap(known, unread); log(() => cutMapLine(cut), LOG_CONTEXT.PLANNING) }
 	// Effets de chaque ennemi lus une fois (`getEffects`, 25 opérations) : son poison posé et ses boucliers des tours simulés (fiche 118 :
 	// `shieldReadingOf`, relancés par lui ou par un autre ennemi vivant).
 	const foeIds = new Set(living.map((enemy) => enemy.id))

@@ -882,14 +882,58 @@ test("nearest known cell: keyed by cell id, same entry as a reference search, co
 	}
 })
 
-test("fallback: no beam on stale or truncated data, so planAct plays", () => {
+// Fiche 159 : une carte de danger coupée avec des cases lues ne refuse plus le livre (avant : null, plan B) ; données de la carte coupées (zone
+// d'un ennemi, zone d'un item) ou carte coupée avant sa première case : toujours null.
+test("fallback: no beam on stale data, cut map inputs or a map cut before its first cell, so planAct plays; a cut map with read cells plays", () => {
 	const w = world({ chips: [rock()] })
-	assert.ok(planWithBook(w.me, w.context, w.profile, { depth: 1 }) !== null)
-	const truncated = { ...w.context, threat: Object.assign(Object.create(Object.getPrototypeOf(w.context.threat)), w.context.threat, { truncated: true }) }
-	assert.equal(planWithBook(w.me, truncated, w.profile), null)
+	const complete = planWithBook(w.me, w.context, w.profile, { depth: 1 })
+	assert.ok(complete !== null)
+	const copy = (extra) => ({ ...w.context, threat: Object.assign(Object.create(Object.getPrototypeOf(w.context.threat)), w.context.threat, extra) })
+	const cut = planWithBook(w.me, copy({ truncated: true }), w.profile, { depth: 1 })
+	assert.ok(cut !== null, "cut map, every cell read: the book plays")
+	assert.deepEqual([cut.destination.id, cut.tpUsed, cut.weaponShots], [complete.destination.id, complete.tpUsed, complete.weaponShots], "the same plan")
+	assert.equal(planWithBook(w.me, copy({ inputsTruncated: true }), w.profile), null)
+	assert.equal(planWithBook(w.me, copy({ truncated: true, byKey: new Map() }), w.profile), null, "cut before its first cell")
 	assert.equal(planWithBook(w.me, { reachable: null, threat: null }, w.profile), null)
 	const dead = world({ enemies: [[10, 5, 0]] })
 	assert.equal(planWithBook(dead.me, dead.context, dead.profile), null, "aucun ennemi vivant")
+})
+
+// Fiche 159 : carte coupée après les cases à 1 PM au plus (moi en (6,5), 4 PM, mur en (6,6)). Lues : moi 500, (7,5) 100, (6,4) 20, (5,5) 10 ;
+// anneau (lues voisines d'une non lue) : (7,5), (6,4), (5,5), max 100 ; ma case n'en est pas (ses voisines sont lues ou le mur). Avant la fiche,
+// le livre refusait la carte ; une case simulée hors carte lisait sa case lue la plus proche.
+test("cut threat map: an unread cell reads the most dangerous ring cell, or its nearest read cell if more dangerous; one journal line", async () => {
+	const { LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
+	const read = { "6,5": 500, "7,5": 100, "6,4": 20, "5,5": 10 }
+	const w = world({ mp: 4, walls: [[6, 6]], threats: (cell) => [[2, read[`${cell.x},${cell.y}`] ?? 1000]] })
+	const threat = w.context.threat
+	const kept = new Map([...threat.byKey].filter(([, entry]) => entry.mpCost <= 1))
+	assert.equal(kept.size, 4)
+	const cut = { ...w.context, threat: Object.assign(Object.create(Object.getPrototypeOf(threat)), threat, { truncated: true, byKey: kept }) }
+	const lines = [], oldLog = console.log
+	const planning = new LogConfig(); planning.setAll(false).setEnabled(LOG_CONTEXT.PLANNING, true)
+	console.log = (...args) => { lines.push(args.join(" ")) }
+	let run, whole
+	try {
+		initLeekLogging(planning)
+		run = planBeam(w.me, cut, w.profile, { depth: 1 })
+		lines.push("--")
+		whole = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	} finally {
+		console.log = oldLog
+		initLeekLogging(config)
+	}
+	assert.ok(run !== null && whole !== null)
+	const size = w.context.reachable.size
+	const at = (x, y) => run.partsAt(w.cells.get(`${x},${y}`)).map((part) => part.damage)
+	assert.deepEqual(at(8, 5), [100], "(8,5): ring max, also its nearest read cell")
+	assert.deepEqual(at(4, 5), [100], "(4,5): ring max 100, not its nearest read cell (5,5) at 10")
+	assert.deepEqual(at(6, 7), [500], "(6,7), 4 MP around the wall: its nearest read cell is mine, 500, off the ring")
+	assert.deepEqual(at(1, 5), [100], "(1,5), beyond the zone: the nearest cell is the unread (2,5), at 100, not (5,5) at 10")
+	const cutLines = lines.filter((line) => line.startsWith("[Book] cut threat map"))
+	assert.deepEqual(cutLines, [`[Book] cut threat map: 4/${size} cells read; ${size - 4} unread read at the ring max 100.0 (3 ring cells), ` +
+		"1 of them at their nearest read cell (up to 500.0)"], "one line, for the cut map only")
+	assert.deepEqual(whole.partsAt(w.cells.get("4,5")).map((part) => part.damage), [1000], "complete map: the cell's own reading")
 })
 
 test("budget cut: the best COMPLETE plan is kept, never half a plan", () => {
@@ -1173,12 +1217,26 @@ test("search cut: the book is refused by the enemy bound or truncated data with 
 		assert.equal(five.lines.length, 1, five.lines.join("\n"))
 		assert.match(five.lines[0], /^SEARCH CUT \[livre\] cause=enemies bound \(5 > 4\) ops=\?\/\? repli=plan conjoint puis plan B$/)
 		assert.deepEqual(five.clear, ["COUPURE [livre] : trop d'ennemis ; ops=?/? repli=plan conjoint puis plan B"])
+		// Fiche 159 : carte coupée avec des cases lues, le livre joue sans ligne rouge ; données de la carte coupées, ou carte coupée avant sa
+		// première case : refus, une ligne rouge (avant la fiche, toute carte coupée était refusée).
 		const truncated = world()
 		truncated.context.threat.truncated = true
-		const result = cuts(truncated)
+		const played = cuts(truncated)
+		assert.ok(played.run !== null)
+		assert.deepEqual(played.lines, [], "cut map with read cells: no red line")
+		const inputs = world()
+		inputs.context.threat.inputsTruncated = true
+		const result = cuts(inputs)
 		assert.equal(result.run, null)
 		assert.equal(result.lines.length, 1, result.lines.join("\n"))
-		assert.match(result.lines[0], /^SEARCH CUT \[livre\] cause=truncated data \(carte de danger\) ops=\?\/\? repli=plan conjoint puis plan B$/)
+		assert.match(result.lines[0], /^SEARCH CUT \[livre\] cause=truncated data \(données de la carte de danger\) ops=\?\/\? repli=plan conjoint puis plan B$/)
+		const empty = world()
+		empty.context.threat.truncated = true
+		empty.context.threat.byKey.clear()
+		const none = cuts(empty)
+		assert.equal(none.run, null)
+		assert.equal(none.lines.length, 1, none.lines.join("\n"))
+		assert.match(none.lines[0], /^SEARCH CUT \[livre\] cause=truncated data \(carte de danger\) ops=\?\/\? repli=plan conjoint puis plan B$/)
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor
