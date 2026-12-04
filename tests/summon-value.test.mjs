@@ -6,7 +6,8 @@ import test from "node:test"
 globalThis.Effect = { DAMAGE: 1, HEAL: 2, BUFF_STRENGTH: 3, BUFF_AGILITY: 4, RELATIVE_SHIELD: 5, ABSOLUTE_SHIELD: 6, BUFF_MP: 7, BUFF_TP: 8 }
 const { BULB_BEHAVIOR, BULB_SURVIVAL, SUMMON_HORIZON, bulbWorthOf, effectiveBulbTurns, livingBulbOf, pebbleNet, summonValue, valueWeights } =
 	await import("../dist/Classes/Plannification/BookSummonValue.js")
-const { bulbModelOf, chooseSummonCell } = await import("../dist/Classes/Plannification/BookSummon.js")
+const { bulbModelOf, chooseSummonCell, summonCells } = await import("../dist/Classes/Plannification/BookSummon.js")
+const { isCellInLaunchPattern } = await import("../dist/Classes/Context/LaunchPattern.js")
 const { DEFAULT_PLAN_WEIGHTS, OBJECTIVES, objectiveOf } = await import("../dist/Classes/Plannification/BookObjective.js")
 
 const feature = (type, min, max, turns = 0) => ({ type, minValue: min, maxValue: max, turns, targets: 31, modifiers: 0 })
@@ -330,4 +331,50 @@ test("summon cell: not lethal first, then nearest to a living enemy, then order;
 	assert.equal(pick(() => 0, (cell) => cell.x !== 3).x, 2, "the nearest is out of sight")
 	assert.equal(pick(() => 0, () => false), null, "no visible cell")
 	assert.equal(chooseSummonCell(cells, model, [], () => 0, () => true).x, 0, "no enemy: the first cell")
+})
+
+// Fiche 161 (coordonnées, portées et motif lus une fois) : avec deux ennemis, la distance d'une case est celle du plus proche, égalité à
+// l'ordre ; cases d'invocation : portées minimale et maximale, motif de lancer (ligne), case existante et libre, dans l'ordre dx puis dy.
+test("summon cell: with two enemies, nearest to either (ties: order); summon cells follow ranges, launch pattern and order", () => {
+	const model = bulbModelOf(puny(), 49)
+	const at = (x, y) => ({ id: y * 100 + x, x, y })
+	const cells = [at(0, 0), at(4, 0), at(8, 0)]
+	assert.equal(chooseSummonCell(cells, model, [at(0, 5), at(9, 0)], () => 0, () => true).x, 8, "1 from the second enemy")
+	assert.equal(chooseSummonCell(cells, model, [at(0, 1), at(9, 0)], () => 0, () => true).x, 0, "1 from either enemy: the first in order")
+	const line = chip(74, "line bulb", 6, 4, [], { minRange: 2, maxRange: 3, launchType: 1 })
+	const found = summonCells(line, at(5, 5), (x, y) => x === 5 && y === 2 ? null : at(x, y), (cell) => cell.x !== 7)
+	assert.deepEqual(found.map((cell) => [cell.x, cell.y]), [[2, 5], [3, 5], [5, 3], [5, 7], [5, 8], [8, 5]])
+})
+
+// Équivalence (fiche 161) : sur 200 mondes aléatoires (portées, motif, cases libres, 0 à 3 ennemis, cases mortelles ou cachées), mêmes
+// cases et même choix que les formules d'avant (portées et coordonnées relues à chaque case, distance relue par paire case-ennemi).
+test("summon cell (fiche 161): same cells and same choice as the pairwise formulas on 200 random worlds", () => {
+	const model = bulbModelOf(puny(), 49)
+	let seed = 161
+	const next = (n) => { seed = (seed * 16807) % 2147483647; return seed % n }
+	const at = (x, y) => ({ id: y * 100 + x, x, y })
+	const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+	for (let world = 0; world < 200; world++) {
+		const item = chip(75, "bulb", 6, 4, [], { minRange: next(3), maxRange: 1 + next(5), launchType: 1 + next(7) })
+		const from = at(next(18), next(18))
+		const wall = next(4)
+		const cellAt = (x, y) => x < 0 || y < 0 || x > 17 || y > 17 ? null : at(x, y)
+		const free = (cell) => (cell.x + cell.y) % 4 !== wall
+		const expected = []
+		for (let dx = -item.maxRange; dx <= item.maxRange; dx++) for (let dy = -item.maxRange; dy <= item.maxRange; dy++) {
+			const range = Math.abs(dx) + Math.abs(dy)
+			if (range < item.minRange || range > item.maxRange || !isCellInLaunchPattern(item.launchType, dx, dy)) continue
+			const cell = cellAt(from.x + dx, from.y + dy)
+			if (cell !== null && free(cell)) expected.push(cell)
+		}
+		const cells = summonCells(item, from, cellAt, free)
+		assert.deepEqual(cells.map((cell) => cell.id), expected.map((cell) => cell.id), `world ${world}: summon cells`)
+		const foes = Array.from({ length: next(4) }, () => at(next(18), next(18)))
+		const danger = (cell) => ((cell.x * 7 + cell.y * 3) % 5) * model.life / 3
+		const visible = (cell) => cell.y % 3 !== 0
+		const ranked = cells.map((cell, order) => ({
+			cell, order, lethal: danger(cell) >= model.life, reach: foes.reduce((best, foe) => Math.min(best, distance(cell, foe)), Number.POSITIVE_INFINITY)
+		})).sort((a, b) => Number(a.lethal) - Number(b.lethal) || a.reach - b.reach || a.order - b.order)
+		assert.equal(chooseSummonCell(cells, model, foes, danger, visible), ranked.find((entry) => visible(entry.cell))?.cell ?? null, `world ${world}: chosen cell`)
+	}
 })
