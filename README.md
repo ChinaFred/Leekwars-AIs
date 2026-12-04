@@ -56,6 +56,7 @@ npm run test:only -- tests/tactical-planner.test.mjs   # construit puis lance le
 npm run typecheck
 npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats archivés : où la décision change (scripts/bench/bench.mjs)
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours archivés, par phase (scripts/bench/ops.mjs)
+python scripts/bench/temps/chrono.py --help   # temps réel d'une IA en combat de test (délai de génération), TS ou LeekScript
 python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
 ```
 
