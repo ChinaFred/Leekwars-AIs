@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { type AidServed, FULL_SERVICE } from "../Context/AidShare.js"
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
@@ -8,7 +8,7 @@ import type { BoostItem, Buff } from "./BookCatalog.js"
 import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
 
 /**
- * Valeur d'un BOOST lancé sur un poireau allié ou sur mon bulbe (option du tour 1 du livre, `BookBeam.ts`, fiche 141 ; choix d'un bulbe simulé,
+ * Valeur d'un BOOST lancé sur un poireau allié ou sur mon bulbe (option du tour 1 du livre, `BeamVariants.ts`, fiche 141 ; choix d'un bulbe simulé,
  * `BookSummon.ts`) :
  * dégâts que le boost lui fait gagner, sommés sur ses tours couverts. Modèle (hypothèses non vérifiées en combat) :
  * - tours couverts = durée : le moteur retire un effet au début du tour de son LANCEUR, lancé sur un autre il couvre `durée` tours de
