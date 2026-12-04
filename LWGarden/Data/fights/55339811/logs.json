@@ -1,0 +1,1573 @@
+{
+ "17875": {
+  "8": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 5b353d5 — Le soin des soigneurs ennemis est prévu comme le jeu : par puce prête ou en recharge, vitalité comprise, et corrigé par ce que chaque ennemi soigne vraiment."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Albertus (#0) lvl 80, 897 HP, 2 weapons, 7 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus observed: laser"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (6 MP), enemy#0:35 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 0.0 min 0.0, safest (1,-14), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1870, reachable 8737, threat 31865"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 136199 ops, guard ceiling 2300000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 390749 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 890807 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 1868414 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 6754 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 70298, beam 1735945 (units are not ops), levels 1:1n/254241 (cand 46330, retreat 1229, support 22836, rest 183846, LoS 0) 2:5n/498910 (cand 299154, retreat 18786, support 85571, rest 95399, LoS 0) 3:5n/975271 (cand 403606, retreat 140575, support 348040, rest 83050, LoS 48), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 249.4: [155>155 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [83>83 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [28>28 stalactite boost:protein dmg 307.8 heal 0.0 danger 423.15000000000003 s 134.1] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 248.4: [155>155 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [83>83 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [28>28 spark+stalactite dmg 364.3 heal 0.0 danger 423.15000000000003 s 190.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 233.7: [155>155 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [83>83 - dmg 0.0 heal 0.0 danger 0 s 5.0] [28>28 stalactite boost:protein dmg 307.8 heal 0.0 danger 423.15000000000003 s 94.8] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 232.7: [155>155 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [83>83 - boost:protein dmg 0.0 heal 0.0 danger 0 s 5.0] [28>28 spark+stalactite dmg 364.3 heal 0.0 danger 423.15000000000003 s 151.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 229.8: [155>155 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2] [83>83 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] [28>28 stalactite support:wall dmg 307.8 heal 0.0 danger 423.15000000000003 s 144.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [155>155 - support:armoring dmg 0.0 heal 80.8 danger 0 s 169.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 155: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1814467, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-12,\"y\":-1}},\"origin\":{\"x\":1,\"y\":-14},\"shotCell\":{\"x\":2,\"y\":-11},\"destination\":{\"x\":2,\"y\":-11},\"tp\":{\"available\":10,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":5},\"mp\":{\"available\":6,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":249.42363331999996,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":-14},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":2,\"y\":-11},\"mpCost\":6}}"
+   ]
+  ],
+  "9": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":2,\"y\":-11},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "12": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 5 → 4, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [4..10] (distance 24, MP 6+4)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 6/10 MP 6/6 dealt 0 taken 0 passive 0 | move:6:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Hé, par là!\""
+   ]
+  ],
+  "13": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "14": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1896486/20000000 (9.5%)"
+   ]
+  ],
+  "23": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:55 (6 MP), enemy#0:23 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 55/55 cells, danger max 230.0 min 0.0, safest (2,-11), 1 armed enemies, 32 pairs, 5 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1564, reachable 11863, threat 74735"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 83: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 128499 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 406489 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1959336 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 3094614 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 12418 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 35873, beam 2969098 (units are not ops), levels 1:1n/277682 (cand 122354, retreat 2617, support 16633, rest 136078, LoS 0) 2:6n/1551622 (cand 561009, retreat 233623, support 574315, rest 182675, LoS 104) 3:5n/1131516 (cand 382831, retreat 140153, support 537790, rest 70742, LoS 87), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 117.4: [65>65 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [28>28 spark+stalactite dmg 364.3 heal 0.0 danger 423.15000000000003 s 190.5] [29>29 rockfall support:cure dmg 205.2 heal 0.0 danger 423.15000000000003 s -7.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 112.9: [65>65 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [28>28 spark+stalactite dmg 364.3 heal 0.0 danger 423.15000000000003 s 190.5] [10>10 laser support:cure dmg 193.8 heal 0.0 danger 423.15000000000003 s -19.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 103.0: [65>65 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [28>28 stalactite boost:protein dmg 307.8 heal 0.0 danger 423.15000000000003 s 134.1] [29>29 rockfall support:cure dmg 253.8 heal 0.0 danger 423.15000000000003 s 40.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 101.0: [65>65 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [28>28 spark+stalactite dmg 364.3 heal 0.0 danger 423.15000000000003 s 190.5] [46>46 rockfall* support:cure dmg 164.2 heal 0.0 danger 423.15000000000003 s -48.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 97.4: [65>65 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [28>28 stalactite boost:protein dmg 307.8 heal 0.0 danger 423.15000000000003 s 134.1] [10>10 laser support:cure dmg 239.7 heal 0.0 danger 423.15000000000003 s 26.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [47>47 - dmg 0.0 heal 0.0 danger 148.8 s -67.4] progress 6.0 exposed 148.8; dropped at level 2; turn-2 shot [28>28 stalactite boost:protein dmg 307.8 heal 0.0 danger 423.15000000000003 s 94.8] healed 0.0 exposed 423.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [65>65 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 65: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3015602, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-12,\"y\":-5}},\"origin\":{\"x\":2,\"y\":-11},\"shotCell\":{\"x\":-3,\"y\":-11},\"destination\":{\"x\":-3,\"y\":-11},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":6,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":117.43368969999999,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":-11},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-3,\"y\":-11},\"mpCost\":5}}"
+   ]
+  ],
+  "24": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-3,\"y\":-11},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "26": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":-11},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "28": [
+   [
+    1,
+    1,
+    "[History] T2 TP 6/10 MP 5/6 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "29": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "30": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3129118/20000000 (15.6%)"
+   ]
+  ],
+  "39": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus observed: helmet, protein"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:51 (6 MP), enemy#0:23 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 51/51 cells, danger max 558.3 min 0.0, safest (-3,-11), 1 armed enemies, 167 pairs, 56 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2459, reachable 11413, threat 179692"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 28: predicted 423.2, actual 366.1, error -57.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 15/0 > 15/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 234536 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 454834 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1697126 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 6366 work units, 3 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 36506, beam 1465759 (units are not ops), levels 1:1n/219990 (cand 109285, retreat 12280, support 32078, rest 66347, LoS 7) 2:6n/1241368 (cand 551014, retreat 155925, support 324611, rest 209818, LoS 94), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 68.8: [45>63 spark+spark+spark dmg 125.6 heal 0.0 danger 196.32 s 57.8] [81>171 spark+spark+spark dmg 91.8 heal 0.0 danger 109.612 s 30.4 keep #0 0.38:-1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 66.2: [45>63 spark+spark+spark dmg 125.6 heal 0.0 danger 196.32 s 57.8] [27>99 spark+stalactite dmg 264.5 heal 0.0 danger 476.485 s 23.4 keep #0 0.38:-1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 59.0: [45>63 spark+spark+spark dmg 125.6 heal 0.0 danger 196.32 s 57.8] [27>99 stalactite support:wall dmg 233.9 heal 0.0 danger 476.485 s 4.0 keep #0 0.38:-1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 58.4: [45>63 spark+spark+spark dmg 125.6 heal 0.0 danger 196.32 s 57.8] [81>171 spark+spark support:wall dmg 61.2 heal 0.0 danger 109.612 s 2.4 keep #0 0.38:-1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 45.3: [45>63 spark+spark+spark dmg 125.6 heal 0.0 danger 196.32 s 57.8] [45>117 spark+rockfall* dmg 179.8 heal 0.0 danger 417.18 s -32.7 keep #0 0.38:-1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [63>63 - dmg 0.0 heal 0.0 danger 196.32 s -61.6] progress 4.0 exposed 132.3; dropped at level 2; turn-2 shot [27>27 spark+stalactite dmg 264.5 heal 0.0 danger 558.285 s -1031.4] healed 0.0 exposed 558.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [167>167 laser+spark dmg 268.6 heal 0.0 danger 558.285 s 27.9] reason: not kept in the beam (step score 27.9; chosen: step score 57.8, chain total 68.8)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [45>63 spark+spark+spark dmg 125.6 heal 0.0 danger 196.32 s 57.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 63: Albertus #0 leek 196.3; danger 196.3, exposed 132.3, loss 66.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1511900, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-12,\"y\":-5}},\"origin\":{\"x\":-3,\"y\":-11},\"shotCell\":{\"x\":-6,\"y\":-9},\"destination\":{\"x\":-5,\"y\":-9},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":5,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":125.64000000000001,\"danger\":196.32,\"score\":68.77807660860961,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":-11},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-6,\"y\":-9},\"mpCost\":5}}"
+   ]
+  ],
+  "40": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-9},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "42": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-9},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "44": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-9},\"tp\":4,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "46": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-6,\"y\":-9},\"tp\":1,\"mp\":1,\"details\":{\"to\":{\"x\":-5,\"y\":-9},\"mpCost\":1}}"
+   ]
+  ],
+  "47": [
+   [
+    1,
+    1,
+    "[History] T3 TP 9/10 MP 6/6 dealt 164 taken 0 passive 0 | move:5:-; spark:1:56; spark:1:61; spark:1:47; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "48": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1736918/20000000 (8.7%)"
+   ]
+  ],
+  "62": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus observed: solidification, shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance mixed over 3 turns (attack 1, approach 2 / flee 0, heal 0, shield 2), advance 2.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 23 HP (old poison 0); Albertus #0 announced 132.3 share 23.0 fraction 0.508"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:61 (6 MP), enemy#0:40 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 61/61 cells, danger max 423.2 min 148.8, safest (-2,-11), 1 armed enemies, 497 pairs, 440 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3882, reachable 14259, threat 439013"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 171: predicted 109.6, actual 316.2, error +206.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 74/0 > 59/0 > 103/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 499377 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 852230 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2683275 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 3439287 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 439 564 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3439489/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=3439489/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 15478 work units, 7 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 37756, beam 2942692 (units are not ops), levels 1:1n/352545 (cand 218592, retreat 27240, support 64495, rest 42218, LoS 94) 2:5n/1830146 (cand 700395, retreat 269092, support 744419, rest 116240, LoS 129) 3:2n/752611 (cand 303628, retreat 71354, support 329400, rest 48229, LoS 118), tables 4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 140.4: [99>83 - support:cure+armor dmg 0.0 heal 22.0 danger 148.8 s 18.7] [99>99 stalactite boost:protein dmg 248.9 heal 0.0 danger 423.15000000000003 s 100.0] [135>207 rockfall support:armoring dmg 150.8 heal 80.8 danger 361.15 s 154.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 120.1: [99>83 - support:cure+armor dmg 0.0 heal 22.0 danger 148.8 s 18.7] [99>99 stalactite boost:protein dmg 248.9 heal 0.0 danger 423.15000000000003 s 100.0] [118>172 rockfall* support:armoring dmg 100.0 heal 80.8 danger 361.15 s 103.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 103.6: [99>83 - support:cure+armor dmg 0.0 heal 22.0 danger 148.8 s 18.7] [99>99 stalactite boost:protein dmg 248.9 heal 0.0 danger 423.15000000000003 s 100.0] [63>63 rockfall* support:armoring dmg 49.3 heal 80.8 danger 423.15000000000003 s 62.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 86.5: [99>83 - support:cure+armor dmg 0.0 heal 22.0 danger 148.8 s 18.7] [99>99 stalactite boost:protein dmg 248.9 heal 0.0 danger 423.15000000000003 s 100.0] [207>207 - support:helmet+armoring dmg 0.0 heal 80.8 danger 361.15 s 19.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 75.8: [99>83 - support:cure+armor dmg 0.0 heal 22.0 danger 148.8 s 18.7] [99>99 stalactite boost:protein dmg 248.9 heal 0.0 danger 423.15000000000003 s 100.0] [135>207 rockfall dmg 150.8 heal 0.0 danger 361.15 s -7.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [28>28 stalactite support:wall dmg 174.9 heal 22.0 danger 323.33000000000004 s 62.4] reason: not kept in the beam (step score 62.4; chosen: step score 18.7, chain total 140.4)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [99>83 - support:cure+armor dmg 0.0 heal 22.0 danger 148.8 s 18.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 83: Albertus #0 leek 148.8; danger 148.8, exposed 44.8, loss 22.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2990000, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-8,\"y\":-5}},\"origin\":{\"x\":-5,\"y\":-9},\"shotCell\":{\"x\":-3,\"y\":-9},\"destination\":{\"x\":-2,\"y\":-11},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4},{\"name\":\"armor\",\"cost\":6}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":148.8,\"score\":140.4439882918765,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":-9},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-3,\"y\":-9},\"mpCost\":2}}"
+   ]
+  ],
+  "63": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":-9},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "65": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":-9},\"tp\":6,\"mp\":4,\"details\":{\"chip\":\"armor\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "67": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":-9},\"tp\":0,\"mp\":4,\"details\":{\"to\":{\"x\":-2,\"y\":-11},\"mpCost\":3}}"
+   ]
+  ],
+  "68": [
+   [
+    1,
+    1,
+    "[History] T4 TP 10/10 MP 5/6 dealt 0 taken 23 passive 0 | move:2:-; cure:1:-; armor:1:-; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3471312/20000000 (17.4%)"
+   ]
+  ],
+  "84": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance aggressive over 4 turns (attack 2, approach 3 / flee 0, heal 0, shield 2), advance 4.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus hit 29 with spark (inferred)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 29 HP (old poison 0); Albertus #0 announced 44.8 share 29.0 fraction 0.517"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:54 (6 MP), enemy#0:37 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 54/54 cells, danger max 423.2 min 148.8, safest (0,-13), 1 armed enemies, 515 pairs, 485 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3441, reachable 12900, threat 427708"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 99: predicted 423.2, actual 423.2, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 59/0 > 103/0 > 44/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 485488 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 979288 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2260418 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 3390345 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 390 622 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3390547/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=3390547/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 14959 work units, 10 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 36973, beam 2908241 (units are not ops), levels 1:1n/493493 (cand 238720, retreat 64266, support 98051, rest 92456, LoS 112) 2:5n/1280230 (cand 447710, retreat 129641, support 627863, rest 75016, LoS 48) 3:4n/1127481 (cand 469733, retreat 126958, support 435540, rest 95250, LoS 158), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 394.0: [100>85 stalactite boost:protein dmg 248.9 heal 28.0 danger 148.8 s 279.2] [102>102 rockfall support:armoring dmg 150.8 heal 80.8 danger 423.15000000000003 s 160.9] [173>173 rockfall support:helmet dmg 161.2 heal 0.0 danger 423.15000000000003 s 45.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 389.4: [100>85 stalactite boost:protein dmg 248.9 heal 28.0 danger 148.8 s 279.2] [102>102 rockfall support:armoring dmg 150.8 heal 80.8 danger 423.15000000000003 s 160.9] [84>84 laser support:helmet dmg 149.8 heal 0.0 danger 423.15000000000003 s 34.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 381.4: [100>85 stalactite boost:protein dmg 248.9 heal 28.0 danger 148.8 s 279.2] [102>102 rockfall support:armoring dmg 150.8 heal 80.8 danger 423.15000000000003 s 160.9] [173>173 spark+rockfall dmg 165.8 heal 0.0 danger 423.15000000000003 s 14.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 377.5: [100>85 stalactite boost:protein dmg 248.9 heal 28.0 danger 148.8 s 279.2] [102>102 rockfall support:armoring dmg 150.8 heal 80.8 danger 423.15000000000003 s 160.9] [85>85 rockfall* support:helmet dmg 120.2 heal 0.0 danger 423.15000000000003 s 4.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 376.9: [100>85 stalactite boost:protein dmg 248.9 heal 28.0 danger 148.8 s 279.2] [102>102 rockfall support:armoring dmg 150.8 heal 80.8 danger 423.15000000000003 s 160.9] [84>84 laser+spark dmg 154.4 heal 0.0 danger 423.15000000000003 s 2.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [100>85 stalactite boost:protein dmg 248.9 heal 28.0 danger 148.8 s 279.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 85: Albertus #0 leek 148.8; danger 148.8, exposed 44.8, loss 23.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2954660, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-6,\"y\":-7}},\"origin\":{\"x\":-2,\"y\":-11},\"shotCell\":{\"x\":-2,\"y\":-10},\"destination\":{\"x\":0,\"y\":-13},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":1,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":248.85000000000002,\"danger\":148.8,\"score\":393.9564277823849,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":-11},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":-2,\"y\":-10},\"mpCost\":1}}"
+   ]
+  ],
+  "85": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-2,\"y\":-10},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "87": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":-10},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "90": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-2,\"y\":-10},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":-13},\"mpCost\":5}}"
+   ]
+  ],
+  "91": [
+   [
+    1,
+    1,
+    "[History] T5 TP 9/10 MP 6/6 dealt 243 taken 29 passive 1 | move:1:-; protein:1:-; stalactite:1:243; move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "92": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3426414/20000000 (17.1%)"
+   ]
+  ],
+  "106": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance aggressive over 5 turns (attack 3, approach 4 / flee 0, heal 0, shield 3), advance 4.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus hit 58 with spark (inferred)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 58 HP (old poison 0); Albertus #0 announced 44.8 share 58.0 fraction 0.551"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:29 (6 MP), enemy#0:35 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 29/29 cells, danger max 535.1 min 350.8, safest (3,-12), 1 armed enemies, 286 pairs, 296 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3928, reachable 9258, threat 240398"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 102: predicted 423.2, actual 535.1, error +111.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 103/0 > 44/0 > 59/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 292651 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 634311 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2008576 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 5930 work units, 11 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 34536, beam 1718722 (units are not ops), levels 1:1n/341352 (cand 128037, retreat 22955, support 144333, rest 46027, LoS 67) 2:5n/1373365 (cand 444431, retreat 135752, support 608895, rest 184287, LoS 196), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 152.0: [137>156 rockfall* support:armoring dmg 97.0 heal 99.7 danger 350.84 s 145.9] [156>156 rockfall support:cure dmg 161.2 heal 36.2 danger 535.0799999999999 s 10.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 145.1: [137>156 rockfall* support:armoring dmg 97.0 heal 99.7 danger 350.84 s 145.9] [207>207 laser support:cure dmg 149.8 heal 36.2 danger 535.0799999999999 s -1.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 127.4: [137>156 rockfall* support:armoring dmg 97.0 heal 99.7 danger 350.84 s 145.9] [192>192 rockfall* support:cure dmg 120.2 heal 36.2 danger 535.0799999999999 s -30.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 103.0: [137>156 rockfall* support:armoring dmg 97.0 heal 99.7 danger 350.84 s 145.9] [137>137 magnum support:cure dmg 79.5 heal 36.2 danger 535.0799999999999 s -71.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 102.7: [137>156 rockfall* support:armoring dmg 97.0 heal 99.7 danger 350.84 s 145.9] [139>139 rockfall* support:cure dmg 79.1 heal 36.2 danger 535.0799999999999 s -71.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [84>84 rockfall support:armoring dmg 147.0 heal 109.4 danger 535.0799999999999 s 142.4] reason: not kept in the beam (step score 142.4; chosen: step score 145.9, chain total 152.0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [137>156 rockfall* support:armoring dmg 97.0 heal 99.7 danger 350.84 s 145.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 156: Albertus #0 leek 350.8; danger 350.8, exposed 272.8, loss 150.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1761537, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-2,\"y\":-7}},\"origin\":{\"x\":0,\"y\":-13},\"shotCell\":{\"x\":1,\"y\":-11},\"destination\":{\"x\":3,\"y\":-12},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":3,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-2,\"y\":-8}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":97.01600000000002,\"danger\":350.84,\"score\":151.98610391671235,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":-13},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":1,\"y\":-11},\"mpCost\":3}}"
+   ]
+  ],
+  "107": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":-11},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "109": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":-11},\"tp\":5,\"mp\":3,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"cell\":{\"x\":-2,\"y\":-8},\"tpCost\":5}}"
+   ]
+  ],
+  "112": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":1,\"y\":-11},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":3,\"y\":-12},\"mpCost\":3}}"
+   ]
+  ],
+  "113": [
+   [
+    1,
+    1,
+    "[History] T6 TP 10/10 MP 6/6 dealt 108 taken 58 passive 0 | move:3:-; armoring:1:-; rockfall:1:108; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2040223/20000000 (10.2%)"
+   ]
+  ],
+  "128": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance aggressive over 5 turns (attack 4, approach 4 / flee 0, heal 0, shield 3), advance 3.5, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 275 HP (old poison 0); Albertus #0 announced 272.8 share 275.0 fraction 0.624"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:45 (6 MP), enemy#0:35 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 45/45 cells, danger max 348.8 min 148.8, safest (1,-14), 1 armed enemies, 558 pairs, 145 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3154, reachable 11666, threat 428663"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 156: predicted 535.1, actual 348.8, error -186.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 44/0 > 20/0 > 35/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 484074 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 793928 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2107155 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 7617 work units, 13 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 36069, beam 1625920 (units are not ops), levels 1:1n/309545 (cand 120276, retreat 32079, support 112223, rest 44967, LoS 119) 2:5n/1312327 (cand 498830, retreat 131082, support 534114, rest 148301, LoS 183), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 708.3: [156>86 - support:vaccine+helmet dmg 0.0 heal 295.0 danger 148.8 s 590.0] [69>69 stalactite boost:protein dmg 287.9 heal 0.0 danger 348.75 s 157.8] beyond 23.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 664.7: [156>86 - support:vaccine+helmet dmg 0.0 heal 295.0 danger 148.8 s 590.0] [69>69 spark+stalactite dmg 254.5 heal 0.0 danger 348.75 s 124.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 655.4: [156>86 - support:vaccine+helmet dmg 0.0 heal 295.0 danger 148.8 s 590.0] [69>69 stalactite support:wall dmg 228.9 heal 0.0 danger 348.75 s 109.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 637.4: [156>86 - support:vaccine+helmet dmg 0.0 heal 295.0 danger 148.8 s 590.0] [87>87 rockfall* boost:protein dmg 183.0 heal 0.0 danger 348.75 s 53.0] beyond 15.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 613.8: [156>86 - support:vaccine+helmet dmg 0.0 heal 295.0 danger 148.8 s 590.0] [87>87 spark+rockfall* dmg 169.8 heal 0.0 danger 348.75 s 39.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [156>86 spark+rockfall dmg 165.8 heal 32.2 danger 148.8 s 202.2] reason: not kept in the beam (step score 202.2; chosen: step score 590.0, chain total 708.3)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [156>86 - support:vaccine+helmet dmg 0.0 heal 295.0 danger 148.8 s 590.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 86: Albertus #0 leek 148.8; danger 148.8, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1670119, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":0,\"y\":-8}},\"origin\":{\"x\":3,\"y\":-12},\"shotCell\":{\"x\":3,\"y\":-12},\"destination\":{\"x\":1,\"y\":-14},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":6,\"before\":0,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"vaccine\",\"cost\":6},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":148.8,\"score\":708.2752317994058,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":-12},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"vaccine\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "130": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":-12},\"tp\":4,\"mp\":6,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "132": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":-12},\"tp\":1,\"mp\":6,\"details\":{\"to\":{\"x\":1,\"y\":-14},\"mpCost\":4}}"
+   ]
+  ],
+  "133": [
+   [
+    1,
+    1,
+    "[History] T7 TP 9/10 MP 4/6 dealt 0 taken 275 passive 0 | vaccine:1:-; helmet:1:-; move:4:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "134": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2135881/20000000 (10.7%)"
+   ]
+  ],
+  "144": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance aggressive over 5 turns (attack 4, approach 5 / flee 0, heal 0, shield 2), advance 2.5, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:21 (6 MP), enemy#0:34 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 21/21 cells, danger max 348.8 min 148.8, safest (1,-14), 1 armed enemies, 384 pairs, 79 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1767, reachable 8472, threat 332099"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 69: predicted 348.8, actual 148.8, error -199.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 0/0 > 15/0 > 15/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 380099 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 596973 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1360343 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 4926 work units, 14 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 33236, beam 983129 (units are not ops), levels 1:1n/216566 (cand 101447, retreat 28577, support 40740, rest 45802, LoS 94) 2:5n/762471 (cand 349245, retreat 99696, support 230344, rest 83186, LoS 70), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 660.8: [139>86 stalactite support:cure dmg 248.9 heal 171.8 danger 148.8 s 539.5] [52>52 spark+rockfall* dmg 133.1 heal 1.2 danger 348.75 s 202.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 660.8: [139>86 stalactite support:cure dmg 248.9 heal 171.8 danger 148.8 s 539.5] [52>52 rockfall* boost:protein dmg 133.1 heal 1.2 danger 348.75 s 202.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 660.8: [139>86 stalactite support:cure dmg 248.9 heal 171.8 danger 148.8 s 539.5] [52>52 rockfall* support:wall dmg 133.1 heal 1.2 danger 348.75 s 202.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 660.8: [139>86 stalactite support:cure dmg 248.9 heal 171.8 danger 148.8 s 539.5] [192>192 spark+rockfall dmg 133.1 heal 1.2 danger 348.75 s 202.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 660.8: [139>86 stalactite support:cure dmg 248.9 heal 171.8 danger 148.8 s 539.5] [192>192 rockfall boost:protein dmg 133.1 heal 1.2 danger 348.75 s 202.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [139>86 stalactite boost:protein dmg 307.8 heal 59.7 danger 148.8 s 374.4] reason: not kept in the beam (step score 374.4; chosen: step score 539.5, chain total 660.8)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [139>86 stalactite support:cure dmg 248.9 heal 171.8 danger 148.8 s 539.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 86: Albertus #0 leek 148.8; danger 148.8, exposed 84.8, loss 52.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1024547, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":2,\"y\":-10}},\"origin\":{\"x\":1,\"y\":-14},\"shotCell\":{\"x\":3,\"y\":-13},\"destination\":{\"x\":1,\"y\":-14},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":6,\"before\":3,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":248.89999999999998,\"danger\":148.8,\"score\":660.7822949315223,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":-14},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":3,\"y\":-13},\"mpCost\":3}}"
+   ]
+  ],
+  "145": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":3,\"y\":-13},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "147": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":-13},\"tp\":6,\"mp\":3,\"details\":{\"chip\":\"stalactite\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "150": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":-13},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":1,\"y\":-14},\"mpCost\":3}}"
+   ]
+  ],
+  "151": [
+   [
+    1,
+    1,
+    "[History] T8 TP 10/10 MP 6/6 dealt 253 taken 0 passive 0 | move:3:-; cure:1:-; stalactite:1:253; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1390430/20000000 (7.0%)"
+   ]
+  ],
+  "165": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Albertus stance aggressive over 5 turns (attack 3, approach 5 / flee 0, heal 0, shield 2), advance 2.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Albertus #0 announced 84.8 share 0.0 fraction 0.555"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:12 (6 MP), enemy#0:18 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 12/12 cells, danger max 423.2 min 310.0, safest (0,-17), 1 armed enemies, 109 pairs, 140 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2936, reachable 5645, threat 130134"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 52: predicted 348.8, actual 423.2, error +74.4 (chests in both; enemies the chain kills by then: #0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Albertus #0 102/0 > 102/0 > 58/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 175705 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 367852 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1423 work units, 16 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 32446, beam 193672 (units are not ops), levels 1:1n/191838 (cand 56257, retreat 20631, support 29788, rest 85162, LoS 27), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 193.5: [17>17 rockfall boost:protein dmg 129.0 heal 0.0 danger 310 s 193.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -54.1: [16>17 rockfall* boost:protein dmg 101.0 heal 0.0 danger 310 s -70.9] beyond 16.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -60.7: [17>17 rockfall support:wall dmg 103.2 heal 0.0 danger 310 s -60.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -68.8: [17>17 rockfall dmg 103.2 heal 0.0 danger 310 s -68.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -101.8: [16>17 rockfall* support:wall dmg 62.2 heal 0.0 danger 310 s -101.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [17>17 rockfall boost:protein dmg 129.0 heal 0.0 danger 310 s 193.5 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 17: Albertus #0 leek 310.0; danger 310.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 232521, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":3,\"y\":-13}},\"origin\":{\"x\":1,\"y\":-14},\"shotCell\":{\"x\":0,\"y\":-17},\"destination\":{\"x\":0,\"y\":-17},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":6,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":129,\"danger\":310,\"score\":193.5,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":-14},\"tp\":10,\"mp\":6,\"details\":{\"to\":{\"x\":0,\"y\":-17},\"mpCost\":4}}"
+   ]
+  ],
+  "166": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":0,\"y\":-17},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "168": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":-17},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "174": [
+   [
+    1,
+    1,
+    "[History] T9 TP 8/10 MP 4/6 dealt 129 taken 0 passive 0 | move:4:-; protein:1:-; rockfall:1:129"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma respiration sent le fût de chêne et le coup de poing mal placé.\""
+   ]
+  ],
+  "175": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai déjà mis KO un tonneau de cidre rien qu'en le regardant de travers.\""
+   ]
+  ],
+  "176": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 392499/20000000 (2.0%)"
+   ]
+  ]
+ }
+}

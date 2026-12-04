@@ -1,0 +1,1131 @@
+{
+ "17875": {
+  "1": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : d4edf84 — La recherche va plus loin (garde de temps à 4 millions d'opérations par tour), et toute coupure s'écrit en rouge et en clair dans le journal."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified wuyixuan (#1) lvl 120, 747 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), enemy#1:10 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 0.0 min 0.0, safest (-12,1), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1492, reachable 8964, threat 63342"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: wuyixuan #1 142.0 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 209917 ops, guard ceiling 2300000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 436941 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 781607 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 1077819 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 2425 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 112717, beam 870798 (units are not ops), levels 1:1n/226716 (cand 65635, retreat 1162, support 6870, summon 17256, rest 135793, LoS 1) 2:5n/343408 (cand 169863, retreat 17258, support 30311, summon 58439, rest 67537, LoS 3) 3:5n/293595 (cand 174256, retreat 17167, support 26924, summon 20859, rest 54389, LoS 1), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 31.3: [197>197 - dmg 0.0 heal 0.0 danger 0 s 6.3] [287>287 - summon:rocky_bulb@236 bulb 27.7 (3.14 x 8.8: heal 0.0, boost 0.0, pebble 8.8, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.9] [342>342 - dmg 0.0 heal 0.0 danger 0 s 6.3] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 31.3: [197>197 - dmg 0.0 heal 0.0 danger 0 s 6.3] [287>287 - summon:rocky_bulb@236 bulb 27.7 (3.14 x 8.8: heal 0.0, boost 0.0, pebble 8.8, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.9] [342>342 - support:vaccine dmg 0.0 heal 0.0 danger 0 s 6.3] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 31.3: [197>197 - support:vaccine dmg 0.0 heal 0.0 danger 0 s 6.3] [287>287 - summon:rocky_bulb@236 bulb 27.7 (3.14 x 8.8: heal 0.0, boost 0.0, pebble 8.8, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.9] [342>342 - dmg 0.0 heal 0.0 danger 0 s 6.3] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 31.3: [197>197 - support:vaccine dmg 0.0 heal 0.0 danger 0 s 6.3] [287>287 - summon:rocky_bulb@236 bulb 27.7 (3.14 x 8.8: heal 0.0, boost 0.0, pebble 8.8, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.9] [342>342 - support:armor dmg 0.0 heal 0.0 danger 0 s 6.3] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 31.1: [197>197 - summon:rocky_bulb@216 bulb 16.3 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.5] [287>287 - dmg 0.0 heal 0.0 danger 0 s 6.3] [342>342 - dmg 0.0 heal 0.0 danger 0 s 6.3] next summon 2.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [197>197 - summon:rocky_bulb@216 bulb 16.3 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.5], in beam 1/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [197>197 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 197: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 992726, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-11}},\"origin\":{\"x\":-12,\"y\":1},\"shotCell\":{\"x\":-7,\"y\":1},\"destination\":{\"x\":-7,\"y\":1},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":31.2903783752048,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-12,\"y\":1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":1},\"mpCost\":5}}"
+   ]
+  ],
+  "3": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 14 → 13, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [3..8] (distance 23, MP 5+5)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 1/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"À la bonne heure!\""
+   ]
+  ],
+  "4": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "5": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1105087/20000000 (5.5%)"
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan observed: motivation, leather_boots, protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:41 (5 MP), enemy#1:46 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 41/41 cells, danger max 0.0 min 0.0, safest (-7,1), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2535, reachable 13767, threat 27736"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 287: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: wuyixuan #1 142.0 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 95174 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 300873 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1294253 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2808431 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 808 708 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2808634/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=2808634/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 12893 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 46676, beam 2716137 (units are not ops), levels 1:1n/205392 (cand 70488, retreat 1084, support 6853, summon 16832, rest 110135, LoS 1) 2:5n/992122 (cand 384544, retreat 81800, support 154256, summon 250917, rest 120605, LoS 57) 3:2n/1511058 (cand 672870, retreat 60696, support 404571, summon 300939, rest 71982, LoS 214), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 313.3: [217>217 - dmg 0.0 heal 0.0 danger 0 s 6.3] [167>167 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 648.375 s 365.3] [131>131 rockfall+iceberg* dmg 273.3 heal 0.0 danger 648.375 s 197.0 won] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 313.3: [217>217 - dmg 0.0 heal 0.0 danger 0 s 6.3] [167>167 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 648.375 s 365.3] [166>166 destroyer+rockfall dmg 273.3 heal 0.0 danger 648.375 s 197.0 won] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 313.3: [217>217 - dmg 0.0 heal 0.0 danger 0 s 6.3] [167>167 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 648.375 s 365.3] [131>131 spark+rockfall support:cure dmg 273.3 heal 0.0 danger 648.375 s 197.0 won] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 313.3: [217>217 - dmg 0.0 heal 0.0 danger 0 s 6.3] [167>167 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 648.375 s 365.3] [236>236 rockfall+iceberg* dmg 273.3 heal 0.0 danger 648.375 s 197.0 won] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 313.3: [217>217 - dmg 0.0 heal 0.0 danger 0 s 6.3] [167>167 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 648.375 s 365.3] [149>149 pebble+rockfall support:vaccine dmg 273.3 heal 0.0 danger 648.375 s 197.0 won] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [287>287 - summon:rocky_bulb@236 bulb 27.7 (3.14 x 8.8: heal 0.0, boost 0.0, pebble 8.8, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 33.9], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [217>217 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 217: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2772691, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-8}},\"origin\":{\"x\":-7,\"y\":1},\"shotCell\":{\"x\":-4,\"y\":-1},\"destination\":{\"x\":-4,\"y\":-1},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":313.3016907694624,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[History] T2 TP 0/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "21": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "22": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2832750/20000000 (14.2%)"
+   ]
+  ],
+  "32": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan observed: shield, wall"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:46 (5 MP), enemy#1:41 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 46/46 cells, danger max 704.5 min 0.0, safest (-7,0), 1 armed enemies, 177 pairs, 194 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2684, reachable 12846, threat 199720"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 167: predicted 648.4, actual 704.5, error +56.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: wuyixuan #1 142.0 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: wuyixuan #1 65/13 > 65/13 > 65/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 265150 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 970070 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3269422 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 269 699 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3269625/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3269625/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 272 219 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3272149/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3272149/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 16735 work units, 2 tables, skipped level 3: remaining ops 394535 < 767057"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 45434, beam 3008682 (units are not ops), levels 1:1n/704611 (cand 382492, retreat 40677, support 103985, summon 119631, rest 57826, LoS 70) 2:3n/2298455 (cand 927515, retreat 70450, support 652919, summon 464558, rest 183013, LoS 282), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 395.0: [235>198 spark+stalactite+rockfall dmg 417.8 heal 0.0 danger 239.94 s 295.7] [286>286 pebble+iceberg+rockfall dmg 538.7 heal 0.0 danger 552.1875000000001 s 118.7] next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 380.5: [236>236 stalactite+iceberg dmg 563.3 heal 0.0 danger 704.4750000000001 s 208.7] [236>236 axe+axe dmg 401.7 heal 0.0 danger 552.1875000000001 s 389.6 won keep #1 0.38:-3.8] next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 367.2: [235>198 spark+stalactite+rockfall dmg 417.8 heal 0.0 danger 239.94 s 295.7] [252>252 destroyer+iceberg dmg 492.4 heal 0.0 danger 552.1875000000001 s 72.4] next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 356.2: [235>198 spark+stalactite+rockfall dmg 417.8 heal 0.0 danger 239.94 s 295.7] [218>218 axe+axe dmg 474.1 heal 0.0 danger 552.1875000000001 s 54.1] next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 347.8: [235>198 spark+stalactite+rockfall dmg 417.8 heal 0.0 danger 239.94 s 295.7] [251>251 pebble+rockfall+iceberg* dmg 460.0 heal 0.0 danger 552.1875000000001 s 40.0] next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [217>180 spark summon:rocky_bulb@216 bulb 12.2 (3.14 x 3.9: heal 0.0, boost 0.0, pebble 3.9, decoy 0.0) dmg 0.9 heal 0.0 danger 0 s 10.6], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [236>236 stalactite+iceberg dmg 563.3 heal 0.0 danger 704.4750000000001 s 208.7] reason: chain total 380.5 < 395.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [235>198 spark+stalactite+rockfall dmg 417.8 heal 0.0 danger 239.94 s 295.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 198: wuyixuan #1 leek 239.9; danger 239.9, exposed 239.9, loss 120.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3064037, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-2,\"y\":-7}},\"origin\":{\"x\":-4,\"y\":-1},\"shotCell\":{\"x\":-3,\"y\":-1},\"destination\":{\"x\":-6,\"y\":0},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":1,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":417.7785439054237,\"danger\":239.94,\"score\":395.00259944556285,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":-1},\"mpCost\":1}}"
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-1},\"tp\":14,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "35": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-1},\"tp\":11,\"mp\":4,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "37": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":-1},\"tp\":5,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "39": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":-1},\"tp\":0,\"mp\":4,\"details\":{\"to\":{\"x\":-6,\"y\":0},\"mpCost\":4}}"
+   ]
+  ],
+  "40": [
+   [
+    0,
+    1,
+    "[History] T3 TP 14/14 MP 5/5 dealt 428 taken 0 passive 0 | move:1:-; spark:1:0; stalactite:1:228; rockfall:1:200; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3308909/20000000 (16.5%)"
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 2, shield 2), advance 5.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); wuyixuan #1 announced 239.9 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:37 (5 MP), enemy#1:49 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 37/37 cells, danger max 704.5 min 0.0, safest (-7,3), 1 armed enemies, 206 pairs, 222 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3048, reachable 12721, threat 285471"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 286: predicted 552.2, actual 704.5, error +152.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: wuyixuan #1 142.0 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: wuyixuan #1 114/13 > 114/0 > 0/14.9"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 353257 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 976880 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2998974 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 999 251 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2999176/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=2999176/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 002 719 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3002649/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3002649/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 15043 work units, 4 tables, skipped level 3: remaining ops 664035 < 674954"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 47553, beam 2651075 (units are not ops), levels 1:1n/623315 (cand 316175, retreat 26653, support 105264, summon 117463, rest 57760, LoS 94) 2:3n/2021196 (cand 813764, retreat 55822, support 560238, summon 413375, rest 177997, LoS 119), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 24.9: [252>216 rockfall+iceberg* dmg 334.0 heal 0.0 danger 511.50000000000006 s 128.0] [216>216 - support:armor+regeneration dmg 0.0 heal 0.0 danger 552.1875000000001 s -202.7 keep #1 0.38:-202.7] next summon 18.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -35.2: [217>216 destroyer+iceberg dmg 394.4 heal 0.0 danger 492.80000000000007 s 195.9] [126>126 destroyer+rockfall dmg 215.6 heal 0.0 danger 552.1875000000001 s 110.5 won keep #1 0.38:-1271.6] next summon 18.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -35.2: [217>216 destroyer+iceberg dmg 394.4 heal 0.0 danger 492.80000000000007 s 195.9] [216>216 axe+axe dmg 215.6 heal 0.0 danger 552.1875000000001 s 110.5 won keep #1 0.38:-1271.6] next summon 18.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -35.2: [217>216 destroyer+iceberg dmg 394.4 heal 0.0 danger 492.80000000000007 s 195.9] [216>216 axe+pebble support:cure dmg 215.6 heal 0.0 danger 552.1875000000001 s 110.5 won keep #1 0.38:-1271.6] next summon 18.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -35.2: [217>216 destroyer+iceberg dmg 394.4 heal 0.0 danger 492.80000000000007 s 195.9] [144>144 destroyer+pebble+rockfall dmg 215.6 heal 0.0 danger 552.1875000000001 s 110.5 won keep #1 0.38:-1271.6] next summon 18.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [231>231 - summon:rocky_bulb@214 bulb 7.0 (3.14 x 2.2: heal 0.0, boost 0.0, pebble 2.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 5.8], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [234>216 pebble+iceberg+rockfall dmg 418.6 heal 0.0 danger 511.50000000000006 s 212.6] reason: not kept in the beam (step score 212.6; chosen: step score 128.0, chain total 24.9)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [252>216 rockfall+iceberg* dmg 334.0 heal 0.0 danger 511.50000000000006 s 128.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 216: wuyixuan #1 leek 511.5; danger 511.5, exposed 511.5, loss 206.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2708800, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-4,\"y\":-5}},\"origin\":{\"x\":-6,\"y\":0},\"shotCell\":{\"x\":-3,\"y\":0},\"destination\":{\"x\":-5,\"y\":0},\"tp\":{\"available\":14,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5},{\"name\":\"iceberg\",\"cost\":7,\"aim\":{\"x\":-3,\"y\":-5}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":333.95736,\"danger\":511.50000000000006,\"score\":24.9213754649113,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":0},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":0},\"mpCost\":3}}"
+   ]
+  ],
+  "53": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":0},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "55": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":0},\"tp\":9,\"mp\":2,\"details\":{\"chip\":\"iceberg\",\"target\":1,\"cell\":{\"x\":-3,\"y\":-5},\"tpCost\":7}}"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":0},\"tp\":2,\"mp\":2,\"details\":{\"to\":{\"x\":-5,\"y\":0},\"mpCost\":2}}"
+   ]
+  ],
+  "58": [
+   [
+    0,
+    1,
+    "[History] T4 TP 12/14 MP 5/5 dealt 347 taken 0 passive 0 | move:3:-; rockfall:1:151; iceberg:1:196; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "59": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3035718/20000000 (15.2%)"
+   ]
+  ],
+  "78": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan stance mixed over 4 turns (attack 1, approach 3 / flee 1, heal 3, shield 2), advance 1.5, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan hit 366 with stalactite (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 366 HP (old poison 0); wuyixuan #1 announced 511.5 share 366.0 fraction 0.455"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:40 (5 MP), enemy#1:49 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 40/40 cells, danger max 609.4 min 285.9, safest (-10,0), 1 armed enemies, 126 pairs, 56 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3608, reachable 12996, threat 191543"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 216: predicted 552.2, actual 476.4, error -75.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: wuyixuan #1 142.0 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: wuyixuan #1 114/0 > 0/14.9 > 116.0/14.9"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 257600 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 762662 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2941590 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2945170 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 11140 work units, 5 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 44990, beam 2689063 (units are not ops), levels 1:1n/504755 (cand 172257, retreat 24853, support 153857, summon 93968, rest 59820, LoS 79) 2:5n/2178030 (cand 748820, retreat 118982, support 610577, summon 586669, rest 112982, LoS 191) 3:5n/229 (cand 0, retreat 0, support 0, summon 0, rest 229, LoS 0), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 421.8: [127>127 - support:armor+regeneration dmg 0.0 heal 348.0 danger 285.864 s 58.8] [76>76 pebble+stalactite+rockfall dmg 526.0 heal 0.0 danger 457.04999999999995 s 576.0 won] next summon 17.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 421.8: [127>127 - support:armor+regeneration dmg 0.0 heal 348.0 danger 285.864 s 58.8] [112>112 b_laser+pebble+stalactite dmg 526.0 heal 0.0 danger 457.04999999999995 s 576.0 won] next summon 17.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 421.8: [127>127 - support:armor+regeneration dmg 0.0 heal 348.0 danger 285.864 s 58.8] [93>93 spark+stalactite+rockfall dmg 526.0 heal 0.0 danger 457.04999999999995 s 576.0 won] next summon 17.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 415.8: [216>126 rockfall* support:regeneration dmg 113.2 heal 348.0 danger 285.864 s 154.8] [76>76 pebble+stalactite+rockfall dmg 412.8 heal 0.0 danger 457.04999999999995 s 406.2 won] next summon 17.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 415.8: [216>126 rockfall* support:regeneration dmg 113.2 heal 348.0 danger 285.864 s 154.8] [93>93 spark+stalactite+rockfall dmg 412.8 heal 0.0 danger 457.04999999999995 s 406.2 won] next summon 17.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [127>127 - support:cure summon:rocky_bulb@76 bulb 33.5 (3.14 x 10.7: heal 0.0, boost 0.0, pebble 3.1, decoy 7.5) dmg 0.0 heal 54.6 danger 285.864 s -69.2], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [252>216 destroyer+pebble+rockfall dmg 331.5 heal 9.9 danger 461.82 s -929.3] reason: lethal (danger 461.8 >= limit 405.9)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [127>127 - support:armor+regeneration dmg 0.0 heal 348.0 danger 285.864 s 58.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 127: wuyixuan #1 leek 285.9; danger 285.9, exposed 253.4, loss 115.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2743994, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-2,\"y\":-4}},\"origin\":{\"x\":-5,\"y\":0},\"shotCell\":{\"x\":-9,\"y\":-1},\"destination\":{\"x\":-9,\"y\":-1},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armor\",\"cost\":6},{\"name\":\"regeneration\",\"cost\":8}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":285.864,\"score\":421.76294803808696,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":0},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-9,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "79": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-9,\"y\":-1},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"armor\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "81": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-9,\"y\":-1},\"tp\":8,\"mp\":0,\"details\":{\"chip\":\"regeneration\",\"target\":0,\"tpCost\":8}}"
+   ]
+  ],
+  "83": [
+   [
+    0,
+    1,
+    "[History] T5 TP 14/14 MP 5/5 dealt 0 taken 366 passive 0 | move:5:-; armor:1:-; regeneration:1:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2975939/20000000 (14.9%)"
+   ]
+  ],
+  "93": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] wuyixuan stance mixed over 5 turns (attack 1, approach 4 / flee 1, heal 4, shield 2), advance 1.0, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); wuyixuan #1 announced 252.9 share 0.0 fraction 0.390"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:42 (5 MP), enemy#1:45 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 42/42 cells, danger max 511.5 min 0.0, safest (-12,-3), 1 armed enemies, 255 pairs, 89 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2408, reachable 12880, threat 365592"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 76: predicted 457.0, actual 399.9, error -57.1 (chests in both; enemies the chain kills by then: #1)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: wuyixuan #1 142.0 for 4.0 TP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: wuyixuan #1 0/0 > 116.0/0 > 116.0/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 430275 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 965479 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 4071 work units, 5 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 44869, beam 537397 (units are not ops), levels 1:1n/534896 (cand 317305, retreat 33340, support 46084, summon 81359, rest 56808, LoS 99), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 716.8: [126>74 spark+stalactite+rockfall dmg 462.0 heal 0.0 danger 239.94 s 693.0 won] next summon 23.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 716.8: [108>74 b_laser+spark+rockfall* dmg 462.0 heal 0.0 danger 239.94 s 693.0 won] next summon 23.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 716.8: [162>127 pebble+stalactite+rockfall dmg 462.0 heal 0.0 danger 372 s 693.0 won] next summon 23.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 716.8: [198>198 b_laser+pebble+stalactite dmg 462.0 heal 0.0 danger 511.50000000000006 s 693.0 won] next summon 23.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 716.8: [180>180 pebble+stalactite+rockfall* dmg 462.0 heal 0.0 danger 511.50000000000006 s 693.0 won] next summon 23.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [127>39 spark summon:rocky_bulb@91 bulb 15.8 (3.14 x 5.0: heal 0.0, boost 0.0, pebble 5.0, decoy 0.0) dmg 63.1 heal 0.0 danger 0 s 76.4], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [126>74 spark+stalactite+rockfall dmg 462.0 heal 0.0 danger 239.94 s 693.0 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 74: wuyixuan #1 leek 239.9; danger 239.9, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 590394, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-3,\"y\":0}},\"origin\":{\"x\":-9,\"y\":-1},\"shotCell\":{\"x\":-10,\"y\":0},\"destination\":{\"x\":-11,\"y\":-2},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":462,\"danger\":239.94,\"score\":716.7731810274639,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-9,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-10,\"y\":0},\"mpCost\":2}}"
+   ]
+  ],
+  "94": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-10,\"y\":0},\"tp\":14,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "96": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-10,\"y\":0},\"tp\":11,\"mp\":3,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "98": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-10,\"y\":0},\"tp\":5,\"mp\":3,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "102": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-10,\"y\":0},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":-11,\"y\":-2},\"mpCost\":3}}"
+   ]
+  ],
+  "103": [
+   [
+    0,
+    1,
+    "[History] T6 TP 14/14 MP 5/5 dealt 462 taken 0 passive 1 | move:2:-; spark:1:72; stalactite:1:351; rockfall:1:39; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 999521/20000000 (5.0%)"
+   ]
+  ]
+ }
+}
