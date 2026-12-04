@@ -2154,7 +2154,8 @@ test("healer hit under my absolute shield (fusion 149 + 121): its map part keeps
 
 // Repli (`bestRetreat`) : le danger de chaque case de la zone est celui que la boucle des candidats vient de calculer. Un appel à
 // `dangerAt` par case de la zone, plus un par étape de repli construite (`stepOf` relit sa case finale) ; avant, chaque groupe raffiné
-// le relisait pour chaque case atteinte.
+// le relisait pour chaque case atteinte. Fiche 158 : au tour joué, la lecture de la meilleure sortie lit le tour SUIVANT (k + 1 : sa zone et son danger), hors de
+// ce compte ; un groupe peut verser deux étapes de repli (sa case de repli et sa case de meilleure sortie) : le compte est celui des étapes.
 test("retreat: the danger of a zone cell is read once per expandTurn, not once per refined group", () => {
 	// A (#2) menace de 100 et B (#3) de 20 ou 30 les cases de x >= 7 : un groupe tire de x >= 8 et recule vers x <= 6 (danger y).
 	const parts = (cell) => ({ 2: cell.x >= 7 ? 100 : 0, 3: cell.x >= 7 ? (cell.y >= 6 ? 30 : 20) : cell.y })
@@ -2170,12 +2171,12 @@ test("retreat: the danger of a zone cell is read once per expandTurn, not once p
 		const env = {
 			me: w.me, catalog, objective: objectiveOf(w.profile.weights), budget, rootMpGain: 0, mover: stayStill, allowRetreat: true, summon: null, duel: null,
 			meter: { candidates: 0, retreat: 0, support: 0, summon: 0, lineOfSight: 0 },
-			zone: (state, k, mp) => {
-				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + k).entries()]
-				zoneSize = cells.length
+			zone: (state, at, mp) => {
+				const cells = [...computeReachableCells({ id: w.me.id, cell: state.cell }, mp, 1 + at).entries()]
+				if (at === k) zoneSize = cells.length
 				return { cells, byKey: new Map(cells.map((entry, i) => [entry.cell.x * 4096 + entry.cell.y, i])) }
 			},
-			dangerAt: (cell) => { calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
+			dangerAt: (cell, at) => { if (at === k) calls++; return Object.values(parts(cell)).reduce((sum, value) => sum + value, 0) },
 			partAt: (cell, id) => parts(cell)[id] ?? 0,
 			lineOfSight: () => true, aim: () => 0, supportAllowed: () => ({ heal: true, shield: true })
 		}
@@ -2185,10 +2186,12 @@ test("retreat: the danger of a zone cell is read once per expandTurn, not once p
 		}
 		const sink = []
 		expandTurn(env, state, k, sink, keep)
-		// Étapes de repli : une par groupe raffiné au plus, la seule source d'étapes qui quittent la case de tir sans soutien.
-		const retreats = new Set(sink.filter((step) => step.finalCell !== step.shotCell && step.supports.length === 0).map((step) => step.group)).size
+		// Étapes de repli : deux par groupe raffiné au plus (fiche 158), la seule source d'étapes qui quittent la case de tir sans soutien.
+		const moved = sink.filter((step) => step.finalCell !== step.shotCell && step.supports.length === 0)
+		const groups = new Set(moved.map((step) => step.group)).size
+		const retreats = moved.length
 		const label = `k ${k}, keep ${keep}`
-		assert.ok(retreats > 1, `${label}: several refined groups retreat (${retreats})`)
+		assert.ok(groups > 1, `${label}: several refined groups retreat (${groups})`)
 		assert.ok(calls <= zoneSize + retreats, `${label}: ${calls} calls for ${zoneSize} zone cells and ${retreats} retreat steps`)
 	}
 })

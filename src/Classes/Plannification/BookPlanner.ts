@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 102
+// file version: 103
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -14,6 +14,7 @@ import {
 import { bestReadyBoost } from "./BeamVariants.js"
 import { ALLY_HEAL_CHANCE, allyHealersOf } from "./BeamAllyHeal.js"
 import { runBeam } from "./BookBeam.js"
+import { logRetreatExit } from "./BeamRetreatExit.js"
 import { type BulbAid, type SimBulb, type SummonOption, bulbModelOf, bulbModelOfEntity, simBulbOf } from "./BookSummon.js"
 import { bulbWorthOf, livingBulbOf, valueWeights } from "./BookSummonValue.js"
 import { type FriendBody, friendlyFireOf } from "./BookFriendlyFire.js"
@@ -685,6 +686,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${bulb}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}` +
 			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}${node.state.aided ? ` ally heal ${node.state.aided.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
 	}
+	// Tour 1 retenu sur une case de meilleure sortie (fiche 158) : sa lecture et celle de la case de repli du groupe.
+	logRetreatExit(env, result.best)
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	// Zones de la marche du tour joué et leur valeur (fiche 137), déjà calculées par la recherche ; absente avec une seule zone.
 	const walked = walkLine(env, root)

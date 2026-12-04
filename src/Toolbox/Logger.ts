@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -334,6 +334,7 @@ const CUT_REASONS: readonly (readonly [RegExp, string])[] = [
 	[/global cap/, "plafond d'opérations du tour atteint"],
 	[/book fraction/, "part d'opérations du livre épuisée"],
 	[/remaining ops < node cost/, "plus assez d'opérations pour ouvrir le niveau suivant"],
+	[/remaining ops < retreat exit cost/, "plus assez d'opérations pour lire la sortie d'une case de repli"],
 	[/beam nodes bound/, "niveau développé en partie faute d'opérations"],
 	[/operations ceiling|allowance/, "plafond d'opérations de cette recherche atteint"],
 	[/work limit/, "borne de travail atteinte"],

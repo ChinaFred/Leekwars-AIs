@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 106
+// file version: 107
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -15,6 +15,7 @@ import { releaseGroupOf } from "./BeamRelease.js"
 import { expandTurn } from "./BeamExpand.js"
 import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
 import { keptFor, keptScore } from "./BeamKeep.js"
+import { carriedExits, carryExits, exitReadOps } from "./BeamRetreatExit.js"
 
 /**
  * Faisceau multi-tours sur la table de combos. Un nœud = un état simulé minimal (ma case, mes PV, mes PT, cooldowns,
@@ -185,7 +186,9 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
  * (garde par parent). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
  * moins 2 ; sinon le niveau précédent reste. Au tour 1, l'éclaireur (`scoutOf`) s'ajoute aux `width` nœuds, en dernier : dernier parent
  * développé au niveau 2, donc le premier que la garde ou une coupure retire ; sans niveau 2 gardé, il quitte le faisceau rendu. Un tour 1
- * qui lit une réduction d'effets (fiche 152) garde `width` + 1 nœuds avant lui.
+ * qui lit une réduction d'effets (fiche 152) garde `width` + 1 nœuds avant lui. Fiche 158 : une case de meilleure sortie (`BeamRetreatExit.ts`)
+ * que le tri du tour 1 laisse dehors alors que son groupe d'actions y est entre en plus, après l'éclaireur (parents développés en dernier) ;
+ * sans niveau 2 gardé, elle quitte aussi le faisceau rendu.
  */
 export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth = BEAM_DEPTH): BeamResult {
 	let beam: BeamNode[] = [{ state: root, score: 0, steps: [], key: "", group: "" }]
@@ -194,6 +197,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let later: readonly number[] | null = null
 	let reached = 0
 	let scout: BeamNode | null = null
+	// Fiche 158 : nœuds des cases de meilleure sortie portés en plus au tour 1 (`carryExits`).
+	const extra: BeamNode[] = []
+	const carried = new Set<BeamNode>()
 	// Journal de l'éclaireur (fiche 149) : son étape du tour 2 qui inflige le plus, et le premier niveau dont le faisceau ne garde aucun de ses nœuds.
 	let scoutShot: TurnStep | null = null
 	let scoutDropped: number | null = null
@@ -273,6 +279,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 					for (const step of keptFor(env, node, kept, k)) next.push(childOf(env, node, step, k, later))
 					const lead = k === 0 ? scoutOf(sink, kept) : null
 					if (lead !== null) scout = childOf(env, node, lead, 0, later)
+					if (k === 0) for (const step of carriedExits(env, kept)) extra.push(childOf(env, node, step, 0, later))
 				}
 				dearest = Math.max(dearest, env.budget.ops() - before)
 				complete++
@@ -308,12 +315,15 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		beam = selectNodes(next, places)
 		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2, 7 avec une réduction d'effets) ; les niveaux suivants gardent `width` nœuds.
 		if (k === 0 && scout !== null) beam.push(scout)
+		if (k === 0) for (const node of carryExits(beam, extra)) { beam.push(node); carried.add(node) }
 		if (k > 0) scoutKept(k)
 		reached = k + 1
-		nodeOps = (env.budget.ops() - startOps) / complete
+		// Fiche 158 : la lecture des sorties du tour joué n'est pas un coût de nœud ; un nœud du niveau 2 ne la paie pas.
+		nodeOps = (env.budget.ops() - startOps - (k === 0 ? exitReadOps(env) : 0)) / complete
 	}
 	// Niveau 2 non ouvert, arrêté ou jeté : l'éclaireur n'a pas de tour 2 qui le juge, il quitte le faisceau rendu (au plus `width` plans).
 	if (reached === 1 && scout !== null) { beam = beam.filter((node) => node !== scout); scoutDropped ??= 2 }
+	if (reached === 1 && carried.size > 0) beam = beam.filter((node) => !carried.has(node))
 	// Un seul tour simulé : le boost posé sans tir n'a pas de tour suivant où payer, son crédit estimé le remplace. Seulement
 	// s'il n'y a aucun tir non létal ce tour-ci : un boost seul ne doit jamais l'emporter sur un tir (combat 55005891, tour 2).
 	const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal)
