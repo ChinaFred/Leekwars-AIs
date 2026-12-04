@@ -1,0 +1,5164 @@
+{
+ "17875": {
+  "1": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified MisterPechay (#3) lvl 119, 624 HP, 3 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified MissSibuyasDahonan (#4) lvl 98, 841 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified BabyTangLad (#5) lvl 50, 507 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:23 (5 MP), ally#1:38 (7 MP), ally#2:20 (5 MP), enemy#3:28 (5 MP), enemy#4:51 (5 MP), enemy#5:31 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 23/23 cells, danger max 0.0 min 0.0, safest (2,15), 3 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3940, reachable 28923, threat 250220"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 38 cells, PsyKeDiLeek #2 cure 42.0 from 20 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 68.5+v37.0 > 68.5 > 68.5 x0.55 (0 phases), BabyTangLad #5 65.4 > 24.7 > 65.4 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 454185 ops, guard ceiling 2300000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 808334 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1629763 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2111332 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 111 618 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2111534/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=2111534/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 3611 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 145559, beam 1659051 (units are not ops), levels 1:1n/353841 (cand 41654, retreat 671, support 11933, summon 17112, rest 282471, LoS 1) 2:5n/820349 (cand 381532, retreat 17602, support 53811, summon 49533, rest 317871, LoS 3) 3:1n/479038 (cand 209642, retreat 20792, support 120107, summon 484, rest 128013, LoS 13), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 24.4: [512>512 - dmg 0.0 heal 0.0 danger 0 s 6.3] [529>529 - summon:rocky_bulb@476 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 26.6] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 24.4: [512>512 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [529>529 - summon:rocky_bulb@476 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 26.6] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 24.2: [512>512 - summon:rocky_bulb@461 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6] [529>529 - dmg 0.0 heal 0.0 danger 0 s -1.3] next summon 2.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 24.2: [512>512 - summon:rocky_bulb@461 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6] [529>529 - support:helmet dmg 0.0 heal 0.0 danger 0 s -1.3] next summon 2.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 8.4: [512>512 - dmg 0.0 heal 0.0 danger 0 s 6.3] [529>529 - dmg 0.0 heal 0.0 danger 0 s -1.3] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 0.0, BabyTangLad #5 wisdom 70 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [512>512 - summon:rocky_bulb@461 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6], in beam 2/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 936.0 at 20, fire>#4 831.1 at 22, fire>#5 760.5 at 16"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [512>512 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 512: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1814535, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":12,\"y\":-1}},\"origin\":{\"x\":2,\"y\":15},\"shotCell\":{\"x\":2,\"y\":10},\"destination\":{\"x\":2,\"y\":10},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":24.393622212431197,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":15},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":2,\"y\":10},\"mpCost\":5}}"
+   ]
+  ],
+  "3": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 14 → 13, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [3..8] (distance 21, MP 5+4)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 1/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Salut à vous.\""
+   ]
+  ],
+  "4": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "5": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #5 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2138375/20000000 (10.7%)"
+   ]
+  ],
+  "19": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified MisterPechay (#3) lvl 119, 624 HP, 3 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified MissSibuyasDahonan (#4) lvl 98, 841 HP, 2 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified BabyTangLad (#5) lvl 50, 507 HP, 2 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BabyTangLad observed: laser, leather_boots, protein, stretching"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:38 (7 MP), ally#0:41 (5 MP), ally#2:20 (5 MP), enemy#3:28 (5 MP), enemy#4:51 (5 MP), enemy#5:50 (6 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 38/38 cells, danger max 0.0 min 0.0, safest (-7,8), 3 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5278, reachable 34478, threat 216866"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,5]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #5 value 296.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 41 cells, PsyKeDiLeek #2 cure 42.0 from 20 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 68.5+v37.0 > 68.5 > 68.5 x0.55 (0 phases), BabyTangLad #5 67.4 > 25.5 > 67.4 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 442887 ops, guard ceiling 2300000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 871822 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1880137 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 1 880 424 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=1880340/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=1880340/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 3792 work units, 1 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 83364, beam 1440231 (units are not ops), levels 1:1n/428628 (cand 112869, retreat 2858, support 32135, rest 280766, LoS 17) 2:2n/1007361 (cand 523200, retreat 47003, support 172732, rest 264426, LoS 47), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 218.6: [422>422 - support:armoring ally boost:protein>#2 13.1 x0.59 dmg 0.0 heal 92.4 danger 0 s 194.6] [528>528 - ally protect:armor>#0 39.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 39.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 218.6: [422>422 - support:armoring ally boost:protein>#2 13.1 x0.59 dmg 0.0 heal 92.4 danger 0 s 194.6] [528>528 - support:helmet ally protect:armor>#0 39.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 39.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 202.1: [422>422 - support:armoring ally boost:protein>#2 13.1 x0.59 dmg 0.0 heal 92.4 danger 0 s 194.6] [528>528 - ally protect:helmet>#0 11.7 x0.39 dmg 0.0 heal 0.0 danger 0 s 12.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 202.1: [422>422 - support:armoring ally boost:protein>#2 13.1 x0.59 dmg 0.0 heal 92.4 danger 0 s 194.6] [528>528 - support:wall ally protect:helmet>#0 11.7 x0.39 dmg 0.0 heal 0.0 danger 0 s 12.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 199.0: [422>422 - support:armoring ally boost:protein>#2 13.1 x0.59 dmg 0.0 heal 92.4 danger 0 s 194.6] [528>528 - ally protect:wall>#0 6.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 7.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 0.0, BabyTangLad #5 wisdom 70 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 296.3 at 24, fire>#4 296.3 at 16, fire>#5 296.3 at 20, boost:protein>#2 6.5 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [422>422 - support:armoring ally boost:protein>#2 13.1 x0.59 dmg 0.0 heal 92.4 danger 0 s 194.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] later aids: T+1 protect:armor>#0 39.1 x0.39"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 422: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1608656, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-1,\"y\":-10}},\"origin\":{\"x\":-7,\"y\":8},\"shotCell\":{\"x\":-3,\"y\":10},\"destination\":{\"x\":-3,\"y\":10},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"allySupports\":[{\"name\":\"protein\",\"cost\":3,\"ally\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":218.56876407971404,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":8},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-3,\"y\":10},\"mpCost\":6}}"
+   ]
+  ],
+  "20": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":10},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "22": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-3,\"y\":10},\"tp\":5,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "25": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [1..5] (distance 22, MP 7+5)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 9/10 MP 6/7 dealt 0 taken 0 passive 0 | move:6:-; armoring:1:-; protein:1:0; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"On se retrouve enfin.\""
+   ]
+  ],
+  "26": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1917319/20000000 (9.6%)"
+   ]
+  ],
+  "41": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified MisterPechay (#3) lvl 119, 624 HP, 3 weapons, 12 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay observed: destroyer, leather_boots, protein, shield"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified MissSibuyasDahonan (#4) lvl 98, 841 HP, 2 weapons, 12 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified BabyTangLad (#5) lvl 50, 507 HP, 2 weapons, 12 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] BabyTangLad observed: laser, leather_boots, protein, stretching"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:20 (5 MP), ally#0:40 (5 MP), ally#1:47 (7 MP), enemy#3:65 (8 MP), enemy#4:51 (5 MP), enemy#5:50 (6 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 20/20 cells, danger max 0.0 min 0.0, safest (-6,11), 3 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 6408, reachable 41829, threat 161400"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,5]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #5 value 86.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 47 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 68.5+v37.0 > 68.5 > 68.5 x0.55 (0 phases), BabyTangLad #5 67.4 > 25.5 > 67.4 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 75/0 > 75/0 > 75/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 401842 ops, guard ceiling 2300000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 759992 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1671888 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2002039 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 002 325 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2002241/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=2002241/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 4572 work units, 4 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 97717, beam 1602100 (units are not ops), levels 1:1n/357842 (cand 48654, retreat 1196, support 2839, rest 305153, LoS 250) 2:5n/910821 (cand 521407, retreat 14852, support 12692, rest 361870, LoS 376) 3:1n/327635 (cand 179543, retreat 16497, support 3960, rest 127635, LoS 194), tables 4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 40.6: [440>440 - dmg 0.0 heal 0.0 danger 0 s 6.3] [528>528 - ally protect:helmet>#0 58.3 x0.39 dmg 0.0 heal 0.0 danger 0 s 57.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 40.6: [440>440 - dmg 0.0 heal 0.0 danger 0 s 6.3] [528>528 - boost:motivation ally protect:helmet>#0 58.3 x0.39 dmg 0.0 heal 0.0 danger 0 s 57.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 40.6: [440>440 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 6.3] [528>528 - ally protect:helmet>#0 58.3 x0.39 dmg 0.0 heal 0.0 danger 0 s 57.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 18.0: [440>440 - dmg 0.0 heal 0.0 danger 0 s 6.3] [421>421 - ally protect:helmet>#1 23.3 x0.39 dmg 0.0 heal 0.0 danger 0 s 19.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 18.0: [440>440 - dmg 0.0 heal 0.0 danger 0 s 6.3] [421>421 - boost:motivation ally protect:helmet>#1 23.3 x0.39 dmg 0.0 heal 0.0 danger 0 s 19.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 0.0, BabyTangLad #5 wisdom 70 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 13.6 at 28, fire>#4 86.0 at 22, fire>#5 86.0 at 22"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [440>440 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#0 58.3 x0.39"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 440: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1772579, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-1,\"y\":-10}},\"origin\":{\"x\":-6,\"y\":11},\"shotCell\":{\"x\":-2,\"y\":10},\"destination\":{\"x\":-2,\"y\":10},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":40.58444456019651,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":10},\"mpCost\":5}}"
+   ]
+  ],
+  "43": [
+   [
+    2,
+    1,
+    "[Weapon] Opening equip: machine_gun (1 TP, 10 → 9, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [1..6] (distance 21, MP 5+5)"
+   ],
+   [
+    2,
+    1,
+    "[History] T1 TP 1/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Greeting: \"Hi!\""
+   ]
+  ],
+  "44": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune.\""
+   ]
+  ],
+  "45": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2027344/20000000 (10.1%)"
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay observed: destroyer, leather_boots, protein, shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: laser, leather_boots, protein, shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BabyTangLad observed: laser, leather_boots, protein, stretching"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BabyTangLad stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:38 (5 MP), ally#1:43 (7 MP), ally#2:33 (5 MP), enemy#3:65 (8 MP), enemy#4:78 (7 MP), enemy#5:50 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 38/38 cells, danger max 494.6 min 0.0, safest (2,10), 3 armed enemies, 70 pairs, 15 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8182, reachable 46353, threat 236310"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 529: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 43 cells, PsyKeDiLeek #2 cure 42.0 from 33 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 54.8+v29.6 > 54.8 > 54.8 x0.44 (1 phases), BabyTangLad #5 65.4 > 24.7 > 65.4 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 75/0 > 75/0 > 75/0, MissSibuyasDahonan #4 30/0 > 30/0 > 30/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 364956 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 803071 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2098891 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2997332 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 7989 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 65046, beam 2635414 (units are not ops), levels 1:1n/437807 (cand 82669, retreat 1022, support 11915, summon 19233, rest 322968, LoS 1) 2:6n/1294738 (cand 469881, retreat 44844, support 220271, summon 133161, rest 426581, LoS 22) 3:5n/895483 (cand 305454, retreat 46737, support 257748, summon 61010, rest 224534, LoS 42), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 41.5: [514>514 - summon:rocky_bulb@463 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.3] [601>601 - dmg 0.0 heal 0.0 danger 133.46400000000003 s -25.2] [546>546 - dmg 0.0 heal 0.0 danger 0 s -5.5] next summon 6.2 ally heal 106.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 41.5: [514>514 - summon:rocky_bulb@463 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.3] [601>601 - dmg 0.0 heal 0.0 danger 133.46400000000003 s -25.2] [546>546 - support:helmet dmg 0.0 heal 0.0 danger 0 s -5.5] next summon 6.2 ally heal 106.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 38.5: [514>514 - summon:rocky_bulb@463 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.3] [601>601 - support:helmet+armor dmg 0.0 heal 0.0 danger 133.46400000000003 s -16.4] [546>546 - dmg 0.0 heal 0.0 danger 0 s -5.5] next summon 6.2 ally heal 64.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 27.6: [514>514 - summon:rocky_bulb@463 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.3] [601>601 - support:helmet+armor dmg 0.0 heal 0.0 danger 133.46400000000003 s -16.4] [546>546 - support:cure dmg 0.0 heal 0.0 danger 0 s -5.5] next summon 6.2 ally heal 10.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 22.5: [514>514 - dmg 0.0 heal 0.0 danger 0 s 3.5] [601>601 - support:helmet summon:rocky_bulb@602 bulb 17.2 (3.14 x 5.5: heal 0.0, boost 0.0, pebble 4.4, decoy 1.1) dmg 0.0 heal 0.0 danger 133.46400000000003 s -4.7] [546>546 - dmg 0.0 heal 0.0 danger 0 s -5.5] next summon 5.9 ally heal 90.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 3.1 > 0.0, BabyTangLad #5 wisdom 70 rate 0.17: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [514>514 - summon:rocky_bulb@463 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.3], in beam 4/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 936.0 at 15, fire>#4 742.2 at 8, fire>#5 760.5 at 11"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [427>427 - dmg 0.0 heal 0.0 danger 494.636 s -76.7] progress 5.0 exposed 494.6; dropped at level 2; turn-2 shot [428>428 spark+spark+spark+spark dmg 132.5 heal 0.0 danger 775.5300000000001 s -827.1 lethal 0.57] healed 29.6 exposed 775.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [514>514 - summon:rocky_bulb@463 bulb 27.8 (3.14 x 8.9: heal 0.0, boost 0.0, pebble 8.9, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 31.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 514: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2714131, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":4,\"position\":{\"x\":1,\"y\":-7}},\"origin\":{\"x\":2,\"y\":10},\"shotCell\":{\"x\":4,\"y\":8},\"destination\":{\"x\":4,\"y\":8},\"tp\":{\"available\":14,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"rocky_bulb\",\"cost\":10,\"cell\":{\"x\":4,\"y\":5}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":41.5214645912119,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":10},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":8},\"mpCost\":4}}"
+   ]
+  ],
+  "61": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":4,\"y\":8},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"rocky_bulb\",\"cell\":{\"x\":4,\"y\":5},\"tpCost\":10}}"
+   ]
+  ],
+  "63": [
+   [
+    0,
+    1,
+    "[Tactical] summon: rocky_bulb on (4,5) -> 1 SUCCESS, tp left 4"
+   ],
+   [
+    0,
+    1,
+    "[History] T2 TP 10/14 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-; rocky_bulb:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3030030/20000000 (15.2%)"
+   ]
+  ],
+  "67": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: protect:helmet #1 value 161.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [445>445 - ally protect:helmet>#0 80.7 x0.39 dmg 0.0 heal 0.0 danger 494.636 s 81.0 lethal 0.06]"
+   ]
+  ],
+  "70": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 208747, end 2462909/20000000 (12.3 %), leader ended at 3029999"
+   ]
+  ],
+  "84": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MisterPechay observed: destroyer, leather_boots, protein, shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MisterPechay stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: laser, leather_boots, protein, shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BabyTangLad observed: shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BabyTangLad stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Dead Before Dawn (#7) lvl 48, 109 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:44 (7 MP), ally#0:42 (5 MP), ally#2:34 (5 MP), ally#6:12 (2 MP), enemy#3:65 (8 MP), enemy#4:78 (7 MP), enemy#5:26 (4 MP), enemy#7:18 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 44/44 cells, danger max 392.6 min 0.0, safest (-3,10), 4 armed enemies, 58 pairs, 31 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 9282, reachable 47419, threat 264264"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,183]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426,0,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #4 value 236.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 528: predicted 0.0, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.08/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 42 cells, PsyKeDiLeek #2 cure 42.0 from 34 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 54.8+v29.6 > 54.8 > 54.8 x0.44 (1 phases), BabyTangLad #5 67.4 > 25.5 > 67.4 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #5 30.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Dead Before Dawn #7"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 75/0 > 75/0 > 75/0, MissSibuyasDahonan #4 30/0 > 30/0 > 30/0, BabyTangLad #5 30/0 > 30/0 > 30/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 443437 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 804716 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 3523337 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 526 569 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3526499/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3526499/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 9840 work units, 3 tables, skipped level 3: remaining ops 140186 < 453464"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 76517, beam 3084803 (units are not ops), levels 1:1n/360971 (cand 109064, retreat 2247, support 18547, rest 231113, LoS 5) 2:6n/2717643 (cand 1396969, retreat 281473, support 553608, rest 485593, LoS 148), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 86.9: [477>477 - support:helmet ally protect:armor>#0 37.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 43.2] [515>532 spark+rockfall* dmg 151.0 heal 0.0 danger 506.2640000000001 s 72.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 82.5: [477>477 - support:helmet ally protect:armor>#0 37.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 43.2] [515>532 rockfall* ally protect:wall>#0 8.4 x0.39 dmg 135.1 heal 0.0 danger 506.2640000000001 s 65.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 82.4: [477>477 - ally protect:armor>#0 37.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 43.2] [515>532 spark+rockfall* dmg 151.0 heal 0.0 danger 506.2640000000001 s 65.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 79.7: [477>477 - support:helmet ally protect:armor>#0 37.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 43.2] [515>532 rockfall* support:wall dmg 135.1 heal 0.0 danger 506.2640000000001 s 60.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 77.9: [477>477 - ally protect:armor>#0 37.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 43.2] [515>532 rockfall* ally protect:wall>#0 8.4 x0.39 dmg 135.1 heal 0.0 danger 506.2640000000001 s 57.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 2.9, BabyTangLad #5 wisdom 70 rate 0.17: 0.0 > 4.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 175.4 at 20, fire>#4 236.3 at 11, fire>#5 236.3 at 10"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [373>373 - dmg 0.0 heal 0.0 danger 239.04000000000002 s -31.4] progress 7.0 exposed 239.0; dropped at level 2; turn-2 shot [480>480 spark+rockfall* dmg 151.0 heal 0.0 danger 880.7600000000001 s -735.4 lethal 0.53] healed 0.0 exposed 880.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [477>477 - support:helmet ally protect:armor>#0 37.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 43.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 477: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3206767, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":11,\"y\":4}},\"origin\":{\"x\":-3,\"y\":10},\"shotCell\":{\"x\":1,\"y\":9},\"destination\":{\"x\":1,\"y\":9},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"allySupports\":[{\"name\":\"armor\",\"cost\":6,\"ally\":0}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":86.93846274832508,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":10},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":1,\"y\":9},\"mpCost\":5}}"
+   ]
+  ],
+  "85": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":1,\"y\":9},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "87": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":1,\"y\":9},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"armor\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "89": [
+   [
+    1,
+    1,
+    "[History] T2 TP 9/10 MP 5/7 dealt 0 taken 0 passive 0 | move:5:-; helmet:1:-; armor:1:0"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "90": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3562308/20000000 (17.8%)"
+   ]
+  ],
+  "99": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay observed: armor"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: laser, leather_boots, protein, shield"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] BabyTangLad observed: shield"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] BabyTangLad stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Dead Before Dawn (#7) lvl 48, 109 HP, 0 weapons, 4 chips"
+   ],
+   [
+    2,
+    1,
+    "[Team] aid share #2: guard 0.39 (0/0), damage 0.52 (0/1), tp 0.34 (0/0)"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:36 (5 MP), ally#0:40 (5 MP), ally#1:75 (7 MP), ally#6:12 (2 MP), enemy#3:48 (5 MP), enemy#4:78 (7 MP), enemy#5:26 (4 MP), enemy#7:18 (3 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 36/36 cells, danger max 239.0 min 0.0, safest (-2,10), 4 armed enemies, 25 pairs, 14 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 9716, reachable 48437, threat 205298"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426,0,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[151,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:motivation #1 value 42.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 528: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 75 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 54.8+v29.6 > 54.8 > 54.8 x0.44 (1 phases), BabyTangLad #5 67.4 > 25.5 > 67.4 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #5 30.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Dead Before Dawn #7"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 169/0 > 169/0 > 94/0, MissSibuyasDahonan #4 30/0 > 30/0 > 30/0, BabyTangLad #5 30/0 > 30/0 > 30/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 397149 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 619205 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1549561 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2078269 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 4355 work units, 12 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 68332, beam 1684079 (units are not ops), levels 1:1n/221747 (cand 141813, retreat 2904, support 7211, rest 69819, LoS 42) 2:5n/929359 (cand 438720, retreat 15998, support 12852, rest 461789, LoS 315) 3:5n/525945 (cand 300732, retreat 17484, support 2741, rest 204988, LoS 223), tables 7"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 85.5: [440>440 - ally boost:motivation>#1 28.4 x0.34 dmg 0.0 heal 0.0 danger 0 s 64.0] [440>440 - ally protect:helmet>#1 38.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 38.1] [386>386 - dmg 0.0 heal 0.0 danger 0 s -3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 85.5: [440>440 - ally boost:motivation>#1 28.4 x0.34 dmg 0.0 heal 0.0 danger 0 s 64.0] [440>440 - ally protect:helmet>#1 38.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 38.1] [386>386 - boost:protein dmg 0.0 heal 0.0 danger 0 s -3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 85.5: [440>440 - ally boost:motivation>#1 28.4 x0.34 dmg 0.0 heal 0.0 danger 0 s 64.0] [440>440 - boost:protein ally protect:helmet>#1 38.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 38.1] [386>386 - dmg 0.0 heal 0.0 danger 0 s -3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 68.8: [440>440 - ally boost:protein>#1 21.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 47.2] [440>440 - ally protect:helmet>#1 38.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 38.1] [386>386 - dmg 0.0 heal 0.0 danger 0 s -3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 68.8: [440>440 - ally boost:protein>#1 21.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 47.2] [440>440 - ally protect:helmet>#1 38.1 x0.39 dmg 0.0 heal 0.0 danger 0 s 38.1] [386>386 - boost:motivation dmg 0.0 heal 0.0 danger 0 s -3.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 0.0 > 0.0, BabyTangLad #5 wisdom 70 rate 0.17: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [440>440 - ally boost:motivation>#1 28.4 x0.34 dmg 0.0 heal 0.0 danger 0 s 64.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#1 38.1 x0.39"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 440: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1817994, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":11,\"y\":4}},\"origin\":{\"x\":-2,\"y\":10},\"shotCell\":{\"x\":-2,\"y\":10},\"destination\":{\"x\":-2,\"y\":10},\"tp\":{\"available\":10,\"planned\":4,\"gainedFromBoost\":0,\"remainingIfExecuted\":6},\"mp\":{\"available\":5,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"motivation\",\"cost\":4,\"ally\":1}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":85.51645967697634,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-2,\"y\":10},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"motivation\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "101": [
+   [
+    2,
+    1,
+    "[History] T2 TP 4/10 MP 0/5 dealt 0 taken 0 passive 0 | motivation:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo.\""
+   ]
+  ],
+  "102": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale.\""
+   ]
+  ],
+  "103": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2105599/20000000 (10.5%)"
+   ]
+  ],
+  "113": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay observed: armor"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BabyTangLad observed: shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] BabyTangLad stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Dead Before Dawn (#7) lvl 48, 109 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.34 (0/1), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:40 (5 MP), ally#1:75 (7 MP), ally#2:36 (5 MP), ally#6:12 (2 MP), enemy#3:48 (5 MP), enemy#4:31 (5 MP), enemy#5:26 (4 MP), enemy#7:18 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 40/40 cells, danger max 1123.6 min 0.0, safest (2,10), 4 armed enemies, 701 pairs, 347 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 9251, reachable 42340, threat 905089"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 601: predicted 133.5, actual 293.0, error +159.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.10/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 75 cells, PsyKeDiLeek #2 cure 42.0 from 36 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5 x0.53 (2 phases), BabyTangLad #5 65.4 > 24.7 > 65.4 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #5 30.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Dead Before Dawn #7"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 169/0 > 169/0 > 94/0, MissSibuyasDahonan #4 30/0 > 30/0 > 0/0, BabyTangLad #5 30/0 > 30/0 > 30/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1066866 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2378532 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 cut at 3667603 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 861 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667805/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667805/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 9031 work units, 4 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 99962, beam 2602675 (units are not ops), levels 1:1n/1311356 (cand 379245, retreat 481972, support 160095, summon 720, rest 289324, LoS 146) 2:1n/1288059! (cand 766885, retreat 0, support 0, summon 0, rest 521174, LoS 217), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 189.3: [446>463 spark+spark+spark+rockfall* dmg 239.8 heal 0.0 danger 726.86 s 179.8] next summon 9.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 145.7: [446>446 spark+spark+rockfall* support:helmet dmg 206.7 heal 0.0 danger 710.6999999999999 s 136.2] next summon 9.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 141.3: [532>496 spark+spark+spark+spark dmg 132.5 heal 0.0 danger 153.60000000000002 s 131.9] next summon 9.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 130.1: [446>463 spark+rockfall* ally protect:loam>#6 7.1 dmg 173.5 heal 0.0 danger 726.86 s 120.7] next summon 9.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 130.1: [446>463 spark+rockfall* ally protect:rampart>#6 7.1 dmg 173.5 heal 0.0 danger 726.86 s 120.7] next summon 9.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] retreat exit: chosen 463 danger 726.9 exit loss 115.0; retreat 446 danger 710.7 exit loss 115.0; 8 groups, 7 exits read, 421803 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 2.3, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 2.2, BabyTangLad #5 wisdom 70 rate 0.17: 1.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 4; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 458.9 at 5, fire>#4 742.2 at 7, fire>#5 760.5 at 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [444>444 - dmg 0.0 heal 0.0 danger 369.42 s 0.1] progress 1.5 exposed 10.4; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [446>463 spark+spark+spark+rockfall* dmg 239.8 heal 0.0 danger 726.86 s 179.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 463: MisterPechay #3 leek 224.6, MissSibuyasDahonan #4 leek 194.4, BabyTangLad #5 leek 286.4, Dead Before Dawn #7 summon 21.4; danger 726.9, exposed 352.6, loss 59.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2715128, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":11,\"y\":4}},\"origin\":{\"x\":4,\"y\":8},\"shotCell\":{\"x\":4,\"y\":4},\"destination\":{\"x\":4,\"y\":5},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":10,\"y\":3}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":239.78399999999996,\"danger\":726.86,\"score\":189.28603941759374,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":8},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":4},\"mpCost\":4}}"
+   ]
+  ],
+  "114": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":4},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "116": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":4},\"tp\":11,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "118": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":4},\"tp\":8,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "120": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":4,\"y\":4},\"tp\":5,\"mp\":1,\"details\":{\"chip\":\"rockfall\",\"target\":5,\"cell\":{\"x\":10,\"y\":3},\"tpCost\":5}}"
+   ]
+  ],
+  "122": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":4,\"y\":4},\"tp\":0,\"mp\":1,\"details\":{\"to\":{\"x\":4,\"y\":5},\"mpCost\":1}}"
+   ]
+  ],
+  "123": [
+   [
+    0,
+    1,
+    "[History] T3 TP 14/14 MP 5/5 dealt 240 taken 0 passive 0 | move:4:-; spark:1:23; spark:1:34; spark:1:34; rockfall:1:149; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #5 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3716783/20000000 (18.6%)"
+   ]
+  ],
+  "125": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #5"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #5 value 28.0"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 355 223 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3355138/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=3355138/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 931 836 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3931752/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=3931752/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [410>410 - dmg 0.0 heal 0.0 danger 710.6999999999999 s -0.0 lethal 0.08]"
+   ]
+  ],
+  "126": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 280125, end 3937655/20000000 (19.7 %), leader ended at 3716752"
+   ]
+  ],
+  "148": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MisterPechay observed: armor"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BabyTangLad observed: motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] BabyTangLad stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Dead Before Dawn stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:74 (7 MP), ally#0:42 (5 MP), ally#2:36 (5 MP), ally#6:12 (2 MP), enemy#3:48 (5 MP), enemy#4:31 (5 MP), enemy#5:31 (4 MP), enemy#7:19 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 74/74 cells, danger max 1068.2 min 0.0, safest (0,10), 4 armed enemies, 835 pairs, 544 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 8598, reachable 43113, threat 1100969"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,5]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #5 value 517.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 532: predicted 506.3, actual 615.3, error +109.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.11/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 42 cells, PsyKeDiLeek #2 cure 42.0 from 36 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5 x0.53 (2 phases), BabyTangLad #5 67.4 > 25.5 > 67.4 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #5 30.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Dead Before Dawn #7"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 169/0 > 169/0 > 94/0, MissSibuyasDahonan #4 30/0 > 30/0 > 0/0, BabyTangLad #5 30/0 > 30/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 1321940 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 2724897 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 cut at 3666833 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 090 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667034/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667034/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 11336 work units, 4 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 90141, beam 2346792 (units are not ops), levels 1:1n/1402648 (cand 335728, retreat 756383, support 48445, rest 262092, LoS 132) 2:1n/941001! (cand 791733, retreat 0, support 0, rest 149268, LoS 138), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 627.2: [428>428 stalactite+rockfall dmg 345.0 heal 0.0 danger 440.46 s 627.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 205.0: [515>497 spark+spark+rockfall* dmg 166.9 heal 0.0 danger 399.84999999999997 s 189.1] beyond 15.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 189.7: [515>497 spark+rockfall* ally protect:wall>#0 8.5 x0.39 dmg 151.0 heal 0.0 danger 399.84999999999997 s 173.8] beyond 15.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 184.2: [515>497 spark+rockfall* support:wall dmg 151.0 heal 0.0 danger 399.84999999999997 s 168.3] beyond 15.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 150.8: [584>601 spark+spark+rockfall* dmg 125.6 heal 0.0 danger 347.82000000000005 s 134.9] beyond 15.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 4.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 3.9, BabyTangLad #5 wisdom 70 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 118.8 at 9, fire>#4 396.8 at 5, fire>#5 517.5 at 3, boost:protein>#0 23.0 at 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [408>408 - dmg 0.0 heal 0.0 danger 348 s -40.2] progress 2.8 exposed 260.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [428>428 stalactite+rockfall dmg 345.0 heal 0.0 danger 440.46 s 627.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 428: MisterPechay #3 leek 224.6, MissSibuyasDahonan #4 leek 194.4, BabyTangLad #5 leek 425.4, Dead Before Dawn #7 summon 21.4; danger 440.5, exposed 374.5, loss 62.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2514942, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":9,\"y\":4}},\"origin\":{\"x\":1,\"y\":9},\"shotCell\":{\"x\":3,\"y\":4},\"destination\":{\"x\":3,\"y\":4},\"tp\":{\"available\":12,\"planned\":11,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":345,\"danger\":440.46,\"score\":627.1683580399999,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":1,\"y\":9},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":3,\"y\":4},\"mpCost\":7}}"
+   ]
+  ],
+  "149": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":4},\"tp\":12,\"mp\":0,\"details\":{\"chip\":\"stalactite\",\"target\":5,\"tpCost\":6}}"
+   ]
+  ],
+  "151": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":4},\"tp\":6,\"mp\":0,\"details\":{\"chip\":\"rockfall\",\"target\":5,\"tpCost\":5}}"
+   ]
+  ],
+  "157": [
+   [
+    1,
+    1,
+    "[History] T3 TP 11/12 MP 7/7 dealt 345 taken 0 passive 0 | move:7:-; stalactite:1:219; rockfall:1:126"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "158": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3706169/20000000 (18.5%)"
+   ]
+  ],
+  "169": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay observed: motivation"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Team] aid share #2: guard 0.39 (0/0), damage 0.47 (0/2), tp 0.34 (0/0)"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:37 (5 MP), ally#0:40 (5 MP), ally#1:66 (7 MP), ally#6:10 (2 MP), enemy#3:48 (5 MP), enemy#4:31 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 37/37 cells, danger max 194.4 min 0.0, safest (-2,11), 2 armed enemies, 136 pairs, 52 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 4972, reachable 34753, threat 242820"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,5]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:protein #0 value 69.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 440: predicted 0.0, actual 194.4, error +194.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 66 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5 x0.53 (2 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 169/0 > 94/0 > 169.9/0, MissSibuyasDahonan #4 30/0 > 30/0 > 0/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 402201 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 680752 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1837608 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2353214 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 7152 work units, 14 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 69285, beam 1953886 (units are not ops), levels 1:1n/278242 (cand 114085, retreat 1908, support 2666, rest 159583, LoS 32) 2:5n/1155783 (cand 686650, retreat 42161, support 25708, rest 401264, LoS 248) 3:5n/512402 (cand 274375, retreat 22349, support 9270, rest 206408, LoS 65), tables 2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -25.8: [512>512 - dmg 0.0 heal 0.0 danger 0 s 5.0] [597>597 - support:helmet dmg 0.0 heal 0.0 danger 163.48000000000002 s -28.6] [595>595 - dmg 0.0 heal 0.0 danger 204.35 s -33.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -25.8: [512>512 - dmg 0.0 heal 0.0 danger 0 s 5.0] [597>597 - support:helmet dmg 0.0 heal 0.0 danger 163.48000000000002 s -28.6] [595>595 - boost:protein dmg 0.0 heal 0.0 danger 204.35 s -33.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -25.8: [512>512 - dmg 0.0 heal 0.0 danger 0 s 5.0] [597>597 - support:helmet dmg 0.0 heal 0.0 danger 163.48000000000002 s -28.6] [595>595 - support:cure dmg 0.0 heal 0.0 danger 204.35 s -33.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -25.8: [512>512 - dmg 0.0 heal 0.0 danger 0 s 5.0] [597>597 - support:helmet dmg 0.0 heal 0.0 danger 163.48000000000002 s -28.6] [595>595 - boost:protein support:cure dmg 0.0 heal 0.0 danger 204.35 s -33.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -25.8: [512>512 - dmg 0.0 heal 0.0 danger 0 s 5.0] [597>597 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 163.48000000000002 s -28.6] [595>595 - dmg 0.0 heal 0.0 danger 204.35 s -33.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.17: 0.0 > 2.8 > 3.7, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [512>512 - dmg 0.0 heal 0.0 danger 0 s 5.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 512: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2072958, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-2,\"y\":-3}},\"origin\":{\"x\":-2,\"y\":10},\"shotCell\":{\"x\":2,\"y\":10},\"destination\":{\"x\":2,\"y\":10},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-25.759169671435316,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":10},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":2,\"y\":10},\"mpCost\":4}}"
+   ]
+  ],
+  "170": [
+   [
+    2,
+    1,
+    "[History] T3 TP 0/10 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Les murs du potager ondulent quand je cligne des feuilles.\""
+   ]
+  ],
+  "171": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire.\""
+   ]
+  ],
+  "172": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2377627/20000000 (11.9%)"
+   ]
+  ],
+  "184": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay observed: motivation"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 2), advance 4.5, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: motivation"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 1), advance 2.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MisterPechay #3 announced 178.6 share 0.0 fraction 0.134, MissSibuyasDahonan #4 announced 10.4 share 0.0 fraction 0.134"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:40 (5 MP), ally#1:65 (7 MP), ally#2:41 (5 MP), ally#6:10 (2 MP), enemy#3:48 (5 MP), enemy#4:32 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 40/40 cells, danger max 1311.9 min 440.6, safest (0,6), 2 armed enemies, 821 pairs, 747 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6664, reachable 34904, threat 1256632"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.13/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 65 cells, PsyKeDiLeek #2 cure 42.0 from 41 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5 x0.53 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 169/0 > 94/0 > 169.9/0, MissSibuyasDahonan #4 30/0 > 0/0 > 30.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1406662 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2821519 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 2 822 468 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2822398/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=2822398/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 3936 work units, 4 tables, skipped level 2: remaining ops 844287 < 963777"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 97913, beam 1417439 (units are not ops), levels 1:1n/1414548 (cand 521478, retreat 526554, support 167572, summon 720, rest 198224, LoS 239), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 279.5: [517>551 stalactite+iceberg* dmg 368.4 heal 0.0 danger 795.6000000000001 s 278.6] next summon 0.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 206.7: [499>551 stalactite+rockfall ally protect:helmet>#1 5.8 x0.39 dmg 290.6 heal 0.0 danger 795.6000000000001 s 205.8] next summon 0.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.4: [534>551 stalactite+rockfall dmg 290.6 heal 0.0 danger 795.6000000000001 s 201.5] next summon 0.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 199.4: [534>551 stalactite+rockfall support:helmet dmg 290.6 heal 0.0 danger 795.6000000000001 s 198.5] next summon 0.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 114.0: [517>551 iceberg* ally protect:loam>#1 10.1 dmg 192.9 heal 0.0 danger 795.6000000000001 s 113.2] next summon 0.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.13: 11.0, MissSibuyasDahonan #4 wisdom 140 rate 0.13: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 458.9 at 0, fire>#4 742.2 at 1, boost:ferocity>#6 2.9 at 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [500>518 stalactite+iceberg dmg 458.9 heal 0.0 danger 1017.8000000000001 s -151.0 lethal 0.43] reason: lethal, death chance 0.43 (danger 1017.8 >= limit 768.0)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [517>551 stalactite+iceberg* dmg 368.4 heal 0.0 danger 795.6000000000001 s 278.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 551: MisterPechay #3 leek 795.6; danger 795.6, exposed 657.6, loss 88.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1524932, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":7,\"y\":-1}},\"origin\":{\"x\":4,\"y\":5},\"shotCell\":{\"x\":7,\"y\":5},\"destination\":{\"x\":7,\"y\":7},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"iceberg\",\"cost\":7,\"aim\":{\"x\":7,\"y\":0}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":368.41799999999995,\"danger\":795.6000000000001,\"score\":279.49253519189017,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":5},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":7,\"y\":5},\"mpCost\":3}}"
+   ]
+  ],
+  "185": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":5},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"stalactite\",\"target\":3,\"tpCost\":6}}"
+   ]
+  ],
+  "187": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":5},\"tp\":8,\"mp\":2,\"details\":{\"chip\":\"iceberg\",\"target\":3,\"cell\":{\"x\":7,\"y\":0},\"tpCost\":7}}"
+   ]
+  ],
+  "189": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":7,\"y\":5},\"tp\":1,\"mp\":2,\"details\":{\"to\":{\"x\":7,\"y\":7},\"mpCost\":2}}"
+   ]
+  ],
+  "190": [
+   [
+    0,
+    1,
+    "[History] T4 TP 13/14 MP 5/5 dealt 370 taken 0 passive 0 | move:3:-; stalactite:1:179; iceberg:1:191; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "191": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2857505/20000000 (14.3%)"
+   ]
+  ],
+  "194": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: none (no value)"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 772 918 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3772834/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=3772834/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [445>445 - dmg 0.0 heal 0.0 danger 1003.7600000000001 s -0.5 lethal 0.10]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#0 96.8 x0.31"
+   ]
+  ],
+  "195": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 234184, end 3780175/20000000 (18.9 %), leader ended at 2857474"
+   ]
+  ],
+  "198": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MisterPechay observed: motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 2), advance 4.5, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 1), advance 2.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MisterPechay #3 announced 213.6 share 0.0 fraction 0.134, MissSibuyasDahonan #4 announced 150.4 share 0.0 fraction 0.134"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.39 (0/0), damage 0.59 (0/0), tp 0.39 (1/2)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:69 (7 MP), ally#0:36 (5 MP), ally#2:41 (5 MP), ally#6:10 (2 MP), enemy#3:48 (5 MP), enemy#4:32 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 69/69 cells, danger max 1403.1 min 243.0, safest (-1,6), 2 armed enemies, 1837 pairs, 1057 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6487, reachable 34793, threat 2218725"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 63.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.14/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 36 cells, PsyKeDiLeek #2 cure 42.0 from 41 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 182.2 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5 x0.53 (2 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 169/0 > 94/0 > 169.9/0, MissSibuyasDahonan #4 30/0 > 0/0 > 30.5/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 2386265 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 611 230 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 55506 < lecture 193176 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 55506 < lecture 193176 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 cut at 3667280 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 537 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667482/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667482/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 5818 work units, 4 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 85888, beam 1296266 (units are not ops), levels 1:1n/1280706! (cand 489689, retreat 0, support 0, rest 791017, LoS 198), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 46.3: [373>390 spark+spark+spark boost:protein dmg 80.2 heal 0.0 danger 242.99999999999997 s 46.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 21.1: [373>390 spark+spark boost:protein support:wall dmg 53.5 heal 0.0 danger 242.99999999999997 s 21.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.9: [321>321 spark+spark+spark+spark dmg 63.5 heal 0.0 danger 406.48 s 8.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -34.3: [495>495 - ally protect:wall>#2 2.3 x0.39 dmg 0.0 heal 0.0 danger 242.99999999999997 s -34.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -34.3: [495>495 - boost:protein ally protect:wall>#2 2.3 x0.39 dmg 0.0 heal 0.0 danger 242.99999999999997 s -34.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 125 rate 0.13: 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.13: 4.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 63.6 at 0, fire>#4 341.4 at 0, boost:protein>#0 23.0 at 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [413>413 magnum+rockfall* dmg 229.4 heal 0.0 danger 1382.3000000000002 s -964.2 lethal 0.58] reason: lethal, death chance 0.58 (danger 1382.3 >= limit 648.0); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [373>390 spark+spark+spark boost:protein dmg 80.2 heal 0.0 danger 242.99999999999997 s 46.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 390: MissSibuyasDahonan #4 leek 243.0; danger 243.0, exposed 243.0, loss 32.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1421271, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":1,\"y\":-3}},\"origin\":{\"x\":3,\"y\":4},\"shotCell\":{\"x\":-1,\"y\":5},\"destination\":{\"x\":-1,\"y\":6},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":5,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":80.21520000000001,\"danger\":242.99999999999997,\"score\":46.34630560000002,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":4},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":-1,\"y\":5},\"mpCost\":5}}"
+   ]
+  ],
+  "199": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-1,\"y\":5},\"tp\":12,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "201": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":5},\"tp\":9,\"mp\":2,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "203": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":5},\"tp\":6,\"mp\":2,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "205": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":5},\"tp\":3,\"mp\":2,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "207": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":5},\"tp\":0,\"mp\":2,\"details\":{\"to\":{\"x\":-1,\"y\":6},\"mpCost\":1}}"
+   ]
+  ],
+  "208": [
+   [
+    1,
+    1,
+    "[History] T4 TP 12/12 MP 6/7 dealt 46 taken 0 passive 0 | move:5:-; protein:1:-; spark:1:18; spark:1:11; spark:1:17; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3724417/20000000 (18.6%)"
+   ]
+  ],
+  "222": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay observed: knowledge, vaccine"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 3 turns (attack 0, approach 2 / flee 1, heal 1, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: motivation"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Team] aid share #2: guard 0.39 (0/0), damage 0.47 (0/2), tp 0.34 (0/0)"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:41 (5 MP), ally#0:36 (5 MP), ally#1:66 (7 MP), ally#6:12 (2 MP), enemy#3:46 (5 MP), enemy#4:32 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 41/41 cells, danger max 1003.8 min 0.0, safest (1,10), 2 armed enemies, 227 pairs, 147 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 5685, reachable 34280, threat 430399"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:protein #0 value 69.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 597: predicted 163.5, actual 0.0, error -163.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 36 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 66 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 31.9 > 31.9 > 31.9 x0.55 (0 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5 x0.53 (2 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 94/0 > 169.9/0 > 75.9/0, MissSibuyasDahonan #4 30/0 > 0/0 > 30.5/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 568852 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 813816 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1793114 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2313075 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 3711 work units, 18 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 63776, beam 1747897 (units are not ops), levels 1:1n/244656 (cand 153490, retreat 4050, support 5763, rest 81353, LoS 35) 2:6n/978298 (cand 482118, retreat 25625, support 29244, rest 441311, LoS 358) 3:5n/516804 (cand 240905, retreat 19004, support 11742, rest 245153, LoS 241), tables 4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.3: [600>600 - dmg 0.0 heal 0.0 danger 0 s 1.3] [545>545 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 344.02500000000003 s -43.8] [596>596 - dmg 0.0 heal 0.0 danger 0 s -3.8] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.3: [600>600 - boost:protein dmg 0.0 heal 0.0 danger 0 s 1.3] [545>545 - support:helmet dmg 0.0 heal 0.0 danger 344.02500000000003 s -43.8] [596>596 - dmg 0.0 heal 0.0 danger 0 s -3.8] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.3: [600>600 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3] [545>545 - boost:protein dmg 0.0 heal 0.0 danger 344.02500000000003 s -43.8] [596>596 - dmg 0.0 heal 0.0 danger 0 s -3.8] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -26.6: [600>600 - dmg 0.0 heal 0.0 danger 0 s 1.3] [545>545 - support:helmet dmg 0.0 heal 0.0 danger 344.02500000000003 s -43.8] [561>561 - dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -26.6: [600>600 - dmg 0.0 heal 0.0 danger 0 s 1.3] [545>545 - support:helmet dmg 0.0 heal 0.0 danger 344.02500000000003 s -43.8] [561>561 - boost:protein dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 388 rate 0.17: 0.0 > 0.0 > 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 5.3 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [513>513 - dmg 0.0 heal 0.0 danger 242.99999999999997 s -38.3] progress 2.0 exposed 243.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [600>600 - dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 600: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1846310, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":1,\"y\":-3}},\"origin\":{\"x\":2,\"y\":10},\"shotCell\":{\"x\":5,\"y\":12},\"destination\":{\"x\":5,\"y\":12},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":0.2928683099999958,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":10},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":5,\"y\":12},\"mpCost\":5}}"
+   ]
+  ],
+  "223": [
+   [
+    2,
+    1,
+    "[History] T4 TP 0/10 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée.\""
+   ]
+  ],
+  "224": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Le ciel est violet, le sol est mou, et ta garde est complètement absurde.\""
+   ]
+  ],
+  "225": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2340469/20000000 (11.7%)"
+   ]
+  ],
+  "238": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay observed: knowledge, vaccine"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MisterPechay stance mixed over 4 turns (attack 0, approach 2 / flee 1, heal 1, shield 2), advance 1.0, kept 1/2 0.43"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 1, shield 1), advance 2.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MisterPechay #3 announced 657.6 share 0.0 fraction 0.112"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.28 (0/3), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:36 (5 MP), ally#1:67 (7 MP), ally#2:27 (5 MP), ally#6:12 (2 MP), enemy#3:46 (5 MP), enemy#4:37 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 36/36 cells, danger max 1355.8 min 361.1, safest (5,10), 2 armed enemies, 422 pairs, 323 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6276, reachable 32930, threat 691061"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.13/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 67 cells, PsyKeDiLeek #2 cure 42.0 from 27 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MisterPechay #3 37.2 > 37.2 > 37.2 x0.64 (1 phases), MissSibuyasDahonan #4 66.5 > 66.5 > 66.5+v35.8 x0.53 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: MisterPechay #3 94/0 > 169.9/0 > 75.9/0, MissSibuyasDahonan #4 0/0 > 30.5/0 > 30.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 829879 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2691228 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 cut at 3667307 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 564 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667508/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667508/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 10107 work units, 7 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 89326, beam 2839297 (units are not ops), levels 1:1n/1861041 (cand 347528, retreat 1026938, support 235905, summon 727, rest 249943, LoS 68) 2:2n/975147! (cand 387669, retreat 11359, support 151233, summon 602, rest 424284, LoS 54), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 477.8: [517>568 b_laser+rockfall support:helmet dmg 370.0 heal 0.0 danger 795.6000000000001 s 476.8] next summon 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 215.0: [534>603 b_laser+rockfall* support:helmet dmg 257.0 heal 0.0 danger 427 s 214.0] next summon 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 210.6: [534>603 b_laser+rockfall* dmg 257.0 heal 0.0 danger 427 s 209.6] next summon 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 95.9: [517>568 b_laser+rockfall dmg 370.0 heal 0.0 danger 795.6000000000001 s 95.0 lethal 0.37] next summon 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 52.8: [551>566 rockfall* support:helmet ally protect:loam>#2 10.1 dmg 76.4 heal 0.0 danger 361.12 s 51.8] next summon 1.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MisterPechay #3 wisdom 388 rate 0.11: 0.0, MissSibuyasDahonan #4 wisdom 140 rate 0.13: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 555.0 at 0, fire>#4 694.3 at 5"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [517>568 b_laser+rockfall support:helmet dmg 370.0 heal 0.0 danger 795.6000000000001 s 476.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 568: MisterPechay #3 leek 795.6; danger 795.6, exposed 680.1, loss 76.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2939138, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":7,\"y\":-2}},\"origin\":{\"x\":7,\"y\":7},\"shotCell\":{\"x\":7,\"y\":5},\"destination\":{\"x\":7,\"y\":8},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":2,\"after\":3},\"weapon\":{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":370,\"danger\":795.6000000000001,\"score\":477.81948282991254,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":7},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":7,\"y\":5},\"mpCost\":2}}"
+   ]
+  ],
+  "239": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":7,\"y\":5},\"tp\":14,\"mp\":3,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "241": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":7,\"y\":5},\"tp\":11,\"mp\":3,\"details\":{\"chip\":\"rockfall\",\"target\":3,\"tpCost\":5}}"
+   ]
+  ],
+  "243": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":7,\"y\":5},\"tp\":6,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":3,\"shot\":1,\"atMost\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "250": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":7,\"y\":5},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":7,\"y\":8},\"mpCost\":3}}"
+   ]
+  ],
+  "251": [
+   [
+    0,
+    1,
+    "[History] T5 TP 13/14 MP 5/5 dealt 370 taken 0 passive 0 | move:2:-; helmet:1:-; rockfall:1:206; b_laser:1:164; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "252": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #4 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3707150/20000000 (18.5%)"
+   ]
+  ],
+  "254": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: protect:helmet #1 value 100.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [427>427 - ally protect:helmet>#1 100.8 x0.39 dmg 0.0 heal 0.0 danger 298.20000000000005 s 152.5]"
+   ]
+  ],
+  "257": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 250164, end 2140877/20000000 (10.7 %), leader ended at 3707118"
+   ]
+  ],
+  "259": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 2, shield 1), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MissSibuyasDahonan #4 announced 243.0 share 0.0 fraction 0.112"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.34 (0/1), damage 0.59 (0/0), tp 0.54 (3/4)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (7 MP), ally#0:32 (5 MP), ally#2:27 (5 MP), ally#6:12 (2 MP), enemy#4:37 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 63/63 cells, danger max 745.5 min 0.0, safest (0,10), 1 armed enemies, 829 pairs, 574 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3820, reachable 25649, threat 823896"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,190,0,190]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #4 value 496.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.10/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 32 cells, PsyKeDiLeek #2 cure 42.0 from 27 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 72.3 > 72.3 > 72.3+v39.0 x0.58 (3 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 0/0 > 30.5/0 > 30.5/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 969333 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1692594 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 3087369 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 087 655 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3087571/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 4) ops=3087571/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 8334 work units, 7 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 71134, beam 2122448 (units are not ops), levels 1:1n/722954 (cand 263186, retreat 299601, support 49581, rest 110586, LoS 154) 2:4n/1393800 (cand 718021, retreat 90655, support 330732, rest 254392, LoS 124), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 455.7: [459>476 spark+spark+spark+spark dmg 227.0 heal 0.0 danger 0 s 339.2] [528>528 - support:armoring ally protect:helmet>#2 13.0 x0.39 dmg 0.0 heal 92.4 danger 0 s 194.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 450.1: [459>476 spark+spark+spark+spark dmg 227.0 heal 0.0 danger 0 s 339.2] [476>476 - support:armoring dmg 0.0 heal 92.4 danger 0 s 184.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 450.1: [459>476 spark+spark+spark+spark dmg 227.0 heal 0.0 danger 0 s 339.2] [459>476 - support:helmet+armoring dmg 0.0 heal 92.4 danger 0 s 184.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 441.2: [459>476 spark+spark+spark+spark dmg 227.0 heal 0.0 danger 0 s 339.2] [496>496 - support:armoring ally protect:helmet>#0 4.4 x0.39 dmg 0.0 heal 92.4 danger 298.20000000000005 s 170.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 439.2: [459>476 spark+spark+spark+spark dmg 227.0 heal 0.0 danger 0 s 339.2] [514>514 - support:armoring ally protect:wall>#0 2.3 x0.39 dmg 0.0 heal 92.4 danger 298.20000000000005 s 166.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.11: 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#4 496.5 at 0, boost:protein>#0 23.0 at 8"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [268>268 spark+spark+rockfall* dmg 317.7 heal 0.0 danger 745.5 s -22.7 lethal 0.40] reason: lethal, death chance 0.40 (danger 745.5 >= limit 648.0); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [459>476 spark+spark+spark+spark dmg 227.0 heal 0.0 danger 0 s 339.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#2 13.0 x0.39"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 476: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2238093, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":0,\"y\":-1}},\"origin\":{\"x\":-1,\"y\":6},\"shotCell\":{\"x\":0,\"y\":9},\"destination\":{\"x\":0,\"y\":10},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":4,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":226.9536,\"danger\":0,\"score\":455.69695943395465,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":6},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":0,\"y\":9},\"mpCost\":4}}"
+   ]
+  ],
+  "260": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":9},\"tp\":12,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "262": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":9},\"tp\":9,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "264": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":9},\"tp\":6,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "266": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":0,\"y\":9},\"tp\":3,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "268": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":0,\"y\":9},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":0,\"y\":10},\"mpCost\":1}}"
+   ]
+  ],
+  "269": [
+   [
+    1,
+    1,
+    "[History] T5 TP 12/12 MP 5/7 dealt 228 taken 0 passive 0 | move:4:-; spark:2:77; spark:1:44; spark:1:45; spark:1:62; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3131058/20000000 (15.7%)"
+   ]
+  ],
+  "272": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 1, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Team] aid share #2: guard 0.39 (0/0), damage 0.47 (0/2), tp 0.34 (0/0)"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:27 (5 MP), ally#0:32 (5 MP), ally#1:68 (7 MP), ally#6:12 (2 MP), enemy#4:37 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 27/27 cells, danger max 298.2 min 0.0, safest (5,12), 1 armed enemies, 35 pairs, 18 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 2750, reachable 26828, threat 93208"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:protein #0 value 69.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 545: predicted 344.0, actual 0.0, error -344.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 32 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 68 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 72.3 > 72.3 > 72.3+v39.0 x0.58 (3 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 0/0 > 30.5/0 > 30.5/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 225502 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 375958 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 910285 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 1236122 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 2078 work units, 18 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 57295, beam 1014059 (units are not ops), levels 1:1n/150148 (cand 78104, retreat 2501, support 3849, rest 65694, LoS 24) 2:5n/533330 (cand 294173, retreat 14570, support 10433, rest 214154, LoS 115) 3:5n/323350 (cand 156585, retreat 19061, support 12111, rest 135593, LoS 152), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -240.1: [601>601 - ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 106.1] [601>601 - support:helmet dmg 0.0 heal 0.0 danger 133.19600000000003 s -17.3] [584>584 - support:cure dmg 0.0 heal 0.0 danger 673.4350000000001 s -859.7 lethal 0.57] ally heal 40.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -256.0: [601>601 - ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 106.1] [601>601 - dmg 0.0 heal 0.0 danger 133.19600000000003 s -22.3] [584>584 - support:cure+helmet dmg 0.0 heal 0.0 danger 673.4350000000001 s -903.6 lethal 0.59] ally heal 63.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -259.9: [601>601 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 106.1] [601>601 - dmg 0.0 heal 0.0 danger 133.19600000000003 s -17.3] [584>584 - support:cure dmg 0.0 heal 0.0 danger 673.4350000000001 s -909.2 lethal 0.59] ally heal 40.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -262.1: [601>601 - ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 106.1] [601>601 - ally protect:helmet>#0 23.3 x0.39 dmg 0.0 heal 0.0 danger 133.19600000000003 s 1.0] [584>584 - support:cure dmg 0.0 heal 0.0 danger 673.4350000000001 s -953.8 lethal 0.61] ally heal 63.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -262.1: [601>601 - ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 106.1] [601>601 - dmg 0.0 heal 0.0 danger 133.19600000000003 s -22.3] [584>584 - support:cure ally protect:helmet>#0 35.0 x0.39 dmg 0.0 heal 0.0 danger 673.4350000000001 s -918.8 lethal 0.61] ally heal 63.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.17: 0.0 > 2.4 > 13.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [601>601 - ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 0 s 106.1]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 601: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1117235, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":0,\"y\":-1}},\"origin\":{\"x\":5,\"y\":12},\"shotCell\":{\"x\":6,\"y\":11},\"destination\":{\"x\":6,\"y\":11},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":5,\"before\":2,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"protein\",\"cost\":3,\"ally\":0}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-240.14096140916826,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":5,\"y\":12},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":6,\"y\":11},\"mpCost\":2}}"
+   ]
+  ],
+  "273": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":6,\"y\":11},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "275": [
+   [
+    2,
+    1,
+    "[History] T5 TP 3/10 MP 2/5 dealt 0 taken 0 passive 1 | move:2:-; protein:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je ne combats pas avec des muscles ; je combats avec des spirales cosmiques.\""
+   ]
+  ],
+  "276": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Regarde mes stries ; elles tournent jusqu'à te faire perdre l'équilibre.\""
+   ]
+  ],
+  "277": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 1262539/20000000 (6.3%)"
+   ]
+  ],
+  "289": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 2), advance -1.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.26 (0/4), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:31 (5 MP), ally#1:69 (7 MP), ally#2:24 (5 MP), ally#6:12 (2 MP), enemy#4:40 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 31/31 cells, danger max 413.1 min 0.0, safest (7,8), 1 armed enemies, 188 pairs, 64 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3177, reachable 26709, threat 250805"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.08/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 69 cells, PsyKeDiLeek #2 cure 42.0 from 24 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 66.5 > 66.5+v35.8 > 66.5 x0.53 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 30/0 > 30/0 > 30/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 376015 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 748824 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1922022 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3211328 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 211 615 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3211530/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=3211530/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 6669 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 84942, beam 2839352 (units are not ops), levels 1:1n/372501 (cand 106718, retreat 2528, support 22430, summon 301, rest 240524, LoS 121) 2:6n/1172221 (cand 477457, retreat 24171, support 156396, summon 108033, rest 406164, LoS 93) 3:4n/1284288 (cand 337127, retreat 47383, support 549703, summon 163316, rest 186759, LoS 154), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 452.5: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4] [410>410 spark+spark+spark+spark dmg 180.0 heal 0.0 danger 194.39999999999998 s 83.0 keep #4 0.29:0.0] [320>320 pebble+iceberg+rockfall dmg 736.8 heal 0.0 danger 194.39999999999998 s 920.2] next summon 7.2 ally heal 268.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 312.4: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4] [410>410 spark+spark+spark ally boost:ferocity>#6 14.6 x0.59 dmg 135.0 heal 0.0 danger 194.39999999999998 s 45.3 keep #4 0.29:0.0] [320>320 pebble+iceberg+rockfall dmg 742.2 heal 0.0 danger 194.39999999999998 s 610.2] next summon 7.2 ally heal 268.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 305.3: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4] [410>410 spark+spark+spark support:cure dmg 135.0 heal 0.0 danger 194.39999999999998 s 38.0 keep #4 0.29:0.0] [320>320 pebble+iceberg+rockfall dmg 742.2 heal 0.0 danger 194.39999999999998 s 610.2] next summon 7.2 ally heal 254.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 263.3: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4] [410>410 spark+spark+spark+spark dmg 180.0 heal 0.0 danger 194.39999999999998 s 83.0 keep #4 0.29:0.0] [320>320 stalactite+rockfall support:helmet dmg 568.6 heal 0.0 danger 194.39999999999998 s 447.0] next summon 7.2 ally heal 268.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 247.1: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4] [410>410 spark+spark+spark ally boost:ferocity>#6 14.6 x0.59 dmg 135.0 heal 0.0 danger 194.39999999999998 s 45.3 keep #4 0.29:0.0] [320>320 stalactite+rockfall support:helmet dmg 568.6 heal 0.0 danger 194.39999999999998 s 447.0] next summon 7.2 ally heal 268.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.13: 4.4 > 3.7 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#4 1110.0 at 9, boost:ferocity>#6 4.4 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4] progress 5.0 exposed 235.9; chain total 452.5 (chosen 452.5); turn-2 shot [410>410 spark+spark+spark+spark dmg 180.0 heal 0.0 danger 194.39999999999998 s 83.0] healed 70.9 exposed 194.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [480>480 - dmg 0.0 heal 0.0 danger 313.875 s -25.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 480: MissSibuyasDahonan #4 leek 313.9; danger 313.9, exposed 235.9, loss 31.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2937524, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-3,\"y\":-1}},\"origin\":{\"x\":7,\"y\":8},\"shotCell\":{\"x\":4,\"y\":6},\"destination\":{\"x\":4,\"y\":6},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":313.875,\"score\":452.54804833517585,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":8},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":6},\"mpCost\":5}}"
+   ]
+  ],
+  "290": [
+   [
+    0,
+    1,
+    "[History] T6 TP 0/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"La faim me rend colérique ; et j'ai faim en permanence.\""
+   ]
+  ],
+  "291": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je ne fais pas dans la finesse ; je fais dans le fracas.\""
+   ]
+  ],
+  "292": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3240859/20000000 (16.2%)"
+   ]
+  ],
+  "294": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #4 value 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [391>391 - dmg 0.0 heal 0.0 danger 422.41499999999996 s 2.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+2 protect:helmet>#1 60.5 x0.39"
+   ]
+  ],
+  "295": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 254207, end 1352979/20000000 (6.8 %), leader ended at 3240828"
+   ]
+  ],
+  "299": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 3, shield 2), advance 0.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.64 (5/6)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:69 (7 MP), ally#0:40 (5 MP), ally#2:25 (5 MP), ally#6:11 (2 MP), enemy#4:40 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 69/69 cells, danger max 471.8 min 0.0, safest (2,12), 1 armed enemies, 774 pairs, 366 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2978, reachable 28278, threat 820758"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[180,525,736.8,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",6,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #4 value 236.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 528: predicted 0.0, actual 145.8, error +145.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.09/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, PsyKeDiLeek #2 cure 42.0 from 25 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 69.9 > 69.9+v37.7 > 69.9 x0.56 (4 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 30/0 > 30/0 > 30/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 954263 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1422616 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2827560 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 827 847 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2827762/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 3) ops=2827762/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 9221 work units, 7 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 67440, beam 1876575 (units are not ops), levels 1:1n/468045 (cand 201268, retreat 89621, support 54798, rest 122358, LoS 35) 2:3n/1404009 (cand 725464, retreat 84167, support 347382, rest 246996, LoS 129), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 440.8: [355>355 rockfall* support:armoring dmg 135.1 heal 92.4 danger 471.82499999999993 s 340.8] [319>336 stalactite boost:protein dmg 279.7 heal 0.0 danger 194.39999999999998 s 181.6 keep #4 0.29:-8.8] beyond 23.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 398.5: [355>355 rockfall* support:armoring dmg 135.1 heal 92.4 danger 471.82499999999993 s 340.8] [319>336 spark+stalactite dmg 236.3 heal 0.0 danger 194.39999999999998 s 138.1 keep #4 0.29:-8.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 394.6: [355>355 rockfall* support:armoring dmg 135.1 heal 92.4 danger 471.82499999999993 s 340.8] [319>336 stalactite support:helmet dmg 220.4 heal 0.0 danger 194.39999999999998 s 129.0 keep #4 0.29:-8.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 387.5: [355>355 rockfall* support:armoring dmg 135.1 heal 92.4 danger 471.82499999999993 s 340.8] [336>336 rockfall* boost:protein dmg 174.3 heal 0.0 danger 194.39999999999998 s 76.1 keep #4 0.29:-8.8] beyond 15.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 361.9: [355>355 rockfall* support:armoring dmg 135.1 heal 92.4 danger 471.82499999999993 s 340.8] [336>336 spark+rockfall* dmg 151.0 heal 0.0 danger 194.39999999999998 s 52.9 keep #4 0.29:-8.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.11: 6.5 > 3.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [423>423 - dmg 0.0 heal 0.0 danger 205.73999999999998 s -10.2] progress 3.0 exposed 124.7; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [355>355 spark+rockfall* dmg 151.0 heal 0.0 danger 471.82499999999993 s 179.8] reason: not kept in the beam (step score 179.8; chosen: step score 340.8, chain total 440.8)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [355>355 rockfall* support:armoring dmg 135.1 heal 92.4 danger 471.82499999999993 s 340.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 355: MissSibuyasDahonan #4 leek 471.8; danger 471.8, exposed 417.8, loss 46.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1978820, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-3,\"y\":-1}},\"origin\":{\"x\":0,\"y\":10},\"shotCell\":{\"x\":-2,\"y\":5},\"destination\":{\"x\":-2,\"y\":5},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-3,\"y\":0}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":135.14496000000003,\"danger\":471.82499999999993,\"score\":440.80784992694066,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":10},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-2,\"y\":5},\"mpCost\":7}}"
+   ]
+  ],
+  "300": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-2,\"y\":5},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "302": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":5},\"tp\":5,\"mp\":0,\"details\":{\"chip\":\"rockfall\",\"target\":4,\"cell\":{\"x\":-3,\"y\":0},\"tpCost\":5}}"
+   ]
+  ],
+  "304": [
+   [
+    1,
+    1,
+    "[History] T6 TP 10/10 MP 7/7 dealt 134 taken 0 passive 0 | move:7:-; armoring:1:-; rockfall:1:134"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2867967/20000000 (14.3%)"
+   ]
+  ],
+  "306": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 2), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Team] aid share #2: guard 0.39 (0/0), damage 0.47 (0/2), tp 0.34 (0/0)"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:25 (5 MP), ally#0:40 (5 MP), ally#1:66 (7 MP), ally#6:10 (2 MP), enemy#4:40 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 25/25 cells, danger max 145.8 min 0.0, safest (6,11), 1 armed enemies, 58 pairs, 10 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 2862, reachable 27970, threat 128917"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[180,525,736.8,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",6,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[279.7,370]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #4 value 21.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 601: predicted 133.2, actual 0.0, error -133.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 66 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 69.9 > 69.9+v37.7 > 69.9 x0.56 (4 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 30/0 > 30/0 > 30/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 236419 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 495644 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 949220 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 1606986 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 4486 work units, 18 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 52611, beam 1373497 (units are not ops), levels 1:1n/258917 (cand 50341, retreat 1372, support 1580, rest 205624, LoS 199) 2:6n/452345 (cand 249846, retreat 16533, support 7339, rest 178627, LoS 125) 3:5n/654639 (cand 407419, retreat 21713, support 28365, rest 197142, LoS 0), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 35.6: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2] [517>517 - ally protect:helmet>#0 35.0 x0.39 dmg 0.0 heal 0.0 danger 0 s 35.0 keep #4 0.38:35.0] [500>500 - dmg 0.0 heal 0.0 danger 0 s 0.6] ally heal 116.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 35.6: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2] [517>517 - ally protect:helmet>#0 35.0 x0.39 dmg 0.0 heal 0.0 danger 0 s 35.0 keep #4 0.38:35.0] [500>500 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.6] ally heal 116.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 35.6: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2] [517>517 - ally protect:helmet>#0 35.0 x0.39 dmg 0.0 heal 0.0 danger 0 s 35.0 keep #4 0.38:35.0] [500>500 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 0.6] ally heal 116.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 35.6: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2] [517>517 - ally protect:helmet>#0 35.0 x0.39 dmg 0.0 heal 0.0 danger 0 s 35.0 keep #4 0.38:35.0] [500>500 - boost:motivation+protein dmg 0.0 heal 0.0 danger 0 s 0.6] ally heal 116.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 34.8: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2] [517>517 - ally protect:helmet>#0 35.0 x0.39 dmg 0.0 heal 0.0 danger 0 s 35.0 keep #4 0.38:35.0] [500>500 - support:cure dmg 0.0 heal 0.0 danger 0 s 0.6] ally heal 112.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.17: 3.4 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#4 21.2 at 13, boost:protein+boost:motivation>#1 79.0 at 12, boost:motivation>#0 116.2 at 2"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2] progress 3.4 exposed 145.8; chain total 35.6 (chosen 35.6); turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [516>516 - dmg 0.0 heal 0.0 danger 145.79999999999998 s -20.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#0 35.0 x0.39"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 516: MissSibuyasDahonan #4 leek 145.8; danger 145.8, exposed 145.8, loss 24.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1450608, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-3,\"y\":-1}},\"origin\":{\"x\":6,\"y\":11},\"shotCell\":{\"x\":6,\"y\":6},\"destination\":{\"x\":6,\"y\":6},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":145.79999999999998,\"score\":35.589709151273816,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":6,\"y\":6},\"mpCost\":5}}"
+   ]
+  ],
+  "307": [
+   [
+    2,
+    1,
+    "[History] T6 TP 0/10 MP 5/5 dealt 0 taken 0 passive 2 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai croisé mon propre double dans une flaque ; on s'est foutu sur la gueule.\""
+   ]
+  ],
+  "308": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Ta réalité est trop plate ; je vais la plier en quatre avec un coup de pied.\""
+   ]
+  ],
+  "309": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 1631433/20000000 (8.2%)"
+   ]
+  ],
+  "328": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 1), advance 0.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MissSibuyasDahonan #4 announced 235.9 share 0.0 fraction 0.112"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.26 (0/4), damage 0.52 (0/1), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:39 (5 MP), ally#1:63 (7 MP), ally#2:42 (5 MP), ally#6:10 (2 MP), enemy#4:71 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 39/39 cells, danger max 418.3 min 194.4, safest (4,8), 1 armed enemies, 573 pairs, 395 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3656, reachable 33925, threat 510271"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 410: predicted 194.4, actual 418.3, error +223.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.10/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 63 cells, PsyKeDiLeek #2 cure 42.0 from 42 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 229"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 65.9+v35.5 > 65.9 > 65.9 x0.53 (3 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 30/0 > 30/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 641800 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1341353 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3212240 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 212 527 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3212443/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3212443/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 6052 work units, 8 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 82627, beam 2573824 (units are not ops), levels 1:1n/699245 (cand 321326, retreat 91562, support 72660, summon 29838, rest 183859, LoS 132) 2:3n/1869954 (cand 725533, retreat 80632, support 698812, summon 115831, rest 249146, LoS 64), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 588.0: [427>462 spark+spark+spark+rockfall* dmg 375.0 heal 0.0 danger 303.69 s 340.8] [427>462 spark+spark+spark+rockfall* dmg 296.6 heal 0.0 danger 303.69 s 156.1 keep #4 0.23:85.4] next summon 10.9 ally heal 134.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 573.0: [427>462 spark+spark+spark+rockfall* dmg 375.0 heal 0.0 danger 303.69 s 340.8] [374>374 rockfall* ally heal:regeneration>#1 229.0 dmg 140.4 heal 0.0 danger 418.27500000000003 s 102.0 keep #4 0.23:158.8] next summon 10.9 ally heal 134.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 572.5: [427>462 spark+spark+spark+rockfall* dmg 375.0 heal 0.0 danger 303.69 s 340.8] [392>392 spark+rockfall* ally heal:vaccine>#1 156.0 dmg 173.5 heal 0.0 danger 418.27500000000003 s 98.6 keep #4 0.23:166.5] next summon 10.9 ally heal 134.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.11: 4.8 > 4.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [427>462 spark+spark+spark+rockfall* dmg 375.0 heal 0.0 danger 303.69 s 340.8]"
+   ]
+  ],
+  "338": [
+   [
+    0,
+    1,
+    "[History] T7 TP 14/14 MP 5/5 dealt 343 taken 0 passive 0 | move:3:-; spark:1:40; spark:1:31; spark:1:27; rockfall:1:245; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3250329/20000000 (16.3%)"
+   ]
+  ],
+  "341": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #4 value 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [391>391 rockfall dmg 70.0 heal 0.0 danger 418.27500000000003 s 42.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#1 40.3 x0.39"
+   ]
+  ],
+  "343": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 230103, end 1383037/20000000 (6.9 %), leader ended at 3250298"
+   ]
+  ],
+  "345": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 1, approach 4 / flee 1, heal 3, shield 1), advance 0.0, kept 0/2 0.23"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 241 HP (old poison 0); MissSibuyasDahonan #4 announced 417.8 share 241.0 fraction 0.194"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.64 (5/6)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (7 MP), ally#0:37 (5 MP), ally#2:42 (5 MP), ally#6:10 (2 MP), enemy#4:71 (7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 63/63 cells, danger max 418.3 min 254.3, safest (0,9), 1 armed enemies, 1344 pairs, 1096 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4454, reachable 33586, threat 943933"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[296.6,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",7,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #4 value 236.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 336: predicted 194.4, actual 418.3, error +223.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.12/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 37 cells, PsyKeDiLeek #2 cure 42.0 from 42 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 68.6+v37.0 > 68.6 > 68.6 x0.55 (5 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 30/0 > 30/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 1087974 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 3116664 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 117 825 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3117755/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3117755/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 8528 work units, 7 tables, skipped level 2: remaining ops 548929 < 1503274"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 63182, beam 2031482 (units are not ops), levels 1:1n/2028381 (cand 409549, retreat 600834, support 204999, rest 812999, LoS 1024), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 882.2: [424>459 spark support:vaccine dmg 15.9 heal 229.0 danger 254.33999999999997 s 433.2] ally heal 224.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 862.5: [390>459 stalactite boost:protein dmg 279.7 heal 65.4 danger 254.33999999999997 s 501.0] beyond 35.6 ally heal 163.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 761.7: [390>459 spark+stalactite dmg 236.3 heal 55.3 danger 254.33999999999997 s 415.6] ally heal 173.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 738.9: [390>459 stalactite support:cure dmg 220.4 heal 192.7 danger 254.33999999999997 s 666.6] ally heal 36.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 594.8: [408>406 rockfall* support:cure dmg 135.1 heal 172.7 danger 303.69 s 489.1] ally heal 52.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.19: 6.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#4 236.3 at 0, healed:regeneration+vaccine+drip+cure<#0 430.5 at 0, healed:cure<#2 79.0 at 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [390>459 stalactite boost:protein dmg 279.7 heal 65.4 danger 254.33999999999997 s 501.0] reason: chain total 862.5 < 882.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [424>459 spark support:vaccine dmg 15.9 heal 229.0 danger 254.33999999999997 s 433.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 459: MissSibuyasDahonan #4 leek 254.3; danger 254.3, exposed 254.3, loss 49.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2135289, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-3,\"y\":2}},\"origin\":{\"x\":-2,\"y\":5},\"shotCell\":{\"x\":-1,\"y\":8},\"destination\":{\"x\":0,\"y\":9},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":4,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"vaccine\",\"cost\":6}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":15.873599999999994,\"danger\":254.33999999999997,\"score\":882.1940207283009,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":5},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-1,\"y\":8},\"mpCost\":4}}"
+   ]
+  ],
+  "346": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-1,\"y\":8},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"vaccine\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "348": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":8},\"tp\":4,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "351": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":8},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":0,\"y\":9},\"mpCost\":2}}"
+   ]
+  ],
+  "352": [
+   [
+    1,
+    1,
+    "[History] T7 TP 9/10 MP 6/7 dealt 18 taken 241 passive 0 | move:4:-; vaccine:1:-; spark:1:18; move:2:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "353": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3149455/20000000 (15.7%)"
+   ]
+  ],
+  "356": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 1), advance 0.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MissSibuyasDahonan #4 announced 145.8 share 0.0 fraction 0.134"
+   ],
+   [
+    2,
+    1,
+    "[Team] aid share #2: guard 0.39 (0/0), damage 0.47 (0/2), tp 0.34 (0/0)"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:42 (5 MP), ally#0:37 (5 MP), ally#1:70 (7 MP), ally#6:11 (2 MP), enemy#4:72 (7 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 42/42 cells, danger max 418.3 min 0.0, safest (8,9), 1 armed enemies, 511 pairs, 255 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 3533, reachable 34410, threat 495685"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[296.6,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",7,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: heal:cure #1 value 84.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 517: predicted 0.0, actual 418.3, error +418.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 37 cells, AIcoleek #1 vaccine 403.2 from turn 4+drip 142.8+cure 141.1 from 70 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 225"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: MissSibuyasDahonan #4 68.6+v37.0 > 68.6 > 68.6 x0.55 (5 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: MissSibuyasDahonan #4 30/0 > 30/0 > 0/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 618463 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 778895 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2478756 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3117335 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 5373 work units, 18 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 60190, beam 2502553 (units are not ops), levels 1:1n/160124 (cand 100406, retreat 2499, support 3383, rest 53836, LoS 59) 2:6n/1698927 (cand 1137551, retreat 27216, support 59857, rest 474303, LoS 236) 3:5n/635103 (cand 462923, retreat 14488, support 36599, rest 121093, LoS 8), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 236.7: [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 104.9] [514>514 - ally boost:motivation>#1 46.7 x0.34 dmg 0.0 heal 0.0 danger 194.39999999999998 s 43.9] [514>514 - support:helmet ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 74.0] ally heal 304.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 236.7: [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 104.9] [514>514 - ally boost:motivation>#1 46.7 x0.34 dmg 0.0 heal 0.0 danger 194.39999999999998 s 43.9] [514>514 - boost:protein support:helmet ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 74.0] ally heal 304.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 236.7: [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 104.9] [514>514 - boost:protein ally boost:motivation>#1 46.7 x0.34 dmg 0.0 heal 0.0 danger 194.39999999999998 s 43.9] [514>514 - support:helmet ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 74.0] ally heal 304.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 228.3: [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 104.9] [514>514 - support:helmet ally boost:motivation>#1 46.7 x0.34 dmg 0.0 heal 0.0 danger 194.39999999999998 s 60.0] [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 74.0] ally heal 214.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 228.3: [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 104.9] [514>514 - support:helmet ally boost:motivation>#1 46.7 x0.34 dmg 0.0 heal 0.0 danger 194.39999999999998 s 60.0] [514>514 - boost:protein ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 74.0] ally heal 214.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: MissSibuyasDahonan #4 wisdom 140 rate 0.13: 3.7 > 3.7 > 1.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [514>514 - dmg 0.0 heal 0.0 danger 194.39999999999998 s -21.1] progress 4.0 exposed 194.4; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [514>514 - ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 194.39999999999998 s 104.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 boost:motivation>#1 46.7 x0.34 T+2 heal:cure>#1 42.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 514: MissSibuyasDahonan #4 leek 194.4; danger 194.4, exposed 194.4, loss 26.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2589497, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":-3,\"y\":2}},\"origin\":{\"x\":6,\"y\":6},\"shotCell\":{\"x\":4,\"y\":8},\"destination\":{\"x\":4,\"y\":8},\"tp\":{\"available\":10,\"planned\":4,\"gainedFromBoost\":0,\"remainingIfExecuted\":6},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"cure\",\"cost\":4,\"ally\":1}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":194.39999999999998,\"score\":236.6951344476,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":4,\"y\":8},\"mpCost\":4}}"
+   ]
+  ],
+  "357": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":4,\"y\":8},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "359": [
+   [
+    2,
+    1,
+    "[History] T7 TP 4/10 MP 4/5 dealt 0 taken 0 passive 2 | move:4:-; cure:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Les couleurs hurlent quand je charge ; tu vas entendre le bruit d'une supernova.\""
+   ]
+  ],
+  "360": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai goûté une spore bizarre au fond du jardin ; depuis, tout est possible.\""
+   ]
+  ],
+  "361": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3148933/20000000 (15.7%)"
+   ]
+  ],
+  "375": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan observed: knowledge"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] MissSibuyasDahonan stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 1), advance 4.0, kept 0/3 0.19"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); MissSibuyasDahonan #4 announced 303.7 share 0.0 fraction 0.096"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.26 (0/4), damage 0.58 (1/2), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:36 (5 MP), ally#1:67 (7 MP), ally#2:41 (5 MP), ally#6:11 (2 MP), enemy#4:25 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 36/36 cells, danger max 514.1 min 316.5, safest (1,9), 1 armed enemies, 434 pairs, 413 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4194, reachable 27549, threat 335076"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 462: predicted 303.7, actual 514.1, error +210.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.10/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2 from turn 4+drip 142.8+cure 141.1 from 67 cells, PsyKeDiLeek #2 cure 42.0 from turn 2 from 41 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 179"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 455017 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2125340 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [461>477 pebble+rockfall+iceberg* dmg 394.0 heal 0.0 danger 316.512 s 591.0 won]"
+   ]
+  ],
+  "386": [
+   [
+    0,
+    1,
+    "[History] T8 TP 7/14 MP 5/5 dealt 394 taken 0 passive 0 | move:2:-; pebble:1:146; rockfall:1:248; move:3:-"
+   ]
+  ],
+  "388": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2144862/20000000 (10.7%)"
+   ]
+  ]
+ }
+}
