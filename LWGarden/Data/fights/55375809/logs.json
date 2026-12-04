@@ -1,0 +1,4602 @@
+{
+ "17875": {
+  "16": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified SuperPippin (#3) lvl 100, 847 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin observed: shield, jump, stretching, motivation"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified SuperNuage (#4) lvl 99, 714 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified SuperSoleil (#5) lvl 97, 778 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:19 (5 MP), ally#1:86 (7 MP), ally#2:40 (5 MP), enemy#3:28 (5 MP), enemy#4:28 (5 MP), enemy#5:26 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 19/19 cells, danger max 0.0 min 0.0, safest (-6,11), 3 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5526, reachable 36063, threat 220269"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 86 cells, PsyKeDiLeek #2 cure 42.0 from 40 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 53.8+v35.3 > 0.0 > 53.8 x0.55 (0 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 65/0 > 65/0 > 65/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 436599 ops, guard ceiling 2300000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 800356 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1504514 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 1897908 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 1 898 195 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=1898110/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=1898110/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 4617 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 149199, beam 1463212 (units are not ops), levels 1:1n/363449 (cand 28554, retreat 619, support 11926, summon 17080, rest 305270, LoS 1) 2:5n/702864 (cand 332130, retreat 17600, support 53740, summon 63019, rest 236375, LoS 2) 3:1n/390947 (cand 161566, retreat 13630, support 105610, summon 421, rest 109720, LoS 47), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.0: [405>405 - summon:rocky_bulb@354 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6] [337>337 - dmg 0.0 heal 0.0 danger 0 s 5.0] next summon 2.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 28.0: [405>405 - summon:rocky_bulb@354 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6] [337>337 - support:helmet dmg 0.0 heal 0.0 danger 0 s 5.0] next summon 2.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 14.6: [405>405 - dmg 0.0 heal 0.0 danger 0 s 6.3] [337>337 - summon:rocky_bulb@303 bulb 5.3 (3.14 x 1.7: heal 0.0, boost 0.0, pebble 1.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 10.3] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 14.6: [405>405 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [337>337 - summon:rocky_bulb@303 bulb 5.3 (3.14 x 1.7: heal 0.0, boost 0.0, pebble 1.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 10.3] next summon 2.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 12.1: [405>405 - dmg 0.0 heal 0.0 danger 0 s 6.3] [337>337 - dmg 0.0 heal 0.0 danger 0 s 5.0] next summon 2.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0 > 0.0, SuperNuage #4 wisdom 175 rate 0.17: 0.0 > 0.0, SuperSoleil #5 wisdom 180 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [405>405 - summon:rocky_bulb@354 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6], in beam 2/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 666.9 at 22, fire>#4 1071.0 at 20, fire>#5 1167.0 at 22"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [405>405 - summon:rocky_bulb@354 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 405: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1622495, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":4,\"position\":{\"x\":1,\"y\":-12}},\"origin\":{\"x\":-6,\"y\":11},\"shotCell\":{\"x\":-3,\"y\":9},\"destination\":{\"x\":-3,\"y\":9},\"tp\":{\"available\":14,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"rocky_bulb\",\"cost\":10,\"cell\":{\"x\":-3,\"y\":6}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":27.9625979969656,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":11},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":9},\"mpCost\":5}}"
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-3,\"y\":9},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"rocky_bulb\",\"cell\":{\"x\":-3,\"y\":6},\"tpCost\":10}}"
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "[Tactical] summon: rocky_bulb on (-3,6) -> 1 SUCCESS, tp left 4"
+   ]
+  ],
+  "20": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 4 → 3, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [5..10] (distance 25, MP 5+5)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 11/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; rocky_bulb:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Hi!\""
+   ]
+  ],
+  "21": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "22": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1927593/20000000 (9.6%)"
+   ]
+  ],
+  "24": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #4 value 40.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [355>355 - dmg 0.0 heal 0.0 danger 0 s 2.5]"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 176931, end 2181777/20000000 (10.9 %), leader ended at 1927561"
+   ]
+  ],
+  "39": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified SuperPippin (#3) lvl 100, 847 HP, 2 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin observed: jump, stretching, motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified SuperNuage (#4) lvl 99, 714 HP, 2 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperNuage observed: shield, protein, solidification, motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified SuperSoleil (#5) lvl 97, 778 HP, 2 weapons, 12 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:85 (7 MP), ally#0:43 (5 MP), ally#2:39 (5 MP), ally#6:8 (2 MP), enemy#3:26 (5 MP), enemy#4:41 (5 MP), enemy#5:27 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 85/85 cells, danger max 540.6 min 0.0, safest (-6,5), 3 armed enemies, 80 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6691, reachable 42210, threat 275081"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #4 value 296.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.08/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 43 cells, PsyKeDiLeek #2 cure 42.0 from 39 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 53.8+v35.3 > 0.0 > 53.8 x0.55 (0 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 57/0 > 57/0 > 57/0, SuperNuage #4 0/0 > 0/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 536641 ops, guard ceiling 2300000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1091195 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 cut at 2109470 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 2 109 727 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2109672/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=2109672/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 6571 work units, 3 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 106288, beam 1575499 (units are not ops), levels 1:1n/554246 (cand 232049, retreat 3751, support 23618, rest 294828, LoS 32) 2:1n/1017222! (cand 662166, retreat 0, support 0, rest 355056, LoS 85), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 246.1: [339>339 - boost:protein support:armoring dmg 0.0 heal 92.4 danger 0 s 193.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 193.5: [339>339 - support:armoring dmg 0.0 heal 92.4 danger 0 s 193.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 61.3: [339>339 - boost:protein dmg 0.0 heal 0.0 danger 0 s 8.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 8.7: [339>339 - dmg 0.0 heal 0.0 danger 0 s 8.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 7.4: [356>356 - dmg 0.0 heal 0.0 danger 0 s 7.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperNuage #4 wisdom 175 rate 0.17: 0.0, SuperSoleil #5 wisdom 180 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 193.7 at 16, fire>#4 296.3 at 13, fire>#5 296.3 at 16, boost:protein>#2 6.5 at 8"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [339>339 - boost:protein support:armoring dmg 0.0 heal 92.4 danger 0 s 193.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 339: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1767695, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":3,\"y\":-9}},\"origin\":{\"x\":-6,\"y\":5},\"shotCell\":{\"x\":-1,\"y\":3},\"destination\":{\"x\":-1,\"y\":3},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":246.09611358271164,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":5},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-1,\"y\":3},\"mpCost\":7}}"
+   ]
+  ],
+  "40": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-1,\"y\":3},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "42": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-1,\"y\":3},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "45": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (later turns not simulated): damage/TP x share of shot distances [4..11] (distance 16, MP 7+5)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 9/10 MP 7/7 dealt 0 taken 0 passive 0 | move:7:-; protein:1:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Hi!\""
+   ]
+  ],
+  "46": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2152655/20000000 (10.8%)"
+   ]
+  ],
+  "63": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified SuperPippin (#3) lvl 100, 847 HP, 2 weapons, 12 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin observed: jump, stretching, motivation"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified SuperNuage (#4) lvl 99, 714 HP, 2 weapons, 12 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperNuage observed: protein, solidification"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified SuperSoleil (#5) lvl 97, 778 HP, 2 weapons, 12 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil observed: shield, stretching, helmet, motivation"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:39 (5 MP), ally#0:43 (5 MP), ally#1:67 (7 MP), ally#6:8 (2 MP), enemy#3:25 (5 MP), enemy#4:31 (5 MP), enemy#5:24 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 39/39 cells, danger max 0.0 min 0.0, safest (-1,12), 3 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 7509, reachable 36903, threat 221488"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:motivation #1 value 87.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 43 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 67 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 55.2+v36.2 > 0.0 > 55.2 x0.55 (0 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 147/0 > 135.9/0 > 135.9/0, SuperNuage #4 0/0 > 0/0 > 0/0, SuperSoleil #5 0/0 > 0/0 > 0/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 465895 ops, guard ceiling 2300000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 798731 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1664390 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 3809 work units, 5 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 104891, beam 1201660 (units are not ops), levels 1:1n/332528 (cand 194498, retreat 3720, support 5644, rest 128666, LoS 39) 2:5n/864641 (cand 412018, retreat 24038, support 23037, rest 405548, LoS 320), tables 5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 7.3: [406>406 - dmg 0.0 heal 0.0 danger 0 s 6.3] [353>353 - dmg 0.0 heal 0.0 danger 0 s 1.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 7.3: [406>406 - dmg 0.0 heal 0.0 danger 0 s 6.3] [353>353 - boost:protein dmg 0.0 heal 0.0 danger 0 s 1.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 7.3: [406>406 - dmg 0.0 heal 0.0 danger 0 s 6.3] [353>353 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 7.3: [406>406 - dmg 0.0 heal 0.0 danger 0 s 6.3] [353>353 - boost:motivation dmg 0.0 heal 0.0 danger 0 s 1.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 7.3: [406>406 - dmg 0.0 heal 0.0 danger 0 s 6.3] [353>353 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 1.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0 > 0.0, SuperNuage #4 wisdom 175 rate 0.17: 0.0 > 0.0, SuperSoleil #5 wisdom 180 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [406>406 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 406: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1379435, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":3,\"y\":-9}},\"origin\":{\"x\":-1,\"y\":12},\"shotCell\":{\"x\":-2,\"y\":8},\"destination\":{\"x\":-2,\"y\":8},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":7.314321255020284,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":12},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":8},\"mpCost\":5}}"
+   ]
+  ],
+  "65": [
+   [
+    2,
+    1,
+    "[Weapon] Opening equip: machine_gun (1 TP, 10 → 9, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [2..7] (distance 22, MP 5+5)"
+   ],
+   [
+    2,
+    1,
+    "[History] T1 TP 1/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Greeting: \"À la bonne heure!\""
+   ]
+  ],
+  "66": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune.\""
+   ]
+  ],
+  "67": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 1693440/20000000 (8.5%)"
+   ]
+  ],
+  "81": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin observed: helmet, wall, leather_boots, solidification"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperNuage observed: protein, solidification"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperNuage stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil observed: shield, stretching, helmet, motivation"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (5 MP), ally#1:67 (7 MP), ally#2:33 (5 MP), ally#6:8 (2 MP), enemy#3:40 (5 MP), enemy#4:81 (8 MP), enemy#5:25 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 0.0 min 0.0, safest (-3,9), 3 armed enemies, 22 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8412, reachable 44135, threat 270223"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 337: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.08/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 67 cells, PsyKeDiLeek #2 cure 42.0 from 33 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 43.1+v28.2 > 0.0 > 43.1 x0.44 (1 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 147/0 > 147/0 > 84/0, SuperNuage #4 49/14 > 84.7/25.3 > 84.7/25.3, SuperSoleil #5 0/0 > 0/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 440115 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 890325 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3149488 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 cut at 3667009 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 266 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667210/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667210/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 10025 work units, 6 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 104694, beam 3228799 (units are not ops), levels 1:1n/449902 (cand 92062, retreat 1051, support 11901, summon 60, rest 344828, LoS 0) 2:5n/2258010 (cand 1147648, retreat 77033, support 589789, summon 3607, rest 439933, LoS 133) 3:1n/514850! (cand 357256, retreat 0, support 0, summon 0, rest 157594, LoS 122), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 9.7: [320>320 - dmg 0.0 heal 0.0 danger 0 s 6.3] [248>248 - ally protect:loam>#1 10.1 dmg 0.0 heal 0.0 danger 0 s 5.1] next summon 0.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 9.7: [320>320 - dmg 0.0 heal 0.0 danger 0 s 6.3] [283>283 - ally protect:loam>#2 10.1 dmg 0.0 heal 0.0 danger 0 s 5.1] next summon 0.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 9.7: [320>320 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [248>248 - ally protect:loam>#1 10.1 dmg 0.0 heal 0.0 danger 0 s 5.1] next summon 0.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 9.7: [320>320 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [283>283 - ally protect:loam>#2 10.1 dmg 0.0 heal 0.0 danger 0 s 5.1] next summon 0.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 9.2: [337>337 - dmg 0.0 heal 0.0 danger 0 s 5.0] [283>283 - support:helmet ally protect:loam>#1 10.1 dmg 0.0 heal 0.0 danger 0 s 6.3] next summon 0.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0 > 0.0, SuperNuage #4 wisdom 175 rate 0.17: 0.0 > 0.0, SuperSoleil #5 wisdom 180 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 4; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 502.9 at 12, fire>#4 587.3 at 14, fire>#5 1167.0 at 16"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [320>320 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:loam>#1 10.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 320: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3344069, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-8}},\"origin\":{\"x\":-3,\"y\":9},\"shotCell\":{\"x\":-3,\"y\":4},\"destination\":{\"x\":-3,\"y\":4},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":9.6942451162336,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":9},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "82": [
+   [
+    0,
+    1,
+    "[History] T2 TP 0/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "83": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "84": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3694004/20000000 (18.5%)"
+   ]
+  ],
+  "86": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: protect:helmet #1 value 40.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [355>355 - ally protect:helmet>#1 40.3 x0.39 dmg 0.0 heal 0.0 danger 0 s 60.5]"
+   ]
+  ],
+  "88": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 262406, end 2278097/20000000 (11.4 %), leader ended at 3693973"
+   ]
+  ],
+  "106": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin observed: helmet, wall, leather_boots, solidification"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperNuage observed: helmet, jump"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperNuage stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 11.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperNuage may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil observed: shield, stretching, motivation"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.54 (1/1), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (7 MP), ally#0:38 (5 MP), ally#2:33 (5 MP), ally#6:7 (2 MP), enemy#3:41 (5 MP), enemy#4:87 (8 MP), enemy#5:33 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 63/63 cells, danger max 1299.5 min 440.0, safest (-6,2), 3 armed enemies, 1425 pairs, 896 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 10965, reachable 45662, threat 798900"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 148.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.11/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 38 cells, PsyKeDiLeek #2 cure 42.0 from 33 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 43.1+v28.2 > 0.0 > 43.1 x0.44 (1 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 165/0 > 165/0 > 84/0, SuperNuage #4 49/14 > 49/26.1 > 0/26.1, SuperSoleil #5 0/0 > 0/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 986123 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 426 639 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 240097 < lecture 328315 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 240097 < lecture 328315 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 3500806 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 501 858 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3501788/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3501788/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 7580 work units, 5 tables, skipped level 2: remaining ops 164896 < 1860427"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 82391, beam 2517367 (units are not ops), levels 1:1n/2514375 (cand 548307, retreat 748809, support 245531, rest 971728, LoS 1017), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 878.0: [303>232 stalactite support:cure dmg 220.7 heal 192.8 danger 440.00000000000006 s 540.7] ally heal 168.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 748.3: [303>232 - support:vaccine ally protect:helmet>#0 7.8 x0.39 dmg 0.0 heal 362.0 danger 440.00000000000006 s 26.9 lethal 0.54] ally heal 360.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 745.8: [303>232 - support:vaccine ally protect:wall>#0 5.3 x0.39 dmg 0.0 heal 362.0 danger 440.00000000000006 s 24.4 lethal 0.54] ally heal 360.7"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 678.3: [285>232 - support:cure+vaccine dmg 0.0 heal 362.0 danger 440.00000000000006 s 238.2 lethal 0.40] ally heal 220.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 338.9: [303>232 spark+stalactite dmg 225.1 heal 52.7 danger 440.00000000000006 s -277.5 lethal 0.48] ally heal 308.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperNuage #4 wisdom 175 rate 0.17: 11.3, SuperSoleil #5 wisdom 180 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 148.7 at 4, fire>#4 225.1 at 0, fire>#5 371.1 at 8, healed:regeneration+vaccine+drip+cure<#0 680.6 at 0, healed:cure<#2 79.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [303>232 spark+stalactite dmg 225.1 heal 52.7 danger 440.00000000000006 s -277.5 lethal 0.48] reason: lethal, death chance 0.48 (danger 440.0 >= limit 278.7)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [303>232 stalactite support:cure dmg 220.7 heal 192.8 danger 440.00000000000006 s 540.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 232: SuperNuage #4 leek 440.0; danger 440.0, exposed 386.0, loss 64.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2645713, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-1,\"y\":3},\"shotCell\":{\"x\":-3,\"y\":3},\"destination\":{\"x\":-6,\"y\":2},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":2,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":220.73958479999996,\"danger\":440.00000000000006,\"score\":877.9550628708607,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":3},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-3,\"y\":3},\"mpCost\":2}}"
+   ]
+  ],
+  "107": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":3},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "109": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":3},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":4,\"tpCost\":6}}"
+   ]
+  ],
+  "112": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":3},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":2},\"mpCost\":4}}"
+   ]
+  ],
+  "113": [
+   [
+    1,
+    1,
+    "[History] T2 TP 10/10 MP 6/7 dealt 222 taken 426 passive 0 | move:2:-; cure:1:-; stalactite:1:222; move:4:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3535562/20000000 (17.7%)"
+   ]
+  ],
+  "127": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin observed: helmet, wall, leather_boots, solidification"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperNuage observed: helmet, jump"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperNuage stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 11.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil observed: wall, leather_boots, solidification"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:33 (5 MP), ally#0:38 (5 MP), ally#1:91 (7 MP), ally#6:7 (2 MP), enemy#3:74 (7 MP), enemy#4:90 (8 MP), enemy#5:55 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 33/33 cells, danger max 448.8 min 0.0, safest (-2,8), 3 armed enemies, 597 pairs, 222 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 8741, reachable 57333, threat 372110"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:motivation #1 value 87.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 353: predicted 0.0, actual 448.8, error +448.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 38 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from turn 2 from 91 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 170"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 44.2+v28.9 > 0.0 > 44.2 x0.44 (1 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 165/17 > 165/17 > 0/0, SuperNuage #4 49/14 > 49/26.1 > 0/26.1, SuperSoleil #5 0/0 > 0/0 > 63.4/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 569686 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1026565 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2333428 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3137499 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 137 786 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3137702/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=3137702/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 8905 work units, 14 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 70105, beam 2570985 (units are not ops), levels 1:1n/456570 (cand 264541, retreat 6623, support 15268, rest 170138, LoS 55) 2:5n/1305844 (cand 699784, retreat 101505, support 52764, rest 451791, LoS 351) 3:2n/801543 (cand 480666, retreat 88215, support 38202, rest 194460, LoS 215), tables 8"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -855.9: [406>406 - dmg 0.0 heal 0.0 danger 0 s 0.0] [334>334 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 448.8 s -510.2 lethal 0.42] [334>280 ice boost:motivation support:cure dmg 38.6 heal 0.0 danger 729.7249999999999 s -1498.4 lethal 0.87] beyond 12.3 ally heal 186.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -868.2: [406>406 - dmg 0.0 heal 0.0 danger 0 s 0.0] [334>334 - support:helmet dmg 0.0 heal 0.0 danger 448.8 s -510.2 lethal 0.42] [280>280 - support:cure dmg 0.0 heal 0.0 danger 729.7249999999999 s -1498.4 lethal 0.87] ally heal 186.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -868.2: [406>406 - dmg 0.0 heal 0.0 danger 0 s 0.0] [334>334 - support:helmet dmg 0.0 heal 0.0 danger 448.8 s -510.2 lethal 0.42] [334>280 - boost:protein support:cure dmg 0.0 heal 0.0 danger 729.7249999999999 s -1498.4 lethal 0.87] ally heal 186.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -868.2: [406>406 - dmg 0.0 heal 0.0 danger 0 s 0.0] [334>334 - support:helmet dmg 0.0 heal 0.0 danger 448.8 s -510.2 lethal 0.42] [334>280 ice support:cure dmg 26.6 heal 0.0 danger 729.7249999999999 s -1498.4 lethal 0.87] ally heal 186.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -868.2: [406>406 - dmg 0.0 heal 0.0 danger 0 s 0.0] [334>334 - support:helmet dmg 0.0 heal 0.0 danger 448.8 s -510.2 lethal 0.42] [280>280 - boost:motivation support:cure dmg 0.0 heal 0.0 danger 729.7249999999999 s -1498.4 lethal 0.87] ally heal 186.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0 > 0.0 > 1.0, SuperNuage #4 wisdom 175 rate 0.17: 0.0 > 11.4 > 8.6, SuperSoleil #5 wisdom 180 rate 0.17: 0.0 > 0.0 > 4.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [406>406 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 406: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2703636, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-2,\"y\":8},\"shotCell\":{\"x\":-2,\"y\":8},\"destination\":{\"x\":-2,\"y\":8},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-855.8924677529052,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[History] T2 TP 0/10 MP 0/5 dealt 0 taken 0 passive 0 |"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo.\""
+   ]
+  ],
+  "128": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale.\""
+   ]
+  ],
+  "129": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3159668/20000000 (15.8%)"
+   ]
+  ],
+  "141": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin observed: knowledge"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 5.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperNuage observed: helmet, jump"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperNuage stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil observed: wall, leather_boots, solidification"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:38 (5 MP), ally#1:91 (7 MP), ally#2:33 (5 MP), ally#6:7 (2 MP), enemy#3:85 (7 MP), enemy#4:90 (8 MP), enemy#5:55 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 38/38 cells, danger max 1299.5 min 448.8, safest (-5,2), 3 armed enemies, 1793 pairs, 1452 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8285, reachable 58993, threat 1065766"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 248: predicted 0.0, actual 655.4, error +655.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.13/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from turn 2 from 91 cells, PsyKeDiLeek #2 cure 42.0 from 33 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 170"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 52.2 > 0.0 > 52.2 x0.53 (2 phases), SuperNuage #4 106.8 > 40.4 > 106.8 x0.55 (0 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 165/17 > 165/17 > 183.7/23.6, SuperNuage #4 49/14 > 0/25.4 > 78.5/23.6, SuperSoleil #5 0/0 > 0/0 > 63.4/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1248337 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2819806 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 2 820 812 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2820742/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=2820742/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 5936 work units, 7 tables, skipped level 2: remaining ops 845943 < 1166593"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 102944, beam 1574142 (units are not ops), levels 1:1n/1571160 (cand 582164, retreat 478771, support 191052, summon 723, rest 318450, LoS 261), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 377.0: [303>250 spark+stalactite+rockfall dmg 450.1 heal 0.0 danger 448.8 s 372.6] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 376.0: [303>250 stalactite+rockfall support:helmet dmg 442.6 heal 0.0 danger 448.8 s 371.6] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 252.2: [303>250 stalactite ally heal:vaccine>#1 156.0 dmg 247.3 heal 0.0 danger 448.8 s 247.8] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 224.5: [338>320 iceberg*+rockfall* dmg 330.8 heal 0.0 danger 655.425 s 220.1] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 209.4: [303>250 spark+stalactite ally heal:drip>#1 55.3 dmg 254.8 heal 0.0 danger 448.8 s 205.0] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperNuage #4 wisdom 175 rate 0.17: 13.2, SuperSoleil #5 wisdom 432 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 331.4 at 1, fire>#4 738.0 at 0, fire>#5 831.1 at 6, heal:cure+heal:drip+heal:vaccine+heal:regeneration>#1 85.0 at 0, boost:ferocity>#6 0.1 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [340>340 stalactite+iceberg dmg 492.0 heal 0.0 danger 850.7 s 165.7 lethal 0.40] reason: lethal, death chance 0.40 (danger 850.7 >= limit 768.0); no cell with a lower danger within 5 MP (farthest reached: 5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [303>250 spark+stalactite+rockfall dmg 450.1 heal 0.0 danger 448.8 s 372.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 250: SuperNuage #4 leek 448.8; danger 448.8, exposed 448.8, loss 75.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1687553, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-3,\"y\":4},\"shotCell\":{\"x\":-3,\"y\":3},\"destination\":{\"x\":-5,\"y\":2},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":1,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":450.12104697143866,\"danger\":448.8,\"score\":377.0289399517432,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":4},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-3,\"y\":3},\"mpCost\":1}}"
+   ]
+  ],
+  "142": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":3},\"tp\":14,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "144": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":3},\"tp\":11,\"mp\":4,\"details\":{\"chip\":\"stalactite\",\"target\":4,\"tpCost\":6}}"
+   ]
+  ],
+  "146": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":3},\"tp\":5,\"mp\":4,\"details\":{\"chip\":\"rockfall\",\"target\":4,\"tpCost\":5}}"
+   ]
+  ],
+  "148": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":3},\"tp\":0,\"mp\":4,\"details\":{\"to\":{\"x\":-5,\"y\":2},\"mpCost\":3}}"
+   ]
+  ],
+  "149": [
+   [
+    0,
+    1,
+    "[History] T3 TP 14/14 MP 4/5 dealt 460 taken 0 passive 0 | move:1:-; spark:1:2; stalactite:1:246; rockfall:1:212; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #4 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2858745/20000000 (14.3%)"
+   ]
+  ],
+  "151": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #4"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #4 value 19.2"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 670 841 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3670757/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=3670757/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [321>321 rockfall dmg 32.0 heal 0.0 danger 538.0249999999999 s 24.6 lethal 0.06]"
+   ]
+  ],
+  "159": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 258680, end 3679890/20000000 (18.4 %), leader ended at 2858714"
+   ]
+  ],
+  "162": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin observed: knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 5.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil observed: wall, leather_boots, solidification"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.48 (1/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:88 (7 MP), ally#0:25 (5 MP), ally#2:35 (5 MP), ally#6:10 (2 MP), enemy#3:85 (7 MP), enemy#5:55 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 88/88 cells, danger max 850.7 min 0.0, safest (-8,4), 2 armed enemies, 2136 pairs, 1887 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5945, reachable 42687, threat 1107114"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,190,38.6,190]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,4]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 87.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.11/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 25 cells, PsyKeDiLeek #2 cure 42.0 from 35 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 52.2 > 0.0 > 52.2 x0.53 (2 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 84/17 > 84/17 > 183.7/23.6, SuperSoleil #5 0/0 > 0/0 > 36.2/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 1280653 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 3393427 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 394 378 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3394308/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3394308/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 6442 work units, 6 tables, skipped level 2: remaining ops 272376 < 1385273"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 79645, beam 2116064 (units are not ops), levels 1:1n/2112464 (cand 405858, retreat 753230, support 102273, rest 851103, LoS 842), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 687.2: [320>320 - support:vaccine ally protect:helmet>#0 7.8 x0.39 dmg 0.0 heal 170.0 danger 0 s 348.4] ally heal 169.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 679.3: [320>320 - support:vaccine dmg 0.0 heal 170.0 danger 0 s 340.6] ally heal 169.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 671.9: [335>335 - support:vaccine ally protect:helmet>#2 7.8 x0.39 dmg 0.0 heal 170.0 danger 74.375 s 333.1] ally heal 169.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 666.6: [284>284 - support:vaccine ally protect:wall>#0 0.9 x0.39 dmg 0.0 heal 170.0 danger 74.375 s 327.9] ally heal 169.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 664.4: [352>352 - support:vaccine ally protect:wall>#2 0.9 x0.39 dmg 0.0 heal 170.0 danger 74.375 s 325.6] ally heal 169.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperSoleil #5 wisdom 432 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 87.3 at 2, fire>#5 252.3 at 7, boost:protein>#0 23.0 at 0, boost:protein>#2 3.5 at 6, healed:regeneration+vaccine+drip+cure<#0 319.6 at 0, healed:cure<#2 79.0 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [320>320 - dmg 0.0 heal 0.0 danger 0 s 0.6] progress 0.5 exposed 0.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [148>148 spark+spark+spark dmg 137.6 heal 32.2 danger 644.15 s -424.7 lethal 0.46] reason: lethal, death chance 0.46 (danger 644.1 >= limit 450.2); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [320>320 - support:vaccine ally protect:helmet>#0 7.8 x0.39 dmg 0.0 heal 170.0 danger 0 s 348.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 320: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2240005, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-2,\"y\":-6}},\"origin\":{\"x\":-6,\"y\":2},\"shotCell\":{\"x\":-3,\"y\":4},\"destination\":{\"x\":-3,\"y\":4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"vaccine\",\"cost\":6}],\"allySupports\":[{\"name\":\"helmet\",\"cost\":3,\"ally\":0}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":687.1671969225099,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-3,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "163": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-3,\"y\":4},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"vaccine\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "165": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-3,\"y\":4},\"tp\":4,\"mp\":2,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "167": [
+   [
+    1,
+    1,
+    "[History] T3 TP 9/10 MP 5/7 dealt 0 taken 0 passive 0 | move:5:-; vaccine:1:-; helmet:1:0"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "168": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3428585/20000000 (17.1%)"
+   ]
+  ],
+  "185": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 5.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil observed: jump, knowledge"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 6.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:34 (5 MP), ally#0:37 (5 MP), ally#1:70 (7 MP), ally#6:9 (2 MP), enemy#3:90 (7 MP), enemy#5:43 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 34/34 cells, danger max 304.5 min 0.0, safest (-2,8), 2 armed enemies, 659 pairs, 350 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 4812, reachable 40975, threat 369176"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,4]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:motivation #0 value 87.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 334: predicted 448.8, actual 304.5, error -144.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 37 cells, AIcoleek #1 vaccine 403.2 from turn 4+drip 142.8+cure 141.1 from 70 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 170"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 53.5 > 0.0 > 53.5 x0.53 (2 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 84/17 > 0/0 > 126.1/11.2, SuperSoleil #5 0/0 > 37.3/0 > 87/11.2"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 550505 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1078314 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 3578841 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 582 920 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3582850/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3582850/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 9342 work units, 18 tables, skipped level 3: remaining ops 83834 < 417254"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 72813, beam 3034090 (units are not ops), levels 1:1n/527500 (cand 358385, retreat 7842, support 15700, rest 145573, LoS 62) 2:6n/2499527 (cand 1852976, retreat 195421, support 83569, rest 367561, LoS 262), tables 4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -362.1: [319>319 - boost:protein support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 0 s 135.7] [336>318 rock ally heal:cure>#1 42.0 dmg 74.3 heal 0.0 danger 791.9749999999999 s -829.7 lethal 0.59]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -370.5: [319>319 - support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 0 s 135.7] [336>318 rock ally heal:cure>#1 42.0 dmg 39.7 heal 0.0 danger 791.9749999999999 s -843.6 lethal 0.59]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -376.2: [319>319 - boost:protein support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 0 s 135.7] [353>353 ice ally heal:cure>#1 42.0 dmg 14.9 heal 0.0 danger 791.9749999999999 s -853.2 lethal 0.59]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -379.6: [319>319 - ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 0 s 135.7] [335>335 - support:helmet ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 791.9749999999999 s -858.8 lethal 0.59]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -379.6: [319>319 - support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 0 s 135.7] [335>335 - boost:protein ally heal:cure>#1 42.0 dmg 0.0 heal 0.0 danger 791.9749999999999 s -858.8 lethal 0.59]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0 > 6.7, SuperSoleil #5 wisdom 441 rate 0.17: 0.0 > 25.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [319>319 - dmg 0.0 heal 0.0 danger 0 s 5.0] progress 4.0 exposed 0.0; dropped at level 2; turn-2 shot [337>337 rock ally heal:cure>#1 42.0 dmg 39.7 heal 0.0 danger 824.375 s -937.3 lethal 0.61] healed 0.0 exposed 824.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [319>319 - boost:protein support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 0 s 135.7]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 heal:cure>#1 42.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 319: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 3171576, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-2,\"y\":8},\"shotCell\":{\"x\":-4,\"y\":5},\"destination\":{\"x\":-4,\"y\":5},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"allySupports\":[{\"name\":\"motivation\",\"cost\":4,\"ally\":0}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-362.1420696070452,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":8},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":5},\"mpCost\":5}}"
+   ]
+  ],
+  "186": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-4,\"y\":5},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "188": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-4,\"y\":5},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "190": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-4,\"y\":5},\"tp\":4,\"mp\":0,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "192": [
+   [
+    2,
+    1,
+    "[History] T3 TP 10/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; helmet:1:-; motivation:1:0"
+   ],
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3621559/20000000 (18.1%)"
+   ]
+  ],
+  "214": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin observed: double_gun, venom"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin stance aggressive over 3 turns (attack 1, approach 3 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil observed: jump, knowledge"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 2), advance 6.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.34 (0/1), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:35 (5 MP), ally#1:69 (7 MP), ally#2:42 (5 MP), ally#6:9 (2 MP), enemy#3:66 (7 MP), enemy#5:42 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 35/35 cells, danger max 792.0 min 0.0, safest (-8,0), 2 armed enemies, 888 pairs, 879 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6904, reachable 39505, threat 441839"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.26/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2 from turn 4+drip 142.8+cure 141.1 from 69 cells, PsyKeDiLeek #2 cure 42.0 from 42 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 170"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 52.2 > 0.0 > 52.2 x0.53 (2 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 84/17 > 189.3/24.4 > 130.6/11.2, SuperSoleil #5 0/0 > 37.3/0 > 87/11.2"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 645080 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2940151 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 2 941 258 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2941188/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=2941188/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 8985 work units, 2 tables, skipped level 2: remaining ops 725497 < 1442310"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 148331, beam 2297847 (units are not ops), levels 1:1n/2294763 (cand 800308, retreat 915581, support 267623, summon 723, rest 310528, LoS 302), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 477.5: [214>162 spark+spark+spark+spark+spark dmg 315.6 heal 0.0 danger 0 s 313.1] beyond 63.1 next summon 1.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 441.6: [232>162 spark+spark+spark+spark ally heal:cure>#1 54.6 dmg 252.5 heal 0.0 danger 0 s 277.3] beyond 63.1 next summon 1.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 390.8: [198>197 iceberg*+rockfall* support:helmet dmg 321.0 heal 0.0 danger 272.75 s 285.0] beyond 104.6 next summon 1.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 388.1: [302>301 destroyer+rockfall ally heal:cure>#1 54.6 dmg 286.0 heal 0.0 danger 378.875 s 252.6] beyond 134.3 next summon 1.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 282.0: [198>197 iceberg*+rockfall* dmg 321.0 heal 0.0 danger 272.75 s 280.8] next summon 1.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperSoleil #5 wisdom 441 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 458.1 at 0, fire>#5 831.1 at 0, heal:cure+heal:drip+heal:vaccine+heal:regeneration>#1 85.0 at 0, boost:ferocity>#6 8.2 at 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [214>214 - dmg 0.0 heal 0.0 danger 272.75 s -361.2 (flee no shot -321.0)] progress 0.0 exposed 239.8; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [234>234 spark+spark+spark+rockfall* dmg 359.8 heal 0.0 danger 791.9749999999999 s -144.2 lethal 0.37] reason: lethal, death chance 0.37 (danger 792.0 >= limit 768.0); no cell with a lower danger within 5 MP (farthest reached: 5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [214>162 spark+spark+spark+spark+spark dmg 315.6 heal 0.0 danger 0 s 313.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 162: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2456366, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-5,\"y\":2},\"shotCell\":{\"x\":-7,\"y\":2},\"destination\":{\"x\":-8,\"y\":0},\"tp\":{\"available\":16,\"planned\":15,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":315.59999999999997,\"danger\":0,\"score\":477.4564233645518,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":2},\"tp\":16,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":2},\"mpCost\":2}}"
+   ]
+  ],
+  "215": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":2},\"tp\":16,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "217": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":2},\"tp\":13,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "219": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":2},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "221": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":2},\"tp\":7,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "223": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":2},\"tp\":4,\"mp\":3,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "225": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-7,\"y\":2},\"tp\":1,\"mp\":3,\"details\":{\"to\":{\"x\":-8,\"y\":0},\"mpCost\":3}}"
+   ]
+  ],
+  "226": [
+   [
+    0,
+    1,
+    "[History] T4 TP 15/16 MP 5/5 dealt 315 taken 0 passive 0 | move:2:-; spark:1:67; spark:1:61; spark:1:65; spark:1:57; spark:1:65; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "227": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #5 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2988460/20000000 (14.9%)"
+   ]
+  ],
+  "232": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #5"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #5 value 40.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [321>304 rockfall dmg 100.0 heal 0.0 danger 378.875 s 54.2 lethal 0.28]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#1 80.7 x0.39"
+   ]
+  ],
+  "235": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 245258, end 2672770/20000000 (13.4 %), leader ended at 2988429"
+   ]
+  ],
+  "238": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin observed: double_gun, venom"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin stance aggressive over 3 turns (attack 1, approach 3 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil observed: jump, knowledge"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 2), advance 6.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.48 (1/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:71 (7 MP), ally#0:46 (5 MP), ally#2:44 (5 MP), ally#6:5 (2 MP), enemy#3:69 (7 MP), enemy#5:42 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 71/71 cells, danger max 824.4 min 0.0, safest (-2,8), 2 armed enemies, 1639 pairs, 1551 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 6650, reachable 41100, threat 756637"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[74.3,190]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,5]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #5 value 252.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 1.35/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 46 cells, PsyKeDiLeek #2 cure 42.0 from 44 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 52.2 > 0.0 > 52.2 x0.53 (2 phases), SuperSoleil #5 104.6 > 39.5 > 104.6 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 84/17 > 189.3/24.4 > 130.6/11.2, SuperSoleil #5 0/0 > 37.3/0 > 87/11.2"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 923551 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 456 753 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 209983 < lecture 230316 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 209983 < lecture 230316 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 3549256 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 550 208 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3550138/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3550138/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 9577 work units, 7 tables, skipped level 2: remaining ops 116547 < 1996866"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 76379, beam 2628322 (units are not ops), levels 1:1n/2625397 (cand 816680, retreat 748515, support 98848, rest 961354, LoS 1149), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 481.5: [303>406 rockfall boost:protein dmg 255.3 heal 36.0 danger 0 s 452.2] beyond 29.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 447.6: [303>406 spark+rockfall dmg 252.3 heal 36.0 danger 0 s 447.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 385.8: [320>406 spark+rockfall* dmg 211.0 heal 36.0 danger 0 s 385.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 384.6: [303>406 rockfall ally protect:wall>#2 5.7 x0.39 dmg 206.4 heal 36.0 danger 0 s 384.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 378.8: [303>406 rockfall support:wall dmg 206.4 heal 36.0 danger 0 s 378.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperSoleil #5 wisdom 441 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 87.3 at 0, fire>#5 252.3 at 0, boost:protein>#0 28.8 at 5, healed:regeneration+vaccine+drip+cure<#0 67.7 at 0, healed:cure<#2 67.7 at 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [214>214 - dmg 0.0 heal 0.0 danger 272.75 s -300.7 (flee no shot -255.3)] progress 0.3 exposed 272.8; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [303>406 rockfall boost:protein dmg 255.3 heal 36.0 danger 0 s 452.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 406: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2746224, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-3,\"y\":4},\"shotCell\":{\"x\":-3,\"y\":3},\"destination\":{\"x\":-2,\"y\":8},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":1,\"after\":6},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":255.32279999999997,\"danger\":0,\"score\":481.5089661423757,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":4},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-3,\"y\":3},\"mpCost\":1}}"
+   ]
+  ],
+  "239": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-3,\"y\":3},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "241": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":3},\"tp\":7,\"mp\":6,\"details\":{\"chip\":\"rockfall\",\"target\":5,\"tpCost\":5}}"
+   ]
+  ],
+  "244": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":3},\"tp\":2,\"mp\":6,\"details\":{\"to\":{\"x\":-2,\"y\":8},\"mpCost\":6}}"
+   ]
+  ],
+  "245": [
+   [
+    1,
+    1,
+    "[History] T4 TP 8/10 MP 7/7 dealt 254 taken 0 passive 0 | move:1:-; protein:1:-; rockfall:1:254; move:6:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "246": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "247": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3586851/20000000 (17.9%)"
+   ]
+  ],
+  "266": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin observed: double_gun, venom"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin stance aggressive over 3 turns (attack 1, approach 3 / flee 0, heal 0, shield 1), advance 6.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 3 turns (attack 0, approach 3 / flee 0, heal 1, shield 2), advance 4.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:44 (5 MP), ally#0:46 (5 MP), ally#1:68 (7 MP), ally#6:5 (2 MP), enemy#3:42 (5 MP), enemy#5:39 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 44/44 cells, danger max 750.0 min 0.0, safest (-5,2), 2 armed enemies, 965 pairs, 719 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 5540, reachable 35427, threat 362657"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,5]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #5 value 85.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 318: predicted 792.0, actual 272.8, error -519.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 46 cells, AIcoleek #1 vaccine 403.2 from turn 3+drip 142.8+cure 141.1 from 68 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 53.5 > 0.0 > 53.5 x0.53 (2 phases), SuperSoleil #5 39.5 > 104.6 > 39.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 36/0 > 191.0/24.6 > 191.0/24.6, SuperSoleil #5 0/0 > 49.7/11.2 > 49.7/11.2"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 493917 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 822034 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1730481 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3247795 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 248 082 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3247997/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=3247997/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 10881 work units, 24 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 58878, beam 2759488 (units are not ops), levels 1:1n/327810 (cand 123877, retreat 1128, support 335, rest 202470, LoS 280) 2:6n/907282 (cand 495411, retreat 50906, support 11828, rest 349137, LoS 363) 3:4n/1512481 (cand 936460, retreat 133238, support 102226, rest 340557, LoS 466), tables 5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -805.4: [317>317 - dmg 0.0 heal 0.0 danger 74.375 s -14.2] [353>405 rock support:cure dmg 18.7 heal 0.0 danger 413.09999999999997 s -535.9 lethal 0.43] [440>494 - support:helmet ally boost:protein>#1 23.0 x0.59 dmg 0.0 heal 0.0 danger 413.09999999999997 s -1350.0 lethal 1.00] ally heal 343.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -805.7: [317>317 - dmg 0.0 heal 0.0 danger 74.375 s -14.2] [405>405 - support:cure dmg 0.0 heal 0.0 danger 413.09999999999997 s -536.4 lethal 0.43] [440>494 - support:helmet ally boost:protein>#1 23.0 x0.59 dmg 0.0 heal 0.0 danger 413.09999999999997 s -1350.0 lethal 1.00] ally heal 343.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -817.1: [317>317 - dmg 0.0 heal 0.0 danger 74.375 s -14.2] [353>405 rock support:cure dmg 18.7 heal 0.0 danger 413.09999999999997 s -535.9 lethal 0.43] [440>494 rock ally boost:protein>#1 23.0 x0.59 dmg 18.7 heal 0.0 danger 413.09999999999997 s -1379.2 lethal 1.00] ally heal 343.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -817.3: [317>317 - dmg 0.0 heal 0.0 danger 74.375 s -14.2] [405>405 - support:cure dmg 0.0 heal 0.0 danger 413.09999999999997 s -536.4 lethal 0.43] [440>494 rock ally boost:protein>#1 23.0 x0.59 dmg 18.7 heal 0.0 danger 413.09999999999997 s -1379.2 lethal 1.00] ally heal 343.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -817.5: [317>317 - dmg 0.0 heal 0.0 danger 74.375 s -14.2] [353>405 rock support:cure dmg 18.7 heal 0.0 danger 413.09999999999997 s -535.9 lethal 0.43] [490>490 pistol boost:protein support:helmet dmg 0.1 heal 0.0 danger 413.09999999999997 s -1380.4 lethal 1.00] beyond 0.0 ally heal 343.6"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 1.6 > 0.0 > 0.0, SuperSoleil #5 wisdom 441 rate 0.17: 0.0 > 30.6 > 0.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 34.9 at 7, fire>#5 85.7 at 7, boost:protein>#0 86.3 at 5, boost:motivation>#1 85.0 at 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [232>232 - dmg 0.0 heal 0.0 danger 272.75 s -34.8] progress 0.1 exposed 208.3; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [317>317 - dmg 0.0 heal 0.0 danger 74.375 s -14.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+2 boost:protein>#1 23.0 x0.59"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 317: SuperPippin #3 leek 74.4; danger 74.4, exposed 74.4, loss 12.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2851908, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":1}},\"origin\":{\"x\":-4,\"y\":5},\"shotCell\":{\"x\":-6,\"y\":7},\"destination\":{\"x\":-6,\"y\":7},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":74.375,\"score\":-805.3994960403206,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":5},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":7},\"mpCost\":4}}"
+   ]
+  ],
+  "267": [
+   [
+    2,
+    1,
+    "[History] T4 TP 0/10 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Les murs du potager ondulent quand je cligne des feuilles.\""
+   ]
+  ],
+  "268": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire.\""
+   ]
+  ],
+  "269": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3278063/20000000 (16.4%)"
+   ]
+  ],
+  "286": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 4 turns (attack 1, approach 3 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 4 turns (attack 0, approach 3 / flee 1, heal 2, shield 2), advance 3.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.39 (1/2)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:46 (5 MP), ally#1:68 (7 MP), ally#2:49 (5 MP), ally#6:5 (2 MP), enemy#3:42 (5 MP), enemy#5:39 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 46/46 cells, danger max 717.6 min 0.0, safest (-8,0), 2 armed enemies, 605 pairs, 578 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5736, reachable 36508, threat 319303"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.85/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2 from turn 3+drip 142.8+cure 141.1 from 68 cells, PsyKeDiLeek #2 cure 42.0 from 49 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 0.0 > 52.2 > 0.0+v34.2 x0.53 (2 phases), SuperSoleil #5 46.0 > 121.7 > 46.0 x0.64 (1 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 178/24 > 178/24 > 102/0, SuperSoleil #5 0/0 > 49.7/11.2 > 49.7/11.2"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 464701 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1406611 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3087931 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 088 218 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3088133/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 1) ops=3088133/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 12310 work units, 4 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 95616, beam 2625133 (units are not ops), levels 1:1n/941602 (cand 347252, retreat 166117, support 215611, summon 724, rest 211898, LoS 64) 2:1n/1680385 (cand 1194763, retreat 52684, support 231549, summon 120509, rest 80880, LoS 175), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 353.6: [250>250 spark+spark+spark+spark+spark dmg 315.6 heal 0.0 danger 0 s 315.6] beyond 37.9 next summon 0.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 300.5: [250>250 spark+spark+spark+spark ally protect:loam>#2 10.1 dmg 252.5 heal 0.0 danger 0 s 262.6] beyond 37.9 next summon 0.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 290.5: [250>250 spark+spark+spark+spark support:helmet dmg 252.5 heal 0.0 danger 0 s 252.5] beyond 37.9 next summon 0.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.9: [249>249 spark+spark+spark+rockfall* dmg 359.8 heal 0.0 danger 717.5999999999999 s 246.8] next summon 0.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 237.4: [250>250 spark+spark+spark support:helmet ally protect:loam>#2 10.1 dmg 189.4 heal 0.0 danger 0 s 199.4] beyond 37.9 next summon 0.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 0.0, SuperSoleil #5 wisdom 441 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 203.7 at 0, fire>#5 963.0 at 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [250>250 - dmg 0.0 heal 0.0 danger 0 s 4.1] progress 3.3 exposed 0.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [249>249 spark+spark+spark+rockfall* dmg 359.8 heal 0.0 danger 717.5999999999999 s 246.8] reason: chain total 246.9 < 353.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [250>250 spark+spark+spark+spark+spark dmg 315.6 heal 0.0 danger 0 s 315.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 250: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2731056, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":3,\"y\":3}},\"origin\":{\"x\":-8,\"y\":0},\"shotCell\":{\"x\":-5,\"y\":2},\"destination\":{\"x\":-5,\"y\":2},\"tp\":{\"available\":16,\"planned\":15,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":315.59999999999997,\"danger\":0,\"score\":353.57686484233426,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-8,\"y\":0},\"tp\":16,\"mp\":5,\"details\":{\"to\":{\"x\":-5,\"y\":2},\"mpCost\":5}}"
+   ]
+  ],
+  "287": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":2},\"tp\":16,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "289": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":2},\"tp\":13,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "291": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":2},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "293": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":2},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "295": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":2},\"tp\":4,\"mp\":0,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "297": [
+   [
+    0,
+    1,
+    "[History] T5 TP 15/16 MP 5/5 dealt 322 taken 0 passive 0 | move:5:-; spark:1:47; spark:1:71; spark:1:53; spark:1:76; spark:1:75"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "298": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #5 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3136410/20000000 (15.7%)"
+   ]
+  ],
+  "305": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin observed: shield"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 4 turns (attack 1, approach 3 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 2, shield 2), advance 4.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.48 (1/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:68 (7 MP), ally#0:42 (5 MP), ally#2:49 (5 MP), enemy#3:42 (5 MP), enemy#5:39 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 68/68 cells, danger max 750.0 min 0.0, safest (-2,8), 2 armed enemies, 1138 pairs, 759 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 5774, reachable 34851, threat 423699"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[18.7,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,5]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #5 value 480.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 42 cells, PsyKeDiLeek #2 cure 42.0 from 49 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 0.0 > 52.2 > 0.0+v34.2 x0.53 (2 phases), SuperSoleil #5 46.0 > 121.7 > 46.0 x0.64 (1 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 178/24 > 178/24 > 102/0, SuperSoleil #5 0/0 > 49.7/11.2 > 49.7/11.2"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 572338 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1812435 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 3292301 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 292 588 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3292503/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 1) ops=3292503/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 13145 work units, 11 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 64392, beam 2721862 (units are not ops), levels 1:1n/1239788 (cand 373719, retreat 690894, support 40238, rest 134937, LoS 164) 2:1n/1478931 (cand 1095879, retreat 126755, support 115762, rest 140535, LoS 251), tables 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 338.2: [320>337 spark+rockfall* dmg 256.0 heal 0.0 danger 272.75 s 338.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 263.1: [337>337 spark+rockfall* dmg 205.9 heal 0.0 danger 272.75 s 263.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 260.5: [302>319 rockfall* ally protect:wall>#0 5.7 x0.39 dmg 200.3 heal 0.0 danger 272.75 s 260.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 255.2: [320>337 rockfall* support:wall dmg 200.3 heal 0.0 danger 272.75 s 255.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 250.4: [406>406 spark+spark+spark dmg 167.0 heal 0.0 danger 0 s 250.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 5.7, SuperSoleil #5 wisdom 441 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 52.9 at 0, fire>#5 480.0 at 0, boost:protein>#0 28.8 at 5"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [319>319 - dmg 0.0 heal 0.0 danger 272.75 s -45.4] progress 0.3 exposed 272.8; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [320>337 spark+rockfall* dmg 256.0 heal 0.0 danger 272.75 s 338.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 337: SuperPippin #3 leek 272.8; danger 272.8, exposed 272.8, loss 45.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2828418, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":3,\"y\":3}},\"origin\":{\"x\":-2,\"y\":8},\"shotCell\":{\"x\":-3,\"y\":4},\"destination\":{\"x\":-3,\"y\":5},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":5,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":3,\"y\":4}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":255.99883200000002,\"danger\":272.75,\"score\":338.16877469001037,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":8},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-3,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "306": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":4},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"spark\",\"target\":5,\"tpCost\":3}}"
+   ]
+  ],
+  "308": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-3,\"y\":4},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":5,\"cell\":{\"x\":3,\"y\":4},\"tpCost\":5}}"
+   ]
+  ],
+  "310": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-3,\"y\":4},\"tp\":2,\"mp\":2,\"details\":{\"to\":{\"x\":-3,\"y\":5},\"mpCost\":1}}"
+   ]
+  ],
+  "311": [
+   [
+    1,
+    1,
+    "[History] T5 TP 8/10 MP 6/7 dealt 245 taken 0 passive 0 | move:5:-; spark:1:45; rockfall:1:200; move:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "312": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "313": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3328177/20000000 (16.6%)"
+   ]
+  ],
+  "334": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 4 turns (attack 1, approach 3 / flee 0, heal 0, shield 2), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 1, shield 3), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); SuperPippin #3 announced 74.4 share 0.0 fraction 0.134"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:49 (5 MP), ally#0:41 (5 MP), ally#1:67 (7 MP), enemy#3:37 (5 MP), enemy#5:41 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 49/49 cells, danger max 776.3 min 265.3, safest (-6,7), 2 armed enemies, 718 pairs, 751 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 5127, reachable 34754, threat 414626"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,5]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #5 value 135.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 405: predicted 413.1, actual 471.8, error +58.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 41 cells, AIcoleek #1 vaccine 403.2 from turn 2+drip 142.8+cure 141.1 from 67 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 0.0 > 53.5 > 0.0+v35.1 x0.53 (2 phases), SuperSoleil #5 121.7 > 46.0 > 121.7 x0.64 (1 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 124/12 > 124/12 > 48/0, SuperSoleil #5 0/0 > 0/0 > 36.2/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 528434 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 824842 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2787082 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 8199 work units, 26 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 55912, beam 2262369 (units are not ops), levels 1:1n/296099 (cand 129463, retreat 1211, support 328, rest 165097, LoS 286) 2:5n/1961077 (cand 1137256, retreat 212008, support 165347, rest 446466, LoS 419), tables 2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -278.7: [232>232 - dmg 0.0 heal 0.0 danger 265.275 s -43.6] [318>318 - support:cure+helmet ally boost:protein>#0 57.5 x0.59 dmg 0.0 heal 0.0 danger 265.275 s -422.0 lethal 0.44 keep #5 0.38:-556.8] ally heal 163.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -297.9: [232>232 - dmg 0.0 heal 0.0 danger 265.275 s -43.6] [318>318 - support:cure+helmet ally boost:protein>#1 23.0 x0.59 dmg 0.0 heal 0.0 danger 265.275 s -473.9 lethal 0.44 keep #5 0.38:-556.8] ally heal 163.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -310.7: [232>232 - dmg 0.0 heal 0.0 danger 265.275 s -43.6] [318>318 - support:cure+helmet dmg 0.0 heal 0.0 danger 265.275 s -508.3 lethal 0.44 keep #5 0.38:-556.8] ally heal 163.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -310.7: [232>232 - dmg 0.0 heal 0.0 danger 265.275 s -43.6] [318>318 - boost:protein support:cure+helmet dmg 0.0 heal 0.0 danger 265.275 s -508.3 lethal 0.44 keep #5 0.38:-556.8] ally heal 163.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -315.3: [232>232 - dmg 0.0 heal 0.0 danger 265.275 s -43.6] [318>318 - support:cure ally protect:helmet>#0 43.0 x0.39 dmg 0.0 heal 0.0 danger 265.275 s -520.7 lethal 0.48 keep #5 0.38:-556.8] ally heal 163.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.13: 0.0 > 0.0, SuperSoleil #5 wisdom 180 rate 0.17: 8.0 > 7.1"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 0.0 at 3, fire>#5 135.9 at 7, boost:protein>#0 86.3 at 2, boost:motivation>#1 85.0 at 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [232>232 - dmg 0.0 heal 0.0 danger 265.275 s -43.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 boost:protein>#0 57.5 x0.59"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 232: SuperSoleil #5 leek 265.3; danger 265.3, exposed 265.3, loss 44.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2336105, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":1}},\"origin\":{\"x\":-6,\"y\":7},\"shotCell\":{\"x\":-6,\"y\":2},\"destination\":{\"x\":-6,\"y\":2},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":265.275,\"score\":-278.6910727995653,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":7},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":2},\"mpCost\":5}}"
+   ]
+  ],
+  "335": [
+   [
+    2,
+    1,
+    "[History] T5 TP 0/10 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée.\""
+   ]
+  ],
+  "336": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Le ciel est violet, le sol est mou, et ta garde est complètement absurde.\""
+   ]
+  ],
+  "337": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2815909/20000000 (14.1%)"
+   ]
+  ],
+  "350": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 5 turns (attack 2, approach 3 / flee 1, heal 0, shield 2), advance -1.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperSoleil stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 2, shield 3), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.42 (2/4)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:27 (5 MP), ally#1:66 (7 MP), ally#2:47 (5 MP), enemy#3:42 (5 MP), enemy#5:40 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 27/27 cells, danger max 776.3 min 471.9, safest (-5,2), 2 armed enemies, 754 pairs, 787 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5023, reachable 32836, threat 523604"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2 from turn 2+drip 142.8+cure 141.1 from 66 cells, PsyKeDiLeek #2 cure 42.0 from 47 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 52.2 > 0.0+v34.2 > 52.2 x0.53 (2 phases), SuperSoleil #5 133.1 > 50.3 > 133.1 x0.70 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 124/12 > 48/12 > 99.0/15.3, SuperSoleil #5 0/0 > 0/0 > 36.2/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 629497 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2419142 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 2 420 091 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2420021/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=2420021/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 8468 work units, 5 tables, skipped level 2: remaining ops 1246663 < 1615458"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 60535, beam 1792230 (units are not ops), levels 1:1n/1789337 (cand 1019637, retreat 210108, support 249665, summon 117288, rest 192639, LoS 167), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 388.5: [321>321 iceberg*>#5 puis stalactite>#3 support:helmet dmg 330.2 heal 0.0 danger 304.5 s 361.1] next summon 27.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 381.9: [321>321 iceberg*>#5 puis stalactite>#3 dmg 330.2 heal 0.0 danger 304.5 s 354.6] next summon 27.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 339.0: [339>339 stalactite>#5 puis pebble+rockfall>#3 support:helmet dmg 280.7 heal 0.0 danger 304.5 s 311.7] next summon 27.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 332.4: [339>339 stalactite>#5 puis pebble+rockfall>#3 dmg 280.7 heal 0.0 danger 304.5 s 305.1] next summon 27.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 324.1: [338>338 rockfall*>#5 puis iceberg*>#3 support:helmet dmg 265.8 heal 0.0 danger 304.5 s 296.8] next summon 27.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.17: 5.6, SuperSoleil #5 wisdom 180 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [338>338 rockfall* summon:rocky_bulb@357 bulb 13.9 (3.14 x 4.4: heal 0.0, boost 0.0, pebble 1.5, decoy 3.0) dmg 227.0 heal 0.0 danger 304.5 s 265.3], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 457.0 at 0, fire>#5 226.5 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [338>338 iceberg*+rockfall* support:helmet dmg 341.8 heal 0.0 danger 776.3249999999999 s 224.6] reason: not kept in the beam (step score 224.6; chosen: step score 361.1, chain total 388.5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [321>321 iceberg*>#5 puis stalactite>#3 support:helmet dmg 330.2 heal 0.0 danger 304.5 s 361.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 321: SuperPippin #3 leek 304.5, SuperSoleil #5 leek 471.8; danger 304.5, exposed 265.5, loss 44.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1863172, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"follow-up\",\"final move\"],\"target\":{\"id\":5,\"position\":{\"x\":0,\"y\":2}},\"origin\":{\"x\":-5,\"y\":2},\"shotCell\":{\"x\":-2,\"y\":3},\"destination\":{\"x\":-2,\"y\":3},\"tp\":{\"available\":16,\"planned\":16,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"iceberg\",\"cost\":7,\"aim\":{\"x\":1,\"y\":3}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"followUp\":{\"target\":{\"id\":3,\"position\":{\"x\":3,\"y\":2}},\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"weaponSegments\":[],\"usefulDamage\":179.1864},\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":330.1864,\"danger\":304.5,\"score\":388.451583953267,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":2},\"tp\":16,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":3},\"mpCost\":4}}"
+   ]
+  ],
+  "351": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-2,\"y\":3},\"tp\":16,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "353": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":3},\"tp\":13,\"mp\":1,\"details\":{\"chip\":\"iceberg\",\"target\":5,\"cell\":{\"x\":1,\"y\":3},\"tpCost\":7}}"
+   ]
+  ],
+  "359": [
+   [
+    0,
+    1,
+    "[Tactical] follow-up: #5 dead, actions on #3"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"follow-up chip\",\"from\":{\"x\":-2,\"y\":3},\"tp\":6,\"mp\":1,\"details\":{\"chip\":\"stalactite\",\"target\":3,\"tpCost\":6}}"
+   ]
+  ],
+  "361": [
+   [
+    0,
+    1,
+    "[History] T6 TP 16/16 MP 4/5 dealt 427 taken 0 passive 0 | move:4:-; helmet:1:-; iceberg:1:151; stalactite:1:276"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2457190/20000000 (12.3%)"
+   ]
+  ],
+  "367": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 5 turns (attack 2, approach 3 / flee 1, heal 0, shield 2), advance -1.5, kept 1/1 0.54"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] SuperPippin hit 69 with venom (effect)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 69 HP (old poison 0); SuperPippin #3 announced 272.8 share 69.0 fraction 0.261"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.48 (1/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:67 (7 MP), ally#0:31 (5 MP), ally#2:47 (5 MP), enemy#3:43 (5 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 67/67 cells, danger max 304.5 min 0.0, safest (-2,8), 1 armed enemies, 932 pairs, 924 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4090, reachable 27941, threat 547350"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",6,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: protect:armoring #0 value 184.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 31 cells, PsyKeDiLeek #2 cure 42.0 from 47 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 52.2 > 0.0+v34.2 > 52.2 x0.53 (2 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 76/0 > 0/0 > 49.3/14.7"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 688513 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1368595 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2981711 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 981 998 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2981913/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=2981913/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 6722 work units, 12 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 58661, beam 2295062 (units are not ops), levels 1:1n/679773 (cand 358921, retreat 143414, support 123933, rest 53505, LoS 115) 2:1n/1612029 (cand 503110, retreat 76780, support 217992, rest 814147, LoS 663), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 460.3: [339>355 rockfall ally protect:armoring>#0 184.8 dmg 130.4 heal 30.5 danger 272.75 s 397.6] ally heal 31.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 443.7: [337>406 rockfall* ally protect:armoring>#0 184.8 dmg 47.9 heal 11.2 danger 0 s 342.5] ally heal 50.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 432.5: [338>318 rockfall* ally protect:armoring>#0 184.8 dmg 89.1 heal 20.9 danger 206.625 s 350.5] ally heal 41.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 396.2: [337>406 - support:cure ally protect:armoring>#0 184.8 dmg 0.0 heal 62.0 danger 0 s 396.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 367.9: [339>355 rockfall support:armoring dmg 130.4 heal 122.9 danger 272.75 s 305.2] ally heal 31.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.26: 8.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [339>355 spark+stalactite dmg 174.4 heal 40.8 danger 272.75 s 184.9] reason: not kept in the beam (step score 184.9; chosen: step score 397.6, chain total 460.3)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [339>355 rockfall ally protect:armoring>#0 184.8 dmg 130.4 heal 30.5 danger 272.75 s 397.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 355: SuperPippin #3 leek 272.8; danger 272.8, exposed 272.8, loss 71.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2402338, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-3,\"y\":5},\"shotCell\":{\"x\":-1,\"y\":3},\"destination\":{\"x\":-2,\"y\":5},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":4,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"armoring\",\"cost\":5,\"ally\":0}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":130.4312,\"danger\":272.75,\"score\":460.3300778796992,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":5},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-1,\"y\":3},\"mpCost\":4}}"
+   ]
+  ],
+  "368": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-1,\"y\":3},\"tp\":10,\"mp\":3,\"details\":{\"chip\":\"armoring\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "370": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":3},\"tp\":5,\"mp\":3,\"details\":{\"chip\":\"rockfall\",\"target\":3,\"tpCost\":5}}"
+   ]
+  ],
+  "373": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":3},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":-2,\"y\":5},\"mpCost\":3}}"
+   ]
+  ],
+  "374": [
+   [
+    1,
+    1,
+    "[History] T6 TP 10/10 MP 7/7 dealt 119 taken 69 passive 0 | move:4:-; armoring:1:0; rockfall:1:119; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3014193/20000000 (15.1%)"
+   ]
+  ],
+  "377": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] SuperPippin stance mixed over 5 turns (attack 2, approach 3 / flee 1, heal 0, shield 2), advance -1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:47 (5 MP), ally#0:33 (5 MP), ally#1:63 (7 MP), enemy#3:43 (5 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 47/47 cells, danger max 304.5 min 0.0, safest (-9,3), 1 armed enemies, 579 pairs, 530 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 2292, reachable 27272, threat 383288"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",6,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:protein #0 value 69.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 318: predicted 265.3, actual 206.6, error -58.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 33 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 63 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 34"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 53.5 > 0.0+v35.1 > 53.5 x0.53 (2 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 76/0 > 0/0 > 49.3/14.7"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 533464 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 877694 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2074346 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2435865 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 6517 work units, 29 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 67680, beam 1905292 (units are not ops), levels 1:1n/343922 (cand 228465, retreat 5040, support 9659, rest 100758, LoS 45) 2:6n/1195696 (cand 780858, retreat 89942, support 87489, rest 237407, LoS 170) 3:5n/358284 (cand 261427, retreat 17338, support 4363, rest 75156, LoS 4), tables 2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 186.9: [319>319 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 272.75 s 76.9] [318>318 - ally heal:cure>#1 34.0 dmg 0.0 heal 0.0 danger 206.625 s 45.3] [228>228 - dmg 0.0 heal 0.0 danger 0 s -5.7] ally heal 345.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 146.1: [319>319 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 272.75 s 76.9] [318>318 - dmg 0.0 heal 0.0 danger 206.625 s -22.7] [228>228 - dmg 0.0 heal 0.0 danger 0 s -5.7] ally heal 345.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 146.1: [319>319 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 272.75 s 76.9] [318>318 - dmg 0.0 heal 0.0 danger 206.625 s -22.7] [228>228 - support:cure dmg 0.0 heal 0.0 danger 0 s -5.7] ally heal 345.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 134.3: [319>319 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 272.75 s 76.9] [318>318 - support:cure dmg 0.0 heal 0.0 danger 206.625 s -22.7] [228>228 - dmg 0.0 heal 0.0 danger 0 s -5.7] ally heal 306.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 129.0: [318>318 - ally heal:cure>#1 34.0 dmg 0.0 heal 0.0 danger 206.625 s 39.0] [318>318 - support:helmet ally boost:protein>#1 23.0 x0.59 dmg 0.0 heal 0.0 danger 206.625 s 12.5] [228>228 - dmg 0.0 heal 0.0 danger 0 s -5.7] ally heal 344.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.13: 3.5 > 2.7 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [319>319 - dmg 0.0 heal 0.0 danger 272.75 s -35.4] progress 1.0 exposed 272.8; dropped at level 2; turn-2 shot [339>339 ice+rock dmg 113.0 heal 0.0 danger 304.5 s -729.3 lethal 0.61] healed 58.1 exposed 304.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [319>319 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 272.75 s 76.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+1 heal:cure>#1 34.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 319: SuperPippin #3 leek 272.8; danger 272.8, exposed 208.3, loss 28.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2027903, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":-6,\"y\":2},\"shotCell\":{\"x\":-4,\"y\":5},\"destination\":{\"x\":-4,\"y\":5},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"allySupports\":[{\"name\":\"protein\",\"cost\":3,\"ally\":0}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":272.75,\"score\":186.92814064672325,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":2},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":5},\"mpCost\":5}}"
+   ]
+  ],
+  "378": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-4,\"y\":5},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "380": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-4,\"y\":5},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "382": [
+   [
+    2,
+    1,
+    "[History] T6 TP 6/10 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-; helmet:1:-; protein:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je ne combats pas avec des muscles ; je combats avec des spirales cosmiques.\""
+   ]
+  ],
+  "383": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Regarde mes stries ; elles tournent jusqu'à te faire perdre l'équilibre.\""
+   ]
+  ],
+  "384": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2472989/20000000 (12.4%)"
+   ]
+  ],
+  "407": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin observed: flame_thrower"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin stance aggressive over 5 turns (attack 3, approach 3 / flee 1, heal 0, shield 1), advance 1.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] SuperPippin hit 113 with flame_thrower (effect)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 106 HP (old poison 0); SuperPippin #3 announced 264.5 share 106.0 fraction 0.266"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.54 (4/6)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:32 (5 MP), ally#1:42 (7 MP), ally#2:39 (5 MP), enemy#3:65 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 32/32 cells, danger max 378.9 min 378.9, safest (-2,3), 1 armed enemies, 359 pairs, 439 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5452, reachable 26670, threat 307905"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 42 cells, PsyKeDiLeek #2 cure 42.0 from 39 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 34"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: SuperPippin #3 42.7+v27.9 > 0.0 > 42.7 x0.44 (3 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: SuperPippin #3 0/0 > 49.3/14.7 > 114.7/14.7"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 406841 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2779268 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 7608 work units, 6 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 59571, beam 2375061 (units are not ops), levels 1:1n/2372120 (cand 656241, retreat 400973, support 194092, summon 66920, rest 1053894, LoS 816), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 709.4: [321>321 axe+axe dmg 454.0 heal 13.6 danger 378.875 s 687.8 won] next summon 21.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 709.4: [304>304 b_laser+destroyer+pebble dmg 454.0 heal 13.6 danger 378.875 s 687.8 won] next summon 21.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 575.9: [358>358 destroyer+pebble+rockfall dmg 454.0 heal 13.6 allies 267.0 (-133.5) danger 378.875 s 554.3 won] next summon 21.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 575.9: [358>358 destroyer+rockfall dmg 454.0 heal 13.6 allies 267.0 (-133.5) danger 378.875 s 554.3 won] next summon 21.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 709.4: [339>339 destroyer+destroyer dmg 454.0 heal 13.6 danger 378.875 s 687.8 won] next summon 21.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: SuperPippin #3 wisdom 125 rate 0.27: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [321>321 pebble summon:rocky_bulb@320 bulb 36.4 (3.14 x 11.6: heal 0.0, boost 0.0, pebble 6.4, decoy 5.2) dmg 111.2 heal 3.3 danger 378.875 s 59.2], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 681.0 at 0, heal:cure+heal:drip+heal:vaccine+heal:regeneration>#1 17.0 at 2, healed:vaccine+drip+cure<#1 83.2 at 0, healed:cure<#2 19.7 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [321>321 axe+axe dmg 454.0 heal 13.6 danger 378.875 s 687.8 won]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 321: SuperPippin #3 leek 378.9; danger 378.9, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2444494, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-2,\"y\":4}},\"origin\":{\"x\":-2,\"y\":3},\"shotCell\":{\"x\":-2,\"y\":3},\"destination\":{\"x\":-2,\"y\":3},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":0,\"after\":0},\"weapon\":{\"name\":\"axe\",\"cost\":6,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"axe\",\"cost\":6,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":454,\"danger\":378.875,\"score\":709.4152883579685,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-2,\"y\":3},\"tp\":14,\"mp\":5,\"details\":{\"weapon\":\"axe\",\"tpCost\":1}}"
+   ]
+  ],
+  "408": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-2,\"y\":3},\"tp\":13,\"mp\":5,\"details\":{\"weapon\":\"axe\",\"target\":3,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "417": [
+   [
+    0,
+    1,
+    "[Tactical] execution: weapon/target unavailable"
+   ],
+   [
+    0,
+    1,
+    "[History] T7 TP 7/14 MP 0/5 dealt 454 taken 106 passive 0 | equip:true:-; axe:1:454"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"La faim me rend colérique ; et j'ai faim en permanence.\""
+   ]
+  ],
+  "418": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je ne fais pas dans la finesse ; je fais dans le fracas.\""
+   ]
+  ],
+  "419": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #none (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2803494/20000000 (14.0%)"
+   ]
+  ]
+ }
+}
