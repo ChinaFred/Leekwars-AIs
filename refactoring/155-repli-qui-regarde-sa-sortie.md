@@ -10,7 +10,7 @@ depend_de: [151, 152, 153]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: en-cours
+etat: remplacée
 ---
 # 155 · Le repli regarde sa sortie : la case de repli de chaque groupe d'actions vaut aussi la perte de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef
 

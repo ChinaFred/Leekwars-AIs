@@ -1,13 +1,19 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158, 316, 317, 218 en cours ; 159 après la 158 (question 42).
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158 intégrée (`139592e`) ; 316 close ; 159 et 218 en cours ; 317 après la 218.
 
 ## Où on en est
 
 Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** (`1a77a01` : version 2 + 156, 157 ; tag
 `leek-20261204-1053`, deux comptes ; numérotation de Garden, question 33). Versions 2 et 3 jouées et analysées.
-155 en cours, mise de côté (sa mesure contredit la fiche) : travail gardé dans `refactoring/outils/patches/155-repli-sortie.patch`.
+155 remplacée par la 158 (intégrée) et la 317 ; patch `refactoring/outils/patches/155-repli-sortie.patch`.
+- **Retour de la 158 et de la 316 (4 décembre, tranché par la règle du score)** : 158 intégrée (`139592e`, banc dans le commit). Questions de
+  l'agent : 55154104 T10 (recul 58 -> 75, tour 11 plus mortel) accepté ; N = 4, plus petite valeur qui corrige 55324908 T52 ; garde par
+  parent sans les lectures de sortie gardée ; 55324915 T13 reste au coin, conforme au score (cases ouvertes à 412,8 de danger). 316 close
+  (caduque) : les casques sur soi viennent de la 150 (tours vides) et ne sont pas surévalués (3 morts évitées pour 1,55 prévues, 252
+  casques) ; gardés. Seul coût vu : la recharge (aide sur un allié notée au tour 1 seulement ; 20 casques du chef bloqués sur 124 tours de
+  recharge au banc) : fiche 318 à écrire, après la 317. La 317 part de l'état intégré quand la 218 finit (deux agents à la fois).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -449,6 +455,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+43. **Écrire maintenant la fiche des bulbes de soutien ennemis (F2 de la version 3, reprise de la 120), lancée après la version 4 ?**
+    Posée le 4 décembre, en attente.
 42. ~~Écrire la fiche « le livre joue sur une carte de danger coupée » (F1 de la version 3), avec la ligne de fin de combat sous quota ?~~
     **Réponse : « OK pr ce que tu proposes mais dans le book tient on compte du vol de vie passif ? Si pas il faut l'intégrer »** (4 décembre).
     Fiche 159 écrite, lancée après la 158 (même fichier). Vol de vie : le mien est compté (121, `stealOf` ; passif `CRITICAL_TO_HEAL`, 145),

@@ -10,7 +10,7 @@ depend_de: [146, 153, 156, 157]
 parallele_avec_precedente: oui
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: caduque
 ---
 # 316 · Casques des bulbes : la part servie d'une protection vaut pour toute entité protégée, bulbe compris, et non plus pour un poireau seulement
 

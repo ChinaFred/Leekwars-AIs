@@ -1065,3 +1065,10 @@ _apres("158", id="159", slug="carte-coupee-le-livre-joue", couloir="FSC", prio="
 _apres("217", id="218", slug="vol-de-vie-de-l-ennemi", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Vol de vie de l'ennemi : à la phase adverse simulée, l'ennemi qui me touche regagne ses dégâts × sagesse / 1000 et le soin de ses passifs",
 	par="Oui : en parallèle de la 158, de la 316 et de la 317.", dep=["121", "145", "149", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 158 et de la 316 (4 décembre)
+_fiche("158")["etat"] = "fait (intégrée, 139592e : version 2 22/440 et J9.2 10/594 tours changés, replis en coin 1 -> 0, +3 %, profondeur 3 -4,6 points)"
+_fiche("155")["etat"] = "close : repli repris par la 158 (intégrée), bulbe par la 317 ; patch 155-repli-sortie.patch"
+_fiche("316")["etat"] = "abandonnée : la mesure contredit la fiche (casques sur soi venus de la 150, 3 morts évitées pour 1,55 prévues) ; suite : recharge"
+_fiche("317")["etat"] = "à faire (part de l'état intégré : la 316 n'a changé aucun code)"
+_fiche("159")["etat"] = "en cours (lancée sur 139592e)"
+_fiche("218")["etat"] = "en cours (lancée sur 735ec87)"
