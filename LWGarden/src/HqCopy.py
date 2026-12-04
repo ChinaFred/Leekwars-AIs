@@ -125,12 +125,22 @@ def pull(export, folder, since=None, ids=None, sleep=time.sleep, log=lambda text
         raise ValueError("the HQ copy never goes into the Git archive ({0})".format(ARCHIVE_FOLDER))
     stats = {"listed": 0, "selected": 0, "copied": 0, "present": 0, "without_logs": 0, "absent": [],
              "truncated": False, "interrupted": False}
-    listing = _get(export, {"list": "1"}, sleep, log)
-    if not isinstance(listing, dict) or not isinstance(listing.get("fights"), list):
-        stats["interrupted"] = True
-        return stats
-    stats["truncated"] = bool(listing.get("truncated"))
-    entries = {FightArchive._as_int(entry.get("id")): entry for entry in listing["fights"] if isinstance(entry, dict)}
+    # Liste par pages : HQ rend `next` quand une page est pleine, à repasser en `after` (pagination de l'export, 4 décembre 2026).
+    entries = {}
+    params = {"list": "1"}
+    while True:
+        listing = _get(export, params, sleep, log)
+        if not isinstance(listing, dict) or not isinstance(listing.get("fights"), list):
+            stats["interrupted"] = True
+            return stats
+        stats["truncated"] = stats["truncated"] or bool(listing.get("truncated"))
+        for entry in listing["fights"]:
+            if isinstance(entry, dict):
+                entries[FightArchive._as_int(entry.get("id"))] = entry
+        following = listing.get("next")
+        if following in (None, "") or str(following) == params.get("after"):
+            break
+        params = {"list": "1", "after": str(following)}
     stats["listed"] = len(entries)
     if ids is not None:
         stats["absent"] = [fight_id for fight_id in ids if fight_id not in entries]

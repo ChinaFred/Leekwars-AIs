@@ -164,6 +164,22 @@ class PullTests(unittest.TestCase):
         self.assertEqual([len(c["fights"].split(",")) for c in calls[1:]], [5, 5, 2])
         self.assertEqual(stats["copied"], 12)
 
+    def test_listing_follows_next_pages(self):
+        pages = {None: {"truncated": False, "next": "21", "fights": [{"id": 20, "date": 1, "logsFarmers": [KASSBI]},
+                                                                   {"id": 21, "date": 1, "logsFarmers": [KASSBI]}]},
+                 "21": {"truncated": False, "fights": [{"id": 22, "date": 1, "logsFarmers": [KASSBI]}]}}
+        calls = []
+
+        def export(params):
+            calls.append(dict(params))
+            if params.get("list") == "1":
+                return pages[params.get("after")]
+            return {"fights": [hq_fight(int(i), [KASSBI], ["Kassbi"], {str(KASSBI): journal(KASSBI, "x")})
+                               for i in params["fights"].split(",")]}
+        stats = self.pull(export)
+        self.assertEqual(calls[:2], [{"list": "1"}, {"list": "1", "after": "21"}], "`next` is passed back as `after`")
+        self.assertEqual((stats["listed"], stats["copied"]), (3, 3))
+
     def test_the_git_archive_is_never_the_target(self):
         archive = os.path.join(os.path.dirname(__file__), "..", "Data", "fights")
         with self.assertRaises(ValueError):
