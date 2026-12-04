@@ -1058,3 +1058,10 @@ _apres("315", id="316", slug="casques-des-bulbes", couloir="EQP", prio="P1", mot
 _apres("316", id="317", slug="le-bulbe-paie-la-sortie-qu-il-ferme", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Le bulbe paie la sortie qu'il ferme : à son tour réel, une case finale qui retire une sortie à son chef coûte la perte attendue que le chef y gagne",
 	par="Non : part de la branche de la 316.", dep=["155", "316"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 42 : carte coupée (F1 de la version 3) ; vol de vie de l'ennemi
+_apres("158", id="159", slug="carte-coupee-le-livre-joue", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Carte de danger coupée : le livre joue quand même, une case non lue prend le danger le plus fort lu à la limite de la carte",
+	par="Non : part de la version intégrée après la 158.", dep=["147", "154", "156", "158"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("217", id="218", slug="vol-de-vie-de-l-ennemi", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Vol de vie de l'ennemi : à la phase adverse simulée, l'ennemi qui me touche regagne ses dégâts × sagesse / 1000 et le soin de ses passifs",
+	par="Oui : en parallèle de la 158, de la 316 et de la 317.", dep=["121", "145", "149", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
