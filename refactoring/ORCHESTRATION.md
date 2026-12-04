@@ -429,6 +429,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+39. **Délégation de l'éleveur (4 décembre)** : « Combien de temps ? deploie quand fini ». Appliqué comme la question 37 : chaque fiche (155, 156, 157) intégrée seulement si son banc est bon (tests verts, indicateurs en progrès, coût sous la garde) ; un seul déploiement,
+    la « version 3 », avec les fiches retenues.
 38. ~~Écrire et lancer les fiches F1 (fin du combat au tour 64) et F2 (trop d'ennemis : le livre garde les 4 plus dangereux), avec la 155 (repli qui regarde sa sortie), banc présenté avant une version 3 ? F3 (relance des boucliers) et l'effet de bord des
     casques de bulbe ensuite.~~ **Réponse : « Oui vas-y »** (4 décembre) : fiches 156 (fin au tour 64) et 157 (trop d'ennemis) écrites,
     lancées avec la 155 sur la version 2 (`26adf15`), banc présenté avant une version 3.
