@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026, nuit : version 2 déployée (315, 153, 152) sous la délégation de la question 37.
+Dernière mise à jour : 4 décembre 2026 : version 2 jouée (38 combats) et analysée ; question 38 posée.
 
 ## Où on en est
 
@@ -115,6 +115,22 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
+
+## Analyse des combats de la version 2 (4 décembre, agent `stratege`)
+
+38 combats (`4dde5ee`), 58 % de victoires. Écart corrigé par le talent (Elo) : +0,08 par combat (37) ; sans Torseur +0,144 (33), comme J9.2
+(+0,146, 93). Torseur : 0 point pour 1,62 attendus (4 défaites, 13 % de chance par hasard). Verdict : la version 2 reste en ligne. Mesuré :
+libération 7 lancers (0 avant), +219 PV réels pour 35 PT ; coups absorbés par Radio 53 % -> 51 % (26 % sous libération) ; motivation de Kassbi
+à un allié 10 -> 0 ; `Cannot read property` 7 -> 0 ; Poireautecteur en duo au plafond d'opérations 49/173 -> 8/112 ; replis en coin 14/418 ->
+3/166 ; casques de bulbe sur eux-mêmes 56 -> 179 (93 % sans coup : effet de bord de la 153, la part de garde ne vaut que sur un poireau).
+- **F1** : le livre ignore la fin au tour 64 (`Fight.MAX_TURNS` lu seulement pour le journal, vérifié) : nul 55352226 (Bulbiwan fini à 7 PV,
+  Kassbi à 0 PT sur 12 en T62) ; engagement perdu 55352272 T56. Alternative : horizon borné au tour 64, feuille notée sur l'issue (victoire,
+  nul, mort) avec les poids existants ; ensuite, crédit des dégâts × chance de finir l'ennemi dans les tours restants (à mesurer).
+- **F2** : une fausse suspicion (`EnemyMemory.suspect`, tout bulbe à portée) porte les cibles à 6 > 4 (`BookPlanner.planBeam` rend null,
+  vérifié) : plan B 10 tours, 55352224 (482 PV mis sur des bulbes). Alternative : garder les 4 ennemis les plus dangereux comme cibles, les
+  autres en danger ; suspicion réservée à l'ennemi dont l'item observé explique la perte (`isCompatible`).
+- **F3** : la libération crédite au tour suivant des boucliers que Radio remet à chaque tour (3 coups à 0 dans 55352219). Alternative :
+  crédit des tours k ≥ 1 × fréquence de relance apprise par ennemi.
 
 ## Bilan de tout ce qui est ouvert (3 décembre, question 35 ; trois agents en lecture seule)
 
@@ -413,6 +429,8 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+38. **Posée (4 décembre)** : écrire et lancer les fiches F1 (fin du combat au tour 64) et F2 (trop d'ennemis : le livre garde les 4 plus dangereux), avec la 155 (repli qui regarde sa sortie), banc présenté avant une version 3 ? F3 (relance des boucliers) et l'effet de bord des
+    casques de bulbe ensuite.
 37. **Délégation de l'éleveur (4 décembre, nuit)** : « OK je jouerai demain prends les bonnes décisions et déploie ». Appliqué ainsi : 151,
   152 et 153 en parallèle ; chaque fiche intégrée seulement si son banc est bon (tests de non-régression verts, indicateurs mesurés en
   progrès, coût sous la garde) ; un seul déploiement (« version 2 ») avec la 315 et les fiches retenues, avant ses combats du 4 décembre.
