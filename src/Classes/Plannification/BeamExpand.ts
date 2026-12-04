@@ -1,21 +1,21 @@
 // @version:5.8
-// file version: 20
+// file version: 21
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
-import { isAllySummon } from "../../Team/TeamRoles.js"
 import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, careStatsOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
+	blowOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
 	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
-import { NO_BOOST, allyAidsOf, boostVariants, guardValueOf, prepareVariants } from "./BeamVariants.js"
+import { boostVariants, prepareVariants } from "./BeamVariants.js"
+import { allyOptionsOf } from "./BeamAllyAids.js"
 import { type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
@@ -35,8 +35,8 @@ const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0,
  * boost) dont la table donne un tir, et un sans tir par (case, variante) contre l'ennemi le plus proche. La table est lue une fois
  * par (variante, cible, classe de case : distance, ligne de vue, forme), au premier besoin, pas une fois par case. Un tir qui achève sa
  * cible sans gagner (`ClassRead.finishes`) ajoute un candidat « achever puis entamer » par autre ennemi touché (`followOf`, mémoïsé
- * par classe de case des deux ennemis), en concurrence avec le tir ordinaire : le score tranche. Pas de suite avec un soutien d'allié
- * (tour 1). Aucun ennemi achevable : aucune lecture de plus.
+ * par classe de case des deux ennemis), en concurrence avec le tir ordinaire : le score tranche. Pas de suite avec un soutien d'allié.
+ * Aucun ennemi achevable : aucune lecture de plus.
  *
  * Sans `keep`, ou au tour joué avec `env.everyCandidate` (tests, diagnostic complet) : chaque candidat est construit en étape dès sa lecture.
  *
@@ -268,16 +268,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Suites (« achever puis entamer ») et relecture à PT réduits (`BeamFollow.ts`).
 	const { followOf, reread } = followReaders(env, state, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
 		geometry, shotGroups, newGroup, orderTarget)
-	// Tour 1 : soutiens d'allié possibles (`allyAidsOf` : puce de soin pur prête × poireau allié blessé ; puce de boost prête × poireau
-	// allié, valeur > 0 ; puce de protection prête × allié, poireau ou bulbe, valeur > 0 aux statistiques du tour réel, fiche 146), essayés à
-	// chaque case candidate d'où la puce atteint l'allié ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le score
-	// tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`, `AllyGuard.ts`).
-	const aidTargets = env.aidTargets ?? env.allies
-	const rootStats = k === 0 && aidTargets !== undefined && aidTargets.some((ally) => ally.guard !== undefined) ? careStatsOf(env, state, NO_BOOST) : null
-	const allyOptions: AllyAid[] = k === 0 && aidTargets !== undefined && aidTargets.length > 0
-		? allyAidsOf(env.catalog, aidTargets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
-			() => true, rootStats === null ? undefined : (chip, reach, ally) => guardValueOf(env, state.enemies, chip, reach.guard, reach.relaunch, ally, rootStats))
-		: []
+	// Soutiens d'allié du tour (`allyOptionsOf`, au tour joué et aux tours simulés, fiche 318 : puce de soin pur prête × allié blessé ; boost prêt ×
+	// allié, valeur > 0 ; protection prête × allié, poireau ou bulbe, valeur > 0, fiche 146), essayés à chaque case candidate d'où la puce atteint
+	// l'allié ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un
+	// bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`, `AllyGuard.ts`).
+	const allyOptions = allyOptionsOf(env, state, k)
 	const allyGroups = new Map<string, Group>()
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
 		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })
@@ -307,7 +302,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const direct: Pending[] = []
 	let arrival = 0
 	// Candidat noté par son étape (combo qui agit sur moi, `hurtsMe` : dégâts sûrs et vulnérabilité sur moi, que la notation par la case ne
-	// lit pas ; tour joué : soutien d'allié) : même rang que les autres, l'étape est gardée pour le raffinement.
+	// lit pas ; soutien d'allié) : même rang que les autres, l'étape est gardée pour le raffinement.
 	const noteBuilt = (step: TurnStep, read: ClassRead, group: Group, entry: ZoneCell, enemyIdx: number, nearest: number, progress: number, danger: number): void => {
 		probe.score = step.score; probe.danger = step.danger; probe.tpUsed = step.tpUsed; probe.beforeMp = entry.cost; probe.seq = arrival
 		const leads = group.best === null || betterStep(probe, group.best) < 0

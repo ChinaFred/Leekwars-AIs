@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
+import { posedShields } from "./AllyGuard.js"
 import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
@@ -316,12 +317,7 @@ function guardedBulb(env: BeamEnv, state: SimState, step: TurnStep, bulb: SimBul
 	const aid = step.allyAid
 	if (aid === null || aid.kind !== "protect" || aid.ally.entity.id !== bulb.id) return bulb
 	const care = careAt(aid.care, careStatsOf(env, state, step.plan.variant))
-	const id = aid.chip.id
-	const kept = bulb.shields ?? []
-	const posed = kept.some((shield) => shield.item === id && shield.turns > 0)
-	const shields = care.turns > 0 && (care.absolute !== 0 || care.relative !== 0) && !(aid.guard!.locked && posed)
-		? [...(posed && !aid.guard!.stacks ? kept.filter((shield) => shield.item !== id) : kept), { absolute: care.absolute, relative: care.relative, turns: care.turns, item: id }]
-		: kept
+	const shields = posedShields(bulb.shields ?? [], care, aid.chip.id, aid.guard!.stacks, aid.guard!.locked)
 	return { ...bulb, life: bulb.life + care.vitality, ...(shields.length === 0 ? {} : { shields }) }
 }
 
