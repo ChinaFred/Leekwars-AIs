@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Sortie du chef (317) : la case finale d'un bulbe paie la sortie qu'elle ferme à son chef, au prix d'un allié protégé ; J9-v2 rejoué : cases qui ferment 78 → 10, casques 856 → 855.
 - 2026-12-04 — Vol de vie ennemi (218) : à sa phase simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin de ses critiques ; a priori du soin 0,6 → 0,55.
 - 2026-12-04 — Repli à deux candidats (158) : chaque groupe garde sa case de repli et gagne sa case de meilleure sortie, le score tranche ; 55324908 T52 : coin 0 → 229 ; v2 : 22 tours sur 440.
 - 2026-12-04 — Coupure (158) : coupé au regroupement de ses candidats, le tour 1 garde ses retenus (avant : aucun plan, le repli gelé jouait).
@@ -112,8 +113,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Observation : PT, PM et force d'un ennemi lus à leur total courant moins ses boosts qui expirent, plus au maximum vu ; danger moins surestimé (8,8 % des tours rejoués changent).
 - 2026-11-30 — Livre : cycle de la protéine d'un bulbe ≥ sa durée (recharge négative ou inconnue : une par horizon) ; Équipe : tour du chef clos (PV, historique, paroles) avant ses ordres.
 - 2026-11-30 — Livre : boost d'un allié = ses dégâts prévus (sinon contact × 0,33) sur sa durée, × survie d'un bulbe lanceur ; bulbe invoqué plafonné aux PV ennemis restants (hors soin).
-- 2026-11-30 — Bulbes : plafond de la carte de danger d'un bulbe relatif à son compteur d'entrée (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %) ; un bulbe entré tard garde sa carte et son livre.
-- 2026-11-30 — Bulbes : un bulbe qui exécute le plan du chef ne calcule plus sa zone ni sa carte de danger ; décisions inchangées, compteur plus bas pour les bulbes suivants de la manche.
+- 2026-11-30 — Bulbes : plafond de carte relatif au compteur d'entrée (0,60 à 0, 0,82 à 60 %, 0,95 à 95 %) ; un bulbe qui exécute le plan du chef ne calcule ni zone ni carte ; décisions inchangées.
 - 2026-11-30 — Équipe : le soutien d'allié prévu par le chef n'est plus le seul permis au livre d'un bulbe ; il soigne ou booste qui le score désigne, sur les PV réels.
 - 2026-11-30 — Équipe : chef élu parmi les poireaux de notre éleveur ; réserve, plans, ordres et profils limités aux nôtres (`farmerID`, invocateur pour un bulbe).
 - 2026-11-30 — Équipe : le chef ne calcule plus de plan pour un poireau allié (chacun cherche le sien sur l'état réel) ; sans bulbe, plus de réserve : sa recherche garde 95 %.

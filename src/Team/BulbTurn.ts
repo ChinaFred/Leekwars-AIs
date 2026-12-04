@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 23
-import { enemyModelOptions, observeForBulb, teamTargetRule } from "../Brain/TurnObservation.js"
+// file version: 24
+import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
@@ -11,6 +11,7 @@ import { bulbThreatMapFraction } from "../Toolbox/Budgets.js"
 import { guarded, logBulbOperations, readOperations } from "../Toolbox/Debug.js"
 import { log, LOG_CONTEXT, setBulbTurnLogging } from "../Toolbox/Logger.js"
 import { designatedOf, followerOrder } from "./BulbObjectives.js"
+import { openChiefExit, withChiefExit } from "./ChiefExit.js"
 import { electLeader, isAllySummon, teamMembers } from "./TeamRoles.js"
 
 const FILE = "src/Team/BulbTurn.ts"
@@ -27,13 +28,15 @@ const FILE = "src/Team/BulbTurn.ts"
  * `LeekProfile.orderFactor` fois son poids ce tour et, soin ou boost, la marche vise la zone d'où sa puce atteint l'allié. La cible désignée
  * ne filtre plus les cibles du livre (fiche 302) : elle ne pèse que par l'objectif. Sans objectif, le profil seul. Sa case finale paie la
  * perte attendue de ses entités amies sous les coups de zone ennemis qui le visent (`BookOptions.collateral`, fiche 308 : écart aux amis tiré
- * de la zone des items ennemis). Exécution par `executeTacticalPlan`. Sans plan du
- * livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et n'invoque pas. Son compteur ne repart pas de zéro
+ * de la zone des items ennemis) et la sortie qu'elle fermerait à son invocateur (fiche 317, `ChiefExit.ts` : hausse de sa perte attendue à son
+ * prochain tour, lue sur sa carte du tour, au prix des PV d'un allié protégé ; ligne `[Bulb] exit` quand la case finale jouée en ferme une).
+ * Exécution par `executeTacticalPlan`. Sans plan du livre : plan B (`planAct`). Le bulbe n'est jamais chef, ne publie pas d'ordre et
+ * n'invoque pas. Son compteur ne repart pas de zéro
  * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
  * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels. Garde de
  * temps (fiche 147) : son exécution a sa propre échéance de 5 s ; carte et livre s'arrêtent à son entrée plus la garde (`openTurnGuard`).
- * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops`
- * et les erreurs.
+ * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] exit`,
+ * `[Bulb] … ops` et les erreurs.
  */
 export function playBulbTurn(profile: LeekProfile): void {
 	setBulbTurnLogging(true)
@@ -58,11 +61,22 @@ export function playBulbTurn(profile: LeekProfile): void {
 			const threat = context.threat
 			const dangerOf = threat === null ? undefined : (cell: Cell) => mapGuardDanger(threat, cell)
 			const order = guarded(FILE, "followerOrder", () => followerOrder(me, designated, allies, profile, dangerOf)) ?? undefined
-			const plan = guarded(FILE, "planWithBook", () => planWithBook(me, context, profile, {
+			// Sortie de mon invocateur (fiche 317) : sa carte de ce tour puis la mienne, à la fraction apprise des ennemis selon les poireaux vivants
+			// de mon camp.
+			const chief = me.summoner ?? null
+			const exit = chief === null ? null : guarded(FILE, "openChiefExit", () => {
+				const leeks = teamLeeks(chief, allies)
+				return openChiefExit(me, chief, enemyMemory.getThreatMap(), threat, (id) => enemyMemory.lossFraction(id, leeks))
+			}) ?? null
+			const plan = guarded(FILE, "planWithBook", () => withChiefExit(exit, () => planWithBook(me, context, profile, {
 				...enemyModelOptions(), allies, collateral: true, ...(order === undefined ? {} : { order })
-			}))
+			})))
 			if (plan !== null) executeTacticalPlan(me, plan)
 			else planAct(me, profile, context)
+			if (exit !== null) {
+				const line = guarded(FILE, "chiefExitLine", () => exit.line(me.cell)) ?? null
+				if (line !== null) log(line, LOG_CONTEXT.PLANNING, { essential: true })
+			}
 		})
 	} finally {
 		logBulbOperations(entry)

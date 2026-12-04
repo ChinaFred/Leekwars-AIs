@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
+import type { ThreatCell } from "../Context/ThreatTypes.js"
 import type { ShieldBuff } from "./BookCatalog.js"
 import { BULB_DEATH, type BookObjective, type LifeValue, type TurnOutcome, deathChance, deathCost } from "./BookObjective.js"
 import { BULB_SURVIVAL } from "./BookSummonValue.js"
@@ -115,8 +116,8 @@ export function guardDangerOf(
 }
 
 /**
- * Danger de la case `cell` sur la carte `threat` (fiche 146, objectif d'un suiveur) : sa case connue la plus proche, fraction apprise des ennemis
- * (`rateOf`) pondérée par leur part, comme celle du livre (`BookPlanner.ts`, `rateOfEntry`) ; null si la carte est vide.
+ * Danger de la case `cell` sur la carte `threat` (fiche 146, objectif d'un suiveur) : sa case connue la plus proche, lue par `entryGuardDanger` ;
+ * null si la carte est vide.
  */
 export function mapGuardDanger(threat: ThreatMap, cell: Cell, rateOf?: (enemyId: number) => number): GuardDanger | null {
 	let entry = threat.entryAt(cell)
@@ -129,7 +130,14 @@ export function mapGuardDanger(threat: ThreatMap, cell: Cell, rateOf?: (enemyId:
 			if (distance < best) { best = distance; entry = known }
 		}
 	}
-	if (entry === null) return null
+	return entry === null ? null : entryGuardDanger(entry, rateOf)
+}
+
+/**
+ * Danger d'une case connue de la carte (`entry`) : parts des ennemis, fraction apprise des ennemis (`rateOf`) pondérée par leur part, comme celle
+ * du livre (`BookPlanner.ts`, `rateOfEntry`) ; sans `rateOf`, celle de l'objectif. Lu aussi par la sortie du chef (fiche 317, `ChiefExit.ts`).
+ */
+export function entryGuardDanger(entry: ThreatCell, rateOf?: (enemyId: number) => number): GuardDanger {
 	let total = 0
 	let weighted = 0
 	if (rateOf !== undefined) for (const part of entry.breakdown) { total += part.damage; weighted += part.damage * rateOf(part.enemyId) }

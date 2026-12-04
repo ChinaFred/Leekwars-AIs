@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 33
+// file version: 34
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -182,8 +182,11 @@ function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 	})
 }
 
-/** Poireaux vivants de mon camp, moi compris (invocations exclues) : l'ennemi partage ses tirs entre eux (`lossFraction`, fiche 116). */
-export function teamLeeks(me: Me, allies: readonly Entity[]): number {
+/**
+ * Poireaux vivants du camp de `me`, lui compris (invocations exclues) : l'ennemi partage ses tirs entre eux (`lossFraction`, fiche 116). `me` :
+ * mon poireau, ou l'invocateur d'un bulbe (sortie du chef, fiche 317).
+ */
+export function teamLeeks(me: Pick<Entity, "id">, allies: readonly Entity[]): number {
 	let leeks = 1
 	for (const ally of allies) if (ally.id !== me.id && ally.life > 0 && !isAllySummon(ally)) leeks++
 	return leeks
