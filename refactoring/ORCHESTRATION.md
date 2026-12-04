@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; version 4 intégrée (`2e088d5` : version 3 + 158, 218, 159, 317), banc à présenter ; 316 close ; 160 en cours ; 318 après la 160.
+Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; 160 en cours ; 318 après la 160 ; 319 (niveaux de profil pour HQ) après la mesure TypeScript contre LeekScript.
 
 ## Où on en est
 
