@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; 160 en cours ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 161 (temps réel du tour : l'éleveur reste en TypeScript) après la 160, puis 318.
+Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; 160 intégrée (`77462ca`, non déployée) ; 161 en cours ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
 
 ## Où on en est
 
@@ -29,6 +29,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** 
   poids allyHeal plein, sans la part servie du casque (la perte de sortie est déjà une perte attendue ; au rejeu, le chef perd en vrai 115 PV
   après une fermeture contre 26,7, soit plus que les +47 prévus) ; queue de coût (+500 000 opérations au pire, reste d'au moins 1,5 M à
   chaque ouverture) acceptée, fiche de performance seulement si `COUPURE [sortie du chef]` sort en combat.
+- **Retour de la 160 (4 décembre)** : intégrée (`77462ca`, banc dans le commit ; non déployée). Questions de l'agent, tranchées par la
+  règle du score : tests de la 157 (55352224 T24 : frappe sur le bulbe de soutien #3, enchaînement 114,8 contre 88,9) et de la 159 (au moins
+  un tour de bulbe rejoué) réécrits, intention gardée ; groupe de diversité des étapes sur un bulbe de soutien gardé (diversité du faisceau,
+  pas un seuil : même solution que la 152) ; valeur de mort d'un bulbe en unité du score pour ordonner le plafond : pas maintenant (6 tours
+  sur 1 020 au-delà de 4 cibles). Ouvert (question à l'éleveur) : bulbes qui ne font que soigner, soins par tour et poisons d'un bulbe
+  (mesuré : 26,2 % des soins reçus par les poireaux ennemis viennent de leurs bulbes, 93 combats). Coût : tours à bulbe de soutien +23,6 %.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
