@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 100
+// file version: 101
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -39,7 +39,8 @@ import { debuffAt, weakeningOf, weakens } from "./BeamShackle.js"
 import { type BookObjective, type OrderKind, objectiveOf } from "./BookObjective.js"
 import type { StandoffTracker } from "./BookStandoff.js"
 import { hasExecutionRoom } from "./ExecutionBudget.js"
-import { TACTICAL_LIMITS, type TacticalContext, type TacticalPlan } from "./TacticalTypes.js"
+import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
+import { bookStateTargets } from "./BookTargetCap.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
 import { checkForecast, dangerByEnemy, describe, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
@@ -166,23 +167,20 @@ export interface BeamRun {
 	readonly partsAt: (cell: Cell) => readonly EnemyPart[]
 	/** Objectif de la recherche (perte attendue de la case finale retenue : journal). */
 	readonly objective: BookObjective
+	/** Ennemis de l'état : les cibles, sous le plafond (fiche 157, `capTargets`). */
+	readonly targets: Entity[]
 }
 
 /** Faisceau du tour, ou null (données absentes ou périmées, budget épuisé d'entrée, aucun ennemi). */
 export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile, options: BookOptions = {}): BeamRun | null {
 	const { reachable, threat } = context
-	const { living, eligible: enemies } = bookTargets(context)
-	if (enemies.length < living.length) {
-		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !enemies.includes(enemy))
+	const { living, eligible } = bookTargets(context)
+	if (eligible.length < living.length) {
+		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
-	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Ennemis visés au tour
-	// réel : tous ceux de l'état.
-	if (enemies.length > TACTICAL_LIMITS.enemies) {
-		logSearchCut("livre", `enemies bound (${enemies.length} > ${TACTICAL_LIMITS.enemies})`, `${cutOperations()} repli=plan conjoint puis plan B`)
-		return null
-	}
-	if (enemies.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
+	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
+	if (eligible.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
 		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
 			`${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
@@ -193,7 +191,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] no beam: ${cause}`, LOG_CONTEXT.PLANNING)
 		return null
 	}
-	if (enemies.length === 0) return refuse("no enemy to target")
+	if (eligible.length === 0) return refuse("no enemy to target")
 	if (!reachable) return refuse("reachable zone missing")
 	if (!threat) return refuse("threat map missing")
 	if (!reachable.isUpToDate(me.id, me.cell, me.mp, Fight.turn)) return refuse("reachable zone out of date (start cell, MP or turn changed)")
@@ -201,6 +199,9 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (threat.turn !== Fight.turn) return refuse("threat map of another turn")
 	if (threat.candidateCells !== reachable.size) return refuse(`threat map cells (${threat.candidateCells}) differ from the reachable zone (${reachable.size})`)
 	if (!hasExecutionRoom()) return refuse("no room left to execute the plan")
+	// Fiche 157 : ennemis de l'état, les cibles sous le plafond (`BookTargetCap.ts`) ; null : ligne rouge `enemies bound`, le livre ne peut pas jouer.
+	const enemies = bookStateTargets(eligible, me, threat)
+	if (enemies === null) return null
 
 	const order = options.order
 	const objective = options.objective ?? objectiveOf(profile.weights, undefined, undefined, order === undefined ? undefined : { kind: order.kind, factor: order.factor })
@@ -687,7 +688,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	if (scout !== undefined) log(() => scoutLine(scout, result.beam, catalog.book.items), LOG_CONTEXT.PLANNING)
 	return {
 		result, catalog, work: budget.work, trace, ops: { prepare: opsPrepared - opsStart, beam: budget.ops() - opsPrepared }, budgetFraction: budget.fraction,
-		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective
+		aimCell: aimer.cellOf, partsAt: (cell) => partsOf(nearestKnown(cell)), objective, targets: enemies
 	}
 }
 
@@ -705,7 +706,8 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 	if (run === null || run.result.best === null) return null
 	const { catalog } = run
 	const result = run.result
-	const { living, eligible: enemies } = bookTargets(context)
+	const { living } = bookTargets(context)
+	const enemies = run.targets
 	// Le faisceau est classé du meilleur au moins bon : un plan laser écarté (`laserChecked`) cède au plan SUIVANT du faisceau, pas à un
 	// autre planificateur. Les nœuds d'un même premier tour donnent le même plan : jugé une fois.
 	const refused = new Set<string>()
