@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
+Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; 318 intégrée (`38834d2`, non déployée) ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
 
 ## Où on en est
 
@@ -40,6 +40,10 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** 
   presque gratuits dans Node, donc aucun gain de temps par opération mesurable et garde laissée à 4 M. c2 (vie max lue une fois par
   recherche, -0,6 % d'opérations au poireau) abandonné : gain de temps non constant, et il aurait fallu réécrire le compteur d'étapes
   de book-beam-equivalence. Relever la garde demanderait de chronométrer des combats de test.
+- **Retour de la 318 (4 décembre)** : intégrée (`38834d2`, non déployée). Questions de l'agent : coût des bulbes +12,7 % accepté sans
+  garde à part (la garde de temps coupe en clair, comme pour la 160) ; ligne `[Book] later aids` gardée essentielle au tour d'un bulbe le
+  temps de vérifier en combat que le casque reporté est bien posé au tour suivant, puis à réduire. Ouvert : `guardCredit` évalue les deux
+  phases d'une protection au danger du tour de lancer (report du casque du chef au tour suivant) : fiche à écrire si l'éleveur l'accepte.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|

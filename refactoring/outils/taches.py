@@ -1103,3 +1103,5 @@ _fiche("161")["etat"] = "en cours (lancée sur l'état intégré après la 160)"
 # ---------------------------------------------------------------- Retour de la 161 (4 décembre)
 _fiche("161")["etat"] = "fait (intégrée, 9d48101 : opérations -2,1 % au poireau, -9 % aux bulbes, 0 tour changé ; temps Node inchangé, garde laissée à 4 M ; c2, vie max lue une fois, abandonné)"
 _fiche("318")["etat"] = "à faire (part de 9d48101)"
+# ---------------------------------------------------------------- Retour de la 318 (4 décembre)
+_fiche("318")["etat"] = "fait (intégrée, 38834d2 : bulbes v3 76/882 tours changés, casques sur soi 10,1 -> 6,8 % ; poireaux v3 0/286 ; bulbes +12,7 % d'opérations ; reste : guardCredit lit le danger du tour de lancer pour ses deux phases)"
