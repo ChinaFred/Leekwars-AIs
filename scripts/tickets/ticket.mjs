@@ -6,9 +6,10 @@ import { join } from "node:path"
  * relecture humaine, puis déployé (workflow « Ticket automatique », `traiter.mjs`). Deux types seulement :
  *
  *   { "type": "profil", "fichier": "src/Main/Kassbi_Book.ts", "poids": { "progress": "PROGRESS.presse" }, "avant": { "progress": "PROGRESS.normal" } }
+ *   { "type": "repliques", "fichier": "src/Toolbox/Speeches.ts", "tableau": "SPEECH_ALCOLEEK_LIFE", "lignes": ["…"], "avant": ["…"] }
  *   { "type": "repliques", "fichier": "src/Toolbox/Speeches.ts", "tableau": "SPEECH_ALCOLEEK_LIFE", "ajouter": ["…"], "retirer": ["…"] }
  *
- * `avant` est facultatif : s'il ne correspond plus au fichier, le ticket est refusé (le profil a changé depuis la demande). Tout autre
+ * `avant` est facultatif : s'il ne correspond plus au fichier, le ticket est refusé (profil ou tableau changé depuis la demande). Tout autre
  * changement passe par une proposition de traitement validée par l'éleveur (CLAUDE.md, « Tickets »). Ce module ne fait qu'écrire les
  * fichiers et le message du commit ; il refuse (exception `TicketError`) tout ce qui sort du contrat.
  */
@@ -116,7 +117,16 @@ function itemsOf(arrayBody, name) {
 	return items
 }
 
-/** Répliques : ajoute en fin de tableau et retire (texte exact) des lignes d'un tableau exporté de `Speeches.ts`. */
+function checkLine(text) {
+	if (typeof text !== "string" || text.trim() === "" || /[\r\n]/.test(text)) throw new TicketError(`réplique vide ou sur plusieurs lignes : ${JSON.stringify(text)}`)
+	if (text.length > MAX_LINE_LENGTH) throw new TicketError(`réplique de plus de ${MAX_LINE_LENGTH} caractères : ${text}`)
+}
+
+/**
+ * Répliques d'un tableau exporté de `Speeches.ts` (une réplique par ligne) : soit le tableau final (`lignes`, avec `avant` facultatif, le
+ * tableau lu au moment de la demande : refusé s'il a changé depuis), soit des lignes à `ajouter` en fin de tableau et à `retirer` (texte
+ * exact). Rend { files } vide si le tableau est déjà celui demandé.
+ */
 export function applySpeech(root, change) {
 	const file = change.fichier
 	let source = readTarget(root, file, /^src\/Toolbox\/Speeches\.ts$/, "des répliques")
@@ -124,30 +134,46 @@ export function applySpeech(root, change) {
 	if (typeof name !== "string" || !/^SPEECH_[A-Z_]+$/.test(name)) throw new TicketError(`tableau attendu SPEECH_…, reçu ${name}`)
 	const array = new RegExp(`(export const ${name} = \\[\\n)([\\s\\S]*?)(\\n\\];?)`).exec(source)
 	if (array === null) throw new TicketError(`${file} : tableau ${name} introuvable (un tableau d'une ligne par réplique)`)
-	const add = change.ajouter ?? []
-	const remove = change.retirer ?? []
-	if (!Array.isArray(add) || !Array.isArray(remove) || add.length + remove.length === 0) {
-		throw new TicketError("« ajouter » et/ou « retirer » attendus : listes de répliques")
-	}
 	const raw = itemsOf(array[2], name)
 	const indent = /^(\s*)"/.exec(array[2].split("\n").find((line) => line.trim() !== "") ?? "  ")?.[1] ?? "  "
-	const kept = raw.map((literal) => ({ literal, text: JSON.parse(literal) }))
-	for (const text of remove) {
-		const at = kept.findIndex((item) => item.text === text)
-		if (at < 0) throw new TicketError(`${name} : réplique à retirer absente : ${text}`)
-		kept.splice(at, 1)
+	const current = raw.map((literal) => ({ literal, text: JSON.parse(literal) }))
+	const texts = current.map((item) => item.text)
+	let wanted
+	if (change.lignes !== undefined) {
+		if (change.ajouter !== undefined || change.retirer !== undefined) throw new TicketError("« lignes » (tableau final) ou « ajouter » / « retirer », pas les deux")
+		if (!Array.isArray(change.lignes)) throw new TicketError("« lignes » attendu : le tableau final des répliques")
+		if (change.avant !== undefined && JSON.stringify(change.avant) !== JSON.stringify(texts)) {
+			throw new TicketError(`${name} : le tableau a changé depuis la demande (« avant » ne correspond plus au fichier)`)
+		}
+		wanted = change.lignes
+	} else {
+		const add = change.ajouter ?? []
+		const remove = change.retirer ?? []
+		if (!Array.isArray(add) || !Array.isArray(remove) || add.length + remove.length === 0) {
+			throw new TicketError("« lignes » (tableau final), ou « ajouter » et/ou « retirer » attendus : listes de répliques")
+		}
+		wanted = [...texts]
+		for (const text of remove) {
+			const at = wanted.indexOf(text)
+			if (at < 0) throw new TicketError(`${name} : réplique à retirer absente : ${text}`)
+			wanted.splice(at, 1)
+		}
+		for (const text of add) {
+			if (wanted.includes(text)) throw new TicketError(`${name} : réplique déjà présente : ${text}`)
+			wanted.push(text)
+		}
 	}
-	for (const text of add) {
-		if (typeof text !== "string" || text.trim() === "" || /[\r\n]/.test(text)) throw new TicketError(`réplique vide ou sur plusieurs lignes : ${JSON.stringify(text)}`)
-		if (text.length > MAX_LINE_LENGTH) throw new TicketError(`réplique de plus de ${MAX_LINE_LENGTH} caractères : ${text}`)
-		if (kept.some((item) => item.text === text)) throw new TicketError(`${name} : réplique déjà présente : ${text}`)
-		kept.push({ literal: JSON.stringify(text), text })
-	}
-	if (kept.length === 0) throw new TicketError(`${name} : le tableau serait vide`)
-	const body = kept.map((item, i) => `${indent}${item.literal}${i < kept.length - 1 ? "," : ""}`).join("\n")
+	wanted.forEach(checkLine)
+	if (new Set(wanted).size !== wanted.length) throw new TicketError(`${name} : réplique en double`)
+	if (wanted.length === 0) throw new TicketError(`${name} : le tableau serait vide`)
+	const added = wanted.filter((text) => !texts.includes(text)).length
+	const removed = texts.filter((text) => !wanted.includes(text)).length
+	if (JSON.stringify(wanted) === JSON.stringify(texts)) return { files: [], name, added, removed, before: texts.length, after: wanted.length }
+	const literalOf = (text) => current.find((item) => item.text === text)?.literal ?? JSON.stringify(text)
+	const body = wanted.map((text, i) => `${indent}${literalOf(text)}${i < wanted.length - 1 ? "," : ""}`).join("\n")
 	source = bumpFileVersion(source.replace(array[0], `${array[1]}${body}${array[3]}`), file)
 	writeFileSync(join(root, file), source)
-	return { files: [file], name, added: add.length, removed: remove.length, before: raw.length, after: kept.length }
+	return { files: [file], name, added, removed, before: texts.length, after: wanted.length }
 }
 
 function fit(subject, fallback) {
@@ -179,13 +205,14 @@ export function applyTicket(root, issue) {
 	}
 	if (change.type === "repliques") {
 		const result = applySpeech(root, change)
-		const counts = [result.added > 0 ? `+${result.added}` : "", result.removed > 0 ? `-${result.removed}` : ""].filter(Boolean).join(" ")
+		if (result.files.length === 0) return { files: [], message: "", summary: `répliques ${result.name} : déjà en place` }
+		const counts = [result.added > 0 ? `+${result.added}` : "", result.removed > 0 ? `-${result.removed}` : ""].filter(Boolean).join(" ") || "ordre"
 		const summary = `répliques ${result.name} : ${counts} (${result.before} -> ${result.after} lignes)`
 		const message = [
 			fit(`feat(repliques): ${result.name}, ${counts} (${ref})`, `feat(repliques): ${counts} répliques (${ref})`),
 			"",
 			source,
-			`Version: Répliques ${result.name} : ${counts} lignes (${result.after} au total).`,
+			`Version: Répliques ${result.name} : ${counts === "ordre" ? "ordre changé" : `${counts} lignes`} (${result.after} au total).`,
 			"Stratégie: aucun changement de comportement (répliques seulement).",
 			tests
 		].join("\n")

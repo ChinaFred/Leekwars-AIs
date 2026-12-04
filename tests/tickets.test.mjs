@@ -121,3 +121,21 @@ test("tickets: a speech ticket appends and removes exact lines, escapes quotes, 
 	assert.equal(read(root, file), after)
 	writeFileSync(join(root, file), before)
 })
+
+test("tickets: a speech ticket may give the final array (HQ's editor): reordered, added and removed lines; refused if the array changed since", () => {
+	const root = sandbox()
+	const file = "src/Toolbox/Speeches.ts"
+	const lines = speechesOf(read(root, file), "SPEECH_PSYKEDELEEK_LIFE")
+	const base = { type: "repliques", fichier: file, tableau: "SPEECH_PSYKEDELEEK_LIFE" }
+	const final = [lines[2], lines[0], ...lines.slice(3), "Nouvelle ligne."]
+	assert.throws(() => applyTicket(root, ticket({ ...base, lignes: final, avant: lines.slice(1) })), /a changé depuis la demande/)
+	assert.throws(() => applyTicket(root, ticket({ ...base, lignes: final, ajouter: ["x"] })), TicketError)
+	assert.throws(() => applyTicket(root, ticket({ ...base, lignes: [...final, lines[0]] })), /en double/)
+	assert.deepEqual(applyTicket(root, ticket({ ...base, lignes: lines })).files, [])
+	const result = applyTicket(root, ticket({ ...base, lignes: final, avant: lines }, 92))
+	assert.deepEqual(speechesOf(read(root, file), "SPEECH_PSYKEDELEEK_LIFE"), final)
+	assert.ok(result.summary.endsWith(`+1 -1 (${lines.length} -> ${lines.length} lignes)`), result.summary)
+	assert.deepEqual(validateCommitMessage(result.message, result.files), [])
+	const order = applyTicket(root, ticket({ ...base, lignes: [...final].reverse() }, 93))
+	assert.match(order.message, /^Version: Répliques SPEECH_PSYKEDELEEK_LIFE : ordre changé \(/m)
+})
