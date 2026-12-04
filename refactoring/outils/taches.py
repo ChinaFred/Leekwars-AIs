@@ -1100,3 +1100,6 @@ _fiche("319")["etat"] = "fait (intégrée, 8be88f5 : 5 à 7 niveaux par poids, l
 # ---------------------------------------------------------------- Retour de la 160 (4 décembre)
 _fiche("160")["etat"] = "fait (intégrée, 77462ca : v3 16/286, v2 16/444, d4edf84 44/594 tours changés ; 0 tir sur un bulbe sans effet ; tours à bulbe de soutien +23,6 %)"
 _fiche("161")["etat"] = "en cours (lancée sur l'état intégré après la 160)"
+# ---------------------------------------------------------------- Retour de la 161 (4 décembre)
+_fiche("161")["etat"] = "fait (intégrée, 9d48101 : opérations -2,1 % au poireau, -9 % aux bulbes, 0 tour changé ; temps Node inchangé, garde laissée à 4 M ; c2, vie max lue une fois, abandonné)"
+_fiche("318")["etat"] = "à faire (part de 9d48101)"
