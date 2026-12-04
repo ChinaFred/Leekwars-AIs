@@ -197,7 +197,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    comme le tir, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou, net des boucliers de sa cible à
    chacun de ses tours (fiche 133), retire d'abord ses PV regagnés. Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
-   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
+   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé ; les réductions d'effets (152, `releaseGroupOf`) n'en forment qu'un et le tour joué qui en lit garde 6 étapes (`expandTurn` le dit à `runBeam`). Au tour joué, un de plus : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2

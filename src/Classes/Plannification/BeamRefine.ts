@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import type { SummonOption } from "./BookSummon.js"
 import type { Combo } from "./CombatBook.js"
 import {
@@ -10,7 +10,7 @@ import { type StateFacts, factsOf, finishedOf, nearestAlive, stateDanger, withFr
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { supportSubsets } from "./BeamVariants.js"
 import { type CellView, stepOf } from "./BeamStep.js"
-import { betterStep, ceilingOf, insertTop } from "./BeamRank.js"
+import { betterStep, ceilingOf, insertTop, rankOrder } from "./BeamRank.js"
 
 /** Raffinement des meilleurs groupes d'actions d'un tour : case de repli, soin ou bouclier, invocation (`refineGroups`). */
 
@@ -182,14 +182,19 @@ function bestSummon(
 /**
  * Meilleurs membres (`Group.best`) des `keep` meilleurs groupes (`rankOrder`) : la 1re passe de `selectTop` ne prend qu'un meilleur de groupe.
  * Un groupe dont le meilleur est versé au puits de toute façon (`Pending.direct`, tour joué) n'y prend pas de place, ni un groupe sans membre
- * (`best` nul : lecture sans candidat noté, ou coupure entre la lecture qui crée le groupe et son premier candidat).
+ * (`best` nul : lecture sans candidat noté, ou coupure entre la lecture qui crée le groupe et son premier candidat). `freeing` : le tour lit une
+ * réduction d'effets (fiche 152) ; ses groupes n'en forment qu'un (`releaseGroupOf`), dont seul le meilleur membre compte.
  */
-export function leadersOf(groups: readonly Group[], keep: number): Pending[] {
+export function leadersOf(groups: readonly Group[], keep: number, freeing = false): Pending[] {
 	const leaders: Pending[] = []
+	let freed: Pending | null = null
 	for (const group of groups) {
 		const best = group.best
-		if (best !== null && best.direct !== true) insertTop(leaders, best, keep)
+		if (best === null || best.direct === true) continue
+		if (!freeing || group.pv.variant.release === undefined) insertTop(leaders, best, keep)
+		else if (freed === null || rankOrder(best, freed) < 0) freed = best
 	}
+	if (freed !== null) insertTop(leaders, freed, keep)
 	return leaders
 }
 
@@ -217,13 +222,14 @@ export function retain(
  * classés sur leur potentiel, reçoivent une case finale de repli (`bestRetreat`), un soin/bouclier (`bestSupport`) et une invocation
  * (`bestSummon`). Candidats notés sans étape (`prune`) : ceux que `selectTop` ou le raffinement peuvent lire sont d'abord construits, à leur
  * rang d'arrivée ; `top` porte aussi, au tour joué, les candidats versés d'office et le plus riche en dégâts (journal). `mark` : opérations
- * à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`.
+ * à la fin de la lecture des candidats ; les sous-phases sont comptées dans `env.meter`. `freeing` : le tour lit une réduction d'effets (`leadersOf`).
  */
 export function refineGroups(
 	env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep: number | undefined, prune: boolean, groups: readonly Group[],
 	top: readonly Pending[], zone: Zone, dangers: readonly number[], facts: StateFacts,
 	planOf: (entry: ZoneCell, enemyIdx: number, pv: PreparedVariant, combo: Combo, net: number, allyAid?: AllyAid, follow?: FollowUp) => Plan,
-	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView, reread: (plan: Plan, tp: number) => Reread, mark: number
+	viewOf: (cell: Cell, danger: number, nearest: number, progress: number) => CellView, reread: (plan: Plan, tp: number) => Reread, mark: number,
+	freeing = false
 ): void {
 	const { budget, meter } = env
 	let supportOps = 0
@@ -258,7 +264,7 @@ export function refineGroups(
 	}
 	const ranked = rated.sort((a, b) => b.ceiling - a.ceiling || a.tpUsed - b.tpUsed).slice(0, REFINE_KEEP)
 	// Construits à leur rang d'arrivée : les `keep` meilleurs, le meilleur des `keep` meilleurs groupes et des groupes raffinés.
-	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
+	if (prune) retain(env, sink, [...top, ...leadersOf(groups, keep!, freeing), ...ranked.map(({ group }) => group.best!)], planOf, viewOf)
 	for (const { group } of ranked) {
 		budget.tick(4)
 		const stay = prune ? group.best!.step! : group.stay!

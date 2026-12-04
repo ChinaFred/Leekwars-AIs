@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featuresOf, infoOf } from "../Context/ShotPlan.js"
 import { DEBUFF_ID, MODIFIER_IRREDUCTIBLE, TOTAL_DEBUFF_ID, type EffectStat, statEffectOf } from "../Context/StatEffects.js"
@@ -7,7 +7,7 @@ import { CRITICAL_FACTOR, type Shield } from "./BookDamage.js"
 import type { Catalog } from "./BookCatalog.js"
 import type { ShieldReading } from "./BookEnemyModel.js"
 import type { TurnOutcome } from "./BookObjective.js"
-import type { BeamEnv, PreparedVariant, ShackleMark, SimEnemy, SimState } from "./BeamTypes.js"
+import type { BeamEnv, PreparedVariant, ShackleMark, SimEnemy, SimState, TurnStep } from "./BeamTypes.js"
 
 /**
  * Réduction d'effets lancée sur un ennemi (fiche 152 : libération) : un candidat du faisceau au tour joué, noté par le score. Moteur
@@ -186,6 +186,18 @@ export function releaseVariants(
 	})
 	return variants
 }
+
+/**
+ * Groupe de diversité d'une étape du tour joué (`selectTop`, `leadersOf`) : toutes les réductions d'effets n'en forment qu'un, une seule de
+ * leurs variantes prend une place par le meilleur de groupe (les autres, par leur score) ; sans cela, chacune (ennemi, combo) en prenait une et
+ * chassait un meilleur enchaînement (combat 55265605 tour 9). Les autres étapes gardent leur groupe.
+ */
+export function releaseGroupOf(step: TurnStep): string {
+	return step.plan.variant.release === undefined ? step.group : RELEASE_GROUP
+}
+
+/** Nom du groupe de diversité commun aux réductions d'effets (`releaseGroupOf`) : aucun groupe d'actions ne commence par `~`. */
+export const RELEASE_GROUP = "~release"
 
 /** Boucliers lus réduits par `released` quand la lecture n'est pas modélisée (`BeamEnv.shieldAt` absent) : tout l'effet est réductible. */
 export function releasedShield(shield: Shield, released: Released | undefined): Shield {

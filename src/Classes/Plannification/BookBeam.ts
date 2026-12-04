@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 104
+// file version: 105
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -11,6 +11,7 @@ import {
 import { NO_DEAD, eatenOf } from "./BeamFacts.js"
 import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
 import { betterPlayedStep, betterStep, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
+import { releaseGroupOf } from "./BeamRelease.js"
 import { expandTurn } from "./BeamExpand.js"
 import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
 import { keptFor, keptScore } from "./BeamKeep.js"
@@ -181,7 +182,8 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
  * (`NODE_COST_MARGIN`). Ses parents sont développés dans l'ordre du faisceau tant que le reste couvre le plus cher déjà développé
  * (garde par parent). Un niveau arrêté par cette garde ou coupé par le budget est gardé sur ses parents complets s'il en a au
  * moins 2 ; sinon le niveau précédent reste. Au tour 1, l'éclaireur (`scoutOf`) s'ajoute aux `width` nœuds, en dernier : dernier parent
- * développé au niveau 2, donc le premier que la garde ou une coupure retire ; sans niveau 2 gardé, il quitte le faisceau rendu.
+ * développé au niveau 2, donc le premier que la garde ou une coupure retire ; sans niveau 2 gardé, il quitte le faisceau rendu. Un tour 1
+ * qui lit une réduction d'effets (fiche 152) garde `width` + 1 nœuds avant lui.
  */
 export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth = BEAM_DEPTH): BeamResult {
 	let beam: BeamNode[] = [{ state: root, score: 0, steps: [], key: "", group: "" }]
@@ -246,6 +248,9 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let penalized = false
 		let chosen: TurnStep[] | null = null
 		const flee = { lost: 0 }
+		// Places du niveau : une de plus au tour 1 s'il lit une réduction d'effets (fiche 152, `expandTurn`), dont toutes les variantes ne forment
+		// qu'un groupe de diversité (`releaseGroupOf`) : elle ne chasse pas l'étape qu'il gardait sans elle.
+		let places = width
 		try {
 			later ??= laterSummonValues(env, root)
 			for (const node of beam) {
@@ -255,10 +260,10 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 				if (!node.state.enemies.some((enemy) => enemy.life > 0)) next.push(node)
 				else {
 					sink = []
-					expandTurn(env, node.state, k, sink, width, flee)
+					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1
 					if (k === 1 && node === scout) for (const step of sink) if (step.outcome.damage > (scoutShot?.outcome.damage ?? 0)) scoutShot = step
 					if (k === 0) { penalizeFleeNoShot(sink, flee.lost); penalized = true }
-					const kept = selectTop(sink, width, k === 0 ? betterPlayedStep : betterStep)
+					const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, releaseGroupOf) : selectTop(sink, width, betterStep)
 					if (k === 0) chosen = kept
 					// Tour simulé 2 après un tour joué qui presse un ennemi : chaque étape notée aussi dans le monde où il garde sa distance (fiche 217).
 					for (const step of keptFor(env, node, kept, k)) next.push(childOf(env, node, step, k, later))
@@ -283,11 +288,11 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (k === 0) {
 				if (!penalized) penalizeFleeNoShot(sink, flee.lost)
 				next.length = 0
-				for (const step of chosen ?? selectTop(sink, width, betterPlayedStep)) {
+				for (const step of chosen ?? selectTop(sink, places, betterPlayedStep, releaseGroupOf)) {
 					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 				}
 			}
-			if (next.length > 0 && k === 0) { beam = selectNodes(next, width); reached = 1 }
+			if (next.length > 0 && k === 0) { beam = selectNodes(next, places); reached = 1 }
 			if (k > 0 && complete >= 2) { next.length = kept; beam = selectNodes(next, width); reached = k + 1; scoutKept(k) }
 			break
 		}
@@ -296,8 +301,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		if (stopped) logSearchCut("livre", `beam nodes bound (${beam.length} > ${complete})`, `${opsDetail()} profondeur=${k + 1} niveau_atteint=${reached}`)
 		// Niveau arrêté par la garde : gardé s'il a au moins 2 parents complets (un niveau ouvert sur un seul parent ne change pas le tour 1).
 		if (next.length === 0 || (stopped && complete < 2)) break
-		beam = selectNodes(next, width)
-		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2) ; les niveaux suivants gardent `width` nœuds.
+		beam = selectNodes(next, places)
+		// Éclaireur du tour 1 : un nœud de plus, en dernier (6 parents au niveau 2, 7 avec une réduction d'effets) ; les niveaux suivants gardent `width` nœuds.
 		if (k === 0 && scout !== null) beam.push(scout)
 		if (k > 0) scoutKept(k)
 		reached = k + 1
