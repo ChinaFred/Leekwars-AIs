@@ -9,6 +9,8 @@ Layout under the data folder (tracked by Git, except exports/ which duplicates f
     fights/<id>--<farmer>/      additional accounts' copies of the same fight
     exports/<version>.json       fights of one version, ready to give to an AI
 
+KASSBI_FIGHTS, when set, replaces fights/ by another folder of the same layout (a copy from HQ, HqCopy.py).
+
 A fight belongs to the latest publication of its account that is not later
 than the fight date. The publication holds the commit message of that version.
 """
@@ -77,8 +79,19 @@ def _iso(epoch):
     return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def fights_folder(data_dir, environ=None):
+    """Folder of the fights: KASSBI_FIGHTS (for instance a copy from HQ) when set, else <data>/fights (Git archive)."""
+    chosen = (os.environ if environ is None else environ).get("KASSBI_FIGHTS", "").strip()
+    return os.path.abspath(chosen) if chosen else os.path.join(data_dir, FIGHTS_FOLDER)
+
+
 def _fight_folder(data_dir, fight_id, farmer_id, account):
-    root = os.path.join(data_dir, FIGHTS_FOLDER, str(int(fight_id)))
+    return fight_folder_in(fights_folder(data_dir), fight_id, farmer_id, account)
+
+
+def fight_folder_in(fights_root, fight_id, farmer_id, account):
+    """Folder of one account's copy of a fight: <id>, or <id>--<farmer> when <id> holds another account's."""
+    root = os.path.join(fights_root, str(int(fight_id)))
     if farmer_id is None:
         meta = _read_json(os.path.join(root, "meta.json"), None)
         if isinstance(meta, dict) and meta.get("account") == account:
@@ -281,7 +294,11 @@ def prune(data_dir, retention=DEFAULT_RETENTION):
 
 
 def list_archived_fights(data_dir):
-    root = os.path.join(data_dir, FIGHTS_FOLDER)
+    return list_archived_fights_in(fights_folder(data_dir))
+
+
+def list_archived_fights_in(root):
+    """meta.json of every copy of a fight under a folder of fights, in folder name order."""
     if not os.path.isdir(root):
         return []
     archived = []
@@ -434,16 +451,20 @@ def archive_fights(api, data_dir, farmer_id, account,
                 fight_id=fight_id, status=status, age_seconds=age,
                 not_ready=not_ready, future_date=future_date,
                 relogin_refused=relogin_refused, error=error))
-        folder = _fight_folder(data_dir, fight_id, farmer_id, account)
-        _write_json(os.path.join(folder, "fight.json"), fight)
-        _write_json(os.path.join(folder, "logs.json"), logs)
-        _write_json(os.path.join(folder, "meta.json"), meta)
+        write_fight_files(_fight_folder(data_dir, fight_id, farmer_id, account), fight, logs, meta)
         stats["archived"] += 1
         if unauthorized_logs >= MAX_CONSECUTIVE_LOGS_401:
             stats["interrupted"] = True
             break
     stats["pruned"] = prune(data_dir, retention)
     return stats
+
+
+def write_fight_files(folder, fight, logs, meta):
+    """The three files of one account's copy of a fight; meta.json last, so that a cut leaves the copy incomplete."""
+    _write_json(os.path.join(folder, "fight.json"), fight)
+    _write_json(os.path.join(folder, "logs.json"), logs)
+    _write_json(os.path.join(folder, "meta.json"), meta)
 
 
 def fight_outcome(fight, farmer_id):

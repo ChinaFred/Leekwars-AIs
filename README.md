@@ -56,8 +56,13 @@ npm run test:only -- tests/tactical-planner.test.mjs   # construit puis lance le
 npm run typecheck
 npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats archivés : où la décision change (scripts/bench/bench.mjs)
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours archivés, par phase (scripts/bench/ops.mjs)
+python LWGarden/src/HqCopy.py --since <date>  # copie depuis HQ, non commitée (LWGarden/Data/hq-fights/), seulement ce qui manque
 python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
 ```
+
+`KASSBI_FIGHTS=<dossier>` (par exemple `LWGarden/Data/hq-fights`) fait lire ce dossier de combats aux bancs, au résumé et
+à l'export au lieu de l'archive Git `LWGarden/Data/fights`. Les tests lisent leurs combats dans `tests/fixtures/fights/`
+(`tests/helpers/fixture-fights.mjs`), jamais dans l'archive.
 
 Garden n'a plus de menu : le pilotage manuel passe par l'app Kass'leek HQ, qui lance les workflows décrits plus bas.
 Ses trois commandes (`push`, `archive`, `export`) ne posent aucune question ; `export` tourne hors ligne :

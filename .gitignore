@@ -2,3 +2,4 @@ node_modules/
 dist/
 ExternalTooling/loadout/.cache/
 __pycache__/
+LWGarden/Data/hq-fights/

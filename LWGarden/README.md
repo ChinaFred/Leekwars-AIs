@@ -142,6 +142,13 @@ modifiable par `data_folder` dans `config.json`, relatif à `LWGarden/src`).
   `version` vaut `null`. Les actions détaillées restent dans
   `Data/fights/<id>/fight.json` ; les autres comptes d'un même combat sont
   enregistrés dans des dossiers distincts.
+- **Copie depuis HQ** : `python LWGarden/src/HqCopy.py [--since <date>] [--ids a,b]` copie les
+  combats de l'export de Kass'leek HQ (GET, paquets de 5, jeton injecté par le proxy de la session)
+  au même format, dans `Data/hq-fights/` (ignoré par Git) ou le dossier `KASSBI_FIGHTS`. Seul ce
+  qui manque est demandé ; un combat sans journal est sauté et compté. `KASSBI_FIGHTS=<dossier>`
+  remplace `Data/fights/` pour Garden (archive, export, résumé) et `FightSummary.py`.
+  Écarts avec l'archive : talent et `views` lus plus tard ; numéro de version de l'export faux
+  depuis la version 9 (la version se lit dans le journal, `Version : N`).
 - **Rétention** : les 10 dernières publications par compte (`retention_versions`
   dans `config.json`) ; les combats antérieurs à la plus ancienne conservée sont
   supprimés. Un retour à une version antérieure compte comme une nouvelle publication.

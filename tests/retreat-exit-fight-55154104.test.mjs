@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { depthsOf, entriesOf } from "../scripts/bench/analysis.mjs"
-import { readFight } from "../scripts/bench/bench.mjs"
+import { readFight } from "./helpers/fixture-fights.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 
 // Fiche 158. Combat 55154104 (J5.2, bc1df04, Kassbi seul contre ILOVEYOU), rejoué par le banc du dépôt avec le build testé (`dist/`), table des
