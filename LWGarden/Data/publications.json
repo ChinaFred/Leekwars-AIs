@@ -1463,5 +1463,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "4dde5ee",
+  "number": 2,
+  "account": "Kassbi",
+  "published_at": 1796345868,
+  "published_at_iso": "2026-12-04T00:57:48Z",
+  "commit": "4dde5ee83ec71829909e2a4c2798d212aaf8535b",
+  "committed_at": 1796345654,
+  "subject": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)",
+  "message": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)\n\nPourquoi : version 2 (question 37 : « prends les bonnes décisions et déploie »). Ce commit, le dernier à toucher src/, décrit tout le\ndelta depuis la publication en ligne (version 1, 2313b85). Changement propre : les commentaires de BookItem, BookSummon et\nBookSummonValue renvoient à BeamStep.minRollOf, BeamNext.nextState et BeamSummon.summonOf au lieu de BookBeam.ts.\nVersion: Les casques et boosts donnés aux alliés comptent pour ce qu'ils servent vraiment, et Kassbi peut lancer la libération pour percer les boucliers ennemis.\nStratégie: depuis la version 1 : crédit d'un bouclier ou d'un boost donné à un allié × part servie, apprise par entité pendant le combat (a priori mesuré sur 190 combats : garde 0,386, dégâts 0,587, PT 0,338 ; casques de bulbe surévalués ≥ ×2,2 avant) (153) ; libération candidate au tour joué, lue sur l'item (réduction 40 %) : lancée avant les tirs, boucliers de la cible × 0,6 tant qu'ils durent, boosts ôtés en entraves, mon poison retiré payé ; ses variantes forment un seul groupe de diversité et le tour 1 garde alors 6 places (152) ; préparation du duo linéaire en bulbes, aucun changement de comportement (315). Banc J9.2 depuis la version 1 avec 315 et 153 : 28 tours changés sur 288, 16 d'actions ; 152 sur sa base : 14 sur 288, J9 37 sur 1 011, aucun tour fidèle changé sans libération ; coût modélisé de Kassbi +5 % (152), pic 3,72 M sous la garde de 4 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; part servie des aides (tests/aid-share), libération candidate et diversité (55265605 T9 garde la décision de la base, 55324925 T3 lance la libération) ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 25,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "4dde5ee",
+  "number": 2,
+  "account": "Kassbinette",
+  "published_at": 1796345897,
+  "published_at_iso": "2026-12-04T00:58:17Z",
+  "commit": "4dde5ee83ec71829909e2a4c2798d212aaf8535b",
+  "committed_at": 1796345654,
+  "subject": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)",
+  "message": "docs(livre): renvois au code découpé, version 2 (315, 153, 152)\n\nPourquoi : version 2 (question 37 : « prends les bonnes décisions et déploie »). Ce commit, le dernier à toucher src/, décrit tout le\ndelta depuis la publication en ligne (version 1, 2313b85). Changement propre : les commentaires de BookItem, BookSummon et\nBookSummonValue renvoient à BeamStep.minRollOf, BeamNext.nextState et BeamSummon.summonOf au lieu de BookBeam.ts.\nVersion: Les casques et boosts donnés aux alliés comptent pour ce qu'ils servent vraiment, et Kassbi peut lancer la libération pour percer les boucliers ennemis.\nStratégie: depuis la version 1 : crédit d'un bouclier ou d'un boost donné à un allié × part servie, apprise par entité pendant le combat (a priori mesuré sur 190 combats : garde 0,386, dégâts 0,587, PT 0,338 ; casques de bulbe surévalués ≥ ×2,2 avant) (153) ; libération candidate au tour joué, lue sur l'item (réduction 40 %) : lancée avant les tirs, boucliers de la cible × 0,6 tant qu'ils durent, boosts ôtés en entraves, mon poison retiré payé ; ses variantes forment un seul groupe de diversité et le tour 1 garde alors 6 places (152) ; préparation du duo linéaire en bulbes, aucun changement de comportement (315). Banc J9.2 depuis la version 1 avec 315 et 153 : 28 tours changés sur 288, 16 d'actions ; 152 sur sa base : 14 sur 288, J9 37 sur 1 011, aucun tour fidèle changé sans libération ; coût modélisé de Kassbi +5 % (152), pic 3,72 M sous la garde de 4 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; part servie des aides (tests/aid-share), libération candidate et diversité (55265605 T9 garde la décision de la base, 55324925 T3 lance la libération) ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 25,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
