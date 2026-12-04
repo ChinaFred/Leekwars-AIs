@@ -1085,9 +1085,13 @@ _fiche("317")["etat"] = "fait (intégrée, 2e088d5 : cases de bulbe qui ferment 
 _fiche("160")["etat"] = "en cours (lancée sur 2e088d5, version 4 intégrée)"
 _apres("317", id="318", slug="recharge-d-une-aide", couloir="FSC", prio="P2", moteur="opus", effort="xhigh", taille="M",
 	titre="Recharge d'une aide : les aides d'allié comptent aussi aux tours simulés, et une puce lancée au tour joué paie l'aide que sa recharge empêche",
-	par="Non : part de l'état intégré après la 160.", dep=["146", "150", "153", "317", "160"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+	par="Non : part de l'état intégré après la 161.", dep=["146", "150", "153", "317", "160", "161"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
 # ---------------------------------------------------------------- Demande de l'éleveur (4 décembre) : plus de niveaux de profil pour HQ
 _fiche("160")["etat"] = "en cours (lancée sur 11e0c58 ; version 4 déployée, 4953b91)"
 _apres("318", id="319", slug="plus-de-niveaux-de-profil", couloir="EQP", prio="P2", moteur="opus", effort="high", taille="S",
 	titre="Plus de niveaux nommés pour chaque poids du profil, lisibles par HQ, sans changer aucun profil",
 	par="Oui : un seul fichier de code (WeightLevels.ts), qu'aucune fiche en cours ne touche.", dep=["310"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Décision de l'éleveur (4 décembre) : rester en TypeScript, optimiser le temps réel
+_apres("160", id="161", slug="temps-reel-du-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Temps réel du tour : moins de travail non compté dans les boucles chaudes, pour pouvoir relever la garde de temps",
+	par="Non : part de l'état intégré après la 160.", dep=["147", "160"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")

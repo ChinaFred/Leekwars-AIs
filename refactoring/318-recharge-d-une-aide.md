@@ -6,7 +6,7 @@ priorite: P2
 moteur: opus
 reflexion: xhigh
 taille: M
-depend_de: [146, 150, 153, 317, 160]
+depend_de: [146, 150, 153, 317, 160, 161]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
@@ -18,7 +18,7 @@ etat: a-faire
 |---|---|
 | Moteur | **Opus** |
 | Niveau de réflexion | **très élevé (`xhigh`)** |
-| Parallèle avec la fiche précédente | Non : elle part de l'état intégré après la 160 (même fichier `BeamExpand.ts`). |
+| Parallèle avec la fiche précédente | Non : elle part de l'état intégré après la 161 (mêmes fichiers `Beam*.ts`). |
 | Dépend de | 146 (protections sur autrui), 150 (coût de mort d'un bulbe), 153 (aides apprises), 317, 160 |
 | Couloir | FSC — livre et faisceau (bulbes : EQP) |
 | Priorité | P2 (suite de la fiche 316, close : mesure de son agent ; règle d'or de l'éleveur : un item est modélisé exactement) |
