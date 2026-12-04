@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { type GuardFacts, posedShields } from "./AllyGuard.js"
 import { type CareBase, careAt } from "../Context/ItemCare.js"
 import type { Buff } from "./BookCatalog.js"
@@ -7,16 +7,16 @@ import type { SimBulb } from "./BookSummon.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import type { BeamEnv, SimState, TurnStep } from "./BeamTypes.js"
 import { careStatsOf } from "./BeamFacts.js"
-import { NO_BOOST, allyAidsOf, guardValueOf } from "./BeamVariants.js"
+import { allyAidsOf } from "./BeamVariants.js"
 
 /**
  * Soutiens d'allié de chaque tour du faisceau (fiche 318) : soin, boost ou protection lancés sur un poireau allié ou un bulbe de mon camp, notés au
- * tour joué ET aux tours simulés, avec les mêmes règles (`allyAidsOf`, `guardValueOf`) ; une puce en recharge dans l'état n'est pas proposée. Une
- * puce lancée au tour joué paie ainsi l'aide que sa recharge empêche au tour suivant : l'enchaînement qui la garde la note, le score tranche.
- * L'état simulé porte ce que l'enchaînement a déjà donné à chaque allié (`SimState.aidTargets`, `aidTargetsAfter`), pour ne pas créditer deux
- * fois les mêmes PV manquants, la même phase couverte ou la même caractéristique. Hypothèses (celles du tour joué) : l'allié reste sur sa case,
+ * tour joué ET aux tours simulés, avec les mêmes règles (`allyAidsOf`, `BeamGuard.guardValueOf`) ; une puce en recharge dans l'état n'est pas
+ * proposée. Une puce lancée au tour joué paie ainsi l'aide que sa recharge empêche au tour suivant : l'enchaînement qui la garde la note, le score
+ * tranche. L'état simulé porte ce que l'enchaînement a déjà donné à chaque allié (`SimState.aidTargets`, `aidTargetsAfter`), pour ne pas créditer
+ * deux fois les mêmes PV manquants, la même phase couverte ou la même caractéristique. Hypothèses (celles du tour joué) : l'allié reste sur sa case,
  * ses PV et ses boucliers ne changent que par mes aides et la durée ; mon bulbe du terrain est lu sur l'état (`SimState.bulbs` : case, PV,
- * boucliers). Le danger de sa case est celui de la phase qui suit le tour noté (`BeamEnv.partsAt` au tour k, ennemis de l'état).
+ * boucliers). Le danger de sa case à chaque phase qu'une protection couvre : celui de son tour (fiche 320, `BeamGuard.ts`).
  */
 
 /**
@@ -42,8 +42,8 @@ export interface AllyTarget {
 /**
  * Soutien d'un allié à un tour du faisceau : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
  * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants), boost (`boost` : gain de dégâts estimé de
- * l'allié sur la durée du boost, `AllySupport.ts`) ou protection (fiche 146 ; `care` : boucliers et vie max de BASE ; `guard` : sa valeur aux
- * statistiques du tour sans boost, relue à celles de la variante par `stepOf`, et ses règles de relance).
+ * l'allié sur la durée du boost, `AllySupport.ts`) ou protection (fiche 146 ; `care` : boucliers et vie max de BASE ; `guard` : ses règles de
+ * relance ; sa valeur dépend de ma case finale et des statistiques de la variante, `BeamGuard.guardValueOf`, lue par `stepOf`).
  */
 export interface AllyAid {
 	readonly chip: Chip
@@ -53,22 +53,21 @@ export interface AllyAid {
 	readonly heal: number
 	readonly care: CareBase
 	readonly boost: number
-	readonly guard?: { readonly value: number; readonly stacks: boolean; readonly locked: boolean }
+	readonly guard?: { readonly stacks: boolean; readonly locked: boolean }
 }
 
 const NO_AIDS: readonly AllyAid[] = []
 
 /**
  * Soutiens d'allié du tour `k` depuis `state` (`allyAidsOf`) : puce prête dans l'état × cible lue à cet état (tour joué : `BeamEnv.aidTargets`, sinon
- * `allies` ; tour simulé : `SimState.aidTargets`) ; une protection vaut sa valeur aux statistiques du tour sans boost (`careStatsOf`), sur le danger
- * de la case de l'allié à la phase qui suit le tour `k` (`guardValueOf`).
+ * `allies` ; tour simulé : `SimState.aidTargets`) ; une protection, sur toute cible dont elle lit les faits : `BeamExpand` ne l'essaie qu'aux
+ * cases où elle vaut quelque chose (`BeamGuard.guardValueOf`, fiche 320).
  */
 export function allyOptionsOf(env: BeamEnv, state: SimState, k: number): readonly AllyAid[] {
 	const targets = k === 0 ? env.aidTargets ?? env.allies : state.aidTargets
 	if (targets === undefined || targets.length === 0) return NO_AIDS
-	const stats = targets.some((ally) => ally.guard !== undefined) ? careStatsOf(env, state, NO_BOOST) : null
 	return allyAidsOf(env.catalog, targets, { bulb: isAllySummon(env.me) }, (chip) => state.cooldowns[env.catalog.chipIndex.get(chip)!] === 0,
-		() => true, stats === null ? undefined : (chip, reach, ally) => guardValueOf(env, state.enemies, chip, reach.guard, reach.relaunch, ally, stats, k))
+		() => true, targets.some((ally) => ally.guard !== undefined))
 }
 
 /**

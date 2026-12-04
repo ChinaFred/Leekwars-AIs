@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 26
+// file version: 27
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -611,6 +611,11 @@ export interface TurnStep {
 	 * distance et le score de l'étape dans ce monde (attendre s'il vaut plus, `keptFor`) ; l'enchaînement la compte pour `keptScore`. Absent : un seul monde.
 	 */
 	readonly keep?: readonly KeptWorld[]
+	/**
+	 * Protection d'allié de l'étape (fiche 320, `BeamGuard.guardReadOf`) : danger de la case de l'allié à chaque phase lue qu'elle couvre, la 1re
+	 * puis les suivantes, quand ils diffèrent (journal). Absent : une seule phase lue, ou le même danger à chacune.
+	 */
+	readonly guardPhases?: readonly number[]
 }
 
 /** Monde « il garde sa distance » d'une étape (`TurnStep.keep`) : l'ennemi, sa chance de le faire, le score de l'étape dans ce monde. */

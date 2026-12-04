@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Protection d'allié (320) : chaque phase couverte au danger de son tour ; v9 rejoué : tours vides avant une protection à T+1 58 → 46 ; ops poireaux +0,4 %, bulbes +1,9 %.
 - 2026-12-04 — Aides aux tours simulés (318) : soin, boost, protection d'allié notés aussi aux tours 2 et 3 ; casques sur soi des bulbes (v2) 12 % → 7,8 % ; ops des bulbes +12,6 %.
 - 2026-12-04 — Tickets « profil » et « repliques » de HQ appliqués et déployés sans relecture ; Kassbi : allyBoost indifferent, progress presse ; Alcoleek +6 répliques.
 - 2026-12-04 — Temps réel du tour (161) : coordonnées lues une fois (faisceau, bulbes) ; opérations -2,1 % au poireau, -9 % aux bulbes, mêmes décisions ; garde inchangée.
@@ -84,8 +85,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : une puce une fois par combat lancée (au tour réel ou simulé) ne revient plus aux tours simulés ni dans le crédit de prochaine invocation (fiche 125).
 - 2026-11-30 — Carte de danger : coordonnées des cases lues une fois par case, plus par paire ; mêmes cartes, phase du danger −21 % d'opérations sur J2 (fiche 207).
 - 2026-11-30 — Carte de danger : dégâts selon les PV du tireur (Punition), multipliés par le nombre de cibles (Plasma) ; laser de portée min 0 sur sa colonne vers +y (fiche 208).
-- 2026-11-30 — Livre : les dégâts du bulbe invoqué (caillou, protéine relue) retirent d'abord les PV que l'ennemi a regagnés, comme mes tirs (fiche 124).
-- 2026-11-30 — Livre : au-delà du dernier tour simulé, la prochaine invocation compte au tour où la puce est prête : invoquer tôt la libère plus tôt (fiche 124).
+- 2026-11-30 — Livre (124) : dégâts du bulbe sur les PV regagnés d'abord ; au-delà des tours simulés, la prochaine invocation compte quand sa puce est prête (invoquer tôt la libère).
 - 2026-11-30 — Livre, bulbe invoqué (fiche 124) : leurre mesuré (5,8 % de ma perte attendue par tour) ; sa protéine vaut mes dégâts prévus quand il la lance (4,5 au lieu de 17,8 à 25 cases).
 - 2026-11-30 — Livre : un boost encore actif après le dernier tour simulé est crédité sur ses tours restants, au gain lu sur ce tour (fiche 123).
 - 2026-11-30 — Livre : aux tours simulés, un ennemi qui a avancé menace ma case depuis sa case simulée (sa capacité par distance) ; journal : prévision du tour 2 relue au tour suivant (fiche 114).

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -17,7 +17,7 @@ import {
 	NO_DEAD, type StateFacts, agilityOf, blowOf, careStatsOf, boundExposure, castsAny, chanceOf, countsOf, critHealOf, deathOf, eatenOf, factsOf, finishedOf, maxLifeOf,
 	nearestAlive, shieldedExposure, signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, wisdomOf, withFreed, withoutFallen
 } from "./BeamFacts.js"
-import { guardValueOf } from "./BeamVariants.js"
+import { guardReadOf } from "./BeamGuard.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
@@ -226,6 +226,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	let allyHeal = 0
 	let allyBoost = 0
 	let allyGuard = 0
+	let guardPhases: readonly number[] | undefined
 	let absolute: number
 	let relative: number
 	let supportCost = 0
@@ -243,9 +244,13 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 			// Sagesse et critique du tour comme pour mon soin.
 			allyHeal = Math.min(aid.ally.missing, healAt(aid.care, wisdomOf(env, state, variant), agilityOf(env, state, variant)))
 		} else if (aid.kind === "boost") allyBoost = aid.boost
-		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points ; danger de la phase
-		// qui suit le tour `k` (fiche 318).
-		else allyGuard = guardValueOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant), p.k)
+		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points ; chaque phase au
+		// danger de son tour, ma case finale lue (fiche 320, `BeamGuard.ts`).
+		else {
+			const read = guardReadOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant), p.k, p.finalCell)
+			allyGuard = read.value * (aid.ally.guardFactor ?? 1)
+			guardPhases = read.phases
+		}
 		supportCost += aid.cost
 		supportMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
 	}
@@ -424,7 +429,7 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 		idleCredit: p.combo.items.length === 0 ? p.idleCredit : 0,
 		key: summon === null ? cells + group : `${cells}${group}@${summon.cell.id}`, group, plan: p, summon,
 		follow: follow === undefined ? null : { target: follow.target, combo: follow.combo, net: follow.net, damage: second },
-		...(zone === null ? {} : { zone: zone.hurts })
+		...(zone === null ? {} : { zone: zone.hurts }), ...(guardPhases === undefined ? {} : { guardPhases })
 	}
 }
 

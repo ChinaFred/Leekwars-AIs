@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -45,15 +45,20 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	}).join(" ")
 }
 
-/** `<sorte>:<puce>>#<allié> <valeur>` d'une aide d'allié de l'étape, puis sa part servie (`aidShareText`). */
+/**
+ * `<sorte>:<puce>>#<allié> <valeur>` d'une aide d'allié de l'étape, puis sa part servie (`aidShareText`) ; une protection dont les phases n'ont pas
+ * le même danger (fiche 320, `TurnStep.guardPhases`) : ` phases <d1>><d2>…`, danger de la case de l'allié à chaque phase lue, arrondi.
+ */
 function allyAidText(step: TurnStep, aid: NonNullable<TurnStep["allyAid"]>): string {
 	const value = aid.kind === "heal" ? step.outcome.allyHeal : aid.kind === "boost" ? step.outcome.allyBoost : step.outcome.allyGuard
-	return `${aid.kind}:${aid.chip.name}>#${aid.ally.entity.id} ${(value ?? 0).toFixed(1)}${aidShareText(aid.kind, aid.chip, aid.ally.entity.id, aid.ally.guard?.served)}`
+	return `${aid.kind}:${aid.chip.name}>#${aid.ally.entity.id} ${(value ?? 0).toFixed(1)}${aidShareText(aid.kind, aid.chip, aid.ally.entity.id, aid.ally.guard?.served)}` +
+		(step.guardPhases === undefined ? "" : ` phases ${step.guardPhases.map((danger) => danger.toFixed(0)).join(">")}`)
 }
 
 /**
  * Aides d'allié notées aux tours simulés de l'enchaînement choisi (fiche 318), ligne essentielle (lue au tour d'un bulbe) :
- * `[Book] later aids: T+<k> <aide>` par étape `k` ≥ 1 qui en lance une (valeur de l'étape, avant le poids du tour) ; rien sans elle.
+ * `[Book] later aids: T+<k> <aide>` par étape `k` ≥ 1 qui en lance une (valeur de l'étape, avant le poids du tour, danger de ses phases : `allyAidText`) ;
+ * rien sans elle.
  */
 export function logLaterAids(steps: readonly TurnStep[]): void {
 	if (!steps.some((step, k) => k > 0 && step.allyAid !== null)) return

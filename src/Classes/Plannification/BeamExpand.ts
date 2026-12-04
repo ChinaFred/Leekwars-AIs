@@ -1,21 +1,23 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
 import type { LeapItem } from "./BookCatalog.js"
 import type { Shield } from "./BookDamage.js"
+import type { CareStats } from "../Context/ItemCare.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
 import type {
 	AllyAid, BeamEnv, ClassRead, FollowUp, Group, Pending, Plan, PreparedVariant, SimEnemy, SimState, TurnStep, ZoneCell
 } from "./BeamTypes.js"
 import {
-	blowOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure, signatureOf,
-	stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
+	blowOf, careStatsOf, castsAny, chanceOf, critHealOf, deathOf, eatenOf, factsOf, fallenWith, freedGain, maxLifeOf, nearestAlive, shieldedExposure,
+	signatureOf, stateDanger, stealOf, targetOf, unhealedOf, wins, withFreed, withoutFallen
 } from "./BeamFacts.js"
 import { canCastFrom, progressOf, walkOf } from "./BeamWalk.js"
-import { boostVariants, prepareVariants } from "./BeamVariants.js"
+import { NO_BOOST, boostVariants, prepareVariants } from "./BeamVariants.js"
 import { allyOptionsOf } from "./BeamAllyAids.js"
+import { guardValueOf } from "./BeamGuard.js"
 import { type CellView, bodiesOf, hurtsMe, stepOf } from "./BeamStep.js"
 import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
@@ -269,11 +271,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const { followOf, reread } = followReaders(env, state, alive, prepared, mask, readySplash, facts, missing, shieldOf, distances, shapes, sights, splashes,
 		geometry, shotGroups, newGroup, orderTarget)
 	// Soutiens d'allié du tour (`allyOptionsOf`, au tour joué et aux tours simulés, fiche 318 : puce de soin pur prête × allié blessé ; boost prêt ×
-	// allié, valeur > 0 ; protection prête × allié, poireau ou bulbe, valeur > 0, fiche 146), essayés à chaque case candidate d'où la puce atteint
-	// l'allié ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le score tranche. Lanceur : moi, poireau ou bulbe (un
-	// bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`, `AllyGuard.ts`).
+	// allié, valeur > 0 ; protection prête × allié, poireau ou bulbe, fiche 146), essayés à chaque case candidate d'où la puce atteint l'allié (une
+	// protection, si `guardValueOf` > 0 depuis cette case, fiche 320) ; chacun forme ses propres groupes (repli et soin/bouclier comme les autres), le
+	// score tranche. Lanceur : moi, poireau ou bulbe (un bulbe mort retire ses effets : valeur pondérée par sa survie, `AllySupport.ts`, `AllyGuard.ts`).
 	const allyOptions = allyOptionsOf(env, state, k)
 	const allyGroups = new Map<string, Group>()
+	const guardAt: number[] = new Array(allyOptions.length).fill(-1)
+	const guardOk: boolean[] = new Array(allyOptions.length).fill(false)
+	let guardStats: CareStats | null = null
 	const viewOf = (cell: Cell, danger: number, nearest: number, progress: number): CellView =>
 		({ facts, danger, distance: nearest, progress, prefix: `${cell.id}:${cell.id}:` })
 	const prune = keep !== undefined && keep >= 1 && (k > 0 || env.everyCandidate !== true)
@@ -519,6 +524,14 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						// Une puce de boost lancée sur moi par cette variante ne peut pas l'être aussi sur l'allié.
 						if (tp < 0 || pv.variant.boosts.some((boost) => boost.chip === allyAid.chip) ||
 							!canCastFrom(env, allyAid.chip, cell, allyAid.ally.cell)) continue
+						if (allyAid.kind === "protect") {
+							if (guardAt[h] !== cellIdx) {
+								guardAt[h] = cellIdx
+								guardOk[h] = guardValueOf(env, state.enemies, allyAid.chip, allyAid.care, allyAid.guard!, allyAid.ally,
+									guardStats ??= careStatsOf(env, state, NO_BOOST), k, cell) > 0
+							}
+							if (!guardOk[h]) continue
+						}
 						budget.tick(1)
 						// Le soin passe d'abord : le combo est relu avec les PT qui restent.
 						let combo = read.combo
