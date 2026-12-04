@@ -1095,3 +1095,5 @@ _apres("318", id="319", slug="plus-de-niveaux-de-profil", couloir="EQP", prio="P
 _apres("160", id="161", slug="temps-reel-du-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
 	titre="Temps réel du tour : moins de travail non compté dans les boucles chaudes, pour pouvoir relever la garde de temps",
 	par="Non : part de l'état intégré après la 160.", dep=["147", "160"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de la 319 (4 décembre)
+_fiche("319")["etat"] = "fait (intégrée, 8be88f5 : 5 à 7 niveaux par poids, lus par HQ ; aucun profil changé ; reste : commentaire de SURVIVAL, risque 0,24 remplacé par BULB_DEATH (150))"
