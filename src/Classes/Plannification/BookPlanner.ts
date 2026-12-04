@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 106
+// file version: 107
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -55,8 +55,9 @@ import { cutMapLine, readCutMap } from "./BookCutMap.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
- * ni n'appelle). Le tour 1 du meilleur enchaînement devient un `TacticalPlan` exécuté par `executeTacticalPlan`
- * (ordre : boost, protection, équipement, puces, tirs, suite, déplacement) ; on replanifie à chaque tour (horizon glissant).
+ * ni n'appelle). Le tour 1 du meilleur enchaînement devient un `TacticalPlan` exécuté par `executeTacticalPlan` (ordre : boost
+ * de PM, bond, approche, boost, protection, aide aux alliés, équipement, puces, tirs, suite, déplacement, invocation en dernier) ;
+ * on replanifie à chaque tour (horizon glissant).
  */
 export interface BookOptions {
 	readonly objective?: BookObjective
