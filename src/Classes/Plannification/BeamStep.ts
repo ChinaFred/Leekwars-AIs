@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -22,6 +22,7 @@ import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
 import { releaseCost } from "./BeamRelease.js"
+import { endScore } from "./BeamEnd.js"
 
 /** Étape d'un tour simulé construite et notée depuis son plan (`stepOf`) : dégâts, soin, exposition, tir sur moi ou sur un ami. */
 
@@ -400,6 +401,13 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	if (variant.release !== undefined) score -= releaseCost(env, variant.release.lost)
 	// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
 	if (env.collateral !== undefined && p.k === 0 && !won) score -= env.collateral(p.finalCell)
+	// Mon dernier tour du combat (fiche 156, `BeamEnd.ts`) : l'étape vaut l'issue, la victoire à sa chance moins ma mort à la sienne (fiche 150 :
+	// borne / mes PV de fin de tour, sans l'acceptation du duel, qui n'échange des PV que contre des dégâts) ; rien d'autre.
+	if (env.end !== undefined && p.k === env.end.last) {
+		const standing = state.life + restored - self
+		const dying = self >= state.life + restored ? 1 : chanceOf(env, bound / standing)
+		score = endScore(env, facts, p) - (dying > 0 ? deathOf(env, state, Math.max(0, bound - standing), dying) : 0)
+	}
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.
 	const actions = groupName ?? `${p.target?.enemy.id ?? "-"}:${signatureOf(p.combo)}:${p.variantIdx}:${supportMask}` +
 		(p.allyAid === undefined ? "" : `:a${p.allyAid.ally.entity.id}`) +

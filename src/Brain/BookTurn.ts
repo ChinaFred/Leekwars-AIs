@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 54
+// file version: 55
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -11,6 +11,7 @@ import { actionHistory } from "../Classes/Context/StagnationTracker.js"
 import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
+import { fightMaxTurns } from "../Classes/Plannification/BeamEnd.js"
 import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
 import { StandoffTracker } from "../Classes/Plannification/BookStandoff.js"
 import { livingTargets } from "../Classes/Context/Targets.js"
@@ -32,15 +33,6 @@ const FILE = "src/Brain/BookTurn.ts"
 
 function operations(): number {
 	return typeof System === "undefined" ? 0 : System.operations
-}
-
-/** Tours d'un combat si `Fight.MAX_TURNS` manque (tests, banc) : moteur leek-wars-generator, `State.MAX_TURNS` = 64. */
-const MAX_TURNS_FALLBACK = 64
-
-/** `Fight.MAX_TURNS` (entier > 0), sinon `MAX_TURNS_FALLBACK`. */
-function fightMaxTurns(): number {
-	const max: unknown = Fight.MAX_TURNS
-	return typeof max === "number" && Number.isInteger(max) && max > 0 ? max : MAX_TURNS_FALLBACK
 }
 
 /**

@@ -115,8 +115,7 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 
 ### Préparation
 
-- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé.
-- Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
+- **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé. Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
 - **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
   à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et
@@ -244,6 +243,8 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   Un niveau dont tous les nœuds à développer ont le même tour 1 (un seul nœud compris) n'est pas ouvert (`skipped level N: unanimous
   turn 1`) : plan et score journalisé viennent du niveau précédent. Si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche
   s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que si le contrôle du laser écarte le plan.
+- **Fin du combat** (fiche 156, `BeamEnd.ts`) : moteur leek-wars-generator, chaque entité joue la manche `Fight.MAX_TURNS` (64, repli `MAX_TURNS_FALLBACK`), puis le combat s'arrête, nul si deux camps vivent (PV ignorés). Si l'horizon l'atteint (`fightEndOf`), profondeur = min(`BEAM_DEPTH`, tours restants) ; la phase adverse qui suit mon dernier tour ne lit que les ennemis de rang
+  `turnOrder` plus grand que le mien (`endedEnv` : danger, parts, poison, fraction, corps ; rang illisible : après moi). L'étape de ce tour vaut l'issue (`endScore`) : victoire × chance de tuer ses cibles (`killChance`, mesurée : x = dégâts / PV, 0 sous 1, ½ à 1,04) × poids `kill`, moins ma mort (`chanceOf`, sans duel) ; le reste : 0, sans crédit après (`beyond`, `next summon`, fuite, attente).
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour, sans
   dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ni la garde de temps (`timeGuardBookCap()`, fiche 147 : début de l'exécution + 4 M (question 29), 2,3 M à la première d'un contexte, moins la même marge) ;
   limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
@@ -259,8 +260,7 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 
 - Les nœuds sont classés (`selectNodes`, `BeamRank.ts`) : tour 1 gagnant (`betterWin` entre deux), puis le score total (coût de mort compris),
   puis le danger du tour 1, puis ses PT (à score égal, rien plutôt qu'un lancer sans valeur, fiche 129). Les PM n'y entrent pas.
-- Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel.
-- Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
+- Seul le **premier tour** de cette suite est exécuté. Au tour suivant, tout est recalculé avec l'état réel. Le premier tour est transformé en plan (`toPlan`) : cible (plan sans tir : l'ennemi le plus proche ; `state` :
   tous les ennemis de l'état, contrôlés par l'exécution), case de tir, armes et nombre de tirs (jusqu'à deux armes, `weaponSegments`),
   puces, protections, boosts, case finale, PM avant et après le tir, et la case visée de chaque lancer d'un item d'éclaboussure
   (`chipAims`, null : sur la cible) ; avec une suite, `followUp` (cible B, puces et leurs cases visées, segments d'arme, dégâts prévus) ;
@@ -274,11 +274,11 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 Lignes de journal (contexte `planning`, sauf mention) :
 
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
+- `[Book] fight end: turn <t>/<max>, <n> simulated turn(s), played before me: <nom> #id, …|none; last turn win chance <p>` (156) : seulement si l'horizon atteint le dernier tour ; p : chance de victoire de l'étape du dernier tour de l'enchaînement retenu (`not reached` : coupé avant).
 - `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
 - `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)` (149) : paquet de chaque phase s'il y est blessé, × part apprise sur n phases, avant plafond ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
 - `[Book] support walk: <nom> #id missing N, …` (126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire>#1 112.9 at 5, fire>#5 13.5 at 0, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (137, 140, 314) : zones de la marche du tour joué (`fire>#id` : tir sur cet ennemi ; `healed` : soin reçu d'un soigneur), valeur et pas de ma case (`no route`) ; une seule zone : aucune ligne.
-- `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon.
-- `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
+- `[Book] ally healers (chance 0.94): <nom> #id <puce> <soin>[ from turn <k>] from <n> cells` (fiche 136) : poireaux alliés soigneurs lus ; absente sinon. `[Book] no beam: <cause>` : `planBeam` rend null (le repli joue). Causes : aucun ennemi visé, zone ou carte absente ou périmée (case, PM,
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : lignes rouges `COUPURE` (en clair) puis `SEARCH CUT`.
 - `[Book] ops: prepare ..., beam ... (units are not ops), levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...), tables 3` :

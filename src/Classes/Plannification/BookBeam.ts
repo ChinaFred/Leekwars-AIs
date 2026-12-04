@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 105
+// file version: 106
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -65,20 +65,22 @@ export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
  * les mondes où un ennemi que le tour joué a pressé garde sa distance (`keptScore`, fiche 217). Le crédit au-delà du
  * parent (`BeamNode.beyond`) est remplacé par ce tour simulé et par le crédit au-delà de ce tour : dégâts pondérés de `beyondDamage`
  * notés par mon objectif (dégâts seuls, linéaire). Ma vie a un prix (fiche 132) : ce tour est pesé par ma chance d'être encore en vie à son
- * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant.
+ * début (`SimState.alive` du parent), le crédit au-delà par celle de l'état suivant. Mon dernier tour du combat (fiche 156, `BeamEnv.end`) : l'étape
+ * seule (son issue), sans mes bulbes, crédit au-delà, correction d'invocation ni prochaine invocation : le combat s'arrête.
  */
 function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later: readonly number[]): BeamNode {
 	// Mes bulbes jouent juste après moi : leurs dégâts de ce tour s'ajoutent au score de l'étape, au même poids.
 	const after = nextState(env, node.state, step)
-	const beyond = after.beyond > 0 ? (after.state.alive ?? 1) * env.objective.score({
+	const leaf = env.end?.last === k
+	const beyond = !leaf && after.beyond > 0 ? (after.state.alive ?? 1) * env.objective.score({
 		damage: after.beyond, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : 0
-	const summoned = summonCredit(env, node, step, k)
+	const summoned = leaf ? { delta: 0, ...(node.summoned === undefined ? {} : { credit: node.summoned }) } : summonCredit(env, node, step, k)
 	const steps = [...node.steps, step]
-	const nextSummon = nextSummonCredit(env, after.state, steps, later)
+	const nextSummon = leaf ? 0 : nextSummonCredit(env, after.state, steps, later)
 	return {
 		state: after.state, steps, key: `${node.key}/${step.key}`, group: `${node.group}/${step.group}`,
-		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (keptScore(step) + after.allies) + beyond +
+		score: node.score - (node.beyond ?? 0) - (node.nextSummon ?? 0) + (TURN_WEIGHTS[k] ?? 0) * (node.state.alive ?? 1) * (keptScore(step) + (leaf ? 0 : after.allies)) + beyond +
 			summoned.delta + nextSummon,
 		...(beyond !== 0 ? { beyond } : {}), ...(summoned.credit === undefined ? {} : { summoned: summoned.credit }),
 		...(nextSummon !== 0 ? { nextSummon } : {})
@@ -201,6 +203,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	let cut: string | null = null
 	let skipped: string | null = null
 	let nodeOps = 0
+	// Le tour joué est mon dernier (fiche 156, `BeamEnd.ts`) : ni tempo perdu par une fuite, ni boost posé pour un tour suivant.
+	const ending = env.end?.last === 0
 	const levels: BeamLevel[] = []
 	const meter = env.meter
 	// Part du niveau dans la mesure cumulée : différence avec l'état du compteur au début du niveau. `rest` : le niveau moins les quatre
@@ -262,7 +266,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 					sink = []
 					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1
 					if (k === 1 && node === scout) for (const step of sink) if (step.outcome.damage > (scoutShot?.outcome.damage ?? 0)) scoutShot = step
-					if (k === 0) { penalizeFleeNoShot(sink, flee.lost); penalized = true }
+					if (k === 0) { if (!ending) penalizeFleeNoShot(sink, flee.lost); penalized = true }
 					const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, releaseGroupOf) : selectTop(sink, width, betterStep)
 					if (k === 0) chosen = kept
 					// Tour simulé 2 après un tour joué qui presse un ennemi : chaque étape notée aussi dans le monde où il garde sa distance (fiche 217).
@@ -286,7 +290,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			// déjà faites ne sont pas refaites, et les enfants déjà construits sont retirés (sinon la même étape deux fois au faisceau).
 			// Plus loin : niveau partiel gardé sur ses parents complets s'il en a au moins 2.
 			if (k === 0) {
-				if (!penalized) penalizeFleeNoShot(sink, flee.lost)
+				if (!penalized && !ending) penalizeFleeNoShot(sink, flee.lost)
 				next.length = 0
 				for (const step of chosen ?? selectTop(sink, places, betterPlayedStep, releaseGroupOf)) {
 					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
@@ -313,7 +317,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 	// Un seul tour simulé : le boost posé sans tir n'a pas de tour suivant où payer, son crédit estimé le remplace. Seulement
 	// s'il n'y a aucun tir non létal ce tour-ci : un boost seul ne doit jamais l'emporter sur un tir (combat 55005891, tour 2).
 	const shootable = beam.some((node) => node.steps[0] !== undefined && node.steps[0].outcome.damage > 0 && !node.steps[0].lethal)
-	if (reached === 1 && !shootable) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
+	if (reached === 1 && !shootable && !ending) beam = selectNodes(beam.map((node) => ({ ...node, score: node.score + (TURN_WEIGHTS[0] ?? 1) * (node.steps[0]?.idleCredit ?? 0) })), width)
 	return {
 		best: reached > 0 ? beam[0] ?? null : null, beam: reached > 0 ? beam : [], depth: reached, cut, skipped, levels,
 		...(scout === null ? {} : { scout: { step: scout.steps[0]!, shot: scoutShot, dropped: scoutDropped } })

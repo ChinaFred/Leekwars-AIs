@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Fin du combat (156) : rien n'est simulé après le tour 64 ; mon dernier tour vaut l'issue (victoire × chance de tuer, 0 sous 1 ; ma mort) ; v2, J9.2 : 3 tours 64 changés, tir → attente.
 - 2026-12-04 — Libération candidate (152) : lancée avant les tirs si le score le veut (boucliers × 0,6, boosts réduits, poison payé) ; ses variantes : un groupe de diversité, 6e place au tour 1.
 - 2026-12-04 — Aides apprises (153) : bouclier et boost sur un allié × part servie (garde 0,386, dégâts 0,587, PT 0,338), apprise sur mon poireau ; J9 : 17 tours sur 1 011 changés.
 - 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
 - 2026-11-26 — Tour condamné (tous les plans létaux) : cible tuée avant le score, crédit futur des boosts à 0 ; soin, protection et case finale inchangés (54969530, 54969527, 54969622).
 - 2026-11-26 — Valeur de position `N` : la case finale est créditée de 0,75 × les dégâts possibles au tour suivant depuis elle ; nul si un kill est possible ce tour ou si la case est létale.
-- 2026-11-26 — Boost d'agilité (Étirement) en remplissage : lancé avec les seuls PT que le plan conjoint n'emploie pas ; le workflow de déploiement pose lui-même le tag `leek-*`.
-- 2026-11-26 — Puces offensives lancées après déplacement (cases revérifiées) et autant que les PT le permettent sans recharge ; Bottes en cuir si elles ouvrent un tir ; plan conjoint à 113 cases.
+- 2026-11-26 — Puces offensives après déplacement, autant que les PT permettent ; Bottes si elles ouvrent un tir ; Étirement en remplissage ; plan conjoint à 113 cases ; tag `leek-*` au déploiement.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).

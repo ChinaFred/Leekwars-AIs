@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 100
+// file version: 101
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -47,6 +47,7 @@ import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseIt
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
+import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
 
 /**
  * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
@@ -583,7 +584,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			else list.push({ id: enemy.id, heal: nurse.heal })
 		}
 	}
-	const env: BeamEnv = {
+	// Fin du combat dans l'horizon (fiche 156, `BeamEnd.ts`) : aucun tour simulé après mon dernier ; la phase adverse qui le suit, sans les
+	// ennemis qui ont joué avant moi dans la manche ; l'étape de ce dernier tour vaut l'issue.
+	const maxTurns = fightMaxTurns()
+	const end = fightEndOf(me, living, Fight.turn, maxTurns, options.depth ?? BEAM_DEPTH)
+	const depth = end === null ? options.depth ?? BEAM_DEPTH : Math.min(options.depth ?? BEAM_DEPTH, end.last + 1)
+	const env: BeamEnv = endedEnv({
 		me, catalog, objective, ...(death === undefined ? {} : { death }), budget, meter, rootMpGain: boostedZone === null ? 0 : mpGain,
 		mover: options.mover ?? (advanceOf === undefined ? advanceTowardMe : moverByAdvance(advanceOf)),
 		// Même hypothèse que `mover` (sans `mover` imposé) : PM dont il avance par tour simulé, lus par le crédit d'un boost sans tir.
@@ -628,7 +634,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			order: { kind: order.kind, target: order.target, ...(orderedAlly === undefined || order.chip === null ? {} : { zone: { ally: orderedAlly, chip: order.chip } }) }
 		}),
 		summoners: summonersOf(enemies)
-	}
+	}, end)
 	if (allyHealers.length > 0) {
 		log(() => `[Book] ally healers (chance ${ALLY_HEAL_CHANCE}): ${allyHealers.map((healer) => `${healer.entity.name} #${healer.entity.id} ` +
 			`${healer.heals.map((heal) => `${heal.chip.name} ${heal.heal.toFixed(1)}${heal.first > 0 ? ` from turn ${heal.first + 1}` : ""}`).join("+")} ` +
@@ -640,13 +646,12 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	if (heals.size > 0) {
 		log(() => `[Book] enemy heal per simulated turn: ${enemies.filter((enemy) => heals.has(enemy.id)).map((enemy) =>
-			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, options.depth ?? BEAM_DEPTH)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
+			`${enemy.name} #${enemy.id} ${healPhasesText(heals.get(enemy.id)!, depth)}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
 	if (nurses.size > 0) {
 		log(() => `[Book] enemy bulbs heal their summoner: ${[...nurses].flatMap(([owner, list]) => list.map((nurse) => `#${nurse.id} > #${owner} ${nurse.heal.toFixed(1)}`)).join(", ")}`,
 			LOG_CONTEXT.PLANNING)
 	}
-	const depth = options.depth ?? BEAM_DEPTH
 	// Ennemis protégés à l'un des tours de la recherche : `absolu/relatif` à chacun (fiche 118 ; la ligne se compare au journal des tours suivants).
 	const shielded = root.enemies.filter((enemy) => {
 		const reading = shieldReadings.get(enemy.enemy.id)
@@ -660,6 +665,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, depth)
+	if (end !== null) log(() => endLine(env, result, living, Fight.turn, maxTurns), LOG_CONTEXT.PLANNING)
 	log(() => `[Book] profile ${objective.name}: depth ${result.depth}, ${result.beam.length} plans, ${budget.work} work units, ` +
 		`${catalog.book.tablesBuilt} tables${result.cut ? `, cut: ${result.cut}` : ""}${result.skipped ? `, skipped ${result.skipped}` : ""}` +
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)
