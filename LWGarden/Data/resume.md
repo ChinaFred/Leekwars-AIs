@@ -5,18 +5,19 @@ Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSumm
 ## 38834d2 — chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)
 Compte Kassbinette, publié le 2026-12-04T17:15:49Z.
 Stratégie : aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.
-Combats : 10 — 4 victoires, 6 défaites, 0 nuls (40 % de victoires), 0 sans logs.
+Combats : 14 — 6 victoires, 7 défaites, 1 nuls (43 % de victoires), 0 sans logs.
 Par poireau :
-- AIcoleek + GrosPoivreau + PsyKeDiLeek : 5 combats — 3 victoires, 2 défaites, 0 nuls (60 % de victoires).
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 9 combats — 5 victoires, 3 défaites, 1 nuls (56 % de victoires).
 - Kassbi : 5 combats — 1 victoires, 4 défaites, 0 nuls (20 % de victoires).
-Ops : pic maximal 53 % (combat 55375827), médiane des pics 36 %.
-Ressources : 438 tours joués, 111 sans aucune action payante (25 %), 28 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 34 % inutilisés sur 2737 disponibles.
-Combats les plus gaspilleurs (tours sans action payante) : 55375827 (39/107, défaite), 55375808 (23/64, défaite), 55375806 (6/23, victoire), 55375809 (6/24, victoire), 55375810 (9/38, défaite).
+Ops : pic maximal 53 % (combat 55375827), médiane des pics 20 %.
+Ressources : 784 tours joués, 193 sans aucune action payante (25 %), 32 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 37 % inutilisés sur 5753 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55375827 (39/107, défaite), 55375808 (23/64, défaite), 55375815 (20/73, victoire), 55375806 (6/23, victoire), 55375809 (6/24, victoire).
 
 Défaites :
 - 55375808 : 22 tours · vs Plouar, Fairinor, FLeekEnHerbe · pic ops 21 %
 - 55375810 : 14 tours · vs TigerGreen, TigerBrown, TigerPurple · pic ops 19 %
+- 55375812 : 14 tours · vs Bilugilu, Uligulib, Libulugi · pic ops 20 %
 - 55375825 : 21 tours · vs LeekBaume · pic ops 51 %
 - 55375826 : 14 tours · vs KrazyKlick · pic ops 53 %
 - 55375827 : 31 tours · vs Stefane · pic ops 53 %
