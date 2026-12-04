@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-99 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+102 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -129,8 +129,9 @@ P3 : à décider sur mesures, gain non démontré.
 | [150](150-letalite-apprise.md) | Létalité apprise : le coût de mort d'un tour vaut la probabilité mesurée d'y mourir, puis le danger d'un soigneur n'est réduit qu'une fois | P1 | Opus | `xhigh` | non | 129, 131, 132, 149 | L | fait (déployée : version 1, leek-20261203-2311) |
 | [154](154-groupe-sans-candidat.md) | Un groupe sans candidat ne fait plus planter la recherche du livre | P0 | Opus | `high` | oui | 139, 147 | S | fait (déployée : version 1, leek-20261203-2311) |
 | [151](151-les-sorties-comptent.md) | Les sorties comptent : la case finale du dernier tour simulé vaut aussi la perte attendue de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef | P1 | Opus | `xhigh` | non | 116, 150, 154, 308 | L | en cours : terme du dernier niveau fait (17fdbdd), non intégré (tours cibles inchangés, +3,6 %) ; suite : 155 |
-| [155](155-repli-qui-regarde-sa-sortie.md) | Le repli regarde sa sortie : la case de repli de chaque groupe d'actions vaut aussi la perte de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef | P1 | Opus | `xhigh` | non | 151, 152, 153 | L | en cours, mise de côté : sa mesure contredit la fiche (patch 155-repli-sortie.patch) ; piste : 2e candidat de repli |
+| [155](155-repli-qui-regarde-sa-sortie.md) | Le repli regarde sa sortie : la case de repli de chaque groupe d'actions vaut aussi la perte de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef | P1 | Opus | `xhigh` | non | 151, 152, 153 | L | en cours, reprise par la 158 (repli) et la 317 (bulbe) ; patch 155-repli-sortie.patch |
 | [156](156-fin-du-combat-au-tour-64.md) | Fin du combat au tour 64 : le faisceau s'arrête au dernier tour et note la feuille sur l'issue (victoire, nul, mort) | P1 | Opus | `xhigh` | oui | 150, 152, 153 | L | fait (déployée : version 3, leek-20261204-1053) |
+| [158](158-repli-a-deux-candidats.md) | Repli à deux candidats : au tour joué, chaque groupe d'actions garde sa case de repli et gagne la case de meilleure sortie ; le score choisit | P1 | Opus | `xhigh` | oui | 152, 155, 156, 157 | L | à faire |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
@@ -179,6 +180,8 @@ P3 : à décider sur mesures, gain non démontré.
 | [146](146-boucliers-et-vie-sur-un-allie.md) | Boucliers et vie max sur un allié ou un bulbe : des options notées par le score, la perte qu'elles évitent | P1 | Opus | `xhigh` | non | 141, 142, 145 | M | fait |
 | [314](314-zone-soin-recu.md) | Kassbi blessé marche aussi vers la portée de son soigneur : une zone « soin reçu » dans sa marche | P1 | Opus | `xhigh` | non | 136, 137, 138 | M | fait |
 | [315](315-cout-de-la-preparation-du-duo.md) | Préparation du livre moins coûteuse quand les corps alliés se multiplient, à résultat identique | P1 | Opus | `xhigh` | oui | 128, 136, 140, 147, 308 | M | fait (déployée : version 2, leek-20261204-0057 ; aucun changement de comportement) |
+| [316](316-casques-des-bulbes.md) | Casques des bulbes : la part servie d'une protection vaut pour toute entité protégée, bulbe compris, et non plus pour un poireau seulement | P1 | Opus | `xhigh` | oui | 146, 153, 156, 157 | M | à faire |
+| [317](317-le-bulbe-paie-la-sortie-qu-il-ferme.md) | Le bulbe paie la sortie qu'il ferme : à son tour réel, une case finale qui retire une sortie à son chef coûte la perte attendue que le chef y gagne | P1 | Opus | `xhigh` | non | 155, 316 | M | à faire |
 | [153](153-aides-apprises.md) | Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment | P1 | Opus | `xhigh` | oui | 116, 146, 308, 312 | M | fait (déployée : version 2, leek-20261204-0057) |
 | [136](136-soin-de-l-allie-dans-le-faisceau.md) | Le faisceau simule le soin d'un poireau allié soigneur : rester à sa portée vaut quelque chose | P1 | Opus | `xhigh` | oui | 312, 132 | M | fait |
 

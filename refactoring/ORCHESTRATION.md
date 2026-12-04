@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 déployée (156, 157) ; 155 mise de côté (question 39).
+Dernière mise à jour : 4 décembre 2026 : version 3 déployée (156, 157) ; 158, 316, 317 lancées (question 40).
 
 ## Où on en est
 
@@ -431,6 +431,10 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
+40. ~~Pendant les combats de la version 3 : reprendre la 155 autrement (meilleure sortie en 2e case de repli, le bulbe paie la sortie qu'il
+    ferme) et corriger les casques que les bulbes se posent sur eux-mêmes ?~~ **Réponse : « oui pour les deux »** (4 décembre) : fiches 158
+    (FSC, repli à deux candidats), 316 (EQP, casques des bulbes) puis 317 (EQP, le bulbe paie la sortie), lancées sur la version 3 ; banc
+    présenté avant une version 4. F3 (libération contre Radio) après l'analyse des combats de la version 3.
 39. **Délégation de l'éleveur (4 décembre)** : « Combien de temps ? deploie quand fini ». Appliqué comme la question 37 : chaque fiche (155, 156, 157) intégrée seulement si son banc est bon (tests verts, indicateurs en progrès, coût sous la garde) ; un seul déploiement,
     la « version 3 », avec les fiches retenues. Décisions : **156 et 157 intégrées** (`7cdb711`, `90f1214`) ; **155 non intégrée** (mesuré par
     l'agent : 55324915 T13 reste au coin ; la carte réelle ne règle pas T52 ; remplacer la case de repli du groupe retire la chaîne préférée

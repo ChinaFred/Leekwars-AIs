@@ -1047,3 +1047,14 @@ _apres("156", id="157", slug="trop-d-ennemis", couloir="ENN", prio="P1", moteur=
 _fiche("156")["etat"] = "fait (déployée : version 3, leek-20261204-1053)"
 _fiche("157")["etat"] = "fait (déployée : version 3, leek-20261204-1053)"
 _fiche("155")["etat"] = "en cours, mise de côté : sa mesure contredit la fiche (patch 155-repli-sortie.patch) ; piste : 2e candidat de repli"
+# ---------------------------------------------------------------- Question 40 : « oui pour les deux » : 158, 316, 317
+_fiche("155")["etat"] = "en cours, reprise par la 158 (repli) et la 317 (bulbe) ; patch 155-repli-sortie.patch"
+_apres("157", id="158", slug="repli-a-deux-candidats", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Repli à deux candidats : au tour joué, chaque groupe d'actions garde sa case de repli et gagne la case de meilleure sortie ; le score choisit",
+	par="Oui : en parallèle de la 316 et de la 317.", dep=["152", "155", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("315", id="316", slug="casques-des-bulbes", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Casques des bulbes : la part servie d'une protection vaut pour toute entité protégée, bulbe compris, et non plus pour un poireau seulement",
+	par="Oui : en parallèle de la 158.", dep=["146", "153", "156", "157"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("316", id="317", slug="le-bulbe-paie-la-sortie-qu-il-ferme", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Le bulbe paie la sortie qu'il ferme : à son tour réel, une case finale qui retire une sortie à son chef coûte la perte attendue que le chef y gagne",
+	par="Non : part de la branche de la 316.", dep=["155", "316"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
