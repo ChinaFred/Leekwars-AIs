@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 104
-import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
+// file version: 105
+import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
@@ -672,7 +672,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, depth)
-	if (end !== null) log(() => endLine(env, result, living, Fight.turn, maxTurns), LOG_CONTEXT.PLANNING)
+	// Fin du combat dans l'horizon : ligne essentielle sous le quota du journal (fiche 159), sauf au tour d'un bulbe (fiche 309).
+	if (end !== null) log(() => endLine(env, result, living, Fight.turn, maxTurns), LOG_CONTEXT.PLANNING, { essential: !isBulbTurnLogging() })
 	log(() => `[Book] profile ${objective.name}: depth ${result.depth}, ${result.beam.length} plans, ${budget.work} work units, ` +
 		`${catalog.book.tablesBuilt} tables${result.cut ? `, cut: ${result.cut}` : ""}${result.skipped ? `, skipped ${result.skipped}` : ""}` +
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)

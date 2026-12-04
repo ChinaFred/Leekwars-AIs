@@ -10,7 +10,7 @@ depend_de: [147, 154, 156, 158]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 159 · Carte de danger coupée : le livre joue quand même, une case non lue prend le danger le plus fort lu à la limite de la carte
 
