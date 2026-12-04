@@ -3,7 +3,6 @@ import FightArchive
 import FightSummary
 import ReleaseFile
 from LWApi import LWApi
-from shutil import rmtree
 
 
 SUPPORTED_AI_SOURCE_EXTENSIONS = {".leek", ".ts"}
@@ -109,7 +108,7 @@ def confirm_unattended_delete(files, folders):
 
 
 def refresh_analysis_files(config):
-    """Options 7 and 8 always go together: exports per version, then the summary."""
+    """Exports per version, then the summary: always together (`archive` and `export`)."""
     exported = export_archived_fights(config)
     write_fight_summary(config)
     return exported
@@ -269,10 +268,8 @@ def push_unattended(api=None, environ=None, config=None, api_factory=None):
 
 
 def run(arguments):
-    """`Garden.py` opens the menu; `push`, `archive` and `export` never prompt."""
-    if not arguments:
-        main()
-        return 0
+    """`push`, `archive` and `export` never prompt; anything else, or nothing, prints the
+    usage and fails (manual control goes through the Kass'leek HQ app)."""
     if arguments == ["push"]:
         return push_unattended()
     if arguments == ["archive"]:
@@ -354,10 +351,10 @@ def write_fight_summary(config):
         print("Summary failed: {0}".format(error))
 
 
-def export_archived_fights(config, version_id=None):
+def export_archived_fights(config):
     """Write one analysis file per version."""
     try:
-        exported = FightArchive.export_for_analysis(config["data_folder"], version_id)
+        exported = FightArchive.export_for_analysis(config["data_folder"])
     except (OSError, ValueError, KeyError) as error:
         print("Export failed: {0}".format(error))
         return {}
@@ -368,147 +365,6 @@ def export_archived_fights(config, version_id=None):
     return exported
 
 
-def confirm_remote_deletions(remote_files, remote_folders):
-    if not remote_files and not remote_folders:
-        return False
-
-    print("\nRemote-only items to move to the Leek Wars trash:")
-    for path in remote_files:
-        print("\tAI: " + path)
-    for path in remote_folders:
-        print("\tFolder: " + path)
-    return input("Type DELETE to remove these remote-only items: ").strip() == "DELETE"
-
-
-def is_yes_confirmation(value):
-    return value.strip().lower() in ("y", "yes")
-
-
-def main():
-    """Main function, it constites of a Menu where you can select
-    an action to perform:
-    """
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██████▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁████▓▓▓▓▓▓████▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁████▁▁██▓▓▓▓▓▓▓▓▓▓██▁▁████▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁██▓▓▓▓████▓▓▓▓▓▓▓▓▓▓████▓▓▓▓██▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓██▓▓▓▓▓▓▓▓▓▓██▓▓▓▓▓▓▓▓██▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓▓▓██▓▓▓▓▓▓▓▓▓▓██▓▓▓▓▓▓▓▓▓▓██▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓▓▓▓▓██▓▓▓▓▓▓██▓▓▓▓▓▓▓▓▓▓▓▓██▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓▓▓██▓▓▓▓▓▓██▓▓▓▓▓▓▓▓▓▓██▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓▓▓██▓▓██▓▓▓▓▓▓▓▓▓▓██▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓██▓▓██▓▓▓▓▓▓▓▓██▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▓▓▓▓▓▓▓▓██▓▓▓▓▓▓▓▓██▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁██▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁██▁▁██▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁██▁▁██▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▒▒▒▒▁▁▒▒▒▒██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁██▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██████▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-    print("▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁")
-
-    print("\nWelcome to the Leek Garden, a tool to empower your leeks on LeekWars!")
-    print(
-        "\nTry to login on the LeekWars Api, please ensure that LWGarden/src/config.json is present, with your username and password")
-    config = load_config()
-    api = LWApi()
-    accounts = config["accounts"]
-    principal = next(p for p in accounts if p["primary"] == 'true')
-    secondaries = list(p for p in accounts if p["primary"] == 'false')
-    api_key = os.environ.get("LEEKWARS_API_KEY", "").strip()
-    if api_key:
-        print("\nConnecting to the primary account with LEEKWARS_API_KEY")
-    else:
-        print(principal["username"])
-    if connect_primary(api, principal, api_key):
-        farmer = api.get_farmer_self()["farmer"]
-        print("\nYou are connected as {farmer_name}".format(farmer_name=farmer["login"]))
-    else:
-        print("\nCannot authenticate to the configured primary Leek Wars account.\n")
-        exit()
-
-    menu = {
-        '1': "PULL (Leek Wars -> local): download AIs and replace the local source folder.",
-        '2': "Launch fight",
-        '3': "Get Register",
-        '4': "Get Farmer's Throphies",
-        '5': "PUSH local .leek/.ts sources to primary account; optionally delete remote-only items.",
-        '6': "PUSH local .leek/.ts sources to secondary accounts; optionally delete remote-only items.",
-        '7': "ARCHIVE recent fights and their debug logs, then EXPORT all versions.",
-        '8': "EXPORT archived fights of one version only (for AI analysis).",
-        '9': "Exit"
-    }
-    while True:
-        options = sorted(menu.keys())
-
-        print("\n")
-
-        for entry in options:
-            print(entry, menu[entry])
-
-        selection = input("Please Select:")
-        if selection == '1':
-            confirmation = input(
-                "PULL will replace the configured local AI folder. Type OVERWRITE to continue: ")
-            if confirmation.strip() == "OVERWRITE":
-                try:
-                    get_all_ais(api, config["AIs_folder"])
-                except RuntimeError as error:
-                    print("PULL failed: {0}".format(error))
-            else:
-                print("PULL cancelled.")
-        elif selection == '2':
-            print("delete")
-        elif selection == '3':
-            get_register(api, config)
-        elif selection == '4':
-            get_farmer_trophies(api, config["AIs_folder"])
-        elif selection == '5':
-            confirmation = input(
-                "PUSH local .leek/.ts source files to primary account {0}? [y/N]: ".format(farmer["login"]))
-            if is_yes_confirmation(confirmation):
-                try:
-                    summary = deploy_local_ais(api, config["AIs_folder"], confirm_remote_deletions)
-                except RuntimeError as error:
-                    print("PUSH failed: {0}".format(error))
-                else:
-                    record_publication(config, farmer["login"], summary)
-                    ReleaseFile.publish(api, config["AIs_folder"], farmer["login"], data_folder=config["data_folder"])
-            else:
-                print("PUSH cancelled.")
-        elif selection == '6':
-            confirmation = input(
-                "PUSH local .leek/.ts source files to secondary accounts? [y/N]: ")
-            if is_yes_confirmation(confirmation):
-                push_secondaries_then_reconnect(
-                    api, principal, api_key, secondaries, config["AIs_folder"],
-                    confirm_remote_deletions,
-                    on_published=lambda login, summary: (
-                        record_publication(config, login, summary),
-                        ReleaseFile.publish(api, config["AIs_folder"], login, data_folder=config["data_folder"]))
-                )
-            else:
-                print("PUSH cancelled.")
-        elif selection == '7':
-            archive_recent_fights(api, config, farmer)
-            refresh_analysis_files(config)
-        elif selection == '8':
-            version_id = input("Version id (empty = all retained versions): ").strip()
-            export_archived_fights(config, version_id or None)
-            write_fight_summary(config)
-        elif selection == '9':
-            break
-        else:
-            print("Unknown Option Selected!")
-
-
 def normalize_ai_path(path):
     """Validate and normalize a path relative to the AI filesystem root."""
     normalized = path.replace("\\", "/").strip("/")
@@ -516,10 +372,6 @@ def normalize_ai_path(path):
     if not normalized or any(part in ("", ".", "..") for part in parts):
         raise ValueError("Invalid AI path: " + path)
     return "/".join(parts)
-
-
-def local_path_for_ai(root_folder, ai_path):
-    return os.path.join(root_folder, *normalize_ai_path(ai_path).split("/"))
 
 
 def read_remote_tree(api):
@@ -533,67 +385,6 @@ def read_remote_tree(api):
             "The session may have expired: restart Garden.".format(error or "unexpected response")
         )
     return tree
-
-
-def get_all_ais(api, root_folder: str):
-    """Download all AI files, preserving their paths in the local source folder."""
-    print("\nget_all_ais()\n")
-    ai_tree = read_remote_tree(api)
-
-    root_folder = os.path.abspath(root_folder)
-    print("Delete previous files & folder under " + root_folder)
-    if os.path.exists(root_folder):
-        rmtree(root_folder)
-    os.makedirs(root_folder)
-
-    for folder in sorted(ai_tree["folders"], key=lambda path: path.count("/")):
-        os.makedirs(local_path_for_ai(root_folder, folder), exist_ok=True)
-
-    for ai in ai_tree["files"]:
-        path = normalize_ai_path(ai["path"])
-        if ReleaseFile.is_release_file(path):
-            continue  # generated at each PUSH, never a source
-        extension = os.path.splitext(path)[1].lower()
-        local_path = path if extension in SUPPORTED_AI_SOURCE_EXTENSIONS else path + ".leek"
-        destination = local_path_for_ai(root_folder, local_path)
-        os.makedirs(os.path.dirname(destination), exist_ok=True)
-        code = api.read_ai(path)["code"]
-        with open(destination, "w", encoding="utf-8") as outfile:
-            outfile.write(code)
-
-
-def push_secondaries_then_reconnect(api, principal, api_key, secondaries, root_folder,
-                                    confirm_delete=None, on_published=None):
-    """PUSH to the secondary accounts, then always log back in as the primary.
-
-    If that reconnection fails too, its error names and chains the original failure.
-    """
-    failure = None
-    try:
-        push_all_ais(api, secondaries, root_folder, confirm_delete, on_published)
-    except RuntimeError as error:
-        failure = error
-        print("PUSH to secondary accounts failed: {0}".format(error))
-    finally:
-        if not connect_primary(api, principal, api_key):
-            cause = failure or sys.exc_info()[1]
-            message = "Could not reconnect to the primary account."
-            if cause is not None:
-                message += " Earlier failure: {0!r}".format(cause)
-            raise RuntimeError(message) from cause
-
-
-def push_all_ais(api, secondaries, root_folder, confirm_delete=None, on_published=None):
-    """Deploy local AI files to each secondary account."""
-    print("\npush_all_ais()\n")
-    for secondary in secondaries:
-        if not api.connect(secondary["username"], secondary["password"]):
-            raise RuntimeError("Could not connect to a secondary account.")
-        farmer2 = api.get_farmer_self()["farmer"]
-        print("\nDeploy to the account {farmer_name}\n".format(farmer_name=farmer2["login"]))
-        summary = deploy_local_ais(api, root_folder, confirm_delete)
-        if on_published:
-            on_published(farmer2["login"], summary)
 
 
 def deploy_local_ais(api, root_folder, confirm_delete=None, allow_create=True):
@@ -726,44 +517,6 @@ def deploy_local_ais(api, root_folder, confirm_delete=None, allow_create=True):
             (path, local_file.hash) for path, local_file in local_file_paths
         ),
     }
-
-
-def Fight(api, config):
-    print("\nFight()\n")
-
-
-def get_register(api, config):
-    print("\nRegister()\n")
-    registers = api.get_registers("82210")
-    menu = {}
-    i = 0
-    for register in registers["registers"]:
-        menu[str(i)] = register["key"]
-        i += 1
-
-    while True:
-        options = sorted(menu.keys())
-        for entry in options:
-            print(entry, menu[entry])
-        selection = input("Please Select: (input any other key to exit)")
-        if options.__contains__(selection):
-            selected_register = next(filter(lambda x: x["key"] == menu[selection], registers["registers"]))
-            last = sorted(json.loads(selected_register["value"]).values(), reverse=True)
-            print(last)
-            somme = sum(last)
-            total = len(last)
-            print(somme / total)
-            print(last[0])
-        else:
-            break
-        print("\n")
-
-
-def get_farmer_trophies(api, config):
-    selection = input("Please enter farmer id: ")
-    trophies = api.get_farmer_trophies(selection)
-    pyro = next(filter(lambda x: x["code"] == "explorator", trophies["trophies"]))
-    print(pyro)
 
 
 def get_local_ais(root_folder, local_ais=None):

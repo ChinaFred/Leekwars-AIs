@@ -605,48 +605,6 @@ class AuthDiagnosticsTests(unittest.TestCase):
 
 
 class GardenSessionTests(unittest.TestCase):
-    PRINCIPAL = {"username": "main", "password": "pw"}
-
-    class Api:
-        def __init__(self, primary_ok=True):
-            self.connections = []
-            self.primary_ok = primary_ok
-
-        def connect(self, login, password):
-            self.connections.append(login)
-            return login != "main" or self.primary_ok
-
-    def test_primary_is_reconnected_after_a_failed_secondary_push(self):
-        api = self.Api()
-        with patch.object(Garden, "push_all_ais", side_effect=RuntimeError("boom")), \
-                contextlib.redirect_stdout(io.StringIO()) as output:
-            Garden.push_secondaries_then_reconnect(api, self.PRINCIPAL, "", [], "root")
-        self.assertEqual(api.connections, ["main"])
-        self.assertIn("boom", output.getvalue())
-
-    def test_primary_is_reconnected_after_an_unexpected_error(self):
-        api = self.Api()
-        with patch.object(Garden, "push_all_ais", side_effect=KeyError("x")):
-            with self.assertRaises(KeyError):
-                Garden.push_secondaries_then_reconnect(api, self.PRINCIPAL, "", [], "root")
-        self.assertEqual(api.connections, ["main"])
-
-    def test_reconnection_failure_is_reported(self):
-        api = self.Api(primary_ok=False)
-        with patch.object(Garden, "push_all_ais"):
-            with self.assertRaisesRegex(RuntimeError, "reconnect"):
-                Garden.push_secondaries_then_reconnect(api, self.PRINCIPAL, "", [], "root")
-
-    def test_reconnection_failure_keeps_the_original_cause_visible(self):
-        for original in (RuntimeError("secondary refused"), KeyError("x")):
-            api = self.Api(primary_ok=False)
-            with patch.object(Garden, "push_all_ais", side_effect=original), \
-                    contextlib.redirect_stdout(io.StringIO()):
-                with self.assertRaises(RuntimeError) as raised:
-                    Garden.push_secondaries_then_reconnect(api, self.PRINCIPAL, "", [], "root")
-            self.assertIs(raised.exception.__cause__, original)
-            self.assertIn(type(original).__name__, str(raised.exception))
-
     def test_archive_warns_when_interrupted_by_repeated_401(self):
         stats = {"listed": 9, "archived": 3, "skipped": 0, "pending": 0, "expired": 0,
                  "logs_missing": 3, "errors": 0, "interrupted": True,

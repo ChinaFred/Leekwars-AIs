@@ -34,7 +34,6 @@ get_fight_logs = "fight/get-logs/"  # debug logs of the connected farmer's leeks
 register_tournament_leek = "leek/register-tournament/leek_id"
 register_garden_leek = "leek/set-in-garden/leek_id/in_garden"
 register_battle_royal_leek = "leek/register-auto-br/leek_id"
-get_registers = "leek/get-registers/leek_id"
 set_register = "leek/set-register/leek_id/key/value"
 delete_register = "leek/delete-register/leek_id/key"
 
@@ -43,9 +42,6 @@ get_scheme = "scheme/get-all"
 get_services = "service/get-all"
 get_functions = "function/get-all"
 get_doc_functions = "function/doc/locale"
-
-# Trophy
-get_farmer_trophies = "trophy/get-farmer-trophies" # farmer_id, lang
 
 # History
 get_farmer_history = "history/get-farmer-history/"  # farmer_id appended; needs a session token

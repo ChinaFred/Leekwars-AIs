@@ -59,14 +59,15 @@ npm run bench:ops -- --build <commit>         # coût en opérations modélisé 
 python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
 ```
 
-Garden (menu interactif : PULL, PUSH, archive des combats) :
+Garden n'a plus de menu : le pilotage manuel passe par l'app Kass'leek HQ, qui lance les workflows décrits plus bas.
+Ses trois commandes (`push`, `archive`, `export`) ne posent aucune question ; `export` tourne hors ligne :
 
 ```powershell
 python -m pip install -r LWGarden\src\requirements.txt
-python LWGarden\src\Garden.py
+python LWGarden\src\Garden.py export                # refait l'export et LWGarden/Data/resume.md
 ```
 
-Raccourci Windows : [garden.cmd](garden.cmd) (`garden` dans cmd, `.\garden` dans PowerShell).
+Raccourci Windows : [garden.cmd](garden.cmd) (`garden export` dans cmd, `.\garden export` dans PowerShell).
 
 `LWGarden/src/config.json` contient vos identifiants : il est ignoré par Git. Ne commitez jamais de mot de passe
 ni de clé API.
@@ -79,7 +80,7 @@ après) et une ligne `Tests:` ; le hook `commit-msg` le vérifie (modèle : [.gi
 
 Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement manuel sur la branche par défaut, ou tag
 `leek-*` poussé) lance les tests puis `python LWGarden/src/Garden.py push` et pose le tag `leek-*` du déploiement ; voir
-[LWGarden/README.md](LWGarden/README.md#déploiement-sans-menu).
+[LWGarden/README.md](LWGarden/README.md#déploiement).
 
 Le workflow « Archive des combats » (lancement manuel) récupère les combats récents et les committe.
 Les combats archivés sont suivis dans Git sous `LWGarden/Data/`, avec un résumé par version dans

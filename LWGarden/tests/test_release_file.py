@@ -166,7 +166,7 @@ class GardenIntegrationTests(unittest.TestCase):
             self.assertEqual("DEPLOYED.ts" in api.codes, expected)
             self.assertIn("main.ts", api.codes)
 
-    def test_release_file_is_never_a_deletion_candidate_nor_pulled_as_a_source(self):
+    def test_release_file_is_never_a_deletion_candidate(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "main.ts", "code")
             api = FakeApi(ais=[{"path": "DEPLOYED.ts"}, {"path": "old.ts"}],
@@ -177,8 +177,6 @@ class GardenIntegrationTests(unittest.TestCase):
             self.assertEqual(offered, [["old.ts"]])
             self.assertEqual(summary["deleted_files"], 1)
             self.assertIn("DEPLOYED.ts", api.codes)
-            Garden.get_all_ais(api, root)
-            self.assertEqual(sorted(os.listdir(root)), ["main.ts"])
 
 
 if __name__ == "__main__":

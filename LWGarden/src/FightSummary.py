@@ -1,6 +1,6 @@
 """Compact, git-tracked summary of the archived fights (Data/resume.md).
 
-Written by Garden after options 7 and 8, or on demand:
+Written by `Garden.py archive` and `Garden.py export`, or on demand:
     python LWGarden/src/FightSummary.py                 rewrite Data/resume.md
     python LWGarden/src/FightSummary.py --fight 123     one fight: result, ops per turn
     python LWGarden/src/FightSummary.py --fight 123 --turns   turn by turn: distance, MP and

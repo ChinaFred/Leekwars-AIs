@@ -53,31 +53,6 @@ class DeploySummaryTests(unittest.TestCase):
                 (0, 1, 1, 1))
 
 
-class PushAllAisCallbackTests(unittest.TestCase):
-    def test_on_published_is_called_per_secondary_and_stays_optional(self):
-        class SecondaryApi(DeployFakeApi):
-            def __init__(self):
-                super().__init__()
-                self.login = None
-
-            def connect(self, username, password):
-                self.login = username
-                return True
-
-            def get_farmer_self(self):
-                return {"farmer": {"login": self.login}}
-
-        secondaries = [{"username": "s1", "password": "x"}, {"username": "s2", "password": "x"}]
-        with tempfile.TemporaryDirectory() as root:
-            write(root, "a.ts", "one")
-            Garden.push_all_ais(SecondaryApi(), secondaries, root)  # legacy call signature
-            calls = []
-            Garden.push_all_ais(SecondaryApi(), secondaries, root,
-                                on_published=lambda login, summary: calls.append((login, summary)))
-        self.assertEqual([login for login, _ in calls], ["s1", "s2"])
-        self.assertTrue(all(summary["source_hash"] for _, summary in calls))
-
-
 class GardenRecordPublicationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -385,6 +360,16 @@ class UnattendedArchiveTests(unittest.TestCase):
                 self.assertIn("1 victoires", infile.read())
 
 
+class CommandLineTests(unittest.TestCase):
+    def test_no_or_unknown_command_prints_the_usage_and_fails_without_prompting(self):
+        for arguments in ([], ["menu"]):
+            with patch("builtins.input", side_effect=AssertionError("prompted")), \
+                    patch.object(Garden, "load_config", side_effect=AssertionError("config read")), \
+                    patch("builtins.print") as printed:
+                self.assertEqual(Garden.run(arguments), 64)
+            printed.assert_called_once_with("Usage: Garden.py [push|archive|export]")
+
+
 class RemoteTreeErrorTests(unittest.TestCase):
     def test_error_response_is_reported_and_never_wipes_local_sources(self):
         class ErrorApi:
@@ -395,10 +380,8 @@ class RemoteTreeErrorTests(unittest.TestCase):
             marker = os.path.join(root, "keep.ts")
             with open(marker, "w") as handle:
                 handle.write("x")
-            for action in (lambda: Garden.get_all_ais(ErrorApi(), root),
-                           lambda: Garden.deploy_local_ais(ErrorApi(), root)):
-                with self.assertRaisesRegex(RuntimeError, "unauthorized"):
-                    action()
+            with self.assertRaisesRegex(RuntimeError, "unauthorized"):
+                Garden.deploy_local_ais(ErrorApi(), root)
             self.assertTrue(os.path.exists(marker))
 
 
