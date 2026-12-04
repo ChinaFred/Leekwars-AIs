@@ -193,7 +193,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
    restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus). Au tour joué (fiche 158, `BeamRetreatExit.ts`),
    parmi les `RETREAT_EXITS` = 4 premières cases de cet ordre, celle de moindre perte de la case + 0,6 × perte de sa meilleure sortie au tour suivant (`bestExitOf` :
-   ennemis avancés vers elle, PM du tour suivant, mémoïsée) devient, si c'en est une autre, une **2e étape de repli** du groupe, notée par le score seul ; garde : le
+   ennemis avancés vers elle, PM du tour suivant, mémoïsée ; fiche 163 : la perte d'une case au tour suivant est lue une fois par contexte, boucliers et cases des ennemis, pour toutes les sorties de la recherche) devient, si c'en est une autre, une **2e étape de repli** du groupe, notée par le score seul ; garde : le
    groupe est sauté si le reste ne couvre pas la plus chère des lectures faites (`COUPURE [repli]`, une fois). On cherche aussi le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
    A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne. Le
    bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est

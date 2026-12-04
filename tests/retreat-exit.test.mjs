@@ -74,6 +74,66 @@ test("retreat exit (fiche 158): a group gets the cell of best exit when its retr
 	assert.deepEqual([exposed.at, exposed.best.cell.id, read], [0, 0, [0]])
 })
 
+test("retreat exit (fiche 163): losses shared between the exits of a search, same choices as a search per group, each cell read once per enemy cells", () => {
+	// Grille 9 x 9 sans mur ; deux ennemis (2 et 1 PM) qui avancent vers la case de repli lue, pas à pas (x d'abord) ; zone du tour suivant :
+	// les cases à au plus 3 pas, par distance croissante. Danger au tour suivant : 60 - 12 x distance à chaque ennemi vivant.
+	const grid = new Map()
+	const cellOf = (x, y) => {
+		const id = y * 9 + x
+		if (!grid.has(id)) grid.set(id, { id, x, y })
+		return grid.get(id)
+	}
+	const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+	const ball = (from, radius) => {
+		const cells = []
+		for (let x = 0; x < 9; x++) for (let y = 0; y < 9; y++) if (distance(from, { x, y }) <= radius) cells.push(cellOf(x, y))
+		return cells.sort((a, b) => distance(from, a) - distance(from, b) || a.id - b.id)
+	}
+	const mover = ({ cell, mp }, me) => {
+		let { x, y } = cell
+		for (let step = 0; step < mp && Math.abs(x - me.x) + Math.abs(y - me.y) > 1; step++) {
+			if (x !== me.x) x += Math.sign(me.x - x); else y += Math.sign(me.y - y)
+		}
+		return cellOf(x, y)
+	}
+	const envOf = (reads) => ({
+		...exitEnv({ zoneOf: (c) => ball(c, 3), danger: (c, k, enemies) => {
+			if (k !== 1) return 0
+			reads.push(`${enemies.map((enemy) => enemy.life > 0 ? enemy.cell.id : -1).join(",")}@${c.id}`)
+			return enemies.reduce((sum, enemy) => sum + (enemy.life > 0 ? Math.max(0, 60 - 12 * distance(c, enemy.cell)) : 0), 0)
+		} }),
+		mover
+	})
+	let seed = 7
+	const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+	let sharedReads = 0
+	let fresh = 0
+	for (let search = 0; search < 8; search++) {
+		// Une recherche : un environnement, ses lectures partagées entre groupes ; la référence relit tout pour chaque groupe.
+		const shared = []
+		const env = envOf(shared)
+		const state = { ...stateAt(0), cell: cellOf(4, 4), enemies: [
+			{ enemy: { id: 7, mp: 2 }, life: 100, cell: cellOf(Math.floor(random() * 9), 8) },
+			{ enemy: { id: 8, mp: 1 }, life: 100, cell: cellOf(8, Math.floor(random() * 9)) }
+		] }
+		const zone = { cells: ball(state.cell, 3).map((cell) => ({ cell })) }
+		for (let group = 0; group < 6; group++) {
+			const candidates = [...new Set(Array.from({ length: 4 }, () => Math.floor(random() * zone.cells.length)))]
+			const dangers = candidates.map(() => random() < 0.5 ? 0 : Math.round(random() * 20))
+			const spared = random() < 0.3 ? [7] : []
+			const alone = []
+			const expected = exitChoiceOf(envOf(alone), state, planOf(state), facts, zone, candidates, dangers, spared)
+			fresh += alone.length
+			const choice = exitChoiceOf(env, state, planOf(state), facts, zone, candidates, dangers, spared)
+			const view = (c) => c === null ? null : [c.at, c.best.cell.id, c.best.own, c.best.exit, c.retreat.exit]
+			assert.deepEqual(view(choice), view(expected), `search ${search}, group ${group}: ${candidates}`)
+		}
+		assert.equal(new Set(shared).size, shared.length, `search ${search}: a cell under the same enemy cells is read once`)
+		sharedReads += shared.length
+	}
+	assert.ok(sharedReads < fresh, `${sharedReads} reads shared, ${fresh} with one search per group`)
+})
+
 test("retreat exit (fiche 158), budget guard: a group whose reading the rest no longer covers gets no 2nd candidate, COUPURE in clear once", () => {
 	const previous = getLogConfig()
 	const errors = new LogConfig(); errors.setAll(false).setEnabled(LOG_CONTEXT.ERROR, true)
