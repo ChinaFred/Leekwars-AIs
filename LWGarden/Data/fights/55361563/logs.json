@@ -1,0 +1,1184 @@
+{
+ "17875": {
+  "1": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 3 (1a77a01) — Le livre sait que le combat s'arrête au tour 64, ne se laisse plus déborder par une foule de bulbes, et ne soupçonne plus un bulbe quand l'arme d'un poireau explique le coup reçu."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Adm931 (#0) lvl 32, 429 HP, 2 weapons, 6 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:32 (5 MP), enemy#0:40 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 32/32 cells, danger max 0.0 min 0.0, safest (2,-13), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1540, reachable 10626, threat 68366"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 147785 ops, guard ceiling 2300000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 435422 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 860087 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 2170 work units, 1 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 43723, beam 715500 (units are not ops), levels 1:1n/287329 (cand 104383, retreat 3309, support 5037, rest 174600, LoS 117) 2:5n/423667 (cand 296312, retreat 22210, support 11478, rest 93667, LoS 115), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.0: [66>66 - dmg 0.0 heal 0.0 danger 0 s 6.3] [120>120 - dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.0: [66>66 - dmg 0.0 heal 0.0 danger 0 s 6.3] [120>120 - boost:protein dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.0: [66>66 - dmg 0.0 heal 0.0 danger 0 s 6.3] [120>120 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.0: [66>66 - dmg 0.0 heal 0.0 danger 0 s 6.3] [120>120 - boost:motivation dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.0: [66>66 - dmg 0.0 heal 0.0 danger 0 s 6.3] [120>120 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [66>66 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 66: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 766860, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-3,\"y\":6}},\"origin\":{\"x\":2,\"y\":-13},\"shotCell\":{\"x\":-2,\"y\":-12},\"destination\":{\"x\":-2,\"y\":-12},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":4,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":-13},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-2,\"y\":-12},\"mpCost\":5}}"
+   ]
+  ],
+  "3": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: machine_gun (1 TP, 10 → 9, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [1..6] (distance 19, MP 5+4)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 1/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"Salutations!\""
+   ]
+  ],
+  "4": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune.\""
+   ]
+  ],
+  "5": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 884119/20000000 (4.4%)"
+   ]
+  ],
+  "17": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 observed: motivation, protein, helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:42 (5 MP), enemy#0:26 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 42/42 cells, danger max 257.8 min 0.0, safest (-2,-12), 1 armed enemies, 187 pairs, 78 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2760, reachable 9996, threat 234224"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 120: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Adm931 #0 15/0 > 15/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 276588 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 662581 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1253193 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 1904714 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 7536 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 25115, beam 1631156 (units are not ops), levels 1:1n/385686 (cand 162913, retreat 4063, support 5019, rest 213691, LoS 116) 2:6n/589611 (cand 334076, retreat 27389, support 26269, rest 201877, LoS 334) 3:5n/648587 (cand 390943, retreat 108279, support 57574, rest 91791, LoS 116), tables 2"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -82.1: [11>11 - dmg 0.0 heal 0.0 danger 0 s 3.8] [101>101 - support:helmet dmg 0.0 heal 0.0 danger 277.695 s -93.2] [156>156 - dmg 0.0 heal 0.0 danger 196.01999999999998 s -74.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -82.1: [11>11 - dmg 0.0 heal 0.0 danger 0 s 3.8] [101>101 - support:helmet dmg 0.0 heal 0.0 danger 277.695 s -93.2] [156>156 - boost:protein dmg 0.0 heal 0.0 danger 196.01999999999998 s -74.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -82.1: [11>11 - dmg 0.0 heal 0.0 danger 0 s 3.8] [101>101 - support:helmet dmg 0.0 heal 0.0 danger 277.695 s -93.2] [156>156 - boost:motivation dmg 0.0 heal 0.0 danger 196.01999999999998 s -74.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -82.1: [11>11 - dmg 0.0 heal 0.0 danger 0 s 3.8] [101>101 - support:helmet dmg 0.0 heal 0.0 danger 277.695 s -93.2] [156>156 - support:cure dmg 0.0 heal 0.0 danger 196.01999999999998 s -74.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -82.1: [11>11 - dmg 0.0 heal 0.0 danger 0 s 3.8] [101>101 - support:helmet dmg 0.0 heal 0.0 danger 277.695 s -93.2] [156>156 - boost:motivation+protein dmg 0.0 heal 0.0 danger 196.01999999999998 s -74.7]"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [151>151 - dmg 0.0 heal 0.0 danger 257.796 s -123.5] progress 5.0 exposed 257.8; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [11>11 - dmg 0.0 heal 0.0 danger 0 s 3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 11: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1666647, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-3,\"y\":2}},\"origin\":{\"x\":-2,\"y\":-12},\"shotCell\":{\"x\":-6,\"y\":-11},\"destination\":{\"x\":-6,\"y\":-11},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-82.07671045,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":-12},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":-11},\"mpCost\":5}}"
+   ]
+  ],
+  "18": [
+   [
+    1,
+    1,
+    "[History] T2 TP 0/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo.\""
+   ]
+  ],
+  "19": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale.\""
+   ]
+  ],
+  "20": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1929973/20000000 (9.6%)"
+   ]
+  ],
+  "26": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:30 (5 MP), enemy#0:30 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 30/30 cells, danger max 197.0 min 0.0, safest (-4,-10), 1 armed enemies, 382 pairs, 265 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2025, reachable 9168, threat 360243"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 101: predicted 277.7, actual 53.6, error -224.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Adm931 #0 15/0 > 0/0 > 15/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 398506 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 652907 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1513565 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 2112740 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 8816 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 22571, beam 1718630 (units are not ops), levels 1:1n/254093 (cand 130250, retreat 15340, support 11683, rest 96820, LoS 115) 2:6n/859658 (cand 468007, retreat 101241, support 90673, rest 199737, LoS 232) 3:5n/594839 (cand 341441, retreat 102234, support 39222, rest 111942, LoS 120), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 4.1: [64>64 - dmg 0.0 heal 0.0 danger 0 s -1.3] [151>151 rock boost:motivation support:helmet dmg 77.0 heal 0.0 danger 197 s -23.1] [186>186 machine_gun+rock boost:protein dmg 160.4 heal 0.0 danger 227 s -4.8] beyond 21.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -0.2: [64>64 - dmg 0.0 heal 0.0 danger 0 s -1.3] [151>151 rock boost:motivation support:helmet dmg 77.0 heal 0.0 danger 197 s -23.1] [223>223 rock boost:protein support:cure dmg 96.7 heal 0.0 danger 197 s -15.2] beyond 21.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.1: [64>64 - dmg 0.0 heal 0.0 danger 0 s -1.3] [151>151 rock boost:motivation support:helmet dmg 77.0 heal 0.0 danger 197 s -23.1] [223>223 ice+rock boost:protein dmg 133.9 heal 0.0 danger 197 s -0.3] beyond 14.1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.4: [64>64 - boost:motivation dmg 0.0 heal 0.0 danger 0 s -1.3] [151>151 rock boost:protein support:helmet dmg 111.6 heal 0.0 danger 197 s -9.2] [223>223 pistol+pistol+rock dmg 168.2 heal 0.0 danger 197 s 13.4]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -2.5: [64>64 - dmg 0.0 heal 0.0 danger 0 s -1.3] [151>151 rock boost:motivation support:helmet dmg 77.0 heal 0.0 danger 197 s -23.1] [133>133 machine_gun+machine_gun boost:protein dmg 127.5 heal 0.0 danger 227 s -18.0] beyond 19.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [97>97 - dmg 0.0 heal 0.0 danger 185 s -89.4] progress 3.0 exposed 185.0; dropped at level 2; turn-2 shot [184>184 machine_gun+rock dmg 152.0 heal 0.0 danger 227 s -465.9 lethal 0.40] healed 0.0 exposed 227.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [79>79 ice+ice dmg 42.0 heal 0.0 danger 187 s -77.3] reason: not kept in the beam (step score -77.3; chosen: step score -1.3, chain total 4.1)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [64>64 - dmg 0.0 heal 0.0 danger 0 s -1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 64: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1752748, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-5,\"y\":0}},\"origin\":{\"x\":-6,\"y\":-11},\"shotCell\":{\"x\":-4,\"y\":-10},\"destination\":{\"x\":-4,\"y\":-10},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":4.136018000000014,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":-11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":-10},\"mpCost\":3}}"
+   ]
+  ],
+  "27": [
+   [
+    1,
+    1,
+    "[History] T3 TP 0/10 MP 3/5 dealt 0 taken 0 passive 0 | move:3:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Les murs du potager ondulent quand je cligne des feuilles.\""
+   ]
+  ],
+  "28": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire.\""
+   ]
+  ],
+  "29": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2136522/20000000 (10.7%)"
+   ]
+  ],
+  "37": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:40 (5 MP), enemy#0:33 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 40/40 cells, danger max 213.1 min 94.3, safest (0,-11), 1 armed enemies, 530 pairs, 515 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 1854, reachable 10424, threat 388202"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 151: predicted 197.0, actual 191.4, error -5.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Adm931 #0 0/0 > 15/0 > 15/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 429753 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 733803 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1813404 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 2389494 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 10479 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 24775, beam 1963775 (units are not ops), levels 1:1n/303743 (cand 162089, retreat 18208, support 18646, rest 104800, LoS 113) 2:6n/1078621 (cand 560481, retreat 176218, support 119825, rest 222097, LoS 331) 3:5n/571796 (cand 323706, retreat 84005, support 28926, rest 135159, LoS 230), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -50.3: [119>119 - boost:motivation support:helmet dmg 0.0 heal 0.0 danger 94.25 s -31.1] [188>188 ice+rock boost:protein dmg 133.9 heal 0.0 danger 191.39999999999998 s -12.6] [260>260 pistol+pistol+rock dmg 168.2 heal 0.0 danger 191.39999999999998 s -29.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -52.5: [119>119 - boost:motivation+protein support:helmet dmg 0.0 heal 0.0 danger 94.25 s -31.1] [188>188 pistol+pistol+rock dmg 168.2 heal 0.0 danger 191.39999999999998 s 1.1] [260>260 pistol+ice+rock dmg 103.0 heal 0.0 danger 191.39999999999998 s -55.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -53.7: [119>119 - support:helmet dmg 0.0 heal 0.0 danger 94.25 s -31.1] [188>188 rock boost:motivation+protein dmg 96.7 heal 0.0 danger 191.39999999999998 s -27.5] [260>260 pistol+pistol+rock dmg 168.2 heal 0.0 danger 191.39999999999998 s -29.1] beyond 5.5"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -55.8: [119>119 - boost:motivation+protein support:helmet dmg 0.0 heal 0.0 danger 94.25 s -31.1] [188>188 pistol+pistol+rock dmg 168.2 heal 0.0 danger 191.39999999999998 s 1.1] [260>260 pistol+rock support:cure dmg 82.0 heal 0.0 danger 191.39999999999998 s -63.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -56.2: [119>119 - boost:motivation+protein support:helmet dmg 0.0 heal 0.0 danger 94.25 s -31.1] [188>188 pistol+pistol+rock dmg 168.2 heal 0.0 danger 191.39999999999998 s 1.1] [278>278 pistol+pistol+pistol+pistol dmg 80.0 heal 0.0 danger 191.39999999999998 s -64.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [134>134 - dmg 0.0 heal 0.0 danger 191.39999999999998 s -91.3] progress 4.0 exposed 191.4; dropped at level 2; turn-2 shot [188>188 rock boost:protein dmg 96.7 heal 0.0 danger 191.39999999999998 s -57.7] healed 0.0 exposed 191.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [151>151 ice+rock dmg 113.0 heal 0.0 danger 191.39999999999998 s -51.1] reason: not kept in the beam (step score -51.1; chosen: step score -31.1, chain total -50.3)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [119>119 - boost:motivation support:helmet dmg 0.0 heal 0.0 danger 94.25 s -31.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 119: Adm931 #0 leek 94.3; danger 94.3, exposed 64.3, loss 32.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2001292, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-5,\"y\":-4}},\"origin\":{\"x\":-4,\"y\":-10},\"shotCell\":{\"x\":0,\"y\":-11},\"destination\":{\"x\":0,\"y\":-11},\"tp\":{\"available\":10,\"planned\":7,\"gainedFromBoost\":2,\"remainingIfExecuted\":5},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":94.25,\"score\":-50.288977699999975,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-10},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":0,\"y\":-11},\"mpCost\":5}}"
+   ]
+  ],
+  "38": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":0,\"y\":-11},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"motivation\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "40": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":0,\"y\":-11},\"tp\":8,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "42": [
+   [
+    1,
+    1,
+    "[History] T4 TP 5/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; motivation:1:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée.\""
+   ]
+  ],
+  "43": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Le ciel est violet, le sol est mou, et ta garde est complètement absurde.\""
+   ]
+  ],
+  "44": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2426547/20000000 (12.1%)"
+   ]
+  ],
+  "55": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 stance mixed over 4 turns (attack 0, approach 4 / flee 0, heal 0, shield 2), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Adm931 #0 announced 64.3 share 0.0 fraction 0.403"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:45 (5 MP), enemy#0:34 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 45/45 cells, danger max 280.5 min 180.0, safest (4,-12), 1 armed enemies, 476 pairs, 495 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2942, reachable 10975, threat 322260"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 188: predicted 191.4, actual 280.5, error +89.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Adm931 #0 15/0 > 15/0 > 0/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 364953 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 582198 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1281389 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 1819887 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 7142 work units, 3 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 24279, beam 1457679 (units are not ops), levels 1:1n/216937 (cand 115024, retreat 27374, support 1601, rest 72938, LoS 120) 2:5n/698279 (cand 351869, retreat 77588, support 51298, rest 217524, LoS 216) 3:5n/535939 (cand 302037, retreat 105276, support 42585, rest 86041, LoS 82), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -698.1: [118>64 ice+rock boost:protein dmg 133.9 heal 0.0 danger 220.5 s -14.8] [97>97 machine_gun+machine_gun support:cure dmg 127.5 heal 0.0 danger 280.5 s -455.7 lethal 0.39 keep #0 0.38:-468.1] [79>79 rock support:helmet dmg 77.0 heal 0.0 danger 280.5 s -1017.4 lethal 0.83]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -698.4: [118>64 ice+rock boost:protein dmg 133.9 heal 0.0 danger 220.5 s -14.8] [97>97 machine_gun+machine_gun support:cure dmg 127.5 heal 0.0 danger 280.5 s -455.7 lethal 0.39 keep #0 0.38:-468.1] [97>97 machine_gun support:helmet dmg 75.0 heal 0.0 danger 280.5 s -1018.2 lethal 0.83]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -704.6: [118>64 ice+rock boost:protein dmg 133.9 heal 0.0 danger 220.5 s -14.8] [97>97 machine_gun+machine_gun support:cure dmg 127.5 heal 0.0 danger 280.5 s -455.7 lethal 0.39 keep #0 0.38:-468.1] [79>79 machine_gun+rock dmg 152.0 heal 0.0 danger 280.5 s -1033.7 lethal 0.85]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -704.6: [118>64 ice+rock boost:protein dmg 133.9 heal 0.0 danger 220.5 s -14.8] [97>97 machine_gun+machine_gun support:cure dmg 127.5 heal 0.0 danger 280.5 s -455.7 lethal 0.39 keep #0 0.38:-468.1] [115>115 ice support:helmet dmg 36.0 heal 0.0 danger 280.5 s -1033.8 lethal 0.83]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -704.9: [118>64 ice+rock boost:protein dmg 133.9 heal 0.0 danger 220.5 s -14.8] [97>97 machine_gun+machine_gun support:cure dmg 127.5 heal 0.0 danger 280.5 s -455.7 lethal 0.39 keep #0 0.38:-468.1] [97>97 machine_gun+machine_gun dmg 150.0 heal 0.0 danger 280.5 s -1034.5 lethal 0.85]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [118>64 ice+rock boost:protein dmg 133.9 heal 0.0 danger 220.5 s -14.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 64: Adm931 #0 leek 220.5; danger 220.5, exposed 160.5, loss 64.6"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1492402, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-3,\"y\":-6}},\"origin\":{\"x\":0,\"y\":-11},\"shotCell\":{\"x\":-1,\"y\":-10},\"destination\":{\"x\":-4,\"y\":-10},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"ice\",\"cost\":4},{\"name\":\"rock\",\"cost\":5}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":133.85000000000002,\"danger\":220.5,\"score\":-698.0661406009071,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":0,\"y\":-11},\"tp\":12,\"mp\":5,\"details\":{\"to\":{\"x\":-1,\"y\":-10},\"mpCost\":2}}"
+   ]
+  ],
+  "56": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-1,\"y\":-10},\"tp\":12,\"mp\":3,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "58": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":-10},\"tp\":9,\"mp\":3,\"details\":{\"chip\":\"ice\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "60": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-1,\"y\":-10},\"tp\":5,\"mp\":3,\"details\":{\"chip\":\"rock\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "62": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-1,\"y\":-10},\"tp\":0,\"mp\":3,\"details\":{\"to\":{\"x\":-4,\"y\":-10},\"mpCost\":3}}"
+   ]
+  ],
+  "63": [
+   [
+    1,
+    1,
+    "[History] T5 TP 12/12 MP 5/5 dealt 140 taken 0 passive 1 | move:2:-; protein:1:-; ice:1:40; rock:1:100; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1857053/20000000 (9.3%)"
+   ]
+  ],
+  "70": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 2), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Adm931 #0 announced 160.5 share 0.0 fraction 0.336"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:36 (5 MP), enemy#0:30 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 36/36 cells, danger max 187.0 min 180.0, safest (-1,-9), 1 armed enemies, 430 pairs, 519 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 2733, reachable 9735, threat 255153"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 97: predicted 280.5, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Adm931 #0 15/0 > 0/0 > 15/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 295529 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 458919 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 1077742 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 at 1081103 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 3788 work units, 4 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 23343, beam 787041 (units are not ops), levels 1:1n/163081 (cand 94639, retreat 14161, support 1041, rest 53240, LoS 98) 2:5n/617685 (cand 200290, retreat 84427, support 105471, rest 227497, LoS 448) 3:5n/230 (cand 0, retreat 0, support 0, rest 230, LoS 0), tables 1"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 69.0: [47>47 pistol+pistol+rock dmg 173.3 heal 0.0 danger 187 s 6.6] [47>47 machine_gun+machine_gun dmg 115.7 heal 0.0 danger 187 s 104.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 69.0: [47>47 pistol+pistol+rock dmg 173.3 heal 0.0 danger 187 s 6.6] [65>65 machine_gun+rock dmg 115.7 heal 0.0 danger 187 s 104.1 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 65.4: [63>63 machine_gun+machine_gun+machine_gun dmg 199.1 heal 0.0 danger 187 s 16.9] [45>45 ice+rock dmg 89.9 heal 0.0 danger 187 s 80.9 won keep #0 0.29:80.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 40.8: [46>46 machine_gun+machine_gun+machine_gun dmg 199.1 heal 0.0 danger 187 s 16.9] [46>46 machine_gun+machine_gun dmg 89.9 heal 0.0 danger 187 s 80.9 won keep #0 0.29:-62.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 40.8: [46>46 machine_gun+machine_gun+machine_gun dmg 199.1 heal 0.0 danger 187 s 16.9] [29>29 machine_gun+rock dmg 89.9 heal 0.0 danger 187 s 80.9 won keep #0 0.29:-62.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [46>46 machine_gun+machine_gun+machine_gun dmg 199.1 heal 0.0 danger 187 s 16.9] reason: chain total 40.8 < 69.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [47>47 pistol+pistol+rock dmg 173.3 heal 0.0 danger 187 s 6.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 47: Adm931 #0 leek 187.0; danger 187.0, exposed 187.0, loss 62.8"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 819102, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-5,\"y\":-8}},\"origin\":{\"x\":-4,\"y\":-10},\"shotCell\":{\"x\":-4,\"y\":-11},\"destination\":{\"x\":-4,\"y\":-11},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":1,\"after\":0},\"weapon\":{\"name\":\"pistol\",\"cost\":3,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"pistol\",\"cost\":3,\"equipTp\":1,\"shots\":2}],\"chips\":[{\"name\":\"rock\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":173.29499999999996,\"danger\":187,\"score\":69.04424266666666,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-10},\"tp\":12,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":-11},\"mpCost\":1}}"
+   ]
+  ],
+  "71": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-4,\"y\":-11},\"tp\":12,\"mp\":4,\"details\":{\"weapon\":\"pistol\",\"tpCost\":1}}"
+   ]
+  ],
+  "72": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-11},\"tp\":11,\"mp\":4,\"details\":{\"chip\":\"rock\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "74": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-11},\"tp\":6,\"mp\":4,\"details\":{\"weapon\":\"pistol\",\"target\":0,\"shot\":1,\"atMost\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "76": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-11},\"tp\":3,\"mp\":4,\"details\":{\"weapon\":\"pistol\",\"target\":0,\"shot\":2,\"atMost\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "78": [
+   [
+    1,
+    1,
+    "[History] T6 TP 12/12 MP 1/5 dealt 176 taken 0 passive 0 | move:1:-; equip:true:-; rock:1:99; pistol:1:41; pistol:1:36"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 1111446/20000000 (5.6%)"
+   ]
+  ],
+  "95": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 observed: broadsword"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Adm931 stance aggressive over 5 turns (attack 1, approach 5 / flee 0, heal 0, shield 1), advance 2.5, kept 0/1 0.29"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] losses since my turn: 173 HP (old poison 0); Adm931 #0 announced 187.0 share 173.0 fraction 0.400"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:34 (5 MP), enemy#0:21 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 34/34 cells, danger max 271.9 min 261.8, safest (1,-11), 1 armed enemies, 90 pairs, 96 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 3507, reachable 8684, threat 157215"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 47: predicted 187.0, actual 271.9, error +84.9 (chests in both; enemies the chain kills by then: #0)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy shields by turn: Adm931 #0 0/0 > 15/0 > 15/0"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 196754 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 325963 ops"
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 1, 5 plans, 390 work units, 4 tables, skipped level 2: turn 1 wins the fight"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 22789, beam 130852 (units are not ops), levels 1:1n/128901 (cand 54721, retreat 16764, support 18458, rest 38958, LoS 73), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 101.7: [137>137 machine_gun+rock dmg 113.0 heal 0.0 danger 261.8 s 101.7 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 101.7: [47>137 machine_gun+machine_gun dmg 113.0 heal 0.0 danger 261.8 s 101.7 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -424.7: [47>137 pistol support:cure+helmet dmg 35.0 heal 42.0 danger 261.8 s -424.7 lethal 0.39]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -441.2: [134>134 - support:cure+helmet dmg 0.0 heal 42.0 danger 261.8 s -441.2 lethal 0.39]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -523.4: [102>102 ice+rock dmg 113.0 heal 0.0 danger 261.8 s -523.4 lethal 0.48]"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [137>137 machine_gun+rock dmg 113.0 heal 0.0 danger 261.8 s 101.7 won]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 137: Adm931 #0 leek 261.8; danger 261.8, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 160246, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":0,\"position\":{\"x\":-5,\"y\":-11}},\"origin\":{\"x\":-4,\"y\":-11},\"shotCell\":{\"x\":1,\"y\":-11},\"destination\":{\"x\":1,\"y\":-11},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":{\"name\":\"machine_gun\",\"cost\":4,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"machine_gun\",\"cost\":4,\"equipTp\":1,\"shots\":1}],\"chips\":[{\"name\":\"rock\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":113,\"danger\":261.8,\"score\":101.7,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-11},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":1,\"y\":-11},\"mpCost\":5}}"
+   ]
+  ],
+  "96": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":1,\"y\":-11},\"tp\":10,\"mp\":0,\"details\":{\"weapon\":\"machine_gun\",\"tpCost\":1}}"
+   ]
+  ],
+  "97": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":-11},\"tp\":9,\"mp\":0,\"details\":{\"chip\":\"rock\",\"target\":0,\"tpCost\":5}}"
+   ]
+  ],
+  "99": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":1,\"y\":-11},\"tp\":4,\"mp\":0,\"details\":{\"weapon\":\"machine_gun\",\"target\":0,\"shot\":1,\"atMost\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "104": [
+   [
+    1,
+    1,
+    "[History] T7 TP 10/10 MP 5/5 dealt 113 taken 173 passive 0 | move:5:-; equip:true:-; rock:1:78; machine_gun:1:35"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 354441/20000000 (1.8%)"
+   ]
+  ]
+ }
+}

@@ -2,18 +2,34 @@
 
 Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## 38834d2 — chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)
+Compte Kassbinette, publié le 2026-12-04T17:15:49Z.
+Stratégie : aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.
+Combats : 4 — 3 victoires, 1 défaites, 0 nuls (75 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi : 2 combats — 1 victoires, 1 défaites, 0 nuls (50 % de victoires).
+Ops : pic maximal 51 % (combat 55375825), médiane des pics 35 %.
+Ressources : 131 tours joués, 22 sans aucune action payante (17 %), 24 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 28 % inutilisés sur 899 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55375806 (6/23, victoire), 55375825 (13/56, défaite), 55375824 (1/16, victoire), 55375807 (2/36, victoire).
+
+Défaites :
+- 55375825 : 21 tours · vs LeekBaume · pic ops 51 %
+
 ## 1a77a01 — docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)
 Compte Kassbi, publié le 2026-12-04T10:53:47Z.
 Stratégie : depuis la version 2 : le faisceau ne simule plus rien après le tour 64 (toutes les entités jouent la manche 64, puis nul si deux camps vivent) ; mon dernier tour vaut l'issue : victoire × chance de tuer mesurée (240 combats : 0 sur 1 825 sous 1, 12 sur 20 de 1 à 1,1, 156 sur 160 au-delà) moins ma mort (fiche 150) ; sans victoire possible il ne prend plus de risque pour rien (156) ; avec plusieurs ennemis, l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique et les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins, 8 justes sur 35 perdus) ; au-delà de 4 cibles, le livre écarte les invocations les moins dangereuses d'un poireau ciblé au lieu de passer au plan B (157). Banc sur les combats de la version 2 : 156, 2 tours 64 changés sur 440 ; 157, 1 sur 440 ; coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus.
-Combats : 31 — 17 victoires, 10 défaites, 4 nuls (55 % de victoires), 0 sans logs.
+Combats : 41 — 25 victoires, 12 défaites, 4 nuls (61 % de victoires), 0 sans logs.
 Par poireau :
-- AIcoleek : 4 combats — 2 victoires, 1 défaites, 1 nuls (50 % de victoires).
-- Kassbi : 21 combats — 13 victoires, 5 défaites, 3 nuls (62 % de victoires).
+- AIcoleek : 8 combats — 5 victoires, 2 défaites, 1 nuls (62 % de victoires).
+- Kassbi : 26 combats — 17 victoires, 6 défaites, 3 nuls (65 % de victoires).
 - Kassbi + Poireautecteur : 5 combats — 1 victoires, 4 défaites, 0 nuls (20 % de victoires).
 - Poireautecteur : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
-Ops : pic maximal 95 % (combat 55360525), médiane des pics 53 %.
-Ressources : 2306 tours joués, 691 sans aucune action payante (30 %), 42 % des PM inutilisés, 0 tours interrompus ou en erreur.
-PT (ligne [History]) : 30 % inutilisés sur 8892 disponibles.
+- PsyKeDiLeek : 1 combats — 1 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 95 % (combat 55360525), médiane des pics 52 %.
+Ressources : 2504 tours joués, 706 sans aucune action payante (28 %), 41 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 28 % inutilisés sur 10434 disponibles.
 Combats les plus gaspilleurs (tours sans action payante) : 55360495 (192/362, nul), 55360509 (116/244, nul), 55360505 (52/126, victoire), 55360507 (12/30, défaite), 55360497 (7/19, victoire).
 
 Défaites :
@@ -27,6 +43,8 @@ Défaites :
 - 55360526 : 13 tours · vs Goutte, Trupion · pic ops 92 %
 - 55360527 : 19 tours · vs Glavio, Molard · pic ops 94 %
 - 55360529 : 14 tours · vs MeAndYou, YouAndMe · pic ops 95 %
+- 55365595 : 27 tours · vs PorFavor · pic ops 53 %
+- 55367343 : 35 tours · vs Glavio · pic ops 18 %
 
 ## 4dde5ee — docs(livre): renvois au code découpé, version 2 (315, 153, 152)
 Compte Kassbinette, publié le 2026-12-04T00:58:17Z.
