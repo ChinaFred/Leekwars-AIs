@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { depthsOf, entriesOf } from "../scripts/bench/analysis.mjs"
-import { readFight } from "../scripts/bench/bench.mjs"
+import { readFight } from "./helpers/fixture-fights.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 
 // Fiche 158 : repli à deux candidats. Combat 55324908 (J9.2, d4edf84, Kassbi contre Radio), rejoué par le banc du dépôt (`scripts/bench/` :

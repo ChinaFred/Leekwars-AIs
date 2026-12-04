@@ -61,7 +61,8 @@ python -m unittest discover -s LWGarden/tests -p "test*.py"   # tests de Garden
 ```
 
 `KASSBI_FIGHTS=<dossier>` (par exemple `LWGarden/Data/hq-fights`) fait lire ce dossier de combats aux bancs, au résumé et
-à l'export au lieu de l'archive Git `LWGarden/Data/fights`.
+à l'export au lieu de l'archive Git `LWGarden/Data/fights`. Les tests lisent leurs combats dans `tests/fixtures/fights/`
+(`tests/helpers/fixture-fights.mjs`), jamais dans l'archive.
 
 Garden n'a plus de menu : le pilotage manuel passe par l'app Kass'leek HQ, qui lance les workflows décrits plus bas.
 Ses trois commandes (`push`, `archive`, `export`) ne posent aucune question ; `export` tourne hors ligne :

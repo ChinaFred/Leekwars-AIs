@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { readFileSync } from "node:fs"
-import { readFight } from "../scripts/bench/bench.mjs"
+import { readFight } from "./helpers/fixture-fights.mjs"
 import { tablesFrom } from "../scripts/bench/items.mjs"
 import { createReplay, nextTurn } from "../scripts/bench/replay-state.mjs"
 import { installWorld } from "../scripts/bench/world.mjs"

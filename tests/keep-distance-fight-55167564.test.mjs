@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { depthsOf, entriesOf } from "../scripts/bench/analysis.mjs"
-import { readFight } from "../scripts/bench/bench.mjs"
+import { readFight } from "./helpers/fixture-fights.mjs"
 import { replayLeek } from "../scripts/bench/run-fight.mjs"
 
 // Fiche 217. Combat 55167564 (J6.1, 64ad7bd, Kassbi seul contre WaffleWrath, gagné en 54 tours), rejoué par le banc du dépôt (`scripts/bench/`, état
