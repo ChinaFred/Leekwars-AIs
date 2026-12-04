@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -11,8 +11,8 @@ import type { BookObjective } from "./BookObjective.js"
 import type { TacticalContext } from "./TacticalTypes.js"
 
 /**
- * Journal du livre : enchaînements (`describe`), invocation, danger par ennemi, prévision du tour 2, étapes non choisies (`unchosen`) et éclaireur
- * (`scoutLine`).
+ * Journal du livre : enchaînements (`describe`), aides d'allié aux tours simulés (`logLaterAids`), invocation, danger par ennemi, prévision du
+ * tour 2, étapes non choisies (`unchosen`) et éclaireur (`scoutLine`).
  */
 
 export function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
@@ -37,15 +37,28 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}${released}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
-			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
-				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.allyAid.kind === "boost" ? step.outcome.allyBoost ?? 0
-					: step.outcome.allyGuard ?? 0).toFixed(1)}` +
-				aidShareText(step.allyAid.kind, step.allyAid.chip, step.allyAid.ally.entity.id, step.allyAid.ally.guard?.served) : ""}` +
+			`${step.allyAid !== null ? ` ally ${allyAidText(step, step.allyAid)}` : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
 			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.death === undefined ? "" : ` lethal ${step.death.toFixed(2)}`}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
 			`${step.keep === undefined ? "" : ` keep ${step.keep.map((world) => `#${world.enemyId} ${world.p.toFixed(2)}:${world.score.toFixed(1)}`).join(" ")}`}]`
 	}).join(" ")
+}
+
+/** `<sorte>:<puce>>#<allié> <valeur>` d'une aide d'allié de l'étape, puis sa part servie (`aidShareText`). */
+function allyAidText(step: TurnStep, aid: NonNullable<TurnStep["allyAid"]>): string {
+	const value = aid.kind === "heal" ? step.outcome.allyHeal : aid.kind === "boost" ? step.outcome.allyBoost : step.outcome.allyGuard
+	return `${aid.kind}:${aid.chip.name}>#${aid.ally.entity.id} ${(value ?? 0).toFixed(1)}${aidShareText(aid.kind, aid.chip, aid.ally.entity.id, aid.ally.guard?.served)}`
+}
+
+/**
+ * Aides d'allié notées aux tours simulés de l'enchaînement choisi (fiche 318), ligne essentielle (lue au tour d'un bulbe) :
+ * `[Book] later aids: T+<k> <aide>` par étape `k` ≥ 1 qui en lance une (valeur de l'étape, avant le poids du tour) ; rien sans elle.
+ */
+export function logLaterAids(steps: readonly TurnStep[]): void {
+	if (!steps.some((step, k) => k > 0 && step.allyAid !== null)) return
+	log(() => `[Book] later aids:${steps.map((step, k) => k > 0 && step.allyAid !== null ? ` T+${k} ${allyAidText(step, step.allyAid)}` : "").join("")}`,
+		LOG_CONTEXT.PLANNING, { essential: true })
 }
 
 /** Boucliers absolu/relatif d'une cible : entiers tels quels, sinon une décimale. */

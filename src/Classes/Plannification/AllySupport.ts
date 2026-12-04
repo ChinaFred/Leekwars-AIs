@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { type AidServed, FULL_SERVICE } from "../Context/AidShare.js"
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
@@ -29,7 +29,9 @@ import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
  *   (son meilleur item à dégâts répété dans ses PT, `maxUses` ; puce à recharge : une fois ; × (1 + force / 100), × (1 + 0,3 × agilité /
  *   1000) pour les critiques) × le taux d'usage mesuré du boost (`BULB_BEHAVIOR.boost`, 0,33) ;
  * - PT de l'allié : `maxTP` (doc officielle), sinon le plus grand `tp` vu ;
- * - aucun boost d'une caractéristique déjà boostée chez lui (pas d'empilement supposé), comme pour mes propres boosts.
+ * - aucun boost d'une caractéristique déjà boostée chez lui (pas d'empilement supposé), comme pour mes propres boosts ;
+ * - lancé à mon tour simulé `later` (fiche 318) : ses effets du tour réel ont perdu `later` tours, les tours couverts sont ses tours `later` + 1 et
+ *   suivants (tours prévus et contact décalés d'autant), et mes boosts de l'enchaînement encore actifs sur lui comptent comme les siens (`given`).
  * Boosts valorisés : force, PT, agilité. PM, résistance, sagesse : non valorisés (0).
  * Part servie (fiche 153, `served`, `AidShare.ts`) : la part PT du gain (PT en plus, PT épargnés d'un boost de PT) × la part PT apprise de l'allié,
  * la part dégâts (force et agilité, PT épargnés de leurs boosts) × sa part dégâts ; décomposition exacte : (a × b − 1) = (a − 1) + a × (b − 1).
@@ -134,8 +136,8 @@ export function allyTurnDamage(ally: Entity, strength: number, tp: number, agili
 	return bestItemDamage(ally, tp) * strengthFactor(strength) * criticalFactor(agility)
 }
 
-function boosted(ally: Entity, test: (type: number) => boolean): boolean {
-	return (ally.effects ?? []).some((effect) => effect.turns > 0 && test(effect.type))
+function boosted(ally: Entity, test: (type: number) => boolean, later: number): boolean {
+	return (ally.effects ?? []).some((effect) => effect.turns > later && test(effect.type))
 }
 
 /** Lanceur d'un boost d'allié : un bulbe (ses effets tombent à sa mort) ou un poireau. */
@@ -143,16 +145,20 @@ export interface BoostCaster { readonly bulb: boolean }
 
 /**
  * Valeur d'une puce de boost (ses entrées du catalogue) lancée par `caster` sur `ally`, avec les dégâts prévus de `ally` ce tour s'ils
- * sont connus ; 0 si rien de valorisé ou caractéristique déjà boostée.
+ * sont connus ; 0 si rien de valorisé ou caractéristique déjà boostée. `later` : mon tour simulé du lancer (fiche 318) ; `given` : les
+ * caractéristiques que mes boosts de l'enchaînement lui donnent encore.
  */
-export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, served: AidServed = FULL_SERVICE): number {
+export function allyBoostValue(
+	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, served: AidServed = FULL_SERVICE, later = 0, given?: ReadonlyArray<Buff["stat"]>
+): number {
 	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
-	if ((valued("strength") && boosted(ally, isStrengthBoostType)) || (valued("tp") && boosted(ally, isTpBoostType)) ||
-		(valued("agility") && boosted(ally, isAgilityBoostType))) return 0
+	const active = (stat: BoostItem["stat"], test: (type: number) => boolean): boolean =>
+		valued(stat) && (given?.includes(stat) === true || boosted(ally, test, later))
+	if (active("strength", isStrengthBoostType) || active("tp", isTpBoostType) || active("agility", isAgilityBoostType)) return 0
 	// Mon bulbe joue juste après moi (moteur `Order.addSummon`) : sans plan de cette manche, celui de la précédente prévoit ses tours qui viennent
 	// (son 1er tour simulé est celui de cette manche, le 1er que mon boost couvre ; fiche 141).
 	const entry = plannedEntry(ally.id) ?? (isAllySummon(ally) && ally.summoner?.id === Fight.me?.id ? plannedEntry(ally.id, 1) : undefined)
-	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true, served)
+	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true, served, later)
 }
 
 /**
@@ -177,11 +183,12 @@ function contactTurn(ally: Entity): number {
  * Même valeur sans regarder les effets actifs de `ally` : le faisceau juge « déjà boosté » sur son état simulé (boost de Kassbi
  * par un bulbe simulé, `BookSummon.ts`). `turns` : dégâts prévus de `ally` (null : modèle de contact pour tous les tours couverts) ;
  * `announced` : ils viennent de son annonce (fiche 130) : au-delà de ses tours, rien, le modèle de contact ne sert que sans annonce ;
- * `served` : part servie de ses aides (fiche 153), crédit entier par défaut.
+ * `served` : part servie de ses aides (fiche 153), crédit entier par défaut ; `later` : mon tour simulé du lancer (fiche 318), les tours couverts
+ * commencent à son tour `later` + 1.
  */
 export function allyBoostGain(
 	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null, announced = false,
-	served: AidServed = FULL_SERVICE
+	served: AidServed = FULL_SERVICE, later = 0
 ): number {
 	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY
 	for (const boost of boosts) {
@@ -208,7 +215,7 @@ export function allyBoostGain(
 	let value = 0
 	for (let t = 1; t <= covered; t++) {
 		const survival = caster.bulb ? BULB_SURVIVAL[Math.min(t, BULB_SURVIVAL.length - 1)]! : 1
-		const turn = turns?.[t - 1]
+		const turn = turns?.[t - 1 + later]
 		if (turn !== undefined) {
 			// Caractéristique que l'allié se booste lui-même à ce tour : aucun gain pour elle (pas d'empilement supposé).
 			const own = turn.own
@@ -232,7 +239,7 @@ export function allyBoostGain(
 		}
 		if (announced) break
 		if (contact < 0) contact = contactTurn(ally)
-		if (t >= contact) value += survival * BULB_BEHAVIOR.boost * shotGain
+		if (t + later >= contact) value += survival * BULB_BEHAVIOR.boost * shotGain
 	}
 	return value
 }

@@ -1,7 +1,6 @@
 // @version:5.8
-// file version: 25
-import type { GuardFacts } from "./AllyGuard.js"
-import type { CareBase } from "../Context/ItemCare.js"
+// file version: 26
+import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
 import type { AllyHealer } from "./BeamAllyHeal.js"
@@ -162,6 +161,8 @@ export interface SimState {
 	 * seulement (`[Book] beam … ally heal`). Absent : 0.
 	 */
 	readonly aided?: number
+	/** Cibles de mes soutiens d'allié lues à cet état (fiche 318, `BeamAllyAids.aidTargetsAfter`). Absent : celles du tour réel. */
+	readonly aidTargets?: readonly AllyTarget[]
 	/**
 	 * Part de mes boucliers (et de mes vulnérabilités) qui reste, en espérance, pendant la phase adverse qui suit ce tour (fiche 143) : réduction
 	 * d'effets d'un ennemi vivant prête à cette phase (`BeamEnv.debuffers`, `debuffKeepOf`). Absent : 1.
@@ -227,37 +228,8 @@ export interface BeamMeter {
 	lineOfSight: number
 }
 
-/**
- * Poireau allié vivant (`BeamEnv.allies`) ou bulbe de mon camp : sa case et ses PV manquants (0 : indemne, ou soin interdit par le profil), lus
- * au début du tour. `guard` (fiche 146) : ce qu'une protection lit de lui (PV, boucliers, valeur de survie d'un bulbe), lu seulement si une de
- * mes puces protège ; `guardOnly` : bulbe d'un autre invocateur, il ne reçoit que des protections.
- */
-export interface AllyTarget {
-	readonly entity: Entity
-	readonly cell: Cell
-	readonly missing: number
-	readonly guard?: GuardFacts
-	readonly guardOnly?: true
-	/** Facteur de la valeur d'une protection lancée sur lui (le chef élu d'un profil qui le favorise, `LeekProfile.leaderGuardFactor`) ; absent : 1. */
-	readonly guardFactor?: number
-}
-
-/**
- * Soutien d'un allié au tour 1 : une puce lancée sur lui. Soin (`heal` : soin de BASE, sagesse et agilité à 0 ; `care` : sa lecture,
- * relue à la sagesse et l'agilité du tour, `ItemCare.healAt`, plafonnée par ses PV manquants), boost (`boost` : gain de dégâts estimé de
- * l'allié sur la durée du boost, `AllySupport.ts`) ou protection (fiche 146 ; `care` : boucliers et vie max de BASE ; `guard` : sa valeur aux
- * statistiques du tour réel, relue à celles du tour par `stepOf`, et ses règles de relance).
- */
-export interface AllyAid {
-	readonly chip: Chip
-	readonly cost: number
-	readonly ally: AllyTarget
-	readonly kind: "heal" | "boost" | "protect"
-	readonly heal: number
-	readonly care: CareBase
-	readonly boost: number
-	readonly guard?: { readonly value: number; readonly stacks: boolean; readonly locked: boolean }
-}
+/** Cible et soutien d'allié d'un tour du faisceau : `BeamAllyAids.ts` (fiche 318). */
+export type { AllyAid, AllyTarget }
 
 export interface BeamEnv {
 	readonly me: Me
@@ -388,12 +360,12 @@ export interface BeamEnv {
 	 */
 	supportAllowed(state: SimState): { heal: boolean; shield: boolean; life?: boolean }
 	/**
-	 * Poireaux alliés que je peux soigner (blessés), booster ou protéger au TOUR 1 seulement (leur case, leurs PV et leurs tirs aux tours
-	 * simulés ne sont pas modélisés) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`, `allyGuard`.
+	 * Poireaux alliés que je peux soigner (blessés), booster ou protéger, lus au tour réel (aux tours simulés, fiche 318 : seulement par mes aides et
+	 * la durée, `SimState.aidTargets`) ; vide ou absent : aucun soutien d'allié. Crédits : `TurnOutcome.allyHeal`, `allyBoost`, `allyGuard`.
 	 */
 	readonly allies?: readonly AllyTarget[]
 	/**
-	 * Cibles des soutiens d'allié du tour 1 (fiche 141) : `allies`, puis les bulbes vivants de mon camp à PV manquants 0 (aucun soin de bulbe) : les
+	 * Cibles des soutiens d'allié au tour réel (fiche 141) : `allies`, puis les bulbes vivants de mon camp à PV manquants 0 (aucun soin de bulbe) : les
 	 * miens reçoivent les boosts réservés aux invocations (`reservedForSummons` : Férocité, Fouet, cibles 22) ; tous, les protections qui les
 	 * atteignent (fiche 146). Absent : `allies`.
 	 */

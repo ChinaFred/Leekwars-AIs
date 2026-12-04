@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 108
+// file version: 109
 import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -44,7 +44,7 @@ import type { TacticalContext, TacticalPlan } from "./TacticalTypes.js"
 import { bookEnemiesOf, supportLine } from "./BookSupportBulbs.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
-import { checkForecast, dangerByEnemy, describe, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
+import { checkForecast, dangerByEnemy, describe, logLaterAids, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
 import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
@@ -696,8 +696,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 }
 
 /**
- * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si tous ses plans sont écartés par le
- * contrôle du laser : l'appelant a alors un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
+ * Plan du tour, ou null sans faisceau (données absentes ou périmées, budget, aucun ennemi) ou si le contrôle du laser écarte tous ses
+ * plans : l'appelant a un repli. Un tour 1 vide (rester sur place, ne rien dépenser) est le verdict du score : il est rendu.
  * Le plan rendu laisse les dégâts prévus de ses tours simulés suivants (`notePlannedDamage`) : la valeur d'un boost lancé sur moi ce tour
  * par mes bulbes les lit (`AllySupport.ts`). Pour l'entité qui joue (`Fight.me`), la prévision du danger de son tour 2 simulé est relue au
  * tour suivant (`checkForecast`) ; un plan calculé pour une autre entité n'en lit ni n'en garde.
@@ -723,6 +723,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		if (rank === 0) log(() => unchosen(node, result.beam, run.trace, catalog.book.items, me.mp), LOG_CONTEXT.PLANNING)
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,
 			{ essential: true })
+		logLaterAids(node.steps)
 		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living, run.objective), LOG_CONTEXT.PLANNING)
 		if (rank === 0 && run.trace.release !== undefined) log(() => releaseLine(run.trace, first, catalog.book.items), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)

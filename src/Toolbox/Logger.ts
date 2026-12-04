@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 //
 // Journalisation par contexte : TOUTE sortie texte (log de combat) passe par `log(texte, contexte)`.
 // Ce fichier est le seul de `src/` autorisé à appeler `console.log` / `Debug.log` (voir
@@ -85,7 +85,7 @@ export interface LogOptions {
 	sink?: "console" | "debug"
 	/**
 	 * Ligne que lit l'analyse, gardée au tour d'un bulbe (`setBulbTurnLogging`) et jusqu'à la dernière manche quand le journal du combat
-	 * approche du quota (`openJournalTurn`) : `[Book] chosen`, `[Bulb] … ops`, `[Team] bulb #…`, `[Team] objective #…`, `[History]`,
+	 * approche du quota (`openJournalTurn`) : `[Book] chosen`, `[Book] later aids`, `[Bulb] … ops`, `[Team] bulb #…`, `[Team] objective #…`, `[History]`,
 	 * `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` (3 derniers tours, pas au tour d'un bulbe).
 	 */
 	essential?: boolean

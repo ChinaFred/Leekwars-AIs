@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -13,6 +13,7 @@ import {
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
+import { aidTargetsAfter } from "./BeamAllyAids.js"
 import { phaseSteals } from "./BeamSteal.js"
 import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
 import { carries } from "./BookSupportBulbs.js"
@@ -214,6 +215,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Seule la durée fait tomber un bouclier (rien n'est consommé).
 	const shields = step.shields.map((shield) => ({ ...shield, turns: shield.turns - 1 })).filter((shield) => shield.turns > 0)
 	const bulbs = round.bulbs
+	// Cibles de mes soutiens d'allié à l'état suivant (fiche 318) : ce que mon aide leur a donné, mes bulbes à leur case simulée, la durée.
+	const aidTargets = aidTargetsAfter(env, state, step, bulbs)
 	const allies = aided > 0 ? round.allies + env.objective.score({
 		damage: 0, heal: aided, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0
 	}) : round.allies
@@ -347,7 +350,7 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 			mp: Math.max(0, catalog.base.mp + carriedBuffs.filter((buff) => buff.stat === "mp").reduce((sum, buff) => sum + buff.value, 0)),
 			cooldowns, buffs: carriedBuffs, shields, enemies, held, bulbs, ...(poison === undefined ? {} : { poison }), ...(alive === undefined ? {} : { alive }),
 			...(debuff === undefined ? {} : { debuff }),
-			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {})
+			...(aided > 0 || state.aided !== undefined ? { aided: (state.aided ?? 0) + aided } : {}), ...(aidTargets === undefined ? {} : { aidTargets })
 		},
 		allies, beyond: beyondDamage(env, state, step, active, posed, enemies)
 	}

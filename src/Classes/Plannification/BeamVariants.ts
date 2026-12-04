@@ -1,12 +1,12 @@
 // @version:5.8
-// file version: 12
+// file version: 13
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, type CareStats, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
 import { allyBoostValue } from "./AllySupport.js"
 import { aidServed } from "../Context/AidShare.js"
-import { type GuardDanger, guardCredit, guardDangerOf } from "./AllyGuard.js"
+import { type GuardDanger, type GuardFacts, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
 	type AllyAid, type AllyTarget, type BeamEnv, IDLE_BOOST_SHOT_WEIGHT, type PreparedVariant, type SimEnemy, type SimState, type Variant
@@ -23,9 +23,10 @@ import { wisdomOf } from "./BeamFacts.js"
 const NO_AID: AidReach = { heal: 0, care: NO_CARE, boosts: [], guard: NO_CARE, relaunch: { stacks: false, locked: false } }
 
 /**
- * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur × allié blessé, puis puce de
- * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`, à la part servie de ses aides : `AidShare.aidServed`, fiche 153), puis, avec `guard` (fiche 146), puce de protection × allié (poireau ou
- * bulbe) de valeur positive (`guard` : sa valeur aux statistiques du tour réel, `guardValueOf`) ; soin, boosts et protection : ce que la puce lui
+ * Soutiens d'allié qu'un tour du faisceau sait noter (fiche 130 ; tours simulés, fiche 318 : `BeamAllyAids.ts`, cibles lues à l'état), dans l'ordre
+ * des options du tour : puce de soin pur × allié blessé, puis puce de boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`, à la part
+ * servie de ses aides : `AidShare.aidServed`, fiche 153 ; au tour `AllyTarget.turn`, rien sur une caractéristique que mes boosts de l'enchaînement
+ * lui donnent encore), puis, avec `guard` (fiche 146), puce de protection × allié (poireau ou bulbe) de valeur positive (`guard`, `guardValueOf`) ; soin, boosts et protection : ce que la puce lui
  * apporte selon sa sorte, poireau ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141) ; mon bulbe : boosts réservés aux
  * invocations seuls ; le bulbe d'un autre (`AllyTarget.guardOnly`) : protections seules. `ready` : puce prête ; `permitted` : soutien gardé
  * (zone de soutien de la marche : soins et boosts, `guard` absent). Légalité depuis la case : `canCastFrom`, à l'appelant.
@@ -50,7 +51,7 @@ export function allyAidsOf(
 		for (const ally of allies) {
 			const boosts = reachOf(aid, ally).boosts
 			if (boosts.length === 0 || !permitted(ally, "boost")) continue
-			const value = allyBoostValue(ally.entity, boosts, caster, aidServed(ally.entity.id))
+			const value = allyBoostValue(ally.entity, boosts, caster, aidServed(ally.entity.id), ally.turn ?? 0, ally.boosted?.map((boost) => boost.stat))
 			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, care: NO_CARE, boost: value })
 		}
 	}
@@ -67,34 +68,44 @@ export function allyAidsOf(
 	return aids
 }
 
-/** Valeurs des protections d'allié par recherche (`guardValueOf`) : danger de la case de chaque allié, puis valeur par (puce, allié, statistiques). */
-const guards = new WeakMap<BeamEnv, { readonly dangers: Map<number, GuardDanger>; readonly values: Map<string, number> }>()
+/**
+ * Valeurs des protections d'allié par recherche (`guardValueOf`) : danger d'une case d'allié par ennemis de l'état (un tableau par état) et
+ * (tour, case), valeur par faits lus de l'allié (un objet par état, fiche 318) et (puce, statistiques).
+ */
+const guards = new WeakMap<BeamEnv, {
+	readonly dangers: WeakMap<readonly SimEnemy[], Map<number, GuardDanger>>; readonly values: WeakMap<GuardFacts, Map<string, number>>
+}>()
 
 /**
- * Valeur d'une protection `care` de la puce `chip` (règles de relance `relaunch`) sur l'allié `ally`, lancée par moi au tour réel (fiche 146,
- * `AllyGuard.guardCredit`), aux statistiques `stats` du tour (résistance et sagesse boostées, critique). Danger de sa case : les parts de la carte
- * du tour réel à sa case connue la plus proche (`BeamEnv.partsAt`, ennemis `enemies` de l'état de départ) et leur fraction apprise
- * (`BeamEnv.lossRateAt`), lus une fois par allié ; valeur mémoïsée par (puce, allié, statistiques). 0 sans faits lus sur l'allié.
+ * Valeur d'une protection `care` de la puce `chip` (règles de relance `relaunch`) sur l'allié `ally`, lancée par moi au tour `k` du faisceau (fiche
+ * 146, `AllyGuard.guardCredit` ; tours simulés : fiche 318, `ally` lu à l'état), aux statistiques `stats` du tour (résistance et sagesse boostées,
+ * critique). Danger de sa case : les parts de la phase qui suit le tour `k` à sa case connue la plus proche (`BeamEnv.partsAt`, ennemis `enemies`
+ * de l'état ; tour joué : la carte du tour réel) et leur fraction apprise (`BeamEnv.lossRateAt`), lus une fois par (état, tour, case) ; valeur
+ * mémoïsée par (faits de l'allié, puce, statistiques). 0 sans faits lus sur l'allié.
  */
 export function guardValueOf(
 	env: BeamEnv, enemies: readonly SimEnemy[], chip: Chip, care: CareBase, relaunch: { readonly stacks: boolean; readonly locked: boolean },
-	ally: AllyTarget, stats: CareStats
+	ally: AllyTarget, stats: CareStats, k = 0
 ): number {
 	const facts = ally.guard
 	if (facts === undefined) return 0
 	let memo = guards.get(env)
-	if (memo === undefined) guards.set(env, memo = { dangers: new Map(), values: new Map() })
-	const key = `${chip.id}:${ally.entity.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}`
-	let value = memo.values.get(key)
+	if (memo === undefined) guards.set(env, memo = { dangers: new WeakMap(), values: new WeakMap() })
+	let values = memo.values.get(facts)
+	if (values === undefined) memo.values.set(facts, values = new Map())
+	const key = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}`
+	let value = values.get(key)
 	if (value === undefined) {
-		const id = ally.entity.id
-		let danger = memo.dangers.get(id)
+		let dangers = memo.dangers.get(enemies)
+		if (dangers === undefined) memo.dangers.set(enemies, dangers = new Map())
+		const at = k * 4096 + ally.cell.id
+		let danger = dangers.get(at)
 		if (danger === undefined) {
 			env.budget.tick(1)
-			memo.dangers.set(id, danger = guardDangerOf(env.partsAt?.(ally.cell, 0, enemies) ?? [], env.lossRateAt?.(ally.cell, 0, enemies, [])))
+			dangers.set(at, danger = guardDangerOf(env.partsAt?.(ally.cell, k, enemies) ?? [], env.lossRateAt?.(ally.cell, k, enemies, [])))
 		}
 		value = guardCredit({ chip, care, ...relaunch }, facts, danger, stats, env.objective, isAllySummon(env.me))
-		memo.values.set(key, value)
+		values.set(key, value)
 	}
 	return value * (ally.guardFactor ?? 1)
 }

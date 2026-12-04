@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Aides aux tours simulés (318) : soin, boost, protection d'allié notés aussi aux tours 2 et 3 ; casques sur soi des bulbes (v2) 12 % → 7,8 % ; ops des bulbes +12,6 %.
 - 2026-12-04 — Temps réel du tour (161) : coordonnées lues une fois (faisceau, bulbes) ; opérations -2,1 % au poireau, -9 % aux bulbes, mêmes décisions ; garde inchangée.
 - 2026-12-04 — Bulbes de soutien (160) : au livre, un bulbe ennemi qui a posé bouclier ou boost sur un ennemi est une cible ; sa mort retire ses effets et son soin, sans crédit de dégâts.
 - 2026-12-04 — Niveaux des profils (319) : 5 à 7 niveaux nommés par poids, triés et commentés pour HQ ; aucun profil ni comportement changé.
@@ -138,8 +139,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Livre : entre deux étapes gagnantes, celle dont le jet minimal tue passe devant (puis moindre danger, marge), non la moins chère en PT ; magnum + magnum devant magnum + protéine.
 - 2026-11-30 — Livre : au tour joué, l'étape qui tue le dernier ennemi avec la marge passe devant toute autre (soin, invocation, attente) ; recherche arrêtée au niveau 1 ; marqueur `won` au journal.
 - 2026-11-30 — Livre : la pénalité de fuite juge l'action lancée (soin, bouclier, soutien d'allié, invocation), plus un reste de bouclier ; change avec un bouclier actif.
-- 2026-11-30 — Livre : le repli d'un groupe tir + soutien d'allié garde le nom du groupe (une seule place dans le faisceau au lieu de deux) ; jamais produit en combat.
-- 2026-11-30 — Livre : un tour 1 coupé par le budget garde son plan même avec un bulbe vivant (plus d'exception, plus de repli) ; défaut latent, aucun cas archivé.
+- 2026-11-30 — Livre : repli tir + soutien d'allié sous le nom de son groupe (une place au faisceau) ; tour 1 coupé avec un bulbe vivant gardé (plus d'exception) ; défauts latents.
 - 2026-11-30 — Livre : un plan fait du seul soin ou boost d'un poireau allié, lancé sans bouger, est exécuté au lieu d'être jeté ; effet : plus de soins et de boosts de bulbe sur le chef.
 - 2026-11-30 — Journal : coût de l'observation (`[Observe] ops`), du tour de bulbe (`[Bulb] … ops`) et reste non ventilé du faisceau (`rest`) ; aucun changement de décision.
 - 2026-11-29 — Bulbes : invoqués jusqu'à la limite du jeu (8 vivants, au lieu de 3) ; soutien qui frappe quand il peut (soin d'allié 2, boost 1,5, attaque 0,4), profil `BULB_WEIGHTS`.

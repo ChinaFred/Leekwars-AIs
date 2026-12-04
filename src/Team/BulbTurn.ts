@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import { enemyMemory, enemyModelOptions, observeForBulb, teamLeeks, teamTargetRule } from "../Brain/TurnObservation.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { planAct } from "../Brain/PlanActScenario.js"
@@ -35,8 +35,8 @@ const FILE = "src/Team/BulbTurn.ts"
  * (moteur : opérations hôte du chef et des bulbes précédents de la manche) : le plafond de sa carte est relatif à son entrée
  * (`bulbThreatMapFraction`) ; le plafond global, la garde d'exécution et le livre (compté depuis son entrée) restent tels quels. Garde de
  * temps (fiche 147) : son exécution a sa propre échéance de 5 s ; carte et livre s'arrêtent à son entrée plus la garde (`openTurnGuard`).
- * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] exit`,
- * `[Bulb] … ops` et les erreurs.
+ * Journal réduit (fiche 309, `setBulbTurnLogging`) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Book] later aids`,
+ * `[Bulb] exit`, `[Bulb] … ops` et les erreurs.
  */
 export function playBulbTurn(profile: LeekProfile): void {
 	setBulbTurnLogging(true)

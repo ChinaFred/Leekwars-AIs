@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 16
+// file version: 17
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -243,8 +243,9 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 			// Sagesse et critique du tour comme pour mon soin.
 			allyHeal = Math.min(aid.ally.missing, healAt(aid.care, wisdomOf(env, state, variant), agilityOf(env, state, variant)))
 		} else if (aid.kind === "boost") allyBoost = aid.boost
-		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points.
-		else allyGuard = guardValueOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant))
+		// Protection (fiche 146) : relue aux statistiques du tour (résistance d'une Solidification lancée avant elle), en points ; danger de la phase
+		// qui suit le tour `k` (fiche 318).
+		else allyGuard = guardValueOf(env, state.enemies, aid.chip, aid.care, aid.guard!, aid.ally, careStatsOf(env, state, variant), p.k)
 		supportCost += aid.cost
 		supportMask |= 1 << env.catalog.chipIndex.get(aid.chip)!
 	}

@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 4
-import { type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
+// file version: 5
+import { type Care, type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
 import type { ThreatCell } from "../Context/ThreatTypes.js"
@@ -61,6 +61,17 @@ export interface GuardDanger {
 export interface GuardItem { readonly chip: Chip; readonly care: CareBase; readonly stacks: boolean; readonly locked: boolean }
 
 const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+
+/**
+ * Boucliers d'un allié après ma protection `care` (lue aux statistiques du lancer) de la puce `item`, posée comme le moteur (`Effect.createEffect`) :
+ * non cumulable (`stacks` faux), elle remplace celle de la même puce ; non remplaçable (`locked`), rien tant que l'ancienne dure ; sans bouclier
+ * ni durée, rien. Bulbe simulé (`BeamSummon.guardedBulb`) et cible d'un tour simulé (fiche 318, `BeamAllyAids.aidTargetsAfter`).
+ */
+export function posedShields(kept: readonly ShieldBuff[], care: Care, item: number, stacks: boolean, locked: boolean): readonly ShieldBuff[] {
+	const posed = kept.some((shield) => shield.item === item && shield.turns > 0)
+	if (!(care.turns > 0 && (care.absolute !== 0 || care.relative !== 0)) || (locked && posed)) return kept
+	return [...(posed && !stacks ? kept.filter((shield) => shield.item !== item) : kept), { absolute: care.absolute, relative: care.relative, turns: care.turns, item }]
+}
 
 /** Borne d'une déduction : le danger moins min(danger, absolu + danger × relatif / 100), sûre tant que le plan ennemi ne change pas sous le bouclier. */
 export function boundExposure(danger: number, absolute: number, relative: number): number {
