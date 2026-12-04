@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; 161 intégrée (`9d48101`, non déployée : mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
+Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
 
 ## Où on en est
 
