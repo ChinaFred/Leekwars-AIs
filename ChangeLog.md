@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Repli à deux candidats (158) : chaque groupe garde sa case de repli et gagne sa case de meilleure sortie, le score tranche ; 55324908 T52 : coin 0 → 229 ; v2 : 22 tours sur 440.
+- 2026-12-04 — Coupure (158) : coupé au regroupement de ses candidats, le tour 1 garde ses retenus (avant : aucun plan, le repli gelé jouait).
 - 2026-12-04 — Fin du combat (156) : rien n'est simulé après le tour 64 ; mon dernier tour vaut l'issue (victoire × chance de tuer, 0 sous 1 ; ma mort) ; v2, J9.2 : 3 tours 64 changés, tir → attente.
 - 2026-12-04 — Plafond du livre (157) : au-delà de 4 cibles, il garde le poireau et ses invocations les plus dangereuses sur moi ; les autres restent sources de danger, sans repli au plan B.
 - 2026-12-04 — Suspicion (157) : l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique ; les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins).
@@ -14,8 +16,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-12-03 — Danger d'un soigneur réduit une fois (149, 150) : sa part de la carte × sa fraction apprise ; tour 2 réel/prévu 1,65 -> 1,24 (J9), 1,56 -> 1,21 (J9.2) ; 54 tours sur 1 000 changés (J9).
 - 2026-12-03 — Mort apprise (150) : un tour mortel coûte P × (1 000 + excès), P mesurée (0,37 à mes PV, 0,79 à 5 fois) ; bulbe : P × sa valeur ; J9.2 : 12 tours changés sur 287, J9 : 22 sur 1 001.
 - 2026-12-03 — Journal (149) : ligne `[Book] scout`, l'éclaireur d'approche, son sort dans le faisceau et son meilleur tir du tour 2 ; J9.2 : 0 tour changé sur 287.
-- 2026-12-03 — Soin ennemi appris (149) : part du paquet qu'il se rend, a priori 0,6, poids 4 phases, lancers repérés à leur recharge ; J9.2 : 24 tours sur 287 changés.
-- 2026-12-03 — Soin ennemi par paquet (149) : puces prêtes selon leur recharge en cours, paquet plafonné aux PV manquants, vitalité comptée ; J9.2 : 14 tours sur 287 changés.
+- 2026-12-03 — Soin ennemi (149) : paquet des puces prêtes (recharge en cours), plafonné aux PV manquants, vitalité comptée ; part apprise (a priori 0,6, poids 4) ; J9.2 : 14 puis 24 tours sur 287.
 - 2026-12-03 — Garde de temps montée de 3 M à 4 M d'opérations par tour (2,3 M au premier), décision de l'éleveur : 3,4 s au pire rythme de J9 ; profondeur 3 : GrosPoivreau 24 -> 35 %.
 - 2026-12-03 — Journal : toute coupure écrit une ligne rouge en clair, « COUPURE [livre] : raison — N opérations sur M permises… » ; un tour coupé par le jeu (5 s) aussi.
 - 2026-12-03 — Garde de temps (147) : 3 M d'opérations par tour (2,3 M au 1er d'un contexte), loin des 5 s du moteur ; lignes `[Guard]` ; GrosPoivreau J9 : profondeur 3 de 78 % à 24 % des tours.
@@ -184,8 +185,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Version déployée loguée au tour 1 (`DEPLOYED_VERSION`, `src/DEPLOYED.ts`) ; piège du coffre : un seul tir (le moins cher) sur un coffre intact, puis plan normal ; plus de fuite forcée.
 - 2026-11-28 — Livre : boost de PM (bottes) et de PT lancés sans tir quand le meilleur scénario sur 3 tours les retient ; profondeur 3 ouverte si le meilleur plan n'inflige rien.
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
-- 2026-11-27 — Boost de PM dans le plan : seconde recherche sur la zone boostée (danger des cases débloquées compté, fuite possible), lancé en première action ; plus rien lancé avant le plan.
-- 2026-11-27 — Boost d'agilité dans le plan : variante comparée par le score (critiques du tour et des suivants), plus de remplissage après la recherche.
+- 2026-11-27 — Boosts de PM et d'agilité dans le plan : zone boostée lue (danger, fuite possible), variante notée par le score (critiques) ; rien lancé avant ni après.
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-27 — Repli historique et code inatteignable supprimés (52 → 33 fichiers) ; portée préférée du profil supprimée (« trop près » : distance < 2, `MIN_SAFE_DISTANCE`).

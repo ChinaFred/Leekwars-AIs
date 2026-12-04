@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -694,6 +694,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				}
 			}
 		}
+		// Regroupement et tri des candidats, dans le bloc (fiche 158) : coupé ici, le tour joué garde aussi ses retenus.
+		budget.tick(candidates)
 	} catch (error) {
 		// Tour joué coupé : les candidats retenus de ce qui est lu sont construits et versés au puits (le tour 1 coupé choisit parmi eux) ;
 		// une coupure de plus pendant leur construction garde ceux déjà versés.
@@ -706,7 +708,6 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 		meter.candidates += now - mark
 		mark = now
 	}
-	budget.tick(candidates) // regroupement et tri des candidats
 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
 	if (env.trace !== undefined && k === 0 && freeing) env.trace.release = true
 	const kept = played ? [...top, ...direct, ...(richest === null ? [] : [richest])] : top

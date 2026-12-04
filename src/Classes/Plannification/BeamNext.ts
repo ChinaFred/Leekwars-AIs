@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -82,7 +82,7 @@ function exposedAfter(enemy: SimEnemy, items: readonly BookItem[], casts: readon
  * pendant cette phase (fiche 143).
  */
 const moved = new WeakMap<BeamEnv, Map<number, Cell>>()
-function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
+export function moveEnemy(env: BeamEnv, enemy: SimEnemy, me: Cell, less = 0): Cell {
 	let memo = moved.get(env)
 	if (memo === undefined) moved.set(env, memo = new Map())
 	const mp = Math.max(0, enemy.enemy.mp - less)

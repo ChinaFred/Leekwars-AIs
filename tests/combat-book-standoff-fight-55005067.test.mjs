@@ -304,7 +304,10 @@ test("step 3: the beam gets 95 % of the operations, in a duel too", async () => 
 // Fiche 107 : les parents d'un niveau sont développés un à un tant que le reste couvre le plus cher déjà développé (garde par parent) ;
 // avant, la marge `NODE_COST_MARGIN` (0,55) fixait leur nombre d'avance. Ici, les parents du niveau 2 coûtent 1 253, 543, 593, 256 et
 // 436 unités pour 427 au niveau 1 (relevé ; 503 et 293 pour les deux premiers avant la fiche 111, qui rend les boosts aux états simulés
-// sous 50 % de PV) : avec 6,5 fois le niveau 1 restant (2 776 unités), la garde arrête le niveau avant le 3e (avant : 2,5 fois).
+// sous 50 % de PV) : avec 6,5 fois le niveau 1 restant (2 776 unités), la garde arrêtait le niveau avant le 3e (avant : 2,5 fois).
+// Fiche 158 : la lecture des sorties de repli calcule au niveau 1 des zones du tour suivant que le niveau 2 relit (cache du livre) :
+// niveau 1 602 unités au lieu de 430, deux premiers parents 1 646 au lieu de 1 818, total inchangé (3 560, relevé). L'unité du test
+// grandit : 5 fois le niveau 1 restant (3 010 unités) arrêtent le niveau avant le 3e (2 parents de 4,6 à 5,4 fois, 3 de 5,6 à 6,4).
 test("step 3: the next level opens only the nodes the measured cost of a node allows, and none if it cannot pay one", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	// 250 opérations simulées par unité de travail ; `cap` : opérations permises au total.
@@ -319,7 +322,7 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	const one = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) })
 	const level1 = one.work * 250
 	w = fresh()
-	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 7.5) })
+	const roomy = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 5) })
 	assert.equal(roomy.result.depth, 2)
 	const opened = new Set(roomy.result.beam.map((node) => node.steps[0].key))
 	const firstLevel = one.result.beam.map((node) => node.steps[0].key)
@@ -332,11 +335,34 @@ test("step 3: the next level opens only the nodes the measured cost of a node al
 	assert.equal(poor.result.best.steps[0].key, one.result.best.steps[0].key)
 })
 
+// Fiche 158 : la lecture des sorties de repli du tour joué (172 des 602 unités du niveau 1 ici, relevé) n'est pas un coût de nœud : un nœud
+// du niveau 2 ne la paie pas. Le niveau 2 s'ouvre si le reste couvre 430 unités (le niveau 1 sans elle), plus 602 ; avec 1,8 fois le niveau 1
+// (0,8 restant, 482 unités), il est tenté.
+test("fiche 158: the exit reading of the played turn is not counted in the node cost that opens level 2", async () => {
+	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
+	const budgetOf = (cap) => new class extends BookBudget {
+		ops() { return this.work * 250 }
+		remainingOps() { return cap - this.work * 250 }
+		guard() {}
+	}()
+	let w = replay(5)
+	const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) }).work * 250
+	w = replay(5)
+	const poor = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 1.5) })
+	const [, rest, node] = /remaining ops (\d+) < (\d+)/.exec(poor.result.skipped).map(Number)
+	assert.equal(rest, Math.round(level1 * 0.5))
+	assert.equal(node, 430 * 250, `node cost ${node / 250} units for a level 1 of ${level1 / 250}`)
+	w = replay(5)
+	const tried = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget: budgetOf(level1 * 1.8) })
+	assert.equal(tried.result.skipped, null, "level 2 tried")
+	assert.ok(tried.result.levels.length === 2 && tried.result.levels[1].nodes >= 1, JSON.stringify(tried.result.levels))
+})
+
 // Avant la fiche 107, 2 fois le niveau 1 restant ouvraient 3 nœuds sur 5 (marge 0,55), au-delà du reste, dépassement que ce test ne
 // voyait pas (plafond désactivé). Avec la garde par parent, 8 fois le niveau 1 restant (3 416 unités) ouvrent 3 parents (2 389 unités) :
 // le 4e n'est pas tenté, car il ne reste que 1 027 unités pour un parent qui en a coûté 1 253. Avant la fiche 111 (parents moins chers,
-// voir « step 3 ») : 4 fois le niveau 1 restant.
-test("heavy turn: 8.0 x the level-1 cost remaining opens 3 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
+// voir « step 3 ») : 4 fois le niveau 1 restant. Fiche 158 (niveau 1 plus cher, deux premiers parents moins chers, voir « step 3 ») : 6 fois.
+test("heavy turn: 6.0 x the level-1 cost remaining opens 3 of 5 nodes, one by one, within the rest (margin 0.55 opened 3 with 2.0 x, beyond it)", async () => {
 	const { BookBudget } = await import("../dist/Classes/Plannification/BookBudget.js")
 	const { getLogConfig, LOG_CONTEXT } = await import("../dist/Toolbox/Logger.js")
 	const budgetOf = (cap) => new class extends BookBudget {
@@ -352,11 +378,11 @@ test("heavy turn: 8.0 x the level-1 cost remaining opens 3 of 5 nodes, one by on
 		let w = replay(5)
 		const level1 = planBeam(w.me, w.context, w.profile, { depth: 1, standoff: duel(6) }).work * 250
 		w = replay(5); initLeekLogging(errors); lines.length = 0
-		const budget = budgetOf(level1 * 9)
+		const budget = budgetOf(level1 * 6)
 		const run = planBeam(w.me, w.context, w.profile, { depth: 2, standoff: duel(6), budget })
 		assert.match(lines.join("\n"), /beam nodes bound \(5 > 3\)/)
 		assert.equal(run.result.depth, 2, "3 complete parents: the partial level is kept")
-		assert.ok(budget.ops() <= level1 * 9, "the rest is never overrun")
+		assert.ok(budget.ops() <= level1 * 6, "the rest is never overrun")
 	} finally {
 		globalThis.Debug = oldDebug
 		globalThis.Color = oldColor
@@ -382,8 +408,9 @@ test("search cut: a deeper level refused or narrowed by the operations allowance
 		const roomy = run({ depth: 2, budget: budgetOf(level1 * 100) })
 		assert.equal(roomy.result.result.depth, 2)
 		assert.deepEqual(roomy.lines, [])
-		// 6,5 fois le niveau 1 restant (avant la fiche 111 : 2,5) : la garde par parent arrête le niveau 2 après 2 parents (voir « step 3 »).
-		const narrow = run({ depth: 2, budget: budgetOf(level1 * 7.5) })
+		// 5 fois le niveau 1 restant (avant la fiche 158 : 7,5 ; avant la fiche 111 : 2,5) : la garde par parent arrête le niveau 2 après
+		// 2 parents (voir « step 3 »).
+		const narrow = run({ depth: 2, budget: budgetOf(level1 * 5) })
 		assert.equal(narrow.lines.length, 1, narrow.lines.join("\n"))
 		assert.match(narrow.lines[0], /^SEARCH CUT \[livre\] cause=beam nodes bound \(\d+ > 2\) ops=\d+\/\? profondeur=2 niveau_atteint=1$/)
 		const poor = run({ depth: 2, budget: budgetOf(level1 * 1.5) })

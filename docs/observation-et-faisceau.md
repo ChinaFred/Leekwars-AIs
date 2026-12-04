@@ -190,7 +190,10 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 4. **Raffinement** : les candidats sont regroupés par ensemble d'actions (même cible, même combo, même boost ; combo nommé par ses lancers
    par item, `signatureOf`, exact pour tout livre) ; un groupe sans candidat noté (lecture de rechange de la somme de zone qui ne lance pas l'éclaboussure, coupure entre une lecture et son candidat ; fiche 154) est ignoré ; on garde les 12 meilleurs
    groupes, classés sur leur potentiel (danger final supposé nul). Pour chacun on cherche la **meilleure case de recul** (moindre danger atteignable avec les PM
-   restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus), le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
+   restants, sans la part des cibles tuées ; le score la compare à la case de tir : danger évité, pas perdus). Au tour joué (fiche 158, `BeamRetreatExit.ts`),
+   parmi les `RETREAT_EXITS` = 4 premières cases de cet ordre, celle de moindre perte de la case + 0,6 × perte de sa meilleure sortie au tour suivant (`bestExitOf` :
+   ennemis avancés vers elle, PM du tour suivant, mémoïsée) devient, si c'en est une autre, une **2e étape de repli** du groupe, notée par le score seul ; garde : le
+   groupe est sauté si le reste ne couvre pas la plus chère des lectures faites (`COUPURE [repli]`, une fois). On cherche aussi le meilleur **soin ou bouclier** si le profil l'autorise (les PT manquants sont pris à la suite d'abord ; combo de
    A non payable : A seul, sans suite) et la meilleure **invocation** (`bestSummon`), dernière action depuis la case finale, jamais sur un tour qui gagne. Le
    bulbe n'est PAS joué : sa valeur est la MOYENNE `N_eff × V̄` (`BookSummonValue.ts`), ajoutée au score de l'étape (« Invocation »). Sa protéine y est
    provisoire (modèle de contact) : à chacun de mes tours suivants simulés, l'étape relue avec et sans son gain de force donne le gain, net des PV regagnés
@@ -201,7 +204,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
-   gardé, elle quitte le faisceau rendu (au plus 5 plans). Au **tour joué** seulement (`betterPlayedStep`), un
+   gardé, elle quitte le faisceau rendu (au plus 5 plans). Puis chaque 2e repli (158) hors des étapes gardées dont le groupe a un nœud gardé :
+   nœud en plus, développé après l'éclaireur (`carryExits`), même groupe de diversité, retiré sans niveau 2. Au **tour joué** seulement (`betterPlayedStep`), un
    rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, marge de 10 %, sans mourir de mes tirs ; le combat
    s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep` : score, moindre danger, moins de PT, de PM). Entre deux étapes gagnantes
    (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus
@@ -249,12 +253,12 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ni la garde de temps (`timeGuardBookCap()`, fiche 147 : début de l'exécution + 4 M (question 29), 2,3 M à la première d'un contexte, moins la même marge) ;
   limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
 - Garde par parent (`runBeam`) : un niveau n'est ouvert que si le reste couvre le coût mesuré d'un nœud du niveau précédent
-  (× `NODE_COST_MARGIN`, 1,0). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
+  (× `NODE_COST_MARGIN`, 1,0 ; au niveau 1, sans les lectures de sortie des cases de repli, fiche 158 : un nœud du niveau 2 ne les paie pas). Ses parents sont développés dans l'ordre du faisceau (au niveau 2, l'éclaireur en dernier : 6 parents,
   `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
   couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
-  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé construit les retenus
-  de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
+  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé (lecture ou regroupement des
+  candidats, fiche 158) construit les retenus de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
 
 ### Choix du meilleur plan
 
@@ -282,17 +286,13 @@ Lignes de journal (contexte `planning`, sauf mention) :
   tour, entité), cases de la carte ≠ zone, plus de place pour exécuter, danger d'une case inconnu, non fini ou négatif. Bornes et données
   tronquées : lignes rouges `COUPURE` (en clair) puis `SEARCH CUT`.
 - `[Book] ops: prepare ..., beam ... (units are not ops), levels 1:1n/96000 (cand 41000, retreat 30000, support 9000, rest 16000, LoS 120) 2:5n/437000! (...), tables 3` :
-  opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les
-  parents dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par
-  la garde par parent. `!` : niveau coupé par le budget, opérations jusqu'à la coupure ; gardé sur ses parents complets (N − 1) s'ils sont
-  au moins 2 (la profondeur de `[Book] profile` le dit), sinon jeté. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du
-  niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés),
-  soin et bouclier (`support`), `summon` (avec une puce d'invocation équipée : case d'invocation et valeur moyenne), puis `rest`
-  (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
+  opérations de la préparation et de la recherche, puis par niveau tenté `niveau:parents développés n/opérations`. `Nn` compte les parents dont le développement a commencé (celui qu'une coupure interrompt compris) ; moins que le faisceau sans `!` : niveau arrêté par
+  la garde par parent. `!` : niveau coupé par le budget, opérations jusqu'à la coupure ; gardé sur ses parents complets (N − 1) s'ils sont au moins 2 (la profondeur de `[Book] profile` le dit), sinon jeté. Entre parenthèses (`BeamMeter`), les opérations des sous-phases du
+  niveau : boucle des candidats (`cand`), regroupement et repli (`retreat`, avec la construction des candidats retenus aux tours simulés et la lecture des sorties, 158),
+  soin et bouclier (`support`), `summon` (avec une puce d'invocation équipée : case d'invocation et valeur moyenne), puis `rest` (`BeamLevel.rest`), le reste du niveau par différence (mise en place de chaque nœud dans `expandTurn`, passage au niveau suivant dans
   `runBeam` ; sur un niveau coupé, le raffinement inachevé aussi). `selectNodes`, en fin de niveau, n'est compté dans aucun niveau. Enfin
   les appels réels à `Field.lineOfSight` (`LoS`, hors cache), et `tables` : tables de mon livre construites pendant cette recherche (celui de `[Book] profile` est cumulé sur le combat ; fiche 118 : une par valeur de bouclier de la cible et par état de statistiques). Valeurs d'exemple.
-- `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du
-  tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
+- `[Book] planning ops: <n>, plan <found|none>` (contexte `operations`, `BookTurn.ts`) : opérations de toute la planification du tour et son issue (`leader plan` : versions d'avant la fiche 305, jamais écrit depuis la fiche 301).
 - `[Book] beam <score>: [PV avant>après combo dmg heal[ allies <PV> (-<prix>)] danger s score[ won][ lethal <p>][ keep #<id> <p>:<b>]][ bulb now <v> (boost <b>)][ beyond <b>][ next summon <n>][ ally heal <PV>]` : les 5
   suites gardées. ` lethal <p>` : étape mortelle, chance mesurée d'y mourir (150), coût déjà dans s. ` won` après le score d'une étape (`s 19.5 won]`) : elle gagne le
   combat. ` allies` : PV que mes coups de zone retirent à mes entités amies et leur prix retranché (fiche 128). ` bulb now` : valeur du bulbe invoqué relue avec les gains de sa protéine sur les tours simulés, comptée à la place de celle de
@@ -301,6 +301,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] unchosen with more damage: ...` : le meilleur plan non retenu qui infligeait plus, et pourquoi : létal (`death chance`, limite, repli), ou
   totaux d'enchaînement, base du choix (`chain total <écarté> < <choisi>`) ; `not kept in the beam (step score ...)` : il n'ouvre aucun
   nœud du faisceau ; `none` sinon. `[Book] scout: [<étape>] progress <p> exposed <e>; chain total <t> (chosen <c>)` ou `dropped at level <n>`; `turn-2 shot [<étape>] healed <regagné> exposed <e>` ou `none` (149) : l'éclaireur, son sort, son meilleur tir du tour 2 ; rien n'en dépend.
+- `[Book] retreat exit: chosen <case> danger <d> exit loss <e>; retreat <case> danger <d> exit loss <e|not read>; <g> groups, <n> exits read, <ops> ops` (158, `PLANNING`) : le tour joué est un 2e repli ; sa lecture, celle de la case de repli du groupe et le coût des lectures de la recherche. Aucune ligne sinon.
 - `[Book] chosen: ...` : le plan retenu (même marqueur ` won`). Dans ces lignes, `flash*` : puce de zone lancée sur une case dont la zone contient la
   cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
@@ -310,8 +311,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>` (juste après `[Book] chosen`) : part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`), danger retenu (morts retirés, coffres compris), exposition et perte attendue
   (`expectedLoss` à la fraction de la case, fiche 116 ; au plus mes PV, fiche 131). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
-  then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2
-  simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
+  then: <#id…|none>)` (fiche 114, début de la planification du tour T + 1) : le danger que le faisceau donnait à la case finale du tour 2 simulé de l'enchaînement retenu au tour T (`TurnStep.danger`), relu sur la carte de ce tour (`ThreatMap.dangerAt`, même case). Les deux
   comptent les coffres ; la prévision n'a pas la part des ennemis que l'enchaînement tue d'ici la fin de ce tour 2 (liste) : seule une
   ligne à `none` compare des grandeurs de même nature. `actual unknown (cell not on this turn's map | no threat map of this turn)` : pas de
   valeur réelle. Mémoire par entité (poireau, bulbe), gardée seulement pour l'entité qui joue (`Fight.me`) ; aucune ligne au premier tour, après un enchaînement d'un seul tour ou une prévision plus ancienne. Aucune décision ne la lit.
