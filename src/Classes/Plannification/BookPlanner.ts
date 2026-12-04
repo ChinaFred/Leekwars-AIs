@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 102
+// file version: 103
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -28,7 +28,7 @@ import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
-import type { EnemyHeal } from "../Context/EnemyMemory.js"
+import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
 import { packetAt, readyAfter } from "../Context/HealModel.js"
 import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
 import {
@@ -49,6 +49,7 @@ import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
 import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
+import { stealLine, stealsOf } from "./BeamSteal.js"
 
 /**
  * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
@@ -97,6 +98,8 @@ export interface BookOptions {
 	 * poireau à chaque phase adverse simulée où tous deux vivent (`BeamEnv.nurses`) ; null : aucun. Défaut : aucun.
 	 */
 	readonly ownerHealOf?: (bulbId: number) => { readonly owner: number; readonly heal: number } | null
+	/** Vol de vie de l'ennemi à ses phases simulées (fiche 218, `EnemyMemory.stealOf`), lu une fois par ennemi de l'état (`BeamEnv.steals`). */
+	readonly stealOf?: (enemy: Entity) => EnemySteal | null
 	/**
 	 * Puces d'effet d'un ennemi face à moi (fiche 143, `EnemyMemory.effectChipsOf`) : antidote (mon poison sur lui vaut moins) et réduction d'effets
 	 * (mes boucliers valent moins), avec la première phase où chacune est prête. Défaut : aucune.
@@ -436,6 +439,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			if (heal !== null) heals.set(enemy.id, heal)
 		}
 	}
+	const steals = stealsOf(enemies, options.stealOf, (id) => lossRateOf?.(id) ?? objective.expectedLoss(1))
 	// Fiche 210 : corps des ennemis morts (de l'état, ou tués par l'étape) retirés des chemins et de la vue des survivants, relus sur la carte
 	// de la case connue (`ThreatMap.withoutBodies`) aux positions du tour réel (le moteur les y bloque) ; mémoïsé par (case connue, morts).
 	const bodyAt = new Map<number, BodyRef>()
@@ -624,7 +628,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		...(criticalHeal > 0 ? { criticalHeal } : {}),
 		...(zone.bits === 0 ? {} : { zoneSum: zone, aimCell: aimer.cellOf, spread: (shot: Cell, enemy: Cell, others: readonly Cell[]) => aimer.spread(shot, enemy, others).bits }),
 		...(heals.size === 0 ? {} : { heals }),
-		...(nurses.size === 0 ? {} : { nurses }),
+		...(nurses.size === 0 ? {} : { nurses }), ...(steals === null ? {} : { steals }),
 		...(cleansers.size === 0 ? {} : { cleansers }), ...(debuffers.length === 0 ? {} : { debuffers }),
 		...(shacklers ? { shacklers: true } : {}),
 		supportAllowed: (state) => ({ heal: profile.allowHealing && state.life < (state.maxLife ?? me.maxLife), shield: profile.allowShielding, life: profile.allowHealing }),
@@ -685,6 +689,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] beam ${node.score.toFixed(1)}: ${describe(node, catalog.book.items)}${bulb}${node.beyond ? ` beyond ${node.beyond.toFixed(1)}` : ""}` +
 			`${node.nextSummon ? ` next summon ${node.nextSummon.toFixed(1)}` : ""}${node.state.aided ? ` ally heal ${node.state.aided.toFixed(1)}` : ""}`, LOG_CONTEXT.PLANNING)
 	}
+	if (steals !== null && result.best !== null) log(() => stealLine(env, result.best!), LOG_CONTEXT.PLANNING)
 	if (summon !== null) log(() => summonLine(summon, limit, summonNotes, root, result, trace, catalog.book.items), LOG_CONTEXT.PLANNING)
 	// Zones de la marche du tour joué et leur valeur (fiche 137), déjà calculées par la recherche ; absente avec une seule zone.
 	const walked = walkLine(env, root)

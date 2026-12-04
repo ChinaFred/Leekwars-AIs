@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -13,6 +13,7 @@ import {
 } from "./BeamFacts.js"
 import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
+import { phaseSteals } from "./BeamSteal.js"
 import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
@@ -255,16 +256,18 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		return Number.isFinite(base) ? Math.max(lives[i]!, base) : lives[i]!
 	})
 	const gains = phaseGains(env, state.enemies, lives, maxes, step.plan.k)
+	// Vol de vie de ses coups sur moi (fiche 218, `phaseSteals`) : sa perte attendue sur moi × sagesse / 1000, et le soin de ses critiques.
+	const stolen = env.steals === undefined ? null : phaseSteals(env, state, step, lives, during)
 	const enemies = state.enemies.map((enemy, i): SimEnemy => {
 		const hurt = lives[i]!
-		// Phase adverse : un ennemi vivant regagne son paquet de soin, plafonné à ses PV manquants, et sa vitalité (vie max et PV) ; un mort ne se
-		// soigne pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV regagnés sont gardés
-		// à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le soin de ses bulbes
-		// vivants s'il est encore blessé (`phaseGains`, fiche 142).
+		// Phase adverse : un ennemi vivant regagne son paquet de soin et son vol de vie, plafonnés ensemble à ses PV manquants, et sa vitalité (vie
+		// max et PV) ; un mort ne se soigne pas : une mise à mort de ce tour reste une mise à mort. Le tour simulé suivant (victoire) lit ces PV ; les PV
+		// regagnés sont gardés à part (`SimEnemy.regained`) : les dégâts suivants les retirent d'abord, sans crédit ni prime de mise à mort. Avec le
+		// soin de ses bulbes vivants s'il est encore blessé (`phaseGains`, fiche 142).
 		const gain = gains?.[i] ?? null
 		const vitality = gain?.vitality ?? 0
 		const max = maxes[i]! + vitality
-		const life = hurt > 0 ? Math.min(max, hurt + vitality + (gain?.heal ?? 0)) : 0
+		const life = hurt > 0 ? Math.min(max, hurt + vitality + (gain?.heal ?? 0) + (stolen?.[i] ?? 0)) : 0
 		const maxLife = vitality > 0 ? max : novas[i]
 		const ready = gain?.ready ?? enemy.ready
 		if (!(life > 0)) return { enemy: enemy.enemy, life, cell: enemy.cell }

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 55
+// file version: 56
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -11,7 +11,7 @@ import { featuresOf, infoOf, multipliesTargets, selfBoostOf, threatens } from ".
 import {
 	buildTargetZone, buildThreatMap, CountedEntity, GeometricShotCells, ThreatBody, ThreatEnemy, ThreatMap, ThreatMapOptions
 } from "./ThreatMap.js"
-import { EnemyHeal, HealChip, healChipsOf, meanHealOf, packetAt } from "./HealModel.js"
+import { EnemyHeal, EnemySteal, HealChip, enemyStealOf, healChipsOf, meanHealOf, packetAt } from "./HealModel.js"
 import {
 	exposureOf, idOf, isChipItem, isCompatible, isNewEffect, Item, oldTicks, PoisonMark, poisonsOn, resolveItem
 } from "./HitAttribution.js"
@@ -26,7 +26,7 @@ import { EffectChips, effectChipsOf } from "./StatEffects.js"
  * modules n'importe ce fichier (pas de cycle).
  */
 export { healChipsOf, meanHealOf, packetAt, phaseHealOf } from "./HealModel.js"
-export type { EnemyHeal, HealChip, HealPacket } from "./HealModel.js"
+export type { EnemyHeal, EnemySteal, HealChip, HealPacket } from "./HealModel.js"
 export { CRITICAL_FACTOR, DAMAGE_TOLERANCE } from "./HitAttribution.js"
 export { nextTurnStats } from "./ThreatInputs.js"
 export type { NextTurnStats } from "./ThreatInputs.js"
@@ -376,6 +376,15 @@ export class EnemyMemory {
 		const heal = meanHealOf(profile.knownChips, profile.stats.wisdom, tp, true, profile.stats.agility)
 		this.ownerHeals.set(bulbId, { chips: profile.knownChips.length, tp, heal })
 		return heal
+	}
+
+	/**
+	 * Vol de vie de l'ennemi à ses phases adverses (fiche 218, `HealModel.enemyStealOf`) : sa sagesse courante, le passif `CRITICAL_TO_HEAL` de ses armes
+	 * connues (`EnemyProfile.knownWeapons`) ; null pour un ennemi inconnu, sans sagesse ni ce passif.
+	 */
+	stealOf(enemy: Entity): EnemySteal | null {
+		const profile = this.profiles.get(enemy.id)
+		return profile === undefined ? null : enemyStealOf(enemy, profile.knownWeapons)
 	}
 
 	/** Invocateur d'un bulbe ennemi et son soin attendu sur lui (`expectedOwnerHeal`) ; null sans invocateur connu ni soin. */
