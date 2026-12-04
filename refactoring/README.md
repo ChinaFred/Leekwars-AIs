@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-108 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+111 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -135,10 +135,13 @@ P3 : à décider sur mesures, gain non démontré.
 | [159](159-carte-coupee-le-livre-joue.md) | Carte de danger coupée : le livre joue quand même, une case non lue prend le danger le plus fort lu à la limite de la carte | P1 | Opus | `xhigh` | non | 147, 154, 156, 158 | M | fait (intégrée, fa8e3c7 : 21 refus de J9 à v3 rejoués, 0 plan B, danger final 9 370 -> 3 985 ; carte complète 0 tour changé) |
 | [160](160-bulbes-de-soutien-ennemis.md) | Bulbes de soutien ennemis : un bulbe qui a lancé un effet sur un ennemi de l'état devient une cible, et sa mort retire ce qu'il a lancé | P1 | Opus | `xhigh` | non | 118, 149, 152, 157, 158, 159, 218 | L | fait (intégrée, 77462ca : v3 16/286, v2 16/444, d4edf84 44/594 tours changés ; 0 tir sur un bulbe sans effet ; tours à bulbe de soutien +23,6 %) |
 | [161](161-temps-reel-du-tour.md) | Temps réel du tour : moins de travail non compté dans les boucles chaudes, pour pouvoir relever la garde de temps | P1 | Opus | `xhigh` | non | 147, 160 | L | fait (intégrée, 9d48101 : opérations -2,1 % au poireau, -9 % aux bulbes, 0 tour changé ; temps Node inchangé, garde laissée à 4 M ; c2, vie max lue une fois, abandonné) |
+| [162](162-fuite-sans-tir-jugee-par-le-score.md) | Fuite sans tir : elle ne paie le tempo perdu que si tirer valait mieux que rester sans tirer | P1 | Opus | `xhigh` | oui | 139, 158, 160, 318 | S | en cours (lancée sur la version 9) |
+| [163](163-cout-du-repli-a-deux-candidats.md) | Coût du repli à deux candidats : la lecture des sorties de la 158 ne mange plus les niveaux 2 et 3 | P1 | Opus | `xhigh` | oui | 107, 158, 161 | M | en cours (lancée sur la version 9) |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
 | [318](318-recharge-d-une-aide.md) | Recharge d'une aide : les aides d'allié comptent aussi aux tours simulés, et une puce lancée au tour joué paie l'aide que sa recharge empêche | P2 | Opus | `xhigh` | non | 146, 150, 153, 317, 160, 161 | M | fait (intégrée, 38834d2 : bulbes v3 76/882 tours changés, casques sur soi 10,1 -> 6,8 % ; poireaux v3 0/286 ; bulbes +12,7 % d'opérations ; reste : guardCredit lit le danger du tour de lancer pour ses deux phases) |
+| [320](320-casque-reporte-de-tour-en-tour.md) | Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour | P1 | Opus | `xhigh` | oui | 146, 150, 153, 317, 318 | M | en cours (lancée sur la version 9) |
 
 ### Couloir ENN — modèle de l'ennemi et carte de danger
 

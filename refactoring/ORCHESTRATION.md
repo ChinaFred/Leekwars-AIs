@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; 318 intégrée (`38834d2`, non déployée) ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
+Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 9 déployée (`38834d2`, tag `leek-20261204-1714` : version 8 + 318, aides d'allié aux tours simulés) ; 162, 163 et 320 lancées sur la version 9 (question 44) ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
 
 ## Où on en est
 
@@ -153,6 +153,22 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 20 combats de Kassbi seul et 4 combats d'éleveur (au moins 10 avec bulbes pour la fiche 305). À regarder : plus aucune ligne
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
+
+## Analyse des combats de la version 9 (4 décembre, orchestrateur et agent `stratege`)
+
+25 combats (`38834d2`) : fermier 13 victoires, 5 défaites, 2 nuls ; Kassbi seul 1 sur 5 (LeekBaume, KrazyKlick, Stefane, NangaParbat : 0 sur 12,
+2 sur 14, 0 sur 4 avant). Kassbi : écart de puissance d'abord (0 puce de bouclier ni de soin ; boucliers ennemis 45 à 115 au début de ses tours ;
+il manquait 187 à 320 PV contre trois d'entre eux). Ticket #91 (`progress` presse) hors de cause : banc 0 tour changé sur 29 validés.
+- **318** : casques sur soi fermier 3,5 % (v2 7,9 %), Kassbi 5,5 % (v3 8,0 %) ; sur un allié 23,1 % (16,9 %). Défaut : 27 séries de 2 tours
+  vides ou plus à reporter un casque (55375835, bulbe #7) ; cause supposée : `guardCredit` lit le danger du tour du lancer : fiche 320.
+- **158** : lecture des sorties ×9 au niveau 1 (55375826 T3 50 849 -> 476 646, bench:ops, 4 builds) ; 3e tour simulé 48 % des tours de Kassbi
+  (v3 66 %) : fiche 163. Tours de bulbe en fermier médiane 3,0 M (v2 1,5 M), 36 % coupés (6 %) : cause non isolée.
+- **Stratège** : F1 fuite sans tir pénalisée quand le tir valait moins (55375825 T3, 55375828 T4 : 250 PV) : fiche 162 ; F2 relance des
+  boucliers ennemis non prévue (`shieldCastOf`, 14 chutes démenties sur 19) ; F3 danger du tour 2 sous-estimé de 40 % (`advanceSteps`). F2 et
+  F3 : à proposer après les trois fiches.
+- Répliques d'Alcoleek (#90) : récit dit dans l'ordre, lignes 25 à 30 jamais atteintes (176 lignes dites, aucune au-delà de la 24e).
+- HQ archive toutes les 2 h (comptes de l'administrateur) ; arrêt d'archive-leek.yml : décision de l'éleveur, après un chemin qui range les
+  combats de HQ dans `LWGarden/Data/`.
 
 ## Analyse des combats de la version 3 (4 décembre, agent `stratege`)
 

@@ -1105,3 +1105,16 @@ _fiche("161")["etat"] = "fait (intégrée, 9d48101 : opérations -2,1 % au poire
 _fiche("318")["etat"] = "à faire (part de 9d48101)"
 # ---------------------------------------------------------------- Retour de la 318 (4 décembre)
 _fiche("318")["etat"] = "fait (intégrée, 38834d2 : bulbes v3 76/882 tours changés, casques sur soi 10,1 -> 6,8 % ; poireaux v3 0/286 ; bulbes +12,7 % d'opérations ; reste : guardCredit lit le danger du tour de lancer pour ses deux phases)"
+# ---------------------------------------------------------------- Analyse de la version 9 (4 décembre) ; question 44 : « lance les trois »
+_apres("161", id="162", slug="fuite-sans-tir-jugee-par-le-score", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Fuite sans tir : elle ne paie le tempo perdu que si tirer valait mieux que rester sans tirer",
+	par="Oui : part de la version 9 ; seule fiche qui touche penalizeFleeNoShot.", dep=["139", "158", "160", "318"], etat="en cours (lancée sur la version 9)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("162", id="163", slug="cout-du-repli-a-deux-candidats", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût du repli à deux candidats : la lecture des sorties de la 158 ne mange plus les niveaux 2 et 3",
+	par="Oui : part de la version 9 ; seule fiche qui touche BeamRetreatExit.", dep=["107", "158", "161"], etat="en cours (lancée sur la version 9)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("319", id="320", slug="casque-reporte-de-tour-en-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour",
+	par="Oui : part de la version 9 ; seule fiche qui touche AllyGuard.", dep=["146", "150", "153", "317", "318"], etat="en cours (lancée sur la version 9)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
