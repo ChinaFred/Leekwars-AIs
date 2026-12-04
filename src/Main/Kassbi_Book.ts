@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 29
+// file version: 30
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -12,8 +12,8 @@ import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIE
  * mise à mort, part des dégâts du tour qui tue), `defense` (prix d'un PV que je m'attends à perdre : la perte attendue du danger
  * exposé, `BookObjective.expectedLoss`, est retranchée), `shield` (danger évité par mes boucliers), `selfHeal` (mon soin),
  * `allyHeal` (soin d'un poireau allié), `allyBoost` (boost d'un poireau allié : son gain de dégâts estimé), `progress` (approche ;
- * sur une étape qui tire, pas gagnés ou perdus après le tir), `survival` (poids du coût d'un tour mortel, `deathCost` : à 1, un tour mortel perd au moins 1 000
- * points ; à 0, il ne coûte rien). Le profil installe aussi la journalisation (zones affichées coupées par défaut) : pour
+ * sur une étape qui tire, pas gagnés ou perdus après le tir), `survival` (poids du coût d'un tour mortel, `deathCost` : à 1, un tour mortel perd 1 000
+ * points × la chance d'y mourir ; à 0, il ne coûte rien). Le profil installe aussi la journalisation (zones affichées coupées par défaut) : pour
  * une mise au point, `.showTargetZone()`, `.showDangerZone()` ou `.showAccessibleZone()` à la suite de la déclaration. Messages
  * d'équipe reçus par un poireau suiveur (`[Team] message from …`) : affichés par défaut, `.showTeamMessages(false)` les coupe.
  * Tout le reste du tour est dans `Brain/BookTurn.ts`.
@@ -25,8 +25,8 @@ const leekProfile = new LeekProfile({
 	shield: SHIELD.inclus,
 	selfHeal: SELF_HEAL.accessoire,
 	allyHeal: ALLY_HEAL.accessoire,
-	allyBoost: ALLY_BOOST.accessoire,
-	progress: PROGRESS.normal,
+	allyBoost: ALLY_BOOST.indifferent,
+	progress: PROGRESS.presse,
 	survival: SURVIVAL.important
 })
 
