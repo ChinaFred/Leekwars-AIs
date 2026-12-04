@@ -10,7 +10,7 @@ depend_de: [310]
 parallele_avec_precedente: oui
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 319 · Plus de niveaux nommés pour chaque poids du profil, lisibles par HQ, sans changer aucun profil
 

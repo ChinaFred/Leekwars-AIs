@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import test from "node:test"
 
 import { BULB_WEIGHTS, DEFAULT_PLAN_WEIGHTS } from "../dist/Classes/Plannification/BookObjective.js"
@@ -33,6 +34,48 @@ test("weight levels: one named set per weight, each level a finite number >= 0; 
 			const name = LEVEL_NAMES[keys.indexOf(key)]
 			assert.ok(Object.values(levels[name] ?? {}).includes(value), `${key} ${value} : aucun niveau de ${name}`)
 		}
+	}
+})
+
+// Fiche 319 : de quoi régler finement un profil. Chaque groupe a au moins 2 niveaux, triés par valeur croissante dans le fichier (l'ordre
+// qu'affiche HQ), chacun un nombre fini >= 0.
+test("weight levels: every group has at least 2 levels, finite and >= 0, sorted by increasing value", () => {
+	const groups = Object.entries(levels)
+	assert.ok(groups.length >= LEVEL_NAMES.length, "groupes de niveaux absents")
+	for (const [name, set] of groups) {
+		const values = Object.values(set)
+		assert.ok(values.length >= 2, `${name} : ${values.length} niveau(x)`)
+		for (const value of values) assert.ok(typeof value === "number" && Number.isFinite(value) && value >= 0, `${name} : ${value}`)
+		assert.deepEqual(values, [...values].sort((a, b) => a - b), `${name} : niveaux hors de l'ordre croissant`)
+	}
+})
+
+// Lecture de `WeightLevels.ts` par Kassleek HQ, sans exécuter le code : expressions régulières recopiées de `parseLevels` et `clean`
+// (dépôt Kassleek-HQ, `functions/src/aiSource.ts`, commit 7717460). Une forme qu'elles ne lisent pas rend un niveau invisible dans HQ.
+const clean = (c) => c.replace(/^\/\*\*|\*\/$/g, "").split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim()).join(" ").trim()
+function parseLevels(src) {
+	const groups = []
+	const re = /(\/\*\*[\s\S]*?\*\/)\s*export const ([A-Z_]+) = \{([\s\S]*?)\} as const/g
+	for (const m of src.matchAll(re)) {
+		const parsed = []
+		for (const l of m[3].matchAll(/(\/\*\*[\s\S]*?\*\/)\s*([A-Za-z_]\w*)\s*:\s*(-?\d+(?:\.\d+)?)/g)) {
+			parsed.push({ name: l[2], value: Number(l[3]), doc: clean(l[1]) })
+		}
+		const doc = m[1].slice(m[1].lastIndexOf("/**"))
+		groups.push({ name: m[2], doc: clean(doc), levels: parsed })
+	}
+	return groups
+}
+
+test("weight levels as HQ reads them: the same groups, levels and values as the module, each with a non-empty comment", () => {
+	const source = readFileSync(new URL("../src/Classes/Plannification/WeightLevels.ts", import.meta.url), "utf8")
+	const parsed = parseLevels(source)
+	// Les exports d'un module se listent par ordre alphabétique : on compare les noms triés.
+	assert.deepEqual(parsed.map((group) => group.name).sort(), Object.keys(levels).sort())
+	for (const group of parsed) {
+		assert.ok(group.doc.length > 0, `${group.name} : commentaire de groupe vide`)
+		assert.deepEqual(group.levels.map((level) => [level.name, level.value]), Object.entries(levels[group.name]), `${group.name} : lu par HQ`)
+		for (const level of group.levels) assert.ok(level.doc.length > 0, `${group.name}.${level.name} : commentaire vide`)
 	}
 })
 
