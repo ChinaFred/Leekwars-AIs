@@ -253,8 +253,8 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
   `2:6n`, puis 5 nœuds gardés) ; avant chacun, le niveau s'arrête si le reste ne
   couvre plus le plus cher déjà développé (ligne `SEARCH CUT … beam nodes bound (<nœuds du faisceau> > <parents développés>)`, sans
   coupure). Un niveau arrêté ainsi, ou coupé par le budget en cours, est gardé sur ses parents COMPLETS (tous leurs enfants) s'il en a
-  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé construit les retenus
-  de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
+  au moins 2 ; avec un seul, le niveau précédent reste. Chaque coupure écrit une ligne `SEARCH CUT`. Un tour 1 coupé (lecture ou regroupement des
+  candidats, fiche 158) construit les retenus de ce qu'il a lu (fiche 139), sans jouer le tour de mes bulbes ; coupé pendant leur état suivant, sans refaire pénalité ni sélection (fiche 135).
 
 ### Choix du meilleur plan
 
