@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 31
+// file version: 32
 import { EnemyHeal, EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -119,11 +119,17 @@ function observeChests(me: Me): void {
  * (PV perdus, ticks de poison d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise, poireaux de mon camp lus
  * dans `allies` : `teamLeeks`). Aides reçues (fiche 153) : un bouclier d'un autre lanceur encore sur moi a couvert la phase adverse, servi si
  * j'ai perdu des PV (`AidShare.observeAidPhase`) ; ligne `[Team] aid share` dès qu'une aide reçue est observée.
+ * Avant les mises à jour (fiche 157) : l'arme tenue d'un ennemi explique-t-elle ma perte (`explainLoss`) ? Alors les autres ne deviennent pas suspects.
  */
 function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 	guarded("observeEnemies", () => {
 		const turnNumber = Fight.turn
 		const enemies = living()
+		const explained = enemyMemory.explainLoss(me, turnNumber, enemies)
+		if (explained !== null) {
+			log(() => `[EnemyMemory] loss ${explained.loss} explained by ${explained.enemy.name} #${explained.enemy.id} (${explained.weapon.name}): ` +
+				"no other enemy becomes suspect", LOG_CONTEXT.MEMORY)
+		}
 		for (const enemy of enemies) {
 			if (!enemyMemory.has(enemy.id)) {
 				const profile = enemyMemory.identify(enemy, turnNumber)

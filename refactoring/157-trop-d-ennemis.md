@@ -10,7 +10,7 @@ depend_de: [147, 152, 153]
 parallele_avec_precedente: oui
 autres_couloirs: [FSC]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 157 · Trop d'ennemis : le livre garde les ennemis les plus dangereux comme cibles au lieu de rendre la main, et un bulbe n'est suspect que si son item explique la perte
 

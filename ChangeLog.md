@@ -4,6 +4,8 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Plafond du livre (157) : au-delà de 4 cibles, il garde le poireau et ses invocations les plus dangereuses sur moi ; les autres restent sources de danger, sans repli au plan B.
+- 2026-12-04 — Suspicion (157) : l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique ; les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins).
 - 2026-12-04 — Libération candidate (152) : lancée avant les tirs si le score le veut (boucliers × 0,6, boosts réduits, poison payé) ; ses variantes : un groupe de diversité, 6e place au tour 1.
 - 2026-12-04 — Aides apprises (153) : bouclier et boost sur un allié × part servie (garde 0,386, dégâts 0,587, PT 0,338), apprise sur mon poireau ; J9 : 17 tours sur 1 011 changés.
 - 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
@@ -185,16 +187,14 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Boost d'agilité dans le plan : variante comparée par le score (critiques du tour et des suivants), plus de remplissage après la recherche.
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
-- 2026-11-27 — Repli historique et code inatteignable supprimés (`Plannification.ts`, `Items/*`, `src/Tests/`… : 52 → 33 fichiers) ; sans API du plan B, `planAct` journalise et ne joue pas.
-- 2026-11-27 — Portée préférée du profil supprimée (sans effet réel) : « trop près » = distance < 2 (`MIN_SAFE_DISTANCE`), arme du chemin de secours choisie aux dégâts du tour.
+- 2026-11-27 — Repli historique et code inatteignable supprimés (52 → 33 fichiers) ; portée préférée du profil supprimée (« trop près » : distance < 2, `MIN_SAFE_DISTANCE`).
 - 2026-11-27 — Tour robuste : préambule et historique protégés à part ; alliés (2 → 1 appel) et ennemis vivants (5 → 1) lus une fois par observation ; aucun changement de décision.
 - 2026-11-27 — Observation du tour sortie du point d'entrée : `src/Brain/TurnObservation.ts` (mémoires, cartes, stagnation) ; `Kassbi_Class.ts` 332 → 122 lignes, aucun changement de comportement.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Rangement : `castMpBoost` dans `StrengthBoost.ts`, code mort supprimé, plan conjoint découpé en six `Tactical*.ts` (90 → 47 Ko) ; aucun changement de comportement.
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
-- 2026-11-26 — Tour condamné (tous les plans létaux) : cible tuée avant le score, crédit futur des boosts à 0 ; soin, protection et case finale inchangés (54969530, 54969527, 54969622).
-- 2026-11-26 — Valeur de position `N` : la case finale est créditée de 0,75 × les dégâts possibles au tour suivant depuis elle ; nul si un kill est possible ce tour ou si la case est létale.
+- 2026-11-26 — Tour condamné : cible tuée avant le score, boosts futurs à 0 ; valeur de position `N` : case finale + 0,75 × dégâts possibles au tour suivant (nul si kill ou case létale).
 - 2026-11-26 — Boost d'agilité (Étirement) en remplissage : lancé avec les seuls PT que le plan conjoint n'emploie pas ; le workflow de déploiement pose lui-même le tag `leek-*`.
 - 2026-11-26 — Puces offensives lancées après déplacement (cases revérifiées) et autant que les PT le permettent sans recharge ; Bottes en cuir si elles ouvrent un tir ; plan conjoint à 113 cases.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).

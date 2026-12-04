@@ -11,7 +11,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 `observeTurn` (`src/Brain/TurnObservation.ts`) s'exécute au début du tour, avant toute décision. Ordre des étapes :
 
 1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, s'il recule quand je le presse, son dernier coup et le cumul des dégâts attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
-   mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible). **Perte de la phase adverse** (fiche 116) : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale, sous mes boucliers (`endMyTurn`) ;
+   mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour joué + portée max ≥ distance ; invocation suspecte : cible), sauf si l'arme tenue d'un autre ennemi à portée explique la perte (157, `explainLoss`). **Perte de la phase adverse** (116) : à ma fin de tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale (`endMyTurn`) ;
    au début du suivant, les PV perdus (nets des soins reçus, sans les ticks de mes poisons d'avant) lui sont rendus au prorata des annonces des vivants : une phase, et un tir si sa part est positive (`observeLosses`, `lossFraction`). **Soin** (149) : paquet attendu annoncé (`healAnnounce`), puces lancées repérées par leur recharge (`observeHeal`) : `healFraction`.
    **Aides reçues** (153, `AidShare.ts`, mon poireau seul) : sous le bouclier d'un autre lanceur, la phase est une fenêtre de garde, touchée si j'ai perdu des PV (`observeAidPhase`) ; ma fin de tour lit ses boosts (partie 3). Part servie (`aidServed`) : garde et dégâts à la forme de `lossFraction` (a priori × part apprise / part a priori), PT à celle de `healFraction`.
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.
@@ -64,7 +64,7 @@ Lignes écrites pendant l'observation :
 | `[EnemyMemory] <nom> observed: ...` | memory | arme ou puce vue pour la première fois |
 | `[EnemyMemory] <nom> stance <posture> over <n> turns (attack, approach / flee, heal, shield), advance <a>, kept <k>/<n> <p>` | memory | comptes par type d'action ; avance nette des 2 derniers tours (`-` : aucun) ; reculs sur mes tours qui l'ont pressé et chance de garder sa distance (fiche 217) |
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
-| `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
+| `[EnemyMemory] <nom> may have hit me (...)` ; `[EnemyMemory] loss <n> explained by <nom> #<id> (<arme>): no other enemy becomes suspect` | memory | devenu suspect : perte non attribuée, item offensif à portée ; ou perte expliquée par l'arme tenue d'un ennemi à portée (fiche 157), lue avant les mises à jour |
 | `[EnemyMemory] losses since my turn: <n> HP (old poison <p>); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | perte de la phase adverse (fiche 116) : PV perdus nets, ticks de mes poisons d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise ; rien sans annonce |
 | `[Team] aid share #<id>: guard <g> (<touchée>/<fenêtres>), damage <d> (<servis>/<tours>), tp <t> (<dépensés>/<donnés>)` | memory | parts servies des aides reçues par mon poireau (fiche 153) et leurs comptes ; rien avant la première aide observée |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | cases atteignables par entité ; `+` après `<n>` : tronquée |
@@ -118,9 +118,9 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 - **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé.
 - Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
-- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie
-  à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et
-  invocations ennemies »). Ligne `[Book] summons not targeted`.
+- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et invocations ennemies »). Ligne `[Book] summons not targeted`.
+  **Plafond du livre** (fiche 157, `BookTargetCap.ts`) : au-delà de `TACTICAL_LIMITS.enemies` = 4 cibles, le livre garde les poireaux et leurs invocations les plus dangereuses sur ma case (part de `breakdownAt`) ; les autres invocations d'un poireau cible restent sources de danger et obstacles, jamais visées (elles meurent avec lui : la victoire de l'état reste juste).
+  Ligne `[Book] targets beyond 4: kept <nom> #id, …; danger sources only: <nom> #id <part>, …` (`PLANNING`) ; coupure `enemies bound` seulement si les cibles non écartables (poireaux, invocations d'invocateur inconnu ou hors des cibles) dépassent 4.
 - **Amis sous mes coups de zone** (fiche 128, `BeamEnv.friends`) : si un item de zone du livre peut toucher mon camp, les alliés vivants (poireaux et
   bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV (chaque bulbe lu une fois par recherche, fiche 315). Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),

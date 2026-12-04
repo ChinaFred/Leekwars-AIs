@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 54
+// file version: 55
 import { chestDangerOf, ChestView } from "./ChestDanger.js"
 import { assessStance, describeEnemyTurn, EnemyStanceReport, keepDistanceRate, manhattan } from "./EnemyBehavior.js"
 import { EnemyHit, EnemyProfile, healFraction, lossFraction } from "./EnemyProfile.js"
@@ -136,6 +136,8 @@ export class EnemyMemory {
 	private readonly nextTp = new Map<number, number>()
 	/** Poisons sur moi à la fin de mon dernier tour (`endMyTurn`) : leurs ticks au début du suivant ne sont pas des coups de la phase. */
 	private poisonsAtEnd: readonly PoisonMark[] = []
+	/** Ennemi dont l'arme tenue explique ma perte de ce tour (`explainLoss`, fiche 157), relu par `suspect` ; null : aucun. */
+	private lossExplainer: { readonly turn: number; readonly id: number } | null = null
 
 	has(enemyId: number): boolean {
 		return this.profiles.has(enemyId)
@@ -825,6 +827,44 @@ export class EnemyMemory {
 	}
 
 	/**
+	 * Fiche 157, au début de MON tour, avant les `update`. Avec plusieurs ennemis vivants, ma perte non expliquée par les effets sur moi
+	 * (`unexplainedLoss`) l'est-elle par l'arme tenue d'un ennemi (`entity.weapon`, l'item observé du tour qu'il vient de jouer) ? Compatible
+	 * avec la perte (`isCompatible` : force et PT de ce tour, tours écoulés) et à portée (cases de fin de mon tour, sinon actuelles : distance
+	 * ≤ PM + portée max de l'arme ; positions illisibles : non). Le premier trouvé dans `enemies` est retenu : les autres ne deviennent pas
+	 * suspects à ce tour (`suspect`). Archive, J9 à la version 2 : 46 des 105 fausses suspicions de bulbes évitées, 8 des 35 justes perdues
+	 * (bulbes de 3 à 21 PV à côté du coup du poireau). Null : un seul ennemi, aucune perte, ou aucune arme qui l'explique.
+	 */
+	explainLoss(me: Me, turn: number, enemies: readonly Entity[]): { readonly enemy: Entity; readonly weapon: Weapon; readonly loss: number } | null {
+		this.lossExplainer = null
+		const loss = this.unexplainedLoss(me)
+		if (enemies.length <= 1 || !(loss > 0)) return null
+		const elapsed = Math.max(1, turn - this.lastLifeTurn)
+		for (const enemy of enemies) {
+			const weapon = enemy.weapon ?? null
+			if (weapon === null || !isCompatible(weapon, loss, enemy.strength ?? 0, totalTp(enemy), elapsed)) continue
+			const after = this.profiles.get(enemy.id)?.afterMyTurn ?? null
+			const before = after !== null && after.turn < turn ? after : null
+			const from = before?.cell ?? enemy.cell
+			const mine = before?.myCell ?? me.cell
+			const range = infoOf(weapon).maxRange
+			if (!from || !mine || manhattan(from, mine) > totalMp(enemy) + (Number.isFinite(range) ? range : Infinity)) continue
+			this.lossExplainer = { turn, id: enemy.id }
+			return { enemy, weapon, loss }
+		}
+		return null
+	}
+
+	/** Ma perte de PV depuis la fin de mon tour, sans les effets de dégâts et de poison sur moi (tous lanceurs) ; 0 sans référence. */
+	private unexplainedLoss(me: Me): number {
+		if (this.lastLife === null) return 0
+		let unexplained = this.lastLife - me.life
+		for (const effect of me.effects ?? []) {
+			if (effect.type === Effect.DAMAGE || effect.type === Effect.POISON) unexplained -= effect.value
+		}
+		return unexplained
+	}
+
+	/**
 	 * Aucune API ne dit qui a porté un coup instantané (doc officielle : `Effect.caster` pour les effets sur la durée seulement, pas
 	 * d'historique des actions). Avec plusieurs ennemis vivants, si ma perte de PV depuis la fin de mon tour n'est pas expliquée par
 	 * les effets de dégâts ou de poison sur moi (tous lanceurs), l'ennemi devient suspect s'il a un item offensif connu (dégâts ou
@@ -832,15 +872,13 @@ export class EnemyMemory {
 	 * max de ces items, sans ligne de vue (règle prudente). PM : ceux du tour qu'il vient de jouer (`totalMp`, sans retrancher un boost
 	 * qui expire : il était actif pendant ce tour). Combats archivés : 5 bulbes sur 5 qui ont frappé Kassbi repérés
 	 * (55082494 « Death Is Coming » dès le tour 17, avant ses 92 PV), 3 faux suspects sur 51 bulbes inoffensifs. Renvoie vrai s'il
-	 * le devient à cet appel.
+	 * le devient à cet appel. Fiche 157 : pas si l'arme tenue d'un AUTRE ennemi explique la perte de ce tour (`explainLoss`).
 	 */
 	private suspect(profile: EnemyProfile, entity: Entity, me: Me, turn: number, aliveEnemies: number): boolean {
 		if (profile.suspectedHit || this.lastLife === null || aliveEnemies <= 1 || aliveEnemies === NEVER_ATTRIBUTE_DAMAGE) return false
-		let unexplained = this.lastLife - me.life
-		for (const effect of me.effects ?? []) {
-			if (effect.type === Effect.DAMAGE || effect.type === Effect.POISON) unexplained -= effect.value
-		}
-		if (unexplained <= 0) return false
+		const explainer = this.lossExplainer
+		if (explainer !== null && explainer.turn === turn && explainer.id !== entity.id) return false
+		if (this.unexplainedLoss(me) <= 0) return false
 		let range = -1
 		for (const item of [...profile.knownWeapons, ...profile.knownChips]) {
 			if (featuresOf(item).some((feature) => feature.type === Effect.DAMAGE || feature.type === Effect.POISON)) {
