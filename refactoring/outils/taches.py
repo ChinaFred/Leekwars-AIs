@@ -1080,3 +1080,4 @@ _apres("159", id="160", slug="bulbes-de-soutien-ennemis", couloir="FSC", prio="P
 # ---------------------------------------------------------------- Retour de la 218 (4 décembre)
 _fiche("218")["etat"] = "fait (intégrée, bba642a : version 3 8/286, version 2 17/444, J9.2 7/594 tours changés ; +0,14 % ; a priori du soin 0,55)"
 _fiche("317")["etat"] = "en cours (lancée sur bba642a)"
+_fiche("159")["etat"] = "fait (intégrée, fa8e3c7 : 21 refus de J9 à v3 rejoués, 0 plan B, danger final 9 370 -> 3 985 ; carte complète 0 tour changé)"

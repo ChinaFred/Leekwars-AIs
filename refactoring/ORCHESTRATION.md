@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158 et 218 intégrées (`bba642a`) ; 316 close ; 159 et 317 en cours ; 160 après la version 4.
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158, 218 et 159 intégrées (`fa8e3c7`) ; 316 close ; 317 en cours ; version 4 = version 3 + 158, 218, 159, 317 ; 160 après.
 
 ## Où on en est
 
@@ -19,7 +19,12 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** 
   prévues échouées l'ont été contre un ennemi qui volait. Questions de l'agent, tranchées : a priori du soin 0,55 gardé dans le même commit
   (c'est le retrait du double compte que la fiche demandait) ; vol de vie sur mes alliés : le faisceau ne simule aucun coup ennemi sur eux,
   limite plus large que le vol (à reprendre avec le soin ennemi partagé en duo) ; autres passifs ennemis : aucun vu, pas de fiche.
-  `BookPlanner.ts` à 49 890 octets : la 159 devra sortir du code de ce fichier à l'intégration.
+  `BookPlanner.ts` à 49 890 octets.
+- **Retour de la 159 (4 décembre)** : intégrée (`fa8e3c7`) ; `healPhasesText` passé dans `HealModel.ts` (`BookPlanner.ts` 50 455 -> 49 659
+  octets) ; ChangeLog condensé (4 paires de lignes fusionnées). Questions de l'agent, tranchées par la règle du score : 55360525 T2, recul
+  sur une case lue et sûre sans dépenser de PT accepté (forcer la dépense serait un seuil) ; `[Book] fight end` non essentielle au tour d'un
+  bulbe (journal réduit de la 309) ; coût de la carte de Poireautecteur (arrêt vers 0,60 M) chiffré seulement, à reprendre si les coupures
+  du livre suivent en combat.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
