@@ -1503,5 +1503,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "1a77a01",
+  "number": 3,
+  "account": "Kassbi",
+  "published_at": 1796381627,
+  "published_at_iso": "2026-12-04T10:53:47Z",
+  "commit": "1a77a017eecf2acc7b702df8efe8a08e29c60702",
+  "committed_at": 1796381449,
+  "subject": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)",
+  "message": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)\n\nPourquoi : version 3 (question 39 : « deploie quand fini »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 2, 4dde5ee). Changement propre : le commentaire d'AllySupport renvoie à BeamVariants.ts (option d'aide du\ntour 1) au lieu de BookBeam.ts. La fiche 155 (repli qui regarde sa sortie) n'en fait pas partie : sa mesure contredit la fiche.\nVersion: Le livre sait que le combat s'arrête au tour 64, ne se laisse plus déborder par une foule de bulbes, et ne soupçonne plus un bulbe quand l'arme d'un poireau explique le coup reçu.\nStratégie: depuis la version 2 : le faisceau ne simule plus rien après le tour 64 (toutes les entités jouent la manche 64, puis nul si deux camps vivent) ; mon dernier tour vaut l'issue : victoire × chance de tuer mesurée (240 combats : 0 sur 1 825 sous 1, 12 sur 20 de 1 à 1,1, 156 sur 160 au-delà) moins ma mort (fiche 150) ; sans victoire possible il ne prend plus de risque pour rien (156) ; avec plusieurs ennemis, l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique et les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins, 8 justes sur 35 perdus) ; au-delà de 4 cibles, le livre écarte les invocations les moins dangereuses d'un poireau ciblé au lieu de passer au plan B (157). Banc sur les combats de la version 2 : 156, 2 tours 64 changés sur 440 ; 157, 1 sur 440 ; coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; fin au tour 64 (55352226 T62 et T64, aucun tour simulé après la fin), suspicion expliquée par l'arme (enemy-memory, 55352224 T24 : le livre tire sur WaffleWrath), plafond des cibles ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "1a77a01",
+  "number": 3,
+  "account": "Kassbinette",
+  "published_at": 1796381654,
+  "published_at_iso": "2026-12-04T10:54:14Z",
+  "commit": "1a77a017eecf2acc7b702df8efe8a08e29c60702",
+  "committed_at": 1796381449,
+  "subject": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)",
+  "message": "docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)\n\nPourquoi : version 3 (question 39 : « deploie quand fini »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 2, 4dde5ee). Changement propre : le commentaire d'AllySupport renvoie à BeamVariants.ts (option d'aide du\ntour 1) au lieu de BookBeam.ts. La fiche 155 (repli qui regarde sa sortie) n'en fait pas partie : sa mesure contredit la fiche.\nVersion: Le livre sait que le combat s'arrête au tour 64, ne se laisse plus déborder par une foule de bulbes, et ne soupçonne plus un bulbe quand l'arme d'un poireau explique le coup reçu.\nStratégie: depuis la version 2 : le faisceau ne simule plus rien après le tour 64 (toutes les entités jouent la manche 64, puis nul si deux camps vivent) ; mon dernier tour vaut l'issue : victoire × chance de tuer mesurée (240 combats : 0 sur 1 825 sous 1, 12 sur 20 de 1 à 1,1, 156 sur 160 au-delà) moins ma mort (fiche 150) ; sans victoire possible il ne prend plus de risque pour rien (156) ; avec plusieurs ennemis, l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique et les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins, 8 justes sur 35 perdus) ; au-delà de 4 cibles, le livre écarte les invocations les moins dangereuses d'un poireau ciblé au lieu de passer au plan B (157). Banc sur les combats de la version 2 : 156, 2 tours 64 changés sur 440 ; 157, 1 sur 440 ; coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) ; fin au tour 64 (55352226 T62 et T64, aucun tour simulé après la fin), suspicion expliquée par l'arme (enemy-memory, 55352224 T24 : le livre tire sur WaffleWrath), plafond des cibles ; transpilation comme sur le site, aucun cycle, liaison des six IA.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 2,
+   "updated": 9,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
