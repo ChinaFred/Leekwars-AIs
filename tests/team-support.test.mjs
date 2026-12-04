@@ -13,6 +13,7 @@ const kassbi = await import("../dist/Main/Kassbi_Book.js")
 const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
 const { BULB_BEHAVIOR, BULB_SURVIVAL } = await import("../dist/Classes/Plannification/BookSummonValue.js")
 const subordinate = await import("../dist/Main/Kassbi_Subordinate.js")
+const { DAMAGE_SHARE } = await import("../dist/Classes/Context/AidShare.js")
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 
@@ -263,7 +264,8 @@ function giveBoost(world, chip = strengthChip()) {
 }
 
 // Fiche 109 (réécrit) : 160 avant (gain d'un tour à tous ses PT x (durée 3 - 1)) ; Sub est au contact et son plan n'est pas connu de ce
-// module : modèle de contact, 3 tours couverts x 0,33 x 80 = 79,2.
+// module : modèle de contact, 3 tours couverts x 0,33 x 80 = 79,2. Fiche 153 (réécrit) : à la part servie des boosts de dégâts de Sub, que ce
+// module n'observe pas : l'a priori mesuré, 79,2 x 0,587 = 46,5.
 test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra damage worth a shot; never with allyBoost 0", () => {
 	for (const [allyBoost, boosted] of [[0, false], [2, true]]) {
 		orders.resetTeamOrders()
@@ -275,7 +277,7 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 		assert.ok(world.actions.includes("shoot"))
 		if (boosted) {
 			assert.equal(world.actions[0], "boost:4", "cast before the shots")
-			assert.match(chosenLine(lines), /ally boost:protein>#4 79\.2/)
+			assert.match(chosenLine(lines), new RegExp(`ally boost:protein>#4 ${(3 * BULB_BEHAVIOR.boost * 80 * DAMAGE_SHARE).toFixed(1).replace(".", "\\.")}`))
 		}
 	}
 })
@@ -283,9 +285,10 @@ test("leek: the plan boosts an allied leek when allyBoost makes the ally's extra
 // Fiche 130. Le poireau allié annonce avec son profil les dégâts prévus de sa chaîne retenue (`TeamProfiles.ts`, [dégâts, force] de chacun
 // de ses tours simulés suivants) : un boost sur lui vaut le gain lu sur ce plan, et rien au-delà de ses tours (le modèle de contact ne sert
 // que sans annonce). Avant : 79,2 x 2 par le modèle de contact, que l'allié tire ou non (J5.1 : 31 boosts sur Poireautecteur, 1 suivi d'un
-// de ses dégâts). Protéine de 3 tours : aucun dégât prévu à ses 2 tours suivants, rien ; 200 prévus au premier à 100 de force, 200 x 80 / 200.
+// de ses dégâts). Protéine de 3 tours : aucun dégât prévu à ses 2 tours suivants, rien ; 200 prévus au premier à 100 de force, 200 x 80 / 200,
+// à la part servie mesurée de ses boosts de dégâts (fiche 153, réécrit : 80,0 avant) : 80 x 0,587 = 47,0.
 test("leader: a boost on an allied leek is worth the damage it announced: none planned, no boost; 200 planned, the boost", () => {
-	for (const [planned, value] of [[[0, 100, 0, 100], null], [[200, 100, 0, 100], "80.0"]]) {
+	for (const [planned, value] of [[[0, 100, 0, 100], null], [[200, 100, 0, 100], (80 * DAMAGE_SHARE).toFixed(1)]]) {
 		orders.resetTeamOrders()
 		support.resetAllyTp()
 		support.resetPlannedDamage()
@@ -302,13 +305,19 @@ test("leader: a boost on an allied leek is worth the damage it announced: none p
 	}
 })
 
-test("bulb: the kamikaze profile boosts an allied leek rather than firing its second shot", () => {
-	orders.resetTeamOrders()
-	support.resetAllyTp()
-	const world = bulbWorld({ ally: armedLeek(0, "Kassbi") })
-	giveBoost(world)
-	bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
-	assert.deepEqual(world.actions, ["boost:0", "shoot"])
+// Fiche 153 (réécrit) : le boost d'un allié vaut son gain de dégâts à la part servie de ses boosts de dégâts (a priori mesuré 0,587). Kassbi
+// à 2 tirs de 50 : sa protéine ne vaut plus que celle du bulbe sur ses propres tirs, il la garde (avant : `boost:0`). Kassbi à 2 tirs de 100 :
+// son gain l'emporte encore, le bulbe le booste plutôt que de tirer une 2e fois (intention d'origine).
+test("bulb: the kamikaze profile boosts an allied leek rather than firing its second shot, when the ally's served gain outweighs it", () => {
+	const strongGun = { ...bigGun, features: [{ type: 1, minValue: 100, maxValue: 100 }] }
+	for (const [weapon, expected] of [[bigGun, ["boost:9", "shoot"]], [strongGun, ["boost:0", "shoot"]]]) {
+		orders.resetTeamOrders()
+		support.resetAllyTp()
+		const world = bulbWorld({ ally: { ...armedLeek(0, "Kassbi"), weapons: [weapon], weapon } })
+		giveBoost(world)
+		bulbTurn.playBulbTurn(new LeekProfile(KAMIKAZE))
+		assert.deepEqual(world.actions, expected, weapon.name)
+	}
 })
 
 /**

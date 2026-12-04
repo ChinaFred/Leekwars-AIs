@@ -11,6 +11,7 @@ const support = await import("../dist/Classes/Plannification/AllySupport.js")
 const { playBookTurn } = await import("../dist/Brain/BookTurn.js")
 const orders = await import("../dist/Team/TeamOrders.js")
 const { resetBookCache } = await import("../dist/Classes/Plannification/BookCatalog.js")
+const { DAMAGE_SHARE } = await import("../dist/Classes/Context/AidShare.js")
 
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
 const ferocity = () => ({
@@ -48,12 +49,14 @@ function scene(planned) {
 }
 const chosenLine = (lines) => lines.find((text) => text.startsWith("[Book] chosen")) ?? ""
 
-test("ferocity is cast on my bulb, worth its planned damage x 55 / (100 + 78) on the 2 covered turns; never on me", () => {
+// Fiche 153 (réécrit) : avant, (120 + 60) x 55 / 178 = 55,6 ; le boost d'une entité vaut désormais ce gain à la part servie de ses boosts de
+// dégâts, l'a priori mesuré (0,587) pour un bulbe que rien n'observe : 32,6. Toujours lancée sur mon bulbe, jamais sur moi.
+test("ferocity is cast on my bulb, worth its planned damage x 55 / (100 + 78) on the 2 covered turns at the measured share; never on me", () => {
 	const world = scene([{ damage: 120, strength: 78 }, { damage: 60, strength: 78 }])
 	const lines = captureLines(() => playBookTurn(new LeekProfile({ allyBoost: 2 }), new LeekProfile(KAMIKAZE)))
 	assert.ok(world.actions.includes("ferocity:9"), world.actions.join(","))
 	assert.ok(!world.actions.includes("ferocity:1"), "never on me")
-	const value = (120 + 60) * 55 / 178
+	const value = (120 + 60) * 55 / 178 * DAMAGE_SHARE
 	assert.match(chosenLine(lines), new RegExp(`ally boost:ferocity>#9 ${value.toFixed(1).replace(".", "\\.")} `))
 	assert.ok(!lines.some((line) => line.includes("chip unavailable")), "no cast refused")
 })

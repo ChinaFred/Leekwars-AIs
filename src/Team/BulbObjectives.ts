@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { type CareStats, NO_CARE } from "../Classes/Context/ItemCare.js"
 import { allyBits } from "../Classes/Context/ItemReach.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Classes/Context/ShotPlan.js"
@@ -7,6 +7,7 @@ import { aliveEnemies, isSummon } from "../Classes/Context/Targets.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { type GuardDanger, type GuardFacts, guardCredit } from "../Classes/Plannification/AllyGuard.js"
 import { allyBoostValue } from "../Classes/Plannification/AllySupport.js"
+import { aidServed } from "../Classes/Context/AidShare.js"
 import { guardFactsOf } from "../Classes/Plannification/BookEntities.js"
 import { boostItemsOf, bookFor, currentCooldownOf, guardCareOf, pureHealOf, relaunchOf } from "../Classes/Plannification/BookCatalog.js"
 import { objectiveOf, type BookObjective, type OrderKind, type TurnOutcome } from "../Classes/Plannification/BookObjective.js"
@@ -29,10 +30,11 @@ import { isAllySummon } from "./TeamRoles.js"
  * - soigner un poireau allié : puce de soin pur prête et payable, min(PV manquants, soin moyen de ses effets qui l'atteignent × (1 + sagesse /
  *   100), `pureHealOf`), au poids `allyHeal` ; même crédit que le soin d'allié du livre (`TurnOutcome.allyHeal`) ;
  * - le booster : puce de boost prête et payable, ses boosts qui l'atteignent (`boostItemsOf`), gain de ses dégâts prévus (`allyBoostValue` : rien sur une
- *   caractéristique déjà boostée ; les tours où son plan se la lance lui-même, les PT qu'elle lui épargne), au poids `allyBoost` ;
+ *   caractéristique déjà boostée ; les tours où son plan se la lance lui-même, les PT qu'elle lui épargne ; à la part servie de ses aides, fiche
+ *   153), au poids `allyBoost` ;
  * - le protéger (fiche 146, décision de l'éleveur, question 26) : puce de bouclier ou de vie max prête et payable dont un effet l'atteint
  *   (`guardCareOf`), la perte attendue qu'elle lui évite au poids `allyHeal` (`AllyGuard.guardCredit`, danger de sa case lu sur ma carte du tour,
- *   `dangerOf`), même valeur que la protection du livre au tour 1 (`TurnOutcome.allyGuard`) ; sans carte, aucune ;
+ *   `dangerOf` ; à la part servie de ses gardes, fiche 153), même valeur que la protection du livre au tour 1 (`TurnOutcome.allyGuard`) ; sans carte, aucune ;
  * - tirer sur la cible désignée : dégâts du meilleur combo sur elle à la meilleure distance, nets de ses boucliers (`contactDamage`), plafonnés
  *   à ses PV, au poids `attack` (et la prime de mise à mort s'il la tue). Sous un bouclier qui absorbe chaque coup, le tir ne vaut rien.
  */
@@ -139,7 +141,7 @@ export function followerObjective(
 				continue
 			}
 			const boosts = boostItemsOf(chip, science, bits)
-			const credit = boosts.length === 0 ? 0 : allyBoostValue(ally, boosts, caster)
+			const credit = boosts.length === 0 ? 0 : allyBoostValue(ally, boosts, caster, aidServed(ally.id))
 			if (credit > 0) consider("boost", ally, chip, { allyBoost: credit })
 			const care = dangerOf === undefined ? NO_CARE : guardCareOf(chip, bits)
 			if (care === NO_CARE) continue

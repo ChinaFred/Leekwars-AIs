@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type CareBase, type CareStats, careAt } from "../Context/ItemCare.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
@@ -27,6 +27,9 @@ import { BEAM_DEPTH } from "./BeamTypes.js"
  * - lanceur bulbe : ses boucliers tombent à sa mort (`Entity.die`), chaque phase pesée par sa survie (`BULB_SURVIVAL`), comme ses boosts.
  * Hypothèses : l'allié reste sur sa case et le danger reste celui du tour réel à chaque phase couverte ; pas d'escompte des phases (règle du
  * boost d'un allié, `AllySupport.ts`).
+ * Part servie (fiche 153, `GuardFacts.served`) : la perte évitée par les boucliers d'un poireau est multipliée par la part apprise de ses gardes
+ * (`AidShare.aidServed`, a priori mesuré 0,386 : il n'est pas touché à chaque phase couverte) ; la vie max gagnée et la valeur de survie d'un
+ * bulbe ne le sont pas (non mesurées).
  */
 
 /** Ce qu'une protection lit de l'allié au tour réel (une lecture par recherche). */
@@ -39,6 +42,8 @@ export interface GuardFacts {
 	 * mortelle (mémoïsé par l'appelant) ; poireau : absent.
 	 */
 	readonly death?: () => LifeValue
+	/** Poireau : part servie de ses gardes (fiche 153, `AidShare.aidServed`) ; absente : 1. */
+	readonly served?: number
 }
 
 /** Danger de la case de l'allié, lu sur la carte de l'entité qui planifie. */
@@ -185,6 +190,6 @@ export function guardCredit(
 		alive *= 1 - chance
 	}
 	if (death !== undefined) return avoided
-	const kept = avoided + Math.min(vitality, losses)
+	const kept = avoided * (facts.served ?? 1) + Math.min(vitality, losses)
 	return kept > 0 ? objective.score({ ...NOTHING, allyHeal: kept }) : 0
 }

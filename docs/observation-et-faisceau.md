@@ -13,6 +13,7 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 1. **Ennemis** : un ennemi vu pour la première fois est identifié (nom, niveau, PV max, armes et puces connues). À chaque tour, la mémoire (`EnemyMemory.ts` et ses modules, README) note les armes et puces qu'il vient de montrer, sa posture, s'il recule quand je le presse, son dernier coup et le cumul des dégâts attribués. Avec plusieurs ennemis, un coup instantané n'est attribué à personne,
    mais l'ennemi devient **suspect** s'il a un item offensif connu et pouvait m'atteindre (PM du tour qu'il vient de jouer + portée max ≥ distance ; une invocation suspecte redevient une cible). **Perte de la phase adverse** (fiche 116) : à la fin de mon tour, chaque ennemi annonce mon exposition à sa part de la carte sur ma case finale, sous mes boucliers (`endMyTurn`) ;
    au début du suivant, les PV perdus (nets des soins reçus, sans les ticks de mes poisons d'avant) lui sont rendus au prorata des annonces des vivants : une phase, et un tir si sa part est positive (`observeLosses`, `lossFraction`). **Soin** (149) : paquet attendu annoncé (`healAnnounce`), puces lancées repérées par leur recharge (`observeHeal`) : `healFraction`.
+   **Aides reçues** (153, `AidShare.ts`, mon poireau seul) : sous le bouclier d'un autre lanceur, la phase est une fenêtre de garde, touchée si j'ai perdu des PV (`observeAidPhase`) ; ma fin de tour lit ses boosts (partie 3). Part servie (`aidServed`) : garde et dégâts à la forme de `lossFraction` (a priori × part apprise / part a priori), PT à celle de `healFraction`.
 2. **Coffres** : les coffres vivants sont suivis à part, jamais comptés comme ennemis.
 3. **Cases atteignables** : moi avec mes PM du tour ; un allié ou un ennemi avec ceux de son prochain tour (`nextTurnStats`) : son
    total (`maxMP`, ou `mp` hors de son tour) moins ses boosts de PM auto-lancés à `turns` = 1, qui tombent au début de son tour.
@@ -53,8 +54,7 @@ Toute sortie passe par `log(texte, contexte)` (`src/Toolbox/Logger.ts`) :
   exécuté que si le contexte est actif. Tout est actif sauf les trois contextes d'affichage (`new LeekProfile(...)` :
   `.showAccessibleZone()`, `.showDangerZone()`, `.showTargetZone()`) ; `.showTeamMessages(false)` coupe `team_message`.
 - La sortie va à `console.log`. Les erreurs sortent en rouge, les messages d'équipe en vert foncé (RVB 0, 100, 0) via
-  `Debug.log(texte, couleur)` ; sans `Color.rgb`, sans couleur. `log` ne lève jamais d'exception. Seul `Logger.ts` appelle `console.log`
-  ou `Debug.log` (test `logging-policy`).
+  `Debug.log(texte, couleur)` ; sans `Color.rgb`, sans couleur. `log` ne lève jamais d'exception. Seul `Logger.ts` appelle `console.log` ou `Debug.log` (test `logging-policy`).
 
 Lignes écrites pendant l'observation :
 
@@ -66,6 +66,7 @@ Lignes écrites pendant l'observation :
 | `[EnemyMemory] <nom> hit N with X (source)` | memory | coup reçu ; la source dit si l'objet est supposé (`inferred`) |
 | `[EnemyMemory] <nom> may have hit me (...)` | memory | devenu suspect : perte non attribuée, item offensif à portée |
 | `[EnemyMemory] losses since my turn: <n> HP (old poison <p>); <nom> #<id> announced <x> share <s> fraction <f>, ...` | memory | perte de la phase adverse (fiche 116) : PV perdus nets, ticks de mes poisons d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise ; rien sans annonce |
+| `[Team] aid share #<id>: guard <g> (<touchée>/<fenêtres>), damage <d> (<servis>/<tours>), tp <t> (<dépensés>/<donnés>)` | memory | parts servies des aides reçues par mon poireau (fiche 153) et leurs comptes ; rien avant la première aide observée |
 | `[Reachable] me:<n> (<PM> MP), ally#<id>:<n> (...), enemy#<id>:<n> (...)` | reachable | cases atteignables par entité ; `+` après `<n>` : tronquée |
 | `[Threat] N/M cells, danger max, min, safest, ...` | threat | résumé de la carte de danger ; `TRUNCATED` si incomplète ; `[Threat] unavailable` sans carte |
 | `[Observe] ops: memory <a>, reachable <b>, threat <c>` | operations | coût de l'observation : ennemis et coffres, cases atteignables, carte de danger (l'affichage des zones compte dans `threat`) ; une ligne par tour de poireau, aucune au tour d'un bulbe ; 0 hors jeu |
@@ -305,7 +306,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   cible (pas sur elle) ; `flame+spark>#2 puis magnum>#3` : plan avec suite (combo qui achève #2, puis combo sur #3 ; `dmg` est leur somme) ;
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
   l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
-  (dégâts que le bulbe prend à ma place, fiche 124) hors cycle.
+  (dégâts que le bulbe prend à ma place, fiche 124) hors cycle. `ally <heal|boost|protect>:<puce>>#<allié> <valeur>[ x<part>]` : aide d'allié et son crédit ; ` x` (153) : part servie appliquée (boost : PT et dégâts, ` x<PT>/<dégâts>` s'il porte les deux ; bouclier sur un poireau ; rien pour un soin, la vie max seule ni sur un bulbe).
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>` (juste après `[Book] chosen`) : part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`), danger retenu (morts retirés, coffres compris), exposition et perte attendue
   (`expectedLoss` à la fraction de la case, fiche 116 ; au plus mes PV, fiche 131). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
@@ -348,8 +349,7 @@ Garde-fous :
 - Avant chaque action le jeu est interrogé (puce prête, PT suffisants, cible à portée, ligne de vue). Un refus annule
   cette action, journalise `execution: ...`, et le reste du plan continue, sauf si le boost de PM ou le déplacement vers la case de tir
   échoue : le plan s'arrête alors. Aucun second plan n'est cherché après une dépense de PT.
-- Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé (un ennemi mort pendant mes
-  actions n'est pas compté comme ayant bougé).
+- Si les ennemis ne sont plus où le plan les attendait, le plan est abandonné ou le déplacement final annulé (un ennemi mort pendant mes actions n'est pas compté comme ayant bougé).
 - L'exécution s'arrête quand il reste moins de 1 % des opérations plus deux fois le plus gros segment déjà observé ; la recherche (livre,
   plan conjoint, plan B, carte de danger, boost de PM, route de stagnation) s'arrête à 95 % du total (`searchGlobalCap()`), le livre à
   90 % à 1 M et 91,67 % dès 1,2 M (`bookSearchCap()`), pour toute entité (la réserve des plans d'alliés est supprimée, fiche 305).
@@ -369,7 +369,7 @@ tableau (`receiveOrders`, une lecture `Network.getMessages`) ; juste avant le li
 (`designatedOf`, `followerOrder`, fiche 312 ; environ 17 000 opérations modélisées, médiane) ; livre à chaque tour, l'objectif combiné.
 
 Après le plan : choix de l'arme d'ouverture si besoin (`equipOpeningWeapon`) ; aucune invocation hors plan ; puis mon tour est clos : PV de
-fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, paroles. Ensuite, si je suis le chef :
+fin de tour enregistrés pour attribuer les dégâts subis au tour suivant, ligne `[History]` fermée, aides reçues observées (`observeAidTurn`, 153 : PT d'un boost d'un autre dépensés, dégâts infligés sous un boost de force ou d'agilité d'un autre), paroles. Ensuite, si je suis le chef :
 ordre de l'équipe (`issueOrders`, `publishOrders` : cible de mon plan si elle vit, sinon règle locale ; tableau du module et, s'il reste un
 autre allié vivant de notre éleveur, `Network.sendAll` ; ligne `[Team] orders`). Il ne calcule de plan pour aucun allié (plans d'alliés,
 message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis les lignes `Operations` et `RAM`.

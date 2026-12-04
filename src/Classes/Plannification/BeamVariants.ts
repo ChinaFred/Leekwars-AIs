@@ -1,10 +1,11 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { type CareBase, type CareStats, NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
 import { type CombatTable, SHAPE } from "./CombatBook.js"
 import { allyBoostValue } from "./AllySupport.js"
+import { aidServed } from "../Context/AidShare.js"
 import { type GuardDanger, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
@@ -23,7 +24,7 @@ const NO_AID: AidReach = { heal: 0, care: NO_CARE, boosts: [], guard: NO_CARE, r
 
 /**
  * Soutiens d'allié que le tour 1 sait noter (fiche 130), dans l'ordre des options du tour 1 : puce de soin pur × allié blessé, puis puce de
- * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`), puis, avec `guard` (fiche 146), puce de protection × allié (poireau ou
+ * boost × allié de valeur positive (`allyBoostValue`, lanceur `caster`, à la part servie de ses aides : `AidShare.aidServed`, fiche 153), puis, avec `guard` (fiche 146), puce de protection × allié (poireau ou
  * bulbe) de valeur positive (`guard` : sa valeur aux statistiques du tour réel, `guardValueOf`) ; soin, boosts et protection : ce que la puce lui
  * apporte selon sa sorte, poireau ou bulbe (`Catalog.aids`, effets qui l'atteignent seuls, fiche 141) ; mon bulbe : boosts réservés aux
  * invocations seuls ; le bulbe d'un autre (`AllyTarget.guardOnly`) : protections seules. `ready` : puce prête ; `permitted` : soutien gardé
@@ -49,7 +50,7 @@ export function allyAidsOf(
 		for (const ally of allies) {
 			const boosts = reachOf(aid, ally).boosts
 			if (boosts.length === 0 || !permitted(ally, "boost")) continue
-			const value = allyBoostValue(ally.entity, boosts, caster)
+			const value = allyBoostValue(ally.entity, boosts, caster, aidServed(ally.entity.id))
 			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, care: NO_CARE, boost: value })
 		}
 	}

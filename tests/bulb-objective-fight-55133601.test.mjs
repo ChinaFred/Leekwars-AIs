@@ -19,6 +19,10 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // Fiche 217 (réécrit) : avec l'ennemi qui peut garder sa distance, le Kassbi rejoué ne suit plus le chemin du rejeu de c2ecc0a (autres choix
 // dès le T6 ; combat d'éleveur, messages absents : ce chemin quittait déjà le combat) et son plan de la manche 40 n'est plus celui-là. Le plan
 // que donnait c2ecc0a est posé tel quel avant le tour du bulbe (`notePlannedDamage`) : le test juge la protéine du bulbe pour ce plan.
+// Fiche 153 (réécrit) : la protéine vaut ce gain à la part servie des boosts de dégâts de Kassbi. Ce que le Kassbi rejoué en a appris est
+// effacé avant le tour du bulbe (`resetAidShare`) : son chemin quitte le combat dès le T6, ses tirs y sont joués à blanc (aucun dégât infligé),
+// sa mémoire ne dirait rien de vrai. À l'a priori mesuré (0,587) : objectif 121,0 x 0,587 = 71,0, encore devant le bandage (63,2) ; étape
+// 80,6 x 0,587 = 47,3.
 const PLAN_ROUND_40 = [{ damage: 278.51624999999996, strength: 310, tp: 12, own: ["strength"], cast: [{ stat: "strength", cost: 3 }] }]
 const fight = readFight("55133601")
 const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
@@ -39,6 +43,7 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 	const { BookBudget } = await dist("Classes/Plannification/BookBudget.js")
 	if (typeof BookBudget.prototype.deepenOk === "function") BookBudget.prototype.deepenOk = () => horizon[searches] !== false
 	const { notePlannedDamage, plannedDamageOf } = await dist("Classes/Plannification/AllySupport.js")
+	const { resetAidShare } = await dist("Classes/Context/AidShare.js")
 	let turn
 	for (const entry of entriesOf(kassbi.name)) {
 		try { ({ turn } = await dist(`Main/${entry}.js`)) } catch (error) { if (error.code === "ERR_MODULE_NOT_FOUND") continue; throw error }
@@ -55,7 +60,7 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 		lines = []
 		searches = 0
 		horizon = depths[now.start] ?? []
-		if (now.start === BULB_TURN) notePlannedDamage(kassbi.id, PLAN_ROUND_40)
+		if (now.start === BULB_TURN) { notePlannedDamage(kassbi.id, PLAN_ROUND_40); resetAidShare() }
 		const planned = now.start === BULB_TURN ? plannedDamageOf(kassbi.id) : null
 		world.play(now.entity, ai)
 		if (now.start === BULB_TURN) found = { entity: now.entity, round: now.round, lines, planned }
@@ -64,7 +69,7 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 	assert.deepEqual([found.entity, found.round], [12, 40])
 	assert.ok(found.planned?.[0]?.own?.includes("strength"), `Kassbi's plan boosts his strength at his next turn: ${JSON.stringify(found.planned)}`)
 	assert.deepEqual(found.planned[0].cast, [{ stat: "strength", cost: 3 }], "he casts it at that turn: 3 PT")
-	assert.ok(found.lines.includes("[Team] objective #12: boost:protein #0 value 121.0"), found.lines.join("\n"))
+	assert.ok(found.lines.includes("[Team] objective #12: boost:protein #0 value 71.0"), found.lines.join("\n"))
 	const chosen = found.lines.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(found.lines.join("\n"))
-	assert.match(chosen, / ally boost:protein>#0 80\.6 /, "the protein on Kassbi, at the value of the PT it saves him")
+	assert.match(chosen, / ally boost:protein>#0 47\.3 x0\.59 /, "the protein on Kassbi, at the value of the PT it saves him, at its served share")
 })

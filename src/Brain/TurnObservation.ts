@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { EnemyHeal, EnemyMemory, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
+import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
 import { actionHistory, StagnationTracker } from "../Classes/Context/StagnationTracker.js"
 import { aliveChests, aliveEnemies, targetEnemies } from "../Classes/Context/Targets.js"
@@ -116,7 +117,8 @@ function observeChests(me: Me): void {
  * mais n'interrompt pas le tour : la collecte de données ne doit jamais empêcher de jouer.
  * Puis la perte de la phase adverse, rendue aux ennemis annoncés sur ma case finale (`observeLosses`, fiche 116) : ligne `[EnemyMemory] losses`
  * (PV perdus, ticks de poison d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise, poireaux de mon camp lus
- * dans `allies` : `teamLeeks`).
+ * dans `allies` : `teamLeeks`). Aides reçues (fiche 153) : un bouclier d'un autre lanceur encore sur moi a couvert la phase adverse, servi si
+ * j'ai perdu des PV (`AidShare.observeAidPhase`) ; ligne `[Team] aid share` dès qu'une aide reçue est observée.
  */
 function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 	guarded("observeEnemies", () => {
@@ -169,6 +171,8 @@ function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 					`${enemyMemory.lossFraction(enemy.id, leeks).toFixed(3)}`).join(", ")
 			}, LOG_CONTEXT.MEMORY)
 		}
+		if (losses !== null) observeAidPhase(me, losses.lost)
+		if (aidRecordOf(me.id) !== null) log(() => aidShareLine(me.id) ?? "", LOG_CONTEXT.MEMORY)
 	})
 }
 

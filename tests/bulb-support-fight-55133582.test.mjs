@@ -18,11 +18,13 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // bulbes (survie 0) n'y perd rien, un soutien de Kassbi l'emporte. Fiche 146 (réécrit ; avant : la protéine) : le casque peut aller sur Kassbi
 // (cibles 30) ; la perte attendue qu'il lui évite (danger 104,4 sur sa case, 3 coups, absolu 15 × 1,2 de résistance : 51,9 exposés au lieu de
 // 104,4, × 0,5, sur 2 phases pesées 1 et 0,88 par la survie du bulbe lanceur) vaut 102,1 au poids `allyHeal` 2, plus que la protéine (66,2).
+// Fiche 153 (réécrit ; avant : le casque) : chaque aide vaut son crédit à la part servie mesurée de sa sorte, rien d'observé dans ce rejeu : le
+// casque 102,1 x 0,386 = 39,4 ; la protéine 66,2 x 0,587 = 38,9 dégâts au poids `allyBoost` 1,5, 58,4 : la protéine sur Kassbi.
 const fight = readFight("55133582")
 const leek = fight.leeks.find((entry) => entry.name === "Kassbi")
 const BULB = 2
 
-test("fight 55133582, turn 2, bulb #2 (survival 0): a support of Kassbi (his helmet) under a danger above its HP, no helmet on itself", async () => {
+test("fight 55133582, turn 2, bulb #2 (survival 0): a support of Kassbi (his protein) under a danger above its HP, no helmet on itself", async () => {
 	const real = fight.turns.find((turn) => turn.entity === BULB && turn.round === 2)
 	assert.match(real.lines.find((line) => line.startsWith("[Book] chosen")), /support:helmet/, "the fight cast the helmet")
 	const replay = createReplay(JSON.parse(readFileSync(fight.file, "utf8")),
@@ -49,7 +51,7 @@ test("fight 55133582, turn 2, bulb #2 (survival 0): a support of Kassbi (his hel
 	assert.deepEqual(played.causes, [], "turn 2 of the bulb starts from a certain state")
 	const chosen = played.lines.find((line) => line.startsWith("[Book] chosen"))
 	assert.ok(chosen !== undefined, "the bulb plays its book")
-	assert.match(chosen, / ally protect:helmet>#0 102\.1 /, `the helmet on Kassbi: ${chosen}`)
+	assert.match(chosen, / ally boost:protein>#0 38\.9 x0\.59 /, `the protein on Kassbi: ${chosen}`)
 	assert.doesNotMatch(chosen, /support:helmet/, "no helmet on itself")
 	const danger = Number(/ danger ([\d.]+) /.exec(chosen)[1])
 	assert.ok(danger >= played.life, `its final cell is lethal for it (${danger} >= ${played.life} HP): its profile pays nothing for it`)
