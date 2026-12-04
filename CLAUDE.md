@@ -57,8 +57,11 @@ Choisis le plus petit circuit qui couvre la demande.
 - N'expose jamais de mot de passe, jeton ou secret. N'ouvre pas `LWGarden/src/config.json`.
 - Commit et push sur n'importe quelle branche : permis dès que `npm run typecheck` et `npm test` passent.
   Fusion dans `Master` et PUSH Garden : seulement sur demande explicite.
-- Déploiement sur Leek Wars : seulement quand l'utilisateur valide une version ou demande « déploie sur leek »,
-  par le workflow « Déploiement Leek Wars » qui pose le tag `leek-*` (skill `deploie-leek`), jamais à chaque push.
+- Déploiement sur Leek Wars : seulement quand l'utilisateur valide une version ou demande « déploie sur leek », par le workflow
+  « Déploiement Leek Wars » qui pose le tag `leek-*` (skill `deploie-leek`), jamais à chaque push ; sauf tickets automatiques.
+- Tickets de HQ : `profil` ou `repliques` (bloc ```kassleek) appliqués, testés, poussés sur `Master` et déployés par le workflow « Ticket
+  automatique » (`scripts/tickets/`), sans ChangeLog ; `git fetch` avant de fusionner `Master`. Autre ticket : proposer son traitement en
+  commentaire, et n'implémenter qu'après validation de l'éleveur (étiquette `traitement-valide` depuis HQ, ou dans la conversation).
 
 ## Commits
 

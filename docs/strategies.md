@@ -43,21 +43,21 @@ Stratégie **en vigueur**, sans historique : l'historique est dans [`ChangeLog.m
 
 ### Score et poids
 `new LeekProfile(poids, agressivité du repli = 50)` configure une IA. Chaque fichier de `Main/` déclare deux profils, `leekProfile` (le poireau) et `bulbProfile` (ses bulbes, `BULB_WEIGHTS`) ; le premier profil construit installe la journalisation.
-- Poids par fichier (table ci-dessous) : colonne Kassbi : `Kassbi_Book.ts`, `Kassbi_Subordinate.ts`, `GrosPoivreau_Book.ts` (combattant) ; colonne Poireautecteur : `Poireautecteur_Book.ts`, `Alcoleek_Book.ts` (soigneur) ; `Psykedeleek_Book.ts` (booster) : colonne Kassbi, sauf `attack` 0,4, `allyHeal` 2, `allyBoost` 1,5, armure du chef ×1,5 (`leaderGuardFactor`) ; « Protection » (146).
-- Chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`, `BookObjective.ts`) ; un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`, ceux de Kassbi). Le livre ne lit pas `fallbackAggression`. Niveaux nommés (`WeightLevels.ts`, 310, 319) : `survival: SURVIVAL.kamikaze` ; 5 à 7 par poids, triés, commentés, proposés par HQ ; table : niveau puis valeur.
+- Poids de chaque IA : `leekProfile` de son fichier de `Main/`, réglé par l'éleveur (tickets « profil » de HQ) ; tests aux profils de référence (`tests/helpers/reference-profiles.mjs`) ; table : `DEFAULT_PLAN_WEIGHTS` et `BULB_WEIGHTS`. `Psykedeleek_Book.ts` : armure du chef ×1,5 (`leaderGuardFactor`) ; « Protection » (146).
+- Chaque terme du `TurnOutcome` reçoit son poids (`objectiveOf`, `BookObjective.ts`) ; un poids absent, négatif ou non fini prend sa valeur par défaut (`DEFAULT_PLAN_WEIGHTS`). Le livre ne lit pas `fallbackAggression`. Niveaux nommés (`WeightLevels.ts`, 310, 319) : `survival: SURVIVAL.kamikaze` ; 5 à 7 par poids, triés, commentés, proposés par HQ ; table : niveau puis valeur.
 - Soin et bouclier ne sont pas filtrés par des seuils de vie : permis si le profil l'autorise (`allowHealing`, `allowShielding`, vrais ; soin immédiat seulement s'il manque des PV, soin sur la durée et vie max aussi à PV pleins), le score tranche. Score d'une étape = Σ poids × terme ; score d'un enchaînement = Σ `TURN_WEIGHTS[t]` × score de l'étape du tour t. Poids non calibrés :
 
-| Poids | Terme du tour | Kassbi | Poireautecteur | Bulbe |
-|---|---|---|---|---|
-| `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | principal 1 | principal 1 | appoint 0,4 |
-| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés | normal 0,5 | normal 0,5 | faible 0,2 |
-| `defense` | prix d'un PV perdu : perte attendue du danger exposé de la case finale (fraction apprise par ennemi, « Tours simulés »), retranchée, sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi | normal 1 | normal 1 | indifferent 0 |
-| `shield` | danger évité par mes boucliers | inclus 0 | inclus 0 | inclus 0 |
-| `selfHeal` | mon soin | accessoire 0,5 | prioritaire 2 | indifferent 0 |
-| `allyHeal` | soin d'un poireau allié ; PV que ma protection lui épargne (146, « Protection ») | accessoire 0,5 | prioritaire 2 | prioritaire 2 |
-| `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | accessoire 0,5 | accessoire 0,5 | prioritaire 1,5 |
-| `progress` | pas de marche gagnés vers chaque zone (137 ; hors zone d'un coffre vivant, 127) : de tir, une par visé (140 ; un item le touche, à sa case simulée), de soutien par allié (une aide l'atteint, 126, 130), de soin reçu (314) ; moyenne pesée par leur valeur ; un tir : pas de sa case de tir à sa case finale (`shotProgress`, 138 ; gagné : 0) | normal 1,25 | normal 1,25 | normal 1,25 |
-| `survival` | coût de mort d'un tour mortel, ôté du score (`deathCost` : poids × P × ma vie) ; P, chance mesurée d'y mourir (150, `LEEK_DEATH`, 70 morts sur 128, J6-J9.2) : u/(1+u), u = (x/1,6)^1,14, x = exposé / PV ; ma vie : poireau, `LETHAL_PENALTY` 1 000 + excès sur ma limite, par tour mortel ; bulbe, sa valeur (« Mort d'un bulbe ») ; à 0, rien | important 1 | important 1 | important 1 |
+| Poids | Terme du tour | Défaut | Bulbe |
+|---|---|---|---|
+| `attack` | dégâts utiles, hors PV regagnés par le soin simulé qu'ils retirent (`TurnOutcome.regained`) | principal 1 | appoint 0,4 |
+| `kill` | prime de mise à mort : part des dégâts du tour sur les cibles qu'il tue (`TurnOutcome.killed`), hors PV regagnés | normal 0,5 | faible 0,2 |
+| `defense` | prix d'un PV perdu : perte attendue du danger exposé de la case finale (fraction apprise par ennemi, « Tours simulés »), retranchée, sans la part d'un ennemi mort ; 0 si le tour tue le dernier ennemi | normal 1 | indifferent 0 |
+| `shield` | danger évité par mes boucliers | inclus 0 | inclus 0 |
+| `selfHeal` | mon soin | accessoire 0,5 | indifferent 0 |
+| `allyHeal` | soin d'un poireau allié ; PV que ma protection lui épargne (146, « Protection ») | accessoire 0,5 | prioritaire 2 |
+| `allyBoost` | boost d'un poireau allié : son gain de dégâts estimé (force, PT, agilité) sur les tours couverts (`AllySupport.ts`) | accessoire 0,5 | prioritaire 1,5 |
+| `progress` | pas de marche gagnés vers chaque zone (137 ; hors zone d'un coffre vivant, 127) : de tir, une par visé (140 ; un item le touche, à sa case simulée), de soutien par allié (une aide l'atteint, 126, 130), de soin reçu (314) ; moyenne pesée par leur valeur ; un tir : pas de sa case de tir à sa case finale (`shotProgress`, 138 ; gagné : 0) | normal 1,25 | normal 1,25 |
+| `survival` | coût de mort d'un tour mortel, ôté du score (`deathCost` : poids × P × ma vie) ; P, chance mesurée d'y mourir (150, `LEEK_DEATH`, 70 morts sur 128, J6-J9.2) : u/(1+u), u = (x/1,6)^1,14, x = exposé / PV ; ma vie : poireau, `LETHAL_PENALTY` 1 000 + excès sur ma limite, par tour mortel ; bulbe, sa valeur (« Mort d'un bulbe ») ; à 0, rien | important 1 | important 1 |
 
 - Part d'un ennemi mort (`defense`, `BeamEnv.partAt`) : cible (ou cible de la suite) tuée ce tour avec la marge `KILL_MARGIN`, ou morte à un tour simulé précédent, et ses invocations : elle ne frappe plus, ni sur ma case, ni sur celle de repli, ni sur mes PV simulés ; son corps ne bouche plus le chemin ni la vue des survivants, relus sans lui (`ThreatMap.withoutBodies`).
 - Rang du tour joué avant le score (`betterPlayedStep`, `selectNodes`) : gagnant (`winsFight` : `KILL_MARGIN`, plus d'ennemi hors invocations des morts, je survis à mes tirs) ; entre gagnants, `betterWin` (jet minimal tueur, moindre danger, marge, PM). Tour mortel (exposé ≥ PV + soin ; duel : « Profondeur et budget ») : aucun rang (129), coût `survival`. À score égal : moindre danger, PT, PM.

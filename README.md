@@ -82,6 +82,8 @@ Déploiement depuis GitHub : le workflow « Déploiement Leek Wars » (lancement
 `leek-*` poussé) lance les tests puis `python LWGarden/src/Garden.py push` et pose le tag `leek-*` du déploiement ; voir
 [LWGarden/README.md](LWGarden/README.md#déploiement).
 
+Le workflow « Ticket automatique » applique, teste, pousse sur la branche par défaut et déploie les tickets « profil » et
+« repliques » que l'éleveur ouvre depuis HQ (bloc ```kassleek, contrat dans `scripts/tickets/ticket.mjs`).
 Le workflow « Archive des combats » (lancement manuel) récupère les combats récents et les committe.
 Les combats archivés sont suivis dans Git sous `LWGarden/Data/`, avec un résumé par version dans
 `LWGarden/Data/resume.md` : c'est la matière de l'analyse des défaites.

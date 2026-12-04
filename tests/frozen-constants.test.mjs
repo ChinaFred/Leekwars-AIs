@@ -23,12 +23,13 @@ const profileLine = (entry) => {
 }
 const KASSBI_PROFILE = "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
 
-test("profile weights: Kassbi and its subordinate share the same literal profile", () => {
+// Profils de référence des tests (`helpers/reference-profiles.mjs`), pas ceux que règle l'éleveur : le journal porte bien les poids chargés.
+test("profile weights (test reference): Kassbi and its subordinate play the fighter profile", () => {
 	assert.equal(profileLine(kassbi), KASSBI_PROFILE)
 	assert.equal(profileLine(subordinate), KASSBI_PROFILE)
 })
 
-test("profile weights: Poireautecteur heals at 2, the rest as Kassbi", () => {
+test("profile weights (test reference): Poireautecteur heals at 2, the rest as Kassbi", () => {
 	assert.equal(profileLine(poireautecteur), KASSBI_PROFILE.replace("selfHeal 0.5, allyHeal 0.5", "selfHeal 2, allyHeal 2"))
 })
 

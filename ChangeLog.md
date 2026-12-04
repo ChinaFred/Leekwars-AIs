@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Tickets « profil » et « repliques » de HQ appliqués et déployés sans relecture ; Kassbi : allyBoost indifferent, progress presse ; Alcoleek +6 répliques.
 - 2026-12-04 — Temps réel du tour (161) : coordonnées lues une fois (faisceau, bulbes) ; opérations -2,1 % au poireau, -9 % aux bulbes, mêmes décisions ; garde inchangée.
 - 2026-12-04 — Bulbes de soutien (160) : au livre, un bulbe ennemi qui a posé bouclier ou boost sur un ennemi est une cible ; sa mort retire ses effets et son soin, sans crédit de dégâts.
 - 2026-12-04 — Niveaux des profils (319) : 5 à 7 niveaux nommés par poids, triés et commentés pour HQ ; aucun profil ni comportement changé.
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Rangement : observation du tour dans `TurnObservation.ts`, `castMpBoost` dans `StrengthBoost.ts`, plan conjoint en six `Tactical*.ts` ; aucun changement de comportement.
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
-- 2026-11-26 — Tour condamné : cible tuée avant le score, boosts futurs à 0 ; valeur de position `N` : case finale + 0,75 × dégâts possibles au tour suivant (nul si kill ou case létale).
-- 2026-11-26 — Puces offensives après déplacement, autant que les PT permettent ; Bottes si elles ouvrent un tir ; Étirement en remplissage ; plan conjoint à 113 cases ; tag `leek-*` au déploiement.
+- 2026-11-26 — Tour condamné ; valeur de position `N` ; puces offensives après déplacement ; Bottes si elles ouvrent un tir ; Étirement en remplissage ; tag `leek-*`.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).
