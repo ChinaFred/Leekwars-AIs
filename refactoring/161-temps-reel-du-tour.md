@@ -10,7 +10,7 @@ depend_de: [147, 160]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 161 · Temps réel du tour : moins de travail non compté dans les boucles chaudes, pour pouvoir relever la garde de temps
 

@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Temps réel du tour (161) : coordonnées lues une fois (faisceau, bulbes) ; opérations -2,1 % au poireau, -9 % aux bulbes, mêmes décisions ; garde inchangée.
 - 2026-12-04 — Bulbes de soutien (160) : au livre, un bulbe ennemi qui a posé bouclier ou boost sur un ennemi est une cible ; sa mort retire ses effets et son soin, sans crédit de dégâts.
 - 2026-12-04 — Niveaux des profils (319) : 5 à 7 niveaux nommés par poids, triés et commentés pour HQ ; aucun profil ni comportement changé.
 - 2026-12-04 — Sortie du chef (317) : la case finale d'un bulbe paie la sortie qu'elle ferme à son chef, au prix d'un allié protégé ; J9-v2 rejoué : cases qui ferment 78 → 10, casques 856 → 855.
