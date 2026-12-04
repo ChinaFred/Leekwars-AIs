@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158, 218 et 159 intégrées (`fa8e3c7`) ; 316 close ; 317 en cours ; version 4 = version 3 + 158, 218, 159, 317 ; 160 après.
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; version 4 intégrée (`2e088d5` : version 3 + 158, 218, 159, 317), banc à présenter ; 316 close ; 160 en cours ; 318 à écrire.
 
 ## Où on en est
 
@@ -25,6 +25,10 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** 
   sur une case lue et sûre sans dépenser de PT accepté (forcer la dépense serait un seuil) ; `[Book] fight end` non essentielle au tour d'un
   bulbe (journal réduit de la 309) ; coût de la carte de Poireautecteur (arrêt vers 0,60 M) chiffré seulement, à reprendre si les coupures
   du livre suivent en combat.
+- **Retour de la 317 (4 décembre)** : intégrée (`2e088d5`). Questions de l'agent, tranchées par la mesure : prix de la sortie fermée au
+  poids allyHeal plein, sans la part servie du casque (la perte de sortie est déjà une perte attendue ; au rejeu, le chef perd en vrai 115 PV
+  après une fermeture contre 26,7, soit plus que les +47 prévus) ; queue de coût (+500 000 opérations au pire, reste d'au moins 1,5 M à
+  chaque ouverture) acceptée, fiche de performance seulement si `COUPURE [sortie du chef]` sort en combat.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
