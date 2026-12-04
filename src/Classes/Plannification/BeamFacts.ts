@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import { MIN_LIFE_RATIO_FOR_BOOST } from "../../Brain/StrengthBoost.js"
 import { addHitsExposure, boundExposure, feltExposure } from "./AllyGuard.js"
 import { BULB_DEATH, LEEK_DEATH, deathChance, deathCost } from "./BookObjective.js"
@@ -8,6 +8,7 @@ import type { Combo } from "./CombatBook.js"
 import type { Shield } from "./BookDamage.js"
 import { areaOffsets, countsEntity, infoOf, multipliedTargets } from "../Context/ShotPlan.js"
 import { KILL_MARGIN } from "./TacticalScore.js"
+import { type Released, releasedShield } from "./BeamRelease.js"
 import type { BeamEnv, DuelState, Plan, SimEnemy, SimState, Variant } from "./BeamTypes.js"
 
 /**
@@ -391,9 +392,13 @@ export function deathOf(env: BeamEnv, state: SimState, excess: number, chance: n
 		: state.alive === undefined ? deathCost(env.objective, excess, chance, env.death) : 0
 }
 
-/** Boucliers de l'ennemi à mon tour simulé `k` (`BeamEnv.shieldAt` ; absente : lus sur l'entité, la même valeur à tous les tours). */
-export function enemyShieldAt(env: BeamEnv, enemy: Entity, k: number): Shield {
-	return env.shieldAt === undefined ? { relative: enemy.relativeShield || 0, absolute: enemy.absoluteShield || 0 } : env.shieldAt(enemy, k)
+/**
+ * Boucliers de l'ennemi à mon tour simulé `k` (`BeamEnv.shieldAt` ; absente : lus sur l'entité, la même valeur à tous les tours), réduits par ma
+ * réduction d'effets `released` (fiche 152).
+ */
+export function enemyShieldAt(env: BeamEnv, enemy: Entity, k: number, released?: Released): Shield {
+	return env.shieldAt === undefined ? releasedShield({ relative: enemy.relativeShield || 0, absolute: enemy.absoluteShield || 0 }, released)
+		: env.shieldAt(enemy, k, released)
 }
 
 /**
@@ -403,7 +408,7 @@ export function enemyShieldAt(env: BeamEnv, enemy: Entity, k: number): Shield {
  */
 export function targetOf(env: BeamEnv, state: SimState, enemy: SimEnemy, k: number): Shield {
 	const book = env.catalog.book
-	let shield: Shield = enemyShieldAt(env, enemy.enemy, k)
+	let shield: Shield = enemyShieldAt(env, enemy.enemy, k, enemy.released)
 	// Vulnérabilités que j'ai posées aux tours simulés d'avant et qui couvrent ce tour (bouclier négatif) ; non cumulables : retenues par item.
 	if (enemy.exposed !== undefined) {
 		let relative = shield.relative

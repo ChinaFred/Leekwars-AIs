@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
 import { aidShareText } from "../Context/AidShare.js"
@@ -22,7 +22,8 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
 	// ` keep #<id> <p>:<b>` : monde où l'ennemi pressé au tour joué garde sa distance (fiche 217, `TurnStep.keep`), chance p et score b de
 	// l'étape dans ce monde (attendre s'il vaut plus) ; l'enchaînement compte l'étape pour s + p × (b − s). ` lethal <p>` : étape mortelle,
-	// chance mesurée d'y mourir (`TurnStep.death`, fiche 150), déjà payée dans s.
+	// chance mesurée d'y mourir (`TurnStep.death`, fiche 150), déjà payée dans s. ` release:<puce>>#<id> a/r>a'/r'` : réduction d'effets lancée
+	// avant les tirs (fiche 152), boucliers absolu/relatif de la cible avant et après ; ` poison -p` : mon poison qu'elle lui retire, payé dans s.
 	const namesOf = (combo: TurnStep["combo"]): string =>
 		combo.items.map((i) => `${(items[i]!.ref as { name?: string } | undefined)?.name ?? `#${i}`}${items[i]!.splash ? "*" : ""}`).join("+")
 	return node.steps.map((step) => {
@@ -30,7 +31,10 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 		const follow = step.follow === null ? "" : `>#${step.target?.enemy.id ?? "-"} puis ${namesOf(step.follow.combo)}>#${step.follow.target.enemy.id}`
 		// Saut (fiche 144) : ` leap:jump@<départ>><arrivée>` (cases du saut, avant l'approche de la case de tir).
 		const leap = step.plan.leap === undefined ? "" : ` leap:${step.plan.leap.item.chip.name}@${step.plan.leap.route.from.id}>${step.plan.leap.route.to.id}`
-		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}` +
+		const release = step.plan.variant.release
+		const released = release === undefined ? "" : ` release:${release.item.chip.name}>#${release.enemyId} ${shieldText(release.before)}>${shieldText(release.after)}` +
+			(release.lost > 0 ? ` poison -${release.lost.toFixed(1)}` : "")
+		return `[${step.shotCell.id}>${step.finalCell.id} ${namesOf(step.combo) || "-"}${follow}${leap}${released}` +
 			`${step.boosts.length ? ` boost:${step.boosts.map((b) => b.chip.name).join("+")}` : ""}` +
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
@@ -42,6 +46,30 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.death === undefined ? "" : ` lethal ${step.death.toFixed(2)}`}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
 			`${step.keep === undefined ? "" : ` keep ${step.keep.map((world) => `#${world.enemyId} ${world.p.toFixed(2)}:${world.score.toFixed(1)}`).join(" ")}`}]`
 	}).join(" ")
+}
+
+/** Boucliers absolu/relatif d'une cible : entiers tels quels, sinon une décimale. */
+function shieldText(shield: { readonly absolute: number; readonly relative: number }): string {
+	const value = (x: number): string => Number.isInteger(x) ? String(x) : x.toFixed(1)
+	return `${value(shield.absolute)}/${value(shield.relative)}`
+}
+
+/**
+ * Réduction d'effets du tour joué (fiche 152) : retenue (l'étape choisie en lance une) ou écartée, la meilleure étape construite qui en
+ * lance une et son gain : son score d'étape moins le meilleur sans réduction, replis compris (`trace.candidates`, ce que lit la sélection).
+ * Le choix lit l'enchaînement.
+ */
+export function releaseLine(trace: BeamTrace, chosen: TurnStep, items: Catalog["book"]["items"]): string {
+	let best: TurnStep | null = null
+	let plain = Number.NEGATIVE_INFINITY
+	for (const step of trace.candidates) {
+		if (step.plan.variant.release === undefined) plain = Math.max(plain, step.score)
+		else if (best === null || step.score > best.score) best = step
+	}
+	if (best === null) return "[Book] release rejected: no step built"
+	const gain = Number.isFinite(plain) ? `gain ${(best.score - plain).toFixed(1)} (best step without it s ${plain.toFixed(1)})` : "no step without it"
+	return `[Book] release ${chosen.plan.variant.release !== undefined ? "kept" : "rejected"}: ` +
+		`${describe({ state: best.plan.state, score: best.score, steps: [best], key: "", group: "" }, items)} ${gain}`
 }
 
 /** Valeur moyenne du bulbe invoqué : `bulb <total> (<N_eff> x <V̄> : soin, protéine, caillou, leurre par tour de bulbe, avec mes poids)`. */

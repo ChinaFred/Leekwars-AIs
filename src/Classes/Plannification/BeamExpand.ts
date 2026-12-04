@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 17
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -21,6 +21,7 @@ import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 import { otherCells } from "./BookZoneSum.js"
+import { releaseVariants } from "./BeamRelease.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
 
@@ -52,11 +53,14 @@ const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0,
  * construit ou non (plancher de la pénalité). Crédit de l'ordre de tir et collatéral (fiche 308) notés comme `stepOf`. Le candidat noté le
  * plus riche en dégâts (puis en score) est construit pour `unchosen` (`env.trace`). Une coupure construit et verse au puits les candidats
  * retenus de ce qui est lu : le tour 1 coupé choisit parmi eux comme parmi toutes les étapes lues.
+ *
+ * Rend vrai si le tour joué lit une réduction d'effets (fiche 152, `releaseVariants`) : elle a une place de plus dans le faisceau (`runBeam`),
+ * que `keep` compte ici.
  */
-export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep?: number, flee?: { lost: number }): void {
+export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnStep[], keep?: number, flee?: { lost: number }): boolean {
 	const { catalog, budget } = env
 	const book = catalog.book
-	if (!state.enemies.some((enemy) => enemy.life > 0)) return
+	if (!state.enemies.some((enemy) => enemy.life > 0)) return false
 	const variants = boostVariants(env, state, k)
 	// Une seule zone, à PM + meilleur gain : une variante sans boost de PM en ignore les cases au-delà de ses PM (le coût est celui du trajet).
 	let zone = env.zone(state, k, state.mp + Math.max(...variants.map((variant) => variant.mpGain)))
@@ -80,8 +84,13 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const walk = walkOf(env, state, k)
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
 	const prepared = prepareVariants(env, state, k, variants, alive, startNearest, mask, shieldOf)
+	// Fiche 152 : réduction d'effets du tour joué, une variante par ennemi qui porte de quoi réduire (`BeamRelease.ts`), lue aux cases sans saut
+	// dans sa propre boucle (sans elle, la boucle des candidats ne paie rien de plus), avec une place de plus au faisceau (`keep`).
+	const releases = releaseVariants(env, state, k, alive, prepared[0]!, shieldOf, prepared.length)
+	const freeing = releases.length > 0
+	if (freeing) { prepared.push(...releases); if (keep !== undefined) keep++ }
 	// Fiche 144 : une case atteinte par un saut n'est lue que par les variantes de ce saut, une case de marche par celles sans saut.
-	const plainPrepared = leaping ? prepared.filter((pv) => pv.variant.leap === undefined) : prepared
+	const plainPrepared = leaping || freeing ? prepared.filter((pv) => pv.variant.leap === undefined && pv.variant.release === undefined) : prepared
 	const leapPrepared = new Map<LeapItem, PreparedVariant[]>()
 	if (leaping) {
 		for (const pv of prepared) {
@@ -657,13 +666,39 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						if (rich) { richest = pending; richDamage = followRead.damage; richScore = score }
 					}
 				}
+				// Réductions d'effets (fiche 152), après les variantes de la case comme leur rang : sur leur ennemi, lançables de la case, avec un
+				// tir ; notées par leur étape (poison retiré, danger de ses boosts réduits), sans suite ni soutien d'allié.
+				if (freeing && inRange && entry.leap === undefined) {
+					for (const pv of releases) {
+						const release = pv.variant.release!
+						if (entry.cost > state.mp || !(pv.variant.tp > 0) || release.enemyId !== enemy.enemy.id ||
+							!canCastFrom(env, release.item.chip, cell, enemy.cell)) continue
+						if (row === undefined) {
+							const slot = (splash * alive.length + enemyIdx) * classCount + (distance * 2 + (los ? 1 : 0)) * 3 + shape
+							row = reads.get(slot)
+							if (row === undefined) reads.set(slot, row = new Array(prepared.length))
+						}
+						const read = row[pv.variantIdx] ??= readClass(pv, enemyIdx, distance, los, shape, splash)
+						const group = read.group
+						if (group === null) continue
+						candidates++
+						arrival++
+						if (env.allowRetreat) { group.cells.push(cellIdx); group.costs.push(entry.cost); group.combos.push(read.combo) }
+						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name)
+						if (!prune) {
+							sink.push(step)
+							if (group.stay === null || betterStep(step, group.stay) < 0) group.stay = step
+						} else if (played && settled(step)) noteDirect(step, read, group, entry, enemyIdx, nearest, progress, danger)
+						else noteBuilt(step, read, group, entry, enemyIdx, nearest, progress, danger)
+					}
+				}
 			}
 		}
 	} catch (error) {
 		// Tour joué coupé : les candidats retenus de ce qui est lu sont construits et versés au puits (le tour 1 coupé choisit parmi eux) ;
 		// une coupure de plus pendant leur construction garde ceux déjà versés.
 		if (played && error instanceof BookCut) {
-			try { retain(env, sink, [...top, ...leadersOf(groups, keep!), ...direct], planOf, viewOf) } catch (again) { if (!(again instanceof BookCut)) throw again }
+			try { retain(env, sink, [...top, ...leadersOf(groups, keep!, freeing), ...direct], planOf, viewOf) } catch (again) { if (!(again instanceof BookCut)) throw again }
 		}
 		throw error
 	} finally {
@@ -673,6 +708,8 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	}
 	budget.tick(candidates) // regroupement et tri des candidats
 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
+	if (env.trace !== undefined && k === 0 && freeing) env.trace.release = true
 	const kept = played ? [...top, ...direct, ...(richest === null ? [] : [richest])] : top
-	refineGroups(env, state, k, sink, keep, prune, groups, kept, zone, dangers, facts, planOf, viewOf, reread, mark)
+	refineGroups(env, state, k, sink, keep, prune, groups, kept, zone, dangers, facts, planOf, viewOf, reread, mark, freeing)
+	return freeing
 }

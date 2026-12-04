@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import type { BeamEnv, BeamNode, Pending, Rank, TurnStep } from "./BeamTypes.js"
 import { blowOf } from "./BeamFacts.js"
 
@@ -56,11 +56,12 @@ function betterWin(a: TurnStep, b: TurnStep): number {
  * de ces deux passes. Fiche 135 : choisis en un passage (environ une comparaison par élément), sans trier ni réordonner `items` ; le tri
  * du puits du niveau 1 coûtait jusqu'à 185 108 opérations modélisées sans contrôle du budget (652 étapes, combat 55167566 tour 18).
  * Précondition : deux éléments de même clé ont le même groupe (étape : clé = cases + groupe ; nœud : chemin des clés de ses étapes).
+ * `groupOf` : groupe de diversité d'un élément (défaut : `group`) ; au tour joué, les réductions d'effets n'en forment qu'un (`releaseGroupOf`).
  */
 export function selectTop<T extends { key: string; group: string }>(
-	items: readonly T[], width: number, compare: (a: T, b: T) => number
+	items: readonly T[], width: number, compare: (a: T, b: T) => number, groupOf?: (item: T) => string
 ): T[] {
-	const top = bestOf(items, width, compare, true, null)
+	const top = bestOf(items, width, compare, true, null, groupOf)
 	// Moins de groupes que de places : les suivants de clés distinctes, hors des clés des meilleurs de groupe.
 	if (top.length < width) {
 		const taken = new Set<string>()
@@ -71,19 +72,20 @@ export function selectTop<T extends { key: string; group: string }>(
 }
 
 /**
- * Les `count` meilleurs éléments (`compare`, puis l'arrivée), chacun le meilleur de son groupe (`byGroup`) ou de sa clé, hors des clés
- * `skip`, triés. Un groupe (ou une clé) sorti des `count` meilleurs n'y revient que par un élément meilleur que le dernier gardé, donc
- * meilleur que tous ceux qu'il avait déjà : le résultat est celui du tri complet.
+ * Les `count` meilleurs éléments (`compare`, puis l'arrivée), chacun le meilleur de son groupe (`byGroup` : `groupOf`, défaut `group`) ou
+ * de sa clé, hors des clés `skip`, triés. Un groupe (ou une clé) sorti des `count` meilleurs n'y revient que par un élément meilleur que le
+ * dernier gardé, donc meilleur que tous ceux qu'il avait déjà : le résultat est celui du tri complet.
  */
 function bestOf<T extends { key: string; group: string }>(
-	items: readonly T[], count: number, compare: (a: T, b: T) => number, byGroup: boolean, skip: ReadonlySet<string> | null
+	items: readonly T[], count: number, compare: (a: T, b: T) => number, byGroup: boolean, skip: ReadonlySet<string> | null,
+	groupOf?: (item: T) => string
 ): T[] {
 	const top: T[] = []
 	if (count <= 0) return top
 	const held = new Map<string, T>()
 	for (const item of items) {
 		if (skip !== null && skip.has(item.key)) continue
-		const id = byGroup ? item.group : item.key
+		const id = !byGroup ? item.key : groupOf === undefined ? item.group : groupOf(item)
 		const current = held.get(id)
 		if (current !== undefined) {
 			if (!(compare(item, current) < 0)) continue
@@ -91,7 +93,7 @@ function bestOf<T extends { key: string; group: string }>(
 		} else if (top.length >= count) {
 			if (!(compare(item, top[count - 1]!) < 0)) continue
 			const last = top.pop()!
-			held.delete(byGroup ? last.group : last.key)
+			held.delete(!byGroup ? last.key : groupOf === undefined ? last.group : groupOf(last))
 		}
 		held.set(id, item)
 		let at = top.length

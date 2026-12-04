@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -158,6 +158,9 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	// Saut de l'étape (fiche 144) : sa recharge part, ses effets sur moi durent comme un boost.
 	const leap = step.plan.variant.leap
 	if (leap !== undefined) used.add(leap.chip)
+	// Réduction d'effets lancée (fiche 152) : sa recharge part ; sa cible garde ses effets réduits (`SimEnemy.released`) et le poison réduit.
+	const release = step.plan.variant.release
+	if (release !== undefined) used.add(release.item.chip)
 	for (const support of step.supports) used.add(support.chip)
 	if (step.allyAid !== null) used.add(step.allyAid.chip)
 	if (step.summon !== null) used.add(step.summon.chip)
@@ -186,7 +189,8 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 	const later: Array<readonly number[] | undefined> = new Array(state.enemies.length)
 	let poisonedDead = false
 	state.enemies.forEach((enemy, i) => {
-		const ticks = mergeTicks(enemy.poisoned, enemy === step.target ? blow!.ticks : follow !== null && enemy === follow.target ? followBlow!.ticks : null)
+		const reduced = release !== undefined && enemy.enemy.id === release.enemyId ? release.poisoned : enemy.poisoned
+		const ticks = mergeTicks(reduced, enemy === step.target ? blow!.ticks : follow !== null && enemy === follow.target ? followBlow!.ticks : null)
 		if (ticks === null || !(lives[i]! > 0)) return
 		lives[i] = Math.max(0, lives[i]! - ticks[0]!)
 		if (lives[i] === 0) poisonedDead = true
@@ -271,15 +275,16 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const shackled = shackledAfter(marks)
 		// Antidote prêt à sa phase suivante (fiche 143, `BeamEnv.cleansers`) : mon poison du tour suivant sur lui vaut moins (`blowOf`).
 		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
+		const released = release !== undefined && enemy.enemy.id === release.enemyId ? release.released : enemy.released
 		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined && maxLife === undefined &&
-			ready === undefined) {
+			ready === undefined && released === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
 			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse }),
-			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready })
+			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready }), ...(released === undefined ? {} : { released })
 		}
 	})
 	let held = state.held

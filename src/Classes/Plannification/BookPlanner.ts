@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 99
+// file version: 100
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -42,7 +42,8 @@ import { hasExecutionRoom } from "./ExecutionBudget.js"
 import { TACTICAL_LIMITS, type TacticalContext, type TacticalPlan } from "./TacticalTypes.js"
 import { shieldReadingOf } from "./BookShieldReading.js"
 import { alliesOf, bookTargets, bulbAidTargets, bulbLifeOf, collateralOf, friendsOf, needyAids, poisonedOf, siblingsOf, summonersOf } from "./BookEntities.js"
-import { checkForecast, dangerByEnemy, describe, noteForecast, scoutLine, summonLine, unchosen } from "./BookJournal.js"
+import { checkForecast, dangerByEnemy, describe, noteForecast, releaseLine, scoutLine, summonLine, unchosen } from "./BookJournal.js"
+import { type Releasable, type Released, releasableOf, releaseFactsOf, releaseItemsOf } from "./BeamRelease.js"
 import { laserChecked, laterOf, toPlan } from "./BookToPlan.js"
 import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
@@ -276,9 +277,14 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const invincibleUntil = new Map<number, number>()
 	// Moi invincible (fiche 145) : la phase adverse qui suit mon tour simulé k < fin ne me retire rien (`entryAt`, `dangerAt`).
 	const meInvincible = invincibleEnd(me)
+	// Fiche 152 : ce que mes réductions d'effets trouveraient sur chaque ennemi (boucliers, boosts, poisons), lu sur les mêmes effets.
+	const releaseItems = releaseItemsOf(catalog)
+	const releasables = new Map<number, Releasable>()
 	const rootEnemies = enemies.map((enemy) => {
 		const effects = enemy.effects ?? []
-		shieldReadings.set(enemy.id, shieldReadingOf(enemy, effects, foeIds))
+		const reading = shieldReadingOf(enemy, effects, foeIds)
+		shieldReadings.set(enemy.id, reading)
+		if (releaseItems.length > 0) releasables.set(enemy.id, releasableOf(enemy, effects, reading))
 		const end = invincibleEnd(enemy, effects)
 		if (end > 0) invincibleUntil.set(enemy.id, end)
 		const read = poisonedOf({ enemy, cell: enemy.cell, life: enemy.life }, effects)
@@ -291,9 +297,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		held: me.weapon === null ? -1 : catalog.book.items.findIndex((item) => item.ref === me.weapon), bulbs: rootBulbs,
 		...(rootDebuff === undefined ? {} : { debuff: rootDebuff })
 	}
-	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue.
+	const release = releaseFactsOf(releaseItems, releasables)
+	// Bouclier de chaque ennemi par tour simulé (`shieldAt`, sans appel au jeu), mémoïsé par (ennemi, tour) ; tour 0 : la valeur lue. Sous ma
+	// réduction d'effets (fiche 152, `released`) : relu, sans mémo.
 	const shieldsByTurn = new Map<number, Shield[]>()
-	const shieldsAt = (enemy: Entity, k: number): Shield => {
+	const shieldsAt = (enemy: Entity, k: number, released?: Released): Shield => {
+		if (released !== undefined) {
+			const reading = shieldReadings.get(enemy.id)
+			if (reading === undefined) return shieldsAt(enemy, k)
+			const shield = shieldAt(reading, k, released)
+			return k < (invincibleUntil.get(enemy.id) ?? 0) ? { ...shield, invincible: true } : shield
+		}
 		let byTurn = shieldsByTurn.get(enemy.id)
 		if (byTurn === undefined) shieldsByTurn.set(enemy.id, byTurn = [])
 		let shield = byTurn[k]
@@ -384,8 +398,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	// Les lectures d'un même état se suivent (`expandTurn`, `nextState`) : son suiveur est gardé jusqu'à l'état suivant.
 	let lastEnemies: readonly SimEnemy[] | null = null
 	let lastFollower: ((cell: Cell) => KnownDanger | null) | null = null
-	// Tour réel sans item qui entrave (fiche 143) : la carte, sans suiveur (les ennemis y sont à leur case, aucun n'est entravé).
-	const shackling = catalog.book.shackling !== 0
+	// Tour réel sans item qui entrave (fiche 143) ni réduction d'effets (fiche 152) : la carte, sans suiveur (aucun ennemi entravé ni réduit).
+	const shackling = catalog.book.shackling !== 0 || release !== undefined
 	const entryAt = (cell: Cell, k: number, enemies: readonly SimEnemy[] | undefined): KnownDanger | null => {
 		// Moi invincible pendant la phase adverse qui suit mon tour simulé k (fiche 145) : aucun coup, aucun poison ne me retire rien.
 		if (k < meInvincible) return null
@@ -588,7 +602,7 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 			}
 			return zone
 		},
-		shieldAt: shieldsAt,
+		shieldAt: shieldsAt, ...(release === undefined ? {} : { release }),
 		dangerAt: (cell, k, enemies) => k < meInvincible ? 0 : (entryAt(cell, k, enemies)?.danger ?? 0) + chestDanger(cell),
 		partAt: (cell, enemyId, k, enemies) => partOf(entryAt(cell, k, enemies), enemyId),
 		poisonAt: (cell, k, enemies) => poisonOf(entryAt(cell, k, enemies)),
@@ -705,6 +719,7 @@ export function planWithBook(me: Me, context: TacticalContext, profile: LeekProf
 		log(() => `[Book] chosen${rank > 0 ? ` (beam rank ${rank + 1}, laser plans refused before)` : ""}: ${describe({ ...node, steps: [first] }, catalog.book.items)}`, LOG_CONTEXT.PLANNING,
 			{ essential: true })
 		log(() => dangerByEnemy(first, run.partsAt(first.finalCell), living, run.objective), LOG_CONTEXT.PLANNING)
+		if (rank === 0 && run.trace.release !== undefined) log(() => releaseLine(run.trace, first, catalog.book.items), LOG_CONTEXT.PLANNING)
 		if (own) noteForecast(me.id, node)
 		notePlannedDamage(me.id, later.planned)
 		return plan

@@ -147,7 +147,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 
 1. **Candidats** : pour chaque case atteignable, chaque ennemi et chaque variante de boost (aucun, force, PT, agilité, PM ; sans seuil de PV ; avec un saut prêt, chaque variante sans PM aussi avec lui, sur les cases qu'il atteint : `ZoneCell.leap`, fiche 144), on lit le combo
    dans la table, une fois par classe de case (distance, ligne de vue, alignement). Sans tir possible, un candidat par case et par variante
-   (contre l'ennemi le plus proche).
+   (contre l'ennemi le plus proche). Tour 1 : une variante « réduction d'effets sur E » (fiche 152, `BeamRelease.ts`) par ennemi à portée qui porte un bouclier ou un boost réductible, sans boost : sa puce, lançable de la case, part avant les tirs ; table de E relue sur ses boucliers réduits ; noté par son étape (poison retiré payé, boosts réduits en entraves) ; jamais sans tir.
    Les candidats sont notés sans être construits (même calcul que `stepOf`) ; seuls sont construits ceux que la sélection ou le raffinement peuvent lire (les 5 meilleurs, le meilleur de chaque groupe retenu) et, au tour 1, ceux que lisent la pénalité de fuite et l'éclaireur (sans dégâts), le rang de victoire (gagnants) et `unchosen` (le plus riche en dégâts) ;
    plancher de la pénalité relevé sur tous (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M, chaque tir qui achève une invocation presque morte et chaque suite construits ; `everyCandidate` : tout construire, tests). Le repli relit
    le danger calculé par la boucle (résultat identique, `tests/book-beam-equivalence.test.mjs`). Au tour 1 aussi, le candidat « soin » ou
@@ -198,7 +198,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    comme le tir, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou, net des boucliers de sa cible à
    chacun de ses tours (fiche 133), retire d'abord ses PV regagnés. Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
-   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé. Au tour joué, un 6e : l'**éclaireur d'approche**
+   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé ; les réductions d'effets (152, `releaseGroupOf`) n'en forment qu'un et le tour joué qui en lit garde 6 étapes (`expandTurn` le dit à `runBeam`). Au tour joué, un de plus : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
@@ -213,7 +213,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
 Pour chaque candidat gardé, on calcule l'état suivant : PT et PM du tour (`maxTP` / `maxMP` moins les boosts actifs, plus ceux encore actifs ou lancés ; jamais le reste du plan), ma case finale, mes PV (− dégâts sur moi,
 − 0,8 × danger exposé et poison qui tombe à ce tour : perte s'il tire, `HIT_LOSS_FRACTION`, mesurée sur J2 ; + mon soin, `TurnStep.restored`, puis un tick de mon soin sur la durée, `SimState.healing`, fiche 142), ma vie max (`SimState.maxLife`), les PV manquants du tour réel pas encore rendus (`SimState.unhealed`, moins mon soin crédité et celui de mes bulbes, fiche 130),
 les recharges (une puce une fois par combat lancée ne revient pas : recharge infinie, `cooldownAfterCast`), les bonus restants (dont le bonus de force que mes tirs d'arme du tour ont posé, `firedBuffs`, tant qu'il dure : épée
-large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143),
+large, le tour suivant ; il n'empêche pas la protéine), les PV des cibles (dégâts directs, puis un tick de mon poison au début de leur tour), la vulnérabilité que j'ai posée et qui couvre mon tour suivant (`SimEnemy.exposed`), mes entraves qui couvrent la phase suivante (`SimEnemy.shackled`, fiche 143), ma réduction d'effets (`SimEnemy.released`, 152 : boucliers lus et poison réduits),
 les entraves des plans ennemis sur ma case finale (× 0,8, `enemyShacklesOn`), la chance qu'un ennemi à antidote prêt retire mon poison (`SimEnemy.cleanse`), la part de mes boucliers sous sa libération prête (`SimState.debuff`), l'arme en main et la nouvelle case des ennemis (mémoïsée par
 sa case, ses PM, son id et ma case finale). Ses boucliers au tour suivant viennent de `BookEnemyModel.shieldAt`, sans appel au jeu (effets lus tombés à leur durée, puces relancées dès que prêtes : hypothèse, « Tours simulés » de la stratégie) ; mes bulbes du terrain lisent les mêmes. Un ennemi avance vers moi de son avance nette observée (fiches 214 et 217) et regagne son soin attendu
 (fiche 149, `EnemyMemory.healOf`, `phaseHealOf` : paquet des puces prêtes à la phase, `SimEnemy.ready`, plafonné à ses PV manquants ; vitalité en PV et vie max ; sous ses PT du prochain tour, fiche 211 ; encore blessé, soin de ses bulbes, qui ne se soignent pas : `phaseGains`, 142) ; sa part du danger, son poison à venir et ses coups sous
@@ -243,8 +243,7 @@ mesurée que le combat dure encore r tours (`FIGHT_ONGOING`) ; remplacée par ch
 - Le niveau 1 est toujours complet. Les niveaux 2 et 3 sont toujours tentés ; seul le budget les borne (garde par parent, ci-dessous).
   Un niveau dont tous les nœuds à développer ont le même tour 1 (un seul nœud compris) n'est pas ouvert (`skipped level N: unanimous
   turn 1`) : plan et score journalisé viennent du niveau précédent. Si le meilleur nœud du niveau 1 a un tour 1 gagnant, la recherche
-  s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que
-  si le contrôle du laser écarte le plan.
+  s'arrête là (`skipped level 2: turn 1 wins the fight`, profondeur 1) ; les autres nœuds gardent leur note du niveau 1 et ne servent que si le contrôle du laser écarte le plan.
 - Le faisceau dispose de `BOOK_SEARCH_FRACTION` (`BOOK_DUEL_SEARCH_FRACTION` en duel ; `BookBudget.ts`) des opérations du tour, sans
   dépasser `bookSearchCap()` (`ExecutionBudget.ts` : 1 − max(`BOOK_END_MARGIN`, max × `BOOK_END_SHARE`) / max dès 1 M, soit 0,90 à 1 M et 0,9167 dès 1,2 M) ni la garde de temps (`timeGuardBookCap()`, fiche 147 : début de l'exécution + 4 M (question 29), 2,3 M à la première d'un contexte, moins la même marge) ;
   limite lue à la création, comparée à chaque unité de travail (une par bulbe simulé) et à chaque case lue ou parcourue par la marche (`WalkGrid`), sans tri du puits (`selectTop` en un passage ; fiche 135). Valeurs : « Budgets d'opérations ».
@@ -307,6 +306,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
   `summon:<puce>@<case> bulb <total> (<N_eff> x <V̄>: heal <soin>, boost <protéine>, pebble <caillou>, decoy <leurre>)` : invocation de
   l'étape et sa valeur moyenne : points avec mes poids, V̄ par tour de bulbe, soin / protéine / caillou (plafonnés) avant cycle, leurre
   (dégâts que le bulbe prend à ma place, fiche 124) hors cycle. `ally <heal|boost|protect>:<puce>>#<allié> <valeur>[ x<part>]` : aide d'allié et son crédit ; ` x` (153) : part servie appliquée (boost : PT et dégâts, ` x<PT>/<dégâts>` s'il porte les deux ; bouclier sur un poireau ; rien pour un soin, la vie max seule ni sur un bulbe).
+  (dégâts que le bulbe prend à ma place, fiche 124) hors cycle. ` release:<puce>>#<id> a/r>a'/r'` (152) : réduction d'effets avant les tirs, boucliers de E avant > après ; ` poison -p` : mon poison qu'elle retire. `[Book] release kept|rejected: [<étape>] gain <g> (best step without it s <s>)` : sa meilleure étape, son score moins le meilleur sans elle (replis compris).
 - `[Book] danger by enemy at <case>: <nom> #<id> <leek|summon> <part>, ...; danger <d>, exposed <e>, loss <l>` (juste après `[Book] chosen`) : part de chaque ennemi dans le danger de la case finale retenue (`ThreatMap.breakdownAt`), poireau ou invocation (`Entity.summoned`), danger retenu (morts retirés, coffres compris), exposition et perte attendue
   (`expectedLoss` à la fraction de la case, fiche 116 ; au plus mes PV, fiche 131). Le subi par ennemi se lit dans `fight.json` (le jeu ne nomme pas l'auteur d'un coup instantané). Environ 570 opérations par tour (modélisé, médiane de 522 tours de J2).
 - `[Book] turn-2 forecast of turn <T> at cell <case>: predicted <p>, actual <a>, error <a − p> (chests in both; enemies the chain kills by
@@ -331,7 +331,7 @@ Ordre des actions :
 3. boosts (leurs PT, force ou agilité servent aux actions suivantes) ;
 4. protections (soin, bouclier), puis soin ou boost d'un poireau allié si le livre l'a retenu (`plan.allySupports`, journal `ally support`) ;
 5. changement d'arme, au prix de 1 PT (la 1re arme ; la 2e, s'il y en a une, entre les tirs de la 1re et les siens, voir 7) ;
-6. puces offensives (sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
+6. puces offensives (la réduction d'effets d'abord, fiche 152 ; sur la cible, ou sur la case visée `chipAims` : zone revérifiée, cible dedans, moi dehors, ni coffre ni allié,
    puis `canUseChipOnCell` et `useChipOnCell` ; la phase `offensive chip` journalise la case `cell`) ;
 7. tirs d'arme, segment par segment (jusqu'à deux armes différentes : tirs, changement d'arme à 1 PT, tirs) ; puis la **suite**
    (`plan.followUp`) : sa 1re arme (si `canUseWeapon(cible, arme)` l'accepte), ses puces, ses segments. Cible tuée : la suite vise le
