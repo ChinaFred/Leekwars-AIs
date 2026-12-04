@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { isCellInLaunchPattern } from "../Context/LaunchPattern.js"
 import { allyBits, launchAllowed } from "../Context/ItemReach.js"
 import { infoOf } from "../Context/ShotPlan.js"
@@ -94,7 +94,7 @@ function modelOf(name: string, chips: readonly Chip[], stats: BulbStats): BulbMo
 
 /**
  * Modèles rendus par `bulbModelOf`, par puce (l'objet : deux puces de même id peuvent différer) puis niveau. Un bulbe invoqué dans
- * l'enchaînement n'est jamais joué (`nextState`, `BookBeam.ts`) : son champ `tables` reste vide, rien n'y dépend des boucliers du tour.
+ * l'enchaînement n'est jamais joué (`BeamNext.nextState`) : son champ `tables` reste vide, rien n'y dépend des boucliers du tour.
  */
 const bulbModels = new Map<Chip, Map<number, BulbModel | null>>()
 

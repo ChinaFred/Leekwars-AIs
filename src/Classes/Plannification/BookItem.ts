@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 5
+// file version: 6
 import {
 	MODIFIER_MULTIPLIED_BY_TARGETS, MODIFIER_NOT_REPLACEABLE, MODIFIER_ON_CASTER, MODIFIER_STACKABLE, STEP_ABSOLUTE, STEP_HIT, STEP_RELATIVE, type ShotItem,
 	areaFactor, areaOffsets,
@@ -23,7 +23,7 @@ export type ScaleStat = "strength" | "magic" | "fixed"
 export interface SelfBoost {
 	/** Force moyenne gagnée par tir. */
 	readonly gain: number
-	/** Force au jet minimal (`minValue`) : un tir partage son jet entre ses effets (jet minimal d'un combo, `BookBeam.ts`). */
+	/** Force au jet minimal (`minValue`) : un tir partage son jet entre ses effets (jet minimal d'un combo, `BeamStep.ts` `minRollOf`). */
 	readonly low: number
 	/** Durée en tours, le tour du tir compris (au moins 1). */
 	readonly turns: number
@@ -57,7 +57,7 @@ export interface SelfStep {
 /**
  * Vulnérabilité qu'un lancer pose sur sa cible (feature `VULNERABILITY` ou `ABSOLUTE_VULNERABILITY` qui l'atteint ; moteur : bouclier négatif,
  * `EffectVulnerability` : valeur × critique, sans statistique). `at` : nombre de coups de `hits` posés avant elle dans l'ordre des features
- * (ils ne la lisent pas) ; `low` : valeur minimale (jet minimal, `BookBeam.ts`) ; `turns` : durée, le tour du lancer compris (elle perd un
+ * (ils ne la lisent pas) ; `low` : valeur minimale (jet minimal, `BeamStep.ts` `minRollOf`) ; `turns` : durée, le tour du lancer compris (elle perd un
  * tour au début de mon tour : 1, mes tirs du tour seulement ; 2, aussi mon tour suivant).
  */
 export interface PoseStep {
@@ -95,7 +95,7 @@ export interface BookItem {
 	readonly isWeapon: boolean
 	/** Dégâts moyens de base (sans statistique) de chaque feature DAMAGE ; leur somme = dégâts bruts à statistique 0. */
 	readonly hits: readonly number[]
-	/** Plus petite valeur (`minValue`) de chaque feature DAMAGE, même rang que `hits` : jet minimal d'un coup (`BookBeam.ts`) ; vide : poison pur. */
+	/** Plus petite valeur (`minValue`) de chaque feature DAMAGE, même rang que `hits` : jet minimal d'un coup (`BeamStep.ts` `minRollOf`) ; vide : poison pur. */
 	readonly lows: readonly number[]
 	/**
 	 * Même rang que `hits` : coup selon mes PV (`LIFE_DAMAGE`, moteur `EffectLifeDamage` : valeur en % × mes PV / 100 × critique, ni force ni
