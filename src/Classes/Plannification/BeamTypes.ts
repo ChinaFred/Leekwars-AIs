@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 22
+// file version: 23
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EnemyHeal } from "../Context/HealModel.js"
@@ -18,6 +18,7 @@ import type { FriendBody, FriendlyFire } from "./BookFriendlyFire.js"
 import type { ZoneSum } from "./BookZoneSum.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ReleaseCast, ReleaseFacts, Released } from "./BeamRelease.js"
+import type { FightEnd } from "./BeamEnd.js"
 
 /** Types et constantes du faisceau (`runBeam`, `BookBeam.ts`) : état simulé, environnement, étapes, nœuds, candidats d'un tour. */
 
@@ -441,6 +442,8 @@ export interface BeamEnv {
 	readonly duel: DuelState | null
 	/** Impose (true) ou interdit (false) le niveau 2 ; indéfini : règle de `worthDeepening`. */
 	readonly deepen?: boolean
+	/** Fin du combat dans l'horizon (fiche 156, `BeamEnd.ts`) : mon dernier tour simulé, sa feuille vaut l'issue. Absente : loin de la fin. */
+	readonly end?: FightEnd
 	readonly trace?: BeamTrace
 	/**
 	 * Tour joué : chaque candidat construit en étape et gardé dans `trace.candidates` (tests, diagnostic complet). Absent : seuls les candidats

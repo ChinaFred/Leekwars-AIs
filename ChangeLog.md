@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Fin du combat (156) : rien n'est simulé après le tour 64 ; mon dernier tour vaut l'issue (victoire × chance de tuer, 0 sous 1 ; ma mort) ; v2, J9.2 : 3 tours 64 changés, tir → attente.
 - 2026-12-04 — Plafond du livre (157) : au-delà de 4 cibles, il garde le poireau et ses invocations les plus dangereuses sur moi ; les autres restent sources de danger, sans repli au plan B.
 - 2026-12-04 — Suspicion (157) : l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique ; les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins).
 - 2026-12-04 — Libération candidate (152) : lancée avant les tirs si le score le veut (boucliers × 0,6, boosts réduits, poison payé) ; ses variantes : un groupe de diversité, 6e place au tour 1.
@@ -195,6 +196,5 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Rangement : `castMpBoost` dans `StrengthBoost.ts`, code mort supprimé, plan conjoint découpé en six `Tactical*.ts` (90 → 47 Ko) ; aucun changement de comportement.
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
 - 2026-11-26 — Tour condamné : cible tuée avant le score, boosts futurs à 0 ; valeur de position `N` : case finale + 0,75 × dégâts possibles au tour suivant (nul si kill ou case létale).
-- 2026-11-26 — Boost d'agilité (Étirement) en remplissage : lancé avec les seuls PT que le plan conjoint n'emploie pas ; le workflow de déploiement pose lui-même le tag `leek-*`.
-- 2026-11-26 — Puces offensives lancées après déplacement (cases revérifiées) et autant que les PT le permettent sans recharge ; Bottes en cuir si elles ouvrent un tir ; plan conjoint à 113 cases.
+- 2026-11-26 — Puces offensives après déplacement, autant que les PT permettent ; Bottes si elles ouvrent un tir ; Étirement en remplissage ; plan conjoint à 113 cases ; tag `leek-*` au déploiement.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).
