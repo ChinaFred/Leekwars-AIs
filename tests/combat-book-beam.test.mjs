@@ -882,6 +882,43 @@ test("nearest known cell: keyed by cell id, same entry as a reference search, co
 	}
 })
 
+// Fiche 163 : case connue la plus proche par anneaux autour de la case. Cases connues : un losange troué autour de (12,5) (ma zone), rangé par
+// distance ; toute case de la grille, puis une case connue ajoutée après les premières lectures : même entrée que la recherche de référence.
+// L'index bâti, une case inconnue ne relit les coordonnées d'aucune case connue (avant : toutes, à chaque case inconnue).
+test("nearest known cell (fiche 163): the ring search gives the reference entry, known coordinates are read once per index", () => {
+	const reads = { count: 0 }
+	const coords = []
+	const entryOf = (x, y) => {
+		coords.push([x, y])
+		return { cell: { id: y * 25 + x, x, y }, get x() { reads.count++; return x }, get y() { reads.count++; return y }, danger: x + 2 * y }
+	}
+	const known = new Map()
+	for (let d = 0; d <= 4; d++) {
+		for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) {
+			if (Math.abs(x - 12) + Math.abs(y - 5) === d && (x * 3 + y) % 7 !== 0) { const entry = entryOf(x, y); known.set(entry.cell.id, entry) }
+		}
+	}
+	// Référence : la plus petite distance de Manhattan, la première insérée à égalité (coordonnées gardées à part, sans lecture comptée).
+	const reference = (x, y) => {
+		let best = -1
+		let bestDistance = Infinity
+		coords.forEach(([kx, ky], rank) => { const distance = Math.abs(kx - x) + Math.abs(ky - y); if (distance < bestDistance) { bestDistance = distance; best = rank } })
+		return [...known.values()][best]
+	}
+	const nearest = nearestKnownOf(known)
+	for (let x = 0; x < 25; x++) for (let y = 0; y < 11; y++) {
+		const cell = { id: y * 25 + x, x, y }
+		const before = reads.count
+		assert.equal(nearest(cell), reference(x, y), `(${x},${y})`)
+		if (!known.has(cell.id) && before > 0) assert.equal(reads.count, before, `(${x},${y}): no known coordinate read`)
+	}
+	assert.equal(reads.count, 2 * known.size, "each known cell's coordinates read once, by the index")
+	// Une case connue de plus après les lectures : l'index est refait ; les cases déjà lues gardent leur entrée (mémo, comme avant).
+	const late = entryOf(24, 10)
+	known.set(late.cell.id, late)
+	assert.equal(nearest({ id: 11 * 25 + 24, x: 24, y: 11 }), late, "a cell read after the new known cell sees it")
+})
+
 // Fiche 159 : une carte de danger coupée avec des cases lues ne refuse plus le livre (avant : null, plan B) ; données de la carte coupées (zone
 // d'un ennemi, zone d'un item) ou carte coupée avant sa première case : toujours null.
 test("fallback: no beam on stale data, cut map inputs or a map cut before its first cell, so planAct plays; a cut map with read cells plays", () => {
