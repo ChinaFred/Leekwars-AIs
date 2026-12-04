@@ -1543,5 +1543,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "4953b91",
+  "number": 4,
+  "account": "Kassbi",
+  "published_at": 1796392276,
+  "published_at_iso": "2026-12-04T13:51:16Z",
+  "commit": "4953b9139c0c62b75aaec3e427e3b1fa3ebe8610",
+  "committed_at": 1796392177,
+  "subject": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)",
+  "message": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)\n\nPourquoi : version 4 (« Oui déploie la version 4 »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 3, 1a77a01). Changement propre : l'en-tête de BookPlanner donne l'ordre réel de\nexecuteTacticalPlan (boost de PM, bond, approche, aide aux alliés et invocation en dernier y manquaient).\nVersion: Le repli regarde aussi sa meilleure sortie, l'ennemi simulé regagne son vol de vie, le livre joue même quand la carte du danger est coupée, et un bulbe ne ferme plus la sortie de son chef.\nStratégie: depuis la version 3 : chaque groupe d'actions a une 2e case de repli, la meilleure sortie de ses 4 premières cases lue avec 0,6 × sa perte, et le score choisit (158) ; à chaque phase adverse simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin critique de ses armes, a priori du soin appris 0,6 -> 0,55 (218) ; carte du danger coupée avec au moins une case lue : une case non lue prend le plus fort danger lu sur l'anneau des cases lues et le livre joue au lieu du plan B (159 ; rejeu des 21 refus : 0 plan B, danger de la case finale 9 370 -> 3 985) ; au tour d'un bulbe, chaque case finale paie la hausse de perte de son chef à son prochain tour au poids allyHeal, garde de budget 345 000 opérations (317 ; cases qui ferment la meilleure sortie du chef 27 -> 7 sur la version 3). Banc cumulé sur les combats de la version 3 : 14 tours changés sur 286 reproduits, 2 sur 20 à mémoire fidèle ; coût modélisé +0,5 % en médiane sur les tours reproduits, +2,5 % sur les 719 tours rejoués, pire tour 3,73 -> 3,79 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; BookPlanner.ts 49 732 octets (sous 50 000).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "4953b91",
+  "number": 4,
+  "account": "Kassbinette",
+  "published_at": 1796392307,
+  "published_at_iso": "2026-12-04T13:51:47Z",
+  "commit": "4953b9139c0c62b75aaec3e427e3b1fa3ebe8610",
+  "committed_at": 1796392177,
+  "subject": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)",
+  "message": "docs(livre): ordre d'exécution complet, version 4 (158, 218, 159, 317)\n\nPourquoi : version 4 (« Oui déploie la version 4 »). Ce commit, le dernier à toucher src/, décrit tout le delta depuis la\npublication en ligne (version 3, 1a77a01). Changement propre : l'en-tête de BookPlanner donne l'ordre réel de\nexecuteTacticalPlan (boost de PM, bond, approche, aide aux alliés et invocation en dernier y manquaient).\nVersion: Le repli regarde aussi sa meilleure sortie, l'ennemi simulé regagne son vol de vie, le livre joue même quand la carte du danger est coupée, et un bulbe ne ferme plus la sortie de son chef.\nStratégie: depuis la version 3 : chaque groupe d'actions a une 2e case de repli, la meilleure sortie de ses 4 premières cases lue avec 0,6 × sa perte, et le score choisit (158) ; à chaque phase adverse simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin critique de ses armes, a priori du soin appris 0,6 -> 0,55 (218) ; carte du danger coupée avec au moins une case lue : une case non lue prend le plus fort danger lu sur l'anneau des cases lues et le livre joue au lieu du plan B (159 ; rejeu des 21 refus : 0 plan B, danger de la case finale 9 370 -> 3 985) ; au tour d'un bulbe, chaque case finale paie la hausse de perte de son chef à son prochain tour au poids allyHeal, garde de budget 345 000 opérations (317 ; cases qui ferment la meilleure sortie du chef 27 -> 7 sur la version 3). Banc cumulé sur les combats de la version 3 : 14 tours changés sur 286 reproduits, 2 sur 20 à mémoire fidèle ; coût modélisé +0,5 % en médiane sur les tours reproduits, +2,5 % sur les 719 tours rejoués, pire tour 3,73 -> 3,79 M.\nTests: npm run typecheck (code 0) et npm test (suite complète, code 0) sur cet état ; BookPlanner.ts 49 732 octets (sous 50 000).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 4,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
