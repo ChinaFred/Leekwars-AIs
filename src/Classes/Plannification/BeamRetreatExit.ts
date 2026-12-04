@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 import { LOG_CONTEXT, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { type StateFacts, boundExposure, factsOf, shieldedExposure, stateDanger } from "./BeamFacts.js"
 import { type BeamEnv, type BeamNode, type Plan, type SimEnemy, type SimState, TURN_WEIGHTS, type TurnStep, type Zone } from "./BeamTypes.js"
@@ -32,13 +32,15 @@ export interface ExitChoice { readonly at: number; readonly retreat: ExitCell; r
 
 /**
  * Lectures d'une recherche : groupes lus, sorties lues (hors mémo), opérations, coût du groupe le plus cher, groupes sautés par la garde ; étapes
- * de meilleure sortie versées au puits du tour 1, avec leur lecture.
+ * de meilleure sortie versées au puits du tour 1, avec leur lecture. `losses` (fiche 163) : perte attendue de chaque case déjà lue, par contexte
+ * (`contextOf`) ; les sorties de cases de repli voisines, d'un groupe à l'autre, lisent les mêmes cases sous les mêmes ennemis.
  */
 interface ExitReads {
 	groups: number; cells: number; ops: number; dearest: number; skipped: number
 	readonly steps: TurnStep[]
 	readonly choices: Map<TurnStep, ExitChoice>
 	readonly memo: Map<string, { readonly best: Cell; readonly loss: number }>
+	readonly losses: Map<string, Map<number, number>>
 }
 
 const reads = new WeakMap<BeamEnv, ExitReads>()
@@ -46,7 +48,7 @@ const reads = new WeakMap<BeamEnv, ExitReads>()
 function readsOf(env: BeamEnv): ExitReads {
 	let found = reads.get(env)
 	if (found === undefined) {
-		reads.set(env, found = { groups: 0, cells: 0, ops: 0, dearest: 0, skipped: 0, steps: [], choices: new Map(), memo: new Map() })
+		reads.set(env, found = { groups: 0, cells: 0, ops: 0, dearest: 0, skipped: 0, steps: [], choices: new Map(), memo: new Map(), losses: new Map() })
 	}
 	return found
 }
@@ -67,17 +69,26 @@ export function lossOn(env: BeamEnv, facts: StateFacts, cell: Cell, k: number, d
 /**
  * Meilleure sortie de `state` au tour simulé `k` : la case de ma zone à mes PM de l'état (`BeamEnv.zone`) où la perte attendue est la plus
  * basse, et cette perte (PV, sans plafond). La case de l'état est lue d'abord ; la lecture s'arrête à la première case sans perte.
+ * `losses` : pertes déjà lues sous le même contexte que `state` (`contextOf`), par case ; complété ici.
  */
-export function bestExitOf(env: BeamEnv, state: SimState, k: number): { readonly best: Cell; readonly loss: number } {
+export function bestExitOf(env: BeamEnv, state: SimState, k: number, losses?: Map<number, number>): { readonly best: Cell; readonly loss: number } {
 	const facts = factsOf(env, state)
-	const here = lossOn(env, facts, state.cell, k, stateDanger(env, facts, state.cell, k), facts.dead)
+	const lossAt = (cell: Cell): number => {
+		let value = losses?.get(cell.id)
+		if (value === undefined) {
+			value = lossOn(env, facts, cell, k, stateDanger(env, facts, cell, k), facts.dead)
+			losses?.set(cell.id, value)
+		}
+		return value
+	}
+	const here = lossAt(state.cell)
 	if (!(here > 0)) return { best: state.cell, loss: 0 }
 	let best = state.cell
 	let loss = here
 	for (const entry of env.zone(state, k, state.mp).cells) {
 		const cell = entry.cell
 		if (cell.id === state.cell.id) continue
-		const value = lossOn(env, facts, cell, k, stateDanger(env, facts, cell, k), facts.dead)
+		const value = lossAt(cell)
 		if (value < loss) {
 			loss = value
 			best = cell
@@ -88,11 +99,12 @@ export function bestExitOf(env: BeamEnv, state: SimState, k: number): { readonly
 }
 
 /**
- * Clé de mémo d'une sortie : tour, case, PM, réduction d'effets, boucliers, cases des ennemis vivants (un mort : -1). Null quand un ennemi
- * vivant porte une entrave ou mon poison (sa part se lit sur l'état) : pas de mémo.
+ * Contexte de la perte attendue d'une case au tour `k` (fiche 163) : tour, réduction d'effets, boucliers, cases des ennemis vivants (un mort : -1),
+ * tout ce que `lossOn` lit de l'état, sauf ma case et mes PM. Null quand un ennemi vivant porte une entrave ou mon poison (sa part se lit sur
+ * l'état) : ni mémo ni partage.
  */
-function exitKey(state: SimState, k: number): string | null {
-	let key = `${k}:${state.cell.id}:${state.mp}:${state.debuff ?? 1}`
+function contextOf(state: SimState, k: number): string | null {
+	let key = `${k}:${state.debuff ?? 1}`
 	for (const shield of state.shields) key += `:${shield.absolute}/${shield.relative}`
 	key += "|"
 	for (const enemy of state.enemies) {
@@ -130,17 +142,24 @@ function nextFrom(env: BeamEnv, state: SimState, plan: Plan | null, cell: Cell, 
 }
 
 /**
- * Perte attendue (PV) de la meilleure sortie de `cell` au tour suivant, mémoïsée pour la recherche : ennemis avancés vers la case (`advanced`)
- * ou laissés à leur case. Exportée pour la mesure de la fiche 158 (les deux lectures).
+ * Perte attendue (PV) de la meilleure sortie de `cell` au tour suivant, mémoïsée pour la recherche (contexte, case et PM) : ennemis avancés vers
+ * la case (`advanced`) ou laissés à leur case. Les pertes par case sont partagées entre les sorties d'un même contexte (fiche 163). Exportée pour
+ * la mesure de la fiche 158 (les deux lectures).
  */
 export function exitLoss(env: BeamEnv, state: SimState, plan: Plan | null, cell: Cell, spared: readonly number[], advanced = true): number {
 	const read = readsOf(env)
 	const next = nextFrom(env, state, plan, cell, spared, advanced)
-	const key = exitKey(next, 1)
-	let exit = key === null ? undefined : read.memo.get(`${advanced ? "a" : "p"}${key}`)
+	const context = contextOf(next, 1)
+	const key = context === null ? null : `${advanced ? "a" : "p"}${cell.id}:${next.mp}:${context}`
+	let exit = key === null ? undefined : read.memo.get(key)
 	if (exit === undefined) {
-		exit = bestExitOf(env, next, 1)
-		if (key !== null) read.memo.set(`${advanced ? "a" : "p"}${key}`, exit)
+		let losses: Map<number, number> | undefined
+		if (context !== null) {
+			losses = read.losses.get(context)
+			if (losses === undefined) read.losses.set(context, losses = new Map())
+		}
+		exit = bestExitOf(env, next, 1, losses)
+		if (key !== null) read.memo.set(key, exit)
 		read.cells++
 	}
 	return exit.loss

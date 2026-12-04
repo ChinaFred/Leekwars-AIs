@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Coût du repli à deux candidats (163) : pertes des sorties partagées, case connue cherchée par anneaux ; repli du niveau 1 -24 %, 3e tour 62 → 68 % (v9 seul, banc).
 - 2026-12-04 — Fuite sans tir (162) : pénalisée seulement si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas ; 55375825 T3 et 55375828 T4 : abri (danger 0).
 - 2026-12-04 — Aides aux tours simulés (318) : soin, boost, protection d'allié notés aussi aux tours 2 et 3 ; casques sur soi des bulbes (v2) 12 % → 7,8 % ; ops des bulbes +12,6 %.
 - 2026-12-04 — Tickets « profil » et « repliques » de HQ appliqués et déployés sans relecture ; Kassbi : allyBoost indifferent, progress presse ; Alcoleek +6 répliques.
@@ -165,8 +166,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Livre : poids de survie (× pénalité d'un tour mortel) ; un tour mortel n'est jamais choisi s'il existe un autre plan, quels que soient les poids.
 - 2026-11-29 — Profil : l'IA se configure par des poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès) ; fin de l'agressivité du livre.
 - 2026-11-29 — Livre : soigner un poireau allié devient une option du plan, notée par le score (poids du soin), sans seuil ; fin de la règle d'urgence à 50 %.
-- 2026-11-29 — Équipe : Kassbi aussi soigne ses poireaux alliés (urgence avant son plan, sinon PT restants) ; un poireau laisse son propre soin au livre.
-- 2026-11-29 — Équipe : bulbes et subalterne soignent eux-mêmes ou un poireau allié (urgence ≤ 50 % de PV avant d'attaquer, sinon PT restants) ; avant : aucun soin.
+- 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (urgence ≤ 50 % de PV avant d'attaquer, sinon PT restants) ; avant : aucun soin.
 - 2026-11-29 — Équipe : le chef publie la cible de son plan ; le subalterne ne vise qu'elle quand il peut la toucher, les bulbes la suivent (avant : chacun pour soi).
 - 2026-11-29 — Invocation : `summon` reçoit l'IA du bulbe (`playBulbTurn`), sans quoi le moteur renvoie -1 (65 essais sur 65 avant) ; échec journalisé avec son code.
 - 2026-11-29 — Invocations : un bulbe armé à portée quand je perds des PV sans attribution redevient une cible (5 bulbes frappeurs sur 5 repérés, 3 faux suspects sur 51).

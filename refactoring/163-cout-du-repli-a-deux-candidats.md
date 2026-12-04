@@ -10,7 +10,7 @@ depend_de: [107, 158, 161]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 163 · Coût du repli à deux candidats : la lecture des sorties de la 158 ne mange plus les niveaux 2 et 3
 

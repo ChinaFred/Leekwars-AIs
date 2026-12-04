@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import type { Shield } from "./BookDamage.js"
@@ -385,23 +385,68 @@ export function followedFreedOf(
  * (Manhattan, la première à égalité) ; null sans case connue. Hypothèse simple : la menace dépend surtout de la distance aux
  * ennemis, pas de la case exacte. L'entrée est mémoïsée par case : danger et parts par ennemi se lisent sur la même. `known` et le
  * mémo sont indexés par `cell.id` ; les coordonnées d'une case inconnue sont lues une fois, celles des cases connues dans l'entrée.
+ * Recherche (fiche 163) : anneaux de distance croissante autour de la case dans un index des cases connues par coordonnées (leur rang dans
+ * `known`, bâti à la première case inconnue, refait si `known` a grandi) ; le premier anneau qui touche une case connue donne la plus proche,
+ * la première à égalité (plus petit rang). Aucune case connue n'est plus près que la distance de la case à la première case connue moins
+ * le rayon des cases connues autour d'elle : le premier anneau lu est là. Au-delà de `known.size` cases d'anneau lues, toutes les cases
+ * connues sont parcourues, comme avant. Même entrée ; les cases simulées au-delà de ma zone en lisaient toutes (lecture des sorties, 158).
  */
 export function nearestKnownOf(known: ReadonlyMap<number, KnownDanger>): (cell: Cell) => KnownDanger | null {
 	const memo = new Map<number, KnownDanger | null>()
+	let entries: KnownDanger[] = []
+	const ranks = new Map<number, number>()
+	let cx = 0
+	let cy = 0
+	let radius = 0
+	const index = (): void => {
+		entries = [...known.values()]
+		ranks.clear()
+		radius = 0
+		entries.forEach((entry, rank) => {
+			const x = entry.x
+			const y = entry.y
+			if (rank === 0) { cx = x; cy = y }
+			const at = x * 4096 + y
+			if (!ranks.has(at)) ranks.set(at, rank)
+			radius = Math.max(radius, Math.abs(x - cx) + Math.abs(y - cy))
+		})
+	}
+	// Plus petit rang entre `found` et celui de la case connue en (x, y).
+	const rankAt = (x: number, y: number, found: number): number => {
+		const rank = ranks.get(x * 4096 + y)
+		return rank !== undefined && rank < found ? rank : found
+	}
+	const nearestOf = (x: number, y: number): KnownDanger | null => {
+		const count = entries.length
+		let found = count
+		let read = 0
+		for (let d = Math.max(0, Math.abs(x - cx) + Math.abs(y - cy) - radius); read <= count; d++) {
+			if (d === 0) { found = rankAt(x, y, found); read++ }
+			for (let i = 0; i < d; i++) {
+				found = rankAt(x + i, y + d - i, found)
+				found = rankAt(x + d - i, y - i, found)
+				found = rankAt(x - i, y - d + i, found)
+				found = rankAt(x - d + i, y + i, found)
+			}
+			read += 4 * d
+			if (found < count) return entries[found]!
+		}
+		let best = Infinity
+		let nearest: KnownDanger | null = null
+		for (const entry of entries) {
+			const distance = Math.abs(entry.x - x) + Math.abs(entry.y - y)
+			if (distance < best) { best = distance; nearest = entry }
+		}
+		return nearest
+	}
 	return (cell) => {
 		const key = cell.id
 		const direct = known.get(key)
 		if (direct !== undefined) return direct
 		let nearest = memo.get(key)
 		if (nearest === undefined) {
-			const x = cell.x
-			const y = cell.y
-			let best = Infinity
-			nearest = null
-			for (const entry of known.values()) {
-				const distance = Math.abs(entry.x - x) + Math.abs(entry.y - y)
-				if (distance < best) { best = distance; nearest = entry }
-			}
+			if (entries.length !== known.size) index()
+			nearest = nearestOf(cell.x, cell.y)
 			memo.set(key, nearest)
 		}
 		return nearest
