@@ -1118,3 +1118,7 @@ _apres("319", id="320", slug="casque-reporte-de-tour-en-tour", couloir="FSC", pr
 	titre="Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour",
 	par="Oui : part de la version 9 ; seule fiche qui touche AllyGuard.", dep=["146", "150", "153", "317", "318"], etat="en cours (lancée sur la version 9)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Retour de 162, 163 et 320 (4 décembre)
+_fiche("162")["etat"] = "fait (intégrée, 49790e4 : voie (a) ; banc v9 2/37 tours changés, les deux visés (danger 151 et 104 -> 0), v3 1/326, v2 1/444)"
+_fiche("163")["etat"] = "fait (intégrée, 92f1372 : 0 tour changé à horizon égal ; repli du niveau 1 -24 %, 3e tour simulé 62 -> 68 % pour Kassbi seul, modélisé ; pas de garde)"
+_fiche("320")["etat"] = "fait (intégrée, 8532514 : séries de tours vides avant une protection 8 -> 4 ; reste : phases couvertes sans escompte, protections posées tôt à 1re phase 0, 17 des 21 tours fidèles changés)"

@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 9 déployée (`38834d2`, tag `leek-20261204-1714` : version 8 + 318, aides d'allié aux tours simulés) ; 162, 163 et 320 lancées sur la version 9 (question 44) ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
+Dernière mise à jour : 4 décembre 2026 : version 4 déployée (`4953b91`, tag `leek-20261204-1350` : version 3 + 158, 218, 159, 317 ; banc 14 tours changés sur 286, coût +0,5 %) ; version 6 déployée (`77462ca`, tag `leek-20261204-1443` : version 5 + 160, bulbes de soutien ennemis)  ; version 7 déployée (`077e903`, tag `leek-20261204-1557` : version 6 + 161, mêmes décisions, opérations -2,1 % au poireau et -9 % aux bulbes) ; version 9 déployée (`38834d2`, tag `leek-20261204-1714` : version 8 + 318, aides d'allié aux tours simulés) ; 162, 163 et 320 intégrées sur la version 9 (`8532514`, question 44), non déployées ; version 8 déployée (`a428f29`, tag `leek-20261204-1610` : tickets HQ #90 et #91, profil de Kassbi et répliques ; tickets « profil » et « répliques » désormais automatiques) ; version 5 déployée (`9a4b453`, tag `leek-20261204-1436` : version 4 + 319, niveaux de profil pour HQ, aucun comportement changé) ; 318 après la 161.
 
 ## Où on en est
 
@@ -169,6 +169,11 @@ il manquait 187 à 320 PV contre trois d'entre eux). Ticket #91 (`progress` pres
 - Répliques d'Alcoleek (#90) : récit dit dans l'ordre, lignes 25 à 30 jamais atteintes (176 lignes dites, aucune au-delà de la 24e).
 - HQ archive toutes les 2 h (comptes de l'administrateur) ; arrêt d'archive-leek.yml : décision de l'éleveur, après un chemin qui range les
   combats de HQ dans `LWGarden/Data/`.
+- **Retour des trois fiches** (intégrées, `8532514`) : 162 voie (a), banc v9 2 tours changés sur 37, les deux visés (danger 151 et 104 -> 0),
+  v3 1/326, v2 1/444 ; 163 exacte, 0 tour changé, repli du niveau 1 -24 % et 3e tour simulé 62 -> 68 % (Kassbi seul, modélisé), garde non posée
+  (question : en équipe, attendre les combats) ; 320 cause (a) confirmée (13 des 34 tours à puce prête), séries de tours vides 8 -> 4, mais
+  phases couvertes sans escompte (`TURN_WEIGHTS`, alors que l'invocation escompte les siennes, `BeamSummon.ts` l. 158) : protections posées tôt
+  à 1re phase 0 (17 des 21 tours fidèles changés au banc poireaux ; 55283243:1 perd une invocation).
 
 ## Analyse des combats de la version 3 (4 décembre, agent `stratege`)
 
