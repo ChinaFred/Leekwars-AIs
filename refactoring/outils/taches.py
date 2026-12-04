@@ -1132,3 +1132,4 @@ _apres("09", id="10", slug="combats-lus-depuis-hq", couloir="PREP", prio="P1", m
 	titre="Combats lus depuis HQ : copie temporaire non suivie, chemin réglable pour le banc et le résumé, combats des tests en fixtures",
 	par="Oui : ne touche pas src/ ; en même temps que la 321.", dep=["04", "05"], etat="en cours (lancée sur 1fd73a7, avec la 321)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("10")["etat"] = "fait (intégrée, c897804 + 22822e0 pagination : HqCopy.py, KASSBI_FIGHTS, 30 combats en fixtures ; banc identique archive/copie sur les 23 combats v9 ; l'archive Git reste le défaut)"
