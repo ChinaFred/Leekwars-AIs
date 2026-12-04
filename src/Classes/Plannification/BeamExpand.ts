@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 18
+// file version: 19
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -22,6 +22,7 @@ import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 import { otherCells } from "./BookZoneSum.js"
 import { releaseVariants } from "./BeamRelease.js"
+import { boostsOn } from "./BookSupportBulbs.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
 
@@ -49,7 +50,7 @@ const NO_READ: ClassRead = { combo: EMPTY_COMBO, net: 0, group: null, damage: 0,
  * Tour joué (fiche 139 : le niveau 1 coûtait jusqu'à 1,4 M d'opérations quand des invocations presque mortes devenaient des cibles, chaque
  * tir qui les achève et chaque suite construits en étape) : aussi noté sans étape, avec ce que lisent en plus `runBeam` et le journal.
  * Versés au puits quels qu'ils soient (`Pending.direct`) : les candidats sans dégâts (pénalité de fuite `penalizeFleeNoShot`, éclaireur
- * `scoutOf`) et ceux qui gagnent (rang de victoire de `betterPlayedStep`). `flee.lost` reçoit les dégâts du meilleur candidat non létal,
+ * `scoutOf`), sauf un tir sur un bulbe de soutien (fiche 160), et ceux qui gagnent (rang de victoire de `betterPlayedStep`). `flee.lost` reçoit les dégâts du meilleur candidat non létal,
  * construit ou non (plancher de la pénalité). Crédit de l'ordre de tir et collatéral (fiche 308) notés comme `stepOf`. Le candidat noté le
  * plus riche en dégâts (puis en score) est construit pour `unchosen` (`env.trace`). Une coupure construit et verse au puits les candidats
  * retenus de ce qui est lu : le tour 1 coupé choisit parmi eux comme parmi toutes les étapes lues.
@@ -82,7 +83,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const startNearest = nearestAlive(state.enemies, state.cell)!
 	// Progrès de chaque case : pas de marche gagnés vers les zones de l'état, pesés par leur valeur (`walkOf`, `progressOf`).
 	const walk = walkOf(env, state, k)
-	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
+	const shieldOf = (enemy: SimEnemy, gone?: number): Shield => targetOf(env, state, enemy, k, gone)
 	const prepared = prepareVariants(env, state, k, variants, alive, startNearest, mask, shieldOf)
 	// Fiche 152 : réduction d'effets du tour joué, une variante par ennemi qui porte de quoi réduire (`BeamRelease.ts`), lue aux cases sans saut
 	// dans sa propre boucle (sans elle, la boucle des candidats ne paie rien de plus), avec une place de plus au faisceau (`keep`).
@@ -171,6 +172,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	// Items qui entravent leur cible (fiche 143, `BookItem.shackles`) : le danger de la phase adverse dépend du combo, noté par son étape (`stepOf`).
 	const binding = book.shackling
 	const binds = (combo: Combo): boolean => castsAny(combo, binding)
+	// Bulbes de soutien dont la mort entrave un porteur boosté (fiche 160, `deathMarksOf`) : tir sur eux noté par son étape, comme une entrave.
+	const boosting = alive.map((enemy) => boostsOn(env, enemy))
+	const lag = alive.map((enemy) => enemy.support === true ? 1e6 : 0)
 	// Somme de zone (fiche 145, `BookZoneSum.ts`) : autres ennemis vivants de chaque cible (cases, pour `BookAim`), items de zone prêts dont la zone
 	// visée sur elle touche un autre ennemi (`touching`), et, par case, items d'éclaboussure dont la case visée en touche un (`splashTouch`) ou
 	// qui visent une case qui en touche un (`spreading`, lus en combo de rechange). Un combo qui en lance un est noté par son étape (`stepOf`).
@@ -355,11 +359,11 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 			budget.tick(1)
 			const cell = entry.cell
 			// Distance à chaque ennemi vivant (les suites les lisent) ; le plus proche (ennemi du candidat sans tir, recul) est le premier à
-			// égalité, comme `nearestAlive`.
+			// égalité, un bulbe de soutien après les autres, comme `nearestAlive`.
 			let closest = 0
 			for (let e = 0; e < alive.length; e++) {
 				distances[e] = Math.abs(alive[e]!.cell.x - cell.x) + Math.abs(alive[e]!.cell.y - cell.y)
-				if (distances[e]! < distances[closest]!) closest = e
+				if (distances[e]! + lag[e]! < distances[closest]! + lag[closest]!) closest = e
 			}
 			const nearest = distances[closest]!
 			// Variantes de la case : celles sans saut, ou celles de son saut (fiche 144, `ZoneCell.leap`).
@@ -425,10 +429,10 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view!, group.name)
 						sink.push(step)
 						if (group.stay === null || betterStep(step, group.stay) < 0) group.stay = step
-					} else if (played && (read.won || read.damage === 0)) {
+					} else if (played && (read.won || (read.damage === 0 && alive[enemyIdx]!.support !== true))) {
 						noteDirect(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
-					} else if (wounds || (binding !== 0 && shot && binds(read.combo)) || (shot && spreads(read.combo, enemyIdx))) {
+					} else if (wounds || (binding !== 0 && shot && binds(read.combo)) || (shot && (spreads(read.combo, enemyIdx) || boosting[enemyIdx]!))) {
 						noteBuilt(stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name),
 							read, group, entry, enemyIdx, nearest, progress, danger)
 					} else {
@@ -608,7 +612,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 							continue
 						}
 						const harmed = (sparing && (harms(followRead.combo, enemyIdx) || harms(follow.combo, other))) || (binding !== 0 && (binds(followRead.combo) || binds(follow.combo))) ||
-							spreads(followRead.combo, enemyIdx) || spreads(follow.combo, other)
+							spreads(followRead.combo, enemyIdx) || spreads(follow.combo, other) || boosting[enemyIdx]! || boosting[other]!
 						if (harmed || (played && (followRead.won || followRead.damage === 0))) {
 							const step = stepOf(env, planOf(entry, enemyIdx, pv, followRead.combo, followRead.net, undefined, follow), view ??= viewOf(cell, danger, nearest, progress),
 								followGroup.name)

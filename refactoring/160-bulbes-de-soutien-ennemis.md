@@ -10,7 +10,7 @@ depend_de: [118, 149, 152, 157, 158, 159, 218]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 160 · Bulbes de soutien ennemis : un bulbe qui a lancé un effet sur un ennemi de l'état devient une cible, et sa mort retire ce qu'il a lancé
 

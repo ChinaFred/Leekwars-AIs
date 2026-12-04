@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { reachesTarget } from "../Context/ItemReach.js"
 import { featureStacks } from "../Context/ShotPlan.js"
 import { castValueOf, debuffKeepOf, isShackleType, scaleFactorOf, statEffectOf } from "../Context/StatEffects.js"
@@ -7,6 +7,7 @@ import type { Buff } from "./BookCatalog.js"
 import type { BookItem } from "./BookItem.js"
 import { criticalChanceOf } from "./BookDamage.js"
 import { type BeamEnv, HIT_LOSS_FRACTION, type Plan, type ShackleMark, type SimEnemy } from "./BeamTypes.js"
+import { deathMarksOf } from "./BookSupportBulbs.js"
 
 /**
  * Mes entraves sur l'ennemi simulé (fiche 143) : celles que les lancers d'un combo posent sur leur cible (`BookItem.shackles`) et celles qu'il
@@ -144,7 +145,8 @@ const phases = new WeakMap<readonly SimEnemy[], Map<string, readonly SimEnemy[]>
 /**
  * Ennemis de l'état de `p` pendant la phase adverse qui suit son tour : la cible de son combo (et celle de sa suite) porte les entraves que ses
  * lancers posent (`phaseMarksOf`, magie de base et agilité du tour) ; celle d'une réduction d'effets (fiche 152, `Variant.release`), ses
- * boosts réduits, en entraves (`ReleaseCast.marks`). Null si le plan n'en pose aucune : les ennemis de l'état valent tels quels.
+ * boosts réduits, en entraves (`ReleaseCast.marks`) ; le porteur des boosts d'un bulbe de soutien que le plan tue (fiche 160, `deathMarksOf`), ces
+ * boosts. Null si le plan n'en pose aucune : les ennemis de l'état valent tels quels.
  * Mémoïsé par (ennemis de l'état, entraves posées) : les lectures du danger de la phase (`BookPlanner`, une entrée par tableau d'ennemis et case)
  * sont partagées par les étapes qui posent les mêmes.
  */
@@ -152,12 +154,13 @@ export function phaseEnemiesOf(env: BeamEnv, p: Plan): readonly SimEnemy[] | nul
 	const book = env.catalog.book
 	const release = p.variant.release
 	const reducedFoe = release?.marks === undefined ? undefined : p.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)
-	if (reducedFoe === undefined && (book.shackling === 0 || p.target === null)) return null
+	const deaths = p.target === null ? null : deathMarksOf(env, p)
+	if (reducedFoe === undefined && deaths === null && (book.shackling === 0 || p.target === null)) return null
 	const follow = p.follow
 	const shackles = (casts: readonly number[]): boolean => casts.some((index) => (book.shackling & (1 << index)) !== 0)
 	const onTarget = p.target !== null && shackles(p.combo.items)
 	const onFollow = follow !== undefined && shackles(follow.combo.items)
-	if (!onTarget && !onFollow && reducedFoe === undefined) return null
+	if (!onTarget && !onFollow && reducedFoe === undefined && deaths === null) return null
 	let agility = env.catalog.base.agility
 	for (const buff of p.state.buffs) if (buff.stat === "agility") agility += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "agility") agility += buff.value
@@ -168,6 +171,12 @@ export function phaseEnemiesOf(env: BeamEnv, p: Plan): readonly SimEnemy[] | nul
 	const marks = new Map<SimEnemy, readonly ShackleMark[] | undefined>()
 	const carried = (enemy: SimEnemy): SimEnemy => marks.has(enemy) ? { ...enemy, shackled: marks.get(enemy) } : enemy
 	if (reducedFoe !== undefined) marks.set(reducedFoe, [...(reducedFoe.shackled ?? []), ...release!.marks!])
+	if (deaths !== null) {
+		for (const enemy of enemies) {
+			const list = deaths.get(enemy.enemy.id)
+			if (list !== undefined && enemy.life > 0) marks.set(enemy, [...(marks.get(enemy) ?? enemy.shackled ?? []), ...list])
+		}
+	}
 	if (onTarget) marks.set(p.target!, phaseMarksOf(carried(p.target!), itemsOf(p.target!), p.combo.items, magic, critical))
 	if (onFollow) {
 		const target = follow!.target

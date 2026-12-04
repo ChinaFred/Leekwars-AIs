@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 24
+// file version: 25
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
@@ -19,6 +19,7 @@ import type { ZoneSum } from "./BookZoneSum.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { ReleaseCast, ReleaseFacts, Released } from "./BeamRelease.js"
 import type { FightEnd } from "./BeamEnd.js"
+import type { SupportBulb } from "./BookSupportBulbs.js"
 
 /** Types et constantes du faisceau (`runBeam`, `BookBeam.ts`) : état simulé, environnement, étapes, nœuds, candidats d'un tour. */
 
@@ -38,12 +39,10 @@ export const REFINE_KEEP = 12
  */
 export const HIT_LOSS_FRACTION = 0.8
 /**
- * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que
- * si le reste le couvre (`remaining ops < node cost`). Chaque parent suivant est gardé par le coût mesuré du plus cher déjà développé
- * dans ce niveau (garde par parent, `runBeam`). 0,55 → 1,0 avec cette garde : rapport niveau 3 / niveau 2 par nœud mesuré sur Kassbi
- * (51a215f à c7da0ca) de médiane 0,91, 9e décile 1,41, maximum 3,37. À 0,55 la marge fixait d'avance le nombre de parents, et un
- * niveau plus cher était coupé puis jeté (combat 55085491 tour 1 : 1,64 M ops perdues ; 5 nœuds ouverts à 0,55 comme à 1,0). Jamais
- * au-delà du plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95) bornent toujours la recherche.
+ * Coût attendu du PREMIER parent d'un niveau, en multiple du coût mesuré d'un nœud du niveau précédent : le niveau n'est ouvert que si le
+ * reste le couvre ; chaque parent suivant, par le coût mesuré du plus cher déjà développé (`runBeam`). 0,55 → 1,0 : rapport niveau 3 / niveau 2
+ * par nœud sur Kassbi (51a215f à c7da0ca), médiane 0,91, 9e décile 1,41, maximum 3,37 ; à 0,55, un niveau plus cher était coupé puis jeté
+ * (combat 55085491 tour 1 : 1,64 M ops perdues). Plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95).
  */
 export const NODE_COST_MARGIN = 1.0
 /**
@@ -55,9 +54,8 @@ export const IDLE_BOOST_SHOT_WEIGHT = 0.75
 /**
  * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (s'éloigne à vol d'oiseau de l'ennemi visé,
  * `TurnStep.retreat`) et ne lance ni soin ou bouclier, ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure
- * étape NON létale du même tour qui tire (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419,
- * tour 8 : recul de 5 cases + protein (0 dégât) retenu à 158,4 contre un tir non létal de 93,9 dégâts écarté à 77,2 (danger
- * exposé 0,5 × 185,76). Valeur non calibrée.
+ * étape NON létale du même tour qui tire (`penalizeFleeNoShot`) ; un reste de bouclier déjà actif n'exempte pas. Combat 55028419
+ * tour 8 : recul + protein retenu à 158,4 contre un tir de 93,9 dégâts à 77,2. Valeur non calibrée.
  */
 export const FLEE_NO_SHOT_WEIGHT = 1.0
 
@@ -104,6 +102,8 @@ export interface SimEnemy {
 	readonly ready?: readonly number[]
 	/** Réduction d'effets que je lui ai lancée (fiche 152, `BeamRelease.ts`) : ses boucliers lus valent moins tant qu'ils durent (`targetOf`). */
 	readonly released?: Released
+	/** Bulbe de soutien ennemi (fiche 160, `BookSupportBulbs.ts`) : mes coups ne valent que les PV retirés (`blowOf`), sa mort retire ses effets. */
+	readonly support?: true
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -356,9 +356,11 @@ export interface BeamEnv {
 	/**
 	 * Boucliers de l'ennemi `enemy` à mon tour simulé `k` (fiche 118, `BookEnemyModel.shieldAt` : effets lus qui tombent, puces de bouclier
 	 * relancées dès qu'elles sont prêtes ; k = 0 : la valeur lue au tour réel), lus par mes tables (`targetOf`) et par celles de mes bulbes
-	 * du terrain à ce tour (`sceneOf`). Absente : la valeur lue sur l'entité, à tous les tours.
+	 * du terrain à ce tour (`sceneOf`). `gone` : lanceurs morts dans l'état (fiche 160). Absente : la valeur lue sur l'entité, à tous les tours.
 	 */
-	shieldAt?(enemy: Entity, k: number, released?: Released): Shield
+	shieldAt?(enemy: Entity, k: number, released?: Released, gone?: readonly number[]): Shield
+	/** Bulbes de soutien ennemis de l'état, par identifiant (fiche 160, `BookSupportBulbs.ts`). Absent : aucun. */
+	readonly supports?: ReadonlyMap<number, SupportBulb>
 	/** Mes réductions d'effets et ce qu'elles trouvent sur chaque ennemi (fiche 152, `BeamRelease.ts`). Absent : aucune à lancer. */
 	readonly release?: ReleaseFacts
 	/**
@@ -368,7 +370,7 @@ export interface BeamEnv {
 	readonly heals?: ReadonlyMap<number, EnemyHeal>
 	/**
 	 * Bulbes ennemis vivants qui soignent leur invocateur (`BookOptions.ownerHealOf`, fiche 142), par invocateur : identifiant et soin par tour. À
-	 * une phase adverse simulée où tous deux vivent (un bulbe hors de l'état n'est jamais tué) et où l'invocateur est encore blessé après son propre
+	 * une phase adverse simulée où tous deux vivent (hors de l'état, il n'est jamais tué) et où l'invocateur est encore blessé après son propre
 	 * soin, il le reçoit au lieu du soin du bulbe sur lui-même (`nextState`). Absent : aucun.
 	 */
 	readonly nurses?: ReadonlyMap<number, ReadonlyArray<{ readonly id: number; readonly heal: number }>>
@@ -432,8 +434,7 @@ export interface BeamEnv {
 	readonly order?: { readonly kind: OrderKind; readonly target: number; readonly zone?: { readonly ally: AllyTarget; readonly chip: Chip } }
 	/**
 	 * Invocateur connu de chaque ennemi de l'état (identifiant → identifiant, `Entity.summoner`) : le moteur tue les invocations d'une
-	 * entité qui meurt (`Entity.die`, « Kill summons »), donc avec elle au faisceau (`StateFacts.summons`). Absent, ou ennemi sans entrée
-	 * (invocateur inconnu) : l'ennemi ne meurt qu'à ses propres PV.
+	 * entité qui meurt (`Entity.die`), le faisceau aussi (`StateFacts.summons`). Sans entrée : l'ennemi ne meurt qu'à ses propres PV.
 	 */
 	readonly summoners?: ReadonlyMap<number, number>
 	/** Retraite après tir permise (`allowHiding`). */

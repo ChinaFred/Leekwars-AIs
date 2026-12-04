@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Bulbes de soutien (160) : au livre, un bulbe ennemi qui a posé bouclier ou boost sur un ennemi est une cible ; sa mort retire ses effets et son soin, sans crédit de dégâts.
 - 2026-12-04 — Sortie du chef (317) : la case finale d'un bulbe paie la sortie qu'elle ferme à son chef, au prix d'un allié protégé ; J9-v2 rejoué : cases qui ferment 78 → 10, casques 856 → 855.
 - 2026-12-04 — Carte coupée (159) : le livre joue, case non lue au plus fort danger lu de l'anneau (21 refus de J9 à v3 : 0 plan B) ; `[Book] fight end` essentielle aux 3 derniers tours.
 - 2026-12-04 — Vol de vie ennemi (218) : à sa phase simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin de ses critiques ; a priori du soin 0,6 → 0,55.
@@ -150,10 +151,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Poireautecteur soigneur : soin perso et allié pesés 2 (avant 0,5 comme Kassbi), le reste inchangé ; effet seul quand il planifie lui-même.
 - 2026-11-29 — Livre : invoquer un bulbe est une action du plan, jugée par le score ; le bulbe simulé joue son livre (protéine, bandage, caillou) ; fin de l'invocation de fin de tour.
 - 2026-11-29 — Équipe : IA `Poireautecteur_Book.ts` (3e poireau, joue comme le subalterne) ; récit de fin de tour propre à chaque profil (`LeekProfile.lifeStory`), le sien : mangeaille et fête.
-- 2026-11-29 — Équipe : canal limité à `Network` et `Message.Type.CUSTOM` ; Livre : booster un poireau allié devient une option du plan (`allyBoost` : Kassbi 0,5, bulbes 1).
+- 2026-11-29 — Équipe : messages par `Network`, `Message.Type.CUSTOM` (avant, canal introuvable : ni ordre ni plan) ; Livre : booster un allié est une option (`allyBoost` : Kassbi 0,5, bulbes 1).
 - 2026-11-29 — Journal : messages d'équipe reçus par un suiveur ou un bulbe (ou ordre et plan lus sur le tableau) affichés en vert foncé, contexte `team_message` (`showTeamMessages`).
 - 2026-11-29 — Opérations : recherche jusqu'à 95 % du tour (avant 80 %, livre 75 % / 70 % en duel) ; réserve d'exécution 1 % + 2 segments (avant 3 %).
-- 2026-11-29 — Messages d'équipe par `Network` (doc officielle) ; avant, canal introuvable à chaque tour (« no message channel ») : le subalterne ne recevait ni ordre ni plan.
 - 2026-11-29 — Plans d'alliés : plafond propre à 95 % des ops (avant : carte coupée à 60 % dès le 2e allié) et PT/PM `maxTP`/`maxMP` (avant : plan à 0 PT après invocation).
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).

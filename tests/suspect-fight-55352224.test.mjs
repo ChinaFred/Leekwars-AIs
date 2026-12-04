@@ -50,5 +50,10 @@ test("fight 55352224, turn 24: the magnum WaffleWrath holds explains the 248 HP 
 	assert.match(lines.find((line) => line.startsWith("[Book] chosen")) ?? assert.fail("the book chooses a plan"), /^\[Book\] chosen: \[/)
 	const shots = lines.filter((line) => /^\[Tactical\] phase before action \{"phase":"(weapon shot|offensive chip)"/.test(line))
 		.map((line) => JSON.parse(line.slice(line.indexOf("{"))).details.target)
-	assert.ok(shots.length > 0 && shots.every((target) => target === 1), `the plan strikes WaffleWrath #1 (avant : le bulbe #3) : ${shots}`)
+	// Fiche 160 : le bulbe #3 a posé un bouclier sur WaffleWrath, il entre dans l'état du livre comme bulbe de soutien (`[Book] enemy bulbs`) et
+	// le score peut le viser (avant la 160 : toutes les frappes sur #1). Intention gardée : le livre frappe ses propres cibles, pas le plan B.
+	const support = (lines.find((line) => line.startsWith("[Book] enemy bulbs: support")) ?? "").split("; not targeted")[0]
+	const kept = [...support.matchAll(/#(\d+) \(death/g)].map((match) => Number(match[1]))
+	assert.ok(shots.length > 0 && shots.every((target) => target === 1 || kept.includes(target)),
+		`the plan strikes WaffleWrath #1 or a support bulb ${kept} (avant la 157 : plan B sur le bulbe #3) : ${shots}`)
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 107
+// file version: 108
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -12,6 +12,7 @@ import { NO_DEAD, eatenOf } from "./BeamFacts.js"
 import { bulbContactOf, contactOf, nearestIdx, pebblesOf } from "./BeamSummon.js"
 import { betterPlayedStep, betterStep, scoutOf, selectNodes, selectTop } from "./BeamRank.js"
 import { releaseGroupOf } from "./BeamRelease.js"
+import { supportGroupOf } from "./BookSupportBulbs.js"
 import { expandTurn } from "./BeamExpand.js"
 import { NO_DELTA, nextState, stepReader } from "./BeamNext.js"
 import { keptFor, keptScore } from "./BeamKeep.js"
@@ -43,7 +44,8 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
 
 /**
  * Tour 1 : retranche `FLEE_NO_SHOT_WEIGHT` × (dégâts de la meilleure étape non létale qui tire) du score de chaque étape sans
- * dégâts, en recul (`retreat`), qui ne lance ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
+ * dégâts, en recul (`retreat`), qui ne tue rien (fiche 160 : la mort d'un bulbe de soutien, sans dégâts crédités, est une action) et ne lance
+ * ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
  * juge l'action lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée :
  * rien n'est changé. `floor` : dégâts du meilleur candidat non létal que le puits ne garde pas en étape (fiche 139, `expandTurn`).
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
@@ -55,7 +57,7 @@ export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
 	if (penalty <= 0) return
 	for (let i = 0; i < sink.length; i++) {
 		const step = sink[i]!
-		if (step.outcome.damage === 0 && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
+		if (step.outcome.damage === 0 && !step.outcome.kills && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {
 			sink[i] = { ...step, score: step.score - penalty, fleePenalty: penalty }
 		}
 	}
@@ -99,7 +101,8 @@ function childOf(env: BeamEnv, node: BeamNode, step: TurnStep, k: number, later:
 function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const summon = env.summon
 	if (summon === null || summon.slots <= 0) return []
-	const lives = root.enemies.map((enemy) => enemy.life)
+	// Bulbe de soutien ennemi (fiche 160) : jamais visé par mes bulbes, hors de leurs valeurs.
+	const lives = root.enemies.map((enemy) => enemy.support === true ? 0 : enemy.life)
 	let enemyLife = 0
 	for (const life of lives) if (life > 0) enemyLife += life
 	const force = env.catalog.base.strength
@@ -176,6 +179,11 @@ function proteinGain(env: BeamEnv, state: SimState, step: TurnStep, gain: number
 	const target = step.follow !== null && step.plan.follow !== undefined ? step.follow.target : step.target
 	const credited = (damage: number): number => damage - eatenOf(target, damage)
 	return Math.max(0, credited(read({ strength: gain, agility: 0, tp: 0 }).damage) - credited(read(NO_DELTA).damage))
+}
+
+/** Groupe de diversité d'une étape du tour joué : réductions d'effets (fiche 152), puis bulbes de soutien (fiche 160), un groupe chacun. */
+function playedGroupOf(step: TurnStep): string {
+	return step.plan.variant.release === undefined ? supportGroupOf(step) : releaseGroupOf(step)
 }
 
 /**
@@ -259,7 +267,8 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 		let chosen: TurnStep[] | null = null
 		const flee = { lost: 0 }
 		// Places du niveau : une de plus au tour 1 s'il lit une réduction d'effets (fiche 152, `expandTurn`), dont toutes les variantes ne forment
-		// qu'un groupe de diversité (`releaseGroupOf`) : elle ne chasse pas l'étape qu'il gardait sans elle.
+		// qu'un groupe de diversité (`releaseGroupOf`) : elle ne chasse pas l'étape qu'il gardait sans elle. De même à chaque niveau, les étapes
+		// qui visent d'abord un bulbe de soutien (fiche 160, `supportGroupOf`).
 		let places = width
 		try {
 			later ??= laterSummonValues(env, root)
@@ -273,7 +282,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 					if (expandTurn(env, node.state, k, sink, width, flee)) places = width + 1
 					if (k === 1 && node === scout) for (const step of sink) if (step.outcome.damage > (scoutShot?.outcome.damage ?? 0)) scoutShot = step
 					if (k === 0) { if (!ending) penalizeFleeNoShot(sink, flee.lost); penalized = true }
-					const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, releaseGroupOf) : selectTop(sink, width, betterStep)
+					const kept = k === 0 ? selectTop(sink, places, betterPlayedStep, playedGroupOf) : selectTop(sink, width, betterStep, supportGroupOf)
 					if (k === 0) chosen = kept
 					// Tour simulé 2 après un tour joué qui presse un ennemi : chaque étape notée aussi dans le monde où il garde sa distance (fiche 217).
 					for (const step of keptFor(env, node, kept, k)) next.push(childOf(env, node, step, k, later))
@@ -299,7 +308,7 @@ export function runBeam(env: BeamEnv, root: SimState, width = BEAM_WIDTH, depth 
 			if (k === 0) {
 				if (!penalized && !ending) penalizeFleeNoShot(sink, flee.lost)
 				next.length = 0
-				for (const step of chosen ?? selectTop(sink, places, betterPlayedStep, releaseGroupOf)) {
+				for (const step of chosen ?? selectTop(sink, places, betterPlayedStep, playedGroupOf)) {
 					next.push({ state: root, score: (TURN_WEIGHTS[0] ?? 1) * step.score, steps: [step], key: step.key, group: step.group })
 				}
 			}

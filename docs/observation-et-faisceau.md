@@ -116,9 +116,10 @@ d'explorer toutes les possibilités. Code : `BookPlanner.ts` (préparation ; ent
 
 - **Avant le livre** : rien, tours passifs compris (approche passive retirée, fiche 307) ; le compteur de passivité ne sert qu'au repli gelé. Le livre ne joue que s'il y a un ennemi vivant, que les cases et la carte de danger sont complètes et à jour, et qu'il reste assez
   d'opérations ; sinon il rend la main (`planAct`).
-- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et invocations ennemies »). Ligne `[Book] summons not targeted`.
+- **Cibles** (`livingTargets`, `Targets.ts`, même règle pour le livre, le plan conjoint et le plan B) : une invocation ennemie à qui aucun dégât sur moi n'a été attribué et qui n'est pas suspecte n'est pas une cible tant qu'un ennemi non invoqué vit (« Cibles et invocations ennemies »), sauf au livre un **bulbe de soutien** (160,
+  `BookSupportBulbs.ts`) : d'invocateur poireau cible, il a lancé sur une cible un bouclier ou un boost de force, magie, PT ou PM encore actif. Sa mort simulée ôte ses effets à leurs porteurs : boucliers lus et relances (`shieldAt`, `goneOf`, dès la suite du tour qui le tue), boosts en entraves (`deathMarksOf`, voie 152 à 100 %), soin (142). Mes coups : PV retirés sans crédit (`blowOf`).
   **Plafond du livre** (fiche 157, `BookTargetCap.ts`) : au-delà de `TACTICAL_LIMITS.enemies` = 4 cibles, le livre garde les poireaux et leurs invocations les plus dangereuses sur ma case (part de `breakdownAt`) ; les autres invocations d'un poireau cible restent sources de danger et obstacles, jamais visées (elles meurent avec lui : la victoire de l'état reste juste).
-  Ligne `[Book] targets beyond 4: kept <nom> #id, …; danger sources only: <nom> #id <part>, …` (`PLANNING`) ; coupure `enemies bound` seulement si les cibles non écartables (poireaux, invocations d'invocateur inconnu ou hors des cibles) dépassent 4.
+  Ligne `[Book] targets beyond 4: kept <nom> #id, …; danger sources only: <nom> #id <part>, …` (`PLANNING`) ; coupure `enemies bound` seulement si les cibles non écartables (poireaux, invocations d'invocateur inconnu ou hors des cibles) dépassent 4. Un bulbe de soutien est toujours écartable.
 - **Amis sous mes coups de zone** (fiche 128, `BeamEnv.friends`) : si un item de zone du livre peut toucher mon camp, les alliés vivants (poireaux et
   bulbes, jamais moi) à leur case et boucliers du tour réel, et le prix d'un de leurs PV (chaque bulbe lu une fois par recherche, fiche 315). Ligne `[Book] friends in my zone shots: #<id> <prix>/HP`.
 - **Alliés à soutenir** (équipe) : les poireaux alliés vivants (jamais un bulbe, jamais moi ; `BookOptions.allies`, `BeamEnv.allies`),
@@ -200,7 +201,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    comme le tir, et la valeur relue remplace l'ancienne dans le score du nœud (`BeamNode.summoned`, fiche 124) ; son caillou, net des boucliers de sa cible à
    chacun de ses tours (fiche 133), retire d'abord ses PV regagnés. Avec d'autres bulbes vivants, son soin et sa protéine valent ce qu'ils laissent.
 5. **Sélection** : on garde les 5 meilleurs candidats de clés distinctes, en prenant d'abord le meilleur de chaque groupe d'actions,
-   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé ; les réductions d'effets (152, `releaseGroupOf`) n'en forment qu'un et le tour joué qui en lit garde 6 étapes (`expandTurn` le dit à `runBeam`). Au tour joué, un de plus : l'**éclaireur d'approche**
+   pour qu'un plan qui investit (un boost) ne soit pas éliminé avant d'avoir payé ; les réductions d'effets (152, `releaseGroupOf`) n'en forment qu'un et le tour joué qui en lit garde 6 étapes (`expandTurn` le dit à `runBeam`) ; à tout niveau, les étapes sur un bulbe de soutien aussi (160, `supportGroupOf`). Au tour joué, un de plus : l'**éclaireur d'approche**
    (`scoutOf`), l'étape sans tir, non mortelle, sans boost, soin, bouclier, invocation ni soutien d'allié, de plus grand progrès en marche
    (à progrès égal, moindre danger), si ce progrès est positif et si elle n'est pas déjà gardée. Sans tir, les étapes sans tir d'une variante
    forment un seul groupe : une approche qui paie le danger au tour 1 n'était jamais développée. Ses tours 2 et 3 la jugent ; sans niveau 2
@@ -208,8 +209,7 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    nœud en plus, développé après l'éclaireur (`carryExits`), même groupe de diversité, retiré sans niveau 2. Au **tour joué** seulement (`betterPlayedStep`), un
    rang passe avant le score : l'étape qui **gagne le combat** (`winsFight` : `outcome.won`, marge de 10 %, sans mourir de mes tirs ; le combat
    s'arrête dès qu'une seule équipe vit). Les tours simulés gardent l'ordre du score (`betterStep` : score, moindre danger, moins de PT, de PM). Entre deux étapes gagnantes
-   (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus
-   grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
+   (`betterWin`) : le **jet minimal** qui tue (`TurnStep.certain`, `BookItem.lows`), puis le moindre danger de la case finale, la plus grande marge moyenne, le moins de PM, puis le score (« Score et poids »).
 
 ### Passage au tour simulé suivant
 
@@ -279,7 +279,7 @@ Lignes de journal (contexte `planning`, sauf mention) :
 
 - `[Book] profile <poids>: depth N, <n> plans, <n> work units, <n> tables[, cut: <cause>][, skipped <niveau>: <raison>][, duel +…]` : profondeur atteinte et raison d'un arrêt.
 - `[Book] fight end: turn <t>/<max>, <n> simulated turn(s), played before me: <nom> #id, …|none; last turn win chance <p>` (156) : seulement si l'horizon atteint le dernier tour, essentielle hors tour d'un bulbe (159) ; p : chance de victoire de l'étape du dernier tour de l'enchaînement retenu (`not reached` : coupé avant).
-- `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon.
+- `[Book] enemy shields by turn: <nom> #id <absolu>/<relatif> > …` (fiche 118) : bouclier de chaque ennemi protégé (ou muni d'une puce de bouclier) à chaque tour de la recherche (`shieldAt`), à comparer aux tours suivants du journal ; absente sinon. `[Book] enemy bulbs: support <nom> #id (death: <porteur> #id shield <a>/<r> <boost>, heal <h>), …; not targeted <nom> #id, …` (160).
 - `[Book] enemy heal per simulated turn: <nom> #id <soin> > <soin> > <soin>[+v<vitalité>] x<part> (<n> phases)` (149) : paquet de chaque phase s'il y est blessé, × part apprise sur n phases, avant plafond ; absente sans soigneur. `[Book] enemy bulbs heal their summoner: <nom> #id > #<invocateur> <soin>` (fiche 142) : soin par tour d'un bulbe ennemi sur son poireau.
 - `[Book] enemy life steal: <nom> #id wisdom <s> rate <f>[ crit <soin> x <chance>]: <PV> > <PV>` (218) : PV que chaque ennemi qui vole regagne par ses coups à chaque phase simulée de l'enchaînement retenu, avant plafond (sagesse, fraction de perte, soin et chance d'un critique) ; `none` : aucun ennemi de l'état ne vole ; absente sans vol lu.
 - `[Book] support walk: <nom> #id missing N, …` (126, 130) : alliés blessés à soigner ; `[Book] walk zones: fire>#1 112.9 at 5, fire>#5 13.5 at 0, heal:bandage>#0 102.0 at 13, healed:bandage<#1 24.0 at 6` (137, 140, 314) : zones de la marche du tour joué (`fire>#id` : tir sur cet ennemi ; `healed` : soin reçu d'un soigneur), valeur et pas de ma case (`no route`) ; une seule zone : aucune ligne.

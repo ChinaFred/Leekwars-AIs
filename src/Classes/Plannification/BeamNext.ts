@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import { type Buff, cooldownAfterCast } from "./BookCatalog.js"
 import { type BookItem, selfGain, selfGainOf } from "./BookItem.js"
 import { type BookQuery, type Combo, shapeOf } from "./CombatBook.js"
@@ -15,6 +15,7 @@ import { type BulbsRound, bulbsRound } from "./BeamSummon.js"
 import { allyHealAfter } from "./BeamAllyHeal.js"
 import { phaseSteals } from "./BeamSteal.js"
 import { debuffAt, enemyShacklesOn, phaseEnemiesOf, shackledAfter, weakeningOf } from "./BeamShackle.js"
+import { carries } from "./BookSupportBulbs.js"
 import { ANTIDOTE_CAST_CHANCE } from "../Context/StatEffects.js"
 import { phaseHealOf } from "../Context/HealModel.js"
 
@@ -280,14 +281,15 @@ export function nextState(env: BeamEnv, state: SimState, step: TurnStep): { stat
 		const cleanse = (env.cleansers?.get(enemy.enemy.id) ?? Number.POSITIVE_INFINITY) <= step.plan.k + 1 ? ANTIDOTE_CAST_CHANCE : undefined
 		const released = release !== undefined && enemy.enemy.id === release.enemyId ? release.released : enemy.released
 		if (life === hurt && enemy.regained === undefined && exposed === undefined && shackled === undefined && cleanse === undefined && maxLife === undefined &&
-			ready === undefined && released === undefined) {
+			ready === undefined && released === undefined && enemy.support === undefined) {
 			return poisoned === undefined ? { enemy: enemy.enemy, life, cell } : { enemy: enemy.enemy, life, cell, poisoned }
 		}
 		const regained = regainedPart(enemy, hurt) + life - hurt
 		return {
 			enemy: enemy.enemy, life, cell, ...(regained > 0 ? { regained } : {}), ...(poisoned === undefined ? {} : { poisoned }),
 			...(exposed === undefined ? {} : { exposed }), ...(shackled === undefined ? {} : { shackled }), ...(cleanse === undefined ? {} : { cleanse }),
-			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready }), ...(released === undefined ? {} : { released })
+			...(maxLife === undefined ? {} : { maxLife }), ...(ready === undefined ? {} : { ready }), ...(released === undefined ? {} : { released }),
+			...(enemy.support === undefined ? {} : { support: true })
 		}
 	})
 	let held = state.held
@@ -386,7 +388,8 @@ export function stepReader(env: BeamEnv, state: SimState, step: TurnStep): ((del
 	// PT du combo lu : ceux de la variante moins les autres actions, moins le combo qui achève la cible avant une suite.
 	const tp = variant.tp - spent - (followed ? step.combo.tp : 0)
 	const target = followed ? follow.target : step.target
-	const shield = targetOf(env, state, target, step.plan.k)
+	// Suite après un bulbe de soutien achevé (fiche 160) : sans ses effets, comme la lecture de la suite (`BeamFollow`).
+	const shield = targetOf(env, state, target, step.plan.k, followed && carries(env, step.target, target) ? step.target.enemy.id : undefined)
 	const wisdom = wisdomOf(env, state, variant)
 	// Bonus de force que les tirs d'arme du combo qui achève la cible posent avant la suite (`followResolved`).
 	const fired = followed && book.selfBoosted ? selfGainOf(book.items, step.combo.items) : 0

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 23
+// file version: 24
 import type { ShotHit } from "../Context/ShotPlan.js"
 import type { EnemyPart, ThreatMap } from "../Context/ThreatMap.js"
 import type { Shield } from "./BookDamage.js"
@@ -22,6 +22,8 @@ export interface ShieldEffect {
 	readonly item: number | null
 	/** Modificateur `IRREDUCTIBLE` : une réduction d'effets (`DEBUFF`) ne le touche pas (fiche 152). */
 	readonly irreducible?: true
+	/** Lanceur, quand ce n'est pas lui (identifiant) : l'effet tombe à sa mort (fiche 160, `shieldAt`). */
+	readonly caster?: number
 }
 
 /**
@@ -48,6 +50,8 @@ export interface ShieldCast {
 	readonly every: number
 	readonly locked: boolean
 	readonly parts: readonly ShieldPart[]
+	/** Lanceur, quand ce n'est pas lui (son bulbe) : plus de relance après sa mort (fiche 160). */
+	readonly caster?: number
 }
 
 /** Boucliers d'un ennemi lus au tour réel (`BookShieldReading.shieldReadingOf`, une fois par recherche) : valeurs en direct, effets, relances. */
@@ -68,16 +72,24 @@ interface LiveShield { readonly type: number; readonly relative: number; readonl
  * à mon tour k si turns > k (-1 : toujours). Relance (`ShieldCast`) au tour adverse j (entre mes tours j − 1 et j) : un effet de durée T
  * y vaut à mes tours j à j + T − 1 ; non cumulable, il remplace le premier effet du même type et de la même puce (`Effect.createEffect`).
  * Un bouclier que les effets lus n'expliquent pas reste compté. Réduction d'effets lancée au tour joué (`released`, fiche 152) : chaque effet
- * lu réductible (tous si `total`) garde (1 − réduction) de sa valeur dès le tour 0 ; les relances posent leur valeur entière.
+ * lu réductible (tous si `total`) garde (1 − réduction) de sa valeur dès le tour 0 ; les relances posent leur valeur entière. Lanceurs morts dans
+ * l'état (`gone`, fiche 160, moteur `Entity.die`) : leurs effets lus tombent dès le tour `k` lu, irréductibles compris, et leurs relances n'ont pas lieu.
  */
-export function shieldAt(reading: ShieldReading, k: number, released?: { readonly reduction: number; readonly total: boolean }): Shield {
+export function shieldAt(
+	reading: ShieldReading, k: number, released?: { readonly reduction: number; readonly total: boolean }, gone?: readonly number[]
+): Shield {
 	let relative = reading.relative
 	let absolute = reading.absolute
-	const cut = (effect: ShieldEffect): number => released === undefined || (effect.irreducible === true && !released.total) ? 0 : released.reduction
-	if (released !== undefined) for (const effect of reading.effects) { relative -= cut(effect) * effect.relative; absolute -= cut(effect) * effect.absolute }
+	const off = (effect: { readonly caster?: number }): boolean => gone !== undefined && effect.caster !== undefined && gone.includes(effect.caster)
+	const cut = (effect: ShieldEffect): number =>
+		off(effect) ? 1 : released === undefined || (effect.irreducible === true && !released.total) ? 0 : released.reduction
+	if (released !== undefined || gone !== undefined) {
+		for (const effect of reading.effects) { relative -= cut(effect) * effect.relative; absolute -= cut(effect) * effect.absolute }
+	}
 	if (k <= 0 || (reading.effects.length === 0 && reading.casts.length === 0)) return { relative, absolute }
 	const live: LiveShield[] = []
 	for (const effect of reading.effects) {
+		if (off(effect)) continue
 		const keep = 1 - cut(effect)
 		live.push({
 			type: effect.type, relative: effect.relative * keep, absolute: effect.absolute * keep, end: effect.turns < 0 ? Infinity : effect.turns, item: effect.item,
@@ -88,7 +100,7 @@ export function shieldAt(reading: ShieldReading, k: number, released?: { readonl
 	const next = reading.casts.map((cast) => cast.ready)
 	for (let j = 1; j <= k; j++) {
 		reading.casts.forEach((cast, s) => {
-			if (next[s]! > j) return
+			if (next[s]! > j || off(cast)) return
 			// Un effet qui tombe au tour j est parti avant le lancer (hypothèse : son lanceur joue avant ; c'est lui-même pour ses puces).
 			if (cast.locked && live.some((effect) => effect.item === cast.item && effect.end > j)) return
 			for (const part of cast.parts) {
