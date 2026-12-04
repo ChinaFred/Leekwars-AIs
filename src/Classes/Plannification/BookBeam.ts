@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 108
+// file version: 109
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -48,13 +48,26 @@ export function worthDeepening(env: BeamEnv, _beam: readonly BeamNode[]): boolea
  * ni soin ou bouclier (`supports`), ni soutien d'allié (`allyAid`), ni invocation : la règle
  * juge l'action lancée, pas `outcome.shield` (crédit de tous les boucliers actifs). Sans étape non létale qui tire, la fuite est justifiée :
  * rien n'est changé. `floor` : dégâts du meilleur candidat non létal que le puits ne garde pas en étape (fiche 139, `expandTurn`).
+ * Fiche 162 : la fuite ne paie le tempo perdu que si tirer valait mieux que rester sans tirer, c'est-à-dire si le meilleur score d'étape
+ * d'un tir non létal du puits atteint celui de la meilleure étape sans tir qui ne recule pas (combat 55375825, tour 3 : tir à −114,0,
+ * approche sans tir à −70,1, recul à l'abri à −8,0 pénalisé de 81,1 : l'approche, qui ne tire pas non plus, était jouée). Le plancher seul
+ * (aucun tir non létal construit : score inconnu) ou aucune étape sans tir qui ne recule pas : la pénalité reste due.
  * Modifie `sink` en place (les diagnostics, qui lisent le même tableau, voient le score pénalisé).
  */
 export function penalizeFleeNoShot(sink: TurnStep[], floor = 0): void {
 	let lost = floor
-	for (const step of sink) if (!step.lethal && step.outcome.damage > lost) lost = step.outcome.damage
+	// Meilleurs scores d'étape du puits : tir non létal, et étape sans tir qui ne recule pas (aucune : -Infinity).
+	let shot = -Infinity
+	let stay = -Infinity
+	for (const step of sink) {
+		const damage = step.outcome.damage
+		if (!step.lethal && damage > 0) {
+			if (damage > lost) lost = damage
+			if (step.score > shot) shot = step.score
+		} else if (damage === 0 && !step.outcome.kills && !step.retreat && step.score > stay) stay = step.score
+	}
 	const penalty = FLEE_NO_SHOT_WEIGHT * lost
-	if (penalty <= 0) return
+	if (penalty <= 0 || (shot > -Infinity && shot < stay)) return
 	for (let i = 0; i < sink.length; i++) {
 		const step = sink[i]!
 		if (step.outcome.damage === 0 && !step.outcome.kills && step.retreat && step.supports.length === 0 && step.allyAid === null && step.summon === null) {

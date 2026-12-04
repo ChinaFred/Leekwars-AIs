@@ -10,7 +10,7 @@ depend_de: [139, 158, 160, 318]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 162 · Fuite sans tir : elle ne paie le tempo perdu que si tirer valait mieux que rester sans tirer
 
