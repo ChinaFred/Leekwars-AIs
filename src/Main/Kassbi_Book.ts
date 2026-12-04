@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 30
+// file version: 31
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -19,9 +19,9 @@ import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIE
  * Tout le reste du tour est dans `Brain/BookTurn.ts`.
  */
 const leekProfile = new LeekProfile({
-	attack: ATTACK.principal,
-	kill: KILL.normal,
-	defense: DEFENSE.normal,
+	attack: ATTACK.offensif,
+	kill: KILL.fort,
+	defense: DEFENSE.prudent,
 	shield: SHIELD.inclus,
 	selfHeal: SELF_HEAL.accessoire,
 	allyHeal: ALLY_HEAL.accessoire,
