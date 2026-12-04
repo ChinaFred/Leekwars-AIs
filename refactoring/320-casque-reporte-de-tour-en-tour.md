@@ -10,7 +10,7 @@ depend_de: [146, 150, 153, 317, 318]
 parallele_avec_precedente: oui
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 320 · Casque reporté de tour en tour : chaque phase couverte par une protection est notée au danger de son propre tour
 
