@@ -10,7 +10,7 @@ depend_de: [116, 150, 154, 308]
 parallele_avec_precedente: non
 autres_couloirs: [EQP]
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 151 · Les sorties comptent : la case finale du dernier tour simulé vaut aussi la perte attendue de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef
 

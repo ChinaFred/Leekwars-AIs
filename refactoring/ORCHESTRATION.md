@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 3 décembre 2026, après le bilan de tout ce qui est ouvert (question 35).
+Dernière mise à jour : 4 décembre 2026, nuit : bancs de 151, 152, 153 jugés sous la délégation de la question 37.
 
 ## Où on en est
 
@@ -415,6 +415,11 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 37. **Délégation de l'éleveur (4 décembre, nuit)** : « OK je jouerai demain prends les bonnes décisions et déploie ». Appliqué ainsi : 151,
   152 et 153 en parallèle ; chaque fiche intégrée seulement si son banc est bon (tests de non-régression verts, indicateurs mesurés en
   progrès, coût sous la garde) ; un seul déploiement (« version 2 ») avec la 315 et les fiches retenues, avant ses combats du 4 décembre.
+  Décisions : **153 intégrée** (`8e07dd1` ; banc J9.2 28/288 tours changés dont 16 d'actions, J9 50/1 011 ; part servie mesurée : casque
+  0,386, force 0,587, PT 0,338 ; +630 opérations par tour, modélisé). **151 non intégrée** (`17fdbdd` : T52 et T13 inchangés, coins 0 → 0,
+  +3,6 % ; suite : fiche 155, le repli de chaque groupe regarde sa sortie au niveau 1, et la partie bulbe). **152 en correction** (`e9e9398` :
+  12 et 28 libérations au banc, mais ses groupes prennent des places de diversité du niveau 1 et chassent le meilleur enchaînement dans
+  13 tours de J9, dont 2 à mémoire fidèle) : intégrée seulement si la correction ramène ces tours à la base.
 36. ~~Déployer la 150 seule ou avec la 154 ?~~ **Réponse : « Comme tu recommandés »** (3 décembre) : 150 et 154 ensemble, déployées
   dès que la 154 est validée, sans redemander ; ce sera la « version 1 ». La 315 n'en fait pas partie.
 35. ~~Proposition après analyse de tout ce qui est ouvert ?~~ **Réponse : « Oui vas-y »** (3 décembre) : 154 et 315 lancées en parallèle de

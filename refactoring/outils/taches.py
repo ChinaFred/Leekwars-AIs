@@ -1026,3 +1026,10 @@ _apres("151", id="152", slug="puces-sans-degats-candidates", couloir="FSC", prio
 _apres("315", id="153", slug="aides-apprises", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment",
 	par="Oui : en parallèle de la 151 et de la 152.", dep=["116", "146", "308", "312"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 37, suite : bancs de 151, 152, 153 ; version 2
+_fiche("151")["etat"] = "en cours : terme du dernier niveau fait (17fdbdd), non intégré (tours cibles inchangés, +3,6 %) ; suite : 155"
+_fiche("153")["etat"] = "fait (intégrée pour la version 2 : 28/288 et 50/1 011 tours changés, coût +630 opérations par tour)"
+_fiche("152")["etat"] = "fait (e9e9398) ; déplacement du faisceau par la libération en correction avant intégration"
+_apres("151", id="155", slug="repli-qui-regarde-sa-sortie", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Le repli regarde sa sortie : la case de repli de chaque groupe d'actions vaut aussi la perte de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef",
+	par="Non : reprend la branche de la 151 sur la version 2.", dep=["151", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
