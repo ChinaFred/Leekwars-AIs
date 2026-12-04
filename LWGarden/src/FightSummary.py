@@ -352,7 +352,7 @@ def render(groups):
     lines = [
         "# Résumé des combats archivés",
         "",
-        "Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; "
+        "Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSummary.py` ; "
         "ne pas modifier à la main. Détail d'un combat : `--fight <id>`.",
     ]
     if not groups:

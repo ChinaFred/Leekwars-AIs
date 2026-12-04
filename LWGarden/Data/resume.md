@@ -1,6 +1,6 @@
 # Résumé des combats archivés
 
-Généré par Garden (options 7 et 8) ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
+Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
 ## 1a77a01 — docs(equipe): renvoi d'AllySupport à jour, version 3 (156, 157)
 Compte Kassbi, publié le 2026-12-04T10:53:47Z.
