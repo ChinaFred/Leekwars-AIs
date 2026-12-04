@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { MODIFIER_ON_CASTER, allyBits, featureReaches, selfBits, selfLaunchFactor } from "../Context/ItemReach.js"
 import { MODIFIER_NOT_REPLACEABLE, MODIFIER_STACKABLE, featuresOf, infoOf } from "../Context/ShotPlan.js"
+import { MODIFIER_IRREDUCTIBLE } from "../Context/StatEffects.js"
 import { sideOf } from "../Context/Targets.js"
 import { CRITICAL_FACTOR, criticalChanceOf } from "./BookDamage.js"
 import type { ShieldCast, ShieldEffect, ShieldPart, ShieldReading } from "./BookEnemyModel.js"
@@ -121,7 +122,11 @@ export function shieldReadingOf(enemy: Entity, effects: readonly Effect[], foes:
 		const value = kind.sign * effect.value
 		const item = effect.item as Weapon | Chip | number | null | undefined
 		const id = typeof item === "number" ? item : item?.id
-		read.push({ type: effect.type, relative: kind.relative ? value : 0, absolute: kind.relative ? 0 : value, turns, item: typeof id === "number" ? id : null })
+		const irreducible = ((Number.isInteger(effect.modifiers) ? effect.modifiers : 0) & MODIFIER_IRREDUCTIBLE) !== 0
+		read.push({
+			type: effect.type, relative: kind.relative ? value : 0, absolute: kind.relative ? 0 : value, turns, item: typeof id === "number" ? id : null,
+			...(irreducible ? { irreducible: true } : {})
+		})
 		const caster = effect.caster
 		if (kind.sign < 0 || typeof caster !== "object" || caster === null || caster.id === enemy.id || !foes.has(caster.id)) continue
 		if (typeof item !== "object" || item === null || !("cooldown" in item)) continue

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 3
+// file version: 4
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isLaser, laserBalance } from "../Context/LaserLine.js"
 import { laserHitsFrom } from "../Context/LaserShot.js"
@@ -105,13 +105,17 @@ export function toPlan(me: Me, catalog: Catalog, step: TurnStep, enemies: Entity
 		: chipsOn(step.combo, step.target)
 	// Suite (cible achevée, puis un 2e ennemi depuis la même case) : ses puces, leurs cases visées et ses segments d'arme.
 	const follow = step.follow === null ? null : { ...chipsOn(step.follow.combo, step.follow.target), segments: segmentsOf(items, step.follow.combo) }
+	// Réduction d'effets (fiche 152) : 1re puce offensive, sur son ennemi (la cible du tir), avant les tirs qu'elle sert.
+	const release = step.plan.variant.release
+	const releaseTarget = release === undefined ? undefined : step.plan.state.enemies.find((enemy) => enemy.enemy.id === release.enemyId)?.enemy
 	const boostChips = step.boosts.filter((boost) => boost.stat !== "mp").map((boost) => boost.chip)
 	const mpBoost = step.boosts.find((boost) => boost.stat === "mp")
 	return {
-		target: step.target?.enemy ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
+		target: step.target?.enemy ?? releaseTarget ?? nearest, shotCell: step.shotCell, destination: step.finalCell,
 		beforeMp: step.beforeMp, afterMp: step.afterMp,
 		weapon: segments[0]?.weapon ?? null, weaponShots: step.combo.weaponShots, weaponSegments: segments.length > 1 ? segments : undefined,
-		chips: own.chips, chipAims: own.aims,
+		chips: release === undefined ? own.chips : [release.item.chip, ...own.chips],
+		chipAims: release === undefined || own.aims === undefined ? own.aims : [null, ...own.aims],
 		followUp: step.follow === null || follow === null ? undefined : {
 			target: step.follow.target.enemy, chips: follow.chips, chipAims: follow.aims, weaponSegments: follow.segments, usefulDamage: step.follow.damage
 		},

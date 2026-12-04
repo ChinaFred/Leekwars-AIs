@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
 import { BookCut } from "./BookBudget.js"
 import { type Combo, EMPTY_COMBO, shapeOf } from "./CombatBook.js"
@@ -21,6 +21,7 @@ import { betterStep, insertTop, rankOrder } from "./BeamRank.js"
 import { leadersOf, refineGroups, retain } from "./BeamRefine.js"
 import { followReaders } from "./BeamFollow.js"
 import { otherCells } from "./BookZoneSum.js"
+import { releaseVariants } from "./BeamRelease.js"
 
 /** Étapes candidates d'un tour simulé du faisceau (`expandTurn`) : lecture de la table par case, cible et variante de boost. */
 
@@ -80,6 +81,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	const walk = walkOf(env, state, k)
 	const shieldOf = (enemy: SimEnemy): Shield => targetOf(env, state, enemy, k)
 	const prepared = prepareVariants(env, state, k, variants, alive, startNearest, mask, shieldOf)
+	// Fiche 152 : réduction d'effets du tour joué, une variante par ennemi qui porte de quoi réduire (`BeamRelease.ts`), lue aux cases sans saut.
+	const releases = releaseVariants(env, state, k, alive, prepared[0]!, shieldOf, prepared.length)
+	if (releases.length > 0) prepared.push(...releases)
 	// Fiche 144 : une case atteinte par un saut n'est lue que par les variantes de ce saut, une case de marche par celles sans saut.
 	const plainPrepared = leaping ? prepared.filter((pv) => pv.variant.leap === undefined) : prepared
 	const leapPrepared = new Map<LeapItem, PreparedVariant[]>()
@@ -393,6 +397,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 				let row: Array<ClassRead | undefined> | undefined
 				for (const pv of variantsAt) {
 					if (entry.cost > state.mp + pv.variant.mpGain) continue
+					// Réduction d'effets : seulement sur son ennemi, lançable de la case.
+					const release = pv.variant.release
+					if (release !== undefined && (release.enemyId !== enemy.enemy.id || !canCastFrom(env, release.item.chip, cell, enemy.cell))) continue
 					let read = NO_READ
 					if (inRange && pv.variant.tp > 0) {
 						if (row === undefined) {
@@ -403,8 +410,9 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 						read = row[pv.variantIdx] ??= readClass(pv, enemyIdx, distance, los, shape, splash)
 					}
 					const shot = read.group !== null
-					// Sans tir : un seul candidat par case et variante, contre l'ennemi le plus proche (la cible désignée tant qu'elle vit).
-					if (!shot && (enemyIdx !== closest || (sparing && idleAt[pv.variantIdx] === cellIdx))) continue
+					// Sans tir : un seul candidat par case et variante, contre l'ennemi le plus proche (la cible désignée tant qu'elle vit) ; aucun avec
+					// une réduction d'effets.
+					if (!shot && (release !== undefined || enemyIdx !== closest || (sparing && idleAt[pv.variantIdx] === cellIdx))) continue
 					candidates++
 					arrival++
 					const group = read.group ?? (idleGroups[pv.variantIdx] ??= newGroup(idleGroup[pv.variantIdx]!, pv, -1))
@@ -412,6 +420,16 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 					else if (env.allowRetreat) { group.cells.push(cellIdx); group.costs.push(entry.cost); group.combos.push(read.combo) }
 					// Tir qui me blesse (`hurtsMe`) ou touche une entité amie (`harmful`) : noté par son étape, et ses combos de rechange examinés (plus bas).
 					const wounds = sparing && shot && harms(read.combo, enemyIdx)
+					// Réduction d'effets (fiche 152) : notée par son étape (poison retiré, danger de ses boosts réduits), sans suite ni soutien d'allié.
+					if (release !== undefined) {
+						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view ??= viewOf(cell, danger, nearest, progress), group.name)
+						if (!prune) {
+							sink.push(step)
+							if (group.stay === null || betterStep(step, group.stay) < 0) group.stay = step
+						} else if (played && settled(step)) noteDirect(step, read, group, entry, enemyIdx, nearest, progress, danger)
+						else noteBuilt(step, read, group, entry, enemyIdx, nearest, progress, danger)
+						continue
+					}
 					if (!prune) {
 						const step = stepOf(env, planOf(entry, enemyIdx, pv, read.combo, read.net), view!, group.name)
 						sink.push(step)
@@ -673,6 +691,7 @@ export function expandTurn(env: BeamEnv, state: SimState, k: number, sink: TurnS
 	}
 	budget.tick(candidates) // regroupement et tri des candidats
 	if (env.trace !== undefined && k === 0) env.trace.candidates = sink
+	if (env.trace !== undefined && k === 0 && releases.length > 0) env.trace.release = true
 	const kept = played ? [...top, ...direct, ...(richest === null ? [] : [richest])] : top
 	refineGroups(env, state, k, sink, keep, prune, groups, kept, zone, dangers, facts, planOf, viewOf, reread, mark)
 }

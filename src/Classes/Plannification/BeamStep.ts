@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 13
+// file version: 14
 import type { ShieldBuff } from "./BookCatalog.js"
 import type { TurnOutcome } from "./BookObjective.js"
 import { STANDOFF_NEVER_EXPOSED } from "./BookStandoff.js"
@@ -21,6 +21,7 @@ import { guardValueOf } from "./BeamVariants.js"
 import { progressOf, walkOf } from "./BeamWalk.js"
 import { summonOf } from "./BeamSummon.js"
 import { phaseEnemiesOf } from "./BeamShackle.js"
+import { releaseCost } from "./BeamRelease.js"
 
 /** Étape d'un tour simulé construite et notée depuis son plan (`stepOf`) : dégâts, soin, exposition, tir sur moi ou sur un ami. */
 
@@ -395,6 +396,8 @@ export function stepOf(env: BeamEnv, p: Plan, view?: CellView, groupName?: strin
 	let score = env.objective.score(judged) - (lethal ? deathOf(env, state, bound - limit, chance) : 0) + (summon?.value.total ?? 0)
 	if (self > 0) score -= env.objective.sureLoss(self)
 	if (friendly !== null) score -= friendly.loss
+	// Réduction d'effets lancée (fiche 152) : le poison qu'elle retire à sa cible, au prix de mes dégâts.
+	if (variant.release !== undefined) score -= releaseCost(env, variant.release.lost)
 	// Coups de zone ennemis sur ma case finale qui toucheraient mes entités amies (fiche 308) : leur perte attendue, au tour joué.
 	if (env.collateral !== undefined && p.k === 0 && !won) score -= env.collateral(p.finalCell)
 	// Nom du groupe : (cible, combo) puis, avec une suite, (cible de la suite, son combo) ; même nom que `followOf` sans soutien.

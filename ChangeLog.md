@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Libération candidate (152) : lancée avant les tirs si le score le veut (boucliers × 0,6, boosts réduits, poison payé) ; J9.2 : 12 tours changés sur 288, J9 : 41 sur 1 011.
 - 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
 - 2026-12-03 — Livre (154) : un groupe sans candidat (somme de zone qui ne lance pas l'éclaboussure) ne fait plus planter la recherche ; 11 tours de J9 au repli.
 - 2026-12-03 — Danger d'un soigneur réduit une fois (149, 150) : sa part de la carte × sa fraction apprise ; tour 2 réel/prévu 1,65 -> 1,24 (J9), 1,56 -> 1,21 (J9.2) ; 54 tours sur 1 000 changés (J9).
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-26 — Valeur de position `N` : la case finale est créditée de 0,75 × les dégâts possibles au tour suivant depuis elle ; nul si un kill est possible ce tour ou si la case est létale.
 - 2026-11-26 — Boost d'agilité (Étirement) en remplissage : lancé avec les seuls PT que le plan conjoint n'emploie pas ; le workflow de déploiement pose lui-même le tag `leek-*`.
 - 2026-11-26 — Puces offensives lancées après déplacement (cases revérifiées) et autant que les PT le permettent sans recharge ; Bottes en cuir si elles ouvrent un tir ; plan conjoint à 113 cases.
-- 2026-11-26 — Profil `AGGRESSIVE` par défaut (risque 0,75), passivité lue sur les dégâts (`[History]`) ; refus de combat levé (0,5 puis 0) ; boost de force/PT comparé au tir (`planAct`).
-- 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis ; outillage (`Garden.py archive`, `FightSummary.py`, agents).
+- 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).

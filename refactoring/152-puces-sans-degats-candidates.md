@@ -10,7 +10,7 @@ depend_de: [118, 143, 150]
 parallele_avec_precedente: oui
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 152 · Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger
 

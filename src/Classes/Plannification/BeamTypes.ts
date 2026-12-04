@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 21
+// file version: 22
 import type { GuardFacts } from "./AllyGuard.js"
 import type { CareBase } from "../Context/ItemCare.js"
 import type { EnemyHeal } from "../Context/HealModel.js"
@@ -17,6 +17,7 @@ import type { CombatTable, Combo } from "./CombatBook.js"
 import type { FriendBody, FriendlyFire } from "./BookFriendlyFire.js"
 import type { ZoneSum } from "./BookZoneSum.js"
 import type { ShotHit } from "../Context/ShotPlan.js"
+import type { ReleaseCast, ReleaseFacts, Released } from "./BeamRelease.js"
 
 /** Types et constantes du faisceau (`runBeam`, `BookBeam.ts`) : état simulé, environnement, étapes, nœuds, candidats d'un tour. */
 
@@ -100,6 +101,8 @@ export interface SimEnemy {
 	 * simulées d'avant. Absente : celle lue au tour réel (`EnemyHeal.ready`).
 	 */
 	readonly ready?: readonly number[]
+	/** Réduction d'effets que je lui ai lancée (fiche 152, `BeamRelease.ts`) : ses boucliers lus valent moins tant qu'ils durent (`targetOf`). */
+	readonly released?: Released
 }
 
 /** Vulnérabilité posée par l'item `item` (`book.items`) sur un ennemi : valeurs, tours restants (le prochain compris), cumulable ou non. */
@@ -203,6 +206,8 @@ export interface BeamTrace {
 	retreat: boolean
 	candidates: TurnStep[]
 	groups: Map<string, { stay: TurnStep; retreat: TurnStep | null; reachedMp: number }>
+	/** Le tour joué a lu une réduction d'effets (fiche 152) : ligne `[Book] release` du journal, tirée de `candidates`. */
+	release?: true
 }
 
 /**
@@ -352,7 +357,9 @@ export interface BeamEnv {
 	 * relancées dès qu'elles sont prêtes ; k = 0 : la valeur lue au tour réel), lus par mes tables (`targetOf`) et par celles de mes bulbes
 	 * du terrain à ce tour (`sceneOf`). Absente : la valeur lue sur l'entité, à tous les tours.
 	 */
-	shieldAt?(enemy: Entity, k: number): Shield
+	shieldAt?(enemy: Entity, k: number, released?: Released): Shield
+	/** Mes réductions d'effets et ce qu'elles trouvent sur chaque ennemi (fiche 152, `BeamRelease.ts`). Absent : aucune à lancer. */
+	readonly release?: ReleaseFacts
 	/**
 	 * Soin des ennemis de l'état à leurs phases adverses simulées (fiche 149, `BookOptions.healOf`, `HealModel.phaseHealOf`), par identifiant. Absent
 	 * (ou ennemi absent) : aucun soin.
@@ -696,6 +703,8 @@ export interface Variant {
 	 * (`ZoneCell.leap`). Absent : aucun.
 	 */
 	readonly leap?: LeapItem
+	/** Réduction d'effets lancée avant les tirs sur la cible (fiche 152, `BeamRelease.ts`) : son coût est dans `cost`. Absente : aucune. */
+	readonly release?: ReleaseCast
 }
 
 /**
