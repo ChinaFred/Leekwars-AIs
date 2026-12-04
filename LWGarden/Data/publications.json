@@ -1783,5 +1783,85 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "0f8a8f1",
+  "number": 10,
+  "account": "Kassbi",
+  "published_at": 1796407102,
+  "published_at_iso": "2026-12-04T17:58:22Z",
+  "commit": "0f8a8f1ebc34d6c142550089a39cf13b8673a9ab",
+  "committed_at": 1796406986,
+  "subject": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)",
+  "message": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)\n\nTicket #92 de Kass'leek HQ (« Kassbi — profil : attack offensif, kill fort, defense prudent »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : attack offensif (1,3), kill fort (1), defense prudent (1,5).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3 ; kill normal 0,5 -> fort 1 ; defense normal 1 -> prudent 1,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "0f8a8f1",
+  "number": 10,
+  "account": "Kassbinette",
+  "published_at": 1796407128,
+  "published_at_iso": "2026-12-04T17:58:48Z",
+  "commit": "0f8a8f1ebc34d6c142550089a39cf13b8673a9ab",
+  "committed_at": 1796406986,
+  "subject": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)",
+  "message": "feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)\n\nTicket #92 de Kass'leek HQ (« Kassbi — profil : attack offensif, kill fort, defense prudent »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Kassbi : attack offensif (1,3), kill fort (1), defense prudent (1,5).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3 ; kill normal 0,5 -> fort 1 ; defense normal 1 -> prudent 1,5.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "c2ff850",
+  "number": 11,
+  "account": "Kassbi",
+  "published_at": 1796424840,
+  "published_at_iso": "2026-12-04T22:54:00Z",
+  "commit": "c2ff850b83f84d64a489be4e1ab6217bad07994c",
+  "committed_at": 1796424697,
+  "subject": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92",
+  "message": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92\n\nVersion: Kassbi ne fuit plus sans tirer quand tirer ne valait rien ; son repli coûte un quart d'opérations de moins, ce qui rend le 3e tour simulé.\nStratégie: fuite sans tir (162) pénalisée seulement si le meilleur tir non létal vaut au moins la meilleure étape sans tir qui ne recule pas (avant : toujours) ; banc v9 2 tours changés sur 37 (55375825 T3, 55375828 T4 : danger 151 et 104 -> 0), v3 1 sur 326, v2 1 sur 444. Repli à deux candidats (163) : mêmes décisions, lecture des sorties partagée, repli du niveau 1 -24 % (modélisé), 3e tour simulé 62 -> 68 % des tours de Kassbi seul. Profil de Kassbi du ticket #92 (version 10) inchangé.\nTests: npm run typecheck ; npm test ; docs:check ; sync-agents --check.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "c2ff850",
+  "number": 11,
+  "account": "Kassbinette",
+  "published_at": 1796424868,
+  "published_at_iso": "2026-12-04T22:54:28Z",
+  "commit": "c2ff850b83f84d64a489be4e1ab6217bad07994c",
+  "committed_at": 1796424697,
+  "subject": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92",
+  "message": "chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92\n\nVersion: Kassbi ne fuit plus sans tirer quand tirer ne valait rien ; son repli coûte un quart d'opérations de moins, ce qui rend le 3e tour simulé.\nStratégie: fuite sans tir (162) pénalisée seulement si le meilleur tir non létal vaut au moins la meilleure étape sans tir qui ne recule pas (avant : toujours) ; banc v9 2 tours changés sur 37 (55375825 T3, 55375828 T4 : danger 151 et 104 -> 0), v3 1 sur 326, v2 1 sur 444. Repli à deux candidats (163) : mêmes décisions, lecture des sorties partagée, repli du niveau 1 -24 % (modélisé), 3e tour simulé 62 -> 68 % des tours de Kassbi seul. Profil de Kassbi du ticket #92 (version 10) inchangé.\nTests: npm run typecheck ; npm test ; docs:check ; sync-agents --check.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
