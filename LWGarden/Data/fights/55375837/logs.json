@@ -1,0 +1,5667 @@
+{
+ "17875": {
+  "1": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Plouar (#3) lvl 139, 1266 HP, 2 weapons, 15 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Fairinor (#4) lvl 86, 1155 HP, 2 weapons, 9 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified FLeekEnHerbe (#5) lvl 48, 517 HP, 2 weapons, 8 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:21 (5 MP), ally#1:52 (7 MP), ally#2:45 (5 MP), enemy#3:56 (5 MP), enemy#4:15 (3 MP), enemy#5:19 (4 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 21/21 cells, danger max 455.0 min 0.0, safest (-14,-3), 3 armed enemies, 174 pairs, 66 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3919, reachable 31385, threat 531754"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 52 cells, PsyKeDiLeek #2 cure 42.0 from 45 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 133.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 734686 ops, guard ceiling 2300000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1213535 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1730557 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 1 730 844 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=1730759/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 1) ops=1730759/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1933 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 142085, beam 998469 (units are not ops), levels 1:1n/478541 (cand 129135, retreat 2059, support 38425, summon 21008, rest 287914, LoS 22) 2:1n/516065 (cand 258975, retreat 11444, support 69768, summon 482, rest 175396, LoS 20), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 32.8: [73>73 - ally protect:loam>#2 10.1 summon:rocky_bulb@22 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 28.2] next summon 4.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 25.3: [73>73 - ally protect:helmet>#2 2.5 x0.39 summon:rocky_bulb@22 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 20.6] next summon 4.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 22.7: [73>73 - summon:rocky_bulb@22 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 18.1] next summon 4.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 21.0: [73>73 - ally protect:loam>#2 10.1 dmg 0.0 heal 0.0 danger 0 s 11.8] next summon 9.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 21.0: [73>73 - support:helmet ally protect:loam>#2 10.1 dmg 0.0 heal 0.0 danger 0 s 11.8] next summon 9.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [73>73 - ally protect:loam>#2 10.1 summon:rocky_bulb@22 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 28.2], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 831.1 at 10, fire>#4 831.1 at 22, fire>#5 775.5 at 18"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [93>93 - dmg 0.0 heal 0.0 danger 455 s -70.1] progress 5.0 exposed 455.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [73>73 - ally protect:loam>#2 10.1 summon:rocky_bulb@22 bulb 16.4 (3.14 x 5.2: heal 0.0, boost 0.0, pebble 5.2, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 28.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 73: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1151012, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":3,\"position\":{\"x\":0,\"y\":-9}},\"origin\":{\"x\":-14,\"y\":-3},\"shotCell\":{\"x\":-12,\"y\":-1},\"destination\":{\"x\":-12,\"y\":-1},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"rocky_bulb\",\"cost\":10,\"cell\":{\"x\":-12,\"y\":-4}},\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"loam\",\"cost\":4,\"ally\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":32.819050978181636,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-14,\"y\":-3},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-12,\"y\":-1},\"mpCost\":4}}"
+   ]
+  ],
+  "2": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-12,\"y\":-1},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"loam\",\"target\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "4": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-12,\"y\":-1},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"rocky_bulb\",\"cell\":{\"x\":-12,\"y\":-4},\"tpCost\":10}}"
+   ]
+  ],
+  "6": [
+   [
+    0,
+    1,
+    "[Tactical] summon: rocky_bulb on (-12,-4) -> 1 SUCCESS, tp left 0"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 14/14 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-; loam:1:0; rocky_bulb:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1761981/20000000 (8.8%)"
+   ]
+  ],
+  "8": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: protect:helmet #1 value 40.3"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 209 525 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3209440/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3209440/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [58>58 - ally protect:helmet>#2 40.3 x0.39 dmg 0.0 heal 0.0 danger 420.16 s 42.8]"
+   ]
+  ],
+  "11": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 160258, end 3220349/20000000 (16.1 %), leader ended at 1761950"
+   ]
+  ],
+  "24": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Plouar (#3) lvl 139, 1266 HP, 2 weapons, 15 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar observed: destroyer, protein, leather_boots"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Fairinor (#4) lvl 86, 1155 HP, 2 weapons, 9 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified FLeekEnHerbe (#5) lvl 48, 517 HP, 2 weapons, 8 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:52 (7 MP), ally#0:38 (5 MP), ally#2:44 (5 MP), ally#6:13 (2 MP), enemy#3:94 (7 MP), enemy#4:15 (3 MP), enemy#5:19 (4 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 52/52 cells, danger max 539.0 min 0.0, safest (-2,13), 3 armed enemies, 282 pairs, 147 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 4929, reachable 41499, threat 789796"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 296.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP, #6 0.13/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 38 cells, PsyKeDiLeek #2 cure 42.0 from 44 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 133.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 1042920 ops, guard ceiling 2300000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1562107 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 2024746 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 025 033 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2024948/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 1) ops=2024948/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 1835 work units, 1 tables"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 98899, beam 984551 (units are not ops), levels 1:1n/518878 (cand 151383, retreat 2497, support 23617, rest 341381, LoS 64) 2:1n/461455 (cand 205359, retreat 17732, support 70112, rest 168252, LoS 29), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 238.7: [599>599 - boost:protein support:armoring dmg 0.0 heal 92.4 danger 0 s 186.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 186.1: [599>599 - support:armoring dmg 0.0 heal 92.4 danger 0 s 186.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 53.9: [599>599 - boost:protein dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 1.3: [599>599 - dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 1.3: [598>598 - dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 296.3 at 13, fire>#4 296.3 at 16, fire>#5 296.3 at 22, boost:protein>#0 23.0 at 20, boost:protein>#2 13.1 at 20"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [477>477 - dmg 0.0 heal 0.0 danger 406.56 s -59.8] progress 6.8 exposed 406.6; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [599>599 - boost:protein support:armoring dmg 0.0 heal 92.4 danger 0 s 186.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 599: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1170701, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-5}},\"origin\":{\"x\":-2,\"y\":13},\"shotCell\":{\"x\":4,\"y\":13},\"destination\":{\"x\":4,\"y\":13},\"tp\":{\"available\":10,\"planned\":8,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":238.73756826951032,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-2,\"y\":13},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":4,\"y\":13},\"mpCost\":6}}"
+   ]
+  ],
+  "25": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":13},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"protein\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "27": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":4,\"y\":13},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "30": [
+   [
+    1,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 2 → 1, result true) source fallback (later turns not simulated): damage/TP x share of shot distances [1..7] (distance 20, MP 7+3)"
+   ],
+   [
+    1,
+    1,
+    "[History] T1 TP 9/10 MP 6/7 dealt 0 taken 0 passive 0 | move:6:-; protein:2:-; armoring:1:-; equip:true:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Greeting: \"On se retrouve enfin.\""
+   ]
+  ],
+  "31": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 2060886/20000000 (10.3%)"
+   ]
+  ],
+  "36": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "Version : 9 (38834d2) — Soin, boost et protection d'un allié comptent aussi aux tours simulés : un bulbe garde son casque pour son chef au tour suivant au lieu de se le poser."
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Plouar (#3) lvl 139, 1266 HP, 2 weapons, 15 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar observed: destroyer, protein, leather_boots"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Fairinor (#4) lvl 86, 1155 HP, 2 weapons, 9 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified FLeekEnHerbe (#5) lvl 48, 517 HP, 2 weapons, 8 chips"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:44 (5 MP), ally#0:38 (5 MP), ally#1:31 (7 MP), ally#6:13 (2 MP), enemy#3:94 (7 MP), enemy#4:15 (3 MP), enemy#5:36 (4 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 44/44 cells, danger max 862.4 min 147.8, safest (-14,0), 3 armed enemies, 312 pairs, 226 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 4982, reachable 40137, threat 887662"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:motivation #1 value 92.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 38 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 31 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 133.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 1140755 ops, guard ceiling 2300000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1991058 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 1 992 053 opérations utilisées sur 20 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=1991983/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=1991983/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 1, 5 plans, 1686 work units, 1 tables, skipped level 2: remaining ops 116367 < 850898"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 104123, beam 853746 (units are not ops), levels 1:1n/849993 (cand 583176, retreat 6830, support 14105, rest 245882, LoS 57), tables 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 129.9: [159>159 - boost:protein support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 147.84 s 78.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 128.9: [159>159 - boost:protein ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 147.84 s 77.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 78.6: [159>159 - support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 147.84 s 78.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 77.6: [159>159 - ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 147.84 s 77.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 58.0: [124>124 - support:helmet ally boost:protein>#0 46.0 x0.59 dmg 0.0 heal 0.0 danger 147.84 s 58.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.7, Fairinor #4 wisdom 40 rate 0.17: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [159>159 - dmg 0.0 heal 0.0 danger 147.84 s -9.5] progress 5.0 exposed 93.8; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [159>159 - boost:protein support:helmet ally boost:motivation>#0 58.1 x0.34 dmg 0.0 heal 0.0 danger 147.84 s 78.6]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 159: Plouar #3 leek 147.8 leap; danger 147.8, exposed 87.8, loss 14.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1041039, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-5}},\"origin\":{\"x\":-11,\"y\":-2},\"shotCell\":{\"x\":-11,\"y\":3},\"destination\":{\"x\":-11,\"y\":3},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"allySupports\":[{\"name\":\"motivation\",\"cost\":4,\"ally\":0}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":147.84,\"score\":129.93610156000003,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-11,\"y\":-2},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-11,\"y\":3},\"mpCost\":5}}"
+   ]
+  ],
+  "37": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-11,\"y\":3},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"protein\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "39": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-11,\"y\":3},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "42": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-11,\"y\":3},\"tp\":4,\"mp\":0,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "44": [
+   [
+    2,
+    1,
+    "[History] T1 TP 10/10 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; protein:1:-; helmet:1:-; motivation:1:0"
+   ],
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2032590/20000000 (10.2%)"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar observed: destroyer, protein, leather_boots"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Fairinor observed: laser"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Fairinor stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Rantanbulbe (#7) lvl 48, 121 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Rantanbulbe observed: protein"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:38 (5 MP), ally#1:31 (7 MP), ally#2:29 (5 MP), ally#6:13 (2 MP), enemy#3:94 (7 MP), enemy#4:21 (3 MP), enemy#5:36 (4 MP), enemy#7:19 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 38/38 cells, danger max 862.4 min 0.0, safest (-14,1), 4 armed enemies, 290 pairs, 182 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 7968, reachable 40838, threat 784634"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #1 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP, #6 0.18/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 31 cells, PsyKeDiLeek #2 cure 42.0 from 29 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 133.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 81, heal 32.9); not targeted none"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 998104 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1590258 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 cut at 3668197 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 668 455 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3668399/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3668399/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 7933 work units, 1 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 152123, beam 2674306 (units are not ops), levels 1:1n/591846 (cand 176569, retreat 2280, support 42980, summon 241, rest 369776, LoS 116) 2:6n/2076961! (cand 1071116, retreat 17270, support 171621, summon 1382, rest 815572, LoS 148), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 53.3: [54>54 - support:helmet+armor ally boost:ferocity>#6 31.8 x0.59 dmg 0.0 heal 0.0 danger 147.84 s 4.8] [35>35 - dmg 0.0 heal 0.0 danger 280.28000000000003 s -33.3] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 53.3: [54>54 - support:helmet+armor ally boost:ferocity>#6 31.8 x0.59 dmg 0.0 heal 0.0 danger 147.84 s 4.8] [35>35 - support:cure dmg 0.0 heal 0.0 danger 280.28000000000003 s -33.3] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 44.3: [71>71 - dmg 0.0 heal 0.0 danger 0 s -5.0] [35>35 - support:helmet+armor dmg 0.0 heal 0.0 danger 280.28000000000003 s -32.1] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 44.3: [71>71 - support:helmet dmg 0.0 heal 0.0 danger 0 s -5.0] [35>35 - support:armor dmg 0.0 heal 0.0 danger 280.28000000000003 s -32.1] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 41.5: [54>54 - support:helmet+armor ally boost:ferocity>#6 31.8 x0.59 dmg 0.0 heal 0.0 danger 147.84 s 4.8] [90>90 - ally protect:loam>#2 10.1 dmg 0.0 heal 0.0 danger 546.392 s -52.9] next summon 8.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.4 > 1.5, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 4; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 891.6 at 7, fire>#4 891.6 at 15, fire>#5 775.5 at 14, boost:ferocity>#6 15.9 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [163>163 - dmg 0.0 heal 0.0 danger 756.448 s -120.7] progress 5.0 exposed 756.4; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [54>54 - support:helmet+armor ally boost:ferocity>#6 31.8 x0.59 dmg 0.0 heal 0.0 danger 147.84 s 4.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 54: Plouar #3 leek 147.8 leap; danger 147.8, exposed 43.8, loss 7.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2839201, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-5}},\"origin\":{\"x\":-12,\"y\":-1},\"shotCell\":{\"x\":-14,\"y\":0},\"destination\":{\"x\":-14,\"y\":0},\"tp\":{\"available\":16,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":2},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3},{\"name\":\"armor\",\"cost\":6}],\"allySupports\":[{\"name\":\"ferocity\",\"cost\":5,\"ally\":6}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":147.84,\"score\":53.28508634533929,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-12,\"y\":-1},\"tp\":16,\"mp\":5,\"details\":{\"to\":{\"x\":-14,\"y\":0},\"mpCost\":3}}"
+   ]
+  ],
+  "58": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-14,\"y\":0},\"tp\":16,\"mp\":2,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-14,\"y\":0},\"tp\":13,\"mp\":2,\"details\":{\"chip\":\"armor\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "62": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-14,\"y\":0},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"ferocity\",\"target\":6,\"tpCost\":5}}"
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "[History] T2 TP 14/16 MP 3/5 dealt 0 taken 0 passive 0 | move:3:-; helmet:1:-; armor:1:-; ferocity:1:0"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Salutations!\""
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "66": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3710431/20000000 (18.6%)"
+   ]
+  ],
+  "68": [
+   [
+    0,
+    1,
+    "[Team] bulb #6: leader #0, focus #3"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #6: attack #3 value 51.2"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 543 353 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3543269/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3543269/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [94>94 - dmg 0.0 heal 0.0 danger 766.92 s 0.1 lethal 0.12]"
+   ]
+  ],
+  "69": [
+   [
+    0,
+    1,
+    "[Bulb] #6 ops: entry 299443, end 3551084/20000000 (17.8 %), leader ended at 3710400"
+   ]
+  ],
+  "80": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar observed: vaccine"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor observed: laser"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Rantanbulbe (#7) lvl 48, 121 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe observed: protein"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:31 (7 MP), ally#0:29 (5 MP), ally#2:30 (5 MP), enemy#3:48 (5 MP), enemy#4:21 (3 MP), enemy#5:36 (4 MP), enemy#7:19 (3 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 31/31 cells, danger max 343.2 min 0.0, safest (4,13), 4 armed enemies, 185 pairs, 123 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7837, reachable 31214, threat 608283"
+   ],
+   [
+    1,
+    1,
+    "[Team] profile of #2 announced: attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 391.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 29 cells, PsyKeDiLeek #2 cure 42.0 from 30 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 81, heal 32.9); not targeted none"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 751939 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1085227 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 cut at 3666802 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 059 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667004/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667004/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 8247 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 62618, beam 2919143 (units are not ops), levels 1:1n/332980 (cand 62159, retreat 847, support 11219, rest 258755, LoS 0) 2:6n/2580206! (cand 1540442, retreat 119689, support 459692, rest 460383, LoS 174), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.3: [581>581 - dmg 0.0 heal 0.0 danger 0 s 1.3] [473>473 - dmg 0.0 heal 0.0 danger 0 s -4.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.3: [581>581 - dmg 0.0 heal 0.0 danger 0 s 1.3] [473>473 - support:helmet dmg 0.0 heal 0.0 danger 0 s -4.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.3: [581>581 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3] [473>473 - dmg 0.0 heal 0.0 danger 0 s -4.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1.3: [581>581 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.3] [473>473 - support:wall dmg 0.0 heal 0.0 danger 0 s -4.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -9.5: [582>582 - dmg 0.0 heal 0.0 danger 0 s 1.3] [598>598 - support:helmet+armor dmg 0.0 heal 0.0 danger 139.36 s -17.9]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.0 > 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 391.4 at 10, fire>#4 391.4 at 11, fire>#5 391.4 at 16"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [478>478 - dmg 0.0 heal 0.0 danger 287.04 s -39.4] progress 7.0 exposed 287.0; dropped at level 2; turn-2 shot [585>585 spark+stalactite dmg 296.3 heal 0.0 danger 677.885 s -359.2 lethal 0.46] healed 0.0 exposed 677.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [581>581 - dmg 0.0 heal 0.0 danger 0 s 1.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 581: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 3021624, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":4,\"position\":{\"x\":10,\"y\":2}},\"origin\":{\"x\":4,\"y\":13},\"shotCell\":{\"x\":3,\"y\":13},\"destination\":{\"x\":3,\"y\":13},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":7,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-1.25,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":4,\"y\":13},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":3,\"y\":13},\"mpCost\":1}}"
+   ]
+  ],
+  "81": [
+   [
+    1,
+    1,
+    "[History] T2 TP 0/10 MP 1/7 dealt 0 taken 0 passive 0 | move:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "82": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "83": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3690039/20000000 (18.5%)"
+   ]
+  ],
+  "88": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar observed: vaccine"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor observed: laser"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Rantanbulbe (#7) lvl 48, 121 HP, 0 weapons, 4 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe observed: protein"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Plouar #3 announced 87.8 share 0.0 fraction 0.134"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:30 (5 MP), ally#0:29 (5 MP), ally#1:43 (7 MP), enemy#3:48 (5 MP), enemy#4:21 (3 MP), enemy#5:32 (4 MP), enemy#7:19 (3 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 30/30 cells, danger max 455.0 min 0.0, safest (-11,3), 4 armed enemies, 257 pairs, 89 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 8795, reachable 32089, threat 528105"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[0,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #3 value 85.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 29 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 43 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 81, heal 32.9); not targeted none"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 657259 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1004324 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1895735 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2951938 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 6122 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 56290, beam 2297711 (units are not ops), levels 1:1n/346757 (cand 60585, retreat 826, support 517, rest 284829, LoS 351) 2:6n/890181 (cand 399487, retreat 20890, support 3959, rest 465845, LoS 512) 3:5n/1051474 (cand 399458, retreat 19651, support 16111, rest 616254, LoS 847), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.7: [246>246 - dmg 0.0 heal 0.0 danger 0 s 0.4] [263>263 - dmg 0.0 heal 0.0 danger 0 s 1.3] [245>245 - dmg 0.0 heal 0.0 danger 0 s -1.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.7: [246>246 - dmg 0.0 heal 0.0 danger 0 s 0.4] [263>263 - dmg 0.0 heal 0.0 danger 0 s 1.3] [245>245 - boost:protein dmg 0.0 heal 0.0 danger 0 s -1.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.7: [246>246 - dmg 0.0 heal 0.0 danger 0 s 0.4] [263>263 - dmg 0.0 heal 0.0 danger 0 s 1.3] [245>245 - support:helmet dmg 0.0 heal 0.0 danger 0 s -1.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 0.7: [246>246 - dmg 0.0 heal 0.0 danger 0 s 0.4] [263>263 - dmg 0.0 heal 0.0 danger 0 s 1.3] [245>245 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s -1.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -17.2: [126>126 - dmg 0.0 heal 0.0 danger 343.20000000000005 s -33.0] [211>211 - support:cure dmg 0.0 heal 0.0 danger 139.36 s -24.1 keep #3 0.38:-3.8] [245>245 - dmg 0.0 heal 0.0 danger 0 s -0.8] ally heal 103.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.13: 0.0 > 0.0 > 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 85.7 at 11, fire>#4 85.7 at 20, fire>#5 85.7 at 19"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [126>126 - dmg 0.0 heal 0.0 danger 343.20000000000005 s -33.0] progress 4.0 exposed 283.2; chain total -17.2 (chosen 0.7); turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [246>246 - dmg 0.0 heal 0.0 danger 0 s 0.4]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 246: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2384996, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-4}},\"origin\":{\"x\":-11,\"y\":3},\"shotCell\":{\"x\":-9,\"y\":6},\"destination\":{\"x\":-9,\"y\":6},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":0.6666666666666665,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-11,\"y\":3},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-9,\"y\":6},\"mpCost\":5}}"
+   ]
+  ],
+  "89": [
+   [
+    2,
+    1,
+    "[History] T2 TP 0/10 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Greeting: \"Soyez les bienvenus.\""
+   ]
+  ],
+  "90": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un champignon fluorescent au milieu d'une nuit sans lune.\""
+   ]
+  ],
+  "91": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 2978553/20000000 (14.9%)"
+   ]
+  ],
+  "100": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar observed: vaccine"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Rantanbulbe stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Plouar #3 announced 41.8 share 0.0 fraction 0.134"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.39 (0/0), damage 0.59 (0/0), tp 0.23 (0/2)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:29 (5 MP), ally#1:43 (7 MP), ally#2:29 (5 MP), enemy#3:48 (5 MP), enemy#4:10 (3 MP), enemy#5:32 (4 MP), enemy#7:23 (3 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 29/29 cells, danger max 455.0 min 0.0, safest (-14,0), 4 armed enemies, 125 pairs, 54 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8825, reachable 31545, threat 371418"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 35: predicted 280.3, actual 0.0, error -280.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 43 cells, PsyKeDiLeek #2 cure 42.0 from 29 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 81, heal 32.9); not targeted none"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 494559 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 864513 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2714101 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 cut at 3667909 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 668 166 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3668110/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3668110/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 10134 work units, 1 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 72666, beam 3175258 (units are not ops), levels 1:1n/369647 (cand 88982, retreat 1713, support 10314, summon 181, rest 268457, LoS 6) 2:6n/1848610 (cand 828015, retreat 52256, support 284146, summon 1327, rest 682866, LoS 58) 3:1n/950150! (cand 835868, retreat 0, support 0, summon 0, rest 114282, LoS 42), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 69.8: [109>109 - dmg 0.0 heal 0.0 danger 420.16 s -35.9] [145>91 spark+spark+spark+spark+spark dmg 315.6 heal 0.0 danger 461.24 s 263.2 keep #3 0.38:-5.0] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 46.4: [109>109 - dmg 0.0 heal 0.0 danger 420.16 s -35.9] [145>91 spark+spark+spark+spark support:cure dmg 252.5 heal 0.0 danger 461.24 s 200.1 keep #3 0.38:-5.0] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 45.9: [109>109 - dmg 0.0 heal 0.0 danger 420.16 s -35.9] [181>163 spark+rockfall* support:regeneration dmg 290.4 heal 0.0 danger 790.5 s 198.9 keep #3 0.38:-5.0] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 29.5: [109>109 - dmg 0.0 heal 0.0 danger 420.16 s -35.9] [163>127 spark+rockfall* support:regeneration dmg 233.5 heal 0.0 danger 638.56 s 154.6 keep #3 0.38:-5.0] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 11.6: [142>142 - ally protect:loam>#2 10.1 dmg 0.0 heal 0.0 danger 124.80000000000001 s 8.8] [228>228 - dmg 0.0 heal 0.0 danger 139.36 s -16.3 keep #3 0.38:-1.3] next summon 9.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.13: 2.1 > 2.4, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 3; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 891.6 at 9, fire>#4 891.6 at 17, fire>#5 775.5 at 13"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [109>109 - dmg 0.0 heal 0.0 danger 420.16 s -35.9] progress 5.0 exposed 314.2; chain total 69.8 (chosen 69.8); turn-2 shot [164>164 spark+stalactite+rockfall dmg 691.7 heal 0.0 danger 842 s -16.0 lethal 0.48] healed 0.0 exposed 677.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [109>109 - dmg 0.0 heal 0.0 danger 420.16 s -35.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 109: Plouar #3 leek 420.2 leap; danger 420.2, exposed 314.2, loss 42.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3261146, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-4}},\"origin\":{\"x\":-14,\"y\":0},\"shotCell\":{\"x\":-10,\"y\":-1},\"destination\":{\"x\":-10,\"y\":-1},\"tp\":{\"available\":16,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":16},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":420.16,\"score\":69.8259779841568,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-14,\"y\":0},\"tp\":16,\"mp\":5,\"details\":{\"to\":{\"x\":-10,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "101": [
+   [
+    0,
+    1,
+    "[History] T3 TP 0/16 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "102": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "103": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3696005/20000000 (18.5%)"
+   ]
+  ],
+  "117": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 2 turns (attack 0, approach 1 / flee 0, heal 1, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Identified Bulbe Norris (#8) lvl 105, 492 HP, 0 weapons, 4 chips"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:43 (7 MP), ally#0:53 (5 MP), ally#2:29 (5 MP), enemy#3:34 (5 MP), enemy#4:10 (3 MP), enemy#5:32 (4 MP), enemy#7:23 (3 MP), enemy#8:10 (2 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 43/43 cells, danger max 398.8 min 0.0, safest (3,13), 5 armed enemies, 192 pairs, 116 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 7643, reachable 33857, threat 678415"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[315.6,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: attack #3 value 296.3"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 473: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 53 cells, PsyKeDiLeek #2 cure 42.0 from 29 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 0.0 > 133.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 81, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 815655 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1196716 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 cut at 3672326 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 672 583 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3672527/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3672527/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 8055 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 62892, beam 2860650 (units are not ops), levels 1:1n/380753 (cand 85941, retreat 1111, support 11131, rest 282570, LoS 35) 2:6n/2474475! (cand 1778174, retreat 41765, support 205975, rest 448561, LoS 122), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 0.0: [475>475 - dmg 0.0 heal 0.0 danger 0 s 1.0] [369>369 - dmg 0.0 heal 0.0 danger 0 s -1.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 0.0: [475>475 - dmg 0.0 heal 0.0 danger 0 s 1.0] [369>369 - boost:protein dmg 0.0 heal 0.0 danger 0 s -1.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 0.0: [475>475 - dmg 0.0 heal 0.0 danger 0 s 1.0] [369>369 - support:helmet dmg 0.0 heal 0.0 danger 0 s -1.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 0.0: [475>475 - dmg 0.0 heal 0.0 danger 0 s 1.0] [369>369 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s -1.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 0.0: [475>475 - support:helmet dmg 0.0 heal 0.0 danger 0 s 1.0] [369>369 - dmg 0.0 heal 0.0 danger 0 s -1.5]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.0 > 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 296.3 at 13, fire>#4 296.3 at 11, fire>#5 296.3 at 11, boost:protein>#0 15.8 at 23"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [461>461 - dmg 0.0 heal 0.0 danger 249.60000000000002 s -33.1] progress 7.0 exposed 249.6; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [475>475 - dmg 0.0 heal 0.0 danger 0 s 1.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 475: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2954334, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-5}},\"origin\":{\"x\":3,\"y\":13},\"shotCell\":{\"x\":-1,\"y\":11},\"destination\":{\"x\":-1,\"y\":11},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":7,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":0.04648703918642583,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":3,\"y\":13},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-1,\"y\":11},\"mpCost\":6}}"
+   ]
+  ],
+  "118": [
+   [
+    1,
+    1,
+    "[History] T3 TP 0/10 MP 6/7 dealt 0 taken 0 passive 1 | move:6:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "119": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "120": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3700544/20000000 (18.5%)"
+   ]
+  ],
+  "127": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 1, shield 0), advance -0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Bulbe Norris (#8) lvl 105, 492 HP, 0 weapons, 4 chips"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:29 (5 MP), ally#0:53 (5 MP), ally#1:70 (7 MP), enemy#3:32 (5 MP), enemy#4:10 (3 MP), enemy#5:33 (4 MP), enemy#7:23 (3 MP), enemy#8:10 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 29/29 cells, danger max 230.9 min 0.0, safest (-9,6), 5 armed enemies, 77 pairs, 18 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 7643, reachable 37497, threat 255940"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[315.6,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #3 value 60.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 263: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 53 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 70 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 0.0 > 133.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 81, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 378381 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 730960 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1563274 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 4285 work units, 2 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 57969, beam 1189177 (units are not ops), levels 1:1n/352270 (cand 62501, retreat 806, support 511, rest 288452, LoS 413) 2:5n/831152 (cand 454133, retreat 17984, support 14939, rest 344096, LoS 339), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 5.0: [335>335 - dmg 0.0 heal 0.0 danger 0 s 3.7] [389>389 - dmg 0.0 heal 0.0 danger 0 s 2.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 5.0: [335>335 - dmg 0.0 heal 0.0 danger 0 s 3.7] [389>389 - boost:protein dmg 0.0 heal 0.0 danger 0 s 2.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 5.0: [335>335 - dmg 0.0 heal 0.0 danger 0 s 3.7] [389>389 - support:helmet dmg 0.0 heal 0.0 danger 0 s 2.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 5.0: [335>335 - dmg 0.0 heal 0.0 danger 0 s 3.7] [389>389 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 0 s 2.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 4.9: [335>335 - dmg 0.0 heal 0.0 danger 0 s 3.7] [354>354 - dmg 0.0 heal 0.0 danger 0 s 2.1]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.13: 0.0 > 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 60.8 at 16, fire>#4 60.8 at 18, fire>#5 60.8 at 16, boost:protein>#0 47.5 at 4"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [335>335 - dmg 0.0 heal 0.0 danger 0 s 3.7]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 335: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1263848, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-5}},\"origin\":{\"x\":-9,\"y\":6},\"shotCell\":{\"x\":-5,\"y\":7},\"destination\":{\"x\":-5,\"y\":7},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":4.98484650810839,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-9,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-5,\"y\":7},\"mpCost\":5}}"
+   ]
+  ],
+  "128": [
+   [
+    2,
+    1,
+    "[History] T3 TP 0/10 MP 5/5 dealt 0 taken 0 passive 2 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mes racines ont bu l'arc-en-ciel ; depuis, mon vert chante en stéréo.\""
+   ]
+  ],
+  "129": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai vu le futur dans une goutte de rosée ; il avait la forme d'une mandale.\""
+   ]
+  ],
+  "130": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 1590790/20000000 (8.0%)"
+   ]
+  ],
+  "139": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 3 turns (attack 0, approach 2 / flee 1, heal 1, shield 0), advance -0.5, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Bulbe Norris (#8) lvl 105, 492 HP, 0 weapons, 4 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Plouar #3 announced 314.2 share 0.0 fraction 0.112"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.39 (0/0), damage 0.59 (0/0), tp 0.17 (0/4)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:53 (5 MP), ally#1:70 (7 MP), ally#2:51 (5 MP), enemy#3:32 (5 MP), enemy#4:10 (3 MP), enemy#5:33 (4 MP), enemy#7:23 (3 MP), enemy#8:10 (2 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 53/53 cells, danger max 763.3 min 0.0, safest (-12,0), 5 armed enemies, 349 pairs, 232 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 9367, reachable 39838, threat 830209"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 91: predicted 461.2, actual 307.8, error -153.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 70 cells, PsyKeDiLeek #2 cure 42.0 from 51 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 0.0 > 133.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 956870 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1340283 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3590946 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 8727 work units, 1 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 68485, beam 2638472 (units are not ops), levels 1:1n/383106 (cand 138629, retreat 1306, support 3761, summon 61, rest 239349, LoS 0) 2:6n/2249272 (cand 1249982, retreat 135802, support 486044, summon 1150, rest 376294, LoS 108), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 184.3: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7] [182>145 stalactite+rockfall>#5 puis spark>#3 dmg 580.1 heal 0.0 danger 420.16 s 382.8 lethal 0.40] next summon 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 161.0: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7] [182>145 stalactite+rockfall support:helmet dmg 517.0 heal 0.0 danger 420.16 s 343.8 lethal 0.38] next summon 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 145.1: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7] [182>145 spark+stalactite+rockfall dmg 517.0 heal 0.0 danger 420.16 s 317.4 lethal 0.40] next summon 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 144.2: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7] [184>184 stalactite+iceberg* dmg 788.4 heal 0.0 danger 644.608 s 315.8 lethal 0.53] next summon 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 144.2: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7] [184>184 pebble+rockfall+iceberg* dmg 788.4 heal 0.0 danger 644.608 s 315.8 lethal 0.53] next summon 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.11: 2.8 > 2.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 2; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 891.6 at 6, fire>#4 891.6 at 12, fire>#5 775.5 at 6"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7] progress 5.0 exposed 545.6; chain total 184.3 (chosen 184.3); turn-2 shot [184>184 stalactite+iceberg* dmg 977.8 heal 0.0 danger 758.608 s 123.7 lethal 0.57] healed 0.0 exposed 560.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [199>199 - dmg 0.0 heal 0.0 danger 644.608 s -57.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 199: Plouar #3 leek 582.4, Bulbe Norris #8 summon 62.2; danger 644.6, exposed 545.6, loss 64.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2719834, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":2,\"y\":-5}},\"origin\":{\"x\":-10,\"y\":-1},\"shotCell\":{\"x\":-5,\"y\":-1},\"destination\":{\"x\":-5,\"y\":-1},\"tp\":{\"available\":16,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":16},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":644.608,\"score\":184.34258599305807,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":-1},\"tp\":16,\"mp\":5,\"details\":{\"to\":{\"x\":-5,\"y\":-1},\"mpCost\":5}}"
+   ]
+  ],
+  "140": [
+   [
+    0,
+    1,
+    "[History] T4 TP 0/16 MP 5/5 dealt 0 taken 0 passive 1 | move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "141": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "142": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3625276/20000000 (18.1%)"
+   ]
+  ],
+  "159": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar stance aggressive over 3 turns (attack 1, approach 2 / flee 0, heal 1, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 3 turns (attack 0, approach 1 / flee 1, heal 0, shield 0), advance -0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Bulbe Norris observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Bulbe Norris stance unknown over 1 turns (attack 0, approach 0 / flee 1, heal 0, shield 1), advance -2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:70 (7 MP), ally#0:40 (5 MP), ally#2:51 (5 MP), enemy#3:53 (5 MP), enemy#4:10 (3 MP), enemy#5:34 (4 MP), enemy#7:23 (3 MP), enemy#8:11 (2 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 70/70 cells, danger max 638.6 min 0.0, safest (2,11), 5 armed enemies, 342 pairs, 248 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 8255, reachable 41271, threat 983233"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[580.1,426]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: heal:vaccine #0 value 806.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 369: predicted 0.0, actual 398.8, error +398.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, PsyKeDiLeek #2 cure 42.0 from 51 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 451"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 99.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 1146696 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1761653 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 at 3114942 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 115 229 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3115145/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 3) ops=3115145/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 3 cut at 3668530 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 668 787 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3668732/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3668732/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 5383 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 64694, beam 2523740 (units are not ops), levels 1:1n/614648 (cand 399624, retreat 5479, support 34082, rest 175463, LoS 82) 2:3n/1352289 (cand 764234, retreat 30491, support 165758, rest 391806, LoS 15) 3:1n/550114! (cand 311365, retreat 31646, support 48822, rest 158281, LoS 45), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -11.2: [350>350 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [263>263 - support:wall ally protect:armor>#2 26.1 x0.39 dmg 0.0 heal 0.0 danger 398.84000000000003 s -29.1]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -13.1: [350>350 - dmg 0.0 heal 0.0 danger 0 s 6.3] [263>263 - support:helmet ally protect:armor>#2 26.1 x0.39 dmg 0.0 heal 0.0 danger 398.84000000000003 s -32.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -13.1: [350>350 - boost:protein dmg 0.0 heal 0.0 danger 0 s 6.3] [263>263 - support:helmet ally protect:armor>#2 26.1 x0.39 dmg 0.0 heal 0.0 danger 398.84000000000003 s -32.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -13.1: [350>350 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [263>263 - ally protect:armor>#2 26.1 x0.39 dmg 0.0 heal 0.0 danger 398.84000000000003 s -32.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -13.1: [350>350 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [263>263 - boost:protein ally protect:armor>#2 26.1 x0.39 dmg 0.0 heal 0.0 danger 398.84000000000003 s -32.2]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.0 > 2.9, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [353>353 - dmg 0.0 heal 0.0 danger 364 s -52.3] progress 7.0 exposed 364.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [350>350 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    1,
+    1,
+    "[Book] later aids: T+1 protect:armor>#2 26.1 x0.39"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 350: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2638162, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-2,\"y\":-4}},\"origin\":{\"x\":-1,\"y\":11},\"shotCell\":{\"x\":-7,\"y\":10},\"destination\":{\"x\":-7,\"y\":10},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-11.232644898519133,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":11},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-7,\"y\":10},\"mpCost\":7}}"
+   ]
+  ],
+  "160": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-7,\"y\":10},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "162": [
+   [
+    1,
+    1,
+    "[History] T4 TP 3/10 MP 7/7 dealt 0 taken 0 passive 1 | move:7:-; helmet:1:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "163": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "164": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3705199/20000000 (18.5%)"
+   ]
+  ],
+  "169": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 3 turns (attack 1, approach 2 / flee 1, heal 1, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 3 turns (attack 0, approach 1 / flee 1, heal 0, shield 0), advance -0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 2 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris observed: helmet"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance unknown over 1 turns (attack 0, approach 0 / flee 1, heal 0, shield 1), advance -2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:50 (5 MP), ally#0:40 (5 MP), ally#1:47 (7 MP), enemy#3:53 (5 MP), enemy#4:10 (3 MP), enemy#5:34 (4 MP), enemy#7:23 (3 MP), enemy#8:11 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 50/50 cells, danger max 728.0 min 0.0, safest (-9,8), 5 armed enemies, 471 pairs, 389 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 8251, reachable 38422, threat 1324796"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[580.1,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: boost:protein #0 value 87.4"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 389: predicted 0.0, actual 638.6, error +638.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 40 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 47 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 451"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 99.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 1472950 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1795632 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2566477 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3082469 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 3598 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 65284, beam 1612730 (units are not ops), levels 1:1n/322372 (cand 222539, retreat 3707, support 3666, rest 92460, LoS 56) 2:5n/769847 (cand 323792, retreat 16682, support 7770, rest 421603, LoS 380) 3:5n/513702 (cand 233940, retreat 19951, support 9570, rest 250241, LoS 247), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -390.4: [280>280 - ally protect:helmet>#1 7.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 4.1] [245>245 - dmg 0.0 heal 0.0 danger 342.68 s -45.2] [263>263 - support:cure dmg 0.0 heal 0.0 danger 455 s -985.6 lethal 0.70] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -390.4: [280>280 - ally protect:helmet>#1 7.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 4.1] [245>245 - dmg 0.0 heal 0.0 danger 342.68 s -45.2] [263>263 - boost:protein support:cure dmg 0.0 heal 0.0 danger 455 s -985.6 lethal 0.70] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -390.4: [280>280 - ally protect:helmet>#1 7.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 4.1] [245>245 - boost:protein dmg 0.0 heal 0.0 danger 342.68 s -45.2] [263>263 - support:cure dmg 0.0 heal 0.0 danger 455 s -985.6 lethal 0.70] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -390.4: [280>280 - boost:protein ally protect:helmet>#1 7.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 4.1] [245>245 - dmg 0.0 heal 0.0 danger 342.68 s -45.2] [263>263 - support:cure dmg 0.0 heal 0.0 danger 455 s -985.6 lethal 0.70] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -392.5: [280>280 - dmg 0.0 heal 0.0 danger 0 s -3.8] [280>280 - ally protect:helmet>#1 10.2 x0.39 dmg 0.0 heal 0.0 danger 342.68 s -35.8] [263>263 - support:cure dmg 0.0 heal 0.0 danger 455 s -985.1 lethal 0.70] ally heal 134.2"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.13: 0.0 > 2.3 > 3.1, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [280>280 - ally protect:helmet>#1 7.9 x0.39 dmg 0.0 heal 0.0 danger 0 s 4.1]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 280: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1714681, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-2,\"y\":-4}},\"origin\":{\"x\":-5,\"y\":7},\"shotCell\":{\"x\":-9,\"y\":8},\"destination\":{\"x\":-9,\"y\":8},\"tp\":{\"available\":10,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":7},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"helmet\",\"cost\":3,\"ally\":1}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":-390.3951816221702,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":7},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-9,\"y\":8},\"mpCost\":5}}"
+   ]
+  ],
+  "170": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-9,\"y\":8},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "173": [
+   [
+    2,
+    1,
+    "[History] T4 TP 3/10 MP 5/5 dealt 0 taken 0 passive 2 | move:5:-; helmet:1:0"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Les murs du potager ondulent quand je cligne des feuilles.\""
+   ]
+  ],
+  "174": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc vibre sur une fréquence que ton cerveau de légume ne peut pas lire.\""
+   ]
+  ],
+  "175": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3117390/20000000 (15.6%)"
+   ]
+  ],
+  "185": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] loss 475 explained by Plouar #3 (destroyer): no other enemy becomes suspect"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 4 turns (attack 1, approach 3 / flee 1, heal 1, shield 0), advance 1.5, kept 1/2 0.43"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 4 turns (attack 0, approach 2 / flee 1, heal 0, shield 0), advance -0.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 4 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 3 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Bulbe Norris observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Bulbe Norris stance unknown over 1 turns (attack 0, approach 0 / flee 1, heal 0, shield 1), advance -2.0, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 475 HP (old poison 0); Plouar #3 announced 516.4 share 449.6 fraction 0.202, Bulbe Norris #8 announced 29.2 share 25.4 fraction 0.282"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.39 (0/0), damage 0.59 (0/0), tp 0.14 (0/6)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:40 (5 MP), ally#1:47 (7 MP), ally#2:28 (5 MP), enemy#3:53 (5 MP), enemy#4:18 (3 MP), enemy#5:34 (4 MP), enemy#7:22 (3 MP), enemy#8:11 (2 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 40/40 cells, danger max 1100.4 min 638.6, safest (-7,-1), 5 armed enemies, 341 pairs, 526 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 11893, reachable 36008, threat 892649"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 145: predicted 420.2, actual 638.6, error +218.4 (chests in both; enemies the chain kills by then: #5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 47 cells, PsyKeDiLeek #2 cure 42.0 from 28 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 34.7 > 99.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 86, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1016778 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 325 689 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 341047 < lecture 385850 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 341047 < lecture 385850 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 cut at 3668288 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 668 545 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3668490/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3668490/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 12843 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 66993, beam 2654010 (units are not ops), levels 1:1n/2651200! (cand 725160, retreat 719711, support 465520, summon 726, rest 740083, LoS 625), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 431.4: [181>163 stalactite support:regeneration dmg 322.3 heal 451.0 danger 638.56 s 431.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 309.4: [183>148 rockfall* support:regeneration dmg 212.5 heal 451.0 danger 704.344 s 309.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -82.0: [236>218 stalactite support:regeneration dmg 322.3 heal 451.0 danger 924.944 s -82.0 lethal 0.42]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -145.0: [183>148 b_laser+spark+rockfall* dmg 517.0 heal 15.5 danger 704.344 s -145.0 lethal 0.59]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -145.7: [182>163 pebble+stalactite+rockfall dmg 676.5 heal 20.3 danger 638.56 s -145.7 lethal 0.55]"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.20: 5.8, Fairinor #4 wisdom 40 rate 0.17: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 1; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 777.4 at 0, fire>#4 777.4 at 8, fire>#5 775.5 at 1, healed:vaccine+drip+cure<#1 189.5 at 2, healed:cure<#2 19.7 at 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [253>253 stalactite+iceberg dmg 745.4 heal 22.4 danger 1078.304 s -604.1 lethal 0.70] reason: lethal, death chance 0.70 (danger 1078.3 >= limit 315.4); no cell with a lower danger within 5 MP (farthest reached: 5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [181>163 stalactite support:regeneration dmg 322.3 heal 451.0 danger 638.56 s 431.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 163: Plouar #3 leek 638.6; danger 638.6, exposed 572.6, loss 115.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2732380, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-2,\"y\":-4}},\"origin\":{\"x\":-5,\"y\":-1},\"shotCell\":{\"x\":-6,\"y\":-1},\"destination\":{\"x\":-7,\"y\":-1},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":1,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"regeneration\",\"cost\":8}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":322.26,\"danger\":638.56,\"score\":431.41996177644904,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":-1},\"mpCost\":1}}"
+   ]
+  ],
+  "186": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":14,\"mp\":4,\"details\":{\"chip\":\"regeneration\",\"target\":0,\"tpCost\":8}}"
+   ]
+  ],
+  "188": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":6,\"mp\":4,\"details\":{\"chip\":\"stalactite\",\"target\":3,\"tpCost\":6}}"
+   ]
+  ],
+  "190": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":0,\"mp\":4,\"details\":{\"to\":{\"x\":-7,\"y\":-1},\"mpCost\":1}}"
+   ]
+  ],
+  "191": [
+   [
+    0,
+    1,
+    "[History] T5 TP 14/14 MP 2/5 dealt 328 taken 475 passive 1 | move:1:-; regeneration:1:-; stalactite:1:328; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3702211/20000000 (18.5%)"
+   ]
+  ],
+  "208": [
+   [
+    1,
+    1,
+    "[Team] role: follower (#1), leader #0"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 4 turns (attack 1, approach 2 / flee 1, heal 1, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 4 turns (attack 0, approach 2 / flee 1, heal 0, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 4 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 3 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 2 turns (attack 0, approach 0 / flee 2, heal 0, shield 1), advance -1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.34 (0/1), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:47 (7 MP), ally#0:45 (5 MP), ally#2:28 (5 MP), enemy#3:45 (5 MP), enemy#4:18 (3 MP), enemy#5:33 (4 MP), enemy#7:22 (3 MP), enemy#8:12 (2 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 47/47 cells, danger max 455.0 min 0.0, safest (-7,10), 5 armed enemies, 312 pairs, 96 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 8648, reachable 36216, threat 745388"
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #2 type 13: [\"kassbi-profile-1\",0.4,0.5,1,0,0.5,2,1.5,1.25,1,[0,100,0,100]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,3]",
+    25600
+   ],
+   [
+    1,
+    1,
+    "[Team] objective #1: heal:vaccine #0 value 806.4"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 263: predicted 398.8, actual 0.0, error -398.8 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0 from turn 66+vaccine 156.0+drip 55.3+cure 54.6 from 45 cells, PsyKeDiLeek #2 cure 42.0 from 28 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 526"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 133.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 86, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 903632 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 1252336 ops"
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 2 cut at 3666812 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 667 070 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3667014/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3667014/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 6658 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 67773, beam 2767845 (units are not ops), levels 1:1n/348396 (cand 189245, retreat 2295, support 10263, rest 146593, LoS 68) 2:6n/2413217! (cand 1497346, retreat 33737, support 187116, rest 695018, LoS 25), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 464.9: [369>369 - dmg 0.0 heal 0.0 danger 0 s 3.8] [249>249 - support:wall ally heal:vaccine>#0 403.2 dmg 0.0 heal 0.0 danger 433.53 s 768.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 464.9: [369>369 - boost:protein dmg 0.0 heal 0.0 danger 0 s 3.8] [249>249 - support:wall ally heal:vaccine>#0 403.2 dmg 0.0 heal 0.0 danger 433.53 s 768.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 464.9: [369>369 - support:wall dmg 0.0 heal 0.0 danger 0 s 3.8] [249>249 - ally heal:vaccine>#0 403.2 dmg 0.0 heal 0.0 danger 433.53 s 768.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 464.9: [369>369 - support:wall dmg 0.0 heal 0.0 danger 0 s 3.8] [249>249 - boost:protein ally heal:vaccine>#0 403.2 dmg 0.0 heal 0.0 danger 433.53 s 768.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 464.9: [369>369 - boost:protein support:wall dmg 0.0 heal 0.0 danger 0 s 3.8] [249>249 - ally heal:vaccine>#0 403.2 dmg 0.0 heal 0.0 danger 433.53 s 768.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 0.0 > 1.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 1.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [301>301 - dmg 0.0 heal 0.0 danger 249.60000000000002 s -13.0] progress 7.0 exposed 129.6; dropped at level 2; turn-2 shot [287>287 rockfall* boost:protein dmg 357.5 heal 0.0 danger 928.97 s -404.9 lethal 0.49] healed 0.0 exposed 719.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [369>369 - dmg 0.0 heal 0.0 danger 0 s 3.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] later aids: T+1 heal:vaccine>#0 403.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 369: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 2881050, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-4}},\"origin\":{\"x\":-7,\"y\":10},\"shotCell\":{\"x\":-5,\"y\":9},\"destination\":{\"x\":-5,\"y\":9},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":7,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":464.89455759919394,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":10},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-5,\"y\":9},\"mpCost\":3}}"
+   ]
+  ],
+  "209": [
+   [
+    1,
+    1,
+    "[History] T5 TP 0/10 MP 3/7 dealt 0 taken 0 passive 2 | move:3:-"
+   ],
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"Ma respiration sent le fût de chêne et le coup de poing mal placé.\""
+   ]
+  ],
+  "210": [
+   [
+    1,
+    1,
+    "[Speech] Leek life: \"J'ai déjà mis KO un tonneau de cidre rien qu'en le regardant de travers.\""
+   ]
+  ],
+  "211": [
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3693730/20000000 (18.5%)"
+   ]
+  ],
+  "219": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 4 turns (attack 1, approach 2 / flee 2, heal 1, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance mixed over 4 turns (attack 0, approach 2 / flee 1, heal 0, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 4 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 3 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 2 turns (attack 0, approach 0 / flee 2, heal 0, shield 1), advance -1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:28 (5 MP), ally#0:45 (5 MP), ally#1:62 (7 MP), enemy#3:45 (5 MP), enemy#4:18 (3 MP), enemy#5:33 (4 MP), enemy#7:22 (3 MP), enemy#8:12 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 28/28 cells, danger max 230.9 min 0.0, safest (-9,8), 5 armed enemies, 150 pairs, 34 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 7917, reachable 38508, threat 395463"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[0,280]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: heal:cure #0 value 84.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 245: predicted 342.7, actual 0.0, error -342.7 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0 from turn 66+vaccine 156.0+drip 55.3+cure 54.6 from 45 cells, AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 62 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: GrosPoivreau #0 missing 526"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 133.7 > 0.0 > 34.7 x0.55 (0 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 46.3 > 122.5 > 46.3 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 86, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 546890 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 745807 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 1620543 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 2978425 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 7282 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 72256, beam 2434525 (units are not ops), levels 1:1n/198609 (cand 78030, retreat 1490, support 1022, rest 118067, LoS 48) 2:5n/873583 (cand 393870, retreat 18586, support 6138, rest 454989, LoS 491) 3:5n/1355475 (cand 772667, retreat 47568, support 51864, rest 483376, LoS 250), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 9.8: [194>194 - dmg 0.0 heal 0.0 danger 0 s 6.3] [228>228 - dmg 0.0 heal 0.0 danger 0 s -1.4] [315>315 - ally protect:helmet>#1 12.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 11.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 9.8: [194>194 - dmg 0.0 heal 0.0 danger 0 s 6.3] [228>228 - dmg 0.0 heal 0.0 danger 0 s -1.4] [315>315 - boost:protein ally protect:helmet>#1 12.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 11.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 9.8: [194>194 - dmg 0.0 heal 0.0 danger 0 s 6.3] [228>228 - dmg 0.0 heal 0.0 danger 0 s -1.4] [315>315 - boost:motivation ally protect:helmet>#1 12.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 11.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 9.8: [194>194 - dmg 0.0 heal 0.0 danger 0 s 6.3] [228>228 - dmg 0.0 heal 0.0 danger 0 s -1.4] [315>315 - boost:motivation+protein ally protect:helmet>#1 12.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 11.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 9.8: [194>194 - dmg 0.0 heal 0.0 danger 0 s 6.3] [228>228 - boost:protein dmg 0.0 heal 0.0 danger 0 s -1.4] [315>315 - ally protect:helmet>#1 12.4 x0.39 dmg 0.0 heal 0.0 danger 0 s 11.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.13: 0.0 > 0.0 > 0.0, Fairinor #4 wisdom 40 rate 0.17: 0.0 > 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0 > 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [194>194 - dmg 0.0 heal 0.0 danger 0 s 6.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] later aids: T+2 protect:helmet>#1 12.4 x0.39"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 194: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2538770, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-4}},\"origin\":{\"x\":-9,\"y\":8},\"shotCell\":{\"x\":-10,\"y\":4},\"destination\":{\"x\":-10,\"y\":4},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":9.821777642397596,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-9,\"y\":8},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-10,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "220": [
+   [
+    2,
+    1,
+    "[History] T5 TP 0/10 MP 5/5 dealt 0 taken 0 passive 3 | move:5:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai parlé aux vers de terre ; ils m'ont dit de te réduire en purée.\""
+   ]
+  ],
+  "221": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Le ciel est violet, le sol est mou, et ta garde est complètement absurde.\""
+   ]
+  ],
+  "222": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3005289/20000000 (15.0%)"
+   ]
+  ],
+  "232": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] loss 553 explained by Plouar #3 (destroyer): no other enemy becomes suspect"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 1, approach 3 / flee 2, heal 2, shield 0), advance 1.0, kept 1/2 0.43"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 4 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 2 turns (attack 0, approach 0 / flee 2, heal 0, shield 1), advance -1.5, kept 1/1 0.54"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 553 HP (old poison 0); Plouar #3 announced 572.6 share 553.0 fraction 0.275"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.39 (0/0), damage 0.59 (0/0), tp 0.14 (0/6)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), ally#1:63 (7 MP), ally#2:29 (5 MP), enemy#3:45 (5 MP), enemy#4:21 (3 MP), enemy#5:33 (4 MP), enemy#7:20 (3 MP), enemy#8:12 (2 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 1138.5 min 287.0, safest (-11,0), 5 armed enemies, 356 pairs, 360 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 9828, reachable 39256, threat 1113729"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #1 0.50/HP, #2 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 63 cells, PsyKeDiLeek #2 cure 42.0 from 29 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 106.9 > 0.0 > 27.7 x0.44 (1 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 46.3 > 122.5 > 46.3 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 86, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 1238869 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 592 281 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 74455 < lecture 241081 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 74455 < lecture 241081 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 cut at 3668466 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 668 723 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3668668/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3668668/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 8025 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 67310, beam 2442079 (units are not ops), levels 1:1n/2429287! (cand 476809, retreat 0, support 0, summon 0, rest 1952478, LoS 904), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -513.0: [181>109 spark+spark+spark support:cure dmg 177.1 heal 59.9 danger 420.16 s -513.0 lethal 0.51]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -579.0: [164>180 spark+rockfall* support:cure dmg 218.4 heal 61.2 danger 492.96000000000004 s -579.0 lethal 0.56]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -587.2: [165>148 iceberg*+rockfall* dmg 572.7 heal 12.4 danger 644.608 s -587.2 lethal 0.69]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -589.0: [181>109 spark+spark+spark+spark dmg 236.2 heal 7.1 danger 420.16 s -589.0 lethal 0.58]"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -595.4: [164>180 spark+spark+spark+rockfall* dmg 336.5 heal 10.1 danger 492.96000000000004 s -595.4 lethal 0.62]"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.27: 5.8, Fairinor #4 wisdom 40 rate 0.17: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.17: 0.0, Rantanbulbe #7 wisdom 28 rate 0.17: 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [181>109 - support:cure summon:rocky_bulb@57 bulb 48.9 (3.14 x 15.6: heal 0.0, boost 0.0, pebble 8.9, decoy 6.7) dmg 0.0 heal 54.6 danger 420.16 s -652.6 lethal 0.52], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#3 777.4 at 1, fire>#4 777.4 at 6, fire>#5 775.5 at 3, healed:vaccine+drip+cure<#1 189.5 at 0, healed:cure<#2 19.7 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [183>183 rockfall+iceberg* dmg 604.2 heal 18.1 danger 904.208 s -878.1 lethal 0.76] reason: lethal, death chance 0.76 (danger 904.2 >= limit 209.1); no cell with a lower danger within 5 MP (farthest reached: 5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [181>109 spark+spark+spark support:cure dmg 177.1 heal 59.9 danger 420.16 s -513.0 lethal 0.51]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 109: Plouar #3 leek 420.2; danger 420.2, exposed 420.2, loss 115.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2521610, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":1,\"y\":-4}},\"origin\":{\"x\":-7,\"y\":-1},\"shotCell\":{\"x\":-6,\"y\":-1},\"destination\":{\"x\":-10,\"y\":-1},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":1,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":177.12,\"danger\":420.16,\"score\":-512.9776880535416,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":-1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":-1},\"mpCost\":1}}"
+   ]
+  ],
+  "233": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":14,\"mp\":4,\"details\":{\"chip\":\"cure\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "235": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "238": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":7,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "241": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":4,\"mp\":4,\"details\":{\"chip\":\"spark\",\"target\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "244": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-6,\"y\":-1},\"tp\":1,\"mp\":4,\"details\":{\"to\":{\"x\":-10,\"y\":-1},\"mpCost\":4}}"
+   ]
+  ],
+  "245": [
+   [
+    0,
+    1,
+    "[History] T6 TP 13/14 MP 5/5 dealt 197 taken 553 passive 0 | move:1:-; cure:1:-; spark:1:68; spark:1:77; spark:1:52; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"La faim me rend colérique ; et j'ai faim en permanence.\""
+   ]
+  ],
+  "246": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3726508/20000000 (18.6%)"
+   ]
+  ],
+  "269": [
+   [
+    1,
+    1,
+    "[Team] succession: leader #0 -> #1"
+   ],
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 1, approach 3 / flee 1, heal 2, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 0), advance 2.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 4 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 3 turns (attack 0, approach 1 / flee 2, heal 0, shield 1), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:63 (7 MP), ally#2:29 (5 MP), enemy#3:48 (5 MP), enemy#4:21 (3 MP), enemy#5:34 (4 MP), enemy#7:20 (3 MP), enemy#8:11 (2 MP)"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 2 436 719 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2436623/20000000 paires=906/16000 cases=60/63",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=2436623/20000000 paires=906/16000 cases=60/63",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Threat] 60/63 cells, danger max 882.7 min 187.2, safest (-3,14), 5 armed enemies, 906 pairs, 650 LoS, TRUNCATED"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 8427, reachable 32997, threat 2394712"
+   ],
+   [
+    1,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 249: predicted 433.5, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    1,
+    1,
+    "[Book] cut threat map: 60/63 cells read; 3 unread read at the ring max 694.2 (2 ring cells)"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): PsyKeDiLeek #2 cure 42.0 from 29 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 106.9 > 0.0 > 27.7 x0.44 (1 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 46.3 > 122.5 > 46.3 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 86, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 2506826 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 367 518 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 299218 < lecture 307865 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 299218 < lecture 307865 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 at 3512330 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 513 282 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3513212/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3513212/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 2822 work units, 2 tables, skipped level 2: remaining ops 153473 < 694172"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 60931, beam 1008119 (units are not ops), levels 1:1n/1005195 (cand 293638, retreat 361064, support 91173, rest 259320, LoS 37), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 213.0: [250>250 rockfall* support:armoring dmg 165.1 heal 92.4 danger 694.16 s 213.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 201.6: [389>353 rockfall* support:armoring dmg 123.9 heal 92.4 danger 447.2 s 201.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 161.6: [406>422 spark support:armoring dmg 45.9 heal 92.4 danger 349.44000000000005 s 161.6]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 123.0: [246>246 - support:wall ally protect:armoring>#2 184.8 dmg 0.0 heal 0.0 danger 307.84000000000003 s 123.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam 120.8: [406>422 - boost:protein support:armoring dmg 0.0 heal 92.4 danger 349.44000000000005 s 120.8]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.25: 5.3, Fairinor #4 wisdom 40 rate 0.25: 1.2, FLeekEnHerbe #5 wisdom 230 rate 0.25: 0.0, Rantanbulbe #7 wisdom 28 rate 0.25: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 296.3 at 4, fire>#4 296.3 at 8, fire>#5 296.3 at 11"
+   ],
+   [
+    1,
+    1,
+    "[Book] scout: [353>353 - dmg 0.0 heal 0.0 danger 447.2 s -101.3] progress 3.0 exposed 417.2; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [250>250 spark+rockfall* dmg 211.0 heal 0.0 danger 694.16 s -303.8 lethal 0.37] reason: lethal, death chance 0.37 (danger 694.2 >= limit 653.0); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [250>250 rockfall* support:armoring dmg 165.1 heal 92.4 danger 694.16 s 213.0]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 250: Plouar #3 leek 540.8, Fairinor #4 leek 153.4; danger 694.2, exposed 544.2, loss 137.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1081190, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-1}},\"origin\":{\"x\":-5,\"y\":9},\"shotCell\":{\"x\":-5,\"y\":2},\"destination\":{\"x\":-5,\"y\":2},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":7,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-1,\"y\":0}}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"armoring\",\"cost\":5}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":165.14496000000003,\"danger\":694.16,\"score\":212.98807376000005,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":9},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-5,\"y\":2},\"mpCost\":7}}"
+   ]
+  ],
+  "270": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-5,\"y\":2},\"tp\":10,\"mp\":0,\"details\":{\"chip\":\"armoring\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "272": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-5,\"y\":2},\"tp\":5,\"mp\":0,\"details\":{\"chip\":\"rockfall\",\"target\":3,\"cell\":{\"x\":-1,\"y\":0},\"tpCost\":5}}"
+   ]
+  ],
+  "274": [
+   [
+    1,
+    1,
+    "[History] T6 TP 10/10 MP 7/7 dealt 156 taken 0 passive 2 | move:7:-; armoring:1:-; rockfall:1:156"
+   ],
+   [
+    1,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3554780/20000000 (17.8%)"
+   ]
+  ],
+  "282": [
+   [
+    2,
+    1,
+    "[Team] succession: leader #0 -> #1"
+   ],
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #1"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 1, approach 3 / flee 2, heal 1, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 0), advance 2.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 4 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 3 turns (attack 0, approach 1 / flee 2, heal 0, shield 1), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:29 (5 MP), ally#1:59 (7 MP), enemy#3:48 (5 MP), enemy#4:21 (3 MP), enemy#5:33 (4 MP), enemy#7:20 (3 MP), enemy#8:11 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [carte de danger] : plafond d'opérations de cette recherche atteint — 2 437 950 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2437854/20000000 paires=793/16000 cases=27/29",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [carte de danger] cause=operations ceiling ops=2437854/20000000 paires=793/16000 cases=27/29",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Threat] 27/29 cells, danger max 493.0 min 187.2, safest (-11,6), 5 armed enemies, 793 pairs, 452 LoS, TRUNCATED"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 7689, reachable 32202, threat 2397015"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",6,0,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-orders-1\",6,1,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #3 value 60.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 228: predicted 0.0, actual 230.9, error +230.9 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] cut threat map: 27/29 cells read; 2 unread read at the ring max 493.0 (2 ring cells)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2+drip 142.8+cure 141.1 from 59 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 106.9 > 0.0 > 27.7 x0.44 (1 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases), Rantanbulbe #7 18.1 > 18.1 > 18.1 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support Rantanbulbe #7 (death: Fairinor #4 strength 86, heal 32.9); not targeted Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 2517773 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 2922860 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 3393343 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 393 630 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3393545/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 2) ops=3393545/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 cut at 3680215 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 680 472 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3680416/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3680416/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 2, 5 plans, 2877 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 55221, beam 1164352 (units are not ops), levels 1:1n/404778 (cand 86568, retreat 1606, support 1022, rest 315582, LoS 400) 2:2n/469327 (cand 116726, retreat 9516, support 23034, rest 320051, LoS 364) 3:1n/284242! (cand 101462, retreat 6824, support 3065, rest 172891, LoS 355), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -358.3: [210>210 - dmg 0.0 heal 0.0 danger 187.20000000000002 s -38.2] [245>245 - support:cure+helmet dmg 0.0 heal 0.0 danger 398.84000000000003 s -584.1 lethal 0.47] ally heal 101.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -358.3: [210>210 - dmg 0.0 heal 0.0 danger 187.20000000000002 s -38.2] [245>245 - boost:protein support:cure+helmet dmg 0.0 heal 0.0 danger 398.84000000000003 s -584.1 lethal 0.47] ally heal 101.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -358.3: [210>210 - dmg 0.0 heal 0.0 danger 187.20000000000002 s -38.2] [245>245 - boost:motivation support:cure+helmet dmg 0.0 heal 0.0 danger 398.84000000000003 s -584.1 lethal 0.47] ally heal 101.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -358.3: [210>210 - boost:protein dmg 0.0 heal 0.0 danger 187.20000000000002 s -38.2] [245>245 - support:cure+helmet dmg 0.0 heal 0.0 danger 398.84000000000003 s -584.1 lethal 0.47] ally heal 101.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -358.3: [210>210 - boost:protein dmg 0.0 heal 0.0 danger 187.20000000000002 s -38.2] [245>245 - boost:motivation support:cure+helmet dmg 0.0 heal 0.0 danger 398.84000000000003 s -584.1 lethal 0.47] ally heal 101.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.20: 1.9 > 3.4, Fairinor #4 wisdom 40 rate 0.25: 0.0 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.25: 0.0 > 0.0, Rantanbulbe #7 wisdom 28 rate 0.25: 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 60.8 at 10, fire>#4 60.8 at 16, fire>#5 60.8 at 12, boost:protein+boost:motivation>#1 70.0 at 8"
+   ],
+   [
+    2,
+    1,
+    "[Book] scout: [143>143 - dmg 0.0 heal 0.0 danger 293.28 s -55.3] progress 3.0 exposed 293.3; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [210>210 - dmg 0.0 heal 0.0 danger 187.20000000000002 s -38.2]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 210: Plouar #3 leek 187.2; danger 187.2, exposed 187.2, loss 37.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1244076, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-1,\"y\":-1}},\"origin\":{\"x\":-10,\"y\":4},\"shotCell\":{\"x\":-11,\"y\":6},\"destination\":{\"x\":-11,\"y\":6},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":187.20000000000002,\"score\":-358.29629188482687,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":4},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-11,\"y\":6},\"mpCost\":3}}"
+   ]
+  ],
+  "283": [
+   [
+    2,
+    1,
+    "[History] T6 TP 0/10 MP 3/5 dealt 0 taken 0 passive 4 | move:3:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je ne combats pas avec des muscles ; je combats avec des spirales cosmiques.\""
+   ]
+  ],
+  "284": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Regarde mes stries ; elles tournent jusqu'à te faire perdre l'équilibre.\""
+   ]
+  ],
+  "285": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3705010/20000000 (18.5%)"
+   ]
+  ],
+  "320": [
+   [
+    1,
+    1,
+    "[Team] role: leader (#1), leader #1"
+   ],
+   [
+    1,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] loss 713 explained by Plouar #3 (destroyer): no other enemy becomes suspect"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 2, approach 3 / flee 1, heal 2, shield 0), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Plouar may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe observed: helmet"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 4 turns (attack 0, approach 1 / flee 3, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    1,
+    1,
+    "[Team] aid share #1: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    1,
+    1,
+    "[Reachable] me:59 (7 MP), ally#2:19 (5 MP), enemy#3:28 (5 MP), enemy#4:23 (3 MP), enemy#5:33 (4 MP), enemy#7:21 (3 MP), enemy#8:12 (2 MP)"
+   ],
+   [
+    1,
+    1,
+    "[Threat] 59/59 cells, danger max 1235.3 min 600.6, safest (-6,6), 5 armed enemies, 1029 pairs, 1473 LoS"
+   ],
+   [
+    1,
+    1,
+    "[Observe] ops: memory 10722, reachable 28609, threat 1688636"
+   ],
+   [
+    1,
+    1,
+    "[Book] friends in my zone shots: #2 2.00/HP"
+   ],
+   [
+    1,
+    1,
+    "[Book] ally healers (chance 0.94): PsyKeDiLeek #2 cure 42.0 from 19 cells"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 89.1 > 0.0 > 23.1 x0.37 (2 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    1,
+    1,
+    "[Guard] search at 1790325 ops, guard ceiling 4000000"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [repli] : plus assez d'opérations pour lire la sortie d'une case de repli — 3 480 384 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; reste 186352 < lecture 356844 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [repli] cause=remaining ops < retreat exit cost reste 186352 < lecture 356844 ; 2e case de repli sautée pour ce groupe et les suivants",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Guard] level 1 cut at 3667859 ops"
+   ],
+   [
+    1,
+    1,
+    "COUPURE [livre] : garde de temps atteinte — 3 668 116 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3668061/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "SEARCH CUT [livre] cause=operations reserve (time guard) ops=3668061/20000000 profondeur=1 niveau_atteint=0",
+    16711680
+   ],
+   [
+    1,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 1, 5 plans, 6366 work units, 2 tables, cut: operations reserve (time guard)"
+   ],
+   [
+    1,
+    1,
+    "[Book] ops: prepare 54545, beam 1885549 (units are not ops), levels 1:1n/1877225! (cand 493126, retreat 0, support 0, rest 1384099, LoS 447), tables 0"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -75.6: [284>300 - support:cure+vaccine dmg 0.0 heal 544.3 danger 600.6 s -75.6 lethal 0.71]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -655.7: [284>300 - boost:protein support:vaccine dmg 0.0 heal 403.2 danger 600.6 s -708.3 lethal 0.94]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -910.9: [284>300 stalactite boost:protein dmg 287.3 heal 67.2 danger 600.6 s -910.9 lethal 0.82]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -946.4: [284>300 spark+stalactite dmg 269.8 heal 63.1 danger 600.6 s -946.4 lethal 0.83]"
+   ],
+   [
+    1,
+    1,
+    "[Book] beam -1102.2: [269>267 stalactite boost:protein dmg 287.3 heal 67.2 danger 760.9599999999999 s -1102.2 lethal 0.86]"
+   ],
+   [
+    1,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.25: 7.6, Fairinor #4 wisdom 40 rate 0.25: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.25: 0.0"
+   ],
+   [
+    1,
+    1,
+    "[Book] walk zones: fire>#3 269.8 at 0, fire>#4 269.8 at 0, fire>#5 269.8 at 3, healed:cure<#2 79.0 at 3"
+   ],
+   [
+    1,
+    1,
+    "[Book] unchosen with more damage: [284>300 stalactite boost:protein dmg 287.3 heal 67.2 danger 600.6 s -910.9 lethal 0.82] reason: lethal, death chance 0.82 (danger 600.6 >= limit 99.2)"
+   ],
+   [
+    1,
+    1,
+    "[Book] chosen: [284>300 - support:cure+vaccine dmg 0.0 heal 544.3 danger 600.6 s -75.6 lethal 0.71]"
+   ],
+   [
+    1,
+    1,
+    "[Book] danger by enemy at 300: Plouar #3 leek 600.6; danger 600.6, exposed 600.6, loss 151.2"
+   ],
+   [
+    1,
+    1,
+    "[Book] planning ops: 1949478, plan found"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-4,\"y\":1}},\"origin\":{\"x\":-5,\"y\":2},\"shotCell\":{\"x\":-5,\"y\":4},\"destination\":{\"x\":-6,\"y\":6},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4},{\"name\":\"vaccine\",\"cost\":6}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":600.6,\"score\":-75.6222258377843,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1; cut: operations reserve (time guard)\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-5,\"y\":4},\"mpCost\":2}}"
+   ]
+  ],
+  "321": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-5,\"y\":4},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"cure\",\"target\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "323": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-5,\"y\":4},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"vaccine\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "325": [
+   [
+    1,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-5,\"y\":4},\"tp\":0,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":6},\"mpCost\":3}}"
+   ]
+  ],
+  "326": [
+   [
+    1,
+    1,
+    "[History] T7 TP 10/10 MP 5/7 dealt 0 taken 713 passive 0 | move:2:-; cure:1:-; vaccine:1:-; move:3:-"
+   ],
+   [
+    1,
+    1,
+    "[Team] orders: focus #3 (leader plan), sent (Network)"
+   ],
+   [
+    1,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    1,
+    1,
+    "Operations: 3707410/20000000 (18.5%)"
+   ]
+  ],
+  "330": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #1"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 2, approach 3 / flee 2, heal 1, shield 0), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe observed: helmet"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 4 turns (attack 0, approach 1 / flee 3, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Plouar #3 announced 187.2 share 0.0 fraction 0.168"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:19 (5 MP), ally#1:67 (7 MP), enemy#3:31 (5 MP), enemy#4:23 (3 MP), enemy#5:33 (4 MP), enemy#7:21 (3 MP), enemy#8:12 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 19/19 cells, danger max 621.4 min 357.8, safest (-8,5), 5 armed enemies, 601 pairs, 565 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 9248, reachable 30515, threat 2090193"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-profile-1\",1,0.5,1,0,2,2,0.5,1.25,1,[]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #1 type 13: [\"kassbi-orders-1\",7,1,3]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: heal:cure #1 value 84.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 245: predicted 398.8, actual 514.8, error +116.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #1 vaccine 403.2 from turn 4+drip 142.8+cure 141.1 from turn 2 from 67 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] support walk: AIcoleek #1 missing 542"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 89.1 > 0.0 > 23.1 x0.37 (2 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 2216591 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 2468871 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 3144691 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 144 978 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3144893/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=3144893/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 1, 5 plans, 1743 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 51121, beam 930791 (units are not ops), levels 1:1n/251971 (cand 145767, retreat 5600, support 18199, rest 82405, LoS 53) 2:1n/674822 (cand 301433, retreat 6927, support 13099, rest 353363, LoS 456), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 4.0: [264>264 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 364 s -47.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 4.0: [264>264 - boost:motivation+protein support:helmet dmg 0.0 heal 0.0 danger 364 s -47.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -47.3: [264>264 - support:helmet dmg 0.0 heal 0.0 danger 364 s -47.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -47.3: [264>264 - boost:motivation support:helmet dmg 0.0 heal 0.0 danger 364 s -47.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -57.3: [264>264 - dmg 0.0 heal 0.0 danger 364 s -57.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.17: 2.6, Fairinor #4 wisdom 40 rate 0.25: 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.25: 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [264>264 - boost:protein support:helmet dmg 0.0 heal 0.0 danger 364 s -47.3]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 264: Plouar #3 leek 364.0 leap; danger 364.0, exposed 304.0, loss 51.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1016219, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-4,\"y\":1}},\"origin\":{\"x\":-11,\"y\":6},\"shotCell\":{\"x\":-8,\"y\":6},\"destination\":{\"x\":-8,\"y\":6},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":364,\"score\":4.041029333333334,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 1\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-11,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-8,\"y\":6},\"mpCost\":3}}"
+   ]
+  ],
+  "331": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-8,\"y\":6},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "333": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-8,\"y\":6},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"helmet\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "335": [
+   [
+    2,
+    1,
+    "[History] T7 TP 6/10 MP 3/5 dealt 0 taken 0 passive 4 | move:3:-; protein:1:-; helmet:1:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai croisé mon propre double dans une flaque ; on s'est foutu sur la gueule.\""
+   ]
+  ],
+  "336": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Ta réalité est trop plate ; je vais la plier en quatre avec un coup de pied.\""
+   ]
+  ],
+  "337": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3174645/20000000 (15.9%)"
+   ]
+  ],
+  "375": [
+   [
+    2,
+    1,
+    "[Team] succession: leader #1 -> #2"
+   ],
+   [
+    2,
+    1,
+    "[Team] role: leader (#2), leader #2"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 2, approach 3 / flee 2, heal 2, shield 0), advance 2.0, kept 1/1 0.54"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar may have hit me (life lost without attribution, offensive item in reach)"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance defensive over 5 turns (attack 0, approach 2 / flee 3, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 32 HP (old poison 0); Plouar #3 announced 304.0 share 32.0 fraction 0.359"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:31 (5 MP), enemy#3:51 (5 MP), enemy#4:21 (3 MP), enemy#5:38 (4 MP), enemy#7:23 (3 MP), enemy#8:12 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 31/31 cells, danger max 862.1 min 343.2, safest (-7,8), 5 armed enemies, 505 pairs, 500 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 11802, reachable 24891, threat 1549746"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 76.4 > 0.0 > 19.8 x0.31 (3 phases), Fairinor #4 19.9 > 52.6 > 19.9 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 1627521 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1989608 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2741198 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3336049 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 5566 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 34018, beam 1712522 (units are not ops), levels 1:1n/361778 (cand 107746, retreat 1686, support 3017, rest 249329, LoS 353) 2:5n/750536 (cand 417471, retreat 65600, support 27506, rest 239959, LoS 341) 3:5n/591556 (cand 291205, retreat 23469, support 36542, rest 240340, LoS 336), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1586.7: [316>316 - support:cure dmg 0.0 heal 30.0 danger 343.20000000000005 s -85.5] [245>245 - dmg 0.0 heal 0.0 danger 638.56 s -1294.9 lethal 0.77] [280>280 - support:cure+helmet dmg 0.0 heal 0.0 danger 935.2 s -1810.7 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1586.7: [316>316 - support:cure dmg 0.0 heal 30.0 danger 343.20000000000005 s -85.5] [245>245 - dmg 0.0 heal 0.0 danger 638.56 s -1294.9 lethal 0.77] [280>280 - boost:protein support:cure+helmet dmg 0.0 heal 0.0 danger 935.2 s -1810.7 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1586.7: [316>316 - support:cure dmg 0.0 heal 30.0 danger 343.20000000000005 s -85.5] [245>245 - dmg 0.0 heal 0.0 danger 638.56 s -1294.9 lethal 0.77] [280>280 - boost:motivation support:cure+helmet dmg 0.0 heal 0.0 danger 935.2 s -1810.7 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1586.7: [316>316 - support:cure dmg 0.0 heal 30.0 danger 343.20000000000005 s -85.5] [245>245 - boost:motivation dmg 0.0 heal 0.0 danger 638.56 s -1294.9 lethal 0.77] [280>280 - support:cure+helmet dmg 0.0 heal 0.0 danger 935.2 s -1810.7 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1586.7: [316>316 - support:cure dmg 0.0 heal 30.0 danger 343.20000000000005 s -85.5] [245>245 - boost:motivation dmg 0.0 heal 0.0 danger 638.56 s -1294.9 lethal 0.77] [280>280 - boost:protein support:cure+helmet dmg 0.0 heal 0.0 danger 935.2 s -1810.7 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.36: 5.1 > 6.9 > 1.5, Fairinor #4 wisdom 40 rate 0.50: 0.0 > 0.0 > 0.5, FLeekEnHerbe #5 wisdom 230 rate 0.50: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 89.1 at 6, fire>#4 89.1 at 8, fire>#5 89.1 at 10"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [316>316 - support:cure dmg 0.0 heal 30.0 danger 343.20000000000005 s -85.5]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 316: Plouar #3 leek 343.2 leap; danger 343.2, exposed 283.2, loss 101.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1758824, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-6,\"y\":-2}},\"origin\":{\"x\":-8,\"y\":6},\"shotCell\":{\"x\":-7,\"y\":8},\"destination\":{\"x\":-7,\"y\":8},\"tp\":{\"available\":10,\"planned\":4,\"gainedFromBoost\":0,\"remainingIfExecuted\":6},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":343.20000000000005,\"score\":-1586.6847723129065,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-8,\"y\":6},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":8},\"mpCost\":3}}"
+   ]
+  ],
+  "376": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-7,\"y\":8},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"cure\",\"target\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "378": [
+   [
+    2,
+    1,
+    "[History] T8 TP 4/10 MP 3/5 dealt 0 taken 32 passive 4 | move:3:-; cure:1:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Les couleurs hurlent quand je charge ; tu vas entendre le bruit d'une supernova.\""
+   ]
+  ],
+  "379": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai goûté une spore bizarre au fond du jardin ; depuis, tout est possible.\""
+   ]
+  ],
+  "380": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3367544/20000000 (16.8%)"
+   ]
+  ],
+  "416": [
+   [
+    2,
+    1,
+    "[Team] role: leader (#2), leader #2"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 1, approach 3 / flee 2, heal 3, shield 0), advance 0.0, kept 1/1 0.54"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 120 HP (old poison 0); Plouar #3 announced 283.2 share 120.0 fraction 0.384"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:37 (5 MP), enemy#3:48 (5 MP), enemy#4:15 (3 MP), enemy#5:35 (4 MP), enemy#7:21 (3 MP), enemy#8:11 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 37/37 cells, danger max 850.4 min 287.0, safest (-7,10), 5 armed enemies, 532 pairs, 442 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 9968, reachable 24006, threat 1504324"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 245: predicted 638.6, actual 621.4, error -17.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 66.8 > 0.0 > 17.3 x0.28 (4 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 1580093 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1930447 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2629460 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3272059 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 6820 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 34510, beam 1695806 (units are not ops), levels 1:1n/350045 (cand 112481, retreat 1922, support 765, rest 234877, LoS 353) 2:5n/697860 (cand 345792, retreat 32800, support 88423, rest 230845, LoS 231) 3:5n/640096 (cand 337848, retreat 68754, support 13666, rest 219828, LoS 219), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1805.6: [350>350 - dmg 0.0 heal 0.0 danger 287.04 s -542.2 lethal 0.41] [350>350 - boost:protein support:cure+helmet dmg 0.0 heal 42.0 danger 378.16 s -1095.5 lethal 0.82] [422>422 ice+ice boost:motivation dmg 104.4 heal 0.0 danger 630.5 s -1556.9 lethal 1.00] beyond 16.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1808.7: [350>350 - dmg 0.0 heal 0.0 danger 287.04 s -542.2 lethal 0.41] [350>350 - boost:motivation support:cure+helmet dmg 0.0 heal 42.0 danger 378.16 s -1095.5 lethal 0.82] [422>422 ice+ice boost:protein dmg 104.4 heal 0.0 danger 630.5 s -1556.9 lethal 1.00] beyond 13.5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1811.3: [350>350 - dmg 0.0 heal 0.0 danger 287.04 s -542.2 lethal 0.41] [350>350 - support:cure+helmet dmg 0.0 heal 42.0 danger 378.16 s -1095.5 lethal 0.82] [422>422 ice boost:motivation+protein dmg 52.2 heal 0.0 danger 630.5 s -1577.8 lethal 1.00] beyond 19.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1813.9: [350>350 - boost:motivation dmg 0.0 heal 0.0 danger 287.04 s -542.2 lethal 0.41] [350>350 - boost:protein support:cure+helmet dmg 0.0 heal 42.0 danger 378.16 s -1095.5 lethal 0.82] [422>422 ice+ice+ice dmg 156.6 heal 0.0 danger 630.5 s -1536.0 lethal 1.00]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -1815.9: [350>350 - dmg 0.0 heal 0.0 danger 287.04 s -542.2 lethal 0.41] [350>350 - boost:motivation support:cure+helmet dmg 0.0 heal 42.0 danger 378.16 s -1095.5 lethal 0.82] [422>422 ice+ice+ice dmg 108.0 heal 0.0 danger 630.5 s -1555.4 lethal 1.00] beyond 5.8"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.38: 5.5 > 2.0 > 0.0, Fairinor #4 wisdom 40 rate 0.50: 0.0 > 0.7 > 0.0, FLeekEnHerbe #5 wisdom 230 rate 0.50: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 60.8 at 6, fire>#4 60.8 at 8, fire>#5 60.8 at 11"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [350>350 - dmg 0.0 heal 0.0 danger 287.04 s -542.2 lethal 0.41]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 350: Plouar #3 leek 287.0 leap; danger 287.0, exposed 287.0, loss 110.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 1743719, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-7,\"y\":-2}},\"origin\":{\"x\":-7,\"y\":8},\"shotCell\":{\"x\":-7,\"y\":10},\"destination\":{\"x\":-7,\"y\":10},\"tp\":{\"available\":10,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":2,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":287.04,\"score\":-1805.5746668515233,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":8},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":10},\"mpCost\":2}}"
+   ]
+  ],
+  "417": [
+   [
+    2,
+    1,
+    "[History] T9 TP 0/10 MP 2/5 dealt 0 taken 120 passive 5 | move:2:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Ne cherche pas de logique dans mes coups ; même mes rêves sont en vrac.\""
+   ]
+  ],
+  "418": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Ton ombre a essayé de s'enfuir ; je lui ai marché dessus.\""
+   ]
+  ],
+  "419": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3298730/20000000 (16.5%)"
+   ]
+  ],
+  "446": [
+   [
+    2,
+    1,
+    "[Team] role: leader (#2), leader #2"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Plouar stance mixed over 5 turns (attack 1, approach 4 / flee 1, heal 3, shield 0), advance 1.5, kept 1/1 0.54"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Fairinor stance aggressive over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 0), advance 0.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] FLeekEnHerbe stance aggressive over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 0), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Rantanbulbe stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 1), advance 2.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Bulbe Norris stance mixed over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 240 HP (old poison 0); Plouar #3 announced 287.0 share 240.0 fraction 0.422"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:30 (5 MP), enemy#3:36 (5 MP), enemy#4:18 (3 MP), enemy#5:31 (4 MP), enemy#7:17 (3 MP), enemy#8:13 (2 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 30/30 cells, danger max 850.4 min 420.2, safest (-7,10), 5 armed enemies, 406 pairs, 385 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 10076, reachable 20784, threat 1223975"
+   ],
+   [
+    2,
+    1,
+    "[Book] turn-2 forecast of turn 9 at cell 350: predicted 378.2, actual 420.2, error +42.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Plouar #3 66.8 > 0.0 > 17.3 x0.28 (4 phases), Fairinor #4 52.6 > 19.9 > 52.6 x0.55 (0 phases), FLeekEnHerbe #5 122.5 > 46.3 > 122.5 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs heal their summoner: #7 > #4 32.9"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy bulbs: support none; not targeted Rantanbulbe #7, Bulbe Norris #8"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 1295864 ops, guard ceiling 4000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1694506 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 2691929 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 3 at 3284893 ops"
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 0.4, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 2, allyBoost 1.5, progress 1.25, survival 1: depth 3, 5 plans, 6158 work units, 2 tables"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 33744, beam 1992050 (units are not ops), levels 1:1n/398333 (cand 131073, retreat 3126, support 14545, rest 249589, LoS 351) 2:5n/996446 (cand 489794, retreat 49486, support 42524, rest 414642, LoS 455) 3:5n/590506 (cand 279801, retreat 61827, support 35956, rest 212922, LoS 226), tables 0"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -2867.5: [281>281 - support:cure+helmet dmg 0.0 heal 42.0 danger 420.16 s -1187.9 lethal 0.87] [245>245 - dmg 0.0 heal 0.0 danger 728 s -1695.5 lethal 1.00 keep #3 0.54:-1574.8] [245>245 - support:cure dmg 0.0 heal 42.0 danger 869.62 s -1752.6 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -2867.5: [281>281 - support:cure+helmet dmg 0.0 heal 42.0 danger 420.16 s -1187.9 lethal 0.87] [245>245 - dmg 0.0 heal 0.0 danger 728 s -1695.5 lethal 1.00 keep #3 0.54:-1574.8] [245>245 - boost:protein support:cure dmg 0.0 heal 42.0 danger 869.62 s -1752.6 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -2867.5: [281>281 - support:cure+helmet dmg 0.0 heal 42.0 danger 420.16 s -1187.9 lethal 0.87] [245>245 - dmg 0.0 heal 0.0 danger 728 s -1695.5 lethal 1.00 keep #3 0.54:-1574.8] [245>245 - boost:motivation support:cure dmg 0.0 heal 42.0 danger 869.62 s -1752.6 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -2867.5: [281>281 - support:cure+helmet dmg 0.0 heal 42.0 danger 420.16 s -1187.9 lethal 0.87] [245>245 - dmg 0.0 heal 0.0 danger 728 s -1695.5 lethal 1.00 keep #3 0.54:-1574.8] [245>245 - boost:motivation+protein support:cure dmg 0.0 heal 42.0 danger 869.62 s -1752.6 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam -2867.5: [281>281 - support:cure+helmet dmg 0.0 heal 42.0 danger 420.16 s -1187.9 lethal 0.87] [245>245 - boost:protein dmg 0.0 heal 0.0 danger 728 s -1695.5 lethal 1.00 keep #3 0.54:-1574.8] [245>245 - support:cure dmg 0.0 heal 42.0 danger 869.62 s -1752.6 lethal 0.95]"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: Plouar #3 wisdom 50 rate 0.42: 2.3 > 0.0 > 1.7, Fairinor #4 wisdom 40 rate 0.50: 0.0 > 0.0 > 0.2, FLeekEnHerbe #5 wisdom 230 rate 0.50: 0.0 > 0.0 > 0.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#3 60.8 at 8, fire>#4 60.8 at 8, fire>#5 60.8 at 13"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [281>281 - support:cure+helmet dmg 0.0 heal 42.0 danger 420.16 s -1187.9 lethal 0.87]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 281: Plouar #3 leek 420.2 leap; danger 420.2, exposed 360.2, loss 47.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 2039510, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":3,\"position\":{\"x\":-7,\"y\":0}},\"origin\":{\"x\":-7,\"y\":10},\"shotCell\":{\"x\":-8,\"y\":7},\"destination\":{\"x\":-8,\"y\":7},\"tp\":{\"available\":10,\"planned\":7,\"gainedFromBoost\":0,\"remainingIfExecuted\":3},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":420.16,\"score\":-2867.5127146298623,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":10},\"tp\":10,\"mp\":5,\"details\":{\"to\":{\"x\":-8,\"y\":7},\"mpCost\":4}}"
+   ]
+  ],
+  "447": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-8,\"y\":7},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"cure\",\"target\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "449": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-8,\"y\":7},\"tp\":6,\"mp\":1,\"details\":{\"chip\":\"helmet\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "451": [
+   [
+    2,
+    1,
+    "[History] T10 TP 7/10 MP 4/5 dealt 0 taken 240 passive 6 | move:4:-; cure:1:-; helmet:1:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je suis un éclair de chlorophylle dans un crâne en surchauffe.\""
+   ]
+  ],
+  "452": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Quand je frappe, les étoiles font des claquettes autour de ta tête.\""
+   ]
+  ],
+  "453": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 3321297/20000000 (16.6%)"
+   ]
+  ]
+ }
+}
