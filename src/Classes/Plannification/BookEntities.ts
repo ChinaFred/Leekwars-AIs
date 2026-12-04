@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -13,10 +13,11 @@ import {
 	type BulbWorth, type LivingBulb, type SummonFacts, type ValueWeights, bulbLifeValue, bulbWorthOf, lifeWeights, livingBulbOf, summonValue, valueWeights
 } from "./BookSummonValue.js"
 import type { FriendBody } from "./BookFriendlyFire.js"
+import { currentChiefExit } from "../../Team/ChiefExit.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyTp, allyTurnDamage } from "./AllySupport.js"
 import { type Catalog, reservedForSummons, shieldBuffsOf } from "./BookCatalog.js"
-import type { BookObjective, LifeValue } from "./BookObjective.js"
+import type { BookObjective, LifeValue, TurnOutcome } from "./BookObjective.js"
 import type { TacticalContext } from "./TacticalTypes.js"
 
 /**
@@ -156,15 +157,21 @@ function livingBulbOfEntity(entity: Entity, rootBulbs: readonly SimBulb[], known
 	return { worth, ready: Math.max(0, (Number.isFinite(left) ? left : 0) - 1) }
 }
 
+/** Issue vide : le prix d'une sortie fermée se lit par `objective.score` (fiche 317). */
+const NOTHING: TurnOutcome = { damage: 0, heal: 0, shield: 0, exposed: 0, progress: 0, kills: false, won: false, tpSpent: 0, boostsCast: 0 }
+
 /**
  * Écart à mes entités amies (fiche 308) : perte attendue (`expectedLoss`) des PV que les coups des ennemis qui me visent sur `cell` leur
  * ôteraient (`ThreatMap.collateralAt`, fiche 215 : zone de leurs items, cibles, boucliers, plafond à leurs PV), au prix d'un de leurs PV
  * (`FriendBody.price`, fiche 128, lus par `pricesOf` à la première case qui en a), en points de mon score. Mémoïsée par case. Éclair (cercle 1) :
  * deux entités à 2 cases sont touchées par la case du milieu, à 3 non ; l'écart vient de la zone des items ennemis, sans constante.
+ * S'y ajoute la sortie que ma case fermerait à mon chef (fiche 317, tour réel d'un bulbe, posée par `playBulbTurn` : `ChiefExit.ts`) : la hausse
+ * de sa perte attendue, au prix que mon objectif donne aux PV d'un allié protégé (`allyHeal`, comme `AllyGuard.guardCredit`).
  */
 export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendBody[], objective: BookObjective): (cell: Cell) => number {
 	const memo = new Map<number, number>()
 	let bodies: readonly FriendBody[] | null = null
+	const exit = currentChiefExit()
 	return (cell) => {
 		let value = memo.get(cell.id)
 		if (value === undefined) {
@@ -173,6 +180,8 @@ export function collateralOf(threat: ThreatMap, pricesOf: () => readonly FriendB
 				bodies ??= pricesOf()
 				for (const body of bodies) if (body.price > 0) value += body.price * objective.expectedLoss(threat.collateralAt(cell, body.id))
 			}
+			const closed = exit === null ? 0 : exit.closed(cell)
+			if (closed > 0) value += objective.score({ ...NOTHING, allyHeal: closed })
 			memo.set(cell.id, value)
 		}
 		return value

@@ -92,15 +92,15 @@ Lignes écrites ensuite, pendant la planification, l'exécution et en fin de tou
   (`logTeamMessages` de `Team/TeamChannel.ts`, appelé par `BookTurn.ts`), chaque message rendu par `Network.getMessages`, les nôtres
   comme les autres (`?` : type non numérique), une fois par entité et par tour ; sans canal, `[Team] messages: no message channel` ; rien
   si aucun message ; contexte coupé : rien n'est lu. Un bulbe ne lit pas ses messages (fiche 304) et n'écrit pas l'ordre lu sur le tableau.
-- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, refermé à sa fin et au début du tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] … ops` (option `essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte.
+- **Tour d'un bulbe : journal réduit** (fiche 309, `setBulbTurnLogging` de `Logger.ts`, ouvert par `playBulbTurn`, fermé à sa fin et au tour du poireau) : seules sortent `[Team] bulb #…`, `[Team] objective #…`, `[Book] chosen`, `[Bulb] exit`, `[Bulb] … ops` (`essential`) et le contexte `error` (`SEARCH CUT`, rapports d'erreur) ; `isLogEnabled` répond faux pour tout autre contexte.
   Objectif (fiches 308, 312 ; au tour d'un bulbe et d'un poireau suiveur, contexte `strategy`) : `[Team] objective #<moi>: <heal|boost>:<puce> #<allié> | attack #<cible> value <v>` (`v` : points de mon score), `none (no order)` (pas d'ordre du chef sur le tableau) ou `none (no value)` (rien ne vaut).
+  Sortie du chef (fiche 317, `planning`, après l'exécution, si la case finale jouée la ferme) : `[Bulb] exit: final cell <c> closes the best exit of chief #<id>: <libre> loss <a> -> <sortie> loss <b> (+<b − a> HP); zone <n> cells, <r> final cells read, <o> ops` (`<o>` : ouverture et lectures). Faute d'opérations : `COUPURE [sortie du chef]`.
 - **Budget du journal sur le combat** (fiche 313, `openJournalTurn` de `Logger.ts`, ouvert au début du tour du poireau) : le moteur garde
   500 000 caractères par éleveur et par combat (`FarmerLog.MAX_LENGTH`, 20 + longueur par ligne), puis plus rien ; l'API n'en donne pas la
   taille, le module compte ce qu'il écrit. Part du module : 500 000 / poireaux de mon éleveur (250 000 en combat d'éleveur), bulbes compris.
   Une ligne ordinaire ne sort que si elle laisse la réserve : manches restantes (`Fight.MAX_TURNS`, 64) × la plus grosse manche de lignes
   essentielles vue ; `isLogEnabled` répond faux quand plus rien ne tient. Toujours écrites : erreurs et lignes `essential` (`[Book] chosen`, `[Guard] …`,
-  `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de
-  zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
+  `[Team] bulb #…`, `[Team] objective #…`, `[Bulb] exit`, `[Bulb] … ops`, `[History]`, `=== KASSBI BOOK TURN END ===`, `Operations:`, `[Book] fight end` hors tour d'un bulbe, 159). Marques de zone (coupées par défaut) non comptées. J6 : seul, 353 000 au plus en 64 tours (rien n'est retiré) ; d'éleveur, quota atteint au tour 43.
 - `[Team] profile of #<auteur> announced: attack 1, kill 0.5, …` (contexte `strategy`) : annonce de profil d'un poireau allié
   (`exchangeProfiles`, `Team/TeamProfiles.ts`), écrite quand le profil gardé pour cet auteur est nouveau ou change.
 
@@ -177,7 +177,8 @@ Pour chaque tour simulé, à partir de chaque état du faisceau :
    `EnemyMemory.lossFraction`), un coffre à celle de l'objectif ; sans fraction apprise, 0,5 (`DAMAGE_TAKEN_FRACTION`). Ses lecteurs : ce terme et la valeur du bulbe invoqué. Mes PV du tour simulé suivant perdent la perte s'il tire (0,8) ; la garde létale lit l'exposition entière. Dégâts et prime sans les PV regagnés par le soin simulé qu'ils retirent
    (`TurnOutcome.regained`, `killed`). La pénalité létale s'ajoute dans tous les profils. Poids de chaque profil : « Score et poids ». Bulbe
    (fiche 308), au tour joué : le crédit de l'action de son objectif (`TurnOutcome.ordered`) compte `orderFactor` fois son poids ; sa case finale
-   paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128).
+   paie la perte attendue des PV que les coups de zone ennemis qui le visent ôteraient à ses amis (`BeamEnv.collateral`, `collateralAt`, prix 128),
+   plus, au tour réel, la hausse de la perte attendue de son chef s'il lui ferme sa meilleure sortie (fiche 317, `ChiefExit.ts`, poids `allyHeal`).
    **Progrès** (fiche 137, `walkOf`, `progressOf`, `BookWalk.ts`) : pas de MARCHE gagnés vers chaque zone, moyenne pesée par sa valeur (une
    seule zone : ses pas). Une zone de tir par ennemi visé vivant (fiche 140) : cases d'où un item du livre (recharges et PT ignorés) le touche, comme
    la lecture de la table (distance, vue, forme, éclaboussure) ; valeur : meilleur tir du tour réel sur lui (items prêts, boucliers), plafonné à ses PV, prime de mise à mort comprise.
@@ -378,9 +379,8 @@ message `kassbi-plan-1` et lignes `[Team] plan …` supprimés, fiche 305). Puis
 réel : observation légère (`observeForBulb` : zone et carte de danger dans son entrée de la mémoire de l'invocateur, `updateAllyContext` ;
 carte plafonnée par `bulbThreatMapFraction` selon le compteur d'entrée ; ni attribution des dégâts, ni stagnation, ni historique, ni duel),
 ordre du chef frais sur le tableau de l'invocateur (`designatedOf`, sinon aucun) et sa cible désignée (`designatedFocus`), objectif du tour
-(fiche 308, `followerOrder`), livre avec le profil des bulbes, sans filtre de cible (fiche 302), exécution comme ci-dessus (plan vide :
-immobile) ; plan B. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles,
-`[Book] chosen`, `[Bulb] … ops` et aux erreurs (partie 1).
+(fiche 308, `followerOrder`), sortie de son chef (fiche 317, `openChiefExit`, avant le livre), livre avec le profil des bulbes, sans filtre de cible
+(fiche 302), exécution comme ci-dessus (plan vide : immobile) ; plan B ; ligne `[Bulb] exit` si sa case finale ferme la sortie. Lignes `[Team] bulb #<id>: leader #<chef>, focus #<cible désignée|none>` et `[Team] objective` ; journal réduit à elles, `[Book] chosen`, `[Bulb] exit`, `[Bulb] … ops` et aux erreurs (partie 1).
 
 ## 4. Lire un tour dans un journal
 
