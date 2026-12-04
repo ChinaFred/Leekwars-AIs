@@ -1,12 +1,13 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 2 jouée et analysée ; 155, 156, 157 lancées (question 38).
+Dernière mise à jour : 4 décembre 2026 : version 3 déployée (156, 157) ; 155 mise de côté (question 39).
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 2 est déployée** (`4dde5ee` : version 1 + 315, 153, 152 ; tag
-`leek-20261204-0057`, deux comptes ; numérotation de Garden, question 33). Aucun combat archivé sur les versions 1 et 2 ; 151 en attente (suite : 155).
+Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 3 est déployée** (`1a77a01` : version 2 + 156, 157 ; tag
+`leek-20261204-1053`, deux comptes ; numérotation de Garden, question 33). Version 2 jouée et analysée ; version 3 : combats à jouer.
+155 en cours, mise de côté (sa mesure contredit la fiche) : travail gardé dans `refactoring/outils/patches/155-repli-sortie.patch`.
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -30,6 +31,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 2 est déployée** 
 | J9.2 | `d4edf84` | J9.1 + garde de temps à 4 M (question 29) + toute coupure en rouge et en clair (`COUPURE [origine] : …`, tour coupé par le jeu : `COUPURE [jeu]`), demandes de l'éleveur | **Déployé le 3 décembre** (`leek-20261203-1651`, deux comptes) ; combats à jouer |
 | J9.3 | `5b353d5` | J9.2 + 149 étapes 2, 3, 5 (soin ennemi par paquet, recharge en cours, vitalité ; part de soin apprise par ennemi ; ligne `[Book] scout`) ; étape 4 non gardée | **Déployé le 3 décembre** (`leek-20261203-2117`, deux comptes) ; banc J9.2 : 24 des 287 états changés ; combats à jouer |
 | — | `710f262` | Version 1 + 315 (préparation du duo : chaque bulbe lu une fois, Poireautecteur à 8 bulbes 348 000 -> 48 000 opérations modélisées) | Intégrée, validée ; banc J9.2 depuis la version 1 : 0 tour changé sur 288 à budget égal (vérifié) ; non déployée |
+| **Version 3** | `1a77a01` | Version 2 + 156 (fin au tour 64 : rien simulé après, dernier tour noté sur l'issue) + 157 (suspicion expliquée par l'arme tenue ; au-delà de 4 cibles, les invocations les moins dangereuses écartées au lieu du plan B) | **Déployée le 4 décembre** (`leek-20261204-1053`, deux comptes, 2 IA créées et 9 mises à jour par compte) ; banc sur les combats de la version 2 : 3 des 440 tours changés (tours 64), coupures « enemies bound » au rejeu 4 -> 0 ; coût : tour 64 -50 %, ailleurs +1 500 opérations au plus ; combats à jouer |
 | **Version 2** | `4dde5ee` | Version 1 + 315 + 153 (aides apprises : part servie des casques et boosts donnés) + 152 (libération candidate, un seul groupe de diversité, 6e place au tour 1) | **Déployée le 4 décembre** (`leek-20261204-0057`, deux comptes, 2 IA créées et 25 mises à jour par compte) ; banc J9.2 depuis la version 1 : 43 des 288 états changés (31 d'actions) ; opérations modélisées de Kassbi +3,7 % en médiane, pic 3,72 M ; combats à jouer |
 | **Version 1** | `2313b85` | J9.3 + 150 + 154 (groupe sans candidat : 13 tours de J9 à J9.2 joués par le repli) ; puis la ligne suivante | **Déployée le 3 décembre** (`leek-20261203-2311`, deux comptes, 24 IA mises à jour par compte) ; combats à jouer |
 | — | `dc641f8` | J9.3 + 150 (coût de mort = chance mesurée × valeur de la vie ; danger d'un soigneur réduit une fois) ; test de taille 50 Ko | Intégré, validé (1 421 tests) ; banc J9.2 sur 5b353d5 : 33 des 288 états changés (vérifié) ; J9 : 63 sur 1 000 (agent) ; opérations −5,5 % (agent) ; non déployé |
@@ -430,7 +432,12 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
 39. **Délégation de l'éleveur (4 décembre)** : « Combien de temps ? deploie quand fini ». Appliqué comme la question 37 : chaque fiche (155, 156, 157) intégrée seulement si son banc est bon (tests verts, indicateurs en progrès, coût sous la garde) ; un seul déploiement,
-    la « version 3 », avec les fiches retenues.
+    la « version 3 », avec les fiches retenues. Décisions : **156 et 157 intégrées** (`7cdb711`, `90f1214`) ; **155 non intégrée** (mesuré par
+    l'agent : 55324915 T13 reste au coin ; la carte réelle ne règle pas T52 ; remplacer la case de repli du groupe retire la chaîne préférée
+    de 55154104 T9, 219,5 contre 183,3 ; +84 recherches coupées à N = 4). Piste : la meilleure case de sortie en 2e candidat de repli au lieu
+    de remplacer. Bogue latent noté : `BeamExpand.expandTurn`, `budget.tick` hors du `try` (corrigé dans le patch). **Version 3 déployée**
+    (`1a77a01`, `leek-20261204-1053`). Questions ouvertes : 156 (au tour 64, compter les dégâts des alliés qui jouent après moi ?),
+    157 (6 cibles : le score préfère les bulbes à WaffleWrath, valeur d'un bulbe ; plafond gardé à 4 : 5 cibles +12 %, 6 +20 %).
 38. ~~Écrire et lancer les fiches F1 (fin du combat au tour 64) et F2 (trop d'ennemis : le livre garde les 4 plus dangereux), avec la 155 (repli qui regarde sa sortie), banc présenté avant une version 3 ? F3 (relance des boucliers) et l'effet de bord des
     casques de bulbe ensuite.~~ **Réponse : « Oui vas-y »** (4 décembre) : fiches 156 (fin au tour 64) et 157 (trop d'ennemis) écrites,
     lancées avec la 155 sur la version 2 (`26adf15`), banc présenté avant une version 3.

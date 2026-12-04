@@ -1043,3 +1043,7 @@ _apres("155", id="156", slug="fin-du-combat-au-tour-64", couloir="FSC", prio="P1
 _apres("156", id="157", slug="trop-d-ennemis", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Trop d'ennemis : le livre garde les ennemis les plus dangereux comme cibles au lieu de rendre la main, et un bulbe n'est suspect que si son item explique la perte",
 	par="Oui : en parallèle de la 155 et de la 156.", dep=["147", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 39 : version 3 (156, 157) ; 155 mise de côté
+_fiche("156")["etat"] = "fait (déployée : version 3, leek-20261204-1053)"
+_fiche("157")["etat"] = "fait (déployée : version 3, leek-20261204-1053)"
+_fiche("155")["etat"] = "en cours, mise de côté : sa mesure contredit la fiche (patch 155-repli-sortie.patch) ; piste : 2e candidat de repli"
