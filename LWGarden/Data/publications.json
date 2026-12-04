@@ -1623,5 +1623,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "77462ca",
+  "number": 6,
+  "account": "Kassbi",
+  "published_at": 1796395434,
+  "published_at_iso": "2026-12-04T14:43:54Z",
+  "commit": "77462caa395282b1a03ccd6681350431df11ecf7",
+  "committed_at": 1796395252,
+  "subject": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)",
+  "message": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)\n\nVersion: Le livre peut tuer un bulbe ennemi qui protège ou booste son poireau quand le score y gagne : sa mort retire ses boucliers et ses boosts.\nStratégie: au livre seulement : une invocation écartée (jamais touché Kassbi) entre dans l'état si son invocateur est une cible et qu'elle a lancé sur une cible un bouclier ou un boost (force, magie, PT, PM) encore actif ; sa mort simulée retire ses boucliers, change ses boosts en entraves (chemin de la 152) et arrête son soin sur l'invocateur (142) ; un coup qui ne la tue pas ne vaut que les PV retirés, sans crédit de dégâts ; un bulbe sans effet lancé reste dehors ; les étapes qui visent d'abord un bulbe de soutien forment un groupe de diversité (comme la 152). Mesuré J9 à v3 : 1 020 tours sur 7 017 avec un bulbe de soutien écarté, part médiane du bouclier du porteur venue du bulbe 0,39. Banc : v3 16 tours changés sur 286, v2 16 sur 444, d4edf84 44 sur 594 ; tirs sur un bulbe sans effet 0 ; coupures enemies bound 0 -> 0. Coût modélisé des tours avec un bulbe de soutien +23,6 % (médiane 2,50 -> 3,35 M), autres +0,4 %. Plafond de 4 cibles : ordre par danger gardé (6 tours sur 1 020 au-delà).\nTests: npm run typecheck, npm test (code 0), docs:check et sync-agents --check sur l'état fusionné ; enemy-support-bulbs (8 mondes factices, 6 échouent sans la fiche), 55360498 T3 rejoué ; tests des fiches 157 (55352224 T24 : frappe permise sur le bulbe de soutien nommé) et 159 (au moins un tour de bulbe rejoué) réécrits, intention gardée.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "77462ca",
+  "number": 6,
+  "account": "Kassbinette",
+  "published_at": 1796395464,
+  "published_at_iso": "2026-12-04T14:44:24Z",
+  "commit": "77462caa395282b1a03ccd6681350431df11ecf7",
+  "committed_at": 1796395252,
+  "subject": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)",
+  "message": "chore(merge): intègre la fiche 160 (bulbes de soutien ennemis)\n\nVersion: Le livre peut tuer un bulbe ennemi qui protège ou booste son poireau quand le score y gagne : sa mort retire ses boucliers et ses boosts.\nStratégie: au livre seulement : une invocation écartée (jamais touché Kassbi) entre dans l'état si son invocateur est une cible et qu'elle a lancé sur une cible un bouclier ou un boost (force, magie, PT, PM) encore actif ; sa mort simulée retire ses boucliers, change ses boosts en entraves (chemin de la 152) et arrête son soin sur l'invocateur (142) ; un coup qui ne la tue pas ne vaut que les PV retirés, sans crédit de dégâts ; un bulbe sans effet lancé reste dehors ; les étapes qui visent d'abord un bulbe de soutien forment un groupe de diversité (comme la 152). Mesuré J9 à v3 : 1 020 tours sur 7 017 avec un bulbe de soutien écarté, part médiane du bouclier du porteur venue du bulbe 0,39. Banc : v3 16 tours changés sur 286, v2 16 sur 444, d4edf84 44 sur 594 ; tirs sur un bulbe sans effet 0 ; coupures enemies bound 0 -> 0. Coût modélisé des tours avec un bulbe de soutien +23,6 % (médiane 2,50 -> 3,35 M), autres +0,4 %. Plafond de 4 cibles : ordre par danger gardé (6 tours sur 1 020 au-delà).\nTests: npm run typecheck, npm test (code 0), docs:check et sync-agents --check sur l'état fusionné ; enemy-support-bulbs (8 mondes factices, 6 échouent sans la fiche), 55360498 T3 rejoué ; tests des fiches 157 (55352224 T24 : frappe permise sur le bulbe de soutien nommé) et 159 (au moins un tour de bulbe rejoué) réécrits, intention gardée.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 1,
+   "updated": 16,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
