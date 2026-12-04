@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 7
+// file version: 8
 export const SPEECH = {
 	GREETINGS: 0,
 	BEGIN: 1,
@@ -86,7 +86,13 @@ export const SPEECH_ALCOLEEK_LIFE = [
   "Allez, approche que je te serve une rasade de torgnoles.",
   "Je cogne comme un ivrogne qui veut rentrer payer sa dette.",
   "Sers-moi un dernier verre ; ce sera ton enterrement.",
-  "Hic ; pardon, c'était ton fût qui est passé devant mon poing."
+  "Hic ; pardon, c'était ton fût qui est passé devant mon poing.",
+  "Je soigne comme je bois : sans compter et sans m'arrêter.",
+  "Tiens, une gorgée de remontant ; ça répare les feuilles et l'honneur.",
+  "Mon pansement sent le schnaps, mais il tient mieux que ta garde.",
+  "Un copain à terre ? Tournée de soins, c'est la maison qui offre.",
+  "Je tremble des racines, mais ma perfusion vise toujours juste.",
+  "Le comptoir est fermé ; l'infirmerie, elle, reste ouverte toute la nuit."
 ];
 
 /** Récit de Psykedeleek : les spores hallucinogènes, le cosmos et la folie furieuse. */
