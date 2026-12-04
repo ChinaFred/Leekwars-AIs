@@ -10,7 +10,7 @@ depend_de: [109, 119, 04]
 parallele_avec_precedente: non
 autres_couloirs: [ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: remplacée
 ---
 # 120 · Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles
 

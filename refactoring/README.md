@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-104 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+105 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -101,7 +101,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [117](117-parents-adaptatifs.md) | Réinvestir les opérations libres : plus de parents développés par niveau | P2 | Fable | `high` | non | 107, 04 | M | caduque : sous la garde de temps (147), plus de parents coûteraient de la profondeur ; largeur par poireau à reprendre |
 | [118](118-boucliers-adverses-duree-et-relance.md) | Aux tours simulés, le bouclier de la cible expire et se relance | P3 | Fable | `high` | non | 115 | L | fait |
 | [119](119-probabilite-de-tuer-exacte.md) | Juger la certitude d'une mise à mort sur le jet, pas sur la moyenne × 1,1 | P3 | Fable | `xhigh` | non | 103, 118 | L | à faire |
-| [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | à faire |
+| [120](120-valeur-des-bulbes-ennemis.md) | Donner une valeur à la mort d'un bulbe ennemi au lieu de l'exclure des cibles | P3 | Fable | `xhigh` | non | 109, 119, 04 | L | remplacée par la 160 |
 | [121](121-exactitude-generique-des-items.md) | Exactitude pour tout item du jeu : poison, critique, plancher, vol de vie, mes boucliers coup par coup, grands livres | P2 | Opus | `xhigh` | non | 112 | L | 6 commits sur 7 faits |
 | [122](122-victoire-avec-bulbes-ennemis.md) | La victoire est reconnue quand le dernier poireau ennemi meurt, même si ses bulbes vivent | P1 | Opus | `high` | non | 102 | S | fait |
 | [123](123-boost-credite-au-dela-de-l-horizon.md) | Un boost est crédité sur tous les tours qu'il couvre, même au-delà de l'horizon du faisceau | P2 | Opus | `xhigh` | non | 105, 111 | M | fait |
@@ -133,6 +133,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [156](156-fin-du-combat-au-tour-64.md) | Fin du combat au tour 64 : le faisceau s'arrête au dernier tour et note la feuille sur l'issue (victoire, nul, mort) | P1 | Opus | `xhigh` | oui | 150, 152, 153 | L | fait (déployée : version 3, leek-20261204-1053) |
 | [158](158-repli-a-deux-candidats.md) | Repli à deux candidats : au tour joué, chaque groupe d'actions garde sa case de repli et gagne la case de meilleure sortie ; le score choisit | P1 | Opus | `xhigh` | oui | 152, 155, 156, 157 | L | fait (intégrée, 139592e : version 2 22/440 et J9.2 10/594 tours changés, replis en coin 1 -> 0, +3 %, profondeur 3 -4,6 points) |
 | [159](159-carte-coupee-le-livre-joue.md) | Carte de danger coupée : le livre joue quand même, une case non lue prend le danger le plus fort lu à la limite de la carte | P1 | Opus | `xhigh` | non | 147, 154, 156, 158 | M | en cours (lancée sur 139592e) |
+| [160](160-bulbes-de-soutien-ennemis.md) | Bulbes de soutien ennemis : un bulbe qui a lancé un effet sur un ennemi de l'état devient une cible, et sa mort retire ce qu'il a lancé | P1 | Opus | `xhigh` | non | 118, 149, 152, 157, 158, 159, 218 | L | à faire |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |

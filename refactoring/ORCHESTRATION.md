@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158 intégrée (`139592e`) ; 316 close ; 159 et 218 en cours ; 317 après la 218.
+Dernière mise à jour : 4 décembre 2026 : version 3 jouée et analysée ; 158 intégrée (`139592e`) ; 316 close ; 159 et 218 en cours ; 317 après la 218 ; 160 après la version 4.
 
 ## Où on en est
 
@@ -455,8 +455,10 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
-43. **Écrire maintenant la fiche des bulbes de soutien ennemis (F2 de la version 3, reprise de la 120), lancée après la version 4 ?**
-    Posée le 4 décembre, en attente.
+43. ~~Écrire maintenant la fiche des bulbes de soutien ennemis (F2 de la version 3, reprise de la 120), lancée après la version 4 ?~~
+    **Réponse : « Oui »** (4 décembre) : fiche 160 (FSC), qui remplace la 120, lancée sur la version 4 intégrée. Même message : versions 1 à 3
+    confirmées déployées ; la session Kass'leek HQ sait où lire le numéro (`publications.json` champ `number`, ligne `Version : N (commit)`
+    du journal, `DEPLOYED.ts`).
 42. ~~Écrire la fiche « le livre joue sur une carte de danger coupée » (F1 de la version 3), avec la ligne de fin de combat sous quota ?~~
     **Réponse : « OK pr ce que tu proposes mais dans le book tient on compte du vol de vie passif ? Si pas il faut l'intégrer »** (4 décembre).
     Fiche 159 écrite, lancée après la 158 (même fichier). Vol de vie : le mien est compté (121, `stealOf` ; passif `CRITICAL_TO_HEAL`, 145),

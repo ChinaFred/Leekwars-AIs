@@ -1072,3 +1072,8 @@ _fiche("316")["etat"] = "abandonnée : la mesure contredit la fiche (casques sur
 _fiche("317")["etat"] = "à faire (part de l'état intégré : la 316 n'a changé aucun code)"
 _fiche("159")["etat"] = "en cours (lancée sur 139592e)"
 _fiche("218")["etat"] = "en cours (lancée sur 735ec87)"
+# ---------------------------------------------------------------- Question 43 : bulbes de soutien ennemis (F2 de la version 3)
+_fiche("120")["etat"] = "remplacée par la 160"
+_apres("159", id="160", slug="bulbes-de-soutien-ennemis", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Bulbes de soutien ennemis : un bulbe qui a lancé un effet sur un ennemi de l'état devient une cible, et sa mort retire ce qu'il a lancé",
+	par="Non : part de la version 4 intégrée.", dep=["118", "149", "152", "157", "158", "159", "218"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
