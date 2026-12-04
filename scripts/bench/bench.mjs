@@ -1,4 +1,5 @@
-// Banc de rejeu hors ligne des décisions (`npm run bench`). Pour chaque combat archivé (`LWGarden/Data/fights/<id>/`), il
+// Banc de rejeu hors ligne des décisions (`npm run bench`). Pour chaque combat archivé (`LWGarden/Data/fights/<id>/`, ou le dossier
+// `KASSBI_FIGHTS` : une copie de HQ, même format, faite par `LWGarden/src/HqCopy.py`), il
 // reconstruit l'état de chaque début de tour de nos poireaux à partir de `fight.json` (`replay-state.mjs`), pose dessus un simulacre
 // de l'API du jeu (`world.mjs`) et rejoue le tour avec le code compilé d'un commit (`run-fight.mjs` : le vrai `turn()` du poireau).
 // Il vérifie ensuite le rejeu contre le journal du combat (auto-validation, `analysis.mjs`), puis compare deux versions du code sur
@@ -49,7 +50,8 @@ import { loadRawTables } from "./items.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = join(HERE, "..", "..")
-const FIGHTS = join(ROOT, "LWGarden", "Data", "fights")
+/** Dossier des combats : `KASSBI_FIGHTS` quand elle est posée, sinon l'archive Git. */
+export const FIGHTS = process.env.KASSBI_FIGHTS ? resolve(process.env.KASSBI_FIGHTS) : join(ROOT, "LWGarden", "Data", "fights")
 /** Rejeux menés de front. */
 const JOBS = Math.min(8, availableParallelism())
 
@@ -104,9 +106,9 @@ export function buildOf(ref, cache) {
 	return { label, dist: join(dir, "dist") }
 }
 
-/** Combat archivé : ses fichiers, nos poireaux, le commit qui l'a joué et les tours de nos entités lus dans le journal. */
-export function readFight(id) {
-	const dir = join(FIGHTS, id)
+/** Combat archivé (`<root>/<id>`) : ses fichiers, nos poireaux, le commit qui l'a joué et les tours de nos entités lus dans le journal. */
+export function readFight(id, root = FIGHTS) {
+	const dir = join(root, String(id))
 	const read = (name) => JSON.parse(readFileSync(join(dir, name), "utf8"))
 	const meta = read("meta.json")
 	const fight = read("fight.json")

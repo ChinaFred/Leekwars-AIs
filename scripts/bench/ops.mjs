@@ -1,4 +1,5 @@
-// Banc de coût en opérations hors ligne (`npm run bench:ops`). Il rejoue les tours de nos poireaux dans les combats archivés, comme le
+// Banc de coût en opérations hors ligne (`npm run bench:ops`). Il rejoue les tours de nos poireaux dans les combats archivés (dossier
+// `KASSBI_FIGHTS` quand elle est posée, comme `bench.mjs`), comme le
 // banc de rejeu des décisions (`bench.mjs` : état reconstruit de `fight.json`, simulacre de l'API, vrai `turn()` du poireau), mais
 // avec une copie instrumentée du build (`instrument.mjs`) et un simulacre qui facture chaque appel au jeu (`world.mjs`). Le total
 // modélisé d'un tour est : opérations natives (coûts officiels) + partie entière de (0,6 × événements JavaScript) (`ops-model.mjs`).
@@ -37,12 +38,11 @@ import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { judge } from "./analysis.mjs"
-import { buildOf, median, pool, readFight, replay, ROOT } from "./bench.mjs"
+import { buildOf, FIGHTS, median, pool, readFight, replay, ROOT } from "./bench.mjs"
 import { instrumentBuild } from "./instrument.mjs"
 import { loadRawTables } from "./items.mjs"
 import { FAMILIES, loadCosts } from "./ops-model.mjs"
 
-const FIGHTS = join(ROOT, "LWGarden", "Data", "fights")
 const OPTIONS = ["fights", "played", "build", "turn", "turns", "cache"]
 
 function options(argv) {
