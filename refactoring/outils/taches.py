@@ -1127,3 +1127,8 @@ _apres("320", id="321", slug="phases-d-une-aide-escomptees-au-poids-de-leur-tour
 	titre="Phases d'une aide d'allié escomptées au poids de leur tour : poser maintenant ou plus tard pèse pareil pour un même tour couvert",
 	par="Non : part de la branche qui porte la 320 ; touche AllyGuard et BeamGuard.", dep=["146", "141", "318", "320"], etat="en cours (lancée sur 8532514 + version 11)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+# ---------------------------------------------------------------- Question 46 : lecture des combats depuis HQ, copie temporaire (relais de HQ, 4 décembre)
+_apres("09", id="10", slug="combats-lus-depuis-hq", couloir="PREP", prio="P1", moteur="opus", effort="high", taille="M",
+	titre="Combats lus depuis HQ : copie temporaire non suivie, chemin réglable pour le banc et le résumé, combats des tests en fixtures",
+	par="Oui : ne touche pas src/ ; en même temps que la 321.", dep=["04", "05"], etat="en cours (lancée sur 1fd73a7, avec la 321)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

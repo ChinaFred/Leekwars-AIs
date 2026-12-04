@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-112 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+113 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -77,6 +77,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [07](07-tests-des-constantes-non-figees.md) | Figer par des tests les seize constantes que rien ne protège | P2 | Sonnet | `medium` | oui | — | S | fait |
 | [08](08-retrait-de-debugpause.md) | Retirer `debugPause`, qui n'a plus d'appelant | P2 | Sonnet | `medium` | oui | 05 | S | fait |
 | [09](09-condenser-observation-et-faisceau.md) | Condenser `docs/observation-et-faisceau.md` pour redonner de la marge à son budget | P1 | Sonnet | `high` | non | 06 | S | fait |
+| [10](10-combats-lus-depuis-hq.md) | Combats lus depuis HQ : copie temporaire non suivie, chemin réglable pour le banc et le résumé, combats des tests en fixtures | P1 | Opus | `high` | oui | 04, 05 | M | en cours (lancée sur 1fd73a7, avec la 321) |
 
 ### Couloir FSC — livre et faisceau
 
