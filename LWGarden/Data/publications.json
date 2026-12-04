@@ -1703,5 +1703,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "a428f29",
+  "number": 8,
+  "account": "Kassbi",
+  "published_at": 1796400653,
+  "published_at_iso": "2026-12-04T16:10:53Z",
+  "commit": "a428f295cdb26612bd7360d19bb700e60eff5614",
+  "committed_at": 1796400544,
+  "subject": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)",
+  "message": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)\n\nTicket #91 de Kass'leek HQ (« Kassbi — profil : allyBoost indifferent, progress presse »), appliqué par l'orchestrateur avec scripts/tickets/ticket.mjs, avant la mise en service du workflow.\nCommentaire du profil : coût de mort × chance d'y mourir (fiche 150), au lieu de « au moins 1 000 points ».\nVersion: Profil de Kassbi : allyBoost indifferent (0), progress presse (2).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : allyBoost accessoire 0,5 -> indifferent 0 ; progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (profils de référence des tests, état final de la série).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "a428f29",
+  "number": 8,
+  "account": "Kassbinette",
+  "published_at": 1796400678,
+  "published_at_iso": "2026-12-04T16:11:18Z",
+  "commit": "a428f295cdb26612bd7360d19bb700e60eff5614",
+  "committed_at": 1796400544,
+  "subject": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)",
+  "message": "feat(profil): Kassbi, allyBoost indifferent, progress presse (#91)\n\nTicket #91 de Kass'leek HQ (« Kassbi — profil : allyBoost indifferent, progress presse »), appliqué par l'orchestrateur avec scripts/tickets/ticket.mjs, avant la mise en service du workflow.\nCommentaire du profil : coût de mort × chance d'y mourir (fiche 150), au lieu de « au moins 1 000 points ».\nVersion: Profil de Kassbi : allyBoost indifferent (0), progress presse (2).\nStratégie: poids du profil de Kassbi_Book.ts réglés par l'éleveur : allyBoost accessoire 0,5 -> indifferent 0 ; progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (profils de référence des tests, état final de la série).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
