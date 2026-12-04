@@ -1,7 +1,7 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026 : version 2 jouée (38 combats) et analysée ; question 38 posée.
+Dernière mise à jour : 4 décembre 2026 : version 2 jouée et analysée ; 155, 156, 157 lancées (question 38).
 
 ## Où on en est
 
@@ -429,8 +429,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
 10. ~~Failles 1 et 3 de J3 : ouvrir deux fiches ?~~ **Réponse : oui** (30 novembre) : fiches 212 (ENN) et 126 (FSC) écrites.
 11. ~~Fiche 124 : leurre, baisse nette ?~~ **Leurre** : 5,8 % gardé, à remesurer sur J4 (décidé sans question, 1 à 3 tours 1 changés).
     **Baisse nette (113) : abandonnée** (réponse de l'éleveur, 30 novembre) ; le patch reste dans `refactoring/outils/patches/`.
-38. **Posée (4 décembre)** : écrire et lancer les fiches F1 (fin du combat au tour 64) et F2 (trop d'ennemis : le livre garde les 4 plus dangereux), avec la 155 (repli qui regarde sa sortie), banc présenté avant une version 3 ? F3 (relance des boucliers) et l'effet de bord des
-    casques de bulbe ensuite.
+38. ~~Écrire et lancer les fiches F1 (fin du combat au tour 64) et F2 (trop d'ennemis : le livre garde les 4 plus dangereux), avec la 155 (repli qui regarde sa sortie), banc présenté avant une version 3 ? F3 (relance des boucliers) et l'effet de bord des
+    casques de bulbe ensuite.~~ **Réponse : « Oui vas-y »** (4 décembre) : fiches 156 (fin au tour 64) et 157 (trop d'ennemis) écrites,
+    lancées avec la 155 sur la version 2 (`26adf15`), banc présenté avant une version 3.
 37. **Délégation de l'éleveur (4 décembre, nuit)** : « OK je jouerai demain prends les bonnes décisions et déploie ». Appliqué ainsi : 151,
   152 et 153 en parallèle ; chaque fiche intégrée seulement si son banc est bon (tests de non-régression verts, indicateurs mesurés en
   progrès, coût sous la garde) ; un seul déploiement (« version 2 ») avec la 315 et les fiches retenues, avant ses combats du 4 décembre.

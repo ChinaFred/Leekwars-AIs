@@ -1036,3 +1036,10 @@ _apres("151", id="155", slug="repli-qui-regarde-sa-sortie", couloir="FSC", prio=
 _fiche("152")["etat"] = "fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f)"
 _fiche("153")["etat"] = "fait (déployée : version 2, leek-20261204-0057)"
 _fiche("315")["etat"] = "fait (déployée : version 2, leek-20261204-0057 ; aucun changement de comportement)"
+# ---------------------------------------------------------------- Question 38 : analyse de la version 2 : 155, 156, 157
+_apres("155", id="156", slug="fin-du-combat-au-tour-64", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Fin du combat au tour 64 : le faisceau s'arrête au dernier tour et note la feuille sur l'issue (victoire, nul, mort)",
+	par="Oui : en parallèle de la 155 et de la 157.", dep=["150", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("156", id="157", slug="trop-d-ennemis", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Trop d'ennemis : le livre garde les ennemis les plus dangereux comme cibles au lieu de rendre la main, et un bulbe n'est suspect que si son item explique la perte",
+	par="Oui : en parallèle de la 155 et de la 156.", dep=["147", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
