@@ -10,7 +10,7 @@ depend_de: [116, 146, 308, 312]
 parallele_avec_precedente: oui
 autres_couloirs: [FSC, ENN]
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 153 · Aides apprises : le crédit d'un casque ou d'un boost donné à un allié est multiplié par la part mesurée qui sert vraiment
 

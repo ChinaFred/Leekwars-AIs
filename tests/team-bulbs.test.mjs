@@ -470,13 +470,14 @@ const objectiveLine = (lines, id = 9) => lines.find((line) => line.startsWith(`[
 // Fiche 308 : le 1er tour couvert ne valait rien, 0,63 x 0,33 x 90 x 1,5 = 28,1 < 51 : le bulbe lançait le bandage. Fiche 311 (réécrit,
 // décision de l'éleveur, question 17) : la protéine du bulbe bloque la sienne et lui épargne ses 3 PT, au prix moyen d'un PT de ce tour, toujours
 // sans empilement : (0,88 x 200 / 10 x 3 + 0,63 x 0,33 x 90) x 1,5 = 107,3, devant le bandage : le bulbe lance sa protéine sur Kassbi.
+// Fiche 153 (réécrit) : à la part servie mesurée des boosts de dégâts (0,587), 107,3 x 0,587 = 63,0, toujours devant bandage + caillou (58,2).
 test("fiche 311: Kassbi wounded in bandage range, his own protein planned next turn: the bulb's protein is worth the 3 PT it saves him", () => {
 	support.resetAllyTp()
 	support.resetPlannedDamage()
 	const world = objectiveWorld({ kassbi: kassbiLeek() })
 	support.notePlannedDamage(0, [{ damage: 200, strength: 190, tp: 10, own: ["strength"], cast: [{ stat: "strength", cost: 3 }] }])
 	const lines = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
-	assert.equal(objectiveLine(lines), "[Team] objective #9: boost:protein #0 value 107.3")
+	assert.equal(objectiveLine(lines), "[Team] objective #9: boost:protein #0 value 63.0")
 	assert.ok(world.actions.includes("protein:0") && !world.actions.includes("bandage:0"), world.actions.join(","))
 	// Garde (fiche 311) : Kassbi ne prévoit aucun tir à ses deux tours couverts : les PT épargnés ne valent rien, la protéine 0 ; le bandage.
 	support.resetPlannedDamage()
@@ -486,12 +487,13 @@ test("fiche 311: Kassbi wounded in bandage range, his own protein planned next t
 	const none = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
 	assert.equal(objectiveLine(none), "[Team] objective #9: heal:bandage #0 value 51.0")
 	assert.ok(idle.actions.includes("bandage:0") && !idle.actions.includes("protein:0"), idle.actions.join(","))
-	// Même monde, son plan ne prévoit pas de protéine : la protéine du bulbe vaut 110,0 et reste l'objectif (garde).
+	// Même monde, son plan ne prévoit pas de protéine : la protéine du bulbe vaut 110,0 (fiche 153, réécrit : x 0,587, 64,6) et reste l'objectif
+	// (garde).
 	support.resetPlannedDamage()
 	const other = objectiveWorld({ kassbi: kassbiLeek() })
 	support.notePlannedDamage(0, [{ damage: 200, strength: 190 }])
 	const kept = captureLines(() => bulbTurn.playBulbTurn(BULB_PROFILE))
-	assert.equal(objectiveLine(kept), "[Team] objective #9: boost:protein #0 value 110.0")
+	assert.equal(objectiveLine(kept), "[Team] objective #9: boost:protein #0 value 64.6")
 	assert.ok(other.actions.includes("protein:0"), other.actions.join(","))
 })
 

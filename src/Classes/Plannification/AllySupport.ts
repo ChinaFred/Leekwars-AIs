@@ -1,5 +1,6 @@
 // @version:5.8
-// file version: 8
+// file version: 9
+import { type AidServed, FULL_SERVICE } from "../Context/AidShare.js"
 import { isAgilityBoostType, isStrengthBoostType, isTpBoostType } from "../Context/ShotPlan.js"
 import { aliveEnemies } from "../Context/Targets.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -30,6 +31,8 @@ import { BULB_BEHAVIOR, BULB_SURVIVAL } from "./BookSummonValue.js"
  * - PT de l'allié : `maxTP` (doc officielle), sinon le plus grand `tp` vu ;
  * - aucun boost d'une caractéristique déjà boostée chez lui (pas d'empilement supposé), comme pour mes propres boosts.
  * Boosts valorisés : force, PT, agilité. PM, résistance, sagesse : non valorisés (0).
+ * Part servie (fiche 153, `served`, `AidShare.ts`) : la part PT du gain (PT en plus, PT épargnés d'un boost de PT) × la part PT apprise de l'allié,
+ * la part dégâts (force et agilité, PT épargnés de leurs boosts) × sa part dégâts ; décomposition exacte : (a × b − 1) = (a − 1) + a × (b − 1).
  */
 const CRITICAL_FACTOR = 1.3
 
@@ -142,14 +145,14 @@ export interface BoostCaster { readonly bulb: boolean }
  * Valeur d'une puce de boost (ses entrées du catalogue) lancée par `caster` sur `ally`, avec les dégâts prévus de `ally` ce tour s'ils
  * sont connus ; 0 si rien de valorisé ou caractéristique déjà boostée.
  */
-export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster): number {
+export function allyBoostValue(ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, served: AidServed = FULL_SERVICE): number {
 	const valued = (stat: BoostItem["stat"]): boolean => boosts.some((boost) => boost.stat === stat && boost.gain > 0)
 	if ((valued("strength") && boosted(ally, isStrengthBoostType)) || (valued("tp") && boosted(ally, isTpBoostType)) ||
 		(valued("agility") && boosted(ally, isAgilityBoostType))) return 0
 	// Mon bulbe joue juste après moi (moteur `Order.addSummon`) : sans plan de cette manche, celui de la précédente prévoit ses tours qui viennent
 	// (son 1er tour simulé est celui de cette manche, le 1er que mon boost couvre ; fiche 141).
 	const entry = plannedEntry(ally.id) ?? (isAllySummon(ally) && ally.summoner?.id === Fight.me?.id ? plannedEntry(ally.id, 1) : undefined)
-	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true)
+	return allyBoostGain(ally, boosts, caster, entry?.turns ?? null, entry?.announced === true, served)
 }
 
 /**
@@ -173,10 +176,12 @@ function contactTurn(ally: Entity): number {
 /**
  * Même valeur sans regarder les effets actifs de `ally` : le faisceau juge « déjà boosté » sur son état simulé (boost de Kassbi
  * par un bulbe simulé, `BookSummon.ts`). `turns` : dégâts prévus de `ally` (null : modèle de contact pour tous les tours couverts) ;
- * `announced` : ils viennent de son annonce (fiche 130) : au-delà de ses tours, rien, le modèle de contact ne sert que sans annonce.
+ * `announced` : ils viennent de son annonce (fiche 130) : au-delà de ses tours, rien, le modèle de contact ne sert que sans annonce ;
+ * `served` : part servie de ses aides (fiche 153), crédit entier par défaut.
  */
 export function allyBoostGain(
-	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null, announced = false
+	ally: Entity, boosts: readonly BoostItem[], caster: BoostCaster, turns: readonly PlannedTurn[] | null = null, announced = false,
+	served: AidServed = FULL_SERVICE
 ): number {
 	let strength = 0, tp = 0, agility = 0, covered = Number.POSITIVE_INFINITY
 	for (const boost of boosts) {
@@ -191,9 +196,14 @@ export function allyBoostGain(
 	const plain = bestItemDamage(ally, baseTp)
 	const lifted = tp === 0 ? plain : bestItemDamage(ally, baseTp + tp)
 	const critical = criticalFactor(ally.agility + agility) / criticalFactor(ally.agility)
-	// Repli : gain d'un tour de tir modélisé, au taux d'usage ; premier tour de tir lu seulement s'il sert.
-	const shotGain = Math.max(0, lifted * strengthFactor(ally.strength + strength) * criticalFactor(ally.agility + agility) -
-		plain * strengthFactor(ally.strength) * criticalFactor(ally.agility))
+	// Crédit entier : les expressions d'avant (même résultat au bit près) ; sinon chaque part à sa part servie.
+	const full = served.tp === 1 && served.damage === 1
+	// Repli : gain d'un tour de tir modélisé, au taux d'usage ; premier tour de tir lu seulement s'il sert. Parts : PT en plus aux facteurs
+	// d'avant, puis facteurs en plus sur les dégâts relevés.
+	const factor = strengthFactor(ally.strength) * criticalFactor(ally.agility)
+	const shotGain = Math.max(0, full ? lifted * strengthFactor(ally.strength + strength) * criticalFactor(ally.agility + agility) -
+		plain * strengthFactor(ally.strength) * criticalFactor(ally.agility)
+		: served.tp * (lifted - plain) * factor + served.damage * lifted * (strengthFactor(ally.strength + strength) * criticalFactor(ally.agility + agility) - factor))
 	let contact = -1
 	let value = 0
 	for (let t = 1; t <= covered; t++) {
@@ -203,11 +213,18 @@ export function allyBoostGain(
 			// Caractéristique que l'allié se booste lui-même à ce tour : aucun gain pour elle (pas d'empilement supposé).
 			const own = turn.own
 			const gain = own?.includes("strength") ? 0 : strength
-			const ratio = plain > 0 ? (own?.includes("tp") ? 1 : lifted / plain) * strengthFactor(turn.strength + gain) / strengthFactor(turn.strength) *
-				(own?.includes("agility") ? 1 : critical) - 1 : 0
-			// Boosts qu'il comptait se lancer à ce tour sur une caractéristique que celui-ci donne : leurs PT lui restent, au prix moyen d'un PT du tour.
+			const lift = own?.includes("tp") ? 1 : lifted / plain
+			const ratio = !(plain > 0) ? 0 : full ? lift * strengthFactor(turn.strength + gain) / strengthFactor(turn.strength) *
+				(own?.includes("agility") ? 1 : critical) - 1
+				: served.tp * (lift - 1) + served.damage * lift * (strengthFactor(turn.strength + gain) / strengthFactor(turn.strength) *
+					(own?.includes("agility") ? 1 : critical) - 1)
+			// Boosts qu'il comptait se lancer à ce tour sur une caractéristique que celui-ci donne : leurs PT lui restent, au prix moyen d'un PT du
+			// tour, à la part servie de la sorte de ce boost.
 			let freed = 0
-			for (const mine of turn.cast ?? []) if ((mine.stat === "strength" ? strength : mine.stat === "tp" ? tp : mine.stat === "agility" ? agility : 0) > 0) freed += mine.cost
+			for (const mine of turn.cast ?? []) {
+				const given = mine.stat === "strength" ? strength : mine.stat === "tp" ? tp : mine.stat === "agility" ? agility : 0
+				if (given > 0) freed += full ? mine.cost : (mine.stat === "tp" ? served.tp : served.damage) * mine.cost
+			}
 			const turnTp = turn.tp ?? baseTp
 			const damage = Math.max(0, turn.damage)
 			value += survival * (damage * Math.max(0, ratio) + (freed > 0 && turnTp > 0 ? damage / turnTp * freed : 0))

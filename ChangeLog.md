@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Aides apprises (153) : bouclier et boost sur un allié × part servie (garde 0,386, dégâts 0,587, PT 0,338), apprise sur mon poireau ; J9 : 17 tours sur 1 011 changés.
 - 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
 - 2026-12-03 — Livre (154) : un groupe sans candidat (somme de zone qui ne lance pas l'éclaboussure) ne fait plus planter la recherche ; 11 tours de J9 au repli.
 - 2026-12-03 — Danger d'un soigneur réduit une fois (149, 150) : sa part de la carte × sa fraction apprise ; tour 2 réel/prévu 1,65 -> 1,24 (J9), 1,56 -> 1,21 (J9.2) ; 54 tours sur 1 000 changés (J9).
@@ -86,8 +87,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-30 — Tour : après 3 tours passifs le livre joue toujours (approche passive retirée) ; Paroles : salutation en fin de tour avec un PT libre, le tour 1 garde ses 10 PT.
 - 2026-11-30 — Livre : sous 50 % de PV, les boosts restent candidats (score) ; progrès sans tir en pas de marche vers la zone de tir, plus à vol d'oiseau (contourner un mur avance).
 - 2026-11-30 — Livre : au tour 1, un éclaireur (l'avance sans tir la plus longue) est développé en plus des 5 plans : une approche par le danger qui tire au tour 2 est jugée.
-- 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu avec les coups de son plan à PT réduits (fusion des fiches 209 et 121).
-- 2026-11-30 — Carte de danger : avec un boost de PM prêt, la carte de la zone élargie reprend les cases déjà connues (moins d'opérations, même danger).
+- 2026-11-30 — Livre : sous mon bouclier, un soigneur qui paie son soin est lu à PT réduits (209, 121) ; carte de danger : boost de PM prêt, cases connues reprises (même danger).
 - 2026-11-30 — Livre : un bouclier relancé pendant son effet remplace celui de la même puce, sauf cumulable ; enchaînements et table exacts au-delà de 13 items (31 : repli).
 - 2026-11-30 — Livre : mon bouclier arrête chaque coup des plans ennemis (mitrailleuse, pistolet : un casque protège bien plus) ; la létalité garde la borne sûre.
 - 2026-11-30 — Livre : contre un bouclier, critique avant le bouclier et plancher pris sur le jet (l'étincelle passe parfois) ; le vol de vie compte comme un soin.

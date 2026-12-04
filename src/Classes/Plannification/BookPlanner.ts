@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 98
+// file version: 99
 import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
@@ -22,6 +22,7 @@ import { criticalHealOf, invincibleEnd } from "../Context/RareEffects.js"
 import { isSummonChip, summonLimit } from "../../Team/BulbSummoning.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import { allyBoostGain, allyBoostValue, allyTurnDamage, notePlannedDamage } from "./AllySupport.js"
+import { aidServed } from "../Context/AidShare.js"
 import { bookAimer } from "./BookAim.js"
 import { BOOK_DUEL_SEARCH_FRACTION, BookBudget } from "./BookBudget.js"
 import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
@@ -510,16 +511,17 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 				return cell
 			}
 		},
-		// Lanceur : un bulbe. Sur moi, mes dégâts prévus ne sont pas encore connus (c'est cette recherche qui les donne) : modèle de contact.
+		// Lanceur : un bulbe. Sur moi, mes dégâts prévus ne sont pas encore connus (c'est cette recherche qui les donne) : modèle de contact. Boosts
+		// sur moi ou un allié : à la part servie de ses aides (fiche 153).
 		leaderBoost: (aid: BulbAid) => {
 			let value = leaderBoosts.get(aid.chip)
-			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts, BULB_CASTER)) }
+			if (value === undefined) { budget.tick(1); leaderBoosts.set(aid.chip, value = allyBoostGain(me, aid.boosts, BULB_CASTER, null, false, aidServed(me.id))) }
 			return value
 		},
 		allyBoost: (ally: AllyTarget, aid: BulbAid) => {
 			const id = `${ally.entity.id}:${aid.chip.id}`
 			let value = allyBoosts.get(id)
-			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts, BULB_CASTER)) }
+			if (value === undefined) { budget.tick(1); allyBoosts.set(id, value = allyBoostValue(ally.entity, aid.boosts, BULB_CASTER, aidServed(ally.entity.id))) }
 			return value
 		}
 	}

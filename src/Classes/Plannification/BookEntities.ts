@@ -1,6 +1,7 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import type { GuardFacts } from "./AllyGuard.js"
+import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { livingTargets } from "../Context/Targets.js"
 import type { ThreatMap } from "../Context/ThreatMap.js"
@@ -225,14 +226,14 @@ export function bulbAidTargets(
  * lus une fois ; mon bulbe joue juste après moi, avant la phase adverse : ce qu'il s'est posé perd un tour avant elle) et, pour un bulbe, ce que
  * vaut sa vie en points de MON objectif (`bulbLifeOf`, fiche 132 : son invocateur, les autres bulbes vivants du même invocateur, les PV des
  * ennemis `enemies`), lue seulement si une phase lui est mortelle (une lecture : modèles de bulbe, `summonValue`) ; mes bulbes de l'état
- * (`rootBulbs`) gardent leur modèle. `me` : l'entité qui planifie.
+ * (`rootBulbs`) gardent leur modèle ; pour un poireau, la part servie de ses gardes (fiche 153, `AidShare.aidServed`). `me` : l'entité qui planifie.
  */
 export function guardFactsOf(
 	entity: Entity, me: Entity, objective: BookObjective, enemies: readonly Entity[], rootBulbs: readonly SimBulb[] = []
 ): GuardFacts {
 	const bulb = isAllySummon(entity)
 	const shields = shieldBuffsOf(entity.effects ?? [], entity.id, bulb && entity.summoner?.id === me.id)
-	if (!bulb) return { life: entity.life, shields }
+	if (!bulb) return { life: entity.life, shields, served: aidServed(entity.id).guard }
 	let life: LifeValue | null = null
 	return {
 		life: entity.life, shields,

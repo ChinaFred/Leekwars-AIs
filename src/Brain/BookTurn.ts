@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 53
+// file version: 54
 import { DEPLOYED_VERSION } from "../DEPLOYED.js"
 import { mapGuardDanger } from "../Classes/Plannification/AllyGuard.js"
 import { springChestTrap } from "./ChestTrap.js"
@@ -8,6 +8,7 @@ import { planAct } from "./PlanActScenario.js"
 import { greetOnce, startTurnSpeech, tellLeekLife } from "./TurnSpeech.js"
 import { enemyMemory, leapZoneFor, mpBoostCandidate, mpZoneFor, observeTurn, recordMyTurnEnd, stagnation, teamLeeks } from "./TurnObservation.js"
 import { actionHistory } from "../Classes/Context/StagnationTracker.js"
+import { observeAidTurn } from "../Classes/Context/AidShare.js"
 import type { LeekProfile } from "../Classes/LeekProfile.js"
 import { planWithBook } from "../Classes/Plannification/BookPlanner.js"
 import { openTurnGuard } from "../Classes/Plannification/ExecutionBudget.js"
@@ -137,6 +138,11 @@ export function playBookTurn(leekProfile: LeekProfile, bulbProfile: LeekProfile)
 		// Mon tour est clos (PV de fin de tour, historique, paroles) avant l'ordre de l'équipe.
 		recordMyTurnEnd(me)
 		actionHistory.end()
+		// Aides reçues (fiche 153) : PT d'un boost d'un autre lanceur dépensés, boost de dégâts d'un autre servi si j'ai infligé des dégâts.
+		guarded(FILE, "observeAidTurn", () => {
+			const done = actionHistory.records[actionHistory.records.length - 1]
+			if (done !== undefined && done.turn === Fight.turn) observeAidTurn(me, done.tp, done.tpUsed, done.dealt)
+		})
 		// Après l'historique : les PT restants sont ceux que le plan n'a pas utilisés. La salutation passe la première (`say` coûte 1 PT).
 		guarded(FILE, "greeting", () => greetOnce(me))
 		guarded(FILE, "tellLeekLife", () => tellLeekLife(me, leekProfile.storyOf(me.name)))

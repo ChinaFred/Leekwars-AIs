@@ -1,7 +1,8 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { LOG_CONTEXT, log } from "../../Toolbox/Logger.js"
 import { isSummon } from "../Context/Targets.js"
+import { aidShareText } from "../Context/AidShare.js"
 import type { EnemyPart } from "../Context/ThreatMap.js"
 import { type BeamNode, type BeamResult, type BeamTrace, REFINE_KEEP, type ScoutTrace, type SimState, type SummonEnv, type TurnStep } from "./BeamTypes.js"
 import type { SummonValue } from "./BookSummonValue.js"
@@ -15,6 +16,7 @@ import type { TacticalContext } from "./TacticalTypes.js"
  */
 
 export function describe(node: BeamNode, items: Catalog["book"]["items"]): string {
+	// ` x<part>` après une aide d'allié : part servie appliquée à son crédit (fiche 153, `AidShare.aidShareText`).
 	// `*` : puce de zone lancée sur une case voisine de la cible (case dans la phase `offensive chip` de l'exécution). `allies h (-p)` : PV que
 	// mes coups de zone retirent à mes entités amies et leur prix retranché du score (fiche 128). ` won` après le
 	// score : l'étape tue le dernier ennemi avec la marge (`outcome.won`) ; au tour joué elle passe devant toute autre (`betterPlayedStep`).
@@ -33,7 +35,8 @@ export function describe(node: BeamNode, items: Catalog["book"]["items"]): strin
 			`${step.supports.length ? ` support:${step.supports.map((s) => s.chip.name).join("+")}` : ""}` +
 			`${step.allyAid !== null ? ` ally ${step.allyAid.kind}:${step.allyAid.chip.name}>#${step.allyAid.ally.entity.id} ` +
 				`${(step.allyAid.kind === "heal" ? step.outcome.allyHeal ?? 0 : step.allyAid.kind === "boost" ? step.outcome.allyBoost ?? 0
-					: step.outcome.allyGuard ?? 0).toFixed(1)}` : ""}` +
+					: step.outcome.allyGuard ?? 0).toFixed(1)}` +
+				aidShareText(step.allyAid.kind, step.allyAid.chip, step.allyAid.ally.entity.id, step.allyAid.ally.guard?.served) : ""}` +
 			`${step.summon !== null ? ` summon:${step.summon.chip.name}@${step.summon.cell.id} ${bulbValueText(step.summon.value)}` : ""} ` +
 			`dmg ${step.outcome.damage.toFixed(1)} heal ${step.outcome.heal.toFixed(1)}` +
 			`${(step.outcome.allyHurt ?? 0) > 0 ? ` allies ${step.outcome.allyHurt!.toFixed(1)} (-${(step.outcome.allyLoss ?? 0).toFixed(1)})` : ""} danger ${step.danger} s ${step.score.toFixed(1)}${step.outcome.won ? " won" : ""}${step.death === undefined ? "" : ` lethal ${step.death.toFixed(2)}`}${step.fleePenalty > 0 ? ` (flee no shot -${step.fleePenalty.toFixed(1)})` : ""}` +
