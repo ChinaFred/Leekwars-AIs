@@ -1033,3 +1033,6 @@ _fiche("152")["etat"] = "fait (e9e9398) ; déplacement du faisceau par la libér
 _apres("151", id="155", slug="repli-qui-regarde-sa-sortie", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="L",
 	titre="Le repli regarde sa sortie : la case de repli de chaque groupe d'actions vaut aussi la perte de sa meilleure sortie, et un bulbe paie la sortie qu'il ferme à son chef",
 	par="Non : reprend la branche de la 151 sur la version 2.", dep=["151", "152", "153"], etat="à faire", refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("152")["etat"] = "fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f)"
+_fiche("153")["etat"] = "fait (déployée : version 2, leek-20261204-0057)"
+_fiche("315")["etat"] = "fait (déployée : version 2, leek-20261204-0057 ; aucun changement de comportement)"

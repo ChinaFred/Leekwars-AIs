@@ -1,12 +1,12 @@
 # Orchestration du plan — état et mode d'emploi
 
 Note de passation, tenue par l'orchestrateur. Elle suffit à reprendre le travail avec un autre modèle ou dans une autre session.
-Dernière mise à jour : 4 décembre 2026, nuit : bancs de 151, 152, 153 jugés sous la délégation de la question 37.
+Dernière mise à jour : 4 décembre 2026, nuit : version 2 déployée (315, 153, 152) sous la délégation de la question 37.
 
 ## Où on en est
 
-Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 1 est déployée** (`2313b85` : fiches 150 et 154 sur J9.3, tag
-`leek-20261203-2311`, deux comptes ; numérotation de Garden, question 33). Aucun combat archivé sur J9.3 ; la 315 est intégrée sans être déployée.
+Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 2 est déployée** (`4dde5ee` : version 1 + 315, 153, 152 ; tag
+`leek-20261204-0057`, deux comptes ; numérotation de Garden, question 33). Aucun combat archivé sur les versions 1 et 2 ; 151 en attente (suite : 155).
 
 | Jalon | Commit | Contenu | État |
 |---|---|---|---|
@@ -30,6 +30,7 @@ Branche d'intégration : `ccr-0456101e-5seoxz`. **La version 1 est déployée** 
 | J9.2 | `d4edf84` | J9.1 + garde de temps à 4 M (question 29) + toute coupure en rouge et en clair (`COUPURE [origine] : …`, tour coupé par le jeu : `COUPURE [jeu]`), demandes de l'éleveur | **Déployé le 3 décembre** (`leek-20261203-1651`, deux comptes) ; combats à jouer |
 | J9.3 | `5b353d5` | J9.2 + 149 étapes 2, 3, 5 (soin ennemi par paquet, recharge en cours, vitalité ; part de soin apprise par ennemi ; ligne `[Book] scout`) ; étape 4 non gardée | **Déployé le 3 décembre** (`leek-20261203-2117`, deux comptes) ; banc J9.2 : 24 des 287 états changés ; combats à jouer |
 | — | `710f262` | Version 1 + 315 (préparation du duo : chaque bulbe lu une fois, Poireautecteur à 8 bulbes 348 000 -> 48 000 opérations modélisées) | Intégrée, validée ; banc J9.2 depuis la version 1 : 0 tour changé sur 288 à budget égal (vérifié) ; non déployée |
+| **Version 2** | `4dde5ee` | Version 1 + 315 + 153 (aides apprises : part servie des casques et boosts donnés) + 152 (libération candidate, un seul groupe de diversité, 6e place au tour 1) | **Déployée le 4 décembre** (`leek-20261204-0057`, deux comptes, 2 IA créées et 25 mises à jour par compte) ; banc J9.2 depuis la version 1 : 43 des 288 états changés (31 d'actions) ; opérations modélisées de Kassbi +3,7 % en médiane, pic 3,72 M ; combats à jouer |
 | **Version 1** | `2313b85` | J9.3 + 150 + 154 (groupe sans candidat : 13 tours de J9 à J9.2 joués par le repli) ; puis la ligne suivante | **Déployée le 3 décembre** (`leek-20261203-2311`, deux comptes, 24 IA mises à jour par compte) ; combats à jouer |
 | — | `dc641f8` | J9.3 + 150 (coût de mort = chance mesurée × valeur de la vie ; danger d'un soigneur réduit une fois) ; test de taille 50 Ko | Intégré, validé (1 421 tests) ; banc J9.2 sur 5b353d5 : 33 des 288 états changés (vérifié) ; J9 : 63 sur 1 000 (agent) ; opérations −5,5 % (agent) ; non déployé |
 
@@ -420,6 +421,9 @@ Ordre conseillé : 115 puis 307 et 116 ; 210 après 209.
   +3,6 % ; suite : fiche 155, le repli de chaque groupe regarde sa sortie au niveau 1, et la partie bulbe). **152 en correction** (`e9e9398` :
   12 et 28 libérations au banc, mais ses groupes prennent des places de diversité du niveau 1 et chassent le meilleur enchaînement dans
   13 tours de J9, dont 2 à mémoire fidèle) : intégrée seulement si la correction ramène ces tours à la base.
+  Correction `5c6001f` : un seul groupe de diversité pour la libération et une 6e place au tour 1 quand elle est lue ; banc : 0 tour fidèle
+  changé sans libération (J9 : 3 sur 358, tous pour la libération ; J9.2 : 1 sur 22). **152 intégrée** (`2f17efc`). **Version 2 déployée**
+  (`4dde5ee`, `leek-20261204-0057`).
 36. ~~Déployer la 150 seule ou avec la 154 ?~~ **Réponse : « Comme tu recommandés »** (3 décembre) : 150 et 154 ensemble, déployées
   dès que la 154 est validée, sans redemander ; ce sera la « version 1 ». La 315 n'en fait pas partie.
 35. ~~Proposition après analyse de tout ce qui est ouvert ?~~ **Réponse : « Oui vas-y »** (3 décembre) : 154 et 315 lancées en parallèle de
