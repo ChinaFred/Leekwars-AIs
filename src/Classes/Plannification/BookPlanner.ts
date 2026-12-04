@@ -1,6 +1,6 @@
 // @version:5.8
-// file version: 104
-import { LOG_CONTEXT, cutOperations, log, logSearchCut } from "../../Toolbox/Logger.js"
+// file version: 106
+import { LOG_CONTEXT, cutOperations, isBulbTurnLogging, log, logSearchCut } from "../../Toolbox/Logger.js"
 import { chestDangerOf, chestZoneOf } from "../Context/ChestDanger.js"
 import { type ReachableCells, computeReachableCells } from "../Context/ReachableCells.js"
 import { laserKinds } from "../Context/LaserShot.js"
@@ -30,7 +30,7 @@ import { type Catalog, catalogFor, currentCooldownOf } from "./BookCatalog.js"
 import { MAX_BOOK_ITEMS } from "./BookItem.js"
 import type { Shield } from "./BookDamage.js"
 import type { EnemyHeal, EnemySteal } from "../Context/EnemyMemory.js"
-import { packetAt, readyAfter } from "../Context/HealModel.js"
+import { healPhasesText } from "../Context/HealModel.js"
 import { ANTIDOTE_CAST_CHANCE, type EffectChips } from "../Context/StatEffects.js"
 import {
 	type EnemyMover, type KnownDanger, type MovedEnemy, type ShieldReading, type WeakEnemy, advanceSteps, advanceToward, advanceTowardMe,
@@ -51,22 +51,7 @@ import { walkLine } from "./BeamWalk.js"
 import { leapsOf } from "./BookLeap.js"
 import { endLine, endedEnv, fightEndOf, fightMaxTurns } from "./BeamEnd.js"
 import { stealLine, stealsOf } from "./BeamSteal.js"
-
-/**
- * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
- * puce dès qu'elle est prête), avant plafond et × la part apprise ; `58.1 > 154.1 > 58.1 x0.60 (0 phases)`, `+v` : vitalité.
- */
-function healPhasesText(heal: EnemyHeal, depth: number): string {
-	const parts: string[] = []
-	const fraction = heal.fraction
-	let ready = heal.ready
-	for (let k = 0; k < depth; k++) {
-		const packet = packetAt(heal, ready, k, true)
-		parts.push(`${(fraction * packet.heal).toFixed(1)}${packet.vitality > 0 ? `+v${(fraction * packet.vitality).toFixed(1)}` : ""}`)
-		ready = readyAfter(heal, ready, k, packet.cast)
-	}
-	return `${parts.join(" > ")} x${fraction.toFixed(2)} (${heal.seen ?? 0} phases)`
-}
+import { cutMapLine, readCutMap } from "./BookCutMap.js"
 
 /**
  * Plan du tour par faisceau sur la table de combos (`BookBeam.ts`), parallèle à `TacticalPlanner.ts` (qu'il ne modifie
@@ -184,9 +169,10 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 		log(() => `[Book] summons not targeted (never hit me): ${living.filter((enemy) => !eligible.includes(enemy))
 			.map((enemy) => `${enemy.name} #${enemy.id}`).join(", ")}`, LOG_CONTEXT.PLANNING)
 	}
-	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne.
-	if (eligible.length > 0 && (reachable?.truncated || threat?.truncated || threat?.inputsTruncated)) {
-		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.truncated ? "carte de danger" : "données de la carte de danger"})`,
+	// Bornes qui écartent le livre (repli : plan conjoint puis plan B) : une ligne rouge, avec la valeur et la borne. Carte coupée après une case
+	// lue au moins : le livre joue (fiche 159, `BookCutMap.ts`).
+	if (eligible.length > 0 && (reachable?.truncated || threat?.inputsTruncated || threat?.size === 0)) {
+		logSearchCut("livre", `truncated data (${reachable?.truncated ? "zone atteignable" : threat?.inputsTruncated ? "données de la carte de danger" : "carte de danger"})`,
 			`${cutOperations()} repli=plan conjoint puis plan B`)
 		return null
 	}
@@ -256,12 +242,15 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	const chestDanger = chestDangerOf(chests, me.maxLife)
 	const chestZone = chestZoneOf(chests)
 	const known = new Map<number, KnownDanger>()
+	const unread: Cell[] = []
 	for (const entry of rootCells) {
 		const danger = threat.dangerAt(entry.cell)
+		if (danger === null && threat.truncated) { unread.push(entry.cell); continue }
 		if (danger === null || !Number.isFinite(danger) || danger < 0) return refuse(`danger of a cell unknown, not finite or negative (${danger})`)
 		const cell = entry.cell
 		known.set(cell.id, { cell, x: cell.x, y: cell.y, danger: Math.max(0, danger - chestDanger(cell)), parts: threat.breakdownAt(cell), source: threat })
 	}
+	if (unread.length > 0) { const cut = readCutMap(known, unread); log(() => cutMapLine(cut), LOG_CONTEXT.PLANNING) }
 	// Effets de chaque ennemi lus une fois (`getEffects`, 25 opérations) : son poison posé et ses boucliers des tours simulés (fiche 118 :
 	// `shieldReadingOf`, relancés par lui ou par un autre ennemi vivant).
 	const foeIds = new Set(living.map((enemy) => enemy.id))
@@ -671,7 +660,8 @@ export function planBeam(me: Me, context: TacticalContext, profile: LeekProfile,
 	}
 	const opsPrepared = budget.ops()
 	const result = runBeam(env, root, options.width ?? BEAM_WIDTH, depth)
-	if (end !== null) log(() => endLine(env, result, living, Fight.turn, maxTurns), LOG_CONTEXT.PLANNING)
+	// Fin du combat dans l'horizon : ligne essentielle sous le quota du journal (fiche 159), sauf au tour d'un bulbe (fiche 309).
+	if (end !== null) log(() => endLine(env, result, living, Fight.turn, maxTurns), LOG_CONTEXT.PLANNING, { essential: !isBulbTurnLogging() })
 	log(() => `[Book] profile ${objective.name}: depth ${result.depth}, ${result.beam.length} plans, ${budget.work} work units, ` +
 		`${catalog.book.tablesBuilt} tables${result.cut ? `, cut: ${result.cut}` : ""}${result.skipped ? `, skipped ${result.skipped}` : ""}` +
 		`${duel ? `, duel +${duel.beyond} (accept ${duel.accept}, risk x${duel.riskScale})` : ""}`, LOG_CONTEXT.PLANNING)

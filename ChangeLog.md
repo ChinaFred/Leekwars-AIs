@@ -4,23 +4,20 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Carte coupée (159) : le livre joue, case non lue au plus fort danger lu de l'anneau (21 refus de J9 à v3 : 0 plan B) ; `[Book] fight end` essentielle aux 3 derniers tours.
 - 2026-12-04 — Vol de vie ennemi (218) : à sa phase simulée, l'ennemi regagne sa perte attendue sur moi × sagesse / 1000 et le soin de ses critiques ; a priori du soin 0,6 → 0,55.
-- 2026-12-04 — Repli à deux candidats (158) : chaque groupe garde sa case de repli et gagne sa case de meilleure sortie, le score tranche ; 55324908 T52 : coin 0 → 229 ; v2 : 22 tours sur 440.
-- 2026-12-04 — Coupure (158) : coupé au regroupement de ses candidats, le tour 1 garde ses retenus (avant : aucun plan, le repli gelé jouait).
+- 2026-12-04 — Repli à deux candidats (158) : repli et meilleure sortie par groupe, le score tranche (55324908 T52 : coin 0 → 229 ; v2 : 22/440) ; coupure au tri des candidats rattrapée.
 - 2026-12-04 — Fin du combat (156) : rien n'est simulé après le tour 64 ; mon dernier tour vaut l'issue (victoire × chance de tuer, 0 sous 1 ; ma mort) ; v2, J9.2 : 3 tours 64 changés, tir → attente.
-- 2026-12-04 — Plafond du livre (157) : au-delà de 4 cibles, il garde le poireau et ses invocations les plus dangereuses sur moi ; les autres restent sources de danger, sans repli au plan B.
-- 2026-12-04 — Suspicion (157) : l'arme tenue d'un ennemi, à portée et compatible avec ma perte, l'explique ; les autres ne deviennent pas suspects (J9 à v2 : 46 faux suspects sur 105 de moins).
+- 2026-12-04 — Cibles (157) : au-delà de 4, le livre garde les plus dangereuses, sans plan B ; un ennemi dont l'arme tenue explique ma perte rend les autres non suspects (46 sur 105 de moins).
 - 2026-12-04 — Libération candidate (152) : lancée avant les tirs si le score le veut (boucliers × 0,6, boosts réduits, poison payé) ; ses variantes : un groupe de diversité, 6e place au tour 1.
 - 2026-12-04 — Aides apprises (153) : bouclier et boost sur un allié × part servie (garde 0,386, dégâts 0,587, PT 0,338), apprise sur mon poireau ; J9 : 17 tours sur 1 011 changés.
 - 2026-12-03 — Préparation du livre (315) : chaque bulbe allié lu une fois pour le prix de ses PV ; Poireautecteur à 8 bulbes 348 000 -> 48 000 ops modélisées.
 - 2026-12-03 — Livre (154) : un groupe sans candidat (somme de zone qui ne lance pas l'éclaboussure) ne fait plus planter la recherche ; 11 tours de J9 au repli.
 - 2026-12-03 — Danger d'un soigneur réduit une fois (149, 150) : sa part de la carte × sa fraction apprise ; tour 2 réel/prévu 1,65 -> 1,24 (J9), 1,56 -> 1,21 (J9.2) ; 54 tours sur 1 000 changés (J9).
 - 2026-12-03 — Mort apprise (150) : un tour mortel coûte P × (1 000 + excès), P mesurée (0,37 à mes PV, 0,79 à 5 fois) ; bulbe : P × sa valeur ; J9.2 : 12 tours changés sur 287, J9 : 22 sur 1 001.
-- 2026-12-03 — Journal (149) : ligne `[Book] scout`, l'éclaireur d'approche, son sort dans le faisceau et son meilleur tir du tour 2 ; J9.2 : 0 tour changé sur 287.
-- 2026-12-03 — Soin ennemi (149) : paquet des puces prêtes (recharge en cours), plafonné aux PV manquants, vitalité comptée ; part apprise (a priori 0,6, poids 4) ; J9.2 : 14 puis 24 tours sur 287.
-- 2026-12-03 — Garde de temps montée de 3 M à 4 M d'opérations par tour (2,3 M au premier), décision de l'éleveur : 3,4 s au pire rythme de J9 ; profondeur 3 : GrosPoivreau 24 -> 35 %.
+- 2026-12-03 — Soin ennemi (149) : paquet des puces prêtes, plafonné aux PV manquants, vitalité, part apprise (a priori 0,6, poids 4) ; ligne `[Book] scout` ; J9.2 : 24 tours sur 287.
+- 2026-12-03 — Garde de temps (147) : 3 M puis 4 M d'opérations par tour (choix de l'éleveur ; 2,3 M au 1er), loin des 5 s ; lignes `[Guard]` ; GrosPoivreau J9, profondeur 3 : 78 → 24 → 35 %.
 - 2026-12-03 — Journal : toute coupure écrit une ligne rouge en clair, « COUPURE [livre] : raison — N opérations sur M permises… » ; un tour coupé par le jeu (5 s) aussi.
-- 2026-12-03 — Garde de temps (147) : 3 M d'opérations par tour (2,3 M au 1er d'un contexte), loin des 5 s du moteur ; lignes `[Guard]` ; GrosPoivreau J9 : profondeur 3 de 78 % à 24 % des tours.
 - 2026-12-03 — Visée de zone (`BookAim.ts`) : coordonnées, cases et zones lues une fois par faisceau ; GrosPoivreau J9 : appels au jeu −24 % par opération, opérations −2,5 %, 0 tour changé (147).
 - 2026-12-03 — Psykedeleek, passion de l'armure : protection d'un allié au poids 2 (avant 0,5) et ×1,5 sur le chef élu (`leaderGuardFactor`) ; autres IA inchangées.
 - 2026-12-02 — Protection d'un allié (146) : bouclier ou vie max sur un allié ou un bulbe, notés par la perte évitée ou sa survie (casque d'un bulbe sur Kassbi) ; GrosPoivreau J8 : 1 tour sur 119.
@@ -191,6 +188,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-27 — Repli historique et code inatteignable supprimés (52 → 33 fichiers) ; portée préférée du profil supprimée (« trop près » : distance < 2, `MIN_SAFE_DISTANCE`).
 - 2026-11-27 — Tour robuste : préambule et historique protégés à part ; alliés (2 → 1 appel) et ennemis vivants (5 → 1) lus une fois par observation ; aucun changement de décision.
+- 2026-11-27 — Rangement à comportement égal : observation du tour dans `TurnObservation.ts` (`Kassbi_Class.ts` 332 → 122 lignes), `castMpBoost` dans `StrengthBoost.ts`, six `Tactical*.ts`.
+- 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
+- 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Rangement : observation du tour dans `TurnObservation.ts`, `castMpBoost` dans `StrengthBoost.ts`, plan conjoint en six `Tactical*.ts` ; aucun changement de comportement.

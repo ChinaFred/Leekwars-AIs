@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import { careAt, careBaseOf, criticalChanceOf, healAt } from "./ItemCare.js"
 import { allyBits, selfBits, selfLaunchFactor } from "./ItemReach.js"
 import { criticalHealOf } from "./RareEffects.js"
@@ -7,7 +7,7 @@ import { infoOf } from "./ShotPlan.js"
 
 /**
  * Soin d'un ennemi à ses phases adverses simulées (fiche 149 : par paquet, recharge en cours et vitalité ; fiche 211 : borné par ses PT ; fiche 216 :
- * découpage de `EnemyMemory.ts`), soin moyen d'un bulbe ennemi sur son invocateur (fiche 142, `meanHealOf`) et vol de vie (fiche 218, `enemyStealOf`).
+ * découpage de `EnemyMemory.ts`), soin moyen d'un bulbe ennemi sur son invocateur (fiche 142, `meanHealOf`) et vol de vie (fiche 218, `enemyStealOf`) ; ligne de journal du soin (`healPhasesText`).
  */
 
 /**
@@ -174,4 +174,20 @@ export function meanHealOf(
 		spread = next
 	}
 	return heal
+}
+
+/**
+ * Journal du soin d'un ennemi (fiche 149) : soin et vitalité du paquet de chacune des `depth` phases simulées, blessé à chacune (il lance chaque
+ * puce dès qu'elle est prête), avant plafond et × la part apprise ; `58.1 > 154.1 > 58.1 x0.60 (0 phases)`, `+v` : vitalité.
+ */
+export function healPhasesText(heal: EnemyHeal, depth: number): string {
+	const parts: string[] = []
+	const fraction = heal.fraction
+	let ready = heal.ready
+	for (let k = 0; k < depth; k++) {
+		const packet = packetAt(heal, ready, k, true)
+		parts.push(`${(fraction * packet.heal).toFixed(1)}${packet.vitality > 0 ? `+v${(fraction * packet.vitality).toFixed(1)}` : ""}`)
+		ready = readyAfter(heal, ready, k, packet.cast)
+	}
+	return `${parts.join(" > ")} x${fraction.toFixed(2)} (${heal.seen ?? 0} phases)`
 }
