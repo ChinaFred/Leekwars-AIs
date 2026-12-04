@@ -1311,6 +1311,30 @@ test("flee penalty: only a retreat without damage or protective action at turn 1
 	assert.deepEqual(lethalOnly.map((s) => s.fleePenalty), [0, 0], "aucun tir non létal : pas de pénalité")
 })
 
+// Fiche 162 (combat 55375825, tour 3) : la fuite ne paie le tempo perdu que si le meilleur tir non létal vaut, au score d'étape, au moins la
+// meilleure étape sans tir qui ne recule pas (rester ou avancer, avec ou sans action) : sinon ni la fuite ni cette étape ne tirent, le score
+// seul les départage. Plancher seul (aucun tir non létal construit, score inconnu) ou aucune étape sans tir qui ne recule pas : pénalité due.
+test("flee penalty (fiche 162): due only when the best non-lethal shot is worth at least the best step that stays without shooting", () => {
+	const step = (score, damage, extra = {}) => ({ outcome: { damage, heal: 0, shield: 0, progress: 0 }, retreat: false, lethal: false, score,
+		fleePenalty: 0, supports: [], allyAid: null, summon: null, ...extra })
+	const penalties = (sink, floor) => { penalizeFleeNoShot(sink, floor); return sink.map((s) => s.fleePenalty) }
+	// 55375825 T3 : tir 81,1 dégâts à −114,0, approche sans tir à −70,1, recul à l'abri à −8,0.
+	const fight = [step(-114, 81.1), step(-70.1, 0), step(-8, 0, { retreat: true })]
+	assert.deepEqual(penalties(fight), [0, 0, 0], "le tir vaut moins que l'approche sans tir : le recul n'est pas pénalisé")
+	assert.equal(fight[2].score, -8)
+	assert.deepEqual(penalties([step(-70.1, 81.1), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 81.1], "tir au moins égal : pénalité due")
+	// Le meilleur tir au score, pas le plus riche en dégâts ; le montant reste les dégâts du plus riche.
+	assert.deepEqual(penalties([step(-114, 81.1), step(-60, 20), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 0, 81.1])
+	// Une étape qui ne recule pas avec une action (soin) compte ; un recul avec action, exempté, ne compte pas.
+	assert.deepEqual(penalties([step(-114, 81.1), step(-50, 0, { supports: [{}] }), step(-8, 0, { retreat: true })]), [0, 0, 0])
+	assert.deepEqual(penalties([step(-114, 81.1), step(50, 0, { retreat: true, supports: [{}] }), step(-8, 0, { retreat: true })]), [0, 0, 81.1],
+		"aucune étape sans tir qui ne recule pas : pénalité due")
+	// Un tir létal n'est pas le tir de référence.
+	assert.deepEqual(penalties([step(-114, 81.1), step(-20, 90, { lethal: true }), step(-70.1, 0), step(-8, 0, { retreat: true })]), [0, 0, 0, 0])
+	// Plancher seul (fiche 139 : candidat non létal non construit) : la règle d'avant, pénalité due.
+	assert.deepEqual(penalties([step(-70.1, 0), step(-8, 0, { retreat: true })], 50), [0, 50])
+})
+
 // Reste de bouclier actif : il ne lève pas la pénalité de fuite, le tir reste retenu comme sans bouclier (aux profondeurs 1 et 3).
 test("flee penalty: an active shield left on me does not lift it, the shot is still chosen", () => {
 	for (const depth of [1, 3]) {

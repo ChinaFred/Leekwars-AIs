@@ -71,6 +71,9 @@
 // variants », « support, shield… », « two enemies, three levels », « duel » + 300 ; « hard: … four boosts » 52 091 → 52 799 ; « two weak
 // enemies » 20 396 → 21 272). Meilleur enchaînement, faisceau, profondeurs, candidats et groupes du tour 1 inchangés partout : la lecture
 // ne crée de 2e candidat dans aucun des 13 cas.
+// Fiche 162 (la fuite sans tir ne paie que si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas) : seul « distance
+// 15 » relevé de nouveau, hachage des candidats du tour 1 : tir à −10,45 sous l'attente hors de portée (5,0), ses 68 reculs sans tir ne sont
+// plus pénalisés (meilleur −1,25). Meilleur enchaînement, faisceau, profondeurs, travail, nombres de candidats et groupes inchangés partout.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import test from "node:test"
@@ -330,7 +333,7 @@ const EXPECTED = JSON.parse(process.env.DUMP_BOOK_BEAM ? "{}" : String.raw`{
   ],
   "candidates": {
    "count": 104,
-   "hash": "4f17f51f08674859"
+   "hash": "921fd709c474c6b9"
   },
   "groups": "dfc8a76d8ab3cd2b"
  },

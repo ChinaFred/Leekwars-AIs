@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-04 — Fuite sans tir (162) : pénalisée seulement si le meilleur tir non létal vaut au moins l'étape sans tir qui ne recule pas ; 55375825 T3 et 55375828 T4 : abri (danger 0).
 - 2026-12-04 — Aides aux tours simulés (318) : soin, boost, protection d'allié notés aussi aux tours 2 et 3 ; casques sur soi des bulbes (v2) 12 % → 7,8 % ; ops des bulbes +12,6 %.
 - 2026-12-04 — Tickets « profil » et « repliques » de HQ appliqués et déployés sans relecture ; Kassbi : allyBoost indifferent, progress presse ; Alcoleek +6 répliques.
 - 2026-12-04 — Temps réel du tour (161) : coordonnées lues une fois (faisceau, bulbes) ; opérations -2,1 % au poireau, -9 % aux bulbes, mêmes décisions ; garde inchangée.
@@ -194,7 +195,6 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Rangement à comportement égal : observation du tour dans `TurnObservation.ts` (`Kassbi_Class.ts` 332 → 122 lignes), `castMpBoost` dans `StrengthBoost.ts`, six `Tactical*.ts`.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
-- 2026-11-27 — Rangement : observation du tour dans `TurnObservation.ts`, `castMpBoost` dans `StrengthBoost.ts`, plan conjoint en six `Tactical*.ts` ; aucun changement de comportement.
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
 - 2026-11-26 — Tour condamné ; valeur de position `N` ; puces offensives après déplacement ; Bottes si elles ouvrent un tir ; Étirement en remplissage ; tag `leek-*`.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).
