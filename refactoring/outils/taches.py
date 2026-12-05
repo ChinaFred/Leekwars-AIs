@@ -1211,3 +1211,6 @@ _apres("170", id="171", slug="soin-et-caillou-du-bulbe-mesures", couloir="FSC", 
 	titre="Soin et caillou du bulbe : leurs taux d'usage mesurés sur l'archive, par type de bulbe",
 	par="Non : suit la 170 et la 169 (même valeur de bulbe, mêmes tests d'empreinte).", dep=["169", "124", "133", "309"], etat="à faire (décision de l'éleveur : ouvrir la fiche ; lancée après la 170)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("170")["etat"] = "fait (intégrée, cd45cc0 : prix d'un bulbe ami en zone, protéine gardée sous ma force boostée (boosted 0) ; banc 0 tour changé ; 6 autres écarts avec bulbLifeValue rapportés (poids, leurre, taken, faits de l'invocateur, force, PV ennemis) ; questions : règle 168 pour les deux lectures, faits de l'invocateur allié)"
+_fiche("169")["etat"] = "fait (intégrée : taux 0,29 [0,23 ; 0,34] sur 404 premiers bulbes ; décision de l'éleveur : 0,33 gardé ; soin et caillou : fiche 171)"
+_fiche("171")["etat"] = "en cours (lancée après la 170)"
