@@ -2,6 +2,61 @@
 
 Généré par `Garden.py archive` ou `export`, ou `python LWGarden/src/FightSummary.py` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.
 
+## c2ff850 — chore(merge): version 11, fiches 162 et 163 sur le profil du ticket #92
+Compte Kassbi, publié le 2026-12-04T22:54:00Z.
+Stratégie : fuite sans tir (162) pénalisée seulement si le meilleur tir non létal vaut au moins la meilleure étape sans tir qui ne recule pas (avant : toujours) ; banc v9 2 tours changés sur 37 (55375825 T3, 55375828 T4 : danger 151 et 104 -> 0), v3 1 sur 326, v2 1 sur 444. Repli à deux candidats (163) : mêmes décisions, lecture des sorties partagée, repli du niveau 1 -24 % (modélisé), 3e tour simulé 62 -> 68 % des tours de Kassbi seul. Profil de Kassbi du ticket #92 (version 10) inchangé.
+Combats : 21 — 10 victoires, 10 défaites, 1 nuls (48 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 4 combats — 0 victoires, 4 défaites, 0 nuls (0 % de victoires).
+- GrosPoivreau : 3 combats — 3 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- Kassbi : 8 combats — 2 victoires, 5 défaites, 1 nuls (25 % de victoires).
+- Kassbi + Poireautecteur : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
+- Poireautecteur : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
+- PsyKeDiLeek : 3 combats — 3 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 96 % (combat 55389283), médiane des pics 46 %.
+Ressources : 1091 tours joués, 235 sans aucune action payante (22 %), 33 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 33 % inutilisés sur 7242 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55388248 (30/81, victoire), 55387737 (55/156, défaite), 55388476 (31/104, défaite), 55388453 (29/98, défaite), 55388440 (15/54, défaite).
+
+Défaites :
+- 55387737 : 63 tours · vs Carlson · pic ops 53 %
+- 55387738 : 53 tours · vs Humble · pic ops 53 %
+- 55388242 : 25 tours · vs Glavio · pic ops 52 %
+- 55388419 : 29 tours · vs porjon, Liko, BobArt · pic ops 21 %
+- 55388440 : 18 tours · vs porjon, Liko, BobArt · pic ops 19 %
+- 55388453 : 24 tours · vs porjon, Liko, BobArt · pic ops 19 %
+- 55388476 : 28 tours · vs porjon, Liko, BobArt · pic ops 20 %
+- 55389283 : 48 tours · vs Glavio, Molard · pic ops 96 %
+- 55389774 : 24 tours · vs LeekBaume · pic ops 53 %
+- 55390515 : 6 tours · vs 303 · pic ops 51 %
+
+## 0f8a8f1 — feat(profil): Kassbi, attack offensif, kill fort, defense prudent (#92)
+Compte Kassbinette, publié le 2026-12-04T17:58:48Z.
+Stratégie : poids du profil de Kassbi_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3 ; kill normal 0,5 -> fort 1 ; defense normal 1 -> prudent 1,5.
+Combats : 20 — 9 victoires, 11 défaites, 0 nuls (45 % de victoires), 0 sans logs.
+Par poireau :
+- AIcoleek + GrosPoivreau + PsyKeDiLeek : 10 combats — 1 victoires, 9 défaites, 0 nuls (10 % de victoires).
+- GrosPoivreau : 7 combats — 6 victoires, 1 défaites, 0 nuls (86 % de victoires).
+- Kassbi + Poireautecteur : 1 combats — 0 victoires, 1 défaites, 0 nuls (0 % de victoires).
+- Poireautecteur : 2 combats — 2 victoires, 0 défaites, 0 nuls (100 % de victoires).
+Ops : pic maximal 95 % (combat 55384938), médiane des pics 19 %.
+Ressources : 901 tours joués, 274 sans aucune action payante (30 %), 33 % des PM inutilisés, 0 tours interrompus ou en erreur.
+PT (ligne [History]) : 37 % inutilisés sur 7296 disponibles.
+Combats les plus gaspilleurs (tours sans action payante) : 55387704 (6/13, victoire), 55387717 (104/257, défaite), 55387713 (13/34, défaite), 55387706 (6/17, victoire), 55387715 (42/127, défaite).
+
+Défaites :
+- 55384938 : 37 tours · vs Glavio, Molard · pic ops 95 %
+- 55386296 : 11 tours · vs SpaceGame · pic ops 18 %
+- 55387711 : 8 tours · vs SuperPippin, SuperNuage, SuperSoleil · pic ops 19 %
+- 55387713 : 14 tours · vs SuperPippin, SuperNuage, SuperSoleil · pic ops 19 %
+- 55387715 : 50 tours · vs Plouar, Fairinor, FLeekEnHerbe · pic ops 21 %
+- 55387716 : 21 tours · vs porjon, Liko, BobArt · pic ops 21 %
+- 55387717 : 61 tours · vs Transeur, Torseur, Tenseur · pic ops 19 %
+- 55387718 : 16 tours · vs Transeur, Torseur, Tenseur · pic ops 19 %
+- 55387720 : 23 tours · vs Plouar, Fairinor, FLeekEnHerbe · pic ops 19 %
+- 55387721 : 14 tours · vs SuperPippin, SuperNuage, SuperSoleil · pic ops 19 %
+- 55387722 : 23 tours · vs Pomdeter, Romarin, Rixenfibre · pic ops 19 %
+
 ## 38834d2 — chore(merge): intègre la fiche 318 (aides d'allié aux tours simulés)
 Compte Kassbinette, publié le 2026-12-04T17:15:49Z.
 Stratégie : aides d'allié notées à chaque tour du faisceau (BeamAllyAids.ts, mémoire de l'enchaînement : PV soignés, boucliers et boosts déjà posés) ; une puce en recharge n'est plus proposée. Banc des bulbes : v3 76 tours changés sur 882, casques sur soi 10,1 % -> 6,8 % ; v2 169 sur 1 305, 12,0 % -> 7,8 % ; casques sur le chef au tour joué v2 136 -> 103 (reportés au tour suivant). Poireaux : v3 0 tour changé sur 286, v2 15 sur 444. Coût : poireaux +0,14 %, bulbes +12,7 % (modélisé), sans garde à part. Nouvelle ligne [Book] later aids.
