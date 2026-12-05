@@ -2023,5 +2023,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "875fb24",
+  "number": 16,
+  "account": "Kassbi",
+  "published_at": 1796461739,
+  "published_at_iso": "2026-12-05T09:08:59Z",
+  "commit": "875fb24ea3c506cbe4531ad24e47eef543dae382",
+  "committed_at": 1796438781,
+  "subject": "perf(livre): valeur d'une protection partagée entre cases finales",
+  "message": "perf(livre): valeur d'une protection partagée entre cases finales\n\nFiche 164. Depuis la fiche 320, la valeur d'une protection d'allié (guardCredit) était refaite à chaque case finale. Elle ne dépend de ma case finale que par les cases des ennemis avancés vers elle : deux cases qui les placent pareil ont les mêmes dangers de phase, donc la même valeur. Elle est maintenant lue une fois par (puce, statistiques, tour, case de l'allié, cases des ennemis avancés). Mêmes dangers lus, mêmes unités de travail.\nVersion: Le livre calcule plus vite la valeur d'un casque ou d'une armure posé sur un allié ; aucune décision ne change.\nStratégie: aucun changement de comportement. Banc de décision --from 8806e96 (33 combats des versions 11, 14 et 15) : 0 tour changé sur 394 états validés, écart du meilleur enchaînement 0, unités de travail 17625 -> 17625. Banc de coût (opérations modélisées, mêmes états) : GrosPoivreau niveau 2 -3,2 % apparié (124 tours), candidats -7,4 %, niveau 1 -2,3 %, médiane du niveau 2 1 270 237 -> 1 231 474 ; Kassbi égal (pas de puce de protection).\nTests: tests/guard-value-cost.test.mjs (empreinte de 64 170 lectures sur des mondes aléatoires, relevée sur eecadef, même travail ; une évaluation au plus par clé partagée : échoue sans le changement, 28 402 évaluations pour 16 640 clés) ; npm run typecheck ; npm run test:only sur guard-value-cost, guard-phases, aid-share, book-beam-equivalence : passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "875fb24",
+  "number": 16,
+  "account": "Kassbinette",
+  "published_at": 1796461765,
+  "published_at_iso": "2026-12-05T09:09:25Z",
+  "commit": "875fb24ea3c506cbe4531ad24e47eef543dae382",
+  "committed_at": 1796438781,
+  "subject": "perf(livre): valeur d'une protection partagée entre cases finales",
+  "message": "perf(livre): valeur d'une protection partagée entre cases finales\n\nFiche 164. Depuis la fiche 320, la valeur d'une protection d'allié (guardCredit) était refaite à chaque case finale. Elle ne dépend de ma case finale que par les cases des ennemis avancés vers elle : deux cases qui les placent pareil ont les mêmes dangers de phase, donc la même valeur. Elle est maintenant lue une fois par (puce, statistiques, tour, case de l'allié, cases des ennemis avancés). Mêmes dangers lus, mêmes unités de travail.\nVersion: Le livre calcule plus vite la valeur d'un casque ou d'une armure posé sur un allié ; aucune décision ne change.\nStratégie: aucun changement de comportement. Banc de décision --from 8806e96 (33 combats des versions 11, 14 et 15) : 0 tour changé sur 394 états validés, écart du meilleur enchaînement 0, unités de travail 17625 -> 17625. Banc de coût (opérations modélisées, mêmes états) : GrosPoivreau niveau 2 -3,2 % apparié (124 tours), candidats -7,4 %, niveau 1 -2,3 %, médiane du niveau 2 1 270 237 -> 1 231 474 ; Kassbi égal (pas de puce de protection).\nTests: tests/guard-value-cost.test.mjs (empreinte de 64 170 lectures sur des mondes aléatoires, relevée sur eecadef, même travail ; une évaluation au plus par clé partagée : échoue sans le changement, 28 402 évaluations pour 16 640 clés) ; npm run typecheck ; npm run test:only sur guard-value-cost, guard-phases, aid-share, book-beam-equivalence : passent.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
