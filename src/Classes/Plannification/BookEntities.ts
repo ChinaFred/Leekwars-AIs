@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 11
+// file version: 12
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -83,8 +83,6 @@ export function friendsOf(
 	let weights: ValueWeights | null = null
 	let force = catalog.base.strength
 	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
-	// Un bonus de force actif retire la protéine du prix (lecture inchangée par la fiche 168, qui ne touche que l'invocation : tous mes tours).
-	const boosted = catalog.buffs.some((buff) => buff.stat === "strength" && buff.value > 0) ? Number.POSITIVE_INFINITY : 0
 	const summoned = friends.filter(isAllySummon)
 	// Fiche 315 : chaque bulbe lu une fois (invocateur, modèle ; recharge de sa protéine au premier bulbe qui le compte), mes faits du tour réel une
 	// fois ; avant, chaque bulbe refaisait le modèle des autres bulbes de son invocateur (n² modèles pour n bulbes : 348 000 opérations modélisées
@@ -99,8 +97,12 @@ export function friendsOf(
 		let price = allyPrice
 		if (bulb !== undefined) {
 			weights ??= valueWeights(objective)
+			// Lecture d'un bulbe vivant (fiche 132, `bulbLifeValue`) : un bonus de force actif sur moi ne retire rien de la protéine (`boosted` 0 ; V̄ en
+			// compte une par cycle de sa recharge : le bonus actif est celle du cycle en cours, ou tombe avant la fin de l'horizon). Avant (fiche 170) :
+			// infini dès qu'un bonus de force était actif, protéine hors du prix sur tout l'horizon, même quand ce bonus était la sienne.
 			facts ??= {
-				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted, damage: damageAt(force), enemyLife
+				missing: Math.max(0, me.maxLife - me.life), taken: Math.min(me.life, objective.expectedLoss(danger, rate)), force, boosted: 0, damage: damageAt(force),
+				enemyLife
 			}
 			const others = bulb.owner === undefined ? [] : summoned.filter((other) => other.id !== entity.id && bulbs.get(other.id)!.owner === bulb.owner)
 			const value = summonValue(bulb.worth, weights, others.length > 0 ? { ...facts, bulbs: others.map(livingOf) } : facts)

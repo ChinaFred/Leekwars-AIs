@@ -83,12 +83,12 @@ function reference(allies, rootBulbs, damageAt) {
 }
 
 /** `friendsOf` sur ces alliés, avec ses lectures de modèle et de mes dégâts par tour (`damageAt`). */
-function priced(allies, rootBulbs = []) {
+function priced(allies, rootBulbs = [], catalog = CATALOG, damageAt = (force) => 30 + force / 4) {
 	globalThis.Fight = { getAllies: () => [ME, ...allies] }
 	let damages = 0
 	modelReads = 0
 	cooldownReads = 0
-	const bodies = friendsOf(ME, OBJECTIVE, CATALOG, rootBulbs, DANGER, RATE, ENEMY_LIFE, (force) => { damages++; return 30 + force / 4 })
+	const bodies = friendsOf(ME, OBJECTIVE, catalog, rootBulbs, DANGER, RATE, ENEMY_LIFE, (force) => { damages++; return damageAt(force) })
 	return { bodies, models: modelReads, cooldowns: cooldownReads, damages }
 }
 
@@ -139,4 +139,21 @@ test("guard: no allied body, nothing is read; a leek alone keeps the ally-heal p
 	assert.equal(one.cooldowns, 0)
 	assert.equal(one.damages, 1)
 	assert.deepEqual(one.bodies, reference(single, [], (force) => 30 + force / 4))
+})
+
+// Fiche 170 : un bonus de force actif sur moi ne retire plus la protéine du prix d'un bulbe ami (lecture de la fiche 132, `bulbLifeValue` :
+// `boosted` 0 ; V̄ en compte une par cycle de sa recharge, le bonus actif est celle du cycle en cours ou tombe avant la fin de l'horizon). Avant :
+// `boosted` infini dès qu'un bonus de force était actif : la protéine sortait du prix sur tout l'horizon, même quand ce bonus était la sienne.
+test("my strength boosted by a protein: an allied puny bulb costs per PV what it costs at the same force unboosted, protein kept", () => {
+	const mine = bulb(30, ME)
+	// Dégâts par tour élevés : la protéine du bulbe pèse dans V̄ (sinon la forme sans protéine l'emporte et les deux lectures se confondent).
+	const damageAt = (force) => 400 + force
+	const boosted = priced([mine], [], { base: { strength: 120 }, buffs: [{ stat: "strength", value: 90, turns: 2 }] }, damageAt).bodies[0].price
+	const plain = priced([mine], [], { base: { strength: 210 }, buffs: [] }, damageAt).bodies[0].price
+	assert.equal(boosted, plain, "same price at the same force, boosted or not")
+	const facts = {
+		missing: ME.maxLife - ME.life, taken: Math.min(ME.life, OBJECTIVE.expectedLoss(DANGER, RATE)), force: 210, damage: damageAt(210), enemyLife: ENEMY_LIFE
+	}
+	const before = summonValue(bulbWorthOf(bulbModelOfEntity(mine)), valueWeights(OBJECTIVE), { ...facts, boosted: Number.POSITIVE_INFINITY }).total / mine.life
+	assert.ok(boosted > before, `protein kept in the price (${boosted} > ${before}, the reading before)`)
 })
