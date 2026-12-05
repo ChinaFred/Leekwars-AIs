@@ -1223,3 +1223,7 @@ _fiche("171")["etat"] = "fait (intégrée, c584a38, déployée en version 29 : s
 _fiche("170")["etat"] = "fait (intégrée, cd45cc0, déployée en version 29 : prix d'un bulbe ami en zone, protéine gardée sous ma force boostée ; banc 0 tour changé ; suite : fiche 172)"
 _fiche("172")["etat"] = "en cours (lancée après la 171)"
 _fiche("172")["etat"] = "fait (intégrée, 3a399cd : une seule lecture d'un bulbe vivant, faits de l'invocateur, recharge de sa protéine, bonus de force selon la 168, sans leurre ni taken ; banc 1 tour changé sur 449 ; questions : poids de mon propre bulbe dans le coût de sa mort (lifeWeights contre mes poids), leurre hors du prix)"
+_apres("172", id="173", slug="mort-de-mon-bulbe-a-mes-poids", couloir="FSC", prio="P2", moteur="opus", effort="high", taille="S",
+	titre="Mort de mon propre bulbe : comptée avec mes poids, comme l'aide qu'il m'apporte",
+	par="Non : suit la 172 (même lecture d'un bulbe vivant, mêmes tests).", dep=["172", "132"], etat="en cours (décision de l'éleveur : fiche d'alignement ; déploiement décidé au vu du banc)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-128 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+129 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -147,6 +147,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [170](170-prix-du-bulbe-ami-et-ma-force-boostee.md) | Prix d'un bulbe ami dans un coup de zone : sa protéine n'est plus retirée quand ma force est boostée | P2 | Opus | `high` | non | 169, 168, 132, 128 | S | fait (intégrée, cd45cc0, déployée en version 29 : prix d'un bulbe ami en zone, protéine gardée sous ma force boostée ; banc 0 tour changé ; suite : fiche 172) |
 | [171](171-soin-et-caillou-du-bulbe-mesures.md) | Soin et caillou du bulbe : leurs taux d'usage mesurés sur l'archive, par type de bulbe | P1 | Opus | `xhigh` | non | 169, 124, 133, 309 | M | fait (intégrée, c584a38, déployée en version 29 : soin 0,48 -> 0,75 ; caillou par modèle, chétif 0,13 -> 0,04, rocheux 0,21 ; banc 27 tours changés sur 449 ; décisions de l'éleveur : moindres carrés comme règle d'estimation, un seul taux pour le rocheux, modèle de contact du chétif selon son rôle attendu des combats de la version 29) |
 | [172](172-une-seule-lecture-d-un-bulbe-vivant.md) | Une seule lecture d'un bulbe vivant : son prix en zone et le coût de sa mort lisent les mêmes faits | P2 | Opus | `high` | non | 171, 170, 168, 132, 128 | S | fait (intégrée, 3a399cd : une seule lecture d'un bulbe vivant, faits de l'invocateur, recharge de sa protéine, bonus de force selon la 168, sans leurre ni taken ; banc 1 tour changé sur 449 ; questions : poids de mon propre bulbe dans le coût de sa mort (lifeWeights contre mes poids), leurre hors du prix) |
+| [173](173-mort-de-mon-bulbe-a-mes-poids.md) | Mort de mon propre bulbe : comptée avec mes poids, comme l'aide qu'il m'apporte | P2 | Opus | `high` | non | 172, 132 | S | en cours (décision de l'éleveur : fiche d'alignement ; déploiement décidé au vu du banc) |
 | [152](152-puces-sans-degats-candidates.md) | Puces sans dégâts candidates : la libération (puis l'entrave pure et l'antidote) notée par ce qu'elle change aux tirs et au danger | P1 | Opus | `xhigh` | oui | 118, 143, 150 | L | fait (déployée : version 2, leek-20261204-0057 ; correction de diversité 5c6001f) |
 | [147](147-garde-de-temps-par-tour.md) | Garde de temps par tour : rester loin des 5 s du moteur, quel que soit le plafond d'opérations | P0 | Opus | `xhigh` | non | 135, 146 | M | fait (déployée, leek-20261203-1634) |
 | [148](148-soin-ennemi-qui-aurait-eu-lieu.md) | Le soin ennemi qui aurait eu lieu de toute façon ne retire rien à mes tirs : contre un soigneur blessé, tirer vaut plus qu'attendre | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | S | remplacée par la 149 (voies a et b arrêtées au banc) |
