@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Coût du niveau 2 du livre (164) : valeur d'une protection d'allié lue une fois par cases des ennemis avancés, mêmes décisions ; GrosPoivreau niveau 2 -3,2 %, Kassbi égal (banc).
 - 2026-12-05 — Garde de temps de toutes les IA 4 M → 8 M, au 1er tour 2,3 M → 4 M (éleveur) : Kassbi borné par son maximum (7 M) ; 55393313 et 55393315 : tours coupés 14 à 21 % (80 à 92 % avant).
 - 2026-12-05 — Coût de la carte de danger (219) : éclaboussure lue une fois par carte, mêmes cartes ; médianes AIcoleek 1,07 → 0,87 M, GrosPoivreau 0,71 → 0,60 M, Kassbi 0,39 → 0,35 M (banc).
 - 2026-12-05 — Aides d'allié (320, 321) : chaque phase d'une protection au danger de son tour, chaque tour d'une protection ou d'un boost au poids de ce tour ; bulbes : protections en avance 16 → 5.
@@ -196,5 +197,4 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
-- 2026-11-26 — Tour condamné ; valeur de position `N` ; puces offensives après déplacement ; Bottes si elles ouvrent un tir ; Étirement en remplissage ; tag `leek-*`.
-- 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, profil `AGGRESSIVE` (risque 0,75) ; outillage (`Garden.py`, agents).
+- 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, `AGGRESSIVE` ; tour condamné, valeur `N`, Bottes si tir, Étirement, tag `leek-*`.

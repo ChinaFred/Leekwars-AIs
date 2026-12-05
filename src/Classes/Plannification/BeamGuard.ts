@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 2
+// file version: 3
 import { type GuardDanger, type GuardFacts, guardCredit, guardDangerOf } from "./AllyGuard.js"
 import type { CareBase, CareStats } from "../Context/ItemCare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
@@ -19,20 +19,26 @@ import { shackledAfter, weakeningOf } from "./BeamShackle.js"
  * une protection posée maintenant ou au tour suivant.
  */
 
-/** Dangers des phases d'une protection lus pour un allié : la 1re (`first`), les suivantes (`later`). */
-interface PhaseDangers { readonly first: GuardDanger; readonly later: readonly GuardDanger[] }
+/**
+ * Dangers des phases d'une protection lus pour un allié : la 1re (`first`), les suivantes (`later`). `cells` : cases des ennemis de chaque phase
+ * suivante lue (`enemiesAfter`), « - » sans phase suivante. Ces phases ne dépendent de ma case finale que par ces cases : deux cases finales qui y
+ * placent les ennemis ont les mêmes dangers de phase (fiche 164).
+ */
+interface PhaseDangers { readonly first: GuardDanger; readonly later: readonly GuardDanger[]; readonly cells: string }
 
 /** Valeur d'une protection avant le facteur de l'allié, et les dangers de ses phases quand ils diffèrent (journal, `TurnStep.guardPhases`). */
 export interface GuardRead { readonly value: number; readonly phases?: readonly number[] }
 
 /**
  * Lectures par recherche : danger d'une case d'allié par ennemis (un tableau par état, ou avancé de cet état) et (tour, case) ; dangers des phases
- * par (ennemis de l'état, tour, case, case finale) ; valeur par faits lus de l'allié (un objet par état, fiche 318) et (puce, statistiques, case finale).
+ * par (ennemis de l'état, tour, case, case finale) ; valeur par faits lus de l'allié (un objet par état, fiche 318) et (puce, statistiques, case finale),
+ * et (fiche 164) par (puce, statistiques, tour, case de l'allié, cases des ennemis avancés : `PhaseDangers.cells`), partagée entre cases finales.
  */
 interface GuardMemo {
 	readonly dangers: WeakMap<readonly SimEnemy[], Map<number, GuardDanger>>
 	readonly phases: WeakMap<readonly SimEnemy[], Map<string, PhaseDangers>>
 	readonly values: WeakMap<GuardFacts, Map<string, GuardRead>>
+	readonly shared: WeakMap<GuardFacts, Map<string, GuardRead>>
 }
 
 const NOTHING: GuardRead = { value: 0 }
@@ -84,7 +90,7 @@ function laterReads(env: BeamEnv, care: CareBase, k: number): number {
 
 function memoOf(env: BeamEnv): GuardMemo {
 	let memo = guards.get(env)
-	if (memo === undefined) guards.set(env, memo = { dangers: new WeakMap(), phases: new WeakMap(), values: new WeakMap() })
+	if (memo === undefined) guards.set(env, memo = { dangers: new WeakMap(), phases: new WeakMap(), values: new WeakMap(), shared: new WeakMap() })
 	return memo
 }
 
@@ -99,11 +105,14 @@ function phaseDangersOf(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnem
 		const first = dangerAt(env, memo, enemies, ally, k)
 		const later: GuardDanger[] = []
 		let list = enemies
+		let cells = reads > 0 ? "" : "-"
 		for (let j = 1; j <= reads; j++) {
 			list = enemiesAfter(env, list, to)
 			later.push(dangerAt(env, memo, list, ally, k + j))
+			for (const enemy of list) cells += `${enemy.cell.id},`
+			cells += "|"
 		}
-		byKey.set(key, found = { first, later })
+		byKey.set(key, found = { first, later, cells })
 	}
 	return found
 }
@@ -112,7 +121,9 @@ function phaseDangersOf(env: BeamEnv, memo: GuardMemo, enemies: readonly SimEnem
  * Protection `care` de la puce `chip` (règles de relance `relaunch`) sur l'allié `ally`, lancée par moi au tour `k` du faisceau depuis l'état
  * d'ennemis `enemies`, ma case finale `to`, aux statistiques `stats` du tour (résistance et sagesse boostées, critique) : `guardCredit` sur les
  * dangers de ses phases (en tête du fichier), chacune au poids de son tour relatif au tour `k`, avant le facteur de l'allié ; avec ces dangers
- * s'ils diffèrent. Rien sans faits lus sur l'allié.
+ * s'ils diffèrent. Rien sans faits lus sur l'allié. Fiche 164 : `guardCredit` une fois par cases des ennemis avancés (`PhaseDangers.cells`), pas une
+ * fois par case finale (niveau 2 du livre de GrosPoivreau, rejeu des versions 14 et 15 : 32 062 lectures, autant d'évaluations, 17,1 M d'opérations
+ * modélisées sur 527 M).
  */
 export function guardReadOf(
 	env: BeamEnv, enemies: readonly SimEnemy[], chip: Chip, care: CareBase, relaunch: { readonly stacks: boolean; readonly locked: boolean },
@@ -127,9 +138,16 @@ export function guardReadOf(
 	const key = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}:${reads > 0 ? to.id : -1}`
 	let read = values.get(key)
 	if (read === undefined) {
-		const { first, later } = phaseDangersOf(env, memo, enemies, care, ally, k, to)
-		const value = guardCredit({ chip, care, ...relaunch }, facts, first, stats, env.objective, isAllySummon(env.me), later, k)
-		read = later.some((next) => next.danger !== first.danger) ? { value, phases: [first.danger, ...later.map((next) => next.danger)] } : { value }
+		const { first, later, cells } = phaseDangersOf(env, memo, enemies, care, ally, k, to)
+		let shared = memo.shared.get(facts)
+		if (shared === undefined) memo.shared.set(facts, shared = new Map())
+		const same = `${chip.id}:${stats.resistance}:${stats.wisdom}:${stats.agility}:${k}:${ally.cell.id}:${cells}`
+		read = shared.get(same)
+		if (read === undefined) {
+			const value = guardCredit({ chip, care, ...relaunch }, facts, first, stats, env.objective, isAllySummon(env.me), later, k)
+			read = later.some((next) => next.danger !== first.danger) ? { value, phases: [first.danger, ...later.map((next) => next.danger)] } : { value }
+			shared.set(same, read)
+		}
 		values.set(key, read)
 	}
 	return read
