@@ -1,5 +1,5 @@
-// Versions publiées, portage de `LWGarden/src/FightArchive.py` (read_git_state, numérotation, record_publication, prune) :
-// `LWGarden/Data/publications.json` garde le même schéma, le même ordre de champs et le même format (JSON indenté d'un espace,
+// Versions publiées, portage de l'ancien `FightArchive.py` de Garden (read_git_state, numérotation, record_publication, prune) :
+// `data/publications.json` garde le même schéma, le même ordre de champs et le même format (JSON indenté d'un espace,
 // UTF-8 sans échappement, sans fin de ligne finale), car Kass'leek HQ le lit.
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"

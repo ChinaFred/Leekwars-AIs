@@ -9,7 +9,7 @@ import { ThreatMap } from "../dist/Classes/Context/ThreatMap.js"
 import { LeekProfile } from "../dist/Classes/LeekProfile.js"
 import { initLeekLogging, LogConfig, LOG_CONTEXT } from "../dist/Toolbox/Logger.js"
 
-// Combat 54965081 (LWGarden/Data/fights/54965081) : aux tours 3 et 4, à pleine vie, Kassbi lance une puce puis recule sur
+// Combat 54965081 (ancienne archive des combats/54965081) : aux tours 3 et 4, à pleine vie, Kassbi lance une puce puis recule sur
 // la case de moindre danger (distance 11 puis 12) ; l'ennemi (4 PM) le rattrape et, au tour 5, Kassbi doit dépenser PM et
 // PT pour revenir à portée. Carte 18x18, obstacles, positions (action MOVE_TO), PV, force et effets : relevés du combat.
 // Objets : API officielle et ligne [Chips] du combat (spark : portée 0-10, SANS ligne de vue : supposé). Profil de

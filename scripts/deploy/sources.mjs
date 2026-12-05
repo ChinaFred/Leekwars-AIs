@@ -1,4 +1,4 @@
-// Sources locales à déployer, portage de `get_local_ais` et `normalize_ai_path` (`LWGarden/src/Garden.py`) :
+// Sources locales à déployer, portage de `get_local_ais` et `normalize_ai_path` (ancien `Garden.py`, retiré) :
 // fichiers `.leek` et `.ts` (extension sans casse) de tout `src/`, sauf `src/_oldLeekScript/` (archive) ; tous les dossiers,
 // même vides ; UTF-8 (BOM gardé), sinon Windows-1252 ; fins de ligne ramenées à LF (le fichier local n'est pas réécrit).
 import { createHash } from "node:crypto"
