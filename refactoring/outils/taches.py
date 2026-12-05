@@ -1133,3 +1133,8 @@ _apres("09", id="10", slug="combats-lus-depuis-hq", couloir="PREP", prio="P1", m
 	par="Oui : ne touche pas src/ ; en même temps que la 321.", dep=["04", "05"], etat="en cours (lancée sur 1fd73a7, avec la 321)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 _fiche("10")["etat"] = "fait (intégrée, c897804 + 22822e0 pagination : HqCopy.py, KASSBI_FIGHTS, 30 combats en fixtures ; banc identique archive/copie sur les 23 combats v9 ; l'archive Git reste le défaut)"
+# ---------------------------------------------------------------- Question 47 : coupures en équipe (combats de la version 11), « oui, en parallèle »
+_apres("218", id="219", slug="cout-de-la-carte-de-danger-en-equipe", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
+	titre="Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps",
+	par="Oui : touche Threat*.ts ; la 321 touche AllyGuard et BeamGuard.", dep=["216", "147", "161"], etat="en cours (lancée avec la 321)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")

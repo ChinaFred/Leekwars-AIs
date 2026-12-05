@@ -154,6 +154,13 @@ J3 : 21 combats de Kassbi seul et 4 combats d'éleveur joués, archivés le 30 n
 `[Team] plan sent` ni `ops reserve` ; un `[Book] chosen` à chaque tour de bulbe, fin `[Bulb] … ops` sous 80 % ; recherches du chef
 coupées (J3 : 6,1 % seul, 30 % en éleveur ; modélisé 0,6 % et 12,5 %) ; poison du double_gun ; leurre de 124 à remesurer.
 
+## Combats de la version 11 (5 décembre, orchestrateur)
+
+Archive du 5 décembre (41 combats). Coupures du livre par poireau, v11 (v9) : Kassbi seul 50 % (57 %), 3e tour 52 % (44 %) ; PsyKeDiLeek 28 %
+(32 %) ; GrosPoivreau en équipe 89 % (85 %) ; AIcoleek 90 % (95 %), 1er niveau coupé 28/197 (53/320). Pas une régression : en équipe la carte de
+danger prend 0,7 à 1,3 M (médiane) des 4 M de la garde de temps avant la recherche : fiche 219 (question 47). Saut équipé par l'éleveur : 10 sauts
+en 267 tours de Kassbi seul. Poireautecteur (niveau 32) plafonné à 1 M par le jeu.
+
 ## Analyse des combats de la version 9 (4 décembre, orchestrateur et agent `stratege`)
 
 25 combats (`38834d2`) : fermier 13 victoires, 5 défaites, 2 nuls ; Kassbi seul 1 sur 5 (LeekBaume, KrazyKlick, Stefane, NangaParbat : 0 sur 12,

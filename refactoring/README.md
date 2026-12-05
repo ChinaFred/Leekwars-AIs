@@ -1,7 +1,7 @@
 # Plan de bataille — IA Kassbi
 
 Ce dossier est le résultat de l'étude du 29 novembre 2026 (code au commit `791ed05`) : un rapport, un contrat commun et
-113 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
+114 fiches de tâche. Chaque fiche peut être transmise telle quelle à un agent, avec `CONTRAT.md`.
 
 | Fichier | Rôle |
 |---|---|
@@ -167,6 +167,7 @@ P3 : à décider sur mesures, gain non démontré.
 | [216](216-decoupage-des-gros-fichiers-de-la-carte.md) | Découper les gros fichiers de la carte et de la mémoire ennemie (ThreatMap, EnemyMemory) en modules de 50 Ko au plus | P1 | Opus | `high` | non | 215 | M | fait |
 | [217](217-recul-de-l-ennemi-a-mon-approche.md) | L'ennemi simulé peut garder sa distance quand j'approche : deux mondes pesés par ce qu'il a fait | P1 | Opus | `xhigh` | non | 214, 216 | M | fait |
 | [218](218-vol-de-vie-de-l-ennemi.md) | Vol de vie de l'ennemi : à la phase adverse simulée, l'ennemi qui me touche regagne ses dégâts × sagesse / 1000 et le soin de ses passifs | P1 | Opus | `xhigh` | oui | 121, 145, 149, 156, 157 | M | fait (intégrée, bba642a : version 3 8/286, version 2 17/444, J9.2 7/594 tours changés ; +0,14 % ; a priori du soin 0,55) |
+| [219](219-cout-de-la-carte-de-danger-en-equipe.md) | Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps | P1 | Opus | `xhigh` | oui | 216, 147, 161 | M | en cours (lancée avec la 321) |
 | [149](149-soigneur-ennemi-juste.md) | Soigneur ennemi juste : son soin appris, sa recharge et sa vitalité lues, son danger réduit une seule fois | P1 | Opus | `xhigh` | non | 113, 116, 142, 147 | L | fait (étapes 2, 3, 5 déployées) ; étape 4 reprise par la 150 |
 | [157](157-trop-d-ennemis.md) | Trop d'ennemis : le livre garde les ennemis les plus dangereux comme cibles au lieu de rendre la main, et un bulbe n'est suspect que si son item explique la perte | P1 | Opus | `xhigh` | oui | 147, 152, 153 | M | fait (déployée : version 3, leek-20261204-1053) |
 
