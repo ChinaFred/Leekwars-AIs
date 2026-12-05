@@ -39,7 +39,6 @@ Les décisions, les seuils et leurs limites sont décrits dans [docs/strategies.
 | `types/` | `leekwars.d.ts` : sous-ensemble local de l'API du jeu |
 | `scripts/` | Outils du dépôt : déploiement sur Leek Wars (`deploy/`), copie et résumé des combats de HQ (`fights/`), tickets de HQ, bancs, message de commit, agents |
 | `data/` | `publications.json` (une entrée par déploiement, suivi par Git, lu par HQ) ; copie des combats `hq-fights/` et `resume.md`, non suivis |
-| `ExternalTooling/` | Outils hors ligne, hors combat : `loadout/best_loadout.py` cherche la meilleure combinaison armes + puces (Python, sans dépendance ; `--help`) |
 
 Chaque fichier `.ts` commence par `// @version:5.8` (version du langage) puis `// file version: N`, à incrémenter
 à chaque modification. Les `.leek` de `src/_oldLeekScript/` sont des archives ignorées par Git.
