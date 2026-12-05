@@ -2143,5 +2143,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "64bb1b7",
+  "number": 19,
+  "account": "Kassbi",
+  "published_at": 1796468912,
+  "published_at_iso": "2026-12-05T11:08:32Z",
+  "commit": "64bb1b74c68f050eeb8838e8b81315995521e298",
+  "committed_at": 1796468802,
+  "subject": "feat(profil): Poireautecteur, progress presse (#94)",
+  "message": "feat(profil): Poireautecteur, progress presse (#94)\n\nTicket #94 de Kass'leek HQ (« Poireautecteur — profil : progress presse »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : progress presse (2).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "64bb1b7",
+  "number": 19,
+  "account": "Kassbinette",
+  "published_at": 1796468937,
+  "published_at_iso": "2026-12-05T11:08:57Z",
+  "commit": "64bb1b74c68f050eeb8838e8b81315995521e298",
+  "committed_at": 1796468802,
+  "subject": "feat(profil): Poireautecteur, progress presse (#94)",
+  "message": "feat(profil): Poireautecteur, progress presse (#94)\n\nTicket #94 de Kass'leek HQ (« Poireautecteur — profil : progress presse »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : progress presse (2).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : progress normal 1,25 -> presse 2.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
