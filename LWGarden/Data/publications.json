@@ -2063,5 +2063,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "f51c993",
+  "number": 17,
+  "account": "Kassbi",
+  "published_at": 1796466824,
+  "published_at_iso": "2026-12-05T10:33:44Z",
+  "commit": "f51c993cfcdc84d7eb81183a93498e3f114ed7da",
+  "committed_at": 1796464395,
+  "subject": "chore(merge): fiche 221, modèle de la perte attendue",
+  "message": "chore(merge): fiche 221, modèle de la perte attendue\n\nPerte de la phase adverse apprise avant les soins que mon module lit\n(soin de mes bulbes, ticks de mes soins sur la durée) ; part des tirs d'un\nennemi en équipe 0,503 × n^-0,4 (avant 1/n) ; fraction apprise en rapport de\nPV, (PV pris + 1 000 × a priori) / (exposition annoncée + 1 000). Rejeu : la\nnova (action 107) baisse les PV max, pas les PV.\n\nVersion: Perte attendue mieux estimée : apprise avant les soins, mieux partagée en équipe, pesée en PV.\nStratégie: validation croisée par version (J9 à v15, 3 832 phases) : erreur par ennemi 96,06 → 92,38 PV, subi / prévu 1,19 → 1,015 (Kassbi seul exposé à 200+ : 1,17 → 1,08 ; équipe à 200+ : 1,47 → 1,03 ; équipe sous 200 : 0,94 → 0,67). Banc e99f746 → 683216a : 11 tours changés sur 514 (5 plus prudents, 6 équivalents, aucun plus offensif) ; tours sans action 23,0 % inchangés ; dégâts prévus 78,51 → 77,50.\nTests: npm run typecheck, npm test, docs:check, sync-agents --check sur l'état fusionné (165 et 221).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "f51c993",
+  "number": 17,
+  "account": "Kassbinette",
+  "published_at": 1796466853,
+  "published_at_iso": "2026-12-05T10:34:13Z",
+  "commit": "f51c993cfcdc84d7eb81183a93498e3f114ed7da",
+  "committed_at": 1796464395,
+  "subject": "chore(merge): fiche 221, modèle de la perte attendue",
+  "message": "chore(merge): fiche 221, modèle de la perte attendue\n\nPerte de la phase adverse apprise avant les soins que mon module lit\n(soin de mes bulbes, ticks de mes soins sur la durée) ; part des tirs d'un\nennemi en équipe 0,503 × n^-0,4 (avant 1/n) ; fraction apprise en rapport de\nPV, (PV pris + 1 000 × a priori) / (exposition annoncée + 1 000). Rejeu : la\nnova (action 107) baisse les PV max, pas les PV.\n\nVersion: Perte attendue mieux estimée : apprise avant les soins, mieux partagée en équipe, pesée en PV.\nStratégie: validation croisée par version (J9 à v15, 3 832 phases) : erreur par ennemi 96,06 → 92,38 PV, subi / prévu 1,19 → 1,015 (Kassbi seul exposé à 200+ : 1,17 → 1,08 ; équipe à 200+ : 1,47 → 1,03 ; équipe sous 200 : 0,94 → 0,67). Banc e99f746 → 683216a : 11 tours changés sur 514 (5 plus prudents, 6 équivalents, aucun plus offensif) ; tours sans action 23,0 % inchangés ; dégâts prévus 78,51 → 77,50.\nTests: npm run typecheck, npm test, docs:check, sync-agents --check sur l'état fusionné (165 et 221).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 10,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
