@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -66,11 +66,15 @@ export const BULB_SURVIVAL: readonly number[] = [1, 0.88, 0.63, 0.63, 0.63, 0.63
 export const SUMMON_HORIZON = 4
 
 /**
- * Taux de comportement observés (10 bulbes de soutien, 3 combats) : part des tours de bulbe où l'effet a vraiment servi. Soin : 0,48 de
- * « blessé et bulbe à ≤ 6 cases → soin ». Protéine : 0,33 des tours boostés (l'ennemi absorbe : dégâts nets dans 3 tours boostés sur 9).
- * Caillou : 0,13 (2,6 PV par tour de bulbe de soutien pour 20,98 par lancer), taux d'un modèle de bulbe que `BULB_PEBBLE_USE` ne mesure pas.
+ * Taux de comportement : part des tours de bulbe où l'effet a vraiment servi. Soin u_h : 0,75, MESURÉ (fiche 171) sur l'archive, J9 à la
+ * version 20, comme `BULB_PEBBLE_USE` (641 invocations du bulbe chétif, 161 combats) : soin du bulbe sur moi à ses tours 0 à 3 contre Ĥ prévu
+ * au taux 1 (besoin M̂ avec la perte attendue de ma case finale lue au journal, soins attendus de mes autres bulbes vivants, forme de V̄) :
+ * 0,747 [0,687 ; 0,821], erreur 0,88 fois celle de 0,48, 11 versions sur 14 ; seul 0,76, en équipe 0,70, premier bulbe 0,73, suivant 0,76.
+ * Avant : 0,48 de « blessé et bulbe à ≤ 6 cases → soin » (10 bulbes de soutien, 3 combats). Protéine : 0,33 des tours boostés (l'ennemi
+ * absorbe : dégâts nets dans 3 tours boostés sur 9). Caillou : 0,13 (2,6 PV par tour de bulbe de soutien pour 20,98 par lancer), taux d'un
+ * modèle de bulbe que `BULB_PEBBLE_USE` ne mesure pas.
  */
-export const BULB_BEHAVIOR = { heal: 0.48, boost: 0.33, pebble: 0.13 } as const
+export const BULB_BEHAVIOR = { heal: 0.75, boost: 0.33, pebble: 0.13 } as const
 
 /**
  * Taux d'usage du caillou par modèle de bulbe (`BulbModel.name` : nom officiel du modèle, celui de la puce d'invocation et de l'entité),

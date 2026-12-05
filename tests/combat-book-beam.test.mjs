@@ -2173,14 +2173,15 @@ test("summon value (fiche 133): the next bulb's protein reads the living bulb's 
 // Fiche 133, garde : premier bulbe (aucun autre vivant), valeurs et enchaînement retenu relevés avant la fiche (build 3f53290) ; fiche 142 :
 // soin du bulbe × 1,0048 de critique espéré, valeurs relevées de nouveau, enchaînement inchangé. Fiche 150 : sous un danger de 200, chaque tour
 // mortel paie sa chance d'y mourir × (1 000 + excès) au lieu de 1 000 + excès : total relevé de nouveau (−1 074,4 → −733,9), valeur et
-// enchaînement inchangés. Fiche 171 : caillou du bulbe chétif à 0,04 au lieu de 0,13 : valeur et score relevés de nouveau, enchaînement inchangé.
+// enchaînement inchangés. Fiche 171 : caillou du bulbe chétif à 0,04 au lieu de 0,13, puis soin 0,75 au lieu de 0,48 : valeur et score relevés
+// de nouveau, enchaînement inchangé.
 test("summon value (fiche 133, guard): the first bulb keeps its value, the chain chosen is unchanged", () => {
 	const at = (options) => {
 		const { run, best } = summonBeam(15, options)
 		return [topSummon(run).summon.value.total.toFixed(6), best.key, best.score.toFixed(6)]
 	}
-	assert.deepEqual(at({ life: 200 }), ["26.014869", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "172.692632"])
-	assert.deepEqual(at({ danger: () => 200 }), ["44.226869", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-739.101748"])
+	assert.deepEqual(at({ life: 200 }), ["37.632752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "183.645492"])
+	assert.deepEqual(at({ danger: () => 200 }), ["55.844752", "/131:131:2:0:0:0:S0@134/131:131:2:0x2:0:0/131:131:2:0x2:0:0", "-728.148888"])
 })
 
 // Fiche 309 : un bulbe déjà vivant, ennemi immobile (0 PM) à 24 cases : la case d'invocation la plus proche en est à 21, le bulbe (3 PM,
