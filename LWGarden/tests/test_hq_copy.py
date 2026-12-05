@@ -82,6 +82,13 @@ class ConversionTests(unittest.TestCase):
                                 "fetched_at": 1796406697, "logs_status": "ok"})
         self.assertIs(fight, FIGHTS[10]["fight"])
 
+    def test_a_test_fight_is_marked_in_meta(self):
+        marked = dict(FIGHTS[10], test=True)
+        self.assertIs(HqCopy.archive_copies(marked)[0][4].get("test"), True, "mark of the HQ export")
+        by_context = dict(FIGHTS[10], fight=dict(FIGHTS[10]["fight"], context=0))
+        self.assertIs(HqCopy.archive_copies(by_context)[0][4].get("test"), True, "context 0: test fight of Leek Wars")
+        self.assertNotIn("test", HqCopy.archive_copies(FIGHTS[10])[0][4])
+
     def test_second_account_comes_after_the_primary_one(self):
         copies = HqCopy.archive_copies(FIGHTS[11], primary=KASSBI)
         self.assertEqual([(c[0], c[1]) for c in copies], [(KASSBI, "Kassbi"), (KASSBINETTE, "Kassbinette")])

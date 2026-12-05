@@ -296,6 +296,8 @@ def describe_fight(data_dir, meta):
         "opponents": opponents(fight, meta.get("farmer_id")),
         "leeks": own_leeks(fight, meta.get("farmer_id")),
         "has_logs": meta.get("logs_status") == "ok",
+        # Combat de test (contre les robots, hors classement) : marque de la copie, ou contexte 0 du combat.
+        "test": bool(meta.get("test")) or FightArchive._as_int(fight.get("context")) == 0,
         "operations": operations,
         "bulb_operations": bulbs,
         "peak": max(peaks) if peaks else None,
@@ -360,7 +362,10 @@ def render(groups):
     ]
     if not groups:
         lines += ["", "Aucun combat : " + COPY_HINT + "."]
-    for key, record, fights in groups:
+    for key, record, every in groups:
+        # Les combats de test sont comptés à part : ils ne pèsent sur aucun chiffre de la version.
+        tests = [f for f in every if f.get("test")]
+        fights = [f for f in every if not f.get("test")]
         counts = {name: sum(1 for f in fights if f["outcome"] == name)
                   for name in ("win", "loss", "draw")}
         decided = counts["win"] + counts["loss"] + counts["draw"]
@@ -377,6 +382,9 @@ def render(groups):
                      "{5} sans logs.".format(
                          len(fights), counts["win"], counts["loss"], counts["draw"], rate,
                          sum(1 for f in fights if not f["has_logs"])))
+        if tests:
+            lines.append("Combats de test (hors des chiffres de cette version) : {0}. Combats {1}.".format(
+                _record(tests), ", ".join(str(f["fight_id"]) for f in tests[-MAX_LISTED_LOSSES:])))
         lines.append("Par poireau :")
         lines += ["- {0} : {1}.".format(name, _record(leek_fights))
                   for name, leek_fights in per_leek(fights).items()]

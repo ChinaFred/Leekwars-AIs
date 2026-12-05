@@ -12,7 +12,8 @@ placeholder, no token is read, printed or written.
 
 Differences between the export and the copy, measured on fight 55375825: logs[farmer] is the whole logs.json of the
 copy (one level more), meta lists farmer_ids and accounts and dates fetched_at in ISO, and fight is read later (talent,
-views). The version number of the export is wrong since version 9: the version of a fight is read in its journal
+views). A test fight (played by HQ against the bots) is copied too, with `test: true` in meta.json: the summary counts
+it apart. The version number of the export is wrong since version 9: the version of a fight is read in its journal
 (`Version : N`).
 """
 
@@ -60,6 +61,13 @@ def _epoch(value):
         return None
 
 
+def is_test(entry, fight):
+    """True for a test fight: marked `test` by the HQ export (entry or its meta), or context 0 in the fight itself."""
+    meta = entry.get("meta") if isinstance(entry.get("meta"), dict) else {}
+    return bool(entry.get("test") or meta.get("test")
+                or (isinstance(fight, dict) and FightArchive._as_int(fight.get("context")) == 0))
+
+
 def archive_copies(entry, primary=None):
     """[(farmer id, account, fight, logs, meta)] of one export entry, one per account with a journal, `primary` first.
 
@@ -86,6 +94,8 @@ def archive_copies(entry, primary=None):
             "farmer_id": farmer,
             "fetched_at": _epoch(meta.get("fetched_at")),
             "logs_status": "ok",
+            # Combat de test (marque de HQ, ou contexte 0 de Leek Wars) : lu par le résumé, qui le compte à part.
+            **({"test": True} if is_test(entry, fight) else {}),
         }))
     return copies
 

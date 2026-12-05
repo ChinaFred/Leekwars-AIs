@@ -55,6 +55,18 @@ class SummaryTests(unittest.TestCase):
             "fight_id": fight_id, "date": 200, "account": "me", "farmer_id": farmer,
             "logs_status": "ok"})
 
+    def test_test_fights_are_counted_apart(self):
+        with tempfile.TemporaryDirectory() as data:
+            self._publish(data)
+            self._archive_fight(data, 1, 1, ["Kassbi"])
+            self._archive_fight(data, 2, 2, ["Kassbi"])
+            meta = os.path.join(data, FightArchive.FIGHTS_FOLDER, "2", "meta.json")
+            FightArchive._write_json(meta, dict(FightArchive._read_json(meta, {}), test=True))
+            text = self._summary(data)
+        self.assertIn("Combats : 1 — 1 victoires, 0 défaites, 0 nuls (100 % de victoires)", text)
+        self.assertIn("Combats de test (hors des chiffres de cette version) : 1 combats — 0 victoires, 1 défaites", text)
+        self.assertNotIn("Défaites :", text, "a lost test fight is not listed among the losses of the version")
+
     def _publish(self, data):
         FightArchive.record_publication(
             data, "me",
