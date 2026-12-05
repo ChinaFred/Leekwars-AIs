@@ -58,6 +58,7 @@ npm run bench -- --from <commit A> --to <commit B>   # rejoue les combats copié
 npm run bench:ops -- --build <commit>         # coût en opérations modélisé des tours copiés de HQ, par phase (scripts/bench/ops.mjs)
 npm run fights:copy -- --since <date>         # copie depuis HQ, non commitée (data/hq-fights/), seulement ce qui manque
 npm run fights:summary                        # réécrit data/resume.md (non suivi) ; -- --fight <id> --turns : un combat tour par tour
+python scripts/bench/temps/chrono.py --help   # temps réel d'une IA en combat de test (délai de génération), TS ou LeekScript
 ```
 
 Bancs et résumé lisent la copie de HQ : `KASSBI_FIGHTS=<dossier>` si posée, sinon `data/hq-fights` (vide : lancer

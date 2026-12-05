@@ -64,6 +64,8 @@ export function archiveCopies(entry, primary = null) {
 	const names = Array.isArray(meta.accounts) ? meta.accounts : []
 	const accounts = farmerIds.slice(0, names.length).map((farmer, index) => [farmer, names[index]])
 	accounts.sort((a, b) => Number(asInt(a[0]) !== primary) - Number(asInt(b[0]) !== primary))
+	// Combat de test : marque posée par HQ dans l'export, ou contexte 0 du combat (hors classement, contre des robots).
+	const isTest = entry.test === true || meta.test === true || asInt(fight.context) === 0
 	const copies = []
 	for (const [rawFarmer, account] of accounts) {
 		const farmer = asInt(rawFarmer)
@@ -78,6 +80,7 @@ export function archiveCopies(entry, primary = null) {
 				farmer_id: farmer,
 				fetched_at: epoch(meta.fetched_at),
 				logs_status: "ok",
+				...(isTest ? { test: true } : {}),
 			},
 		})
 	}

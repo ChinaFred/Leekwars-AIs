@@ -27,12 +27,12 @@ function publish(data, message = "feat: x", account = "me", commit = "a".repeat(
 }
 
 /** Un combat de l'éleveur `farmer` (camp 1), avec les noms de ses poireaux dans `mine`. */
-function archiveFight(data, fightId, winner, mine, { farmer = 7, logs = [], account = "me" } = {}) {
+function archiveFight(data, fightId, winner, mine, { farmer = 7, logs = [], account = "me", test = false } = {}) {
 	const folder = fightFolderIn(fightsFolder(data, ENV), fightId, farmer, account)
 	writeFightFiles(folder, {
 		id: fightId, date: 200, winner, report: { duration: 9 }, farmers1: { [farmer]: {} }, farmers2: { 8: {} },
 		leeks1: mine.map((name) => ({ name })), leeks2: [{ name: "Rival" }],
-	}, logs, { fight_id: fightId, date: 200, account, farmer_id: farmer, logs_status: "ok" })
+	}, logs, { fight_id: fightId, date: 200, account, farmer_id: farmer, logs_status: "ok", ...(test ? { test: true } : {}) })
 	return folder
 }
 
@@ -47,6 +47,15 @@ test("fights summary: outcomes and operation peaks per version", () => withData(
 	assert.match(text, /2 — 1 victoires, 1 défaites, 0 nuls \(50 % de victoires\)/)
 	assert.match(text, /pic maximal 85 % \(combat 2\), médiane des pics 48 %/)
 	assert.match(text, /- 2 : 9 tours · vs Rival · pic ops 85 %/)
+}))
+
+test("fights summary: test fights are counted apart from the version figures", () => withData((data) => {
+	publish(data, "feat: x\n\nStratégie: y")
+	archiveFight(data, 1, 1, ["Kassbi"])
+	archiveFight(data, 2, 2, ["Kassbi"], { test: true })
+	const text = summary(data)
+	assert.match(text, /Combats : 1 — 1 victoires, 0 défaites, 0 nuls/)
+	assert.match(text, /Combats de test \(hors des chiffres de cette version\) : 1 combats — 0 victoires, 1 défaites, 0 nuls \(0 % de victoires\)\. Combats 2\./)
 }))
 
 test("fights summary: one record per leek, a team fight filed under both names", () => withData((data) => {

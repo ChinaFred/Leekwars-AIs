@@ -313,6 +313,7 @@ export function describeFight(dataDir, meta, environ = process.env) {
 		opponents: opponents(fight, meta.farmer_id ?? null),
 		leeks: ownLeeks(fight, meta.farmer_id ?? null),
 		has_logs: meta.logs_status === "ok",
+		test: meta.test === true,
 		operations,
 		bulb_operations: bulbs,
 		peak: peaks.length ? Math.max(...peaks) : null,
@@ -387,7 +388,10 @@ export function render(groups) {
 		"Généré depuis la copie des combats de HQ par `npm run fights:summary` ; ne pas modifier à la main. Détail d'un combat : `--fight <id>`.",
 	]
 	if (!groups.length) lines.push("", `Aucun combat : ${COPY_HINT}.`)
-	for (const [key, publication, fights] of groups) {
+	for (const [key, publication, all] of groups) {
+		// Les combats de test (contre des robots) ne comptent pas dans les chiffres de la version.
+		const tests = all.filter((fight) => fight.test)
+		const fights = all.filter((fight) => !fight.test)
 		const { counts, rate } = outcomeCounts(fights)
 		lines.push("", `## ${key} — ${publication ? publication.subject : "version inconnue"}`)
 		if (publication) {
@@ -396,6 +400,7 @@ export function render(groups) {
 			if (strategy) lines.push(`Stratégie : ${strategy[1].trim()}`)
 		}
 		lines.push(`Combats : ${fights.length} — ${counts.win} victoires, ${counts.loss} défaites, ${counts.draw} nuls (${rate} de victoires), ${fights.filter((fight) => !fight.has_logs).length} sans logs.`)
+		if (tests.length) lines.push(`Combats de test (hors des chiffres de cette version) : ${record(tests)}. Combats ${tests.slice(-MAX_LISTED_LOSSES).map((fight) => fight.fight_id).join(", ")}.`)
 		lines.push("Par poireau :")
 		for (const [name, leekFights] of perLeek(fights)) lines.push(`- ${name} : ${record(leekFights)}.`)
 		const measured = fights.filter((fight) => fight.peak !== null)

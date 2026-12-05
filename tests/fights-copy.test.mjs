@@ -78,6 +78,11 @@ test("fights copy: logs and meta take the archive format", () => {
 	assert.deepEqual(Object.keys(meta), ["fight_id", "date", "account", "farmer_id", "fetched_at", "logs_status"], "same key order as the Python copy")
 })
 
+test("fights copy: a test fight (export mark, or context 0) is marked in meta", () => {
+	assert.equal(archiveCopies({ ...FIGHTS[10], test: true })[0].meta.test, true)
+	assert.equal(archiveCopies({ ...FIGHTS[10], fight: { ...FIGHTS[10].fight, context: 0 } })[0].meta.test, true)
+})
+
 test("fights copy: the second account comes after the primary one; a fight without journal gives no copy", () => {
 	const copies = archiveCopies(FIGHTS[11], KASSBI)
 	assert.deepEqual(copies.map((c) => [c.farmer, c.account]), [[KASSBI, "Kassbi"], [KASSBINETTE, "Kassbinette"]])
