@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 6
+// file version: 7
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
-import { MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, SplashLevel, WEAPON_SLOTS } from "./ThreatPrepared.js"
+import { MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, SplashHead, SplashLevel, WEAPON_SLOTS } from "./ThreatPrepared.js"
 import { EnemyPart, EnemyReach, EnemyThreat, ShotCellsProvider } from "./ThreatTypes.js"
 
 /** Carte de danger : plan d'une paire (case de tir, cible), capacité par distance (`reachOf`) et meilleur tir sur une case (fiche 216). */
@@ -298,6 +298,30 @@ function aimedCells(memo: AimMemo, area: number, level: SplashLevel, tx: number,
 }
 
 /**
+ * Majorant d'éclaboussure (`SplashHead`) des paires à `distance` dont les items directs qui touchent font la signature `direct` (exacte) :
+ * chaque item de zone qui ne touche pas en direct à son meilleur niveau possible (`reachableLevel`), plan mémoïsé par signature
+ * (`outcomeOf`) ; null si aucun niveau n'est possible. Mémoïsé par option (`PreparedEnemy.heads`, fiche 219) : les paires d'une même
+ * distance et d'une même signature directe partagent leur majorant.
+ */
+function splashHead(prepared: PreparedEnemy, direct: number, distance: number): SplashHead | null {
+	let memo = prepared.heads[distance]
+	if (memo === undefined) prepared.heads[distance] = memo = new Map()
+	let head = memo.get(direct)
+	if (head === undefined) {
+		const { infos, splash, weights } = prepared
+		let optimistic = direct
+		for (const entry of splash) {
+			const level = Math.floor(direct / weights[entry.item]!) % 2 === 1 ? null : reachableLevel(entry, infos[entry.item]!, distance)
+			if (level !== null) optimistic += weights[level.index]!
+		}
+		const top = optimistic === direct ? undefined : outcomeOf(prepared, optimistic)
+		head = top === undefined ? null : { top: top === null ? Number.NEGATIVE_INFINITY : top.plan.damage }
+		memo.set(direct, head)
+	}
+	return head
+}
+
+/**
  * Éclaboussure de la paire (S, X) : poids des niveaux qui touchent X, à ajouter à la signature directe `direct`. Pour chaque item
  * de zone qui ne touche pas X en direct, le premier niveau (distance croissante de T à X, facteur décroissant) où une case visée
  * T = X + décalage convient : sur la carte, non obstacle, et `provider.canHit(S, T)` (portée, motif, ligne de vue S → T si l'item
@@ -314,19 +338,15 @@ function splashSignature(
 	provider: ShotCellsProvider, geometric: GeometricShotCells | null, aims: AimMemo, memoizable: boolean, floor: number,
 	tieWins: boolean
 ): number {
+	if (memoizable) {
+		const head = splashHead(prepared, direct, distance)
+		if (head === null) return 0
+		if (head.top < floor || (head.top === floor && !tieWins)) return -1
+		head.directWins ??= (outcomeOf(prepared, direct)?.plan.damage ?? 0) >= head.top
+		if (head.directWins) return 0
+	}
 	const { items, infos, splash, weights, hits } = prepared
 	const touches = (i: number): boolean => memoizable ? Math.floor(direct / weights[i]!) % 2 === 1 : hits[i]!
-	if (memoizable) {
-		let optimistic = direct
-		for (const entry of splash) {
-			const level = touches(entry.item) ? null : reachableLevel(entry, infos[entry.item]!, distance)
-			if (level !== null) optimistic += weights[level.index]!
-		}
-		if (optimistic === direct) return 0
-		const top = outcomeOf(prepared, optimistic)
-		if (top === null || top.plan.damage < floor || (top.plan.damage === floor && !tieWins)) return -1
-		if ((outcomeOf(prepared, direct)?.plan.damage ?? 0) >= top.plan.damage) return 0
-	}
 	let extra = 0
 	for (const entry of splash) {
 		for (const level of entry.levels) hits[level.index] = false
