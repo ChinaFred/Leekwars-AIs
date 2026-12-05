@@ -1903,5 +1903,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "61ee624",
+  "number": 13,
+  "account": "Kassbi",
+  "published_at": 1796434546,
+  "published_at_iso": "2026-12-05T01:35:46Z",
+  "commit": "61ee62484779667d802af4673c3ae87141e361ed",
+  "committed_at": 1796432505,
+  "subject": "chore(merge): intègre la fiche 219 (coût de la carte de danger)",
+  "message": "chore(merge): intègre la fiche 219 (coût de la carte de danger)\n\nFiche 219 (cf34a6f, 0bd9402, 670f0b0, d496294), sur la version 12 (320 + 321), intégrée sans être déployée.\nVersion: La carte de danger coûte 10 à 15 % d'opérations de moins à cartes égales : la recherche du livre commence plus tôt, surtout en équipe.\nStratégie: aucun changement de comportement sur une carte complète (cases visées de l'éclaboussure rangées une fois par carte, majorant mémoïsé, test de tir déroulé) ; une carte coupée au plafond lit plus de cases. Banc de coût, médianes v11 en équipe : carte AIcoleek 1,07 -> 0,87 M, GrosPoivreau 0,71 -> 0,60 M, PsyKeDiLeek 0,53 -> 0,50 M ; Kassbi seul 0,39 -> 0,35 M ; 1er niveau coupé AIcoleek 27 -> 19 tours. Banc de décision : 0 tour changé (v11, v9, v3).\nTests: tests/threat-map-cost.test.mjs (empreinte figée de 160 cartes aléatoires ; lectures d'obstacle, échoue sans le 1er changement) ; npm run typecheck, npm test, docs:check et sync-agents --check passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "61ee624",
+  "number": 13,
+  "account": "Kassbinette",
+  "published_at": 1796434573,
+  "published_at_iso": "2026-12-05T01:36:13Z",
+  "commit": "61ee62484779667d802af4673c3ae87141e361ed",
+  "committed_at": 1796432505,
+  "subject": "chore(merge): intègre la fiche 219 (coût de la carte de danger)",
+  "message": "chore(merge): intègre la fiche 219 (coût de la carte de danger)\n\nFiche 219 (cf34a6f, 0bd9402, 670f0b0, d496294), sur la version 12 (320 + 321), intégrée sans être déployée.\nVersion: La carte de danger coûte 10 à 15 % d'opérations de moins à cartes égales : la recherche du livre commence plus tôt, surtout en équipe.\nStratégie: aucun changement de comportement sur une carte complète (cases visées de l'éclaboussure rangées une fois par carte, majorant mémoïsé, test de tir déroulé) ; une carte coupée au plafond lit plus de cases. Banc de coût, médianes v11 en équipe : carte AIcoleek 1,07 -> 0,87 M, GrosPoivreau 0,71 -> 0,60 M, PsyKeDiLeek 0,53 -> 0,50 M ; Kassbi seul 0,39 -> 0,35 M ; 1er niveau coupé AIcoleek 27 -> 19 tours. Banc de décision : 0 tour changé (v11, v9, v3).\nTests: tests/threat-map-cost.test.mjs (empreinte figée de 160 cartes aléatoires ; lectures d'obstacle, échoue sans le 1er changement) ; npm run typecheck, npm test, docs:check et sync-agents --check passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 4,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
