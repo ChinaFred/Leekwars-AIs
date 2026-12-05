@@ -78,6 +78,33 @@ test("weight levels as HQ reads them: the same groups, levels and values as the 
 	}
 })
 
+// Texte simple de chaque groupe et de chaque niveau, affiché par HQ (le texte technique derrière « détails ») : dernière ligne du commentaire,
+// `@simple` puis une phrase de 90 caractères au plus, en français courant, sans nom de code (ni `code`, ni identifiant, ni constante).
+const SIMPLE_LINE = /^\t? \* @simple (.+?)(?: \*\/)?$/
+test("weight levels as HQ reads them: every group and level ends with one @simple line, plain French of 90 characters at most", () => {
+	const source = readFileSync(new URL("../src/Classes/Plannification/WeightLevels.ts", import.meta.url), "utf8")
+	const lines = source.split("\n")
+	const written = []
+	lines.forEach((line, index) => {
+		if (!line.includes("* @simple")) return
+		const match = SIMPLE_LINE.exec(line)
+		assert.ok(match, `ligne ${index + 1} : « ${line} »`)
+		// Une ligne seule, la dernière du commentaire : elle le ferme, ou la ligne suivante le ferme.
+		assert.ok(line.endsWith(" */") || /^\t? \*\/$/.test(lines[index + 1]), `ligne ${index + 1} : @simple n'est pas la dernière ligne du commentaire`)
+		written.push(match[1])
+	})
+	const docs = parseLevels(source).flatMap((group) => [[group.name, group.doc], ...group.levels.map((level) => [`${group.name}.${level.name}`, level.doc])])
+	assert.equal(written.length, docs.length, "une ligne @simple par groupe et par niveau")
+	for (const [name, doc] of docs) {
+		const parts = doc.split(" @simple ")
+		assert.equal(parts.length, 2, `${name} : une ligne @simple, après le texte technique`)
+		const simple = parts[1]
+		assert.ok(written.includes(simple), `${name} : @simple sur une seule ligne`)
+		assert.ok(simple.length > 0 && simple.length <= 90, `${name} : ${simple.length} caractères`)
+		assert.doesNotMatch(simple, /[`_]|[a-z][A-Z]|\b[A-Z]{3,}\b/, `${name} : nom de code dans « ${simple} »`)
+	}
+})
+
 test("the default weights and the bulbs' keep their values", () => {
 	assert.deepEqual({ ...DEFAULT_PLAN_WEIGHTS }, KASSBI)
 	assert.deepEqual({ ...BULB_WEIGHTS }, BULB)
