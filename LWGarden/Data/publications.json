@@ -2103,5 +2103,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "8fce615",
+  "number": 18,
+  "account": "Kassbi",
+  "published_at": 1796468426,
+  "published_at_iso": "2026-12-05T11:00:26Z",
+  "commit": "8fce615e35fe3e0d5143af5ef8052364a1e828d6",
+  "committed_at": 1796468314,
+  "subject": "feat(profil): Poireautecteur, attack offensif (#93)",
+  "message": "feat(profil): Poireautecteur, attack offensif (#93)\n\nTicket #93 de Kass'leek HQ (« Poireautecteur — profil : attack offensif »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : attack offensif (1,3).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "8fce615",
+  "number": 18,
+  "account": "Kassbinette",
+  "published_at": 1796468451,
+  "published_at_iso": "2026-12-05T11:00:51Z",
+  "commit": "8fce615e35fe3e0d5143af5ef8052364a1e828d6",
+  "committed_at": 1796468314,
+  "subject": "feat(profil): Poireautecteur, attack offensif (#93)",
+  "message": "feat(profil): Poireautecteur, attack offensif (#93)\n\nTicket #93 de Kass'leek HQ (« Poireautecteur — profil : attack offensif »), appliqué par le workflow « Ticket automatique ».\nVersion: Profil de Poireautecteur : attack offensif (1,3).\nStratégie: poids du profil de Poireautecteur_Book.ts réglés par l'éleveur : attack principal 1 -> offensif 1,3.\nTests: npm run typecheck et npm test passent (workflow « Ticket automatique », avant le commit).",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 2,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
