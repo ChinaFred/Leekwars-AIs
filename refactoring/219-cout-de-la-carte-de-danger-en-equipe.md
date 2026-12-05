@@ -10,7 +10,7 @@ depend_de: [216, 147, 161]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 219 · Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps
 

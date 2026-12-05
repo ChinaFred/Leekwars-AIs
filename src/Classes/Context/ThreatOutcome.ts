@@ -1,10 +1,10 @@
 // @version:5.8
-// file version: 5
+// file version: 8
 import { isLaser } from "./LaserLine.js"
 import { isCellInLaunchPattern, LAUNCH_TYPE } from "./LaunchPattern.js"
 import { EMPTY_PLAN, ItemInfo, planShots, ShotCandidate, ShotPlan } from "./ShotPlan.js"
 import { GeometricShotCells } from "./GeometricShotCells.js"
-import { MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, SplashLevel, WEAPON_SLOTS } from "./ThreatPrepared.js"
+import { MASK_RADIX, MAX_SIGNATURE_ITEMS, PairOutcome, PreparedEnemy, PreparedSplash, SplashHead, SplashLevel, WEAPON_SLOTS } from "./ThreatPrepared.js"
 import { EnemyPart, EnemyReach, EnemyThreat, ShotCellsProvider } from "./ThreatTypes.js"
 
 /** Carte de danger : plan d'une paire (case de tir, cible), capacité par distance (`reachOf`) et meilleur tir sur une case (fiche 216). */
@@ -247,6 +247,80 @@ export function cellAt(cells: Map<number, Cell | null>, x: number, y: number): C
 	return cell
 }
 
+/** Case visée T d'un niveau d'éclaboussure (sur la carte, non obstacle) et ses coordonnées. */
+interface AimedCell { readonly cell: Cell; readonly x: number; readonly y: number }
+
+/**
+ * Cases visées d'une carte (fiche 219), rangées avec sa mémoire des cases (`cells`) : par (zone d'effet, niveau, case X de la carte), les
+ * cases T = X + décalage du niveau sur la carte et non obstacle, dans l'ordre des décalages ; praticabilité lue une fois par case (`free`).
+ * Elles ne dépendent ni de la case de tir ni du tireur : une liste sert à toutes les paires (S, X) de tous les ennemis.
+ */
+interface AimMemo {
+	readonly cells: Map<number, Cell | null>
+	readonly free: Map<number, Cell | null>
+	readonly aimed: Map<number, readonly AimedCell[]>
+}
+const aimMemos = new WeakMap<Map<number, Cell | null>, AimMemo>()
+
+function aimMemoOf(cells: Map<number, Cell | null>): AimMemo {
+	let memo = aimMemos.get(cells)
+	if (memo === undefined) aimMemos.set(cells, memo = { cells, free: new Map(), aimed: new Map() })
+	return memo
+}
+
+/** Case (x, y) si elle est sur la carte et praticable (`cell.obstacle`, accesseur facturé, lu une fois par carte) ; null sinon. */
+function freeCellAt(memo: AimMemo, x: number, y: number): Cell | null {
+	const key = x * 4096 + y
+	let cell = memo.free.get(key)
+	if (cell === undefined) {
+		cell = cellAt(memo.cells, x, y)
+		if (cell !== null && cell.obstacle) cell = null
+		memo.free.set(key, cell)
+	}
+	return cell
+}
+
+/** Cases visées du niveau `level` d'un item de zone `area` autour de la case (tx, ty) : voir `AimMemo`. */
+function aimedCells(memo: AimMemo, area: number, level: SplashLevel, tx: number, ty: number): readonly AimedCell[] {
+	const key = (area * 16 + level.distance) * 16777216 + tx * 4096 + ty
+	let found = memo.aimed.get(key)
+	if (found === undefined) {
+		const list: AimedCell[] = []
+		for (const [dx, dy] of level.offsets) {
+			const x = tx + dx
+			const y = ty + dy
+			const cell = freeCellAt(memo, x, y)
+			if (cell !== null) list.push({ cell, x, y })
+		}
+		memo.aimed.set(key, found = list)
+	}
+	return found
+}
+
+/**
+ * Majorant d'éclaboussure (`SplashHead`) des paires à `distance` dont les items directs qui touchent font la signature `direct` (exacte) :
+ * chaque item de zone qui ne touche pas en direct à son meilleur niveau possible (`reachableLevel`), plan mémoïsé par signature
+ * (`outcomeOf`) ; null si aucun niveau n'est possible. Mémoïsé par option (`PreparedEnemy.heads`, fiche 219) : les paires d'une même
+ * distance et d'une même signature directe partagent leur majorant.
+ */
+function splashHead(prepared: PreparedEnemy, direct: number, distance: number): SplashHead | null {
+	let memo = prepared.heads[distance]
+	if (memo === undefined) prepared.heads[distance] = memo = new Map()
+	let head = memo.get(direct)
+	if (head === undefined) {
+		const { infos, splash, weights } = prepared
+		let optimistic = direct
+		for (const entry of splash) {
+			const level = Math.floor(direct / weights[entry.item]!) % 2 === 1 ? null : reachableLevel(entry, infos[entry.item]!, distance)
+			if (level !== null) optimistic += weights[level.index]!
+		}
+		const top = optimistic === direct ? undefined : outcomeOf(prepared, optimistic)
+		head = top === undefined ? null : { top: top === null ? Number.NEGATIVE_INFINITY : top.plan.damage }
+		memo.set(direct, head)
+	}
+	return head
+}
+
 /**
  * Éclaboussure de la paire (S, X) : poids des niveaux qui touchent X, à ajouter à la signature directe `direct`. Pour chaque item
  * de zone qui ne touche pas X en direct, le premier niveau (distance croissante de T à X, facteur décroissant) où une case visée
@@ -255,42 +329,51 @@ export function cellAt(cells: Map<number, Cell | null>, x: number, y: number): C
  * meilleur niveau possible (`reachableLevel`) ; −1 si ce majorant ne bat pas le meilleur plan connu (`floor`, et `tieWins` : à
  * dégâts égaux la paire gagne-t-elle ?), 0 sans aucune case visée examinée si le tir direct atteint déjà ce majorant (à dégâts
  * égaux, le plan direct est gardé). Sans signature exacte, `hits` des niveaux est réécrit. (fx, fy), (tx, ty) : coordonnées de S et X ;
- * `geometric` : le fournisseur s'il est géométrique (`canHitAt`, coordonnées de T calculées), null sinon (`provider.canHit`).
+ * `geometric` : le fournisseur s'il est géométrique (`canHitAt`, coordonnées de T connues), null sinon (`provider.canHit`). Cases T de
+ * chaque niveau : celles de la carte (`aimedCells`, fiche 219), lues une fois pour toutes les paires ; mêmes T dans le même ordre, donc
+ * mêmes appels à `canHit` et à `Field.lineOfSight`.
  */
 function splashSignature(
 	prepared: PreparedEnemy, direct: number, distance: number, from: Cell, fx: number, fy: number, tx: number, ty: number,
-	provider: ShotCellsProvider, geometric: GeometricShotCells | null, cells: Map<number, Cell | null>, memoizable: boolean, floor: number,
+	provider: ShotCellsProvider, geometric: GeometricShotCells | null, aims: AimMemo, memoizable: boolean, floor: number,
 	tieWins: boolean
 ): number {
+	if (memoizable) {
+		const head = splashHead(prepared, direct, distance)
+		if (head === null) return 0
+		if (head.top < floor || (head.top === floor && !tieWins)) return -1
+		head.directWins ??= (outcomeOf(prepared, direct)?.plan.damage ?? 0) >= head.top
+		if (head.directWins) return 0
+	}
 	const { items, infos, splash, weights, hits } = prepared
 	const touches = (i: number): boolean => memoizable ? Math.floor(direct / weights[i]!) % 2 === 1 : hits[i]!
-	if (memoizable) {
-		let optimistic = direct
-		for (const entry of splash) {
-			const level = touches(entry.item) ? null : reachableLevel(entry, infos[entry.item]!, distance)
-			if (level !== null) optimistic += weights[level.index]!
-		}
-		if (optimistic === direct) return 0
-		const top = outcomeOf(prepared, optimistic)
-		if (top === null || top.plan.damage < floor || (top.plan.damage === floor && !tieWins)) return -1
-		if ((outcomeOf(prepared, direct)?.plan.damage ?? 0) >= top.plan.damage) return 0
-	}
 	let extra = 0
 	for (const entry of splash) {
 		for (const level of entry.levels) hits[level.index] = false
 		if (touches(entry.item)) continue
 		const item = items[entry.item]!
-		const first = reachableLevel(entry, infos[entry.item]!, distance)
+		const info = infos[entry.item]!
+		const first = reachableLevel(entry, info, distance)
 		if (first === null) continue
+		// Fournisseur géométrique, item autre qu'un laser : `canHitAt` déroulé (portée, motif, ligne de vue), caractéristiques lues une fois.
+		const plain = geometric !== null && !isLaser(info)
+		const { minRange, maxRange, launchType, needsLos } = info
+		const shaped = launchType !== LAUNCH_TYPE.CIRCLE
 		search:
 		for (const level of entry.levels) {
 			if (level.distance < first.distance) continue
-			for (const [dx, dy] of level.offsets) {
-				const cx = tx + dx
-				const cy = ty + dy
-				const center = cellAt(cells, cx, cy)
-				if (center !== null && !center.obstacle && (geometric !== null
-					? geometric.canHitAt(from, fx, fy, center, cx, cy, item, prepared.shooter) : provider.canHit(from, center, item, prepared.shooter))) {
+			for (const { cell, x, y } of aimedCells(aims, info.area!, level, tx, ty)) {
+				let hit: boolean
+				if (plain) {
+					const dx = x - fx
+					const dy = y - fy
+					const away = Math.abs(dx) + Math.abs(dy)
+					hit = away >= minRange && away <= maxRange && (!shaped || isCellInLaunchPattern(launchType, dx, dy)) &&
+						(!needsLos || geometric!.visibleAt(from, fx, fy, cell, x, y, prepared.shooter))
+				} else {
+					hit = geometric !== null ? geometric.canHitAt(from, fx, fy, cell, x, y, item, prepared.shooter) : provider.canHit(from, cell, item, prepared.shooter)
+				}
+				if (hit) {
 					extra += weights[level.index]!
 					hits[level.index] = true
 					break search
@@ -353,6 +436,7 @@ export function bestThreat(
 	const memoizable = weights.length <= MAX_SIGNATURE_ITEMS
 	const fast = provider instanceof GeometricShotCells ? provider : null
 	const geometric = memoizable ? fast : null
+	const aims = splash.length > 0 ? aimMemoOf(cells) : null
 
 	// Cases de tir rangées par distance (ordre de `shotCells` conservé), sans celles dont le majorant est nul.
 	distances.length = 0
@@ -441,7 +525,7 @@ export function bestThreat(
 				}
 			}
 			if (splash.length > 0) {
-				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, cells, memoizable, best.damage, k < bestIndex)
+				const extra = splashSignature(prepared, signature, distance, from, fx, fy, tx, ty, provider, fast, aims!, memoizable, best.damage, k < bestIndex)
 				if (extra < 0) {
 					continue
 				}

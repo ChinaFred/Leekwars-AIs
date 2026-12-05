@@ -38,10 +38,10 @@ pas toutes été calibrées en combat. Les règles et les seuils en vigueur sont
 6. **Stagnation** : compte les tours consécutifs sans tir ni progrès ; PV, distance au plus proche et nombre d'ennemis sont ceux des cibles (`targetEnemies`), les positions ceux de tous les vivants.
 7. **Historique** : ouvre la ligne du tour dans l'historique des actions.
 
-Chaque étape est protégée : une erreur est journalisée, le tour continue. Les ennemis vivants sont lus une fois par tour ; les
-caractéristiques fixes d'un item (accesseurs natifs), une fois par combat (`ShotPlan.featuresOf`, `infoOf`) ; les coordonnées d'une case
-(`cell.x`, 5 opérations), une fois par case : par le parcours en largeur (`ReachableCell.x`, `y`), et par la carte pour les cases de tir
-des options ennemies (`PreparedEnemy.sx`, `sy`). Cases atteignables ou carte tronquées : le repli (`planAct`) joue ce tour-là.
+Chaque étape est protégée : une erreur est journalisée, le tour continue. Les ennemis vivants sont lus une fois par tour ; les caractéristiques fixes d'un item (accesseurs natifs), une fois par combat (`ShotPlan.featuresOf`, `infoOf`) ; les coordonnées d'une case (`cell.x`, 5 opérations), une fois par case : par le parcours en largeur (`ReachableCell.x`, `y`), et par la carte pour les cases de tir
+des options ennemies (`PreparedEnemy.sx`, `sy`). Coût de la carte (fiche 219, résultat identique) : les cases visées d'une éclaboussure autour d'une case de la carte (sur la carte, non obstacle : `cell.obstacle`, 10 opérations, lu une fois par case) sont lues une fois par carte pour toutes les paires de tous les ennemis (`aimedCells`) ;
+le majorant d'éclaboussure d'une paire (chaque item de zone à son meilleur niveau possible) est calculé une fois par option, distance et signature directe (`splashHead`) ; une case visée par un item autre qu'un laser est testée sur place (portée, motif, vue : `canHitAt` déroulé).
+Cases atteignables ou carte tronquées : le repli (`planAct`) joue ce tour-là.
 
 ### Ce qui est journalisé et comment
 
