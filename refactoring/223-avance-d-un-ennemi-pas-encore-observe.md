@@ -10,7 +10,7 @@ depend_de: [214, 217, 221]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 223 · Avance d'un ennemi pas encore observé : la part mesurée de ses PM, et non tous ses PM
 
