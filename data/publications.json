@@ -2383,5 +2383,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "9746484",
+  "number": 25,
+  "account": "Kassbi",
+  "published_at": 1796487919,
+  "published_at_iso": "2026-12-05T16:25:19Z",
+  "commit": "97464845172008f038c7ad9fd89bf9bd83291398",
+  "committed_at": 1796487821,
+  "subject": "chore(merge): Master dans la branche (GrosPoivreau attaque offensive)",
+  "message": "chore(merge): Master dans la branche (GrosPoivreau attaque offensive)\n\nVersion: Profil de GrosPoivreau : attaque offensive (1,3) au lieu de principale (1), pour tirer à l'arme plutôt qu'à l'étincelle quand c'est rentable ; textes de HQ du niveau d'avance corrigés.\nStratégie: poids attack de GrosPoivreau_Book.ts principal 1 -> offensif 1,3 (choix de l'éleveur, 5 décembre), défense inchangée ; combats archivés : 10 engagements favorables refusés (gain net attendu +584, déduit), étincelle remplacée dans 12 tours sur 48 au niveau de l'étape (indicatif), ouverture inchangée. PROGRESS.presse et fonceur : textes @simple sans promesse d'entrer dans le danger (aucun changement de comportement). Kassbi defense normal déjà publié par le ticket #97.\nTests: npm run typecheck et npm test (1 571) passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "9746484",
+  "number": 25,
+  "account": "Kassbinette",
+  "published_at": 1796487945,
+  "published_at_iso": "2026-12-05T16:25:45Z",
+  "commit": "97464845172008f038c7ad9fd89bf9bd83291398",
+  "committed_at": 1796487821,
+  "subject": "chore(merge): Master dans la branche (GrosPoivreau attaque offensive)",
+  "message": "chore(merge): Master dans la branche (GrosPoivreau attaque offensive)\n\nVersion: Profil de GrosPoivreau : attaque offensive (1,3) au lieu de principale (1), pour tirer à l'arme plutôt qu'à l'étincelle quand c'est rentable ; textes de HQ du niveau d'avance corrigés.\nStratégie: poids attack de GrosPoivreau_Book.ts principal 1 -> offensif 1,3 (choix de l'éleveur, 5 décembre), défense inchangée ; combats archivés : 10 engagements favorables refusés (gain net attendu +584, déduit), étincelle remplacée dans 12 tours sur 48 au niveau de l'étape (indicatif), ouverture inchangée. PROGRESS.presse et fonceur : textes @simple sans promesse d'entrer dans le danger (aucun changement de comportement). Kassbi defense normal déjà publié par le ticket #97.\nTests: npm run typecheck et npm test (1 571) passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 3,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
