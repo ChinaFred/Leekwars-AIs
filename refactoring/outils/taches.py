@@ -1136,5 +1136,5 @@ _fiche("10")["etat"] = "fait (intégrée, c897804 + 22822e0 pagination : HqCopy.
 # ---------------------------------------------------------------- Question 47 : coupures en équipe (combats de la version 11), « oui, en parallèle »
 _apres("218", id="219", slug="cout-de-la-carte-de-danger-en-equipe", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="M",
 	titre="Coût de la carte de danger en équipe : rendre à la recherche les opérations que la carte prend sous la garde de temps",
-	par="Oui : touche Threat*.ts ; la 321 touche AllyGuard et BeamGuard.", dep=["216", "147", "161"], etat="en cours (lancée avec la 321)",
+	par="Oui : touche Threat*.ts ; la 321 touche AllyGuard et BeamGuard.", dep=["216", "147", "161"], etat="fait",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
