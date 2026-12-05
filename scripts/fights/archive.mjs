@@ -25,12 +25,12 @@ export function asInt(value) {
 	return null
 }
 
-/** JSON d'un fichier, `fallback` s'il n'existe pas ; un JSON invalide lève une erreur. */
+/** JSON d'un fichier, `fallback` s'il n'existe pas (ou si son dossier est un fichier) ; un JSON invalide lève une erreur. */
 export function readJson(path, fallback) {
 	try {
 		return JSON.parse(readFileSync(path, "utf8"))
 	} catch (error) {
-		if (error?.code === "ENOENT") return fallback
+		if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return fallback
 		throw error
 	}
 }
