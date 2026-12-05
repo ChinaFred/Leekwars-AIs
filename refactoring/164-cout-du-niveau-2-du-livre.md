@@ -10,7 +10,7 @@ depend_de: [147, 161, 163, 320, 321]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: en-cours
 ---
 # 164 · Coût du niveau 2 du livre : GrosPoivreau atteint la profondeur 3 sous la garde de 8 M
 
