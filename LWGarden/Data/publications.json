@@ -2263,5 +2263,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "5a353d5",
+  "number": 22,
+  "account": "Kassbi",
+  "published_at": 1796481954,
+  "published_at_iso": "2026-12-05T14:45:54Z",
+  "commit": "5a353d5fc4b4a53c8dff88848a55b34832a349fd",
+  "committed_at": 1796481826,
+  "subject": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)",
+  "message": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)\n\nVersion: En équipe, la tourelle ennemie n'empêche plus le livre de jouer ; Poireautecteur ne calcule plus une carte de danger élargie qu'il jetterait.\nStratégie: 322 : au-delà de 4 cibles, la tourelle ennemie est écartée après les invocations (tuer tous les poireaux gagne), avant enemies bound (5 > 4) puis plan B ; banc v20 : 36 tours rendus au livre, PT GrosPoivreau 54 -> 80 %, AIcoleek 74 -> 86 %. 166 : carte élargie (bottes, saut) coupée d'avance non construite, mêmes décisions à budget égal ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc. Reprend de Master le ticket #96 (Kassbi selfHeal normal, déjà publié) et le déploiement en Node.\nTests: npm run typecheck, npm test (1 548) et tests Python LWGarden (128) passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "5a353d5",
+  "number": 22,
+  "account": "Kassbinette",
+  "published_at": 1796481986,
+  "published_at_iso": "2026-12-05T14:46:26Z",
+  "commit": "5a353d5fc4b4a53c8dff88848a55b34832a349fd",
+  "committed_at": 1796481826,
+  "subject": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)",
+  "message": "chore(merge): Master dans la branche (version 18 : fiches 166 et 322)\n\nVersion: En équipe, la tourelle ennemie n'empêche plus le livre de jouer ; Poireautecteur ne calcule plus une carte de danger élargie qu'il jetterait.\nStratégie: 322 : au-delà de 4 cibles, la tourelle ennemie est écartée après les invocations (tuer tous les poireaux gagne), avant enemies bound (5 > 4) puis plan B ; banc v20 : 36 tours rendus au livre, PT GrosPoivreau 54 -> 80 %, AIcoleek 74 -> 86 %. 166 : carte élargie (bottes, saut) coupée d'avance non construite, mêmes décisions à budget égal ; Poireautecteur v20 : 8 des 17 cartes jetées évitées, plan none 3 -> 0 au banc. Reprend de Master le ticket #96 (Kassbi selfHeal normal, déjà publié) et le déploiement en Node.\nTests: npm run typecheck, npm test (1 548) et tests Python LWGarden (128) passent sur l'état fusionné.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6cv3bzyhu67wvDyw9e",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 0,
+   "updated": 5,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
