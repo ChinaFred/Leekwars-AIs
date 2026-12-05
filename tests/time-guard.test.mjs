@@ -17,7 +17,7 @@ import { OPS_BUDGET } from "../dist/Toolbox/Budgets.js"
 // Fiche 147 : garde de temps par tour. Le moteur coupe une exécution (tour d'un poireau, tour d'un bulbe) au-delà de 5 s de temps réel
 // (`too_much_ops`, tour perdu, module rechargé ; IA neutralisée au 3e dépassement) ; le compteur d'opérations ne suit pas le temps. En J9
 // (`de569fe`), 12 tours de GrosPoivreau (maximum 20 M) coupés entre 4,7 M et 13,6 M d'opérations. La garde borne chaque exécution à
-// `OPS_BUDGET.TIME_GUARD` (8 M depuis le 5 décembre, 4 M à la question 29, 3 M à la fiche 147) depuis son début, `OPS_BUDGET.TIME_GUARD_COLD` (4 M depuis le 5 décembre, 2,3 M avant) à la première exécution d'un contexte (code froid),
+// `OPS_BUDGET.TIME_GUARD` (8 M depuis le 5 décembre, 4 M à la question 29, 3 M à la fiche 147) depuis son début, `OPS_BUDGET.TIME_GUARD` × `TIME_GUARD_COLD_SHARE` (50 %, soit 4 M, depuis le 5 décembre ; 2,3 M avant) à la première exécution d'un contexte (code froid),
 // quel que soit le maximum du poireau : le livre s'arrête à la garde moins sa marge de fin, la carte de danger à 0,60 de la garde.
 
 const withSystem = (system, run) => {
@@ -29,7 +29,7 @@ const bookLimit = (maximum, operations = 0) => withSystem({ operations, maxOpera
 
 test("time guard (fiche 147, 5 December): the book stops at 3 666 667 on the first turn of a context and at 7 333 333 after, under the maximum of the leek", () => {
 	assert.equal(OPS_BUDGET.TIME_GUARD, 8000000, "breeder, 5 December: 8 M for every AI")
-	assert.equal(OPS_BUDGET.TIME_GUARD_COLD, 4000000, "breeder, 5 December: 4 M on the first turn")
+	assert.equal(OPS_BUDGET.TIME_GUARD_COLD_SHARE, 0.5, "breeder, 5 December: the first turn gets a share of the guard, 4 M")
 	// Première exécution du contexte (tour 1, ou tour qui recharge le module) : 4 M − max(100 000 ; 4 M / 12) ; à 3 M de maximum, son plafond.
 	assert.equal(openTimeGuard(0), 0, "first execution of the module")
 	const cold = 4000000 - 4000000 / 12
@@ -124,7 +124,7 @@ test("fight 55238171: every turn of GrosPoivreau stays under the time guard, the
 		assert.ok(run.turns.length >= 3, `${run.turns.length} turns replayed`)
 		for (const turn of run.turns) {
 			assert.equal(turn.error, null, `turn ${turn.round}: ${turn.error}`)
-			const guard = turn.round === 1 ? OPS_BUDGET.TIME_GUARD_COLD : OPS_BUDGET.TIME_GUARD
+			const guard = turn.round === 1 ? OPS_BUDGET.TIME_GUARD * OPS_BUDGET.TIME_GUARD_COLD_SHARE : OPS_BUDGET.TIME_GUARD
 			assert.ok(turn.ops.end.total <= guard, `turn ${turn.round}: ${turn.ops.end.total} modeled operations, guard ${guard}`)
 		}
 		const lines = run.turns[0].lines
@@ -133,5 +133,24 @@ test("fight 55238171: every turn of GrosPoivreau stays under the time guard, the
 		assert.ok(lines.some((line) => line.startsWith("[Book] chosen")), "a plan is chosen")
 	} finally {
 		rmSync(out, { recursive: true, force: true })
+	}
+})
+
+// Demande de l'éleveur (5 décembre) : la garde du premier tour d'un contexte est une part de la garde totale, pas un nombre à part. En fin de fichier : le module rechargé
+// s'inscrit auprès du journal (note de garde des lignes COUPURE).
+test("time guard: the first turn of a context gets TIME_GUARD_COLD_SHARE of the guard, and follows it when the guard changes", async () => {
+	const fresh = await import(`../dist/Classes/Plannification/ExecutionBudget.js?share=${Date.now()}`)
+	const guard = OPS_BUDGET.TIME_GUARD
+	const firstCeiling = () => {
+		fresh.openTimeGuard(0)
+		return withSystem({ operations: 0, maxOperations: 20000000 }, () => fresh.timeGuardCeiling())
+	}
+	try {
+		OPS_BUDGET.TIME_GUARD = 6000000
+		assert.equal(firstCeiling(), 6000000 * OPS_BUDGET.TIME_GUARD_COLD_SHARE, "first execution: share of the guard")
+		assert.equal(withSystem({ operations: 0, maxOperations: 20000000 }, () => { fresh.openTimeGuard(0); return fresh.timeGuardCeiling() }), 6000000,
+			"next executions: the whole guard")
+	} finally {
+		OPS_BUDGET.TIME_GUARD = guard
 	}
 })

@@ -1,8 +1,9 @@
 // @version:5.8
-// file version: 17
+// file version: 18
 
 /**
- * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN`, `TIME_GUARD` et `TIME_GUARD_COLD` (des nombres d'opérations). Politiques, pas des
+ * Parts de `System.maxOperations`, sauf `BOOK_END_MARGIN` et `TIME_GUARD` (des nombres d'opérations) et `TIME_GUARD_COLD_SHARE` (part de
+ * `TIME_GUARD`). Politiques, pas des
  * mesures du moteur, sauf la garde de temps (bornes chiffrées sur les coupures de J9). Les limites de volume (cases, ennemis, unités de
  * travail) et les seuils de stratégie restent dans leurs fichiers.
  */
@@ -68,8 +69,9 @@ export const OPS_BUDGET = {
 	 * Garde du premier tour d'un contexte (tour 1, ou tour qui recharge le module après une coupure) : code froid. Mesure de J9 : 55223142
 	 * tour 1 coupé à 4,68 M (1,07 µs par opération), Kassbi 55265644 tour 1 à 5,12 M (0,98 µs). 2,3 M → 4 M (décision de l'éleveur, 5 décembre) :
 	 * sous la plus basse coupure du jeu observée au premier tour (4,68 M), 4,3 s au pire rythme ; combat de test 55392951 : tour 1 à 3,3 M, non coupé.
+	 * Exprimée en part de `TIME_GUARD` (demande de l'éleveur, 5 décembre) : 0,5 × 8 M = 4 M ; elle suit la garde si celle-ci change.
 	 */
-	TIME_GUARD_COLD: 4000000,
+	TIME_GUARD_COLD_SHARE: 0.5,
 	/**
 	 * Réserve de fin de tour du garde d'exécution, en plus de deux fois le plus gros segment observé (la protection mesurée).
 	 * 0,03 → 0,01 avec la recherche à 0,95 : à 3 %, il ne restait presque rien pour jouer le plan (exécution ~52 000 ops, 2,6 % de
