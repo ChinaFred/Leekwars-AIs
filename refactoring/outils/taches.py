@@ -1205,3 +1205,5 @@ _apres("169", id="170", slug="prix-du-bulbe-ami-et-ma-force-boostee", couloir="F
 	titre="Prix d'un bulbe ami dans un coup de zone : sa protéine n'est plus retirée quand ma force est boostée",
 	par="Non : suit la 169 (même valeur de bulbe, mêmes tests d'empreinte).", dep=["169", "168", "132", "128"], etat="à faire (décision de l'éleveur : aligner ; lancée après la 169)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("169")["etat"] = "fait (intégrée, 5fe468e : taux 0,29 [0,23 ; 0,34] sur 404 premiers bulbes, 0,33 gardé, src/ inchangé ; soin mesuré 0,59 (0,48), caillou du bulbe chétif 0,02 (0,13) ; questions : définition du gain, remplacer 0,33, taux par lancer d'AllySupport, recalibrer soin et caillou)"
+_fiche("170")["etat"] = "en cours (lancée après la 169)"
