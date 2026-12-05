@@ -285,79 +285,32 @@ class ExtraAccountsTests(unittest.TestCase):
                                       "LEEKWARS_ACCOUNTS": self.SECRET}, config, factory)
         self.assertEqual((code, [api.codes["main.ts"] for api in created]), (2, ["code", "code"]))
 
-    def test_archive_covers_every_account_and_exports_once(self):
-        class Response:
-            ok = True
+class ExportCommandTests(unittest.TestCase):
+    def setUp(self):
+        environ = patch.dict(os.environ)
+        environ.start()
+        os.environ.pop("KASSBI_FIGHTS", None)
+        self.addCleanup(environ.stop)
 
-            def __init__(self, payload):
-                self.payload = payload
-
-            def json(self):
-                return self.payload
-
-        class Api(ExtraAccountApi):
-            def get_farmer_history(self, farmer_id):
-                if self.login == "a":
-                    raise RuntimeError("down")
-                return Response({"fights": [{"id": 5 if self.login in (None, "me") else 6}]})
-
-            def get_fight(self, fight_id):
-                mine = "7" if fight_id == 5 else "9"
-                return Response({"id": fight_id, "date": 200, "status": 2, "winner": 1,
-                                 "farmers1": {mine: {}}, "farmers2": {"8": {}}})
-
-            def get_fight_logs(self, fight_id):
-                return Response({"logs": {"1": ["Operations: 10/100 (10.0%)"]}})
-
-            def get_farmer_self(self):
-                return {"farmer": {"login": self.login or "me", "id": 7 if self.login in (None, "me") else 9}}
-
+    def test_export_reads_the_hq_copy_and_writes_exports_and_summary(self):
         with tempfile.TemporaryDirectory() as root:
-            config = {"AIs_folder": root, "accounts": [], "data_folder": os.path.join(root, "data")}
-            with patch.object(Garden, "refresh_analysis_files") as refresh:
-                code = Garden.archive_unattended(
-                    Api(), {"LEEKWARS_API_KEY": "key", "LEEKWARS_ACCOUNTS": self.SECRET}, config, Api)
-            fights = sorted(os.listdir(os.path.join(config["data_folder"], "fights")))
-        self.assertEqual((code, fights, refresh.call_count), (1, ["5", "6"], 1))
-
-
-class UnattendedArchiveTests(unittest.TestCase):
-    def test_archive_exports_and_summarises_in_one_run_and_needs_credentials(self):
-        class Response:
-            ok = True
-
-            def __init__(self, payload):
-                self.payload = payload
-
-            def json(self):
-                return self.payload
-
-        class Api(UnattendedApi):
-            def get_farmer_self(self):
-                return {"farmer": {"login": "me", "id": 7}}
-
-            def get_farmer_history(self, farmer_id):
-                return Response({"fights": [{"id": 5}]})
-
-            def get_fight(self, fight_id):
-                return Response({"id": 5, "date": 200, "status": 2, "winner": 1,
-                                 "farmers1": {"7": {}}, "farmers2": {"8": {}}})
-
-            def get_fight_logs(self, fight_id):
-                return Response({"logs": {"1": ["Operations: 10/100 (10.0%)"]}})
-
-        with tempfile.TemporaryDirectory() as root:
-            config = {"AIs_folder": root, "accounts": [], "data_folder": os.path.join(root, "data")}
-            with patch("builtins.input", side_effect=AssertionError("prompted")):
-                self.assertEqual(Garden.archive_unattended(Api(), {}, config), 2)
-                self.assertFalse(os.path.exists(config["data_folder"]))
-                self.assertEqual(
-                    Garden.archive_unattended(Api(), {"LEEKWARS_API_KEY": "key"}, config), 0)
-            data = config["data_folder"]
-            self.assertTrue(os.path.exists(os.path.join(data, "fights", "5", "logs.json")))
+            data = os.path.join(root, "data")
+            folder = os.path.join(data, "hq-fights", "5")
+            FightArchive.write_fight_files(
+                folder, {"id": 5, "date": 200, "status": 2, "winner": 1, "farmers1": {"7": {}}, "farmers2": {"8": {}}},
+                {"1": ["Operations: 10/100 (10.0%)"]},
+                {"fight_id": 5, "date": 200, "account": "me", "farmer_id": 7, "logs_status": "ok"})
+            with patch("builtins.input", side_effect=AssertionError("prompted")), patch("builtins.print"):
+                Garden.refresh_analysis_files({"AIs_folder": root, "accounts": [], "data_folder": data})
             self.assertEqual(os.listdir(os.path.join(data, "exports")), ["unknown-version.json"])
             with open(os.path.join(data, "resume.md"), encoding="utf-8") as infile:
                 self.assertIn("1 victoires", infile.read())
+
+    def test_export_without_fights_tells_to_copy_them_from_hq(self):
+        with tempfile.TemporaryDirectory() as root:
+            with patch("builtins.print") as printed:
+                Garden.refresh_analysis_files({"AIs_folder": root, "accounts": [], "data_folder": root})
+            self.assertIn("HqCopy.py", " ".join(str(call) for call in printed.call_args_list))
 
 
 class CommandLineTests(unittest.TestCase):
@@ -367,7 +320,7 @@ class CommandLineTests(unittest.TestCase):
                     patch.object(Garden, "load_config", side_effect=AssertionError("config read")), \
                     patch("builtins.print") as printed:
                 self.assertEqual(Garden.run(arguments), 64)
-            printed.assert_called_once_with("Usage: Garden.py [push|archive|export]")
+            printed.assert_called_once_with("Usage: Garden.py [push|export]")
 
 
 class RemoteTreeErrorTests(unittest.TestCase):
@@ -389,6 +342,10 @@ class RetentionBoundaryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.data = self.tmp.name
+        environ = patch.dict(os.environ)
+        environ.start()
+        os.environ.pop("KASSBI_FIGHTS", None)
+        self.addCleanup(environ.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -402,33 +359,29 @@ class RetentionBoundaryTests(unittest.TestCase):
 
     def store_fight(self, fight_id, date, account):
         FightArchive._write_json(
-            os.path.join(self.data, "fights", str(fight_id), "meta.json"),
+            os.path.join(FightArchive.fights_folder(self.data), str(fight_id), "meta.json"),
             {"fight_id": fight_id, "date": date, "account": account, "logs_status": "ok"})
 
-    def test_nine_publications_keep_everything_ten_start_pruning_at_the_oldest_kept(self):
+    def test_nine_publications_keep_everything_ten_start_pruning(self):
         self.publish("me", 9)
-        self.store_fight(1, 10, "me")
-        self.assertEqual(FightArchive.prune(self.data, retention=10), {"publications": 0, "fights": 0})
-        self.publish("me", 1, start=1900)
+        self.assertEqual(FightArchive.prune(self.data, retention=10), {"publications": 0})
+        self.publish("me", 2, start=1900)
         self.assertEqual(len(FightArchive.load_publications(self.data)), 10)
-        self.assertEqual(FightArchive.list_archived_fights(self.data), [])
 
-    def test_fight_exactly_at_the_oldest_kept_publication_is_kept(self):
+    def test_pruning_never_removes_a_fight_copied_from_hq(self):
         self.publish("me", 12)  # kept: published_at 1200 .. 2100
-        self.store_fight(1, 1199, "me")
+        self.store_fight(1, 10, "me")
         self.store_fight(2, 1200, "me")
         FightArchive.prune(self.data, retention=10)
-        self.assertEqual([m["fight_id"] for m in FightArchive.list_archived_fights(self.data)], [2])
+        self.assertEqual([m["fight_id"] for m in FightArchive.list_archived_fights(self.data)], [1, 2])
 
     def test_retention_is_per_account(self):
         self.publish("me", 12)
         self.publish("other", 2, start=500)
-        self.store_fight(1, 600, "other")
         FightArchive.prune(self.data, retention=10)
         accounts = [p["account"] for p in FightArchive.load_publications(self.data)]
         self.assertEqual(accounts.count("me"), 10)
         self.assertEqual(accounts.count("other"), 2)
-        self.assertEqual(len(FightArchive.list_archived_fights(self.data)), 1)
 
 
 class FightOutcomeTests(unittest.TestCase):

@@ -2,7 +2,7 @@
 
 # Dépôt Leek Wars — IA Kassbi
 
-IA de combat en TypeScript (`src/`), déployée et archivée par LWGarden (`LWGarden/`, Python).
+IA de combat en TypeScript (`src/`), déployée par LWGarden (`LWGarden/`, Python). Les combats sont archivés par l'app HQ.
 Vue d'ensemble : `README.md`. Stratégie en vigueur : `docs/strategies.md`. Versions : `ChangeLog.md`.
 
 ## Qui fait quoi
@@ -26,10 +26,10 @@ Choisis le plus petit circuit qui couvre la demande.
   Les tests importent `dist/` : un `node --test` direct peut tester du code périmé.
 - `npm run typecheck`.
 - `python -m unittest discover -s LWGarden/tests -p "test*.py"` si `LWGarden/` change.
+- Combats récents : `python LWGarden/src/HqCopy.py` les copie depuis HQ (non commités, `LWGarden/Data/hq-fights/`
+  ou `KASSBI_FIGHTS`), lus par les bancs, le résumé et l'export.
 - `python LWGarden/src/FightSummary.py` : régénère `LWGarden/Data/resume.md` ; `--fight <id> --turns` déroule
-  un combat tour par tour.
-- Combats récents : workflow GitHub « Archive des combats » (`Garden.py archive` : archive, export, résumé),
-  puis `git pull`. `python LWGarden/src/Garden.py export` refait export et résumé hors ligne.
+  un combat tour par tour. `python LWGarden/src/Garden.py export` refait export et résumé.
 - `npm run agents:sync` après toute modification de `CLAUDE.md` ou de `.claude/agents/`.
 
 ## Règles du code
@@ -52,7 +52,7 @@ Choisis le plus petit circuit qui couvre la demande.
   `docs/strategies.md` (stratégie en vigueur), son annexe `docs/repli-gele.md` (repli gelé), `ChangeLog.md` (une ligne par
   version, uniquement lors d'un commit demandé) et `docs/observation-et-faisceau.md` (observation du tour, journal, faisceau,
   exécution : tout changement de ces parties le met à jour dans le même commit). `refactoring/` porte le plan de bataille.
-- `LWGarden/Data/` (combats archivés et `resume.md`) est suivi par Git ; `Data/exports/` ne l'est pas.
+- Sous `LWGarden/Data/`, seul `publications.json` est suivi par Git ; copie des combats, `resume.md` et `exports/` non.
 
 ## Sécurité
 

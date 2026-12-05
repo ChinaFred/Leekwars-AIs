@@ -1,17 +1,19 @@
-"""Temporary copy of the fights from the Kass'leek HQ export, in the layout of the Git archive (FightArchive.py).
+"""Local copy of the fights from the Kass'leek HQ export (HQ archives them every 2 hours), in the layout read by
+FightArchive.py, FightSummary.py and the bench.
 
     python LWGarden/src/HqCopy.py                          every fight HQ has with a journal, missing ones only
     python LWGarden/src/HqCopy.py --since 2026-12-04       fights from that date (UTC) or epoch second
     python LWGarden/src/HqCopy.py --ids 55375825,55375826  these fights
     python LWGarden/src/HqCopy.py --to <folder>            another folder (default: KASSBI_FIGHTS, else Data/hq-fights)
 
-The copy is never committed (Data/hq-fights/ is ignored by Git); the bench, the summary and the export read it with
-KASSBI_FIGHTS=<folder>. GET only. The token is injected by the session proxy: the header sent is a placeholder, no
-token is read, printed or written.
+The copy is never committed (Data/hq-fights/ is ignored by Git); the bench, the summary and the export read it there,
+or in KASSBI_FIGHTS=<folder> when set. GET only. The token is injected by the session proxy: the header sent is a
+placeholder, no token is read, printed or written.
 
-Differences with the archive, measured on fight 55375825: logs[farmer] is the whole logs.json of the archive (one level
-more), meta lists farmer_ids and accounts and dates fetched_at in ISO, and fight is read later (talent, views). The
-version number of the export is wrong since version 9: the version of a fight is read in its journal (`Version : N`).
+Differences between the export and the copy, measured on fight 55375825: logs[farmer] is the whole logs.json of the
+copy (one level more), meta lists farmer_ids and accounts and dates fetched_at in ISO, and fight is read later (talent,
+views). The version number of the export is wrong since version 9: the version of a fight is read in its journal
+(`Version : N`).
 """
 
 import argparse
@@ -30,14 +32,12 @@ BATCH = 5
 RETRIES = 3
 REQUEST_TIMEOUT_SECONDS = 120
 DATA_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Data")
-DEFAULT_FOLDER = os.path.abspath(os.path.join(DATA_FOLDER, "hq-fights"))
-ARCHIVE_FOLDER = os.path.abspath(os.path.join(DATA_FOLDER, FightArchive.FIGHTS_FOLDER))
+DEFAULT_FOLDER = os.path.abspath(os.path.join(DATA_FOLDER, FightArchive.FIGHTS_FOLDER))
 
 
 def target_folder(environ=None):
-    """KASSBI_FIGHTS when set (the folder the bench and the summary will read), else Data/hq-fights."""
-    chosen = (os.environ if environ is None else environ).get("KASSBI_FIGHTS", "").strip()
-    return os.path.abspath(chosen) if chosen else DEFAULT_FOLDER
+    """KASSBI_FIGHTS when set, else Data/hq-fights: the folder the bench, the summary and the export read."""
+    return FightArchive.fights_folder(os.path.abspath(DATA_FOLDER), environ)
 
 
 def parse_since(value):
@@ -51,7 +51,7 @@ def parse_since(value):
 
 
 def _epoch(value):
-    """fetched_at of the archive (seconds) from the ISO date of the export; a number is kept."""
+    """fetched_at of the copy (seconds) from the ISO date of the export; a number is kept."""
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return int(value)
     try:
@@ -63,8 +63,8 @@ def _epoch(value):
 def archive_copies(entry, primary=None):
     """[(farmer id, account, fight, logs, meta)] of one export entry, one per account with a journal, `primary` first.
 
-    The archive files the first account copied under <id> and the next ones under <id>--<farmer>; the Git archive
-    copies the primary account first. A fight without journal gives [].
+    The first account copied goes under <id> and the next ones under <id>--<farmer>; the primary account comes
+    first. A fight without journal gives [].
     """
     meta = entry.get("meta") if isinstance(entry.get("meta"), dict) else {}
     logs = entry.get("logs") if isinstance(entry.get("logs"), dict) else {}
@@ -121,8 +121,6 @@ def pull(export, folder, since=None, ids=None, sleep=time.sleep, log=lambda text
     what is missing is asked).
     """
     folder = os.path.abspath(folder)
-    if os.path.realpath(folder) == os.path.realpath(ARCHIVE_FOLDER):
-        raise ValueError("the HQ copy never goes into the Git archive ({0})".format(ARCHIVE_FOLDER))
     stats = {"listed": 0, "selected": 0, "copied": 0, "present": 0, "without_logs": 0, "absent": [],
              "truncated": False, "interrupted": False}
     # Liste par pages : HQ rend `next` quand une page est pleine, à repasser en `after` (pagination de l'export, 4 décembre 2026).
@@ -222,7 +220,8 @@ def main(arguments=None):
         print("Attention : la liste de HQ est tronquée (truncated) : des combats manquent.")
     if stats["interrupted"]:
         print("Copie interrompue (erreur réseau) : relancer, seul ce qui manque sera demandé.")
-    print("Copie : {0} (lue avec KASSBI_FIGHTS={0})".format(folder))
+    print("Copie : {0}{1}".format(folder, "" if folder == target_folder() else
+                                  " (à lire avec KASSBI_FIGHTS={0})".format(folder)))
     return 1 if stats["interrupted"] else 0
 
 
