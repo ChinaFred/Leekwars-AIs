@@ -17,8 +17,3 @@ if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   npm install --no-audit --no-fund
   sha256sum .claude/hooks/session-start.sh package.json package-lock.json > "$hashes" || rm -f "$hashes"
 fi
-
-# Garden n'a besoin que de `requests` : ne remplace pas une version déjà fonctionnelle.
-if ! python3 -c "import requests" 2>/dev/null; then
-  python3 -m pip install --quiet -r LWGarden/src/requirements.txt
-fi
