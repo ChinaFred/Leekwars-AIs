@@ -107,6 +107,12 @@ function world(seed) {
 }
 
 /** Lectures d'une protection pour chaque (tour k, puce, statistiques, case finale), deux fois chacune ; empreinte des valeurs et du travail. */
+/**
+ * Valeur à 12 chiffres significatifs pour l'empreinte : le dernier chiffre d'un calcul à virgule change d'une version de V8 à l'autre (Node 22 :
+ * 0.71872141175339, Node 24 : 0.7187214117533901, même code) ; une valeur changée par le code change bien avant le 12e chiffre.
+ */
+const digits = (value) => Number(value.toPrecision(12))
+
 function readAll(seed) {
 	const { env, enemies, allyAt, stats, finals, counts } = world(seed)
 	const rows = []
@@ -116,7 +122,7 @@ function readAll(seed) {
 			for (const own of stats) {
 				for (const to of finals) {
 					const read = guardReadOf(env, enemies, chip, base, relaunch, ally, own, k, to)
-					rows.push(`${k}:${chip.id}:${own.resistance}:${to.id}=${read.value}|${read.phases?.join(",") ?? ""}`)
+					rows.push(`${k}:${chip.id}:${own.resistance}:${to.id}=${digits(read.value)}|${read.phases?.map(digits).join(",") ?? ""}`)
 				}
 				// Relecture des mêmes cases : mémoïsée.
 				for (const to of finals) guardReadOf(env, enemies, chip, base, relaunch, ally, own, k, to)
@@ -138,7 +144,7 @@ test("fiche 164: an ally protection reads the same value and phases, with the sa
 	}
 	assert.equal(reads, 64170)
 	assert.equal(work, 10815)
-	assert.equal(hash.digest("hex").slice(0, 16), "7e99dae2f9b2b26f")
+	assert.equal(hash.digest("hex").slice(0, 16), "410bded27d4d5e0f")
 })
 
 /** Cases des ennemis avancés de chaque phase suivante lue (même règle que `enemiesAfter` : PM moins les entraves, entraves un tour de moins). */
