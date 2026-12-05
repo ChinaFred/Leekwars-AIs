@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Protéine du bulbe après la mienne (168) : comptée sur mes tours que ma force boostée ne couvre plus (avant : 0) ; banc v20, v15, v11 : 0 tour changé, bulbe seul encore devant.
 - 2026-12-05 — Boost de force sans tir (167) : tours couverts moins 1er tir en recharge, chances mesurées (v9 à v20) ; protéine 0,75 → 0,11 × gain ; tour 1 : 8/19 changés, bulbe sans protéine (banc).
 - 2026-12-05 — Tourelle ennemie hors du plafond de cibles (322) : écartée après les invocations, tuer les poireaux gagne ; v20 : 36 tours rendus au livre, PT de GrosPoivreau 54 → 80 % (banc).
 - 2026-12-05 — Carte élargie du livre (166) : plus construite quand elle serait coupée au plafond puis jetée, mêmes décisions ; Poireautecteur v20 : 8 cartes jetées sur 17 évitées (banc).
@@ -178,10 +179,9 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Repli (plan conjoint, plan B, approche passive) : même règle de cibles que le livre, bulbe inoffensif ignoré ; un ennemi tué n'annule plus le recul final.
 - 2026-11-29 — Livre : un ennemi `defensive` n'est simulé en recul que s'il a fui à son dernier tour (soigneur immobile : en place) ; déplacements bien prédits 53 → 69 % (116 combats).
 - 2026-11-29 — Livre : l'ennemi simulé se soigne à chaque phase adverse (puces de soin connues, sagesse de base, cooldown) ; 55080673 : mise à mort simulée sur 507 PV sans soin.
-- 2026-11-29 — Livre : puce de zone visée sur une case voisine de la cible si je serais dans sa zone ou si la cible est cachée (Éclair × 0,8 ; jamais derrière la cible, qui bloque la vue).
 - 2026-11-29 — Carte de danger : éclaboussure des items de zone ennemis comptée (Éclair visé sur la case voisine × 0,8 ; 55082496 : 296 PV perdus sur des cases à danger 0).
 - 2026-11-29 — Résumé `--turns` : mort lue sur l'action 5, invocations comptées de leur apparition à leur mort, poison et autres dégâts subis comptés (55080653 : 0 → 510 PV subis).
-- 2026-11-29 — Puces de zone : jamais lancées de leur zone (livre, plan B) ; l'Éclair au contact a coûté 481 PV à Kassbi pour 434 infligés (6 combats).
+- 2026-11-29 — Puces de zone jamais lancées de leur zone (Éclair au contact : 481 PV perdus pour 434, 6 combats) ; visée sur une case voisine si je suis dans sa zone ou la cible cachée (× 0,8).
 - 2026-11-29 — Livre : une invocation qui ne m'a jamais touché n'est plus une cible tant qu'un poireau ennemi vit (avant : 7 défaites sur 7, 1 776 dégâts sur des bulbes inoffensifs).
 - 2026-11-29 — Faisceau : table lue par classe de case, candidats simulés notés sans étape (étapes 9 405 → 2 076) ; ligne `[Book] ops` par niveau ; même comportement.
 - 2026-11-28 — Carte de danger : table par distance et arrêt anticipé par majorant (÷6 à ÷16 paires et appels LoS mesurés hors combat, mêmes résultats) ; aucun changement de comportement.

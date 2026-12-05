@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 9
+// file version: 10
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
 import { posedShields } from "./AllyGuard.js"
@@ -49,6 +49,17 @@ function boostedStats(active: readonly Buff[], cast: readonly { readonly stat: B
 	for (const buff of active) if (buff.turns > 0 && buff.value > 0 && buff.item === undefined) stats.add(buff.stat)
 	for (const boost of cast) stats.add(boost.stat)
 	return stats
+}
+
+/**
+ * Tours où ma force reste boostée à compter de ce tour (fiche 168, `SummonFacts.boosted` ; comme `Buff.turns`, le tour courant compte), sur
+ * les bonus que `boostedStats` lit : actifs (tours restants) et lancés ce tour (leur durée) ; 0 : aucun.
+ */
+function strengthTurns(active: readonly Buff[], cast: readonly Buff[]): number {
+	let turns = 0
+	for (const buff of active) if (buff.stat === "strength" && buff.turns > 0 && buff.value > 0 && buff.item === undefined) turns = Math.max(turns, buff.turns)
+	for (const buff of cast) if (buff.stat === "strength") turns = Math.max(turns, buff.turns)
+	return turns
 }
 
 /**
@@ -107,7 +118,8 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * les ennemis VIVANTS. Valeur : moyenne `N_eff × V̄` (`summonValue`, `BookSummonValue.ts`) sur ce que je laisse : mes PV après mon soin
  * (`heal`), les dégâts que j'encaisse par tour (`taken`), ma force boostée ou non, mes dégâts par tour à PT pleins (`SummonEnv.damageAt`)
  * et mes autres bulbes vivants (`livingOf` : leurs soins attendus et leurs protéines passent d'abord, fiche 133), plafonnée par les PV que
- * les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
+ * les ennemis vivants gardent après mon tir (somme des `lives` positifs). Ma force boostée : ses tours à compter de celui-ci (`strengthTurns`,
+ * fiche 168 ; la protéine du bulbe vaut les tours d'après). `left`
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
  * (`contactOf` depuis ma case finale), mes tours suivants pondérés comme dans le faisceau
  * relativement à ce tour (`laterWeight`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
@@ -147,7 +159,7 @@ export function summonOf(
 		memo.set(key, cell)
 	}
 	if (cell === null) return null
-	const boosted = boostedStats(state.buffs, p.variant.buffs).has("strength")
+	const boosted = strengthTurns(state.buffs, p.variant.buffs)
 	let force = env.catalog.base.strength
 	for (const buff of state.buffs) if (buff.stat === "strength") force += buff.value
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value

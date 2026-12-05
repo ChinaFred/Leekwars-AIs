@@ -10,7 +10,7 @@ depend_de: [167, 133]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 168 · Protéine du bulbe après la mienne : elle compte les tours que ma protéine ne couvre pas, au lieu de 0
 

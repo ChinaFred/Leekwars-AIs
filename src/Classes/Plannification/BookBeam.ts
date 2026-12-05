@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 109
+// file version: 110
 import { logSearchCut } from "../../Toolbox/Logger.js"
 import { BookCut } from "./BookBudget.js"
 import { logGuard, timeGuardCeiling } from "./ExecutionBudget.js"
@@ -122,7 +122,7 @@ function laterSummonValues(env: BeamEnv, root: SimState): readonly number[] {
 	const facts: SummonFacts = {
 		missing: Math.max(0, env.me.maxLife - root.life),
 		taken: Math.min(root.life, env.objective.expectedLoss(env.dangerAt(root.cell, 0, root.enemies), env.lossRateAt?.(root.cell, 0, root.enemies, NO_DEAD))), force,
-		boosted: false, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell),
+		boosted: 0, damage: summon.damageAt(force), contact: contactOf(env, root.enemies, lives, root.cell),
 		...(root.bulbs.length > 0 ? { bulbs: root.bulbs.map((bulb) => livingBulbOf(bulbWorthOf(bulb.model), NO_COOLDOWNS)) } : {}), enemyLife
 	}
 	// Caillou net des boucliers de l'ennemi vivant le plus proche de ma case (fiche 133), à partir du tour réel.
@@ -158,16 +158,17 @@ function nextSummonCredit(env: BeamEnv, after: SimState, steps: readonly TurnSte
 
 /**
  * Valeur du bulbe invoqué dans l'enchaînement corrigée par l'étape `step` du tour simulé `k` (fiche 124). Une étape qui invoque un bulbe à
- * protéine, ma force non boostée, ouvre la correction (valeur de l'étape, aucun gain relu) ; un bulbe suivant aussi (fiche 133 : sa protéine
- * vaut les tours que celle de mes bulbes vivants ne couvre pas). Ensuite, tant qu'un lancer de sa protéine peut couvrir le tour (avant
- * R − 1 + cover tours après l'invocation), son gain sur cette étape (`proteinGain`) remplace celui du modèle de contact : la valeur est relue
- * (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`). Ma force déjà boostée : pas de protéine, rien à corriger.
+ * protéine ouvre la correction (valeur de l'étape, aucun gain relu) ; un bulbe suivant aussi (fiche 133 : sa protéine vaut les tours que celle
+ * de mes bulbes vivants ne couvre pas), et ma force déjà boostée (fiche 168 : les tours d'après). Ensuite, tant qu'un lancer de sa protéine
+ * peut couvrir le tour (avant R − 1 + cover tours après l'invocation), son gain sur cette étape (`proteinGain`) remplace celui du modèle de
+ * contact : la valeur est relue (`summonValue`) et l'écart, au poids du tour de l'invocation, est rendu (`delta`). Ma force boostée à tous
+ * ses tours de bulbe (`SummonFacts.boosted` ≥ R) : pas de protéine, rien à corriger.
  */
 function summonCredit(env: BeamEnv, node: BeamNode, step: TurnStep, k: number): { credit?: SummonCredit; delta: number } {
 	const credit = node.summoned
 	if (credit === undefined) {
 		const summon = step.summon
-		const opens = summon !== null && !summon.facts.boosted && step.plan.summon!.option.worth.boost > 0
+		const opens = summon !== null && summon.facts.boosted < SUMMON_HORIZON && step.plan.summon!.option.worth.boost > 0
 		return opens ? { credit: { at: k, planned: [], value: summon.value }, delta: 0 } : { delta: 0 }
 	}
 	const origin = node.steps[credit.at]!

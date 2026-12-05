@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -32,8 +32,10 @@ import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
  * - Rendements décroissants (fiche 133) : avec d'autres bulbes vivants (`SummonFacts.bulbs`), le soin vaut le besoin qu'ils laissent, la
  *   protéine les seuls tours de moi que leur protéine ne couvre pas déjà, lancée à un tour où elle ne me booste pas (`coveredTurns`), le
  *   leurre (mesuré avec au moins un bulbe vivant) ne compte plus. Même règle pour le coût de mort (`bulbLifeValue`). Avant : soin et
- *   protéine à 0, il restait le caillou (J4 à J6 : 55 bulbes suivants prévus à 7,7 points ont soigné Kassbi de 83 PV en moyenne). Pas de
- *   protéine si ma force est déjà boostée.
+ *   protéine à 0, il restait le caillou (J4 à J6 : 55 bulbes suivants prévus à 7,7 points ont soigné Kassbi de 83 PV en moyenne).
+ * - Ma propre force boostée (fiche 168, `SummonFacts.boosted`) : même règle, mes tours qu'elle couvre ne gagnent rien et ni ce bulbe ni mes
+ *   bulbes vivants ne lancent leur protéine tant qu'elle dure. Avant : protéine à 0 sur tout l'horizon dès que j'étais boosté (banc de la
+ *   fiche 167 : protéine + bulbe → bulbe seul dans 5 tours 1 de Kassbi, 3 PT laissés).
  * - Soin ennemi (fiche 124, comme mes tirs, fiche 113) : les dégâts du bulbe retirent d'abord les PV que sa cible a regagnés par soin simulé,
  *   sans crédit : le caillou de chacun de ses tours face aux PV regagnés que mon tour d'invocation laisse (même part à chaque tour, hypothèse),
  *   les gains relus de la protéine nets de ceux que mes tirs retirent (`BookBeam.ts`). Le modèle de contact de la protéine n'en retire rien :
@@ -210,8 +212,14 @@ export interface SummonFacts {
 	readonly taken: number
 	/** Ma force, boosts actifs et lancés ce tour compris. */
 	readonly force: number
-	/** Ma force est déjà boostée (effet actif ou lancé ce tour) : une protéine ne s'empile pas. */
-	readonly boosted: boolean
+	/**
+	 * Mes tours où ma force est déjà boostée, à compter de celui de l'invocation (fiche 168 ; comme `Buff.turns`, le tour courant compte : bonus
+	 * actif ou boost lancé ce tour, hors bonus d'arme, `BeamSummon.ts`) ; 0 : aucun. Le moteur fait tomber un effet au début du tour de son
+	 * lanceur (`Entity.startTurn`) et le bulbe joue juste après moi (`Order.addSummon`) : un boost de n tours couvre mes tours suivants 1 à n − 1
+	 * et me booste encore aux tours de bulbe 0 à n − 1, où aucune protéine ne s'empile (`proteinLift`). Infini : tous (prix d'un bulbe vivant,
+	 * `friendsOf`, lecture d'avant). Avant : un booléen, protéine à 0 sur tout l'horizon dès qu'il était vrai.
+	 */
+	readonly boosted: number
 	/** Mes dégâts moyens par tour à PT pleins et à cette force (D̂) : gain de la protéine sur un tour du modèle de contact. */
 	readonly damage: number
 	/**
@@ -275,14 +283,16 @@ export interface SummonValue {
  * tours de bulbe t = 0 à `horizon` − 1 (le bulbe la lance quand je vais frapper, `AllySupport.ts`), à sa survie S(t) : Σ sur mes tours
  * t + 1 à t + cover de leur gain (tour simulé : relu ; sinon modèle de contact, u_b × D̂ × γ / (100 + force) à partir du premier tour de
  * tir), chacun à son poids. Un lancer au seul premier tour sous-estimait une invocation précoce : son bulbe la lance au contact. Avec
- * d'autres bulbes vivants (fiche 133, `coveredTurns`) : un de mes tours que leur protéine couvre déjà ne gagne rien, et il ne la lance pas à
- * un tour où je suis déjà boosté (il joue avant eux, juste après moi ; `AllySupport.ts` : boost nul sur un allié déjà boosté).
+ * d'autres bulbes vivants (fiche 133) ou ma force déjà boostée (fiche 168, `SummonFacts.boosted`), `coveredTurns` : un de mes tours que leur
+ * protéine ou mon boost couvre déjà ne gagne rien, et il ne la lance pas à un tour où je suis déjà boosté (il joue avant eux, juste après moi ;
+ * `AllySupport.ts` : boost nul sur un allié déjà boosté).
  */
 function proteinLift(worth: BulbWorth, facts: SummonFacts, horizon: number): number {
 	const contact = facts.contact ?? 1
 	const shot = BULB_BEHAVIOR.boost * facts.damage * worth.boost / (100 + Math.max(0, facts.force))
 	const rounds = Math.max(1, Math.floor(horizon))
-	const covered = facts.bulbs === undefined || facts.bulbs.length === 0 ? null : coveredTurns(facts.bulbs, contact, rounds - 1 + worth.cover)
+	const bulbs = facts.bulbs ?? []
+	const covered = bulbs.length === 0 && !(facts.boosted > 0) ? null : coveredTurns(bulbs, contact, rounds - 1 + worth.cover, facts.boosted)
 	let best = 0
 	for (let t = 0; t < rounds; t++) {
 		if (covered?.[t] === true) continue
@@ -296,19 +306,23 @@ function proteinLift(worth: BulbWorth, facts: SummonFacts, horizon: number): num
 }
 
 /**
- * Mes tours suivants j = 1 à `last` où la protéine (boost de force) d'un bulbe vivant `bulbs` me boostera déjà (fiche 133). Il la lance quand
- * je vais frapper (`AllySupport.ts`) : à son premier tour prêt (`ready`), au plus tôt la veille de mon premier tour de tir (`contact` − 1), puis
- * à chaque cycle ; lancée à son tour T, elle couvre mes tours T + 1 à T + cover (elle tombe au début de son tour T + cover, après celui du
- * bulbe valorisé, qui joue avant lui). Toute puce de force compte, quelle que soit la sienne : un bulbe ne booste pas la force d'un allié
- * déjà boosté (`allyBoostValue`), même d'une puce qui s'empilerait. Hypothèses : il la lance dès qu'elle sert, même si un soin lui prend
- * ses PT ; un tour simulé où un bulbe du terrain l'a lancée a déjà un gain relu nul (`proteinGain`). Null : aucun tour couvert.
+ * Mes tours j = 0 à `last` (0 : celui de l'invocation, que seul le tour 0 du bulbe lit) où ma force sera déjà boostée : par ma propre force
+ * boostée, mes tours 0 à `own` − 1 (fiche 168, `SummonFacts.boosted`), et par la protéine (boost de force) d'un bulbe vivant `bulbs` (fiche
+ * 133). Il la lance quand je vais frapper (`AllySupport.ts`) : à son premier tour prêt (`ready`), au plus tôt la veille de mon premier tour de
+ * tir (`contact` − 1) et une fois mon boost tombé (`own`), puis à chaque cycle ; lancée à son tour T, elle couvre mes tours T + 1 à T + cover
+ * (elle tombe au début de son tour T + cover, après celui du bulbe valorisé, qui joue avant lui). Toute puce de force compte, quelle que soit
+ * la sienne : un bulbe ne booste pas la force d'un allié déjà boosté (`allyBoostValue`), même d'une puce qui s'empilerait. Hypothèses : il la
+ * lance dès qu'elle sert, même si un soin lui prend ses PT ; un tour simulé où un bulbe du terrain l'a lancée a déjà un gain relu nul
+ * (`proteinGain`). Null : aucun tour couvert.
  */
-function coveredTurns(bulbs: readonly LivingBulb[], contact: number, last: number): boolean[] | null {
+function coveredTurns(bulbs: readonly LivingBulb[], contact: number, last: number, own: number): boolean[] | null {
 	let covered: boolean[] | null = null
+	const mine = Math.min(last, own - 1)
+	for (let j = 0; j <= mine; j++) (covered ??= [])[j] = true
 	for (const bulb of bulbs) {
 		if (!(bulb.worth.boost > 0) || !Number.isFinite(bulb.ready)) continue
 		const every = Math.max(1, bulb.worth.cycle)
-		for (let cast = Math.max(bulb.ready, contact - 1); cast < last; cast += every) {
+		for (let cast = Math.max(bulb.ready, contact - 1, own); cast < last; cast += every) {
 			for (let j = cast + 1; j <= Math.min(last, cast + bulb.worth.cover); j++) (covered ??= [])[j] = true
 		}
 	}
@@ -332,7 +346,7 @@ export function summonValue(
 	const first = facts.bulbs === undefined || facts.bulbs.length === 0
 	const need = turns > 0 ? Math.max(0, facts.missing) / turns + Math.max(0, facts.taken) : 0
 	const heal = weights.selfHeal * healPerTurn(worth, facts.bulbs, need)
-	const lift = facts.boosted ? 0 : proteinLift(worth, facts, horizon)
+	const lift = proteinLift(worth, facts, horizon)
 	// Plafond par les PV ennemis : dégâts de l'horizon, en PV, dans la forme que V̄ retient à valeurs pleines (avec protéine si elle vaut au
 	// moins soin + caillou) ; au-delà des PV restants, caillou et protéine sont réduits d'un même facteur. Si V̄ passe alors à la forme sans
 	// protéine, ses dégâts (le caillou seul) sont plus petits : le plafond tient. Caillou : moyenne par tour de bulbe des seuls tours au
@@ -365,11 +379,11 @@ export type BulbLifeFacts = Pick<SummonFacts, "missing" | "force" | "damage" | "
  * prix de PV perdu : mourir sous les coups est ce que le leurre paie). Avec d'autres bulbes vivants (`bulbs`), ce que sa mort retire : le
  * besoin de soin qu'ils laissent et les tours que leur protéine ne couvre pas (fiche 133 ; avant : son caillou seul, une mort presque
  * gratuite). Caillou brut (sa cible n'est pas connue ici). Deux lectures propres à un bulbe déjà vivant : un bonus de force
- * actif sur l'invocateur ne retire pas la protéine (V̄ en compte une par cycle de sa recharge : le bonus actif est celle du cycle en cours,
- * ou tombe avant la fin de l'horizon) ; les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur ses PV manquants,
- * minorant ; au tour du bulbe, la carte de danger de l'invocateur n'est pas la sienne).
+ * actif sur l'invocateur ne retire rien de la protéine (`boosted` 0 ; V̄ en compte une par cycle de sa recharge : le bonus actif est celle du
+ * cycle en cours, ou tombe avant la fin de l'horizon) ; les dégâts que l'invocateur encaisse ne sont pas lus (0 : le soin ne compte que sur
+ * ses PV manquants, minorant ; au tour du bulbe, la carte de danger de l'invocateur n'est pas la sienne).
  */
 export function bulbLifeValue(worth: BulbWorth, weights: ValueWeights, facts: BulbLifeFacts): number {
 	return summonValue(worth, { attack: weights.attack, selfHeal: weights.selfHeal, ...(weights.boost === undefined ? {} : { boost: weights.boost }) },
-		{ ...facts, taken: 0, boosted: false }).total
+		{ ...facts, taken: 0, boosted: 0 }).total
 }

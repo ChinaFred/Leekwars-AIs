@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 10
+// file version: 11
 import type { GuardFacts } from "./AllyGuard.js"
 import { aidServed } from "../Context/AidShare.js"
 import { NO_CARE } from "../Context/ItemCare.js"
@@ -83,7 +83,8 @@ export function friendsOf(
 	let weights: ValueWeights | null = null
 	let force = catalog.base.strength
 	for (const buff of catalog.buffs) if (buff.stat === "strength") force += buff.value
-	const boosted = catalog.buffs.some((buff) => buff.stat === "strength" && buff.value > 0)
+	// Un bonus de force actif retire la protéine du prix (lecture inchangée par la fiche 168, qui ne touche que l'invocation : tous mes tours).
+	const boosted = catalog.buffs.some((buff) => buff.stat === "strength" && buff.value > 0) ? Number.POSITIVE_INFINITY : 0
 	const summoned = friends.filter(isAllySummon)
 	// Fiche 315 : chaque bulbe lu une fois (invocateur, modèle ; recharge de sa protéine au premier bulbe qui le compte), mes faits du tour réel une
 	// fois ; avant, chaque bulbe refaisait le modèle des autres bulbes de son invocateur (n² modèles pour n bulbes : 348 000 opérations modélisées
