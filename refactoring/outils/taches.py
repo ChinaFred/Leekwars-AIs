@@ -1160,3 +1160,6 @@ _apres("220", id="221", slug="modele-de-la-perte-attendue", couloir="ENN", prio=
 	titre="Modèle de la perte attendue : perte brute, part des tirs en équipe, phases pesées par leur exposition",
 	par="Oui : touche EnemyMemory, EnemyProfile et replay-state ; la 165 touche la recherche du livre.", dep=["116", "220"], etat="en cours (lancée après la 220, avec la 165)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("165")["etat"] = "fait (intégrée, 4f1f83b : partie commune d'une étape lue une fois par combo relu, effet des soins mémoïsé ; GrosPoivreau niveau 2 -6,5 %, soutien -19,5 %, Kassbi +0,2 % ; 0 tour changé sur 514)"
+_fiche("164")["etat"] = "fait (intégrée, 875fb24 puis suite par la 165, 4f1f83b : GrosPoivreau niveau 2 -3,2 % puis -6,5 %, 0 tour changé)"
+_fiche("221")["etat"] = "fait (intégrée, f51c993 : perte apprise avant les soins lus, équipe n^-0,4, rapport en PV a priori pesé 1 000 PV ; erreur par ennemi 96,06 -> 92,38, subi / prévu 1,19 -> 1,015 ; 11 tours changés sur 514, aucun plus offensif ; équipe sous 200 : 0,67, à suivre)"
