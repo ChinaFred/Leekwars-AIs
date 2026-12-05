@@ -10,7 +10,7 @@ depend_de: [168, 124, 133]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 169 · Taux d'usage de la protéine du bulbe : remesuré sur l'archive, et non plus sur 10 bulbes
 
