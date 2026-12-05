@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 32
+// file version: 33
 import { playBookTurn } from "../Brain/BookTurn.js"
 import { LeekProfile } from "../Classes/LeekProfile.js"
 import { BULB_WEIGHTS } from "../Classes/Plannification/BookObjective.js"
@@ -21,7 +21,7 @@ import { ALLY_BOOST, ALLY_HEAL, ATTACK, DEFENSE, KILL, PROGRESS, SELF_HEAL, SHIE
 const leekProfile = new LeekProfile({
 	attack: ATTACK.offensif,
 	kill: KILL.fort,
-	defense: DEFENSE.prudent,
+	defense: DEFENSE.normal,
 	shield: SHIELD.inclus,
 	selfHeal: SELF_HEAL.normal,
 	allyHeal: ALLY_HEAL.accessoire,
