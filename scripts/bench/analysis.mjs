@@ -11,7 +11,7 @@ export const entriesOf = (name) => [...new Set([ENTRIES[name] ?? "Kassbi_Subordi
 
 /**
  * Commit qui a joué le combat : ligne `Version : <commit> — …` du tour 1, ou `Version : <numéro> (<commit>) — …` depuis la numérotation des
- * versions (3 décembre 2026, `LWGarden/src/ReleaseFile.py`) ; null si elle manque.
+ * versions (3 décembre 2026, `scripts/deploy/release.mjs`) ; null si elle manque.
  */
 export function versionOf(journal) {
 	for (const entries of Object.values(journal ?? {})) {

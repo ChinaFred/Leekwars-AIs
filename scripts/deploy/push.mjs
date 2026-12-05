@@ -1,11 +1,11 @@
-// Déploiement des IA sur Leek Wars (`npm run deploy`), portage de `python LWGarden/src/Garden.py push` : compte principal, puis
+// Déploiement des IA sur Leek Wars (`npm run deploy`), portage de l'ancien `Garden.py push` (retiré) : compte principal, puis
 // chaque compte de LEEKWARS_ACCOUNTS, sans aucune question (workflow « Déploiement Leek Wars »).
 //
 // Connexion du principal : LEEKWARS_LOGIN + LEEKWARS_PASSWORD (crée les IA et dossiers absents ; avec LEEKWARS_DELETE_REMOTE_ONLY=true,
 // met à la corbeille ceux absents du dépôt), sinon LEEKWARS_API_KEY (écrit seulement dans les IA existantes, ne supprime rien).
 // Comptes supplémentaires : LEEKWARS_ACCOUNTS, JSON [{"login":"...","password":"..."}], par login, jamais de suppression ; un compte
 // en échec n'arrête pas les autres mais le code de sortie est 1. Après chaque déploiement : publication enregistrée dans
-// LWGarden/Data/publications.json (lu par HQ), puis DEPLOYED.ts écrit à la racine des IA du site.
+// data/publications.json (lu par HQ), puis DEPLOYED.ts écrit à la racine des IA du site.
 // Codes : 0 déployé ou déjà à jour, 1 échec, 2 identifiants absents ou refusés ou LEEKWARS_ACCOUNTS invalide, 3 sources modifiées.
 //
 // `--dry-run` : se connecte, lit l'arborescence et le contenu des IA, affiche le plan, n'écrit RIEN (ni sur le site, garde-fou du
@@ -20,7 +20,7 @@ import { buildPublication, DEFAULT_RETENTION, loadPublications, messageHasStrate
 import { isReleaseFile, publishRelease, releaseOf } from "./release.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
-export const DEFAULTS = { sourceFolder: join(root, "src"), dataFolder: join(root, "LWGarden", "Data"), retention: DEFAULT_RETENTION }
+export const DEFAULTS = { sourceFolder: join(root, "src"), dataFolder: join(root, "data"), retention: DEFAULT_RETENTION }
 export const USAGE = "Usage: node scripts/deploy/push.mjs [--dry-run [--proxy-session]]"
 
 const errorName = (error) => error?.constructor?.name ?? "Error"

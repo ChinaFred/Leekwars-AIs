@@ -1,5 +1,5 @@
 // Banc de coût en opérations hors ligne (`npm run bench:ops`). Il rejoue les tours de nos poireaux dans les combats de la copie HQ (même dossier
-// que `bench.mjs` : `KASSBI_FIGHTS`, sinon `LWGarden/Data/hq-fights`), comme le
+// que `bench.mjs` : `KASSBI_FIGHTS`, sinon `data/hq-fights`), comme le
 // banc de rejeu des décisions (`bench.mjs` : état reconstruit de `fight.json`, simulacre de l'API, vrai `turn()` du poireau), mais
 // avec une copie instrumentée du build (`instrument.mjs`) et un simulacre qui facture chaque appel au jeu (`world.mjs`). Le total
 // modélisé d'un tour est : opérations natives (coûts officiels) + partie entière de (0,6 × événements JavaScript) (`ops-model.mjs`).

@@ -1,4 +1,4 @@
-// `DEPLOYED.ts`, écrit à la racine des IA du site à chaque déploiement, portage de `LWGarden/src/ReleaseFile.py` (même contenu) :
+// `DEPLOYED.ts`, écrit à la racine des IA du site à chaque déploiement, portage de l'ancien `ReleaseFile.py` de Garden (même contenu) :
 // commentaires (version, date et origine du déploiement, ligne `Stratégie:`) et la constante `DEPLOYED_VERSION` lue par l'IA.
 // Au mieux : un échec est signalé et ne fait jamais échouer le déploiement.
 import { git, readGitState, versionNumber } from "./publications.mjs"
@@ -114,7 +114,7 @@ export async function publishRelease(api, sourceFolder, { environ = process.env,
 		if (path === undefined) {
 			const created = await api.createAi("", RELEASE_FILE, 4)
 			if (!created.ok) {
-				throw new Error(`could not create it (${created.text}); create an AI named ${RELEASE_FILE} at the root of the Leek Wars editor once, Garden will then keep it up to date`)
+				throw new Error(`could not create it (${created.text}); create an AI named ${RELEASE_FILE} at the root of the Leek Wars editor once, the deployment will then keep it up to date`)
 			}
 			path = String(created.body?.path || RELEASE_FILE).replace(/^\/+|\/+$/g, "")
 		}
