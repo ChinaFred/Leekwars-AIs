@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 27
+// file version: 28
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -28,6 +28,17 @@ export const BEAM_WIDTH = 5
 export const BEAM_DEPTH = 3
 /** Poids du tour t dans le score d'un enchaînement : décroissant, le tour 2 vaut moins que le tour 1. Non calibré. */
 export const TURN_WEIGHTS: readonly number[] = [1, 0.6, 0.4]
+
+/**
+ * Poids de mon j-ième tour suivant (j ≥ 0) relatif à celui du tour `k` du faisceau (`TURN_WEIGHTS`, le dernier pour tout tour au-delà) : ce qu'un
+ * effet lancé au tour `k` rapporte à ce tour-là compte à ce poids dans l'étape du tour `k`, déjà pesée par `TURN_WEIGHTS[k]`. Invocation
+ * (`BeamSummon.summonOf`), protection et boost d'un allié (fiche 321, `BeamGuard.ts`, `BeamVariants.ts`) : un même tour couvert pèse pareil, lancé
+ * maintenant ou plus tard.
+ */
+export function laterWeight(k: number, j: number): number {
+	const last = TURN_WEIGHTS.length - 1
+	return (TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1)
+}
 /** Groupes d'actions d'un tour qui reçoivent repli et soin/bouclier. */
 export const REFINE_KEEP = 12
 /**

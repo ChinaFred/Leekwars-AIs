@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 8
+// file version: 9
 import type { Buff } from "./BookCatalog.js"
 import { careAt } from "../Context/ItemCare.js"
 import { posedShields } from "./AllyGuard.js"
@@ -7,7 +7,7 @@ import {
 	type BulbAlly, type BulbFoe, type BulbModel, type BulbScene, type BulbTurn, type SimBulb, chooseSummonCell, playSimBulb, summonCells
 } from "./BookSummon.js"
 import { type LivingBulb, SUMMON_HORIZON, type SummonFacts, bulbWorthOf, livingBulbOf, pebbleNet, summonValue } from "./BookSummonValue.js"
-import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, TURN_WEIGHTS, type TurnStep } from "./BeamTypes.js"
+import { type AllyAid, type BeamEnv, type Plan, type SimEnemy, type SimState, type SummonStep, type TurnStep, laterWeight } from "./BeamTypes.js"
 import { careStatsOf, dangerWithout, enemyShieldAt, goneOf, killSummonsOfDead, maxLifeOf, regainedPart } from "./BeamFacts.js"
 
 /** Bulbes dans le faisceau : invocation essayée par une étape (`summonOf`) et tour simulé de mes bulbes vivants (`bulbsRound`). */
@@ -110,7 +110,7 @@ const summonCellsMemo = new WeakMap<SimState, Map<string, Cell | null>>()
  * les ennemis vivants gardent après mon tir (somme des `lives` positifs). `left`
  * et `followLeft` : PV de ma cible et de celle de la suite après mon tir. Protéine (fiche 124) : valeur provisoire du modèle de contact
  * (`contactOf` depuis ma case finale), mes tours suivants pondérés comme dans le faisceau
- * relativement à ce tour (`TURN_WEIGHTS`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
+ * relativement à ce tour (`laterWeight`, le 3e pour tout tour au-delà) ; l'enchaînement la corrige par ses tours simulés (`summonCredit`).
  * Caillou (fiche 309) : compté à partir du premier tour du bulbe où un ennemi vivant est à sa portée depuis la case d'invocation
  * (`bulbContactOf`), net des boucliers de sa cible à chacun de ses tours (fiche 133, `pebblesOf`).
  */
@@ -153,9 +153,8 @@ export function summonOf(
 	for (const buff of p.variant.buffs) if (buff.stat === "strength") force += buff.value
 	let enemyLife = 0
 	for (const life of aims) if (life > 0) enemyLife += life
-	const last = TURN_WEIGHTS.length - 1
 	const discount: number[] = []
-	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push((TURN_WEIGHTS[Math.min(k + j, last)] ?? 0) / (TURN_WEIGHTS[Math.min(k, last)] ?? 1))
+	for (let j = 1; j < SUMMON_HORIZON + option.worth.cover; j++) discount.push(laterWeight(k, j))
 	// Cible du bulbe (`sceneOf` : ma cible si elle vit, sinon l'ennemi le plus proche de ma case finale) : ses PV regagnés que mon tour laisse.
 	const aimed = targetIdx >= 0 && aims[targetIdx]! > 0 ? targetIdx : followIdx >= 0 && aims[followIdx]! > 0 ? followIdx : nearestIdx(state.enemies, aims, from)
 	const regained = aimed < 0 ? 0 : regainedPart(state.enemies[aimed]!, lives[aimed]!)

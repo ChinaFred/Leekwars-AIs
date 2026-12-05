@@ -121,7 +121,9 @@ test("fiche 318 journal: one essential line names the aids of the simulated turn
 	try {
 		const lines = captureLines(() => logLaterAids(kept))
 		assert.equal(lines.length, 1, lines.join("\n"))
-		assert.match(lines[0], /\[Book\] later aids: T\+1 protect:helmet>#7 32\.8 x0\.\d\d$/)
+		// Le casque du tour 2 couvre les phases 2 et 3 ; la 3e au poids de son tour relatif au tour 2, 0,4 / 0,6 (fiche 321) : 17,4 x (1 + 0,88 x 2/3)
+		// = 27,7 (avant : 17,4 x 1,88 = 32,8).
+		assert.match(lines[0], /\[Book\] later aids: T\+1 protect:helmet>#7 27\.7 x0\.\d\d$/)
 		assert.deepEqual(captureLines(() => logLaterAids(none)), [])
 	} finally {
 		initLeekLogging(quiet)

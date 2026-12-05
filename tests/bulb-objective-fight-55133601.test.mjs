@@ -22,7 +22,8 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // Fiche 153 (réécrit) : la protéine vaut ce gain à la part servie des boosts de dégâts de Kassbi. Ce que le Kassbi rejoué en a appris est
 // effacé avant le tour du bulbe (`resetAidShare`) : son chemin quitte le combat dès le T6, ses tirs y sont joués à blanc (aucun dégât infligé),
 // sa mémoire ne dirait rien de vrai. À l'a priori mesuré (0,587) : objectif 121,0 x 0,587 = 71,0, encore devant le bandage (63,2) ; étape
-// 80,6 x 0,587 = 47,3.
+// 80,6 x 0,587 = 47,3. Fiche 321 (réécrit) : au faisceau, son 2e tour couvert (modèle de contact, 19,3 sur 80,6) au poids de son tour relatif
+// au lancer (0,6) : (61,3 + 0,6 x 19,3) x 0,587 = 42,8 ; l'objectif (hors faisceau, sans poids) reste 71,0.
 const PLAN_ROUND_40 = [{ damage: 278.51624999999996, strength: 310, tp: 12, own: ["strength"], cast: [{ stat: "strength", cost: 3 }] }]
 const fight = readFight("55133601")
 const kassbi = fight.leeks.find((entry) => entry.name === "Kassbi")
@@ -71,5 +72,5 @@ test("fight 55133601, round 40, bulb #12: Kassbi plans his own protein: the bulb
 	assert.deepEqual(found.planned[0].cast, [{ stat: "strength", cost: 3 }], "he casts it at that turn: 3 PT")
 	assert.ok(found.lines.includes("[Team] objective #12: boost:protein #0 value 71.0"), found.lines.join("\n"))
 	const chosen = found.lines.find((line) => line.startsWith("[Book] chosen:")) ?? assert.fail(found.lines.join("\n"))
-	assert.match(chosen, / ally boost:protein>#0 47\.3 x0\.59 /, "the protein on Kassbi, at the value of the PT it saves him, at its served share")
+	assert.match(chosen, / ally boost:protein>#0 42\.8 x0\.59 /, "the protein on Kassbi, at the value of the PT it saves him, at its served share")
 })

@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 14
+// file version: 15
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -52,7 +52,8 @@ export function allyAidsOf(
 		for (const ally of allies) {
 			const boosts = reachOf(aid, ally).boosts
 			if (boosts.length === 0 || !permitted(ally, "boost")) continue
-			const value = allyBoostValue(ally.entity, boosts, caster, aidServed(ally.entity.id), ally.turn ?? 0, ally.boosted?.map((boost) => boost.stat))
+			// Chaque tour couvert au poids de son tour relatif à celui du lancer (fiche 321, `weighted`).
+			const value = allyBoostValue(ally.entity, boosts, caster, aidServed(ally.entity.id), ally.turn ?? 0, ally.boosted?.map((boost) => boost.stat), true)
 			if (value > 0) aids.push({ chip: aid.chip, cost: aid.cost, ally, kind: "boost", heal: 0, care: NO_CARE, boost: value })
 		}
 	}
