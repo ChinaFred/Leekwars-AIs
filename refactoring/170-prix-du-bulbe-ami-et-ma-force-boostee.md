@@ -10,7 +10,7 @@ depend_de: [169, 168, 132, 128]
 parallele_avec_precedente: non
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 170 · Prix d'un bulbe ami dans un coup de zone : sa protéine n'est plus retirée quand ma force est boostée
 

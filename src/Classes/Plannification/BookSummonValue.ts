@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import type { BookObjective } from "./BookObjective.js"
 import type { BulbAid, BulbModel } from "./BookSummon.js"
 import { NO_SHIELD, type Shield, itemNet } from "./BookDamage.js"
@@ -216,8 +216,9 @@ export interface SummonFacts {
 	 * Mes tours où ma force est déjà boostée, à compter de celui de l'invocation (fiche 168 ; comme `Buff.turns`, le tour courant compte : bonus
 	 * actif ou boost lancé ce tour, hors bonus d'arme, `BeamSummon.ts`) ; 0 : aucun. Le moteur fait tomber un effet au début du tour de son
 	 * lanceur (`Entity.startTurn`) et le bulbe joue juste après moi (`Order.addSummon`) : un boost de n tours couvre mes tours suivants 1 à n − 1
-	 * et me booste encore aux tours de bulbe 0 à n − 1, où aucune protéine ne s'empile (`proteinLift`). Infini : tous (prix d'un bulbe vivant,
-	 * `friendsOf`, lecture d'avant). Avant : un booléen, protéine à 0 sur tout l'horizon dès qu'il était vrai.
+	 * et me booste encore aux tours de bulbe 0 à n − 1, où aucune protéine ne s'empile (`proteinLift`). Infini : tous. Un bulbe vivant (sa mort,
+	 * `bulbLifeValue` ; son prix dans mes coups de zone, `friendsOf`, fiche 170) lit 0. Avant : un booléen, protéine à 0 sur tout l'horizon dès
+	 * qu'il était vrai.
 	 */
 	readonly boosted: number
 	/** Mes dégâts moyens par tour à PT pleins et à cette force (D̂) : gain de la protéine sur un tour du modèle de contact. */
