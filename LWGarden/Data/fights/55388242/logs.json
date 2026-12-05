@@ -1,0 +1,5201 @@
+{
+ "98285": {
+  "8": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 11 (c2ff850) — Kassbi ne fuit plus sans tirer quand tirer ne valait rien ; son repli coûte un quart d'opérations de moins, ce qui rend le 3e tour simulé."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Glavio (#1) lvl 83, 1004 HP, 2 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio observed: armor"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:66 (7 MP), enemy#1:40 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 66/66 cells, danger max 0.0 min 0.0, safest (-12,3), 1 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2186, reachable 16442, threat 65434"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 255.1 > 44.7 > 44.7 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/0 > 69/0 > 69/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 240421 ops, guard ceiling 2300000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1108053 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1865056 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 1 865 343 opérations utilisées sur 7 000 000 permises, limitées à 2 300 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=1865259/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 2) ops=1865259/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 9015 work units, 2 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 133390, beam 1627642 (units are not ops), levels 1:1n/867324 (cand 541895, retreat 14007, support 1904, summon 32138, rest 277380, LoS 4) 2:2n/756024 (cand 559206, retreat 78017, support 5324, summon 1329, rest 112148, LoS 20), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 128.2: [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0] [394>394 stalactite boost:protein dmg 211.9 heal 0.0 danger 264.6 s 75.6] bulb now 19.0 (boost 18.2) beyond 31.3 next summon 14.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 91.1: [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0] [394>394 stalactite dmg 151.7 heal 0.0 danger 264.6 s -2.6] bulb now 60.2 (boost 57.5) next summon 14.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 90.9: [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0] [394>394 stalactite boost:motivation dmg 151.7 heal 0.0 danger 264.6 s -2.6] bulb now 59.9 (boost 57.3) next summon 14.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 49.1: [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0] [267>267 - dmg 0.0 heal 0.0 danger 0 s -4.0] bulb now 19.0 (boost 18.2) next summon 14.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 49.1: [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0] [267>267 - boost:protein dmg 0.0 heal 0.0 danger 0 s -4.0] bulb now 19.0 (boost 18.2) next summon 14.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.50: 0.0 > 28.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0], in beam 5/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [267>267 - dmg 0.0 heal 0.0 danger 0 s 14.0] progress 7.0 exposed 0.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [303>303 - boost:leather_boots summon:puny_bulb@322 bulb 27.0 (3.14 x 8.6: heal 0.0, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 45.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 303: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1781356, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"mp boost\",\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-9}},\"origin\":{\"x\":-12,\"y\":3},\"shotCell\":{\"x\":-3,\"y\":3},\"destination\":{\"x\":-3,\"y\":3},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":9,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":{\"name\":\"leather_boots\",\"cost\":3,\"gain\":2},\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":-1,\"y\":2}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":128.1732262135834,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"mp boost\",\"from\":{\"x\":-12,\"y\":3},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"leather_boots\",\"tpCost\":3,\"gain\":2}}"
+   ]
+  ],
+  "10": [
+   [
+    0,
+    1,
+    "[Boost] MP: leather_boots result 1; now 9 MP, 7 TP"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-12,\"y\":3},\"tp\":7,\"mp\":9,\"details\":{\"to\":{\"x\":-3,\"y\":3},\"mpCost\":9}}"
+   ]
+  ],
+  "11": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-3,\"y\":3},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":-1,\"y\":2},\"tpCost\":6}}"
+   ]
+  ],
+  "13": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (-1,2) -> 1 SUCCESS, tp left 1"
+   ]
+  ],
+  "14": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: double_gun (1 TP, 1 → 0, result true) source fallback (no weapon in 1 simulated turn(s)): damage/TP x share of shot distances [7..14] (distance 19, MP 7+5)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 10/10 MP 9/9 dealt 0 taken 0 passive 0 | leather_boots:1:-; move:9:-; puny_bulb:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 1919510/7000000 (27.4%)"
+   ]
+  ],
+  "16": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: boost:protein #0 value 60.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [304>304 - ally boost:protein>#0 40.2 x0.59 dmg 0.0 heal 0.0 danger 0 s 90.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#0 13.9 x0.39"
+   ]
+  ],
+  "19": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 150815, end 972369/7000000 (13.9 %), leader ended at 1919479"
+   ]
+  ],
+  "27": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio observed: magnum"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 5.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:139 (9 MP), ally#2:17 (3 MP), enemy#1:51 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 139/139 cells, danger max 264.6 min 0.0, safest (-5,3), 1 armed enemies, 300 pairs, 327 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2542, reachable 29716, threat 293762"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 394: predicted 264.6, actual 264.6, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 255.1 > 44.7 > 44.7 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/0 > 69/0 > 69/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 384001 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1101608 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2481162 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3363166 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 363 453 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3363368/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3363368/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 17684 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 50517, beam 2982534 (units are not ops), levels 1:1n/717299 (cand 311974, retreat 251138, support 1458, summon 363, rest 152366, LoS 16) 2:6n/1378598 (cand 764910, retreat 218438, support 10588, summon 2599, rest 382063, LoS 125) 3:3n/878919 (cand 577913, retreat 164451, support 6062, summon 1455, rest 129038, LoS 16), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 204.2: [394>376 double_gun+stalactite dmg 261.0 heal 0.0 danger 235.8 s 161.2] [377>377 sword boost:motivation dmg 169.7 heal 0.0 danger 264.6 s -175.0 keep #1 0.38:-6.0] [377>377 sword+sword dmg 232.6 heal 0.0 danger 264.6 s 59.3] beyond 60.5 next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 137.2: [394>376 double_gun+stalactite dmg 261.0 heal 0.0 danger 235.8 s 161.2] [377>377 sword boost:motivation dmg 169.7 heal 0.0 danger 264.6 s -175.0 keep #1 0.38:-6.0] [377>377 sword dmg 116.3 heal 0.0 danger 264.6 s -108.3] beyond 60.5 next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 129.7: [394>376 double_gun+stalactite dmg 261.0 heal 0.0 danger 235.8 s 161.2] [377>377 sword boost:motivation dmg 169.7 heal 0.0 danger 264.6 s -175.0 keep #1 0.38:-6.0] [377>377 sword+spark boost:protein dmg 167.1 heal 0.0 danger 264.6 s -42.2] beyond 26.6 next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 129.6: [394>376 double_gun+stalactite dmg 261.0 heal 0.0 danger 235.8 s 161.2] [377>377 sword boost:motivation dmg 169.7 heal 0.0 danger 264.6 s -175.0 keep #1 0.38:-6.0] [377>377 sword boost:protein dmg 166.9 heal 0.0 danger 264.6 s -42.6] beyond 26.6 next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 116.6: [340>391 spark+spark+spark dmg 0.9 heal 0.0 danger 0 s -4.8] [377>377 sword boost:motivation dmg 169.7 heal 0.0 danger 264.6 s 36.4] [377>377 sword+sword dmg 232.6 heal 0.0 danger 264.6 s 59.3] beyond 60.5 next summon 8.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.50: 25.5 > 26.3 > 21.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [322>322 - dmg 0.0 heal 0.0 danger 235.8 s -172.0] progress 3.0 exposed 235.8; dropped at level 2; turn-2 shot [288>288 double_gun+stalactite dmg 261.0 heal 0.0 danger 264.6 s 139.5] healed 0.0 exposed 264.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [394>376 double_gun+stalactite dmg 261.0 heal 0.0 danger 235.8 s 161.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 376: Glavio #1 leek 235.8; danger 235.8, exposed 235.8, loss 118.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3047566, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":-4}},\"origin\":{\"x\":-3,\"y\":3},\"shotCell\":{\"x\":3,\"y\":2},\"destination\":{\"x\":2,\"y\":2},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":9,\"before\":7,\"after\":1},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":260.95575,\"danger\":235.8,\"score\":204.2147922717602,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":3},\"tp\":10,\"mp\":9,\"details\":{\"to\":{\"x\":3,\"y\":2},\"mpCost\":7}}"
+   ]
+  ],
+  "28": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":3,\"y\":2},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":2},\"tp\":4,\"mp\":2,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":4}}"
+   ]
+  ],
+  "33": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":2},\"tp\":0,\"mp\":2,\"details\":{\"to\":{\"x\":2,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "34": [
+   [
+    0,
+    1,
+    "[History] T2 TP 10/10 MP 8/9 dealt 233 taken 0 passive 0 | move:7:-; stalactite:1:203; double_gun:1:30; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3410462/7000000 (48.7%)"
+   ]
+  ],
+  "36": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: protect:helmet #0 value 27.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [322>322 - ally protect:helmet>#0 27.9 x0.39 dmg 0.0 heal 0.0 danger 235.8 s 35.3 lethal 0.10]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+2 boost:protein>#0 19.3 x0.64"
+   ]
+  ],
+  "39": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 195235, end 1209868/7000000 (17.3 %), leader ended at 3410431"
+   ]
+  ],
+  "52": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio observed: shield, vaccine"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 1, shield 1), advance 5.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 235.8 share 0.0 fraction 0.403"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.34 (0/1), damage 0.64 (1/1), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:74 (7 MP), ally#2:16 (3 MP), enemy#1:51 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 74/74 cells, danger max 264.6 min 264.6, safest (2,2), 1 armed enemies, 253 pairs, 309 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4155, reachable 20179, threat 272847"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 377: predicted 264.6, actual 264.6, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 52.0 > 52.0 > 52.0+v56.1 x0.64 (1 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/0 > 124/0 > 55/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 348592 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 961297 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2436943 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3445671 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 445 957 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3445873/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=3445873/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 18270 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 43888, beam 3100855 (units are not ops), levels 1:1n/612397 (cand 186848, retreat 342063, support 1539, summon 364, rest 81583, LoS 58) 2:5n/1474660 (cand 894951, retreat 215068, support 11774, summon 2790, rest 350077, LoS 151) 3:4n/1006162 (cand 558930, retreat 188258, support 7667, summon 138808, rest 112499, LoS 4), tables 5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 108.9: [377>377 sword boost:motivation dmg 114.7 heal 0.0 danger 264.6 s 25.2] [377>377 sword boost:protein dmg 111.9 heal 0.0 danger 264.6 s -56.1 keep #1 0.29:-123.8] [377>377 sword+sword dmg 361.7 heal 0.0 danger 264.6 s 261.3] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 74.1: [377>377 sword boost:motivation dmg 114.7 heal 0.0 danger 264.6 s 25.2] [377>377 sword+sword dmg 122.6 heal 0.0 danger 264.6 s -29.0 keep #1 0.29:-123.8] [377>377 sword+sword dmg 260.6 heal 0.0 danger 264.6 s 145.4] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 73.3: [377>377 sword boost:motivation dmg 114.7 heal 0.0 danger 264.6 s 25.2] [377>377 sword+sword dmg 122.6 heal 0.0 danger 264.6 s -29.0 keep #1 0.29:-123.8] [395>395 spark+stalactite boost:protein dmg 228.8 heal 0.0 danger 264.6 s 77.8] beyond 32.7 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 56.6: [377>377 sword boost:motivation dmg 114.7 heal 0.0 danger 264.6 s 25.2] [377>377 sword+sword dmg 122.6 heal 0.0 danger 264.6 s -29.0 keep #1 0.29:-123.8] [377>377 sword+spark boost:protein dmg 183.7 heal 0.0 danger 264.6 s 32.4] beyond 27.7 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 55.1: [377>377 sword boost:motivation dmg 114.7 heal 0.0 danger 264.6 s 25.2] [377>377 sword+sword dmg 122.6 heal 0.0 danger 264.6 s -29.0 keep #1 0.29:-123.8] [377>377 sword boost:protein dmg 180.9 heal 0.0 danger 264.6 s 28.6] beyond 27.7 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.40: 17.7 > 15.9 > 17.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [377>377 sword boost:motivation dmg 114.7 heal 0.0 danger 264.6 s 25.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 377: Glavio #1 leek 264.6; danger 264.6, exposed 205.0, loss 82.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3157178, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":0}},\"origin\":{\"x\":2,\"y\":2},\"shotCell\":{\"x\":3,\"y\":1},\"destination\":{\"x\":3,\"y\":1},\"tp\":{\"available\":10,\"planned\":11,\"gainedFromBoost\":2,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":2,\"after\":0},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":1,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":114.65875,\"danger\":264.6,\"score\":108.87891917436615,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":3,\"y\":1},\"mpCost\":2}}"
+   ]
+  ],
+  "53": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":3,\"y\":1},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "55": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":3,\"y\":1},\"tp\":8,\"mp\":5,\"details\":{\"weapon\":\"sword\",\"tpCost\":1}}"
+   ]
+  ],
+  "56": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":1},\"tp\":7,\"mp\":5,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "59": [
+   [
+    0,
+    1,
+    "[History] T3 TP 9/10 MP 2/7 dealt 206 taken 0 passive 0 | move:2:-; motivation:1:-; equip:true:-; sword:2:206"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Bienvenue parmi nous.\""
+   ]
+  ],
+  "60": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3479787/7000000 (49.7%)"
+   ]
+  ],
+  "63": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: none (no value)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [376>376 - dmg 0.0 heal 0.0 danger 264.6 s -8.2 lethal 0.11]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 boost:protein>#0 14.5 x0.69"
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 178233, end 817443/7000000 (11.7 %), leader ended at 3479755"
+   ]
+  ],
+  "81": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio observed: sword, motivation, protein, stretching, leather_boots"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 3 turns (attack 0, approach 2 / flee 0, heal 2, shield 1), advance 2.5, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 200.1 share 0.0 fraction 0.336"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.69 (2/2), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:60 (7 MP), ally#2:17 (3 MP), enemy#1:71 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 60/60 cells, danger max 387.2 min 387.2, safest (3,1), 1 armed enemies, 60 pairs, 60 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4894, reachable 21386, threat 247443"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 377: predicted 264.6, actual 387.2, error +122.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 49.6 > 49.6+v53.5 > 283.1 x0.61 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/0 > 55/0 > 71.4/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 326190 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 690224 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1570906 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2973365 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 17198 work units, 10 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 46357, beam 2649950 (units are not ops), levels 1:1n/363725 (cand 139754, retreat 129595, support 1798, summon 424, rest 92154, LoS 58) 2:5n/879699 (cand 421522, retreat 144547, support 5865, summon 146306, rest 161459, LoS 13) 3:5n/1399802 (cand 833541, retreat 251186, support 9180, summon 143653, rest 162242, LoS 9), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 190.5: [377>377 sword+sword dmg 122.6 heal 0.0 danger 387.2 s 35.0] [377>377 sword+sword dmg 361.7 heal 0.0 danger 387.2 s 251.3] [395>395 spark+stalactite dmg 209.7 heal 0.0 danger 387.2 s -49.0] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 190.4: [377>377 sword+sword dmg 122.6 heal 0.0 danger 387.2 s 35.0] [377>377 sword+sword dmg 361.7 heal 0.0 danger 387.2 s 251.3] [395>395 stalactite boost:leather_boots dmg 209.5 heal 0.0 danger 387.2 s -49.3] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 173.5: [377>377 sword+sword dmg 122.6 heal 0.0 danger 387.2 s 35.0] [377>377 sword+sword dmg 361.7 heal 0.0 danger 387.2 s 251.3] [377>377 sword+spark dmg 164.6 heal 0.0 danger 387.2 s -91.6] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 173.4: [377>377 sword+sword dmg 122.6 heal 0.0 danger 387.2 s 35.0] [377>377 sword+sword dmg 361.7 heal 0.0 danger 387.2 s 251.3] [377>377 sword dmg 164.4 heal 0.0 danger 387.2 s -91.9] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 173.4: [377>377 sword+sword dmg 122.6 heal 0.0 danger 387.2 s 35.0] [377>377 sword+sword dmg 361.7 heal 0.0 danger 387.2 s 251.3] [377>377 sword boost:leather_boots dmg 164.4 heal 0.0 danger 387.2 s -91.9] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.34: 17.8 > 18.8 > 23.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [377>377 sword+sword dmg 122.6 heal 0.0 danger 387.2 s 35.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 377: Glavio #1 leek 387.2; danger 387.2, exposed 247.2, loss 83.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2708029, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":0}},\"origin\":{\"x\":3,\"y\":1},\"shotCell\":{\"x\":3,\"y\":1},\"destination\":{\"x\":3,\"y\":1},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":0,\"after\":0},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":122.62299999999999,\"danger\":387.2,\"score\":190.52404659252386,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":1},\"tp\":12,\"mp\":7,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "84": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":1},\"tp\":6,\"mp\":7,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "87": [
+   [
+    0,
+    1,
+    "[History] T4 TP 12/12 MP 0/7 dealt 100 taken 0 passive 0 | sword:1:57; sword:1:43"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3001686/7000000 (42.9%)"
+   ]
+  ],
+  "90": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: boost:protein #0 value 100.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [376>376 - ally boost:protein>#0 66.7 x0.69 dmg 0.0 heal 0.0 danger 387.2 s 133.9 lethal 0.15]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#0 22.3 x0.31"
+   ]
+  ],
+  "92": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 168209, end 797790/7000000 (11.4 %), leader ended at 3001655"
+   ]
+  ],
+  "110": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 4 turns (attack 1, approach 2 / flee 0, heal 3, shield 1), advance 0.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 271 HP (old poison 0); Glavio #1 announced 248.5 share 271.0 fraction 0.408"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.69 (2/2), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:60 (7 MP), ally#2:17 (3 MP), enemy#1:35 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 60/60 cells, danger max 297.0 min 264.6, safest (8,2), 1 armed enemies, 104 pairs, 119 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4773, reachable 16733, threat 171632"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 377: predicted 387.2, actual 297.0, error -90.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 53.0+v57.2 > 302.4 > 53.0 x0.65 (3 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 55/16 > 71.4/16 > 128.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 242593 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 661928 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2235888 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 14854 work units, 13 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 42815, beam 1996159 (units are not ops), levels 1:1n/419027 (cand 105451, retreat 182900, support 1260, summon 30303, rest 99113, LoS 61) 2:5n/1572977 (cand 964140, retreat 262427, support 11336, summon 149676, rest 185398, LoS 16), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 270.7: [377>484 sword+sword dmg 295.7 heal 11.8 danger 264.6 s 280.6] [482>482 spark+stalactite dmg 170.1 heal 6.8 danger 264.6 s -74.6] next summon 8.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 270.6: [377>484 sword+sword dmg 295.7 heal 11.8 danger 264.6 s 280.6] [482>482 stalactite boost:leather_boots dmg 170.1 heal 6.8 danger 264.6 s -74.6] next summon 8.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 247.2: [377>484 sword+sword dmg 295.7 heal 11.8 danger 264.6 s 280.6] [484>484 spark summon:puny_bulb@430 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 264.6 s -111.0] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 247.2: [377>484 sword+sword dmg 295.7 heal 11.8 danger 264.6 s 280.6] [484>484 - boost:leather_boots summon:puny_bulb@430 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 264.6 s -111.0] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.0: [377>484 sword+sword dmg 295.7 heal 11.8 danger 264.6 s 280.6] [555>555 - summon:puny_bulb@501 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 264.6 s -113.0] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.41: 15.7 > 19.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [482>482 stalactite summon:puny_bulb@428 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 186.6 heal 7.5 danger 264.6 s 134.7], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [377>484 sword+sword dmg 295.7 heal 11.8 danger 264.6 s 280.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 484: Glavio #1 leek 264.6; danger 264.6, exposed 179.0, loss 73.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2049326, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":0}},\"origin\":{\"x\":3,\"y\":1},\"shotCell\":{\"x\":3,\"y\":1},\"destination\":{\"x\":8,\"y\":2},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":0,\"after\":6},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":295.6637199999999,\"danger\":264.6,\"score\":270.65049817355384,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":1},\"tp\":12,\"mp\":7,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "114": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":1},\"tp\":6,\"mp\":7,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "118": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":1},\"tp\":0,\"mp\":7,\"details\":{\"to\":{\"x\":8,\"y\":2},\"mpCost\":6}}"
+   ]
+  ],
+  "119": [
+   [
+    0,
+    1,
+    "[History] T5 TP 12/12 MP 6/7 dealt 265 taken 271 passive 0 | sword:1:126; sword:1:139; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2270699/7000000 (32.4%)"
+   ]
+  ],
+  "121": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [376>376 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 297 s 76.8 lethal 0.12]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6 T+2 heal:bandage>#0 32.6"
+   ]
+  ],
+  "123": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 150544, end 1080101/7000000 (15.4 %), leader ended at 2270668"
+   ]
+  ],
+  "143": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio observed: wall"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 3 / flee 0, heal 4, shield 2), advance 1.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 179.9 share 0.0 fraction 0.357"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.73 (3/3), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:90 (7 MP), ally#2:13 (3 MP), enemy#1:44 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 90/90 cells, danger max 297.0 min 0.0, safest (11,2), 1 armed enemies, 188 pairs, 188 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4236, reachable 21216, threat 238313"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 482: predicted 264.6, actual 297.0, error +32.4 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 291.2 > 51.0 > 51.0 x0.63 (4 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/27 > 124.7/11 > 124.7/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 456372 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1160025 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2545341 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2986399 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 15261 work units, 18 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 184349, beam 2533103 (units are not ops), levels 1:1n/703345 (cand 323515, retreat 266047, support 1497, summon 28952, rest 83334, LoS 59) 2:5n/1384238 (cand 886005, retreat 170648, support 9324, summon 111534, rest 206727, LoS 80) 3:5n/438500 (cand 247839, retreat 32965, support 3619, summon 909, rest 153168, LoS 7), tables 5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.2: [519>538 stalactite dmg 140.9 heal 5.6 danger 0 s 186.0] [594>594 - summon:puny_bulb@559 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 16.6] [612>612 - dmg 0.0 heal 0.0 danger 0 s -2.0] bulb now 24.6 (boost 0.0) next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.2: [519>538 stalactite dmg 140.9 heal 5.6 danger 0 s 186.0] [594>594 - summon:puny_bulb@559 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 16.6] [612>612 - boost:protein dmg 0.0 heal 0.0 danger 0 s -2.0] bulb now 24.6 (boost 0.0) next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.2: [519>538 stalactite dmg 140.9 heal 5.6 danger 0 s 186.0] [594>594 - summon:puny_bulb@559 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 16.6] [612>612 - boost:leather_boots dmg 0.0 heal 0.0 danger 0 s -2.0] bulb now 24.6 (boost 0.0) next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.2: [519>538 stalactite dmg 140.9 heal 5.6 danger 0 s 186.0] [594>594 - summon:puny_bulb@559 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 16.6] [612>612 - boost:protein+leather_boots dmg 0.0 heal 0.0 danger 0 s -2.0] bulb now 24.6 (boost 0.0) next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 202.2: [519>538 stalactite dmg 140.9 heal 5.6 danger 0 s 186.0] [594>594 - boost:protein summon:puny_bulb@559 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 16.6] [612>612 - dmg 0.0 heal 0.0 danger 0 s -2.0] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [519>538 - summon:puny_bulb@521 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6], in beam 0/5; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [519>538 stalactite dmg 140.9 heal 5.6 danger 0 s 186.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 538: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2730446, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":2}},\"origin\":{\"x\":8,\"y\":2},\"shotCell\":{\"x\":9,\"y\":3},\"destination\":{\"x\":11,\"y\":2},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":7,\"before\":2,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":140.92219449999996,\"danger\":0,\"score\":202.16636573189433,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":8,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":9,\"y\":3},\"mpCost\":2}}"
+   ]
+  ],
+  "144": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":9,\"y\":3},\"tp\":10,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "147": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":9,\"y\":3},\"tp\":4,\"mp\":5,\"details\":{\"to\":{\"x\":11,\"y\":2},\"mpCost\":3}}"
+   ]
+  ],
+  "148": [
+   [
+    0,
+    1,
+    "[History] T6 TP 6/10 MP 5/7 dealt 200 taken 0 passive 0 | move:2:-; stalactite:2:200; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né dans la terre, prêt à en découdre.\""
+   ]
+  ],
+  "149": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai poussé à la dure, sous la pluie et le vent.\""
+   ]
+  ],
+  "150": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3019115/7000000 (43.1%)"
+   ]
+  ],
+  "153": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [429>429 - support:helmet dmg 0.0 heal 0.0 danger 297 s -11.3 lethal 0.12]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+2 heal:bandage>#0 32.6"
+   ]
+  ],
+  "156": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 193239, end 1099013/7000000 (15.7 %), leader ended at 3019084"
+   ]
+  ],
+  "172": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 3 / flee 0, heal 5, shield 2), advance 3.5, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:57 (7 MP), enemy#1:48 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 57/57 cells, danger max 297.0 min 175.5, safest (13,2), 1 armed enemies, 242 pairs, 272 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2859, reachable 15409, threat 175681"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 594: predicted 0.0, actual 175.5, error +175.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 55.9 > 55.9 > 55.9 x0.69 (5 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/11 > 69/0 > 69/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 346662 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1406193 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2961161 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3576222 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 576 509 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3576425/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=3576425/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 21858 work units, 22 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 144713, beam 3233098 (units are not ops), levels 1:1n/1059222 (cand 262965, retreat 640054, support 2680, summon 46829, rest 106694, LoS 74) 2:5n/1554012 (cand 913310, retreat 284181, support 8273, summon 109392, rest 238856, LoS 101) 3:2n/612513 (cand 377702, retreat 116260, support 4535, summon 40583, rest 73433, LoS 69), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 81.8: [419>419 - boost:leather_boots summon:puny_bulb@401 bulb 44.9 (3.14 x 14.3: heal 7.8, boost 25.8, pebble 0.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 44.9] [399>399 sword boost:protein dmg 166.9 heal 6.7 danger 297 s 1.4] [507>507 spark+stalactite dmg 176.8 heal 7.1 danger 175.5 s 47.1] bulb now 31.5 (boost 13.0) next summon 30.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 81.8: [419>419 - boost:leather_boots summon:puny_bulb@401 bulb 44.9 (3.14 x 14.3: heal 7.8, boost 25.8, pebble 0.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 44.9] [399>399 sword boost:protein dmg 166.9 heal 6.7 danger 297 s 1.4] [507>507 stalactite boost:motivation dmg 176.7 heal 7.1 danger 175.5 s 47.0] bulb now 31.5 (boost 13.0) next summon 30.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 76.6: [501>501 sword boost:protein dmg 140.9 heal 5.6 danger 297 s 39.9] [501>609 sword+spark dmg 167.1 heal 6.7 danger 175.5 s 42.0 keep #1 0.23:-86.3] [576>576 stalactite dmg 124.1 heal 5.0 danger 175.5 s -9.9] next summon 33.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 76.6: [501>501 sword boost:protein dmg 140.9 heal 5.6 danger 297 s 39.9] [501>609 sword+spark dmg 167.1 heal 6.7 danger 175.5 s 42.0 keep #1 0.23:-86.3] [576>576 stalactite boost:leather_boots dmg 124.1 heal 5.0 danger 175.5 s -9.9] next summon 33.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 74.4: [501>501 sword boost:protein dmg 140.9 heal 5.6 danger 297 s 39.9] [501>609 sword+spark dmg 167.1 heal 6.7 danger 175.5 s 42.0 keep #1 0.23:-86.3] [576>576 - summon:puny_bulb@522 bulb 86.2 (3.14 x 27.4: heal 7.8, boost 51.6, pebble 0.0, decoy 5.0) dmg 0.0 heal 0.0 danger 175.5 s -0.2] next summon 27.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 0.0 > 20.9 > 12.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [419>419 - boost:leather_boots summon:puny_bulb@401 bulb 44.9 (3.14 x 14.3: heal 7.8, boost 25.8, pebble 0.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 44.9], in beam 2/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [501>501 sword boost:protein dmg 140.9 heal 5.6 danger 297 s 39.9] reason: chain total 76.6 < 81.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [419>419 - boost:leather_boots summon:puny_bulb@401 bulb 44.9 (3.14 x 14.3: heal 7.8, boost 25.8, pebble 0.7, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 44.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 419: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3391789, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"mp boost\",\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":8,\"y\":2}},\"origin\":{\"x\":11,\"y\":2},\"shotCell\":{\"x\":11,\"y\":-5},\"destination\":{\"x\":11,\"y\":-5},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":9,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":{\"name\":\"leather_boots\",\"cost\":3,\"gain\":2},\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":10,\"y\":-5}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":81.77944487783154,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"mp boost\",\"from\":{\"x\":11,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"leather_boots\",\"tpCost\":3,\"gain\":2}}"
+   ]
+  ],
+  "174": [
+   [
+    0,
+    1,
+    "[Boost] MP: leather_boots result 1; now 9 MP, 7 TP"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":11,\"y\":2},\"tp\":7,\"mp\":9,\"details\":{\"to\":{\"x\":11,\"y\":-5},\"mpCost\":9}}"
+   ]
+  ],
+  "175": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":11,\"y\":-5},\"tp\":7,\"mp\":0,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":10,\"y\":-5},\"tpCost\":6}}"
+   ]
+  ],
+  "177": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (10,-5) -> 1 SUCCESS, tp left 1"
+   ],
+   [
+    0,
+    1,
+    "[History] T7 TP 9/10 MP 9/9 dealt 0 taken 0 passive 0 | leather_boots:1:-; move:9:-; puny_bulb:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dès le potager, j'ai compris la loi du plus fort.\""
+   ]
+  ],
+  "178": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3622062/7000000 (51.7%)"
+   ]
+  ],
+  "180": [
+   [
+    0,
+    1,
+    "[Team] bulb #3: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #3: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [401>401 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 175.5 s 87.6 lethal 0.08]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6"
+   ]
+  ],
+  "182": [
+   [
+    0,
+    1,
+    "[Bulb] #3 ops: entry 226986, end 913151/7000000 (13.0 %), leader ended at 3622030"
+   ]
+  ],
+  "198": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 3 / flee 0, heal 5, shield 2), advance 5.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:80 (9 MP), ally#3:13 (3 MP), enemy#1:46 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 80/80 cells, danger max 388.3 min 229.4, safest (14,-2), 1 armed enemies, 243 pairs, 284 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3249, reachable 20593, threat 244757"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 399: predicted 297.0, actual 388.3, error +91.3 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 57.6 > 57.6 > 328.6 x0.71 (6 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/0 > 124/12.8 > 55/12.8"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 320579 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 828466 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2167550 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3396515 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 18997 work units, 26 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 44659, beam 3080523 (units are not ops), levels 1:1n/507579 (cand 153709, retreat 260212, support 1458, summon 364, rest 91836, LoS 73) 2:5n/1338153 (cand 813724, retreat 243575, support 11217, summon 2724, rest 266913, LoS 117) 3:5n/1226102 (cand 754203, retreat 247083, support 8245, summon 1999, rest 214572, LoS 134), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 71.0: [313>313 double_gun+double_gun dmg 42.9 heal 0.0 danger 229.45 s -67.2] [224>224 stalactite boost:protein dmg 120.8 heal 4.8 danger 229.45 s -61.2] [242>136 sword boost:motivation dmg 150.6 heal 6.0 danger 229.45 s -11.9] beyond 155.3 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 34.1: [417>417 sword boost:protein dmg 111.9 heal 4.5 danger 388.29999999999995 s -43.4] [311>311 stalactite boost:motivation dmg 120.8 heal 4.8 danger 229.45 s -63.9 keep #1 0.23:-112.9] [329>224 sword+sword dmg 213.0 heal 8.5 danger 229.45 s 82.5] beyond 55.4 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -26.2: [313>313 double_gun+double_gun dmg 42.9 heal 0.0 danger 229.45 s -67.2] [331>224 sword boost:motivation dmg 37.5 heal 1.5 danger 229.45 s -112.2] [242>136 sword+sword dmg 213.0 heal 8.5 danger 229.45 s 71.4] beyond 55.4 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -26.2: [417>417 sword boost:protein dmg 111.9 heal 4.5 danger 388.29999999999995 s -43.4] [311>311 stalactite boost:motivation dmg 120.8 heal 4.8 danger 229.45 s -63.9 keep #1 0.23:-112.9] [329>224 sword+spark dmg 106.5 heal 4.3 danger 229.45 s -68.2] beyond 55.4 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -26.2: [417>417 sword boost:protein dmg 111.9 heal 4.5 danger 388.29999999999995 s -43.4] [311>311 stalactite boost:motivation dmg 120.8 heal 4.8 danger 229.45 s -63.9 keep #1 0.23:-112.9] [329>224 sword dmg 106.5 heal 4.3 danger 229.45 s -68.2] beyond 55.4 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 17.6 > 17.6 > 16.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [417>417 sword boost:protein dmg 111.9 heal 4.5 danger 388.29999999999995 s -43.4] reason: chain total 34.1 < 71.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [313>313 double_gun+double_gun dmg 42.9 heal 0.0 danger 229.45 s -67.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 313: Glavio #1 leek 229.4; danger 229.4, exposed 229.4, loss 82.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3137884, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":9,\"y\":-2}},\"origin\":{\"x\":11,\"y\":-5},\"shotCell\":{\"x\":7,\"y\":-7},\"destination\":{\"x\":7,\"y\":-7},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":9,\"before\":6,\"after\":0},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":42.882,\"danger\":229.45,\"score\":71.00631875112714,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":11,\"y\":-5},\"tp\":10,\"mp\":9,\"details\":{\"to\":{\"x\":7,\"y\":-7},\"mpCost\":6}}"
+   ]
+  ],
+  "199": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":7,\"y\":-7},\"tp\":10,\"mp\":3,\"details\":{\"weapon\":\"double_gun\",\"tpCost\":1}}"
+   ]
+  ],
+  "200": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":7,\"y\":-7},\"tp\":9,\"mp\":3,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "203": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":7,\"y\":-7},\"tp\":5,\"mp\":3,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "206": [
+   [
+    0,
+    1,
+    "[History] T8 TP 9/10 MP 6/9 dealt 0 taken 0 passive 1 | move:6:-; equip:true:-; double_gun:1:0; double_gun:2:0"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mes racines ont appris à s'ancrer pour encaisser.\""
+   ]
+  ],
+  "207": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3435560/7000000 (49.1%)"
+   ]
+  ],
+  "209": [
+   [
+    0,
+    1,
+    "[Team] bulb #3: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #3: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [401>401 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 388.29999999999995 s 78.2 lethal 0.15]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6"
+   ]
+  ],
+  "211": [
+   [
+    0,
+    1,
+    "[Bulb] #3 ops: entry 184240, end 1004064/7000000 (14.3 %), leader ended at 3435529"
+   ]
+  ],
+  "230": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 4 / flee 0, heal 5, shield 3), advance 5.5, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 229.4 share 0.0 fraction 0.318"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:63 (7 MP), enemy#1:83 (8 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 63/63 cells, danger max 297.0 min 297.0, safest (7,-7), 1 armed enemies, 63 pairs, 63 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4110, reachable 22207, threat 257701"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 224: predicted 229.4, actual 297.0, error +67.6 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 55.3 > 315.8 > 55.3+v59.7 x0.68 (7 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/23 > 55/23 > 71.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 326329 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 792747 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1903014 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2853380 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 16754 work units, 32 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 34391, beam 2530036 (units are not ops), levels 1:1n/466110 (cand 195173, retreat 166159, support 2746, summon 665, rest 101367, LoS 60) 2:5n/1109284 (cand 766603, retreat 228893, support 10526, summon 2546, rest 100716, LoS 59) 3:5n/947590 (cand 586813, retreat 131435, support 7502, summon 137111, rest 84729, LoS 0), tables 6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 20.6: [331>331 stalactite boost:protein dmg 92.3 heal 3.7 danger 297 s -19.7] [331>331 sword boost:motivation dmg 126.6 heal 5.1 danger 297 s -61.1] [331>331 sword+sword dmg 227.5 heal 9.1 danger 297 s -34.4] beyond 59.2 next summon 31.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 19.0: [331>331 stalactite boost:protein dmg 92.3 heal 3.7 danger 297 s -19.7] [331>331 sword boost:motivation dmg 126.6 heal 5.1 danger 297 s -61.1] [331>331 sword summon:puny_bulb@330 bulb 92.0 (3.14 x 29.3: heal 7.8, boost 51.6, pebble 0.0, decoy 6.9) dmg 113.8 heal 4.6 danger 297 s -24.1] beyond 59.2 next summon 25.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -12.0: [331>331 stalactite boost:protein dmg 92.3 heal 3.7 danger 297 s -19.7] [331>331 sword boost:motivation dmg 126.6 heal 5.1 danger 297 s -61.1] [331>331 sword dmg 113.8 heal 4.6 danger 297 s -116.1] beyond 59.2 next summon 31.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -20.9: [331>331 double_gun+stalactite dmg 67.4 heal 1.8 danger 297 s -53.0] [331>331 sword boost:motivation dmg 87.7 heal 3.5 danger 297 s -112.5] [331>331 sword+sword dmg 227.5 heal 9.1 danger 297 s 22.1] beyond 59.2 next summon 31.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -31.6: [331>331 stalactite boost:protein dmg 92.3 heal 3.7 danger 297 s -19.7] [331>331 sword boost:motivation dmg 126.6 heal 5.1 danger 297 s -61.1] [349>349 double_gun summon:puny_bulb@330 bulb 94.1 (3.14 x 30.0: heal 7.8, boost 51.6, pebble 0.0, decoy 7.5) dmg 25.3 heal 0.2 danger 297 s -35.7] beyond 13.2 next summon 25.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.32: 20.3 > 18.6 > 15.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [331>331 stalactite boost:protein dmg 92.3 heal 3.7 danger 297 s -19.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 331: Glavio #1 leek 297.0; danger 297.0, exposed 297.0, loss 94.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2576830, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":7,\"y\":-6}},\"origin\":{\"x\":7,\"y\":-7},\"shotCell\":{\"x\":8,\"y\":-7},\"destination\":{\"x\":8,\"y\":-7},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":92.27536700000003,\"danger\":297,\"score\":20.646473492714403,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":7,\"y\":-7},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":8,\"y\":-7},\"mpCost\":1}}"
+   ]
+  ],
+  "231": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":8,\"y\":-7},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "233": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":8,\"y\":-7},\"tp\":7,\"mp\":6,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "236": [
+   [
+    0,
+    1,
+    "[History] T9 TP 9/10 MP 1/7 dealt 90 taken 0 passive 2 | move:1:-; protein:1:-; stalactite:1:90"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"On m'a arraché du sol, mais jamais du combat.\""
+   ]
+  ],
+  "237": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2884249/7000000 (41.2%)"
+   ]
+  ],
+  "257": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 5 / flee 0, heal 5, shield 3), advance 3.5, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio hit 324 with sword (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 324 HP (old poison 0); Glavio #1 announced 297.0 share 324.0 fraction 0.374"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:64 (7 MP), enemy#1:43 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 64/64 cells, danger max 297.0 min 175.5, safest (12,-5), 1 armed enemies, 80 pairs, 80 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4753, reachable 15924, threat 162408"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 9 at cell 331: predicted 297.0, actual 297.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 303.0 > 53.1+v57.3 > 53.1 x0.65 (8 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 55/31 > 69.8/8 > 125.5/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 218231 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 626481 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1442071 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3172456 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 18904 work units, 36 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 30775, beam 2957001 (units are not ops), levels 1:1n/407942 (cand 137761, retreat 219265, support 1722, summon 421, rest 48773, LoS 59) 2:5n/814552 (cand 474936, retreat 90868, support 6277, summon 151164, rest 91307, LoS 43) 3:5n/1727685 (cand 1147479, retreat 332983, support 14840, summon 87909, rest 144474, LoS 72), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 102.8: [331>437 sword boost:motivation dmg 108.9 heal 4.4 danger 175.5 s 53.3] [401>401 sword+sword dmg 201.4 heal 8.1 danger 297 s 30.6] [401>507 sword summon:puny_bulb@453 bulb 84.0 (3.14 x 26.8: heal 7.8, boost 51.6, pebble 0.0, decoy 4.3) dmg 36.6 heal 1.5 danger 175.5 s 10.3] next summon 27.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 100.4: [331>437 sword boost:motivation dmg 108.9 heal 4.4 danger 175.5 s 53.3] [401>401 sword+sword dmg 201.4 heal 8.1 danger 297 s 30.6] [507>507 stalactite summon:puny_bulb@453 bulb 85.5 (3.14 x 27.2: heal 7.8, boost 51.6, pebble 0.0, decoy 4.8) dmg 67.6 heal 2.7 danger 175.5 s 4.4] next summon 27.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 99.8: [331>437 sword boost:motivation dmg 108.9 heal 4.4 danger 175.5 s 53.3] [401>401 sword+sword dmg 201.4 heal 8.1 danger 297 s 30.6] [468>468 - summon:puny_bulb@417 bulb 85.5 (3.14 x 27.2: heal 7.8, boost 51.6, pebble 0.0, decoy 4.8) dmg 0.0 heal 0.0 danger 175.5 s 3.0] next summon 27.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 99.8: [331>437 sword boost:motivation dmg 108.9 heal 4.4 danger 175.5 s 53.3] [401>401 sword+sword dmg 201.4 heal 8.1 danger 297 s 30.6] [507>507 - boost:leather_boots summon:puny_bulb@453 bulb 85.5 (3.14 x 27.2: heal 7.8, boost 51.6, pebble 0.0, decoy 4.8) dmg 0.0 heal 0.0 danger 175.5 s 3.0] next summon 27.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 81.5: [331>437 sword boost:motivation dmg 108.9 heal 4.4 danger 175.5 s 53.3] [401>401 sword+sword dmg 201.4 heal 8.1 danger 297 s 30.6] [507>507 - boost:protein summon:puny_bulb@453 bulb 39.6 (3.14 x 12.6: heal 7.8, boost 0.0, pebble 0.0, decoy 4.8) dmg 0.0 heal 0.0 danger 175.5 s -42.8] next summon 27.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.37: 13.0 > 18.0 > 10.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [331>437 sword+spark dmg 108.9 heal 4.4 danger 175.5 s 53.3] reason: not kept in the beam (step score 53.3; chosen: step score 53.3, chain total 102.8)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [331>437 sword boost:motivation dmg 108.9 heal 4.4 danger 175.5 s 53.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 437: Glavio #1 leek 175.5; danger 175.5, exposed 161.2, loss 60.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2999947, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":7,\"y\":-7}},\"origin\":{\"x\":8,\"y\":-7},\"shotCell\":{\"x\":8,\"y\":-7},\"destination\":{\"x\":12,\"y\":-5},\"tp\":{\"available\":10,\"planned\":11,\"gainedFromBoost\":2,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":0,\"after\":6},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":1,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":108.8995985,\"danger\":175.5,\"score\":102.76436642168659,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":8,\"y\":-7},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "259": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":8,\"y\":-7},\"tp\":9,\"mp\":7,\"details\":{\"weapon\":\"sword\",\"tpCost\":1}}"
+   ]
+  ],
+  "260": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":8,\"y\":-7},\"tp\":8,\"mp\":7,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "264": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":8,\"y\":-7},\"tp\":2,\"mp\":7,\"details\":{\"to\":{\"x\":12,\"y\":-5},\"mpCost\":6}}"
+   ]
+  ],
+  "265": [
+   [
+    0,
+    1,
+    "[History] T10 TP 8/10 MP 6/7 dealt 159 taken 324 passive 0 | motivation:2:-; equip:true:-; sword:2:159; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je n'ai pas grandi pour finir dans une soupe.\""
+   ]
+  ],
+  "266": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Ma seule marmite, c'est l'arène.\""
+   ]
+  ],
+  "267": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3210748/7000000 (45.9%)"
+   ]
+  ],
+  "283": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 5 / flee 0, heal 5, shield 3), advance 3.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 158.0 share 0.0 fraction 0.340"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:47 (7 MP), enemy#1:37 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 47/47 cells, danger max 297.0 min 0.0, safest (11,1), 1 armed enemies, 106 pairs, 110 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3593, reachable 12747, threat 122223"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 10 at cell 401: predicted 297.0, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 303.0 > 53.1 > 53.1 x0.65 (9 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/8 > 124.7/12.5 > 124.7/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 171309 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 473966 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2038862 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 12345 work units, 39 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 28364, beam 1870459 (units are not ops), levels 1:1n/302349 (cand 90789, retreat 132153, support 1001, summon 24225, rest 54181, LoS 44) 2:5n/1563861 (cand 1023057, retreat 235484, support 15180, summon 144077, rest 146063, LoS 103), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 225.3: [419>524 sword+sword dmg 203.0 heal 8.1 danger 175.5 s 201.9] [577>577 stalactite summon:puny_bulb@523 bulb 66.1 (3.14 x 21.0: heal 7.8, boost 34.4, pebble 0.0, decoy 4.3) dmg 68.4 heal 2.7 danger 175.5 s -7.5] next summon 27.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 224.5: [419>524 sword+sword dmg 203.0 heal 8.1 danger 175.5 s 201.9] [576>576 - summon:puny_bulb@522 bulb 66.1 (3.14 x 21.0: heal 7.8, boost 34.4, pebble 0.0, decoy 4.3) dmg 0.0 heal 0.0 danger 175.5 s -8.9] next summon 27.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 224.5: [419>524 sword+sword dmg 203.0 heal 8.1 danger 175.5 s 201.9] [577>577 - boost:leather_boots summon:puny_bulb@523 bulb 66.1 (3.14 x 21.0: heal 7.8, boost 34.4, pebble 0.0, decoy 4.3) dmg 0.0 heal 0.0 danger 175.5 s -8.9] next summon 27.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 207.8: [419>524 sword+sword dmg 203.0 heal 8.1 danger 175.5 s 201.9] [577>577 - boost:protein summon:puny_bulb@523 bulb 38.3 (3.14 x 12.2: heal 7.8, boost 0.0, pebble 0.0, decoy 4.3) dmg 0.0 heal 0.0 danger 175.5 s -36.7] next summon 27.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 207.8: [419>524 sword+sword dmg 203.0 heal 8.1 danger 175.5 s 201.9] [577>577 - boost:protein+leather_boots summon:puny_bulb@523 bulb 38.3 (3.14 x 12.2: heal 7.8, boost 0.0, pebble 0.0, decoy 4.3) dmg 0.0 heal 0.0 danger 175.5 s -36.7] next summon 27.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.34: 9.5 > 10.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [419>524 sword summon:puny_bulb@472 bulb 56.8 (3.14 x 18.1: heal 7.8, boost 25.8, pebble 0.0, decoy 4.3) dmg 101.5 heal 4.1 danger 175.5 s 117.4], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [419>524 sword+sword dmg 203.0 heal 8.1 danger 175.5 s 201.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 524: Glavio #1 leek 175.5; danger 175.5, exposed 129.3, loss 44.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1909787, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":10,\"y\":-5}},\"origin\":{\"x\":12,\"y\":-5},\"shotCell\":{\"x\":11,\"y\":-5},\"destination\":{\"x\":14,\"y\":-2},\"tp\":{\"available\":13,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":1,\"after\":6},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":202.97316,\"danger\":175.5,\"score\":225.28922261275915,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":12,\"y\":-5},\"tp\":13,\"mp\":7,\"details\":{\"to\":{\"x\":11,\"y\":-5},\"mpCost\":1}}"
+   ]
+  ],
+  "284": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":11,\"y\":-5},\"tp\":13,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "288": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":11,\"y\":-5},\"tp\":7,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "292": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":11,\"y\":-5},\"tp\":1,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":-2},\"mpCost\":6}}"
+   ]
+  ],
+  "293": [
+   [
+    0,
+    1,
+    "[History] T11 TP 12/13 MP 7/7 dealt 192 taken 0 passive 0 | move:1:-; sword:1:98; sword:1:94; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai affûté mes feuilles comme des lames.\""
+   ]
+  ],
+  "294": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2075335/7000000 (29.6%)"
+   ]
+  ],
+  "309": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 5 / flee 0, heal 5, shield 4), advance 5.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 129.9 share 0.0 fraction 0.312"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:38 (7 MP), enemy#1:25 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 38/38 cells, danger max 297.0 min 264.6, safest (17,0), 1 armed enemies, 50 pairs, 50 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3738, reachable 10129, threat 99847"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 11 at cell 577: predicted 175.5, actual 297.0, error +121.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 56.7 > 56.7 > 56.7 x0.70 (10 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/16 > 69/16 > 69/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 215457 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 823337 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2197416 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3407040 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 18051 work units, 41 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 97369, beam 3195057 (units are not ops), levels 1:1n/607571 (cand 195987, retreat 259591, support 3028, summon 43353, rest 105612, LoS 51) 2:8n/1372953 (cand 744175, retreat 247627, support 16804, summon 228221, rest 136126, LoS 37) 3:5n/1204504 (cand 838261, retreat 141960, support 6414, summon 98053, rest 119816, LoS 15), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 233.0: [507>609 sword+sword dmg 173.3 heal 6.9 danger 264.6 s 145.0] [591>465 stalactite boost:leather_boots dmg 116.4 heal 4.7 danger 0 s 56.3] [465>465 - summon:puny_bulb@430 bulb 70.5 (3.14 x 22.4: heal 7.8, boost 51.6, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 70.5] next summon 26.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 225.1: [507>609 sword+sword dmg 173.3 heal 6.9 danger 264.6 s 145.0] [591>465 - boost:leather_boots summon:puny_bulb@430 bulb 52.4 (3.14 x 16.7: heal 7.8, boost 34.4, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 44.4] [591>591 stalactite boost:protein dmg 211.9 heal 8.5 danger 264.6 s -7.2] bulb now 48.1 (boost 30.3) beyond 31.3 next summon 27.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 214.7: [507>609 sword+sword dmg 173.3 heal 6.9 danger 264.6 s 145.0] [591>465 stalactite boost:leather_boots dmg 116.4 heal 4.7 danger 0 s 56.3] [465>465 - boost:protein summon:puny_bulb@430 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6] next summon 26.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 213.9: [507>609 sword+sword dmg 173.3 heal 6.9 danger 264.6 s 145.0] [591>483 stalactite boost:protein dmg 166.9 heal 6.7 danger 175.5 s 56.3] [465>465 - summon:puny_bulb@430 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6] next summon 26.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 213.9: [507>609 sword+sword dmg 173.3 heal 6.9 danger 264.6 s 145.0] [591>483 stalactite boost:protein dmg 166.9 heal 6.7 danger 175.5 s 56.3] [465>465 - boost:leather_boots summon:puny_bulb@430 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 22.6] next summon 26.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] retreat exit: chosen 609 danger 264.6 exit loss 54.7; retreat 612 danger 264.6 exit loss 82.5; 12 groups, 8 exits read, 157280 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.31: 12.0 > 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [612>612 stalactite summon:puny_bulb@558 bulb 63.8 (3.14 x 20.3: heal 7.8, boost 25.8, pebble 0.7, decoy 6.0) dmg 116.4 heal 4.7 danger 264.6 s 113.4], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [507>609 sword+sword dmg 173.3 heal 6.9 danger 264.6 s 145.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 609: Glavio #1 leek 264.6; danger 264.6, exposed 179.0, loss 55.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3305945, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":13,\"y\":-3}},\"origin\":{\"x\":14,\"y\":-2},\"shotCell\":{\"x\":14,\"y\":-3},\"destination\":{\"x\":14,\"y\":3},\"tp\":{\"available\":13,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":1,\"after\":6},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":173.32331999999997,\"danger\":264.6,\"score\":233.02292616680407,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":14,\"y\":-2},\"tp\":13,\"mp\":7,\"details\":{\"to\":{\"x\":14,\"y\":-3},\"mpCost\":1}}"
+   ]
+  ],
+  "310": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":14,\"y\":-3},\"tp\":13,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "314": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":14,\"y\":-3},\"tp\":7,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "318": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":14,\"y\":-3},\"tp\":1,\"mp\":6,\"details\":{\"to\":{\"x\":14,\"y\":3},\"mpCost\":6}}"
+   ]
+  ],
+  "319": [
+   [
+    0,
+    1,
+    "[History] T12 TP 12/13 MP 7/7 dealt 169 taken 0 passive 0 | move:1:-; sword:1:96; sword:1:73; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût blanc encaisse les coups sans broncher.\""
+   ]
+  ],
+  "320": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3444866/7000000 (49.2%)"
+   ]
+  ],
+  "336": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 3, approach 5 / flee 0, heal 5, shield 4), advance 5.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 123 HP (old poison 0); Glavio #1 announced 179.9 share 123.0 fraction 0.348"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (7 MP), enemy#1:30 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 297.0 min 117.0, safest (8,2), 1 armed enemies, 81 pairs, 84 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4419, reachable 12305, threat 126196"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 12 at cell 465: predicted 0.0, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 57.7 > 57.7 > 329.2 x0.71 (11 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/16 > 124/0 > 55/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 290902 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1245549 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2998005 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3506794 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 507 081 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3506997/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=3506997/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 21280 work units, 45 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 143603, beam 3219381 (units are not ops), levels 1:1n/954339 (cand 227836, retreat 578250, support 2492, summon 43278, rest 102483, LoS 50) 2:6n/1751322 (cand 1197406, retreat 205802, support 9810, summon 176717, rest 161587, LoS 204) 3:2n/505269 (cand 327648, retreat 74832, support 2455, summon 606, rest 99728, LoS 94), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 97.0: [537>482 stalactite boost:leather_boots dmg 61.4 heal 2.5 danger 0 s 79.0] [373>373 - summon:puny_bulb@338 bulb 63.6 (3.14 x 20.2: heal 7.8, boost 34.4, pebble 0.0, decoy 3.5) dmg 0.0 heal 0.0 danger 117 s -5.5] [390>282 spark+spark boost:protein dmg 1.3 heal 0.1 danger 0 s -12.0] bulb now 59.2 (boost 30.3) beyond 0.6 next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 96.3: [537>482 stalactite boost:leather_boots dmg 61.4 heal 2.5 danger 0 s 79.0] [373>373 - summon:puny_bulb@338 bulb 63.6 (3.14 x 20.2: heal 7.8, boost 34.4, pebble 0.0, decoy 3.5) dmg 0.0 heal 0.0 danger 117 s -5.5] [390>282 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -12.0] bulb now 59.2 (boost 30.3) next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 96.3: [537>482 stalactite boost:leather_boots dmg 61.4 heal 2.5 danger 0 s 79.0] [373>373 - summon:puny_bulb@338 bulb 63.6 (3.14 x 20.2: heal 7.8, boost 34.4, pebble 0.0, decoy 3.5) dmg 0.0 heal 0.0 danger 117 s -5.5] [282>282 - dmg 0.0 heal 0.0 danger 0 s -12.0] bulb now 59.2 (boost 30.3) next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 96.3: [537>482 stalactite boost:leather_boots dmg 61.4 heal 2.5 danger 0 s 79.0] [373>373 - summon:puny_bulb@338 bulb 63.6 (3.14 x 20.2: heal 7.8, boost 34.4, pebble 0.0, decoy 3.5) dmg 0.0 heal 0.0 danger 117 s -5.5] [282>282 - boost:protein dmg 0.0 heal 0.0 danger 0 s -12.0] bulb now 59.2 (boost 30.3) next summon 28.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 81.8: [537>467 - boost:leather_boots summon:puny_bulb@468 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4] [571>535 stalactite boost:protein dmg 156.9 heal 6.3 danger 198 s 28.7] [553>445 sword+spark dmg 152.0 heal 6.1 danger 198 s 11.4] bulb now 30.0 (boost 13.0) next summon 30.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] retreat exit: chosen 482 danger 0.0 exit loss 40.7; retreat 467 danger 0.0 exit loss 61.1; 6 groups, 14 exits read, 519926 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.35: 0.0 > 8.8 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [537>467 - boost:leather_boots summon:puny_bulb@468 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4], in beam 1/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [537>484 stalactite boost:protein dmg 111.9 heal 4.5 danger 117 s 96.4] reason: not kept in the beam (step score 96.4; chosen: step score 79.0, chain total 97.0)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [537>482 stalactite boost:leather_boots dmg 61.4 heal 2.5 danger 0 s 79.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 482: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3377673, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"mp boost\",\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":14,\"y\":1}},\"origin\":{\"x\":14,\"y\":3},\"shotCell\":{\"x\":10,\"y\":3},\"destination\":{\"x\":6,\"y\":4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":4,\"after\":5},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":{\"name\":\"leather_boots\",\"cost\":3,\"gain\":2},\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":61.37888599999997,\"danger\":0,\"score\":96.99524117727357,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"mp boost\",\"from\":{\"x\":14,\"y\":3},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"leather_boots\",\"tpCost\":3,\"gain\":2}}"
+   ]
+  ],
+  "338": [
+   [
+    0,
+    1,
+    "[Boost] MP: leather_boots result 1; now 9 MP, 7 TP"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":14,\"y\":3},\"tp\":7,\"mp\":9,\"details\":{\"to\":{\"x\":10,\"y\":3},\"mpCost\":4}}"
+   ]
+  ],
+  "339": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":10,\"y\":3},\"tp\":7,\"mp\":5,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "342": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":10,\"y\":3},\"tp\":1,\"mp\":5,\"details\":{\"to\":{\"x\":6,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "343": [
+   [
+    0,
+    1,
+    "[History] T13 TP 9/10 MP 9/9 dealt 57 taken 123 passive 0 | leather_boots:1:-; move:4:-; stalactite:1:57; move:5:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Chaque cicatrice sur mon vert est un trophée.\""
+   ]
+  ],
+  "344": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3550099/7000000 (50.7%)"
+   ]
+  ],
+  "363": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 5 / flee 0, heal 5, shield 3), advance 6.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:131 (9 MP), enemy#1:81 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 131/131 cells, danger max 403.7 min 0.0, safest (-1,4), 1 armed enemies, 190 pairs, 190 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3405, reachable 32036, threat 434581"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 13 at cell 373: predicted 117.0, actual 238.5, error +121.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 58.6 > 334.5+v63.2 > 58.6 x0.72 (12 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/0 > 55/12.5 > 69.8/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 515660 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1168779 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2299975 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3280489 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 280 775 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3280691/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3280691/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 16434 work units, 47 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 41265, beam 2768841 (units are not ops), levels 1:1n/652811 (cand 285015, retreat 259133, support 1460, summon 28977, rest 78226, LoS 70) 2:5n/1130212 (cand 682379, retreat 150272, support 7972, summon 131623, rest 157966, LoS 60) 3:3n/977542 (cand 654513, retreat 175748, support 6324, summon 32822, rest 108135, LoS 100), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 71.5: [428>356 double_gun+double_gun dmg 42.9 heal 0.0 danger 0 s 53.7] [408>354 double_gun summon:puny_bulb@303 bulb 75.1 (3.14 x 23.9: heal 7.8, boost 34.4, pebble 0.0, decoy 7.2) dmg 30.0 heal 0.3 danger 238.54999999999998 s -37.8] [371>281 stalactite boost:protein dmg 175.9 heal 7.0 danger 238.54999999999998 s -38.1] bulb now 70.8 (boost 30.3) beyond 27.4 next summon 30.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 53.9: [428>356 double_gun+double_gun dmg 42.9 heal 0.0 danger 0 s 53.7] [408>354 double_gun summon:puny_bulb@303 bulb 75.1 (3.14 x 23.9: heal 7.8, boost 34.4, pebble 0.0, decoy 7.2) dmg 30.0 heal 0.3 danger 238.54999999999998 s -37.8] [371>281 double_gun+stalactite dmg 145.6 heal 5.0 danger 238.54999999999998 s -78.6] bulb now 114.1 (boost 71.7) next summon 30.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 48.8: [428>356 double_gun+double_gun dmg 42.9 heal 0.0 danger 0 s 53.7] [408>354 double_gun summon:puny_bulb@303 bulb 75.1 (3.14 x 23.9: heal 7.8, boost 34.4, pebble 0.0, decoy 7.2) dmg 30.0 heal 0.3 danger 238.54999999999998 s -37.8] [371>281 double_gun boost:motivation+protein dmg 32.5 heal 0.4 danger 238.54999999999998 s -124.3] bulb now 70.8 (boost 30.3) beyond 39.1 next summon 30.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 36.8: [428>356 double_gun+double_gun dmg 42.9 heal 0.0 danger 0 s 53.7] [408>354 double_gun summon:puny_bulb@303 bulb 75.1 (3.14 x 23.9: heal 7.8, boost 34.4, pebble 0.0, decoy 7.2) dmg 30.0 heal 0.3 danger 238.54999999999998 s -37.8] [371>281 stalactite boost:motivation dmg 123.3 heal 4.9 danger 238.54999999999998 s -107.6] bulb now 104.9 (boost 62.8) next summon 30.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 9.6: [428>356 double_gun+double_gun dmg 42.9 heal 0.0 danger 0 s 53.7] [408>354 double_gun summon:puny_bulb@303 bulb 75.1 (3.14 x 23.9: heal 7.8, boost 34.4, pebble 0.0, decoy 7.2) dmg 30.0 heal 0.3 danger 238.54999999999998 s -37.8] [246>246 spark+spark boost:protein dmg 0.1 heal 0.0 danger 238.54999999999998 s -124.5] bulb now 70.8 (boost 30.3) beyond 0.0 next summon 30.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.35: 0.0 > 17.8 > 17.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [428>356 - summon:puny_bulb@339 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 41.4], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [501>501 sword boost:protein dmg 111.9 heal 4.5 danger 403.7 s -45.9] reason: not kept in the beam (step score -45.9; chosen: step score 53.7, chain total 71.5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [428>356 double_gun+double_gun dmg 42.9 heal 0.0 danger 0 s 53.7]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 356: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2825681, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":9,\"y\":3}},\"origin\":{\"x\":6,\"y\":4},\"shotCell\":{\"x\":3,\"y\":4},\"destination\":{\"x\":-1,\"y\":4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":9,\"before\":3,\"after\":6},\"weapon\":{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"double_gun\",\"cost\":4,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":42.882,\"danger\":0,\"score\":71.50053335449763,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":6,\"y\":4},\"tp\":10,\"mp\":9,\"details\":{\"to\":{\"x\":3,\"y\":4},\"mpCost\":3}}"
+   ]
+  ],
+  "364": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":3,\"y\":4},\"tp\":10,\"mp\":6,\"details\":{\"weapon\":\"double_gun\",\"tpCost\":1}}"
+   ]
+  ],
+  "365": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":4},\"tp\":9,\"mp\":6,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "368": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":3,\"y\":4},\"tp\":5,\"mp\":6,\"details\":{\"weapon\":\"double_gun\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "371": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":3,\"y\":4},\"tp\":1,\"mp\":6,\"details\":{\"to\":{\"x\":-1,\"y\":4},\"mpCost\":6}}"
+   ]
+  ],
+  "372": [
+   [
+    0,
+    1,
+    "[History] T14 TP 9/10 MP 9/9 dealt 0 taken 0 passive 0 | move:3:-; equip:true:-; double_gun:1:0; double_gun:1:0; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai déjà croqué plus d'un bulbe prétentieux.\""
+   ]
+  ],
+  "373": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3329449/7000000 (47.6%)"
+   ]
+  ],
+  "391": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 5 / flee 0, heal 5, shield 4), advance 7.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:83 (7 MP), enemy#1:50 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 83/83 cells, danger max 297.0 min 0.0, safest (-7,4), 1 armed enemies, 315 pairs, 331 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3230, reachable 19038, threat 234960"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 14 at cell 354: predicted 238.5, actual 264.6, error +26.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 336.4+v63.6 > 59.0 > 59.0 x0.73 (13 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 55/15 > 71.6/15 > 128.8/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 293976 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 997855 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2193331 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 11735 work units, 51 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 32372, beam 1903096 (units are not ops), levels 1:1n/703571 (cand 160104, retreat 389690, support 2255, summon 51898, rest 99624, LoS 51) 2:5n/1194492 (cand 792462, retreat 177312, support 6623, summon 46177, rest 171918, LoS 58), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 60.7: [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4] [230>193 spark+spark boost:protein dmg 0.0 heal 0.0 danger 0 s -8.0] bulb now 35.4 (boost 18.2) beyond 0.0 next summon 30.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 60.7: [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4] [230>193 spark boost:motivation+protein dmg 0.0 heal 0.0 danger 0 s -8.0] bulb now 35.4 (boost 18.2) beyond 0.0 next summon 30.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 60.6: [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4] [193>193 - dmg 0.0 heal 0.0 danger 0 s -8.0] bulb now 35.4 (boost 18.2) next summon 30.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 60.6: [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4] [193>193 - boost:protein dmg 0.0 heal 0.0 danger 0 s -8.0] bulb now 35.4 (boost 18.2) next summon 30.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 60.6: [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4] [193>193 - boost:motivation dmg 0.0 heal 0.0 danger 0 s -8.0] bulb now 35.4 (boost 18.2) next summon 30.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.35: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4], in beam 5/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [445>445 sword boost:protein dmg 145.5 heal 5.8 danger 297 s 49.6] reason: not kept in the beam (step score 49.6; chosen: step score 43.4, chain total 60.7)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [248>248 spark summon:puny_bulb@230 bulb 43.4 (3.14 x 13.8: heal 7.8, boost 25.8, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 43.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 248: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 1946515, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":3,\"y\":4}},\"origin\":{\"x\":-1,\"y\":4},\"shotCell\":{\"x\":-7,\"y\":4},\"destination\":{\"x\":-7,\"y\":4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":6,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":-8,\"y\":4}},\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":0.013416349924585175,\"danger\":0,\"score\":60.65466874182885,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":4},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-7,\"y\":4},\"mpCost\":6}}"
+   ]
+  ],
+  "392": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-7,\"y\":4},\"tp\":10,\"mp\":1,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "394": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-7,\"y\":4},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":-8,\"y\":4},\"tpCost\":6}}"
+   ]
+  ],
+  "396": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (-8,4) -> 1 SUCCESS, tp left 1"
+   ],
+   [
+    0,
+    1,
+    "[History] T15 TP 9/10 MP 6/7 dealt 0 taken 0 passive 1 | move:6:-; spark:1:0; puny_bulb:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les faibles finissent en rondelles ; moi je reste entier.\""
+   ]
+  ],
+  "397": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2230942/7000000 (31.9%)"
+   ]
+  ],
+  "399": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [230>230 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 0 s 97.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6"
+   ]
+  ],
+  "401": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 149858, end 990729/7000000 (14.2 %), leader ended at 2230911"
+   ]
+  ],
+  "419": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 5 / flee 0, heal 5, shield 4), advance 5.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:89 (7 MP), ally#4:21 (3 MP), enemy#1:41 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 89/89 cells, danger max 297.0 min 0.0, safest (-10,5), 1 armed enemies, 135 pairs, 148 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2981, reachable 22204, threat 184296"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 15 at cell 193: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 341.4 > 59.8 > 59.8 x0.74 (14 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/15 > 126.2/0 > 126.2/12.9"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 267211 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1101499 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2295046 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3417383 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 417 670 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3417586/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3417586/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 20132 work units, 57 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 49304, beam 3153724 (units are not ops), levels 1:1n/833980 (cand 342569, retreat 331915, support 2926, summon 729, rest 155841, LoS 42) 2:5n/1192563 (cand 744027, retreat 193273, support 7674, summon 1880, rest 245709, LoS 118) 3:3n/1119657 (cand 784900, retreat 201903, support 6285, summon 1515, rest 125054, LoS 89), tables 6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -177.7: [268>250 stalactite boost:protein dmg 169.7 heal 6.8 danger 264.6 s 85.9] [268>160 sword boost:motivation dmg 109.6 heal 4.4 danger 264.6 s -124.7] [178>71 sword+sword dmg 70.5 heal 2.8 danger 264.6 s -579.0 lethal 0.45] beyond 18.3 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -195.9: [268>250 double_gun+stalactite dmg 140.7 heal 4.8 danger 264.6 s 47.2] [268>160 sword boost:motivation dmg 59.1 heal 2.4 danger 264.6 s -125.7] [178>71 sword boost:protein+leather_boots dmg 79.3 heal 3.2 danger 264.6 s -640.7 lethal 0.49] beyond 64.1 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -200.4: [268>250 stalactite boost:protein dmg 169.7 heal 6.8 danger 264.6 s 85.9] [268>160 sword boost:motivation dmg 109.6 heal 4.4 danger 264.6 s -124.7] [178>71 sword dmg 35.3 heal 1.4 danger 264.6 s -635.7 lethal 0.48] beyond 18.3 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -218.7: [268>250 stalactite boost:protein dmg 169.7 heal 6.8 danger 264.6 s 85.9] [268>160 sword boost:motivation dmg 109.6 heal 4.4 danger 264.6 s -124.7] [178>71 sword boost:leather_boots dmg 35.3 heal 1.4 danger 264.6 s -635.7 lethal 0.48] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -221.1: [268>250 double_gun+stalactite dmg 140.7 heal 4.8 danger 264.6 s 47.2] [268>160 sword boost:motivation dmg 59.1 heal 2.4 danger 264.6 s -125.7] [178>71 sword+sword dmg 70.5 heal 2.8 danger 264.6 s -589.1 lethal 0.46] beyond 18.3 next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.35: 19.8 > 18.2 > 14.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [268>250 stalactite boost:protein dmg 169.7 heal 6.8 danger 264.6 s 85.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 250: Glavio #1 leek 264.6; danger 264.6, exposed 264.6, loss 92.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3216810, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-1,\"y\":5}},\"origin\":{\"x\":-7,\"y\":4},\"shotCell\":{\"x\":-4,\"y\":2},\"destination\":{\"x\":-5,\"y\":2},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":5,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":169.74553499999996,\"danger\":264.6,\"score\":-177.72601126040635,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":4},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-4,\"y\":2},\"mpCost\":5}}"
+   ]
+  ],
+  "420": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-4,\"y\":2},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "422": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":2},\"tp\":7,\"mp\":2,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "425": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-4,\"y\":2},\"tp\":1,\"mp\":2,\"details\":{\"to\":{\"x\":-5,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "426": [
+   [
+    0,
+    1,
+    "[History] T16 TP 9/10 MP 6/7 dealt 161 taken 0 passive 2 | move:5:-; protein:1:-; stalactite:1:161; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Rien ne vaut le croquant d'un adversaire vaincu.\""
+   ]
+  ],
+  "427": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3459293/7000000 (49.4%)"
+   ]
+  ],
+  "429": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [230>230 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 264.6 s 83.4 lethal 0.11]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6"
+   ]
+  ],
+  "431": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 190253, end 1148878/7000000 (16.4 %), leader ended at 3459261"
+   ]
+  ],
+  "445": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 5 / flee 0, heal 5, shield 3), advance 4.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio hit 144 with sword (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 144 HP (old poison 0); Glavio #1 announced 264.6 share 144.0 fraction 0.369"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:96 (7 MP), ally#4:24 (3 MP), enemy#1:53 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 96/96 cells, danger max 297.0 min 175.5, safest (-10,2), 1 armed enemies, 118 pairs, 121 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4623, reachable 24334, threat 257558"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 16 at cell 160: predicted 264.6, actual 175.5, error -89.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 61.1 > 61.1 > 61.1 x0.75 (15 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/0 > 69/12.5 > 69/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 340018 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 955941 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2678974 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3283966 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 284 253 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3284169/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 1) ops=3284169/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 21050 work units, 58 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 46020, beam 2945805 (units are not ops), levels 1:1n/615615 (cand 178425, retreat 359127, support 1721, summon 424, rest 75918, LoS 86) 2:5n/1721995 (cand 1199470, retreat 307607, support 11535, summon 2791, rest 200592, LoS 91) 3:1n/601907 (cand 351977, retreat 138448, support 3123, summon 51724, rest 56635, LoS 13), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 227.3: [268>160 sword boost:motivation dmg 164.6 heal 6.6 danger 175.5 s 128.0] [196>196 sword+sword dmg 186.2 heal 7.4 danger 297 s 25.5] beyond 48.4 next summon 9.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 133.7: [268>160 sword+spark dmg 164.9 heal 6.6 danger 175.5 s 128.3] [90>90 double_gun boost:motivation+leather_boots dmg 22.5 heal 0.0 danger 175.5 s -89.3] beyond 23.4 next summon 9.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 133.4: [268>160 sword dmg 164.6 heal 6.6 danger 175.5 s 128.0] [90>90 double_gun boost:motivation+leather_boots dmg 22.5 heal 0.0 danger 175.5 s -89.3] beyond 23.4 next summon 9.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 121.7: [268>160 sword boost:motivation dmg 164.6 heal 6.6 danger 175.5 s 128.0] [90>90 double_gun+double_gun boost:leather_boots dmg 45.0 heal 0.1 danger 175.5 s -89.3] beyond 11.7 next summon 9.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 121.4: [268>160 sword+spark dmg 164.9 heal 6.6 danger 175.5 s 128.3] [196>89 sword boost:leather_boots dmg 93.1 heal 3.7 danger 175.5 s -54.5] next summon 9.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.37: 12.8 > 17.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [268>160 sword+spark dmg 164.9 heal 6.6 danger 175.5 s 128.3] reason: chain total 133.7 < 227.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [268>160 sword boost:motivation dmg 164.6 heal 6.6 danger 175.5 s 128.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 160: Glavio #1 leek 175.5; danger 175.5, exposed 161.2, loss 59.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3002007, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-4,\"y\":3}},\"origin\":{\"x\":-5,\"y\":2},\"shotCell\":{\"x\":-4,\"y\":2},\"destination\":{\"x\":-10,\"y\":2},\"tp\":{\"available\":10,\"planned\":11,\"gainedFromBoost\":2,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":1,\"after\":6},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":1,\"shots\":1},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":1,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":164.6048,\"danger\":175.5,\"score\":227.34966744634,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-5,\"y\":2},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-4,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "446": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-4,\"y\":2},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "448": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-4,\"y\":2},\"tp\":8,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"tpCost\":1}}"
+   ]
+  ],
+  "449": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":2},\"tp\":7,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "453": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-4,\"y\":2},\"tp\":1,\"mp\":6,\"details\":{\"to\":{\"x\":-10,\"y\":2},\"mpCost\":6}}"
+   ]
+  ],
+  "454": [
+   [
+    0,
+    1,
+    "[History] T17 TP 9/10 MP 7/7 dealt 172 taken 144 passive 0 | move:1:-; motivation:1:-; equip:true:-; sword:1:172; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'absorbe la sève de ceux qui tombent devant moi.\""
+   ]
+  ],
+  "455": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3323382/7000000 (47.5%)"
+   ]
+  ],
+  "457": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [194>194 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 175.5 s 84.3 lethal 0.08]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6"
+   ]
+  ],
+  "460": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 183154, end 1062165/7000000 (15.2 %), leader ended at 3323351"
+   ]
+  ],
+  "476": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 5 / flee 0, heal 5, shield 3), advance 5.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 161.5 share 0.0 fraction 0.345"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:82 (7 MP), ally#4:20 (3 MP), enemy#1:53 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 82/82 cells, danger max 405.9 min 239.8, safest (-14,3), 1 armed enemies, 170 pairs, 208 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4061, reachable 21810, threat 261127"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 17 at cell 196: predicted 297.0, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 61.8 > 61.8 > 352.4 x0.76 (16 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/14 > 124/14 > 55/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 496965 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1136847 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2537686 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 12887 work units, 60 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 201306, beam 2043606 (units are not ops), levels 1:1n/639574 (cand 241877, retreat 300074, support 1750, summon 422, rest 95451, LoS 105) 2:5n/1399803 (cand 810533, retreat 251534, support 12143, summon 173993, rest 151600, LoS 67), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 23.5: [178>105 sword+sword dmg 70.7 heal 2.8 danger 239.85 s -0.5] [18>18 stalactite boost:protein dmg 117.6 heal 4.7 danger 239.85 s -46.4] beyond 26.9 next summon 8.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 23.5: [178>105 sword+sword dmg 70.7 heal 2.8 danger 239.85 s -0.5] [18>18 stalactite boost:protein+leather_boots dmg 117.6 heal 4.7 danger 239.85 s -46.4] beyond 26.9 next summon 8.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -18.2: [178>105 sword+sword dmg 70.7 heal 2.8 danger 239.85 s -0.5] [123>18 sword summon:puny_bulb@70 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 35.4 heal 1.4 danger 239.85 s -68.4] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -23.9: [178>105 sword+sword dmg 70.7 heal 2.8 danger 239.85 s -0.5] [18>18 stalactite summon:puny_bulb@70 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 65.8 heal 2.6 danger 239.85 s -77.9] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -24.7: [178>105 sword+sword dmg 70.7 heal 2.8 danger 239.85 s -0.5] [19>19 - summon:puny_bulb@70 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 239.85 s -79.2] next summon 7.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.34: 13.5 > 14.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [178>105 sword+sword dmg 70.7 heal 2.8 danger 239.85 s -0.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 105: Glavio #1 leek 239.8; danger 239.8, exposed 181.5, loss 62.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2255522, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-8,\"y\":2}},\"origin\":{\"x\":-10,\"y\":2},\"shotCell\":{\"x\":-9,\"y\":2},\"destination\":{\"x\":-14,\"y\":3},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":1,\"after\":6},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":70.73577999999995,\"danger\":239.85,\"score\":23.547529325590155,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":2},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":-9,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "477": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-9,\"y\":2},\"tp\":12,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "481": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-9,\"y\":2},\"tp\":6,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "485": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-9,\"y\":2},\"tp\":0,\"mp\":6,\"details\":{\"to\":{\"x\":-14,\"y\":3},\"mpCost\":6}}"
+   ]
+  ],
+  "486": [
+   [
+    0,
+    1,
+    "[History] T18 TP 12/12 MP 7/7 dealt 68 taken 0 passive 0 | move:1:-; sword:1:38; sword:1:30; move:6:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2577579/7000000 (36.8%)"
+   ]
+  ],
+  "488": [
+   [
+    0,
+    1,
+    "[Team] bulb #4: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #4: heal:bandage #0 value 65.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [212>212 - ally heal:bandage>#0 32.6 dmg 0.0 heal 0.0 danger 405.9 s 72.2 lethal 0.16]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 32.6"
+   ]
+  ],
+  "491": [
+   [
+    0,
+    1,
+    "[Bulb] #4 ops: entry 176197, end 827865/7000000 (11.8 %), leader ended at 2577548"
+   ]
+  ],
+  "510": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 5 / flee 0, heal 5, shield 3), advance 5.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 182.3 share 0.0 fraction 0.323"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:36 (7 MP), enemy#1:65 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 36/36 cells, danger max 297.0 min 297.0, safest (-14,3), 1 armed enemies, 36 pairs, 36 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4162, reachable 15714, threat 129855"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 18 at cell 18: predicted 239.8, actual 297.0, error +57.2 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 62.4 > 356.1 > 62.4+v67.3 x0.77 (17 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/22 > 55/8 > 69.8/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 263563 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 890624 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2016670 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2849969 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 16218 work units, 64 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 106818, beam 2589949 (units are not ops), levels 1:1n/626753 (cand 193182, retreat 279122, support 3005, summon 48514, rest 102930, LoS 51) 2:5n/1125011 (cand 701913, retreat 181574, support 9724, summon 96013, rest 135787, LoS 59) 3:5n/830170 (cand 508340, retreat 124865, support 5727, summon 56823, rest 134415, LoS 86), tables 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -321.6: [123>123 sword summon:puny_bulb@105 bulb 63.3 (3.14 x 20.2: heal 7.8, boost 25.8, pebble 0.0, decoy 6.3) dmg 20.5 heal 0.8 danger 297 s -18.8] [106>22 stalactite boost:leather_boots dmg 148.0 heal 5.9 danger 264.6 s 50.9 keep #1 0.23:-117.8] [123>123 sword boost:protein dmg 136.5 heal 5.5 danger 297 s -951.9 lethal 0.71] bulb now 81.5 (boost 43.2) beyond 23.0 next summon 29.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -328.1: [123>22 sword boost:protein+leather_boots dmg 60.0 heal 2.4 danger 264.6 s -18.2] [144>144 spark+stalactite dmg 204.7 heal 8.2 danger 297 s 59.9] [144>144 - summon:puny_bulb@143 bulb 90.4 (3.14 x 28.8: heal 7.8, boost 51.6, pebble 0.0, decoy 6.3) dmg 0.0 heal 0.0 danger 297 s -929.5 lethal 0.74] next summon 25.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -335.0: [123>123 sword summon:puny_bulb@105 bulb 63.3 (3.14 x 20.2: heal 7.8, boost 25.8, pebble 0.0, decoy 6.3) dmg 20.5 heal 0.8 danger 297 s -18.8] [123>123 sword boost:protein dmg 162.0 heal 6.5 danger 297 s 66.6 keep #1 0.23:-117.8] [106>22 stalactite boost:leather_boots dmg 175.9 heal 7.0 danger 264.6 s -867.3 lethal 0.69] bulb now 49.9 (boost 13.0) next summon 29.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -336.6: [123>123 sword summon:puny_bulb@105 bulb 63.3 (3.14 x 20.2: heal 7.8, boost 25.8, pebble 0.0, decoy 6.3) dmg 20.5 heal 0.8 danger 297 s -18.8] [123>123 sword boost:protein dmg 162.0 heal 6.5 danger 297 s 66.6 keep #1 0.23:-117.8] [123>22 sword boost:leather_boots dmg 136.5 heal 5.5 danger 264.6 s -871.0 lethal 0.67] bulb now 49.9 (boost 13.0) next summon 29.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -337.1: [123>22 sword boost:protein+leather_boots dmg 60.0 heal 2.4 danger 264.6 s -18.2] [144>144 spark+stalactite dmg 204.7 heal 8.2 danger 297 s 59.9] [144>144 sword dmg 92.3 heal 3.7 danger 297 s -966.5 lethal 0.71] next summon 31.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.32: 15.7 > 16.9 > 16.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [105>105 stalactite summon:puny_bulb@123 bulb 65.5 (3.14 x 20.8: heal 7.8, boost 25.8, pebble 0.0, decoy 7.0) dmg 48.1 heal 1.9 danger 297 s 8.0], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [106>22 stalactite boost:protein+leather_boots dmg 95.1 heal 3.8 danger 264.6 s 17.7] reason: not kept in the beam (step score 17.7; chosen: step score -18.8, chain total -321.6)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [123>123 sword summon:puny_bulb@105 bulb 63.3 (3.14 x 20.2: heal 7.8, boost 25.8, pebble 0.0, decoy 6.3) dmg 20.5 heal 0.8 danger 297 s -18.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 123: Glavio #1 leek 297.0; danger 297.0, exposed 225.2, loss 72.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2711938, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":-12,\"y\":3}},\"origin\":{\"x\":-14,\"y\":3},\"shotCell\":{\"x\":-13,\"y\":3},\"destination\":{\"x\":-13,\"y\":3},\"tp\":{\"available\":12,\"planned\":12,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":1,\"after\":0},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"puny_bulb\",\"cost\":6,\"cell\":{\"x\":-14,\"y\":3}},\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":20.542969999999993,\"danger\":297,\"score\":-321.62121133407663,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-14,\"y\":3},\"tp\":12,\"mp\":7,\"details\":{\"to\":{\"x\":-13,\"y\":3},\"mpCost\":1}}"
+   ]
+  ],
+  "511": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-13,\"y\":3},\"tp\":12,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "515": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-13,\"y\":3},\"tp\":6,\"mp\":6,\"details\":{\"chip\":\"puny_bulb\",\"cell\":{\"x\":-14,\"y\":3},\"tpCost\":6}}"
+   ]
+  ],
+  "517": [
+   [
+    0,
+    1,
+    "[Tactical] summon: puny_bulb on (-14,3) -> 2 CRITICAL, tp left 0"
+   ],
+   [
+    0,
+    1,
+    "[History] T19 TP 12/12 MP 1/7 dealt 13 taken 0 passive 0 | move:1:-; sword:1:13; puny_bulb:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2883763/7000000 (41.2%)"
+   ]
+  ],
+  "519": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: boost:protein #0 value 70.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [105>105 - ally boost:protein>#0 46.6 x0.76 dmg 0.0 heal 0.0 danger 297 s 86.4 lethal 0.11]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 34.0 T+2 heal:bandage>#0 34.0"
+   ]
+  ],
+  "521": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 172966, end 878605/7000000 (12.6 %), leader ended at 2883731"
+   ]
+  ],
+  "539": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 3, approach 4 / flee 0, heal 5, shield 2), advance 2.5, kept 0/3 0.19"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio hit 239 with sword (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 239 HP (old poison 0); Glavio #1 announced 225.7 share 239.0 fraction 0.358"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.76 (4/4), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:43 (7 MP), ally#5:8 (3 MP), enemy#1:28 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 43/43 cells, danger max 297.0 min 264.6, safest (-16,0), 1 armed enemies, 54 pairs, 57 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4880, reachable 12307, threat 118742"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 19 at cell 22: predicted 264.6, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 355.5 > 62.3+v67.2 > 62.3 x0.77 (18 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 55/24 > 69.8/28.5 > 125.5/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 269933 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 679197 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1717175 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2634727 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 12316 work units, 67 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 125535, beam 2367931 (units are not ops), levels 1:1n/408956 (cand 136762, retreat 175338, support 1768, summon 425, rest 94663, LoS 57) 2:7n/1036929 (cand 697344, retreat 123075, support 8163, summon 2001, rest 206346, LoS 65) 3:5n/914234 (cand 607663, retreat 91284, support 5889, summon 1453, rest 207945, LoS 75), tables 3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 216.1: [106>40 stalactite boost:leather_boots dmg 163.0 heal 6.5 danger 0 s 215.2] [132>132 - dmg 0.0 heal 0.0 danger 0 s -8.0] [151>151 - dmg 0.0 heal 0.0 danger 0 s -6.0] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 216.1: [106>40 stalactite boost:leather_boots dmg 163.0 heal 6.5 danger 0 s 215.2] [132>132 - dmg 0.0 heal 0.0 danger 0 s -8.0] [151>151 - boost:protein dmg 0.0 heal 0.0 danger 0 s -6.0] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 169.9: [123>40 sword boost:leather_boots dmg 128.1 heal 5.1 danger 0 s 169.1] [132>132 - dmg 0.0 heal 0.0 danger 0 s -8.0] [151>151 - dmg 0.0 heal 0.0 danger 0 s -6.0] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 169.9: [123>40 sword boost:leather_boots dmg 128.1 heal 5.1 danger 0 s 169.1] [132>132 - dmg 0.0 heal 0.0 danger 0 s -8.0] [151>151 - boost:protein dmg 0.0 heal 0.0 danger 0 s -6.0] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1.3: [40>40 spark+spark boost:leather_boots dmg 0.3 heal 0.0 danger 0 s 0.4] [132>132 - dmg 0.0 heal 0.0 danger 0 s -8.0] [151>151 - dmg 0.0 heal 0.0 danger 0 s -6.0] next summon 8.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [18>18 spark+stalactite dmg 163.2 heal 6.5 danger 264.6 s -338.9 lethal 0.41] reason: lethal, death chance 0.41 (danger 264.6 >= limit 209.5); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [106>40 stalactite boost:leather_boots dmg 163.0 heal 6.5 danger 0 s 215.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 40: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2503636, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"mp boost\",\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-12,\"y\":3}},\"origin\":{\"x\":-13,\"y\":3},\"shotCell\":{\"x\":-13,\"y\":2},\"destination\":{\"x\":-11,\"y\":-4},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":1,\"after\":8},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":{\"name\":\"leather_boots\",\"cost\":3,\"gain\":2},\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":163.0408802,\"danger\":0,\"score\":216.0837521686848,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"mp boost\",\"from\":{\"x\":-13,\"y\":3},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"leather_boots\",\"tpCost\":3,\"gain\":2}}"
+   ]
+  ],
+  "541": [
+   [
+    0,
+    1,
+    "[Boost] MP: leather_boots result 1; now 9 MP, 7 TP"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-13,\"y\":3},\"tp\":7,\"mp\":9,\"details\":{\"to\":{\"x\":-13,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "542": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-13,\"y\":2},\"tp\":7,\"mp\":8,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "545": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-13,\"y\":2},\"tp\":1,\"mp\":8,\"details\":{\"to\":{\"x\":-11,\"y\":-4},\"mpCost\":8}}"
+   ]
+  ],
+  "546": [
+   [
+    0,
+    1,
+    "[History] T20 TP 9/10 MP 9/9 dealt 158 taken 239 passive 0 | leather_boots:1:-; move:1:-; stalactite:1:158; move:8:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Un poireau qui hésite finit au menu du vainqueur.\""
+   ]
+  ],
+  "547": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2675398/7000000 (38.2%)"
+   ]
+  ],
+  "549": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: heal:bandage #0 value 68.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [54>54 - support:helmet dmg 0.0 heal 0.0 danger 297 s -9.5 lethal 0.10]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 heal:bandage>#0 34.0 T+2 heal:bandage>#0 34.0"
+   ]
+  ],
+  "552": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 161352, end 1071410/7000000 (15.3 %), leader ended at 2675367"
+   ]
+  ],
+  "567": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 3, approach 3 / flee 0, heal 5, shield 2), advance 0.0, kept 0/3 0.19"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.79 (5/5), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:88 (9 MP), ally#5:22 (3 MP), enemy#1:35 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 88/88 cells, danger max 297.0 min 0.0, safest (-7,-6), 1 armed enemies, 174 pairs, 177 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2955, reachable 21672, threat 182550"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 20 at cell 132: predicted 0.0, actual 0.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 351.0 > 61.5 > 61.5 x0.76 (19 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/16 > 124.7/0 > 124.7/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 261485 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 606974 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1559968 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2376670 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 13572 work units, 68 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 45567, beam 2118235 (units are not ops), levels 1:1n/345181 (cand 163390, retreat 119748, support 1220, summon 303, rest 60520, LoS 47) 2:5n/952062 (cand 548915, retreat 111421, support 6463, summon 1575, rest 283688, LoS 14) 3:5n/814167 (cand 451636, retreat 77886, support 7339, summon 139584, rest 137722, LoS 5), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 8.6: [76>78 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -7.9] [78>78 - dmg 0.0 heal 0.0 danger 0 s 0.0] [78>78 - summon:puny_bulb@25 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6] next summon 6.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 8.6: [76>78 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -7.9] [78>78 - dmg 0.0 heal 0.0 danger 0 s 0.0] [78>78 - boost:protein summon:puny_bulb@25 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6] next summon 6.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 8.6: [76>78 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -7.9] [78>78 - dmg 0.0 heal 0.0 danger 0 s 0.0] [78>78 - boost:motivation summon:puny_bulb@25 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6] next summon 6.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 8.6: [76>78 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -7.9] [78>78 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.0] [78>78 - summon:puny_bulb@25 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6] next summon 6.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 8.6: [76>78 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -7.9] [78>78 - boost:protein dmg 0.0 heal 0.0 danger 0 s 0.0] [78>78 - boost:motivation summon:puny_bulb@25 bulb 24.6 (3.14 x 7.8: heal 7.8, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 24.6] next summon 6.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 0.0 > 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [89>89 sword+spark dmg 133.4 heal 5.3 danger 297 s -430.8 lethal 0.44] reason: lethal, death chance 0.44 (danger 297.0 >= limit 214.3); no cell with a lower danger within 9 MP (farthest reached: 9 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [76>78 spark+spark+spark dmg 0.1 heal 0.0 danger 0 s -7.9]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 78: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2175116, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-14,\"y\":1}},\"origin\":{\"x\":-11,\"y\":-4},\"shotCell\":{\"x\":-9,\"y\":-4},\"destination\":{\"x\":-7,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":9,\"before\":2,\"after\":4},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":0.09934943690156009,\"danger\":0,\"score\":8.565958096738854,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-11,\"y\":-4},\"tp\":10,\"mp\":9,\"details\":{\"to\":{\"x\":-9,\"y\":-4},\"mpCost\":2}}"
+   ]
+  ],
+  "568": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":-4},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "570": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":-4},\"tp\":7,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "572": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":-4},\"tp\":4,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "574": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-9,\"y\":-4},\"tp\":1,\"mp\":7,\"details\":{\"to\":{\"x\":-7,\"y\":-6},\"mpCost\":4}}"
+   ]
+  ],
+  "575": [
+   [
+    0,
+    1,
+    "[History] T21 TP 9/10 MP 6/9 dealt 0 taken 0 passive 0 | move:2:-; spark:1:0; spark:1:0; spark:1:0; move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai mangé des congénères bien plus gros que toi.\""
+   ]
+  ],
+  "576": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2417124/7000000 (34.5%)"
+   ]
+  ],
+  "579": [
+   [
+    0,
+    1,
+    "[Team] bulb #5: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #5: heal:bandage #0 value 68.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [108>108 - dmg 0.0 heal 0.0 danger 297 s -9.5 lethal 0.10]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+2 heal:bandage>#0 34.0"
+   ]
+  ],
+  "580": [
+   [
+    0,
+    1,
+    "[Bulb] #5 ops: entry 173604, end 988457/7000000 (14.1 %), leader ended at 2417092"
+   ]
+  ],
+  "598": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 3 / flee 0, heal 5, shield 3), advance 2.5, kept 0/3 0.19"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.73 (5/6), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:70 (7 MP), enemy#1:31 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 70/70 cells, danger max 297.0 min 0.0, safest (-6,-6), 1 armed enemies, 334 pairs, 353 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2737, reachable 15375, threat 149197"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 21 at cell 78: predicted 0.0, actual 175.5, error +175.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 345.9 > 60.6 > 60.6 x0.75 (20 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 69/11 > 69/11 > 69/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 209901 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 617046 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2050646 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3236134 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 16636 work units, 68 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 34250, beam 3030558 (units are not ops), levels 1:1n/406837 (cand 165056, retreat 181258, support 1212, summon 303, rest 59008, LoS 18) 2:5n/1432669 (cand 785265, retreat 247271, support 11908, summon 206348, rest 181877, LoS 61) 3:5n/1182595 (cand 736935, retreat 144661, support 7100, summon 187597, rest 106302, LoS 63), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -126.9: [96>96 spark+spark boost:protein dmg 0.1 heal 0.0 danger 0 s 0.2] [165>165 stalactite boost:motivation dmg 181.0 heal 7.2 danger 175.5 s 99.0] [111>111 sword+sword dmg 232.6 heal 9.3 danger 297 s -690.5 lethal 0.66] beyond 60.5 next summon 29.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -129.2: [114>114 - boost:protein dmg 0.0 heal 0.0 danger 0 s -2.1 (flee no shot -0.1)] [165>165 stalactite boost:motivation dmg 181.0 heal 7.2 danger 175.5 s 99.2] [111>111 sword+sword dmg 232.6 heal 9.3 danger 297 s -690.5 lethal 0.66] beyond 60.5 next summon 29.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -170.3: [96>96 spark+spark boost:protein dmg 0.1 heal 0.0 danger 0 s 0.2] [165>165 stalactite boost:motivation dmg 181.0 heal 7.2 danger 175.5 s 99.0] [216>216 double_gun summon:puny_bulb@162 bulb 87.6 (3.14 x 27.9: heal 7.8, boost 51.6, pebble 0.0, decoy 5.5) dmg 26.7 heal 0.2 danger 175.5 s -669.3 lethal 0.60] beyond 13.9 next summon 23.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -172.6: [114>114 - boost:protein dmg 0.0 heal 0.0 danger 0 s -2.1 (flee no shot -0.1)] [165>165 stalactite boost:motivation dmg 181.0 heal 7.2 danger 175.5 s 99.2] [216>216 double_gun summon:puny_bulb@162 bulb 87.6 (3.14 x 27.9: heal 7.8, boost 51.6, pebble 0.0, decoy 5.5) dmg 26.7 heal 0.2 danger 175.5 s -669.3 lethal 0.60] beyond 13.9 next summon 23.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -184.6: [96>96 spark+spark boost:protein dmg 0.1 heal 0.0 danger 0 s 0.2] [165>165 spark+stalactite dmg 181.0 heal 7.2 danger 175.5 s 99.1] [216>216 - summon:puny_bulb@162 bulb 87.6 (3.14 x 27.9: heal 7.8, boost 51.6, pebble 0.0, decoy 5.5) dmg 0.0 heal 0.0 danger 175.5 s -670.3 lethal 0.60] next summon 23.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 0.0 > 13.5 > 18.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: cooldown 1; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [58>58 double_gun+double_gun dmg 45.6 heal 0.1 danger 297 s -607.1 lethal 0.47] reason: lethal, death chance 0.47 (danger 297.0 >= limit 209.1); no cell with a lower danger within 7 MP (farthest reached: 7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [96>96 spark+spark boost:protein dmg 0.1 heal 0.0 danger 0 s 0.2]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 96: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3077754, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-13,\"y\":-3}},\"origin\":{\"x\":-7,\"y\":-6},\"shotCell\":{\"x\":-6,\"y\":-6},\"destination\":{\"x\":-6,\"y\":-6},\"tp\":{\"available\":10,\"planned\":9,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":7,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"spark\",\"cost\":3},{\"name\":\"spark\",\"cost\":3}],\"mpBoost\":null,\"boost\":[{\"name\":\"protein\",\"cost\":3}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":0.13787363180639625,\"danger\":0,\"score\":-126.91621172254683,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":-6},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-6,\"y\":-6},\"mpCost\":1}}"
+   ]
+  ],
+  "599": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-6,\"y\":-6},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"protein\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "601": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-6},\"tp\":7,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "603": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-6},\"tp\":4,\"mp\":6,\"details\":{\"chip\":\"spark\",\"target\":1,\"tpCost\":3}}"
+   ]
+  ],
+  "605": [
+   [
+    0,
+    1,
+    "[History] T22 TP 9/10 MP 1/7 dealt 0 taken 0 passive 1 | move:1:-; protein:1:-; spark:1:0; spark:1:0"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Le goût de la victoire ressemble à du poireau frais.\""
+   ]
+  ],
+  "606": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3273311/7000000 (46.8%)"
+   ]
+  ],
+  "618": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 2, approach 3 / flee 0, heal 5, shield 3), advance 5.0, kept 0/3 0.19"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.73 (5/6), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:74 (7 MP), enemy#1:35 (5 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 74/74 cells, danger max 297.0 min 175.5, safest (-2,-6), 1 armed enemies, 295 pairs, 325 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3084, reachable 16583, threat 268130"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 22 at cell 165: predicted 175.5, actual 297.0, error +121.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 61.0 > 61.0 > 61.0+v65.8 x0.75 (21 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/11 > 124/0 > 55/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 323976 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 920527 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1889315 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 3356602 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 356 889 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3356805/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 3) ops=3356805/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 3, 5 plans, 18107 work units, 69 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 31368, beam 3036924 (units are not ops), levels 1:1n/596243 (cand 202988, retreat 292054, support 1460, summon 34196, rest 65545, LoS 46) 2:5n/967813 (cand 617659, retreat 130103, support 6342, summon 92878, rest 120831, LoS 112) 3:3n/1464551 (cand 1052810, retreat 281006, support 8970, summon 2184, rest 119581, LoS 73), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -663.4: [79>133 stalactite dmg 121.8 heal 4.9 danger 175.5 s 66.6] [152>118 - boost:motivation summon:puny_bulb@64 bulb 69.6 (3.14 x 22.2: heal 7.8, boost 34.4, pebble 0.0, decoy 5.5) dmg 0.0 heal 0.0 danger 175.5 s -699.3 lethal 0.61] [99>99 sword+sword dmg 214.2 heal 8.6 danger 297 s -1079.2 lethal 0.96] bulb now 131.8 (boost 93.9) beyond 55.7 next summon 28.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -664.6: [79>133 stalactite dmg 121.8 heal 4.9 danger 175.5 s 66.6] [152>118 - boost:motivation summon:puny_bulb@64 bulb 69.6 (3.14 x 22.2: heal 7.8, boost 34.4, pebble 0.0, decoy 5.5) dmg 0.0 heal 0.0 danger 175.5 s -699.3 lethal 0.61] [99>172 sword boost:protein+leather_boots dmg 151.3 heal 6.1 danger 198 s -1096.5 lethal 0.96] bulb now 65.3 (boost 30.3) beyond 101.4 next summon 28.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -735.6: [79>133 stalactite dmg 121.8 heal 4.9 danger 175.5 s 66.6] [152>118 - summon:puny_bulb@64 bulb 69.6 (3.14 x 22.2: heal 7.8, boost 34.4, pebble 0.0, decoy 5.5) dmg 0.0 heal 0.0 danger 175.5 s -699.3 lethal 0.61] [137>173 double_gun boost:motivation+protein dmg 47.1 heal 1.0 danger 175.5 s -1163.7 lethal 0.99] bulb now 65.3 (boost 30.3) beyond 57.2 next summon 28.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -747.7: [79>133 stalactite dmg 121.8 heal 4.9 danger 175.5 s 66.6] [152>118 - boost:motivation summon:puny_bulb@64 bulb 69.6 (3.14 x 22.2: heal 7.8, boost 34.4, pebble 0.0, decoy 5.5) dmg 0.0 heal 0.0 danger 175.5 s -699.3 lethal 0.61] [137>173 double_gun+double_gun boost:protein dmg 94.2 heal 2.1 danger 175.5 s -1156.6 lethal 0.98] bulb now 65.3 (boost 30.3) beyond 42.2 next summon 28.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -772.2: [79>133 stalactite boost:motivation dmg 121.8 heal 4.9 danger 175.5 s 66.6] [152>118 double_gun summon:puny_bulb@64 bulb 69.6 (3.14 x 22.2: heal 7.8, boost 34.4, pebble 0.0, decoy 5.5) dmg 21.4 heal 0.0 danger 175.5 s -699.3 lethal 0.61] [137>173 double_gun+double_gun boost:protein dmg 94.2 heal 2.1 danger 175.5 s -1156.6 lethal 0.98] bulb now 65.3 (boost 30.3) beyond 17.8 next summon 28.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.36: 13.5 > 13.5 > 2.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [79>133 - summon:puny_bulb@79 bulb 41.8 (3.14 x 13.3: heal 7.8, boost 0.0, pebble 0.0, decoy 5.5) dmg 0.0 heal 0.0 danger 175.5 s -52.4], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [79>133 stalactite dmg 121.8 heal 4.9 danger 175.5 s 66.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 133: Glavio #1 leek 175.5; danger 175.5, exposed 175.5, loss 62.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3082752, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-9,\"y\":-4}},\"origin\":{\"x\":-6,\"y\":-6},\"shotCell\":{\"x\":-6,\"y\":-7},\"destination\":{\"x\":-3,\"y\":-7},\"tp\":{\"available\":10,\"planned\":6,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":7,\"before\":1,\"after\":3},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":121.81427535,\"danger\":175.5,\"score\":-663.3754395706102,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":-6},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-6,\"y\":-7},\"mpCost\":1}}"
+   ]
+  ],
+  "619": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-7},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "622": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-6,\"y\":-7},\"tp\":4,\"mp\":6,\"details\":{\"to\":{\"x\":-3,\"y\":-7},\"mpCost\":3}}"
+   ]
+  ],
+  "623": [
+   [
+    0,
+    1,
+    "[History] T23 TP 6/10 MP 4/7 dealt 113 taken 0 passive 2 | move:1:-; stalactite:1:113; move:3:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Tes feuilles vont bientôt nourrir ma prochaine attaque.\""
+   ]
+  ],
+  "624": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Dans ce jardin, on dévore ou on est dévoré.\""
+   ]
+  ],
+  "625": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3391064/7000000 (48.4%)"
+   ]
+  ],
+  "644": [
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Glavio stance mixed over 5 turns (attack 1, approach 3 / flee 0, heal 5, shield 3), advance 6.0, kept 0/3 0.19"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Glavio #1 announced 175.5 share 0.0 fraction 0.338"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.73 (5/6), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:78 (7 MP), enemy#1:74 (7 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 78/78 cells, danger max 424.6 min 378.3, safest (1,-10), 1 armed enemies, 81 pairs, 81 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4054, reachable 23209, threat 265937"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 23 at cell 118: predicted 175.5, actual 424.6, error +249.1 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Glavio #1 61.6 > 61.6+v66.4 > 351.4 x0.76 (22 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Glavio #1 124/0 > 55/12.5 > 69.8/12.5"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 333461 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 903194 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3307271 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 3 307 557 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3307473/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 4) ops=3307473/7000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 3 311 609 opérations utilisées sur 7 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=3311539/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=3311539/7000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1.3, kill 1, defense 1.5, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0, progress 2, survival 1: depth 2, 5 plans, 18444 work units, 69 tables, skipped level 3: remaining ops 355146 < 601772"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 35456, beam 2979827 (units are not ops), levels 1:1n/569425 (cand 152216, retreat 332607, support 1459, summon 29106, rest 54037, LoS 64) 2:4n/2402841 (cand 1649849, retreat 380432, support 12075, summon 138561, rest 221924, LoS 91), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1325.6: [115>115 sword boost:motivation dmg 61.3 heal 2.5 danger 424.59999999999997 s -743.0 lethal 0.53] [115>154 sword boost:protein+leather_boots dmg 151.3 heal 6.1 danger 378.28 s -1171.3 lethal 0.98 keep #1 0.19:-1344.8] beyond 101.4 next summon 38.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1328.2: [115>115 sword boost:motivation dmg 61.3 heal 2.5 danger 424.59999999999997 s -743.0 lethal 0.53] [115>115 sword+sword dmg 214.2 heal 8.6 danger 424.59999999999997 s -1082.6 lethal 0.97 keep #1 0.19:-1345.0] beyond 55.7 next summon 38.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1358.2: [118>154 double_gun+double_gun dmg 42.9 heal 0.0 danger 378.28 s -751.1 lethal 0.53] [118>118 sword boost:motivation dmg 107.1 heal 4.3 danger 424.59999999999997 s -1261.7 lethal 0.99] beyond 111.3 next summon 38.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1382.0: [118>154 - summon:puny_bulb@100 bulb 78.3 (3.14 x 24.9: heal 7.8, boost 25.8, pebble 0.0, decoy 11.1) dmg 0.0 heal 0.0 danger 378.28 s -728.5 lethal 0.53] [118>118 sword boost:protein dmg 151.3 heal 6.1 danger 424.59999999999997 s -1169.7 lethal 0.98] bulb now 70.3 (boost 18.2) beyond 23.0 next summon 33.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam -1403.0: [115>115 sword boost:motivation dmg 61.3 heal 2.5 danger 424.59999999999997 s -743.0 lethal 0.53] [115>115 sword summon:puny_bulb@80 bulb 53.9 (3.14 x 17.2: heal 7.8, boost 34.4, pebble 0.0, decoy 0.5) dmg 107.1 heal 4.3 danger 424.59999999999997 s -1223.5 lethal 0.99 keep #1 0.19:-1335.1] beyond 55.7 next summon 31.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: Glavio #1 wisdom 215 rate 0.34: 28.3 > 1.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: puny_bulb: best candidate [118>154 - summon:puny_bulb@100 bulb 78.3 (3.14 x 24.9: heal 7.8, boost 25.8, pebble 0.0, decoy 11.1) dmg 0.0 heal 0.0 danger 378.28 s -728.5 lethal 0.53], in beam 1/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [115>115 sword boost:motivation dmg 61.3 heal 2.5 danger 424.59999999999997 s -743.0 lethal 0.53]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 115: Glavio #1 leek 424.6; danger 424.6, exposed 389.9, loss 131.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3027010, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-5,\"y\":-7}},\"origin\":{\"x\":-3,\"y\":-7},\"shotCell\":{\"x\":-4,\"y\":-7},\"destination\":{\"x\":-4,\"y\":-7},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":2,\"remainingIfExecuted\":2},\"mp\":{\"available\":7,\"before\":1,\"after\":0},\"weapon\":{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"sword\",\"cost\":6,\"equipTp\":0,\"shots\":1}],\"chips\":[],\"mpBoost\":null,\"boost\":[{\"name\":\"motivation\",\"cost\":4}],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":61.311499999999995,\"danger\":424.59999999999997,\"score\":-1325.649834821145,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-3,\"y\":-7},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-4,\"y\":-7},\"mpCost\":1}}"
+   ]
+  ],
+  "645": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-4,\"y\":-7},\"tp\":10,\"mp\":6,\"details\":{\"chip\":\"motivation\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "647": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-7},\"tp\":8,\"mp\":6,\"details\":{\"weapon\":\"sword\",\"target\":1,\"shot\":1,\"atMost\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "651": [
+   [
+    0,
+    1,
+    "[History] T24 TP 8/10 MP 1/7 dealt 54 taken 0 passive 0 | move:1:-; motivation:1:-; sword:1:54"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je ne quitte jamais un duel le ventre vide.\""
+   ]
+  ],
+  "652": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Encore un combat, encore un rival à croquer.\""
+   ]
+  ],
+  "653": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3341197/7000000 (47.7%)"
+   ]
+  ]
+ }
+}
