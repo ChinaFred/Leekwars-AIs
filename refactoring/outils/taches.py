@@ -1163,3 +1163,16 @@ _apres("220", id="221", slug="modele-de-la-perte-attendue", couloir="ENN", prio=
 _fiche("165")["etat"] = "fait (intégrée, 4f1f83b : partie commune d'une étape lue une fois par combo relu, effet des soins mémoïsé ; GrosPoivreau niveau 2 -6,5 %, soutien -19,5 %, Kassbi +0,2 % ; 0 tour changé sur 514)"
 _fiche("164")["etat"] = "fait (intégrée, 875fb24 puis suite par la 165, 4f1f83b : GrosPoivreau niveau 2 -3,2 % puis -6,5 %, 0 tour changé)"
 _fiche("221")["etat"] = "fait (intégrée, f51c993 : perte apprise avant les soins lus, équipe n^-0,4, rapport en PV a priori pesé 1 000 PV ; erreur par ennemi 96,06 -> 92,38, subi / prévu 1,19 -> 1,015 ; 11 tours changés sur 514, aucun plus offensif ; équipe sous 200 : 0,67, à suivre)"
+# ---------------------------------------------------------------- Analyse de la version 20 (5 décembre) : « les trois en parallèle »
+_apres("221", id="222", slug="fraction-de-perte-selon-l-exposition", couloir="ENN", prio="P1", moteur="opus", effort="xhigh", taille="L",
+	titre="Fraction de perte selon l'exposition : une case très exposée n'est plus payée au taux d'un ennemi qui s'est retenu",
+	par="Oui : touche EnemyProfile, EnemyMemory et rateOfEntry ; la 166 touche la carte élargie, la 322 BookTargetCap.", dep=["116", "220", "221"], etat="en cours (lancée sur la version 17, avec la 166 et la 322)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("165", id="166", slug="carte-elargie-jamais-construite-pour-rien", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Carte élargie jamais construite pour rien : un poireau à 1 M d'opérations ne paie plus une carte de danger que le livre jette",
+	par="Oui : touche mpZoneFor, leapZoneFor et ThreatMap ; la 222 touche le modèle de perte, la 322 BookTargetCap.", dep=["219", "164", "165"], etat="en cours (lancée sur la version 17, avec la 222 et la 322)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_apres("321", id="322", slug="tourelle-ennemie-hors-du-plafond-de-cibles", couloir="EQP", prio="P1", moteur="opus", effort="xhigh", taille="S",
+	titre="Tourelle ennemie hors du plafond de cibles : en équipe, quatre poireaux et leur tourelle ne renvoient plus le livre au plan B",
+	par="Oui : touche BookTargetCap ; la 222 touche le modèle de perte, la 166 la carte élargie.", dep=["157"], etat="en cours (lancée sur la version 17, avec la 222 et la 166)",
+	refs=[], audit=[], fichiers=[], commits=[], mission="")
