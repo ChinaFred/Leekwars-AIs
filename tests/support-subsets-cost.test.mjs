@@ -224,8 +224,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 		for (const name of Object.keys(totals)) totals[name] += counts[name]
 	}
 	// Les mondes essaient des aides : soins et boucliers, invocations, aides d'allié, mises à mort avec une aide.
-	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54.
-	assert.deepEqual(totals, { supported: 538, summoned: 116, aided: 1766, killing: 54 })
+	// Fiche 168 (protéine du bulbe après la mienne) : 534, 115, 1 767, 52 → 538, 116, 1 766, 54. Fiche 171 (caillou du bulbe chétif) : 540, 116,
+	// 1 765, 54.
+	assert.deepEqual(totals, { supported: 540, summoned: 116, aided: 1765, killing: 54 })
 	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
 	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
 	// 69 : le gain est lu aussi quand la part est négative).
@@ -233,6 +234,10 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	// nouveau (aussi sous Node 24), 7 mondes sur 80 changés (graines 8, 13, 39, 41, 46, 62, 77 : valeur des invocations faites boosté) ; le
 	// meilleur enchaînement change dans 1 (graine 62 : protéine + invocation au tour 1, puis le tir du tour 2 sans relancer la protéine), les
 	// clés du faisceau dans 2 (46, 62) ; travail 538 647 → 538 901 (graine 39 : +358, la correction d'une invocation faite boosté s'ouvre).
-	assert.equal(work, 538901)
-	assert.equal(hash.digest("hex").slice(0, 16), "2713637592301aa3")
+	// Fiche 171 (taux d'usage du caillou par modèle de bulbe : chétif 0,04 au lieu de 0,13) : relevée de nouveau (aussi sous Node 24), 24 mondes
+	// sur 80 changés (valeur des invocations du bulbe chétif) ; le meilleur enchaînement change dans 2 (graine 17 : une aide au lieu de
+	// l'invocation du tour 1 ; graine 48 : l'aide sans l'invocation), les clés du faisceau dans 8 (5, 7, 8, 17, 22, 48, 56, 71) ; travail
+	// 538 901 → 538 072 (graines 37 et 48).
+	assert.equal(work, 538072)
+	assert.equal(hash.digest("hex").slice(0, 16), "bba7c15cbfd2f15d")
 })

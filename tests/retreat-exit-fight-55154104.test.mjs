@@ -15,7 +15,7 @@ const fight = readFight("55154104")
 const leek = fight.leeks.find((entry) => entry.name === "Kassbi")
 const itemsFile = fileURLToPath(new URL("./data/items-55154104.json", import.meta.url))
 
-test("fight 55154104, turn 9 of Kassbi: the deep chain (205.1 since fiche 221) stays at the head of the beam and is chosen (fiche 158)", async () => {
+test("fight 55154104, turn 9 of Kassbi: the deep chain (204.4 since fiche 171) stays at the head of the beam and is chosen (fiche 158)", async () => {
 	const real = fight.turns.find((turn) => turn.entity === leek.id && turn.round === 9)
 	const depths = Object.fromEntries(fight.turns.filter((turn) => fight.owners.get(turn.entity) === leek.id).map((turn) => [turn.start, depthsOf(turn.lines)]))
 	const run = await replayLeek({
@@ -27,7 +27,8 @@ test("fight 55154104, turn 9 of Kassbi: the deep chain (205.1 since fiche 221) s
 	assert.deepEqual(turn.causes, [], "turn 9 starts from a certain state")
 	assert.equal(turn.error, null, turn.error)
 	const beams = turn.lines.filter((line) => line.startsWith("[Book] beam "))
-	// Fiche 221 (réécrit) : même chaîne en tête, 215,7 -> 205,1 (perte apprise en rapport de PV, plus haute).
-	assert.match(beams[0], /^\[Book\] beam 205\.1: \[26>8 double_gun\+stalactite dmg 356\.5 [^\]]*\] \[8>5 double_gun\+double_gun\+double_gun /, beams[0])
+	// Fiche 221 (réécrit) : même chaîne en tête, 215,7 -> 205,1 (perte apprise en rapport de PV, plus haute). Fiche 171 : 205,1 -> 204,4
+	// (prochaine invocation au-delà de l'horizon 8,7 -> 8,0 : caillou du bulbe chétif à 0,04 au lieu de 0,13), même chaîne.
+	assert.match(beams[0], /^\[Book\] beam 204\.4: \[26>8 double_gun\+stalactite dmg 356\.5 [^\]]*\] \[8>5 double_gun\+double_gun\+double_gun /, beams[0])
 	assert.match(turn.lines.find((line) => line.startsWith("[Book] chosen:")), /^\[Book\] chosen: \[26>8 double_gun\+stalactite dmg 356\.5 /)
 })

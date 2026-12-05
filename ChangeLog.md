@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Caillou du bulbe (171) : taux mesuré par modèle, chétif 0,13 → 0,04, rocheux 0,21 ; invoquer passe devant un tir sous 2 dégâts sains, 21 blessé (avant 7, 27).
 - 2026-12-05 — Protéine du bulbe après la mienne (168) : comptée sur mes tours que ma force boostée ne couvre plus (avant : 0) ; banc v20, v15, v11 : 0 tour changé, bulbe seul encore devant.
 - 2026-12-05 — Boost de force sans tir (167) : tours couverts moins 1er tir en recharge, chances mesurées (v9 à v20) ; protéine 0,75 → 0,11 × gain ; tour 1 : 8/19 changés, bulbe sans protéine (banc).
 - 2026-12-05 — Garde de temps 4 M → 8 M puis 20 M, temporaire (éleveur) : moitié au 1er tour (10 M) ; après une coupure du jeu, repli à 4 M (2 M au tour qui recharge) jusqu'à la fin du combat.
@@ -169,8 +170,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-29 — Mémoire : zone et carte de danger calculées pour un allié (plan du chef, tour du bulbe) rangées dans son entrée ; celles du chef restent les siennes.
 - 2026-11-29 — Équipe : le chef envoie un plan à chaque allié (subalterne par message) ; non exécutable tel quel, il guide le plan de l'allié (même cible, même soutien).
 - 2026-11-29 — Bulbes : même tour que les poireaux (ordre du chef, puis livre) ; le chef calcule leur plan complet en fin de tour, le bulbe l'exécute s'il vaut encore, sinon il cherche.
-- 2026-11-29 — Livre : poids de survie (× pénalité d'un tour mortel) ; un tour mortel n'est jamais choisi s'il existe un autre plan, quels que soient les poids.
-- 2026-11-29 — Profil : l'IA se configure par des poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès) ; fin de l'agressivité du livre.
+- 2026-11-29 — Profil : poids de plan (attaque, mise à mort, défense, bouclier, soin perso, soin allié, progrès, survie : jamais un tour mortel s'il y a un autre plan) ; fin de l'agressivité du livre.
 - 2026-11-29 — Livre : soigner un poireau allié devient une option du plan, notée par le score (poids du soin), sans seuil ; fin de la règle d'urgence à 50 %.
 - 2026-11-29 — Équipe : bulbes, subalterne et Kassbi soignent eux-mêmes ou un poireau allié (urgence ≤ 50 % de PV avant d'attaquer, sinon PT restants) ; avant : aucun soin.
 - 2026-11-29 — Équipe : le chef publie la cible de son plan ; le subalterne ne vise qu'elle quand il peut la toucher, les bulbes la suivent (avant : chacun pour soi).

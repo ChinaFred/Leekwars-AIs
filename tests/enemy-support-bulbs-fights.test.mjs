@@ -15,7 +15,8 @@ import { installWorld } from "../scripts/bench/world.mjs"
 // `/api/summon/get-templates`). Au tour 3, le bulbe #2 porte un bouclier et un boost de force sur CowReforged : il entre dans l'état. Chaque
 // tir sur lui (spark x3, spark x4, suite) formait son groupe ; notés -75 à -92, trois prenaient trois des cinq places du niveau 1 et
 // chassaient l'attente en 134, qui porte le meilleur enchaînement (double_gun x3 au tour 2, 181,8 de dégâts, total 52,4) : le livre jouait
-// spark x4 en 187 (total 37,3).
+// spark x4 en 187 (total 37,3). Fiche 171 (caillou du bulbe chétif à 0,04 au lieu de 0,13) : même enchaînement, total 52,2 (prochaine
+// invocation 0,1), relevé de nouveau.
 const items = tablesFrom(JSON.parse(readFileSync(new URL("./data/items-55360498.json", import.meta.url), "utf8")))
 
 /** Lignes du tour `round` de Kassbi dans le combat `id`, ses tours d'avant et ceux de ses bulbes rejoués (sa mémoire est celle du combat). */
@@ -52,5 +53,5 @@ test("fight 55360498, turn 3: shots on the support bulb no longer push the wait 
 	assert.ok(lines.some((line) => /^\[Book\] enemy bulbs: support puny_bulb #2 \(death: CowReforged #1 shield /.test(line)), "bulb #2 is a support")
 	const chosen = lines.find((line) => line.startsWith("[Book] chosen")) ?? assert.fail("the book chooses a plan")
 	assert.match(chosen, /^\[Book\] chosen: \[134>134 - /, "avant : spark x4 en 187, enchaînement 37,3 au lieu de 52,4")
-	assert.ok(lines.some((line) => /^\[Book\] beam 52\.4: \[134>134 - .*\[14>14 double_gun\+double_gun\+double_gun dmg 181\.8 /.test(line)))
+	assert.ok(lines.some((line) => /^\[Book\] beam 52\.2: \[134>134 - .*\[14>14 double_gun\+double_gun\+double_gun dmg 181\.8 /.test(line)))
 })
