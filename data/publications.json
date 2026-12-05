@@ -2463,5 +2463,45 @@
    "deleted_files": 0,
    "deleted_folders": 0
   }
+ },
+ {
+  "id": "9f1cf24",
+  "number": 27,
+  "account": "Kassbi",
+  "published_at": 1796492761,
+  "published_at_iso": "2026-12-05T17:46:01Z",
+  "commit": "9f1cf2439826da34f146dee19bde53a369e8512a",
+  "committed_at": 1796490502,
+  "subject": "feat(tests): IA de test à profils typés pour les combats de test de HQ",
+  "message": "feat(tests): IA de test à profils typés pour les combats de test de HQ\n\nPourquoi : HQ fera jouer un de nos poireaux contre (ou avec) une IA de profil connu dans un scénario de test ; il faut un jeu de profils nettement typés, déployés à part de Main/.\nVersion: Ajoute dix IA de test (dossier Tests) jouant le livre de Kassbi avec des styles typés : offensif, fonceur, soigneur, protecteur, soutien, prudent, kamikaze, équilibré, sniper, tank.\nStratégie: aucun changement de comportement des IA de Main/ ; src/Tests/Test_*.ts = livre de Kassbi (playBookTurn, bulbes BULB_WEIGHTS) avec des poids écrits uniquement par niveaux nommés de WeightLevels.ts, deux à deux différents ; jamais assignées à un poireau en classé.\nTests: tests/test-profiles.test.mjs (compilation dans dist/, export turn, phrase simple en tête, niveaux nommés seulement, profils distincts, un tour du livre joué par chacune, Tests/ inclus au déploiement) ; npm run typecheck ; npm test (1579 tests, 0 échec) ; deploy --dry-run --proxy-session : dossier Tests et 10 IA à créer.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5VdUN3nmi7fv77C4",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 10,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
+ },
+ {
+  "id": "9f1cf24",
+  "number": 27,
+  "account": "Kassbinette",
+  "published_at": 1796492791,
+  "published_at_iso": "2026-12-05T17:46:31Z",
+  "commit": "9f1cf2439826da34f146dee19bde53a369e8512a",
+  "committed_at": 1796490502,
+  "subject": "feat(tests): IA de test à profils typés pour les combats de test de HQ",
+  "message": "feat(tests): IA de test à profils typés pour les combats de test de HQ\n\nPourquoi : HQ fera jouer un de nos poireaux contre (ou avec) une IA de profil connu dans un scénario de test ; il faut un jeu de profils nettement typés, déployés à part de Main/.\nVersion: Ajoute dix IA de test (dossier Tests) jouant le livre de Kassbi avec des styles typés : offensif, fonceur, soigneur, protecteur, soutien, prudent, kamikaze, équilibré, sniper, tank.\nStratégie: aucun changement de comportement des IA de Main/ ; src/Tests/Test_*.ts = livre de Kassbi (playBookTurn, bulbes BULB_WEIGHTS) avec des poids écrits uniquement par niveaux nommés de WeightLevels.ts, deux à deux différents ; jamais assignées à un poireau en classé.\nTests: tests/test-profiles.test.mjs (compilation dans dist/, export turn, phrase simple en tête, niveaux nommés seulement, profils distincts, un tour du livre joué par chacune, Tests/ inclus au déploiement) ; npm run typecheck ; npm test (1579 tests, 0 échec) ; deploy --dry-run --proxy-session : dossier Tests et 10 IA à créer.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_014ees6d5VdUN3nmi7fv77C4",
+  "has_strategy_section": true,
+  "dirty": false,
+  "dirty_files": [],
+  "changes": {
+   "created": 10,
+   "updated": 1,
+   "deleted_files": 0,
+   "deleted_folders": 0
+  }
  }
 ]
