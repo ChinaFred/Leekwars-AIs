@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Boost de force sans tir (167) : tours couverts moins 1er tir en recharge, chances mesurées (v9 à v20) ; protéine 0,75 → 0,11 × gain ; tour 1 : 8/19 changés, bulbe sans protéine (banc).
 - 2026-12-05 — Tourelle ennemie hors du plafond de cibles (322) : écartée après les invocations, tuer les poireaux gagne ; v20 : 36 tours rendus au livre, PT de GrosPoivreau 54 → 80 % (banc).
 - 2026-12-05 — Carte élargie du livre (166) : plus construite quand elle serait coupée au plafond puis jetée, mêmes décisions ; Poireautecteur v20 : 8 cartes jetées sur 17 évitées (banc).
 - 2026-12-05 — Perte attendue (221) : rapport en PV, avant les soins lus (bulbes, sur la durée), tirs en équipe n^-0,4 (1/n) ; erreur par ennemi 96,1 → 92,4 PV (J9 à v15).
@@ -190,11 +191,10 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-28 — Version déployée loguée au tour 1 (`DEPLOYED_VERSION`, `src/DEPLOYED.ts`) ; piège du coffre : un seul tir (le moins cher) sur un coffre intact, puis plan normal ; plus de fuite forcée.
 - 2026-11-28 — Livre : boost de PM (bottes) et de PT lancés sans tir quand le meilleur scénario sur 3 tours les retient ; profondeur 3 ouverte si le meilleur plan n'inflige rien.
 - 2026-11-27 — Ennemi sous 30 % de PV : risque à 0 pour le poursuivre (garde létal 75 %) ; stagnation : plafond de route progressif (4 % par tour bloqué, max 30 %) et repli.
-- 2026-11-27 — Boosts de PM et d'agilité dans le plan : zone boostée lue (danger, fuite possible), variante notée par le score (critiques) ; rien lancé avant ni après.
+- 2026-11-27 — Boosts de PM et d'agilité dans le plan (zone boostée lue, variante notée par le score) ; Motivation sans tir : crédit futur compté aussi avec les puces offensives (54991104).
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
 - 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
-- 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
 - 2026-11-24/26 — V1 : TypeScript 5.8, Garden PUSH/PULL, carte de danger, mémoire adverse, plan conjoint, replis, `AGGRESSIVE` ; tour condamné, valeur `N`, Bottes si tir, Étirement, tag `leek-*`.

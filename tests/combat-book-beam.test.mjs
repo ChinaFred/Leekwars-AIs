@@ -1008,11 +1008,9 @@ test("work units of the beam by width and depth (counted iterations, not game op
 // --- boost de force posé sans tir (faille B) -------------------------------------------------------------------------------------
 const sparkChip = () => chip(20, "spark", 3, 0, [feature(1, 12, 12)], { maxRange: 10 })
 
-test("idle boost: far from the enemy (17), a strength boost is cast when it covers the first expected shot", async () => {
-	const { IDLE_BOOST_SHOT_WEIGHT } = await import("../dist/Classes/Plannification/BeamTypes.js")
-	assert.equal(IDLE_BOOST_SHOT_WEIGHT, 0.75)
+test("idle boost: far from the enemy (17), a strength boost is cast when it covers the first expected shot", () => {
 	// Distance 17, spark portée 10, mes PM 5, ceux de l'ennemi 3 : premier tir au tour 1 (17 - 5 - 3 - 5 = 4 <= 10) ; protein dure 2 tours
-	// (le tour du lancer compte pour 1) : il couvre ce tir.
+	// (le tour du lancer compte pour 1) : il couvre ce tir. Fiche 167 : part mesurée, recharge 4 de la puce de test, 0,280 - 0,168 - 0,108 > 0.
 	const w = world({ me: [2, 5], mp: 5, enemies: [[19, 5, 1000]], chips: [protein(2), sparkChip()] })
 	const run = planBeam(w.me, w.context, w.profile, { depth: 1 })
 	const step = run.result.best.steps[0]
@@ -1032,17 +1030,21 @@ test("idle boost: no credit when the effect ends before the first shot, or when 
 })
 
 test("idle boost: with the next turn simulated (depth 2) the credit is not added a second time", () => {
-	const w = world({ me: [2, 5], mp: 5, enemies: [[19, 5, 1000]], chips: [protein(2), sparkChip()] })
-	const one = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best
-	const w2 = world({ me: [2, 5], mp: 5, enemies: [[19, 5, 1000]], chips: [protein(2), sparkChip()] })
-	const two = planBeam(w2.me, w2.context, w2.profile, { depth: 2, deepen: true }).result
-	assert.equal(two.depth, 2)
-	assert.ok(two.best.score < one.score * 3, "level-2 scores are real simulated damage, not the sum of the estimate")
+	// Fiche 167 : recharge 3 ou 4, la protéine ne revient pas dans les 2 tours simulés (même suite), mais son crédit sans tir diffère
+	// (0,280 - 0,168 ou 0,280 - 0,168 - 0,108 x gain) : au niveau 1 il compte, au niveau 2 le score ne le lit pas.
+	const run = (cooldown, depth) => {
+		const w = world({ me: [2, 5], mp: 5, enemies: [[19, 5, 1000]], chips: [chip(11, "protein", 3, cooldown, [feature(3, 60, 60, 2)]), sparkChip()] })
+		return planBeam(w.me, w.context, w.profile, depth === 1 ? { depth: 1 } : { depth: 2, deepen: true }).result
+	}
+	assert.notEqual(run(3, 1).best.score, run(4, 1).best.score, "depth 1: the estimate counts")
+	const [three, four] = [run(3, 2), run(4, 2)]
+	assert.equal(three.depth, 2)
+	assert.equal(three.best.score, four.best.score, "level-2 scores are real simulated damage, not the sum of the estimate")
 })
 
 test("idle boost: no credit when a non-lethal shot exists this turn, even a bad one (a boost alone never beats a shot, 55005891 turn 2)", () => {
 	// Distance 15, spark portée 10, PM 5 : seul tirer depuis la case 7 est possible, dans une zone de danger 100 (non létal, score -11,6).
-	// Sans la garde « aucun tir », le plan « protein seul » reçoit 0,75 x gain (+19,8) et passe devant le repos ; avec elle, aucun score n'est majoré.
+	// Sans la garde « aucun tir », le plan « protein seul » reçoit son crédit sans tir (> 0) et passe devant le repos ; avec elle, aucun score n'est majoré.
 	const w = world({ me: [2, 5], mp: 5, enemies: [[17, 5, 1000]], chips: [protein(2), sparkChip()], danger: (c) => (Math.abs(c.x - 17) + Math.abs(c.y - 5) <= 10 ? 100 : 0) })
 	const { beam, depth } = planBeam(w.me, w.context, w.profile, { depth: 1 }).result
 	assert.equal(depth, 1)
@@ -1050,6 +1052,61 @@ test("idle boost: no credit when a non-lethal shot exists this turn, even a bad 
 	assert.ok(beam.some((node) => node.steps[0].idleCredit > 0), "the credit exists but is not applied")
 	// Le crédit au-delà de l'horizon d'un boost qui tire (fiche 123, `beyond`) est à part : il n'est pas le crédit sans tir.
 	for (const node of beam) assert.equal(node.score, node.steps[0].score + (node.beyond ?? 0), "no idle credit added")
+})
+
+// --- crédit d'un boost posé sans tir mesuré (fiche 167) ------------------------------------------------------------------------------
+// Protéine réelle : 2 tours (le lancer compris), recharge 3. Tour 1, mes PM 7, ceux de l'ennemi 4 (non observé : tous ses PM), faisceau
+// arrêté au niveau 1. Étincelle portée 10 : contact du modèle au tour suivant à 18 comme à 25 cases (25 - 7 - 10 = 8 <= 7 + 4).
+const realProtein = () => chip(11, "protein", 3, 3, [feature(3, 60, 60, 2)])
+const facing = (distance, extra = {}) =>
+	world({ me: [2, 5], mp: 7, width: 40, enemies: [[2 + distance, 5, 1000, { mp: 4 }]], chips: [realProtein(), sparkChip()], ...extra })
+
+test("idle boost (fiche 167): the protein is worth the measured first shots it covers less those that fall in its recharge, not 0.75 x gain", async () => {
+	const { FIRST_SHOT_CHANCE } = await import("../dist/Classes/Plannification/BeamVariants.js")
+	// Part = P(1er tir à mon tour suivant) - P(1er tir au tour d'après, protéine expirée et en recharge) = 0,280 - 0,168 ; gain : arme et
+	// 2 étincelles à force +60, 26,4. Avant : 0,75 x (2 - 1) x 26,4 = 19,8.
+	for (const distance of [18, 25]) {
+		const w = facing(distance)
+		const { result } = planBeam(w.me, w.context, w.profile, { depth: 1 })
+		const step = result.best.steps[0]
+		assert.equal(result.depth, 1)
+		assert.deepEqual(step.boosts.map((b) => b.chip.name), ["protein"], `${distance} cells: still cast when nothing else is worth more`)
+		assert.ok(Math.abs(step.idleCredit - (FIRST_SHOT_CHANCE[0][0] - FIRST_SHOT_CHANCE[0][1]) * 26.4) < 1e-9, `${distance} cells: ${step.idleCredit}`)
+	}
+})
+
+test("idle boost (fiche 167): with TP for only one of them, a small heal now beats the protein cast without a shot (before: 0.75 x gain won)", () => {
+	// 6 PT : protéine (3) ou soin (4). Soin de 6 PV à 200/300 : + 3 au score ; protéine : 0,112 x 14,4 (2 étincelles) = 1,6 ; avant : 10,8.
+	for (const distance of [18, 25]) {
+		const w = facing(distance, { tp: 6, life: 200, chips: [realProtein(), sparkChip(), cure(6)] })
+		const step = planBeam(w.me, w.context, w.profile, { depth: 1 }).result.best.steps[0]
+		assert.deepEqual(step.boosts, [], `${distance} cells`)
+		assert.deepEqual(step.supports.map((s) => s.chip.name), ["cure"], `${distance} cells`)
+	}
+})
+
+test("idle boost (fiche 167): beyond the next-turn contact the protein costs the first shot that falls in its recharge: negative credit, not cast", async () => {
+	const { FIRST_SHOT_CHANCE } = await import("../dist/Classes/Plannification/BeamVariants.js")
+	// 32 cases : contact du modèle au tour 2 (32 - 7 - 10 = 15 > 11) ; part = P(1) - P(2) sur cette ligne = 0,083 - 0,222 < 0. Avant : 0.
+	const w = facing(32)
+	const { result } = planBeam(w.me, w.context, w.profile, { depth: 1 })
+	assert.deepEqual(result.best.steps[0].boosts, [])
+	const boosted = result.beam.find((node) => node.steps[0].boosts.length > 0)
+	const expected = (FIRST_SHOT_CHANCE[1][0] - FIRST_SHOT_CHANCE[1][1]) * 26.4
+	assert.ok(boosted !== undefined && Math.abs(boosted.steps[0].idleCredit - expected) < 1e-9, `${boosted?.steps[0].idleCredit} != ${expected}`)
+})
+
+test("idle shot share (fiche 167): duration, recharge and once-per-fight chips read the measured first-shot chances", async () => {
+	const { idleShotShare, FIRST_SHOT_CHANCE: [one, two, three] } = await import("../dist/Classes/Plannification/BeamVariants.js")
+	const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-12, `${label}: ${actual} != ${expected}`)
+	close(idleShotShare(1, 2, 3), one[0] - one[1], "protein")
+	close(idleShotShare(1, 3, 5), one[0] + (one[0] + one[1]) - one[2] - one[3], "3 turns, recharge 5")
+	close(idleShotShare(1, 1, 3), -(one[0] + one[1]), "effect of the cast turn only")
+	close(idleShotShare(1, 2, -1), one[0] - one.slice(1).reduce((sum, chance) => sum + chance, 0), "once per fight: never back")
+	close(idleShotShare(1, 2, 1), one[0], "back before it expires")
+	close(idleShotShare(2, 2, 3), two[0] - two[1], "contact at turn 2")
+	close(idleShotShare(5, 2, 3), three[0] - three[1], "contact at turn 3 or later")
+	assert.equal(idleShotShare(Infinity, 2, 3), 0, "nobody advances")
 })
 
 test("boost durations in the archived fight 55005067: protein lasts 2 turns, motivation 3, removed at the start of my turn that follows", async () => {

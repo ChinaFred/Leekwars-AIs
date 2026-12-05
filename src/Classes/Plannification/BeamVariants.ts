@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 15
+// file version: 16
 import { type AidReach, type BoostItem, type Buff, type Catalog, type SupportItem, reservedForSummons } from "./BookCatalog.js"
 import { NO_CARE } from "../Context/ItemCare.js"
 import { type Boost, type Shield, type Stats, criticalChanceOf } from "./BookDamage.js"
@@ -8,9 +8,22 @@ import { allyBoostValue } from "./AllySupport.js"
 import { aidServed } from "../Context/AidShare.js"
 import { isAllySummon } from "../../Team/TeamRoles.js"
 import {
-	type AllyAid, type AllyTarget, type BeamEnv, IDLE_BOOST_SHOT_WEIGHT, type PreparedVariant, type SimEnemy, type SimState, type Variant
+	type AllyAid, type AllyTarget, type BeamEnv, type PreparedVariant, type SimEnemy, type SimState, type Variant
 } from "./BeamTypes.js"
 import { wisdomOf } from "./BeamFacts.js"
+
+/**
+ * Premier tir après un tour sans tir (fiche 167), lu par le crédit d'un boost de force posé sans tir (`idleShotShare`) : chance que mon
+ * premier tir (arme ou puce de dégâts) tombe à mon t-ième tour suivant (colonne t − 1, t = 1 à 6 ; le reste : plus tard ou jamais), ligne
+ * du contact du modèle ŝ (`idleBoostCredit` ; la dernière pour ŝ ≥ 3). Mesuré sur l'archive v9 à v20 hors combats internes : 1 308 tours
+ * de nos poireaux sans tir non létal au faisceau (122 combats ; ŝ = 1 : 1 223 tours, 2 : 72, ≥ 3 : 13). Validation croisée par version sur
+ * les 109 tours où le crédit s'appliquait (protéine, profondeur 1) : erreur quadratique 0,363 contre 0,649 pour l'ancien 0,75 × (durée − ŝ).
+ */
+export const FIRST_SHOT_CHANCE: readonly (readonly number[])[] = [
+	[0.28, 0.168, 0.108, 0.063, 0.038, 0.031],
+	[0.083, 0.222, 0.056, 0.083, 0.028, 0.014],
+	[0, 0.077, 0.385, 0.154, 0, 0]
+]
 
 /**
  * Ce que le tour peut lancer en plus du tir : variantes de boost (`boostVariants`) préparées pour la lecture de la table
@@ -205,22 +218,43 @@ export function prepareVariants(
 		const pv = prepared[index]!
 		const boost = pv.variant.boosts.find((candidate) => candidate.stat === "strength")
 		if (k !== 0 || boost === undefined) return 0
-		return idleBoostCredit(env, state.mp, startNearest.distance, startNearest.enemy, boost.turns, prepared[0]!, pv, nearestIdx, mask, state.held)
+		return idleBoostCredit(env, state.mp, startNearest.distance, startNearest.enemy, boost, prepared[0]!, pv, nearestIdx, mask, state.held)
 	}
 	prepared.forEach((entry, index) => { entry.idle = idleOf(index) })
 	return prepared
 }
 
 /**
+ * Part du gain d'un boost de force posé sans tir (fiche 167) : mon premier tir tombe à mon t-ième tour suivant avec la chance mesurée
+ * `FIRST_SHOT_CHANCE` (ligne du contact du modèle `contact`, la dernière au-delà). Le boost de durée `turns` (le tour du lancer compte pour 1)
+ * couvre mes tours 1 à `turns` − 1 dès le premier tir : Σ P(1er tir ≤ t). Posé maintenant, il manque le premier tir qui tombe pendant sa
+ * recharge après son expiration (tours `turns` à `cooldown` − 1, recharge de base ; une puce une fois par combat ne revient pas) : un tour de
+ * gain par tel premier tir, retranché. Négative quand ce risque l'emporte ; 0 sans contact (personne n'avance).
+ */
+export function idleShotShare(contact: number, turns: number, cooldown: number): number {
+	if (!Number.isFinite(contact)) return 0
+	const chances = FIRST_SHOT_CHANCE[Math.min(Math.max(1, contact), FIRST_SHOT_CHANCE.length) - 1]!
+	const back = cooldown < 0 ? Number.POSITIVE_INFINITY : cooldown
+	let share = 0
+	let reached = 0
+	for (let t = 1; t < turns || (t < back && t <= chances.length); t++) {
+		const chance = chances[t - 1] ?? 0
+		reached += chance
+		share += t < turns ? reached : -chance
+	}
+	return share
+}
+
+/**
  * Crédit d'un boost de force posé sans tir. Un boost compte pour de vrai quand le tour suivant est simulé ; sinon (niveau 2
- * non ouvert) un plan « boost seul » vaudrait le plan vide. Contact estimé : l'ennemi avance de ses pas des tours simulés (`stepsOf`, ses
- * PM sans modèle) et moi de mes PM, le premier tir est possible au tour `s` = max(1, ⌈(distance − mes PM − portée max) / (mes PM + ses
- * pas)⌉) (1 si l'écart est nul ; jamais si personne n'avance) ; le boost de durée `d`
- * (le tour du lancer compte pour 1) couvre `d − s` tours de tir. Crédit = `IDLE_BOOST_SHOT_WEIGHT` × `d − s` × gain de dégâts
- * du meilleur tour de tir avec ce boost (au meilleur éloignement, tous mes PT, plafonné aux PV de la cible). 0 si `d − s` ≤ 0.
+ * non ouvert) un plan « boost seul » vaudrait le plan vide. Contact du modèle : l'ennemi avance de ses pas des tours simulés (`stepsOf`, ses
+ * PM sans modèle) et moi de mes PM, le premier tir est possible au tour `ŝ` = max(1, ⌈(distance − mes PM − portée max) / (mes PM + ses
+ * pas)⌉) (1 si l'écart est nul ; jamais si personne n'avance). Crédit = `idleShotShare` (premier tir réel mesuré après ce contact, tours
+ * couverts moins premier tir pendant la recharge) × gain de dégâts du meilleur tour de tir avec ce boost (au meilleur éloignement, tous mes
+ * PT, plafonné aux PV de la cible).
  */
 function idleBoostCredit(
-	env: BeamEnv, mp: number, distance: number, target: SimEnemy, duration: number,
+	env: BeamEnv, mp: number, distance: number, target: SimEnemy, boost: BoostItem,
 	plain: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }> },
 	boosted: { resolved: ReadonlyArray<{ table: CombatTable; netFactor: number }> },
 	enemyIdx: number, mask: number, held: number
@@ -229,8 +263,8 @@ function idleBoostCredit(
 	const gap = distance - mp - book.maxDistance
 	const speed = mp + (env.stepsOf === undefined ? target.enemy.mp : env.stepsOf(target.enemy))
 	const contact = gap <= 0 ? 1 : speed > 0 ? Math.ceil(gap / speed) : Number.POSITIVE_INFINITY
-	const covered = duration - contact
-	if (covered <= 0) return 0
+	const share = idleShotShare(contact, boost.turns, boost.chip.cooldown)
+	if (share === 0) return 0
 	let gain = 0
 	for (let d = 1; d <= book.maxDistance; d++) {
 		const query = { distance: d, los: true, shape: SHAPE.LINE, tp: env.catalog.base.tp, mask, held }
@@ -239,5 +273,5 @@ function idleBoostCredit(
 		env.budget.tick(1)
 		gain = Math.max(gain, b.table.read(query).total * b.netFactor - a.table.read(query).total * a.netFactor)
 	}
-	return IDLE_BOOST_SHOT_WEIGHT * covered * Math.min(gain, target.life)
+	return share * Math.min(gain, target.life)
 }

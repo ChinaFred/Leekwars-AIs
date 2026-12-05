@@ -10,7 +10,7 @@ depend_de: [123, 166]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 167 · Crédit d'un boost posé sans tir possible : la probabilité mesurée que le premier tir tombe pendant sa durée
 

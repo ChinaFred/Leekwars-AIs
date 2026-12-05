@@ -225,6 +225,9 @@ test("fiche 165: the beam builds the same steps, scores, beam and plan, with the
 	}
 	// Les mondes essaient des aides : soins et boucliers, invocations, aides d'allié, mises à mort avec une aide.
 	assert.deepEqual(totals, { supported: 534, summoned: 115, aided: 1767, killing: 52 })
-	assert.equal(work, 538640)
-	assert.equal(hash.digest("hex").slice(0, 16), "00a1b5177a1f9d8d")
+	// Fiche 167 (crédit d'un boost sans tir mesuré, `idleShotShare`) : empreinte relevée de nouveau, 21 mondes sur 80 changés par le seul
+	// `step.idleCredit` des candidats à protéine (meilleur enchaînement, clés et scores du faisceau inchangés) ; travail 538 640 → 538 647 (graine
+	// 69 : le gain est lu aussi quand la part est négative).
+	assert.equal(work, 538647)
+	assert.equal(hash.digest("hex").slice(0, 16), "cff0edb63ef1f254")
 })

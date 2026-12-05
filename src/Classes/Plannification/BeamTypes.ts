@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 28
+// file version: 29
 import type { AllyAid, AllyTarget } from "./BeamAllyAids.js"
 import type { EnemyHeal, EnemySteal } from "../Context/HealModel.js"
 import type { EffectStat } from "../Context/StatEffects.js"
@@ -55,12 +55,6 @@ export const HIT_LOSS_FRACTION = 0.8
  * (combat 55085491 tour 1 : 1,64 M ops perdues). Plafond global : `bookSearchCap()` et `BOOK_SEARCH_FRACTION` (0,95).
  */
 export const NODE_COST_MARGIN = 1.0
-/**
- * Crédit d'un boost de force posé SANS tir (voir `idleBoostCredit`) : part des dégâts supplémentaires du boost sur les tours
- * où il sert, à 0,75 comme les autres crédits de tours futurs (`FUTURE_TURN_WEIGHT`). Durées relevées dans fight.json : protein 2
- * tours, motivation 3 (le tour du lancer compte pour 1 ; l'effet est retiré au début de mon tour suivant la durée).
- */
-export const IDLE_BOOST_SHOT_WEIGHT = 0.75
 /**
  * Tempo perdu d'une fuite sans tir au tour 1 : une étape qui n'inflige rien, recule (s'éloigne à vol d'oiseau de l'ennemi visé,
  * `TurnStep.retreat`) et ne lance ni soin ou bouclier, ni soutien d'allié, ni invocation perd ce poids × les dégâts de la meilleure
@@ -519,7 +513,7 @@ export interface Plan {
 	readonly startDistance: number
 	/** Saut de l'étape (fiche 144) : la route de sa case de tir (`ZoneCell.leap`) ; absent : aucun. */
 	readonly leap?: ZoneLeap
-	/** Crédit d'un boost de force sans tir de cette variante (0 sinon) ; compté seulement si aucun tour suivant n'est simulé. */
+	/** Crédit d'un boost de force sans tir de cette variante (0 sinon ; négatif, fiche 167) ; compté seulement si aucun tour suivant n'est simulé. */
 	readonly idleCredit: number
 	/** Invocation en dernière action du tour, depuis `finalCell` (`bestSummon`) : la case est choisie par `stepOf` ; absente sinon. */
 	readonly summon?: { readonly option: SummonOption }
@@ -601,7 +595,7 @@ export interface TurnStep {
 	readonly score: number
 	/** Pénalité de fuite sans tir déjà retranchée de `score` (tour 1, `penalizeFleeNoShot`) ; 0 sinon. */
 	readonly fleePenalty: number
-	/** Crédit d'un boost de force posé sans tir : ajouté au score du faisceau seulement s'il reste à un tour (voir `runBeam`). */
+	/** Crédit d'un boost de force posé sans tir, négatif possible : ajouté au score du faisceau seulement s'il reste à un tour (voir `runBeam`). */
 	readonly idleCredit: number
 	/** Clé de distinction : actions et cases. */
 	readonly key: string
