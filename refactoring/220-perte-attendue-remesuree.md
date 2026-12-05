@@ -10,7 +10,7 @@ depend_de: [116, 149, 218]
 parallele_avec_precedente: oui
 autres_couloirs: []
 decision_eleveur: prise
-etat: a-faire
+etat: fait
 ---
 # 220 · Perte attendue remesurée : les a priori de la fiche 116 face aux combats récents
 
