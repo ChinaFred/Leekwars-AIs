@@ -1,0 +1,2032 @@
+{
+ "17875": {
+  "1": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 20 (5dfbcdf) — Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total)."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified LeekVenin (#1) lvl 119, 1064 HP, 3 weapons, 12 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (5 MP), enemy#1:62 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 0.0 min 0.0, safest (-10,3), 1 armed enemies, 1 pairs, 1 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 1551, reachable 16753, threat 81219"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 84.0 > 31.7 > 84.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 239097 ops, guard ceiling 4000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 461989 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1331346 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2794096 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 2 794 383 opérations utilisées sur 20 000 000 permises, limitées à 4 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=2794298/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (5 > 2) ops=2794298/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 12066 work units, 1 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 116064, beam 2558186 (units are not ops), levels 1:1n/222584 (cand 77238, retreat 1212, support 9010, summon 15194, rest 119930, LoS 1) 2:5n/868256 (cand 296267, retreat 42213, support 211807, summon 183618, rest 134351, LoS 15) 3:2n/1459977 (cand 513714, retreat 81919, support 662561, summon 142855, rest 58928, LoS 114), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 599.2: [197>197 - summon:rocky_bulb@251 bulb 28.3 (3.14 x 9.0: heal 0.0, boost 0.0, pebble 9.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 34.6] [287>287 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 260 s 285.7] [233>233 pebble+iceberg+rockfall dmg 747.8 heal 0.0 danger 260 s 971.1 won] next summon 4.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 577.4: [197>197 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [287>287 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 260 s 295.4] [233>233 pebble+iceberg+rockfall dmg 746.6 heal 0.0 danger 260 s 971.1 won] next summon 5.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 546.8: [197>197 - summon:rocky_bulb@251 bulb 28.3 (3.14 x 9.0: heal 0.0, boost 0.0, pebble 9.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 34.6] [287>287 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 260 s 285.7] [269>269 stalactite+iceberg dmg 747.8 heal 0.0 danger 260 s 840.2] next summon 4.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 525.1: [197>197 - support:helmet dmg 0.0 heal 0.0 danger 0 s 6.3] [287>287 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 260 s 295.4] [269>269 stalactite+iceberg dmg 746.6 heal 0.0 danger 260 s 840.2] next summon 5.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 414.4: [197>197 - summon:rocky_bulb@251 bulb 28.3 (3.14 x 9.0: heal 0.0, boost 0.0, pebble 9.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 34.6] [287>287 spark+spark+spark+rockfall* dmg 416.6 heal 0.0 danger 260 s 285.7] [234>234 pebble+rockfall+iceberg* dmg 740.6 heal 0.0 danger 260 s 509.3] next summon 4.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.50: 0.0 > 16.4 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [197>197 - summon:rocky_bulb@251 bulb 28.3 (3.14 x 9.0: heal 0.0, boost 0.0, pebble 9.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 34.6], in beam 3/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [197>197 - summon:rocky_bulb@251 bulb 28.3 (3.14 x 9.0: heal 0.0, boost 0.0, pebble 9.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 34.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 197: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2685897, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\",\"summon\"],\"target\":{\"id\":1,\"position\":{\"x\":11,\"y\":2}},\"origin\":{\"x\":-10,\"y\":3},\"shotCell\":{\"x\":-7,\"y\":1},\"destination\":{\"x\":-7,\"y\":1},\"tp\":{\"available\":14,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":4},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"summon\":{\"name\":\"rocky_bulb\",\"cost\":10,\"cell\":{\"x\":-4,\"y\":1}},\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":599.1585593221791,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-10,\"y\":3},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":1},\"mpCost\":5}}"
+   ]
+  ],
+  "2": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"summon\",\"from\":{\"x\":-7,\"y\":1},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"rocky_bulb\",\"cell\":{\"x\":-4,\"y\":1},\"tpCost\":10}}"
+   ]
+  ],
+  "4": [
+   [
+    0,
+    1,
+    "[Tactical] summon: rocky_bulb on (-4,1) -> 1 SUCCESS, tp left 4"
+   ]
+  ],
+  "5": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 4 → 3, result true) source fallback (no weapon in 2 simulated turn(s)): damage/TP x share of shot distances [8..13] (distance 19, MP 5+6)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 11/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; rocky_bulb:1:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Hé, par là!\""
+   ]
+  ],
+  "6": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "7": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2828961/20000000 (14.1%)"
+   ]
+  ],
+  "9": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: attack #1 value 40.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [269>269 - ally protect:helmet>#0 5.8 x0.39 phases 88>260 dmg 0.0 heal 0.0 danger 172.5 s 7.0]"
+   ]
+  ],
+  "12": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 209148, end 1512272/20000000 (7.6 %), leader ended at 2828930"
+   ]
+  ],
+  "24": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin observed: flame_thrower, venom, armor"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance unknown over 1 turns (attack 1, approach 1 / flee 0, heal 0, shield 1), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.34 (0/1), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:48 (5 MP), ally#2:12 (2 MP), enemy#1:63 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 48/48 cells, danger max 345.0 min 0.0, safest (-7,2), 1 armed enemies, 127 pairs, 167 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3352, reachable 17887, threat 196316"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 1 at cell 287: predicted 260.0, actual unknown (cell not on this turn's map) (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.12/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 84.0 > 31.7 > 84.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 86/0 > 86/0 > 86/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 297825 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 626377 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2368888 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 5943336 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 25629 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 72399, beam 5648870 (units are not ops), levels 1:1n/328244 (cand 199675, retreat 1188, support 9322, summon 61, rest 117998, LoS 30) 2:6n/1741336 (cand 830547, retreat 82791, support 529329, summon 1699, rest 296970, LoS 129) 3:5n/3571572 (cand 1629338, retreat 163602, support 1604050, summon 3637, rest 170945, LoS 71), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 300.9: [214>214 - dmg 0.0 heal 0.0 danger 0 s -1.3] [234>234 stalactite+rockfall support:helmet dmg 456.6 heal 0.0 danger 345 s 302.3] [198>198 pebble+iceberg+rockfall dmg 590.0 heal 0.0 allies 486.0 (-57.3) danger 345 s 275.1] next summon 1.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 298.7: [214>214 - dmg 0.0 heal 0.0 danger 0 s -1.3] [234>234 stalactite+rockfall dmg 456.6 heal 0.0 danger 345 s 310.8] [198>198 pebble+iceberg+rockfall dmg 590.0 heal 0.0 allies 486.0 (-57.3) danger 345 s 256.7] next summon 1.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 296.9: [214>214 - dmg 0.0 heal 0.0 danger 0 s -1.3] [234>234 stalactite+rockfall support:helmet dmg 456.6 heal 0.0 danger 345 s 302.3] [270>270 axe+axe dmg 522.3 heal 0.0 danger 345 s 264.7] next summon 1.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 294.7: [214>214 - dmg 0.0 heal 0.0 danger 0 s -1.3] [234>234 stalactite+rockfall dmg 456.6 heal 0.0 danger 345 s 310.8] [270>270 axe+axe dmg 522.3 heal 0.0 danger 345 s 246.4] next summon 1.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 293.2: [214>214 - support:helmet dmg 0.0 heal 0.0 danger 0 s -1.3] [234>234 stalactite+rockfall dmg 456.6 heal 0.0 danger 345 s 302.3] [198>198 pebble+iceberg+rockfall dmg 590.0 heal 0.0 allies 486.0 (-57.3) danger 345 s 255.7] next summon 1.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.50: 0.0 > 19.3 > 19.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 4; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [252>252 - dmg 0.0 heal 0.0 danger 345 s -139.6] progress 5.0 exposed 289.7; dropped at level 2; turn-2 shot [270>270 stalactite+iceberg dmg 624.9 heal 0.0 danger 345 s 479.1] healed 0.0 exposed 289.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [214>214 - dmg 0.0 heal 0.0 danger 0 s -1.3]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 214: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 5733143, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":7,\"y\":0}},\"origin\":{\"x\":-7,\"y\":1},\"shotCell\":{\"x\":-7,\"y\":2},\"destination\":{\"x\":-7,\"y\":2},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":1,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":300.941041525781,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":1},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":2},\"mpCost\":1}}"
+   ]
+  ],
+  "25": [
+   [
+    0,
+    1,
+    "[History] T2 TP 0/14 MP 1/5 dealt 0 taken 0 passive 0 | move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "26": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "27": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 5965929/20000000 (29.8%)"
+   ]
+  ],
+  "30": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: attack #1 value 6.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [305>305 - dmg 0.0 heal 0.0 danger 345 s 2.5]"
+   ]
+  ],
+  "31": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 322247, end 1283800/20000000 (6.4 %), leader ended at 5965898"
+   ]
+  ],
+  "44": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance aggressive over 2 turns (attack 2, approach 2 / flee 0, heal 0, shield 1), advance 4.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:46 (5 MP), ally#2:10 (2 MP), enemy#1:57 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 46/46 cells, danger max 345.0 min 0.0, safest (-7,2), 1 armed enemies, 306 pairs, 363 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2897, reachable 16445, threat 287805"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 2 at cell 234: predicted 345.0, actual 345.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.13/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 84.0 > 31.7 > 84.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 86/0 > 86/0 > 86/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 386090 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 766895 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2966302 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 5589972 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 14256 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 72154, beam 5208889 (units are not ops), levels 1:1n/380497 (cand 233514, retreat 2625, support 27303, summon 241, rest 116814, LoS 24) 2:6n/2198407 (cand 618045, retreat 113610, support 1120780, summon 3330, rest 342642, LoS 78) 3:5n/2619189 (cand 696461, retreat 140791, support 1580437, summon 3633, rest 197867, LoS 188), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 197.5: [302>302 - ally protect:loam>#2 4.7 dmg 0.0 heal 0.0 danger 161.5 s -62.0] [336>336 stalactite+rockfall support:helmet dmg 456.6 heal 0.0 danger 345 s 286.6 keep #1 0.38:-91.8] [422>422 pebble+iceberg+rockfall dmg 590.0 heal 0.0 danger 345 s 384.7] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 197.5: [302>302 - ally protect:rampart>#2 4.7 dmg 0.0 heal 0.0 danger 161.5 s -62.0] [336>336 stalactite+rockfall support:helmet dmg 456.6 heal 0.0 danger 345 s 286.6 keep #1 0.38:-91.8] [422>422 pebble+iceberg+rockfall dmg 590.0 heal 0.0 danger 345 s 384.7] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 178.8: [302>302 - ally protect:loam>#2 4.7 dmg 0.0 heal 0.0 danger 161.5 s -62.0] [336>336 stalactite+rockfall support:helmet dmg 456.6 heal 0.0 danger 345 s 286.6 keep #1 0.38:-91.8] [388>388 destroyer+iceberg dmg 543.4 heal 0.0 danger 345 s 338.1] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 178.8: [302>302 - ally protect:rampart>#2 4.7 dmg 0.0 heal 0.0 danger 161.5 s -62.0] [336>336 stalactite+rockfall support:helmet dmg 456.6 heal 0.0 danger 345 s 286.6 keep #1 0.38:-91.8] [388>388 destroyer+iceberg dmg 543.4 heal 0.0 danger 345 s 338.1] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 172.4: [302>302 - support:vaccine ally protect:loam>#2 4.7 dmg 0.0 heal 0.0 danger 161.5 s -62.0] [372>372 pebble+stalactite+rockfall dmg 482.2 heal 0.0 danger 345 s 292.8 keep #1 0.38:-91.8] [406>406 destroyer+iceberg dmg 543.4 heal 0.0 danger 345 s 316.2] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.50: 8.8 > 19.3 > 19.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 3; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [302>302 - dmg 0.0 heal 0.0 danger 161.5 s -66.7] progress 3.0 exposed 140.0; dropped at level 2; turn-2 shot [372>372 pebble+stalactite+rockfall dmg 482.2 heal 0.0 danger 345 s 292.8] healed 15.7 exposed 345.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [302>302 - ally protect:loam>#2 4.7 dmg 0.0 heal 0.0 danger 161.5 s -62.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 302: LeekVenin #1 leek 161.5; danger 161.5, exposed 140.0, loss 70.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 5294402, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"ally support\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":4,\"y\":2}},\"origin\":{\"x\":-7,\"y\":2},\"shotCell\":{\"x\":-4,\"y\":4},\"destination\":{\"x\":-4,\"y\":4},\"tp\":{\"available\":14,\"planned\":4,\"gainedFromBoost\":0,\"remainingIfExecuted\":10},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"allySupports\":[{\"name\":\"loam\",\"cost\":4,\"ally\":2}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":161.5,\"score\":197.48844968527575,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":2},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":4},\"mpCost\":5}}"
+   ]
+  ],
+  "45": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"ally support\",\"from\":{\"x\":-4,\"y\":4},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"loam\",\"target\":2,\"tpCost\":4}}"
+   ]
+  ],
+  "47": [
+   [
+    0,
+    1,
+    "[History] T3 TP 4/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; loam:1:0"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "48": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "49": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 5625944/20000000 (28.1%)"
+   ]
+  ],
+  "54": [
+   [
+    0,
+    1,
+    "[Team] bulb #2: leader #0, focus #1"
+   ],
+   [
+    0,
+    1,
+    "[Team] objective #2: attack #1 value 6.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [305>304 rockfall dmg 15.7 heal 0.0 danger 172.5 s 4.6 lethal 0.21]"
+   ],
+   [
+    0,
+    1,
+    "[Book] later aids: T+1 protect:helmet>#0 27.7 x0.31"
+   ]
+  ],
+  "57": [
+   [
+    0,
+    1,
+    "[Bulb] #2 ops: entry 321148, end 1793195/20000000 (9.0 %), leader ended at 5625913"
+   ]
+  ],
+  "72": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin observed: double_gun"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance aggressive over 3 turns (attack 3, approach 3 / flee 0, heal 0, shield 1), advance 3.5, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); LeekVenin #1 announced 140.0 share 0.0 fraction 0.442"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:29 (5 MP), ally#2:9 (2 MP), enemy#1:58 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 29/29 cells, danger max 260.0 min 0.0, safest (-6,7), 1 armed enemies, 606 pairs, 793 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 4027, reachable 14158, threat 334658"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 3 at cell 336: predicted 345.0, actual 235.5, error -109.5 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 6.05/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 84.0 > 31.7 > 84.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 86/0 > 86/0 > 0/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 431093 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 723087 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2568288 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 6372015 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 20368 work units, 2 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 70305, beam 5944652 (units are not ops), levels 1:1n/291686 (cand 202357, retreat 815, support 8998, summon 60, rest 79456, LoS 71) 2:5n/1844049 (cand 703969, retreat 57871, support 856814, summon 1940, rest 223455, LoS 182) 3:5n/3800558 (cand 1178277, retreat 133782, support 1604329, summon 680278, rest 203892, LoS 344), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 529.5: [317>317 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8] [336>336 destroyer+stalactite dmg 435.5 heal 0.0 danger 260 s 329.1] [321>321 axe+axe dmg 673.4 heal 0.0 danger 260 s 827.7] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 524.4: [317>317 - dmg 0.0 heal 0.0 danger 0 s -3.8] [336>336 destroyer+stalactite dmg 435.5 heal 0.0 danger 260 s 320.6] [321>321 axe+axe dmg 674.4 heal 0.0 danger 260 s 827.7] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 502.7: [266>266 - dmg 0.0 heal 0.0 danger 161.5 s -71.3] [180>180 stalactite+iceberg* dmg 534.4 heal 0.0 danger 260 s 419.3] [180>180 axe+axe dmg 575.7 heal 0.0 danger 260 s 794.4 won] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 502.7: [266>266 - dmg 0.0 heal 0.0 danger 161.5 s -71.3] [180>180 stalactite+iceberg* dmg 534.4 heal 0.0 danger 260 s 419.3] [95>95 b_laser+spark+rockfall dmg 575.7 heal 0.0 danger 260 s 794.4 won] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 502.7: [266>266 - dmg 0.0 heal 0.0 danger 161.5 s -71.3] [180>180 stalactite+iceberg* dmg 534.4 heal 0.0 danger 260 s 419.3] [163>163 b_laser+destroyer+pebble dmg 575.7 heal 0.0 danger 260 s 794.4 won] next summon 4.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.44: 0.0 > 13.3 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 2; my bulbs 1, team slots 7"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [317>317 - support:helmet dmg 0.0 heal 0.0 danger 0 s -3.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 317: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 6026029, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":0,\"y\":0}},\"origin\":{\"x\":-4,\"y\":4},\"shotCell\":{\"x\":-6,\"y\":7},\"destination\":{\"x\":-6,\"y\":7},\"tp\":{\"available\":14,\"planned\":3,\"gainedFromBoost\":0,\"remainingIfExecuted\":11},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":529.4758532873345,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":4},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-6,\"y\":7},\"mpCost\":5}}"
+   ]
+  ],
+  "73": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-6,\"y\":7},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "75": [
+   [
+    0,
+    1,
+    "[History] T4 TP 3/14 MP 5/5 dealt 0 taken 0 passive 0 | move:5:-; helmet:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"La faim me rend colérique ; et j'ai faim en permanence.\""
+   ]
+  ],
+  "76": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je ne fais pas dans la finesse ; je fais dans le fracas.\""
+   ]
+  ],
+  "77": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #1 (leader plan), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 6401882/20000000 (32.0%)"
+   ]
+  ],
+  "88": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin observed: motivation"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance aggressive over 4 turns (attack 3, approach 4 / flee 0, heal 0, shield 1), advance 4.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:30 (5 MP), enemy#1:65 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 30/30 cells, danger max 345.0 min 0.0, safest (-7,8), 1 armed enemies, 847 pairs, 913 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3140, reachable 14039, threat 381371"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 4 at cell 336: predicted 260.0, actual 260.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 84.0 > 31.7 > 84.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 86/0 > 0/0 > 86.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 456308 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 676788 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 1862435 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 4313489 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 16046 work units, 3 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 52848, beam 3860378 (units are not ops), levels 1:1n/220172 (cand 150958, retreat 834, support 5688, summon 61, rest 62631, LoS 73) 2:5n/1184259 (cand 479230, retreat 84540, support 195825, summon 262357, rest 162307, LoS 160) 3:5n/2448264 (cand 740811, retreat 93978, support 998188, summon 470781, rest 144506, LoS 234), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.5: [316>316 - dmg 0.0 heal 0.0 danger 0 s 0.0] [246>246 pebble+stalactite+rockfall dmg 723.3 heal 0.0 danger 345 s 570.9] [246>246 axe+axe dmg 443.8 heal 0.0 danger 345 s 511.1 won] next summon 11.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.5: [316>316 - dmg 0.0 heal 0.0 danger 0 s 0.0] [246>246 pebble+stalactite+rockfall dmg 723.3 heal 0.0 danger 345 s 570.9] [280>280 destroyer+iceberg dmg 443.8 heal 0.0 danger 345 s 511.1 won] next summon 11.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.5: [316>316 - support:vaccine dmg 0.0 heal 0.0 danger 0 s 0.0] [246>246 pebble+stalactite+rockfall dmg 723.3 heal 0.0 danger 345 s 570.9] [246>246 axe+axe dmg 443.8 heal 0.0 danger 345 s 511.1 won] next summon 11.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 558.5: [316>316 - support:vaccine dmg 0.0 heal 0.0 danger 0 s 0.0] [246>246 pebble+stalactite+rockfall dmg 723.3 heal 0.0 danger 345 s 570.9] [280>280 destroyer+iceberg dmg 443.8 heal 0.0 danger 345 s 511.1 won] next summon 11.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 497.6: [316>316 - dmg 0.0 heal 0.0 danger 0 s 0.0] [246>246 pebble+stalactite+rockfall dmg 723.3 heal 0.0 danger 345 s 570.9] [158>158 destroyer+iceberg* dmg 443.8 heal 0.0 danger 345 s 358.8] next summon 11.5"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.44: 0.0 > 19.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: cooldown 1; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [316>316 - dmg 0.0 heal 0.0 danger 0 s 0.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 316: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3924004, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-6,\"y\":0}},\"origin\":{\"x\":-6,\"y\":7},\"shotCell\":{\"x\":-7,\"y\":8},\"destination\":{\"x\":-7,\"y\":8},\"tp\":{\"available\":14,\"planned\":0,\"gainedFromBoost\":0,\"remainingIfExecuted\":14},\"mp\":{\"available\":5,\"before\":2,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":0,\"score\":558.5147721126782,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":7},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-7,\"y\":8},\"mpCost\":2}}"
+   ]
+  ],
+  "89": [
+   [
+    0,
+    1,
+    "[History] T5 TP 0/14 MP 2/5 dealt 0 taken 0 passive 0 | move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Un seul de mes coups de boule peut aplatir une rangée de carottes.\""
+   ]
+  ],
+  "90": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les petits adversaires me servent de cure-dents après le repas.\""
+   ]
+  ],
+  "91": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 4334683/20000000 (21.7%)"
+   ]
+  ],
+  "103": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin observed: solidification, shield"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance aggressive over 5 turns (attack 3, approach 5 / flee 0, heal 0, shield 2), advance 3.5, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:26 (5 MP), enemy#1:65 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 26/26 cells, danger max 345.0 min 0.0, safest (-8,8), 1 armed enemies, 685 pairs, 739 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 3373, reachable 13604, threat 324851"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 5 at cell 246: predicted 345.0, actual 345.0, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 84.0 > 31.7 > 84.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 108/0 > 243.8/0 > 243.8/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 396019 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 729323 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2194946 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 4163873 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 17875 work units, 5 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 49222, beam 3771551 (units are not ops), levels 1:1n/332997 (cand 135331, retreat 99829, support 18800, summon 18738, rest 60299, LoS 53) 2:5n/1464619 (cand 543679, retreat 83710, support 428852, summon 305442, rest 102936, LoS 146) 3:5n/1966026 (cand 780559, retreat 67501, support 598425, summon 369243, rest 150298, LoS 200), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 87.5: [263>298 rockfall* dmg 62.4 heal 0.0 danger 0 s 62.4] [211>211 stalactite+iceberg* dmg 218.8 heal 0.0 danger 345 s 32.1] [211>211 axe+axe dmg 206.7 heal 0.0 danger 345 s 3.6] next summon 4.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 87.5: [263>298 rockfall* support:vaccine dmg 62.4 heal 0.0 danger 0 s 62.4] [211>211 stalactite+iceberg* dmg 218.8 heal 0.0 danger 345 s 32.1] [211>211 axe+axe dmg 206.7 heal 0.0 danger 345 s 3.6] next summon 4.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 69.2: [263>298 rockfall* dmg 62.4 heal 0.0 danger 0 s 62.4] [245>245 stalactite+rockfall support:helmet dmg 141.0 heal 0.0 danger 345 s -28.7] [195>195 destroyer+iceberg dmg 233.1 heal 0.0 danger 345 s 49.1] next summon 4.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 69.2: [263>298 rockfall* support:vaccine dmg 62.4 heal 0.0 danger 0 s 62.4] [245>245 stalactite+rockfall support:helmet dmg 141.0 heal 0.0 danger 345 s -28.7] [195>195 destroyer+iceberg dmg 233.1 heal 0.0 danger 345 s 49.1] next summon 4.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 65.8: [263>298 rockfall* dmg 62.4 heal 0.0 danger 0 s 62.4] [245>245 stalactite+rockfall support:helmet dmg 141.0 heal 0.0 danger 345 s -28.7] [195>195 iceberg support:armor dmg 208.6 heal 0.0 danger 345 s 40.7] next summon 4.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.44: 0.0 > 19.0 > 19.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [263>298 - summon:rocky_bulb@334 bulb 0.1 (3.14 x 0.0: heal 0.0, boost 0.0, pebble 0.0, decoy 0.0) dmg 0.0 heal 0.0 danger 0 s 0.1], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [246>246 rockfall* support:armor dmg 119.2 heal 0.0 danger 345 s -4.7] reason: not kept in the beam (step score -4.7; chosen: step score 62.4, chain total 87.5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [263>298 rockfall* dmg 62.4 heal 0.0 danger 0 s 62.4]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 298: none; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 3833116, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-6,\"y\":1}},\"origin\":{\"x\":-7,\"y\":8},\"shotCell\":{\"x\":-9,\"y\":7},\"destination\":{\"x\":-8,\"y\":8},\"tp\":{\"available\":14,\"planned\":5,\"gainedFromBoost\":0,\"remainingIfExecuted\":9},\"mp\":{\"available\":5,\"before\":3,\"after\":2},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5,\"aim\":{\"x\":-8,\"y\":1}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":62.42399999999998,\"danger\":0,\"score\":87.45147899694778,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-7,\"y\":8},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-9,\"y\":7},\"mpCost\":3}}"
+   ]
+  ],
+  "104": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":7},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"cell\":{\"x\":-8,\"y\":1},\"tpCost\":5}}"
+   ]
+  ],
+  "106": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-9,\"y\":7},\"tp\":9,\"mp\":2,\"details\":{\"to\":{\"x\":-8,\"y\":8},\"mpCost\":2}}"
+   ]
+  ],
+  "107": [
+   [
+    0,
+    1,
+    "[History] T6 TP 5/14 MP 5/5 dealt 53 taken 0 passive 1 | move:3:-; rockfall:1:53; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai mangé le compost, les cailloux et la pelle du jardinier.\""
+   ]
+  ],
+  "108": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Plus je grossis, plus mon humeur est exécrable ; et je n'ai pas fini de gonfler.\""
+   ]
+  ],
+  "109": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 4196768/20000000 (21.0%)"
+   ]
+  ],
+  "121": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance aggressive over 5 turns (attack 2, approach 5 / flee 0, heal 1, shield 2), advance 3.5, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:24 (5 MP), enemy#1:45 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 24/24 cells, danger max 260.0 min 235.5, safest (-8,8), 1 armed enemies, 472 pairs, 612 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 2936, reachable 11053, threat 231175"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 6 at cell 211: predicted 345.0, actual 260.0, error -85.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 36.9 > 97.8 > 36.9 x0.64 (1 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 243/0 > 243/0 > 135/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 302453 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 918433 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 3109319 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 15152 work units, 6 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 52319, beam 2809835 (units are not ops), levels 1:1n/615672 (cand 205453, retreat 247157, support 65875, summon 39766, rest 57421, LoS 100) 2:5n/2189955 (cand 718922, retreat 95380, support 837934, summon 357960, rest 179759, LoS 119), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 158.2: [229>229 axe+axe dmg 208.3 heal 0.0 danger 260 s 93.5] [193>193 stalactite+iceberg dmg 310.9 heal 0.0 danger 260 s 144.8 keep #1 0.29:-23.5] next summon 6.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 148.3: [229>229 axe+axe dmg 208.3 heal 0.0 danger 260 s 93.5] [176>176 stalactite+iceberg* dmg 220.4 heal 0.0 danger 260 s 54.3 keep #1 0.29:144.8] next summon 6.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 130.2: [229>229 axe+axe dmg 208.3 heal 0.0 danger 260 s 93.5] [265>265 axe+axe dmg 208.3 heal 0.0 danger 235.5 s 53.0 keep #1 0.29:42.2] next summon 6.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 116.2: [229>229 axe+axe dmg 208.3 heal 0.0 danger 260 s 93.5] [193>193 iceberg support:armor dmg 209.4 heal 0.0 danger 260 s 57.4 keep #1 0.29:-50.4] next summon 6.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 91.2: [229>229 axe+axe dmg 208.3 heal 0.0 danger 260 s 93.5] [159>159 stalactite+rockfall support:helmet dmg 142.6 heal 0.0 danger 260 s -15.0 keep #1 0.29:-15.0] next summon 6.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.44: 14.4 > 14.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [280>298 - support:helmet summon:rocky_bulb@263 bulb 15.8 (3.14 x 5.0: heal 0.0, boost 0.0, pebble 0.0, decoy 5.0) dmg 0.0 heal 0.0 danger 235.5 s -71.1], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [229>229 axe+axe dmg 208.3 heal 0.0 danger 260 s 93.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 229: LeekVenin #1 leek 260.0; danger 260.0, exposed 260.0, loss 114.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2873033, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-8,\"y\":5}},\"origin\":{\"x\":-8,\"y\":8},\"shotCell\":{\"x\":-9,\"y\":5},\"destination\":{\"x\":-9,\"y\":5},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":{\"name\":\"axe\",\"cost\":6,\"equipTp\":1,\"shots\":2},\"weaponSegments\":[{\"name\":\"axe\",\"cost\":6,\"equipTp\":1,\"shots\":2}],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":208.31999999999994,\"danger\":260,\"score\":158.1992325874272,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-8,\"y\":8},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-9,\"y\":5},\"mpCost\":4}}"
+   ]
+  ],
+  "122": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":-9,\"y\":5},\"tp\":14,\"mp\":1,\"details\":{\"weapon\":\"axe\",\"tpCost\":1}}"
+   ]
+  ],
+  "123": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-9,\"y\":5},\"tp\":13,\"mp\":1,\"details\":{\"weapon\":\"axe\",\"target\":1,\"shot\":1,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "126": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-9,\"y\":5},\"tp\":7,\"mp\":1,\"details\":{\"weapon\":\"axe\",\"target\":1,\"shot\":2,\"atMost\":2,\"tpCost\":6}}"
+   ]
+  ],
+  "129": [
+   [
+    0,
+    1,
+    "[History] T7 TP 13/14 MP 4/5 dealt 291 taken 0 passive 0 | move:4:-; equip:true:-; axe:1:155; axe:1:136"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Tu es si maigre qu'un courant d'air suffirait à te plier en deux.\""
+   ]
+  ],
+  "130": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 3141538/20000000 (15.7%)"
+   ]
+  ],
+  "148": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance mixed over 5 turns (attack 2, approach 4 / flee 0, heal 2, shield 2), advance 3.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin hit 39 with flame_thrower (inferred)"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 268 HP (old poison 0); LeekVenin #1 announced 260.0 share 268.0 fraction 0.551"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:36 (5 MP), enemy#1:54 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 36/36 cells, danger max 345.0 min 172.5, safest (-8,8), 1 armed enemies, 268 pairs, 314 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5231, reachable 13787, threat 232884"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 193: predicted 260.0, actual 345.0, error +85.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 79.7 > 30.1 > 79.7 x0.52 (2 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 243/0 > 135/0 > 243.6/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 307468 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1150399 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2857492 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 4506341 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 18346 work units, 8 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 50602, beam 4201827 (units are not ops), levels 1:1n/842623 (cand 175905, retreat 306938, support 235438, summon 67422, rest 56920, LoS 110) 2:5n/1706160 (cand 413988, retreat 55142, support 764403, summon 371783, rest 100844, LoS 82) 3:5n/1646179 (cand 641941, retreat 51257, support 536686, summon 325835, rest 90460, LoS 55), tables 2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 401.2: [280>298 stalactite+iceberg dmg 310.9 heal 9.3 danger 172.5 s 220.5] [229>229 axe+axe+pebble dmg 430.0 heal 12.9 danger 345 s 154.8] [229>229 axe+axe dmg 179.5 heal 5.4 danger 345 s 191.1 won] next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 312.8: [280>298 stalactite+iceberg dmg 310.9 heal 9.3 danger 172.5 s 220.5] [229>229 axe+axe+pebble dmg 430.0 heal 12.9 danger 345 s 154.8] [229>229 axe support:regeneration dmg 103.5 heal 220.8 danger 345 s -30.0] next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 307.1: [280>298 stalactite+iceberg dmg 310.9 heal 9.3 danger 172.5 s 220.5] [229>229 axe+axe+pebble dmg 430.0 heal 12.9 danger 345 s 154.8] [211>211 - support:armor+regeneration dmg 0.0 heal 220.8 danger 345 s -44.3] next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 257.1: [280>298 iceberg support:vaccine dmg 209.4 heal 162.3 danger 172.5 s 195.5] [229>229 axe+axe+pebble dmg 430.0 heal 12.9 danger 345 s 154.8] [229>229 axe support:regeneration dmg 103.5 heal 67.8 danger 345 s -106.5] next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 256.1: [280>298 iceberg support:vaccine dmg 209.4 heal 162.3 danger 172.5 s 195.5] [229>229 axe+axe+pebble dmg 430.0 heal 12.9 danger 345 s 154.8] [211>211 stalactite support:regeneration dmg 100.9 heal 67.8 danger 345 s -109.1] next summon 11.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.55: 11.9 > 23.8 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [280>298 - support:cure summon:rocky_bulb@263 bulb 17.4 (3.14 x 5.5: heal 0.0, boost 0.0, pebble 0.0, decoy 5.5) dmg 0.0 heal 54.6 danger 172.5 s -50.4], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [280>298 stalactite+iceberg dmg 310.9 heal 9.3 danger 172.5 s 220.5]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 298: LeekVenin #1 leek 172.5; danger 172.5, exposed 172.5, loss 95.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 4264963, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-9,\"y\":4}},\"origin\":{\"x\":-9,\"y\":5},\"shotCell\":{\"x\":-9,\"y\":8},\"destination\":{\"x\":-8,\"y\":8},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":3,\"after\":1},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"stalactite\",\"cost\":6},{\"name\":\"iceberg\",\"cost\":7}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":310.89,\"danger\":172.5,\"score\":401.249494880633,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-9,\"y\":5},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-9,\"y\":8},\"mpCost\":3}}"
+   ]
+  ],
+  "149": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":8},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"stalactite\",\"target\":1,\"tpCost\":6}}"
+   ]
+  ],
+  "152": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-9,\"y\":8},\"tp\":8,\"mp\":2,\"details\":{\"chip\":\"iceberg\",\"target\":1,\"tpCost\":7}}"
+   ]
+  ],
+  "155": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"final move\",\"from\":{\"x\":-9,\"y\":8},\"tp\":1,\"mp\":2,\"details\":{\"to\":{\"x\":-8,\"y\":8},\"mpCost\":1}}"
+   ]
+  ],
+  "156": [
+   [
+    0,
+    1,
+    "[History] T8 TP 13/14 MP 4/5 dealt 318 taken 268 passive 0 | move:3:-; stalactite:1:108; iceberg:1:210; move:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je n'esquive jamais ; j'encaisse et je te roule dessus comme un bulldozer.\""
+   ]
+  ],
+  "157": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 4541415/20000000 (22.7%)"
+   ]
+  ],
+  "179": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance mixed over 5 turns (attack 2, approach 3 / flee 1, heal 3, shield 2), advance -1.0, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 303 HP (old poison 88); LeekVenin #1 announced 172.5 share 303.0 fraction 0.683"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:25 (5 MP), enemy#1:42 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 25/25 cells, danger max 260.0 min 235.5, safest (-8,8), 1 armed enemies, 322 pairs, 329 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5032, reachable 10237, threat 173770"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 8 at cell 229: predicted 345.0, actual 260.0, error -85.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 75.1 > 28.4 > 75.1 x0.49 (3 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 135/0 > 204.4/0 > 69.4/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 243217 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 1028019 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2342568 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 10489 work units, 9 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 49212, beam 2102238 (units are not ops), levels 1:1n/784494 (cand 177788, retreat 260893, support 219039, summon 73146, rest 53628, LoS 45) 2:5n/1313617 (cand 409625, retreat 57979, support 521678, summon 244018, rest 80317, LoS 7), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 222.7: [298>298 rockfall support:regeneration dmg 149.0 heal 587.0 danger 235.5 s 281.6] [298>298 - support:helmet summon:rocky_bulb@245 bulb 24.5 (3.14 x 7.8: heal 0.0, boost 0.0, pebble 0.0, decoy 7.8) dmg 0.0 heal 0.0 danger 235.5 s -110.1] next summon 7.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 220.2: [298>298 rockfall support:regeneration dmg 149.0 heal 587.0 danger 235.5 s 281.6] [280>298 destroyer+rockfall dmg 138.2 heal 0.0 danger 235.5 s -117.9] next summon 9.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 212.0: [298>298 rockfall support:regeneration dmg 149.0 heal 587.0 danger 235.5 s 281.6] [333>333 - support:armor dmg 0.0 heal 0.0 danger 235.5 s -131.5] next summon 9.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 212.0: [298>298 rockfall support:regeneration dmg 149.0 heal 587.0 danger 235.5 s 281.6] [298>298 - support:cure+armor dmg 0.0 heal 0.0 danger 235.5 s -131.5] next summon 9.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 199.7: [298>298 rockfall support:regeneration dmg 149.0 heal 587.0 danger 235.5 s 281.6] [245>245 - support:helmet+armor dmg 0.0 heal 0.0 danger 260 s -152.0] next summon 9.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.68: 20.1 > 16.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [263>298 - support:cure summon:rocky_bulb@245 bulb 32.0 (3.14 x 10.2: heal 0.0, boost 0.0, pebble 0.8, decoy 9.3) dmg 0.0 heal 54.6 danger 235.5 s -559.6 lethal 0.44], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [263>298 destroyer+pebble+rockfall dmg 282.7 heal 8.5 danger 235.5 s -419.1 lethal 0.52] reason: lethal, death chance 0.52 (danger 235.5 >= limit 138.5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [298>298 rockfall support:regeneration dmg 149.0 heal 587.0 danger 235.5 s 281.6]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 298: LeekVenin #1 leek 235.5; danger 235.5, exposed 235.5, loss 160.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2162443, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-12,\"y\":5}},\"origin\":{\"x\":-8,\"y\":8},\"shotCell\":{\"x\":-8,\"y\":8},\"destination\":{\"x\":-8,\"y\":8},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":0,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"regeneration\",\"cost\":8}],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":149.03999999999996,\"danger\":235.5,\"score\":222.66062468914407,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-8,\"y\":8},\"tp\":14,\"mp\":5,\"details\":{\"chip\":\"regeneration\",\"target\":0,\"tpCost\":8}}"
+   ]
+  ],
+  "181": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-8,\"y\":8},\"tp\":6,\"mp\":5,\"details\":{\"chip\":\"rockfall\",\"target\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "183": [
+   [
+    0,
+    1,
+    "[History] T9 TP 13/14 MP 0/5 dealt 143 taken 391 passive 0 | regeneration:1:-; rockfall:1:143"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Le sol tremble quand je pose une racine ; prépare tes os.\""
+   ]
+  ],
+  "184": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2370244/20000000 (11.9%)"
+   ]
+  ],
+  "207": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] LeekVenin stance mixed over 5 turns (attack 3, approach 2 / flee 2, heal 4, shield 2), advance -3.5, kept 0/2 0.23"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 254 HP (old poison 230); LeekVenin #1 announced 235.5 share 254.0 fraction 0.735"
+   ],
+   [
+    0,
+    1,
+    "[Team] aid share #0: guard 0.31 (0/2), damage 0.59 (0/0), tp 0.34 (0/0)"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:25 (5 MP), enemy#1:47 (6 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 25/25 cells, danger max 260.0 min 0.0, safest (-7,8), 1 armed enemies, 398 pairs, 401 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5117, reachable 11272, threat 211601"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 9 at cell 298: predicted 235.5, actual 235.5, error +0.0 (chests in both; enemies the chain kills by then: none)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: LeekVenin #1 61.9 > 23.4 > 61.9 x0.41 (4 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: LeekVenin #1 135/0 > 0/0 > 86.5/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 282031 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 604489 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 2009557 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 3 at 2509225 ops"
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 3, 5 plans, 12896 work units, 9 tables"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 49075, beam 2229022 (units are not ops), levels 1:1n/322150 (cand 63815, retreat 71324, support 77881, summon 46284, rest 62846, LoS 16) 2:5n/1404137 (cand 421269, retreat 118957, support 341680, summon 298734, rest 223497, LoS 66) 3:5n/496235 (cand 221590, retreat 25853, support 131908, summon 101917, rest 14967, LoS 0), tables 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 292.3: [245>245 - support:cure+vaccine+helmet dmg 0.0 heal 210.6 danger 260 s -69.1] [158>158 pebble+stalactite+rockfall* dmg 463.0 heal 13.9 danger 260 s 575.4 won keep #1 0.23:575.4] next summon 16.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 292.3: [245>245 - support:cure+vaccine+helmet dmg 0.0 heal 210.6 danger 260 s -69.1] [160>160 stalactite+iceberg dmg 463.0 heal 13.9 danger 260 s 575.4 won keep #1 0.23:575.4] next summon 16.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.9: [316>316 - support:cure+vaccine dmg 0.0 heal 210.6 danger 0 s 104.0] [228>228 spark+spark+spark+rockfall* dmg 416.6 heal 12.5 danger 260 s 169.9] [228>316 rockfall* support:cure dmg 71.6 heal 56.7 danger 0 s 64.9 won] next summon 15.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.9: [316>316 - support:cure+vaccine dmg 0.0 heal 210.6 danger 0 s 104.0] [228>228 spark+spark+spark+rockfall* dmg 416.6 heal 12.5 danger 260 s 169.9] [246>316 rockfall* support:cure dmg 71.6 heal 56.7 danger 0 s 64.9 won] next summon 15.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 246.9: [316>316 - support:cure+vaccine dmg 0.0 heal 210.6 danger 0 s 104.0] [228>228 spark+spark+spark+rockfall* dmg 416.6 heal 12.5 danger 260 s 169.9] [210>210 stalactite support:cure dmg 71.6 heal 56.7 danger 260 s 64.9 won] next summon 15.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: LeekVenin #1 wisdom 125 rate 0.73: 22.1 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [316>316 - support:cure summon:rocky_bulb@280 bulb 14.1 (3.14 x 4.5: heal 0.0, boost 0.0, pebble 4.5, decoy 0.0) dmg 0.0 heal 54.6 danger 0 s 40.2], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [210>210 rockfall support:cure+helmet dmg 149.0 heal 59.1 danger 260 s 1.7] reason: not kept in the beam (step score 1.7; chosen: step score -69.1, chain total 292.3)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [245>245 - support:cure+vaccine+helmet dmg 0.0 heal 210.6 danger 260 s -69.1]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 245: LeekVenin #1 leek 260.0; danger 260.0, exposed 240.7, loss 176.9"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2289736, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":1,\"position\":{\"x\":-14,\"y\":2}},\"origin\":{\"x\":-8,\"y\":8},\"shotCell\":{\"x\":-10,\"y\":7},\"destination\":{\"x\":-10,\"y\":7},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":3,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[],\"mpBoost\":null,\"boost\":[],\"protection\":[{\"name\":\"cure\",\"cost\":4},{\"name\":\"vaccine\",\"cost\":6},{\"name\":\"helmet\",\"cost\":3}],\"attackLegality\":\"no attack selected\",\"usefulDamage\":0,\"danger\":260,\"score\":292.2678056514722,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 3\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-8,\"y\":8},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-10,\"y\":7},\"mpCost\":3}}"
+   ]
+  ],
+  "208": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-10,\"y\":7},\"tp\":14,\"mp\":2,\"details\":{\"chip\":\"cure\",\"target\":0,\"tpCost\":4}}"
+   ]
+  ],
+  "210": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-10,\"y\":7},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"vaccine\",\"target\":0,\"tpCost\":6}}"
+   ]
+  ],
+  "212": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"protection\",\"from\":{\"x\":-10,\"y\":7},\"tp\":4,\"mp\":2,\"details\":{\"chip\":\"helmet\",\"target\":0,\"tpCost\":3}}"
+   ]
+  ],
+  "214": [
+   [
+    0,
+    1,
+    "[History] T10 TP 13/14 MP 3/5 dealt 0 taken 484 passive 0 | move:3:-; cure:1:-; vaccine:1:-; helmet:1:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai la masse d'une enclume et le caractère d'un sanglier affamé.\""
+   ]
+  ],
+  "215": [
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 2543756/20000000 (12.7%)"
+   ]
+  ]
+ }
+}

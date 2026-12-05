@@ -1,0 +1,3058 @@
+{
+ "-2480": {
+  "0": [
+   [
+    4,
+    7,
+    "",
+    60
+   ]
+  ]
+ },
+ "17875": {
+  "13": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "Version : 20 (5dfbcdf) — Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total)."
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Jebediah (#5) lvl 100, 1751 HP, 1 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah observed: magnum, helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified PHwoarang (#6) lvl 147, 766 HP, 2 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified GreenPwArrow (#7) lvl 48, 241 HP, 1 weapons, 2 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified Pouliouliou (#8) lvl 121, 1068 HP, 2 weapons, 6 chips"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Identified turret (#9) lvl 29, 1079 HP, 0 weapons, 8 chips"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:30 (5 MP), ally#1:108 (7 MP), ally#2:75 (7 MP), ally#3:14 (3 MP), ally#4:1 (0 MP), enemy#5:32 (4 MP), enemy#6:31 (5 MP), enemy#7:5 (3 MP), enemy#8:7 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 30/30 cells, danger max 0.0 min 0.0, safest (-9,0), 5 armed enemies, 27 pairs, 0 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6936, reachable 46460, threat 86588"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 167 156 opérations utilisées sur 20 000 000 permises ; ops=167046/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=167046/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2238, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 180 157 opérations utilisées sur 20 000 000 permises ; ops=180036/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=180036/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 5; targets 4/5; after validation ops delta 19268"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [plan B] : trop de candidats — 201 757 opérations utilisées sur 20 000 000 permises ; ops=201657/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 15 > 8) ops=201657/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"boost\",\"planned progress/hold\",\"planned support\"],\"target\":{\"id\":5,\"position\":{\"x\":11,\"y\":-2}},\"origin\":{\"x\":-9,\"y\":0},\"tpAvailable\":14,\"mpAvailable\":5,\"ops\":{\"current\":231932,\"relative\":50259,\"searchConsumed\":49205,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.2,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":null,\"progressSelection\":{\"to\":{\"x\":-7,\"y\":-2},\"mpCost\":4,\"danger\":0,\"status\":\"selected; native path/state checks may cancel\"},\"attack\":null,\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"rampart\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"pebble\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-7,\"y\":-2},\"resources\":{\"tpInitial\":14,\"equipment\":0,\"attack\":0,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":14,\"mpInitial\":5,\"approachOrProgress\":4,\"retreat\":0,\"mpRemainingIfExecuted\":1},\"emergencyProgress\":{\"to\":{\"x\":-7,\"y\":-2},\"mpCost\":4,\"condition\":\"objective beyond modeled attack bound; execution margin available and unchanged state\",\"originDanger\":0,\"danger\":0,\"scope\":\"complete validated map\",\"status\":\"partial geometric progress/cover, not safety\"},\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no attack selected; progress/hold already decided\",\"from\":{\"x\":-7,\"y\":-2},\"mpCost\":0,\"mpLimit\":1,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":null,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] cached partial progress/cover; cached progress; selection stopped; execution uses global reserve; danger is not safety"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"cached progress\",\"from\":{\"x\":-9,\"y\":0},\"to\":{\"x\":-7,\"y\":-2},\"mpCost\":4,\"tp\":14,\"mp\":5,\"destinationDanger\":0,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "14": [
+   [
+    0,
+    1,
+    "[Reserve] cached progress: PM 4; reached"
+   ]
+  ],
+  "15": [
+   [
+    0,
+    1,
+    "[Weapon] Opening equip: b_laser (1 TP, 14 → 13, result true) source fallback (no book plan): damage/TP x share of shot distances [4..9] (distance 14, MP 5+5)"
+   ],
+   [
+    0,
+    1,
+    "[History] T1 TP 1/14 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-; equip:true:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Greeting: \"Bienvenue parmi nous.\""
+   ]
+  ],
+  "16": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je suis né énorme ; la terre a dû s'écarter pour me faire de la place.\""
+   ]
+  ],
+  "17": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #6 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 263183/20000000 (1.3%)"
+   ]
+  ],
+  "33": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "Version : 20 (5dfbcdf) — Répliques SPEECH_POIREAUTECTEUR_LIFE : +5 lignes (29 au total)."
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Jebediah (#5) lvl 100, 1751 HP, 1 weapons, 6 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah observed: magnum, helmet"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified PHwoarang (#6) lvl 147, 940 HP, 2 weapons, 6 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang observed: armor"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified GreenPwArrow (#7) lvl 48, 241 HP, 1 weapons, 2 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] GreenPwArrow observed: pistol"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified Pouliouliou (#8) lvl 121, 1068 HP, 2 weapons, 6 chips"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Identified turret (#9) lvl 29, 1079 HP, 0 weapons, 8 chips"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:75 (7 MP), ally#0:37 (5 MP), ally#1:84 (7 MP), ally#3:14 (3 MP), ally#4:1 (0 MP), enemy#5:32 (4 MP), enemy#6:31 (5 MP), enemy#7:10 (3 MP), enemy#8:7 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 75/75 cells, danger max 0.0 min 0.0, safest (-7,6), 5 armed enemies, 0 pairs, 0 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 7914, reachable 45412, threat 103320"
+   ],
+   [
+    2,
+    1,
+    "[Team] profile of #0 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",1,0,6]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #6 value 174.4"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 295 549 opérations utilisées sur 20 000 000 permises ; ops=295439/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=295439/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 110605, plan none"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 313 009 opérations utilisées sur 20 000 000 permises ; ops=312888/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=312888/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 7; targets 4/5; after validation ops delta 45242"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [plan B] : trop de candidats — 360 566 opérations utilisées sur 20 000 000 permises ; ops=360465/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 11 > 8) ops=360465/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"boost\",\"planned progress/hold\",\"planned support\"],\"target\":{\"id\":5,\"position\":{\"x\":11,\"y\":-2}},\"origin\":{\"x\":-7,\"y\":6},\"tpAvailable\":10,\"mpAvailable\":7,\"ops\":{\"current\":384054,\"relative\":69529,\"searchConsumed\":68476,\"loggingConsumed\":1056,\"searchFraction\":0.3,\"researchGlobalFraction\":0.2,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":null,\"progressSelection\":{\"to\":{\"x\":0,\"y\":6},\"mpCost\":7,\"danger\":0,\"status\":\"selected; native path/state checks may cancel\"},\"attack\":null,\"boost\":[{\"chip\":\"protein\",\"tpCost\":3}],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"wall\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"protein\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":0,\"y\":6},\"resources\":{\"tpInitial\":10,\"equipment\":0,\"attack\":0,\"boost\":3,\"support\":0,\"tpRemainingIfExecuted\":7,\"mpInitial\":7,\"approachOrProgress\":7,\"retreat\":0,\"mpRemainingIfExecuted\":0},\"emergencyProgress\":{\"to\":{\"x\":0,\"y\":6},\"mpCost\":7,\"condition\":\"objective beyond modeled attack bound; execution margin available and unchanged state\",\"originDanger\":0,\"danger\":0,\"scope\":\"complete validated map\",\"status\":\"partial geometric progress/cover, not safety\"},\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no attack selected; progress/hold already decided\",\"from\":{\"x\":0,\"y\":6},\"mpCost\":0,\"mpLimit\":0,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":null,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"boost\",\"from\":{\"x\":-7,\"y\":6},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"protein\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "35": [
+   [
+    2,
+    1,
+    "[Reserve] cached partial progress/cover; cached progress; selection stopped; execution uses global reserve; danger is not safety"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"cached progress\",\"from\":{\"x\":-7,\"y\":6},\"to\":{\"x\":0,\"y\":6},\"mpCost\":7,\"tp\":7,\"mp\":7,\"destinationDanger\":0,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "36": [
+   [
+    2,
+    1,
+    "[Reserve] cached progress: PM 7; reached"
+   ]
+  ],
+  "37": [
+   [
+    2,
+    1,
+    "[Weapon] Opening equip: laser (1 TP, 7 → 6, result true) source fallback (no book plan): damage/TP x share of shot distances [8..15] (distance 19, MP 7+4)"
+   ],
+   [
+    2,
+    1,
+    "[History] T1 TP 4/10 MP 7/7 dealt 0 taken 0 passive 0 | protein:1:-; move:7:-; equip:true:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Greeting: \"Soyez les bienvenus.\""
+   ]
+  ],
+  "38": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je suis né dans un tonneau percé, arrosé à la gnôle de grand-père.\""
+   ]
+  ],
+  "39": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 417668/20000000 (2.1%)"
+   ]
+  ],
+  "64": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang observed: armor"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 1, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GreenPwArrow observed: pistol"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GreenPwArrow stance unknown over 1 turns (attack 0, approach 0 / flee 1, heal 0, shield 0), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou observed: pistol, helmet, protein"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:36 (5 MP), ally#1:83 (7 MP), ally#2:106 (7 MP), ally#3:23 (3 MP), ally#4:1 (0 MP), enemy#5:24 (4 MP), enemy#6:31 (5 MP), enemy#7:10 (3 MP), enemy#8:7 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 36/36 cells, danger max 52.5 min 0.0, safest (-7,-2), 5 armed enemies, 99 pairs, 41 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 9181, reachable 48368, threat 112957"
+   ],
+   [
+    0,
+    1,
+    "[Team] profile of #2 announced: attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 179 326 opérations utilisées sur 20 000 000 permises ; ops=179215/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=179215/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2239, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 190 956 opérations utilisées sur 20 000 000 permises ; ops=190835/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=190835/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 5; targets 4/5; after validation ops delta 22573"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [plan B] : trop de candidats — 215 885 opérations utilisées sur 20 000 000 permises ; ops=215784/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 15 > 8) ops=215784/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"boost\",\"planned progress/hold\",\"planned support\"],\"target\":{\"id\":5,\"position\":{\"x\":8,\"y\":-1}},\"origin\":{\"x\":-7,\"y\":-2},\"tpAvailable\":14,\"mpAvailable\":5,\"ops\":{\"current\":424747,\"relative\":232275,\"searchConsumed\":231221,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":null,\"progressSelection\":{\"to\":{\"x\":-6,\"y\":-5},\"mpCost\":4,\"danger\":0,\"status\":\"selected; native path/state checks may cancel\"},\"attack\":null,\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"rampart\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"pebble\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-6,\"y\":-5},\"resources\":{\"tpInitial\":14,\"equipment\":0,\"attack\":0,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":14,\"mpInitial\":5,\"approachOrProgress\":4,\"retreat\":0,\"mpRemainingIfExecuted\":1},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no attack selected; progress/hold already decided\",\"from\":{\"x\":-6,\"y\":-5},\"mpCost\":0,\"mpLimit\":1,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":null,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] cached partial progress/cover; progress; selection stopped; execution uses global reserve; danger is not safety"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"progress\",\"from\":{\"x\":-7,\"y\":-2},\"to\":{\"x\":-6,\"y\":-5},\"mpCost\":4,\"tp\":14,\"mp\":5,\"destinationDanger\":0,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "65": [
+   [
+    0,
+    1,
+    "[Reserve] progress: PM 4; reached"
+   ],
+   [
+    0,
+    1,
+    "[History] T2 TP 0/14 MP 4/5 dealt 0 taken 0 passive 0 | move:4:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai avalé tout l'engrais du champ avant même d'avoir fini de pousser.\""
+   ]
+  ],
+  "66": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les autres poireaux me regardaient d'en bas en tremblant de toutes leurs feuilles.\""
+   ]
+  ],
+  "67": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #6 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 444582/20000000 (2.2%)"
+   ]
+  ],
+  "85": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 4.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang observed: helmet"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] GreenPwArrow stance unknown over 1 turns (attack 0, approach 1 / flee 0, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou observed: pistol, helmet, protein"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] turret stance unknown over 1 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:107 (7 MP), ally#0:45 (5 MP), ally#1:46 (7 MP), ally#3:23 (3 MP), ally#4:1 (0 MP), enemy#5:23 (4 MP), enemy#6:31 (5 MP), enemy#7:16 (3 MP), enemy#8:7 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 107/107 cells, danger max 201.6 min 0.0, safest (0,6), 5 armed enemies, 153 pairs, 110 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 9222, reachable 44640, threat 183536"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",2,0,6]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #6 value 186.4"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 308 588 opérations utilisées sur 20 000 000 permises ; ops=308478/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=308478/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 63004, plan none"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 331 133 opérations utilisées sur 20 000 000 permises ; ops=331012/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=331012/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 7; targets 4/5; after validation ops delta 63157"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [plan B] : trop de candidats — 396 628 opérations utilisées sur 20 000 000 permises ; ops=396527/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 11 > 8) ops=396527/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"boost\",\"planned progress/hold\",\"planned support\"],\"target\":{\"id\":5,\"position\":{\"x\":8,\"y\":-1}},\"origin\":{\"x\":0,\"y\":6},\"tpAvailable\":10,\"mpAvailable\":7,\"ops\":{\"current\":655166,\"relative\":322517,\"searchConsumed\":321464,\"loggingConsumed\":1056,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":null,\"progressSelection\":{\"to\":{\"x\":1,\"y\":6},\"mpCost\":1,\"danger\":0,\"status\":\"selected; native path/state checks may cancel\"},\"attack\":null,\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"wall\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"protein\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":1,\"y\":6},\"resources\":{\"tpInitial\":10,\"equipment\":0,\"attack\":0,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":10,\"mpInitial\":7,\"approachOrProgress\":1,\"retreat\":0,\"mpRemainingIfExecuted\":6},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no attack selected; progress/hold already decided\",\"from\":{\"x\":1,\"y\":6},\"mpCost\":0,\"mpLimit\":6,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":null,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] cached partial progress/cover; progress; selection stopped; execution uses global reserve; danger is not safety"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"progress\",\"from\":{\"x\":0,\"y\":6},\"to\":{\"x\":1,\"y\":6},\"mpCost\":1,\"tp\":10,\"mp\":7,\"destinationDanger\":0,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "86": [
+   [
+    2,
+    1,
+    "[Reserve] progress: PM 1; reached"
+   ],
+   [
+    2,
+    1,
+    "[History] T2 TP 0/10 MP 1/7 dealt 0 taken 0 passive 0 | move:1:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Mon premier biberon ; un verre de rhum arrangé qui m'a brûlé les racines.\""
+   ]
+  ],
+  "87": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai grandi entre deux bouteilles vides et un cendrier qui déborde.\""
+   ]
+  ],
+  "88": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 673519/20000000 (3.4%)"
+   ]
+  ],
+  "110": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah observed: wall"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang observed: helmet"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 2 turns (attack 0, approach 0 / flee 0, heal 1, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GreenPwArrow stance mixed over 2 turns (attack 0, approach 1 / flee 1, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance defensive over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), ally#1:47 (7 MP), ally#2:105 (7 MP), ally#3:13 (3 MP), ally#4:1 (0 MP), enemy#5:12 (4 MP), enemy#6:31 (5 MP), enemy#7:16 (3 MP), enemy#8:7 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 90.5 min 0.0, safest (-6,-5), 5 armed enemies, 141 pairs, 68 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8939, reachable 41930, threat 160177"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 219 310 opérations utilisées sur 20 000 000 permises ; ops=219200/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=219200/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2238, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 232 458 opérations utilisées sur 20 000 000 permises ; ops=232337/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=232337/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 5; targets 4/5; after validation ops delta 27788"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [plan B] : trop de candidats — 262 601 opérations utilisées sur 20 000 000 permises ; ops=262501/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 15 > 8) ops=262501/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":6,\"position\":{\"x\":-4,\"y\":-13}},\"origin\":{\"x\":-6,\"y\":-5},\"tpAvailable\":14,\"mpAvailable\":5,\"ops\":{\"current\":357201,\"relative\":123226,\"searchConsumed\":122172,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"mpRemainingIfReached\":3},\"progressSelection\":null,\"attack\":{\"weapon\":\"b_laser\",\"equipTp\":0,\"weaponShotsAtMost\":2,\"weaponTpAtMost\":10,\"chip\":null,\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"rampart\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"pebble\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-6,\"y\":-5},\"resources\":{\"tpInitial\":14,\"equipment\":0,\"attack\":10,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":4,\"mpInitial\":5,\"approachOrProgress\":2,\"retreat\":2,\"mpRemainingIfExecuted\":1},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"modeled\",\"status\":\"strictly lower modeled danger; not safety\",\"from\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"mpLimit\":3,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":52.5,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":-5},\"to\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"tp\":14,\"mp\":5,\"destinationDanger\":52.5,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "111": [
+   [
+    0,
+    1,
+    "[Reserve] approach: PM 2; reached"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-5},\"tp\":14,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "114": [
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-5},\"tp\":9,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "117": [
+   [
+    0,
+    1,
+    "[Reserve] attack: 2; PT 4, PM 3"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"retreat\",\"from\":{\"x\":-4,\"y\":-5},\"to\":{\"x\":-6,\"y\":-5},\"mpCost\":2,\"tp\":4,\"mp\":3,\"destinationDanger\":0,\"originDanger\":52.5,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "118": [
+   [
+    0,
+    1,
+    "[Reserve] retreat: PM 2; reached"
+   ],
+   [
+    0,
+    1,
+    "[History] T3 TP 10/14 MP 4/5 dealt 206 taken 0 passive 0 | move:2:-; b_laser:1:92; b_laser:1:114; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Mon fût est large comme un tronc d'arbre ; tes petites frappes me chatouillent.\""
+   ]
+  ],
+  "119": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai écrasé trois brouettes rien qu'en me retournant dans mon lit de terre.\""
+   ]
+  ],
+  "120": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #6 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 394028/20000000 (2.0%)"
+   ]
+  ],
+  "147": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah observed: wall"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] GreenPwArrow stance aggressive over 2 turns (attack 0, approach 2 / flee 0, heal 0, shield 0), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou stance defensive over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] turret stance unknown over 2 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:105 (7 MP), ally#0:45 (5 MP), ally#1:41 (7 MP), ally#3:13 (3 MP), ally#4:1 (0 MP), enemy#5:11 (4 MP), enemy#6:31 (5 MP), enemy#7:20 (3 MP), enemy#8:7 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 105/105 cells, danger max 230.6 min 0.0, safest (1,6), 5 armed enemies, 216 pairs, 182 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 8514, reachable 41808, threat 216682"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",3,0,6]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: heal:vaccine #1 value 452.0"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 338 363 opérations utilisées sur 20 000 000 permises ; ops=338253/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=338253/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 63172, plan none"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 360 571 opérations utilisées sur 20 000 000 permises ; ops=360450/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=360450/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 7; targets 4/5; after validation ops delta 62012"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [plan B] : trop de candidats — 424 921 opérations utilisées sur 20 000 000 permises ; ops=424821/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 11 > 8) ops=424821/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"boost\",\"planned progress/hold\",\"planned support\"],\"target\":{\"id\":5,\"position\":{\"x\":6,\"y\":-1}},\"origin\":{\"x\":1,\"y\":6},\"tpAvailable\":10,\"mpAvailable\":7,\"ops\":{\"current\":723123,\"relative\":361036,\"searchConsumed\":359982,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":null,\"progressSelection\":{\"to\":{\"x\":2,\"y\":6},\"mpCost\":1,\"danger\":0,\"status\":\"selected; native path/state checks may cancel\"},\"attack\":null,\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"wall\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"protein\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":2,\"y\":6},\"resources\":{\"tpInitial\":10,\"equipment\":0,\"attack\":0,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":10,\"mpInitial\":7,\"approachOrProgress\":1,\"retreat\":0,\"mpRemainingIfExecuted\":6},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no attack selected; progress/hold already decided\",\"from\":{\"x\":2,\"y\":6},\"mpCost\":0,\"mpLimit\":6,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":null,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] cached partial progress/cover; progress; selection stopped; execution uses global reserve; danger is not safety"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"progress\",\"from\":{\"x\":1,\"y\":6},\"to\":{\"x\":2,\"y\":6},\"mpCost\":1,\"tp\":10,\"mp\":7,\"destinationDanger\":0,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "148": [
+   [
+    2,
+    1,
+    "[Reserve] progress: PM 1; reached"
+   ],
+   [
+    2,
+    1,
+    "[History] T3 TP 0/10 MP 1/7 dealt 0 taken 0 passive 0 | move:1:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"À six feuilles, je tenais déjà mon fût droit malgré trois grammes dans la sève.\""
+   ]
+  ],
+  "149": [
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"On m'a planté près de l'alambic ; depuis, je distille de la mauvaise humeur.\""
+   ]
+  ],
+  "150": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 741460/20000000 (3.7%)"
+   ]
+  ],
+  "173": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 3 turns (attack 0, approach 0 / flee 0, heal 2, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GreenPwArrow stance mixed over 3 turns (attack 0, approach 2 / flee 1, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 3 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 3 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:44 (5 MP), ally#1:41 (7 MP), ally#2:100 (7 MP), ally#3:14 (3 MP), ally#4:1 (0 MP), enemy#5:11 (4 MP), enemy#6:31 (5 MP), enemy#7:20 (3 MP), enemy#8:23 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 44/44 cells, danger max 90.5 min 0.0, safest (-6,-5), 5 armed enemies, 140 pairs, 67 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 7935, reachable 42826, threat 166028"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 225 052 opérations utilisées sur 20 000 000 permises ; ops=224942/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=224942/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2238, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 238 032 opérations utilisées sur 20 000 000 permises ; ops=237911/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=237911/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 5; targets 4/5; after validation ops delta 27219"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [plan B] : trop de candidats — 267 607 opérations utilisées sur 20 000 000 permises ; ops=267506/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 15 > 8) ops=267506/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":6,\"position\":{\"x\":-4,\"y\":-13}},\"origin\":{\"x\":-6,\"y\":-5},\"tpAvailable\":14,\"mpAvailable\":5,\"ops\":{\"current\":362138,\"relative\":122590,\"searchConsumed\":121536,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"mpRemainingIfReached\":3},\"progressSelection\":null,\"attack\":{\"weapon\":\"b_laser\",\"equipTp\":0,\"weaponShotsAtMost\":2,\"weaponTpAtMost\":10,\"chip\":null,\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"rampart\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"pebble\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-6,\"y\":-5},\"resources\":{\"tpInitial\":14,\"equipment\":0,\"attack\":10,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":4,\"mpInitial\":5,\"approachOrProgress\":2,\"retreat\":2,\"mpRemainingIfExecuted\":1},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"modeled\",\"status\":\"strictly lower modeled danger; not safety\",\"from\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"mpLimit\":3,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":52.5,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":-5},\"to\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"tp\":14,\"mp\":5,\"destinationDanger\":52.5,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "174": [
+   [
+    0,
+    1,
+    "[Reserve] approach: PM 2; reached"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-5},\"tp\":14,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "177": [
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-5},\"tp\":9,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "180": [
+   [
+    0,
+    1,
+    "[Reserve] attack: 2; PT 4, PM 3"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"retreat\",\"from\":{\"x\":-4,\"y\":-5},\"to\":{\"x\":-6,\"y\":-5},\"mpCost\":2,\"tp\":4,\"mp\":3,\"destinationDanger\":0,\"originDanger\":52.5,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "181": [
+   [
+    0,
+    1,
+    "[Reserve] retreat: PM 2; reached"
+   ],
+   [
+    0,
+    1,
+    "[History] T4 TP 10/14 MP 4/5 dealt 165 taken 0 passive 0 | move:2:-; b_laser:1:79; b_laser:1:86; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"La faim me rend colérique ; et j'ai faim en permanence.\""
+   ]
+  ],
+  "182": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Je ne fais pas dans la finesse ; je fais dans le fracas.\""
+   ]
+  ],
+  "183": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #6 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 398894/20000000 (2.0%)"
+   ]
+  ],
+  "211": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 3 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 3 turns (attack 0, approach 0 / flee 0, heal 0, shield 1), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] GreenPwArrow stance aggressive over 3 turns (attack 0, approach 3 / flee 0, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 3 turns (attack 0, approach 1 / flee 0, heal 0, shield 1), advance 1.5, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] turret stance unknown over 3 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:100 (7 MP), ally#0:44 (5 MP), ally#3:14 (3 MP), ally#4:1 (0 MP), enemy#5:17 (4 MP), enemy#6:31 (5 MP), enemy#7:13 (3 MP), enemy#8:23 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 100/100 cells, danger max 306.5 min 0.0, safest (-2,6), 5 armed enemies, 439 pairs, 310 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 7833, reachable 35970, threat 305546"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",4,0,6]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #6 value 174.4"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 423 692 opérations utilisées sur 20 000 000 permises ; ops=423582/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=423582/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 66165, plan none"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 445 180 opérations utilisées sur 20 000 000 permises ; ops=445059/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=445059/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 7; targets 4/5; after validation ops delta 59584"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [plan B] : trop de candidats — 507 102 opérations utilisées sur 20 000 000 permises ; ops=507001/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 11 > 8) ops=507001/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":5,\"position\":{\"x\":6,\"y\":-1}},\"origin\":{\"x\":2,\"y\":6},\"tpAvailable\":10,\"mpAvailable\":7,\"ops\":{\"current\":659933,\"relative\":213237,\"searchConsumed\":212183,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":4,\"y\":5},\"mpCost\":3,\"mpRemainingIfReached\":4},\"progressSelection\":null,\"attack\":{\"weapon\":\"magnum\",\"equipTp\":1,\"weaponShotsAtMost\":1,\"weaponTpAtMost\":5,\"chip\":null,\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[{\"chip\":\"protein\",\"tpCost\":3}],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"wall\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"protein\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":2,\"y\":4},\"resources\":{\"tpInitial\":10,\"equipment\":1,\"attack\":5,\"boost\":3,\"support\":0,\"tpRemainingIfExecuted\":1,\"mpInitial\":7,\"approachOrProgress\":3,\"retreat\":3,\"mpRemainingIfExecuted\":1},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"modeled\",\"status\":\"strictly lower modeled danger; not safety\",\"from\":{\"x\":4,\"y\":5},\"mpCost\":3,\"mpLimit\":4,\"awayFrom\":null,\"complete\":true,\"danger\":201.6,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":306.5,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"approach\",\"from\":{\"x\":2,\"y\":6},\"to\":{\"x\":4,\"y\":5},\"mpCost\":3,\"tp\":10,\"mp\":7,\"destinationDanger\":306.5,\"originDanger\":230.6,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "212": [
+   [
+    2,
+    1,
+    "[Reserve] approach: PM 3; reached"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"boost\",\"from\":{\"x\":4,\"y\":5},\"tp\":10,\"mp\":4,\"details\":{\"chip\":\"protein\",\"target\":2,\"tpCost\":3}}"
+   ]
+  ],
+  "214": [
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"equipment\",\"from\":{\"x\":4,\"y\":5},\"tp\":7,\"mp\":4,\"details\":{\"weapon\":\"magnum\",\"tpCost\":1}}"
+   ]
+  ],
+  "215": [
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":4,\"y\":5},\"tp\":6,\"mp\":4,\"details\":{\"weapon\":\"magnum\",\"target\":5,\"shot\":1,\"atMost\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "217": [
+   [
+    2,
+    1,
+    "[Reserve] attack: 1; PT 1, PM 4"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"retreat\",\"from\":{\"x\":4,\"y\":5},\"to\":{\"x\":2,\"y\":4},\"mpCost\":3,\"tp\":1,\"mp\":4,\"destinationDanger\":201.6,\"originDanger\":306.5,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "218": [
+   [
+    2,
+    1,
+    "[Reserve] retreat: PM 3; reached"
+   ],
+   [
+    2,
+    1,
+    "[History] T4 TP 9/10 MP 6/7 dealt 197 taken 0 passive 0 | move:3:-; protein:1:-; equip:true:-; magnum:2:197; move:3:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Je ne carbure pas à l'eau claire ; ça fait rouiller mes fibres.\""
+   ]
+  ],
+  "219": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 696765/20000000 (3.5%)"
+   ]
+  ],
+  "246": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 4 turns (attack 0, approach 2 / flee 1, heal 0, shield 2), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 4 turns (attack 0, approach 0 / flee 0, heal 2, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GreenPwArrow stance aggressive over 4 turns (attack 0, approach 3 / flee 1, heal 0, shield 0), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 4 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 4 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), ally#2:85 (7 MP), ally#3:10 (3 MP), ally#4:1 (0 MP), enemy#5:18 (4 MP), enemy#6:31 (5 MP), enemy#7:14 (3 MP), enemy#8:20 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 90.5 min 0.0, safest (-6,-5), 5 armed enemies, 148 pairs, 71 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8026, reachable 34458, threat 168221"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 218 788 opérations utilisées sur 20 000 000 permises ; ops=218678/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=218678/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2213, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 231 791 opérations utilisées sur 20 000 000 permises ; ops=231670/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=231670/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 5; targets 4/5; after validation ops delta 27788"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [plan B] : trop de candidats — 261 934 opérations utilisées sur 20 000 000 permises ; ops=261834/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 15 > 8) ops=261834/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":6,\"position\":{\"x\":-4,\"y\":-13}},\"origin\":{\"x\":-6,\"y\":-5},\"tpAvailable\":14,\"mpAvailable\":5,\"ops\":{\"current\":356760,\"relative\":123452,\"searchConsumed\":122398,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"mpRemainingIfReached\":3},\"progressSelection\":null,\"attack\":{\"weapon\":\"b_laser\",\"equipTp\":0,\"weaponShotsAtMost\":2,\"weaponTpAtMost\":10,\"chip\":null,\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"rampart\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"pebble\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-6,\"y\":-5},\"resources\":{\"tpInitial\":14,\"equipment\":0,\"attack\":10,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":4,\"mpInitial\":5,\"approachOrProgress\":2,\"retreat\":2,\"mpRemainingIfExecuted\":1},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"modeled\",\"status\":\"strictly lower modeled danger; not safety\",\"from\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"mpLimit\":3,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":52.5,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":-5},\"to\":{\"x\":-4,\"y\":-5},\"mpCost\":2,\"tp\":14,\"mp\":5,\"destinationDanger\":52.5,\"originDanger\":0,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "247": [
+   [
+    0,
+    1,
+    "[Reserve] approach: PM 2; reached"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-5},\"tp\":14,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":1,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "250": [
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-5},\"tp\":9,\"mp\":3,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":2,\"atMost\":2,\"tpCost\":5}}"
+   ]
+  ],
+  "253": [
+   [
+    0,
+    1,
+    "[Reserve] attack: 2; PT 4, PM 3"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"retreat\",\"from\":{\"x\":-4,\"y\":-5},\"to\":{\"x\":-6,\"y\":-5},\"mpCost\":2,\"tp\":4,\"mp\":3,\"destinationDanger\":0,\"originDanger\":52.5,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "254": [
+   [
+    0,
+    1,
+    "[Reserve] retreat: PM 2; reached"
+   ],
+   [
+    0,
+    1,
+    "[History] T5 TP 10/14 MP 4/5 dealt 297 taken 0 passive 0 | move:2:-; b_laser:1:152; b_laser:1:145; move:2:-"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Un seul de mes coups de boule peut aplatir une rangée de carottes.\""
+   ]
+  ],
+  "255": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Les petits adversaires me servent de cure-dents après le repas.\""
+   ]
+  ],
+  "256": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #6 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 393456/20000000 (2.0%)"
+   ]
+  ],
+  "268": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 4 turns (attack 0, approach 3 / flee 0, heal 0, shield 2), advance 2.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 4 turns (attack 0, approach 0 / flee 0, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] GreenPwArrow stance aggressive over 4 turns (attack 0, approach 4 / flee 0, heal 0, shield 0), advance 3.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 4 turns (attack 0, approach 2 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] turret stance unknown over 4 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Jebediah #5 announced 36.0 share 0.0 fraction 0.279, GreenPwArrow #7 announced 165.6 share 0.0 fraction 0.248"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:83 (7 MP), ally#0:45 (5 MP), ally#3:10 (3 MP), ally#4:1 (0 MP), enemy#5:18 (4 MP), enemy#6:31 (5 MP), enemy#7:12 (3 MP), enemy#8:20 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 83/83 cells, danger max 306.5 min 201.6, safest (1,1), 5 armed enemies, 578 pairs, 502 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 9401, reachable 33828, threat 371985"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",5,0,6]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #6 value 322.2"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 483 902 opérations utilisées sur 20 000 000 permises ; ops=483792/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=483792/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 60511, plan none"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 502 401 opérations utilisées sur 20 000 000 permises ; ops=502280/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=502280/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 7; targets 4/5; after validation ops delta 49667"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [plan B] : trop de candidats — 554 406 opérations utilisées sur 20 000 000 permises ; ops=554305/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 11 > 8) ops=554305/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":7,\"position\":{\"x\":6,\"y\":2}},\"origin\":{\"x\":2,\"y\":4},\"tpAvailable\":10,\"mpAvailable\":7,\"ops\":{\"current\":776351,\"relative\":272434,\"searchConsumed\":271380,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":2,\"y\":4},\"mpCost\":0,\"mpRemainingIfReached\":7},\"progressSelection\":null,\"attack\":{\"weapon\":null,\"equipTp\":0,\"weaponShotsAtMost\":0,\"weaponTpAtMost\":0,\"chip\":{\"name\":\"spark\",\"cost\":3,\"castsAtMost\":3},\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"wall\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"protein\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":1,\"y\":1},\"resources\":{\"tpInitial\":10,\"equipment\":0,\"attack\":9,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":1,\"mpInitial\":7,\"approachOrProgress\":0,\"retreat\":4,\"mpRemainingIfExecuted\":3},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"modeled\",\"status\":\"strictly lower modeled danger; not safety\",\"from\":{\"x\":2,\"y\":4},\"mpCost\":4,\"mpLimit\":7,\"awayFrom\":null,\"complete\":true,\"danger\":201.6,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":306.5,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":4},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":7,\"cast\":1,\"atMost\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "270": [
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":4},\"tp\":7,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":7,\"cast\":2,\"atMost\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "272": [
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":2,\"y\":4},\"tp\":4,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":7,\"cast\":3,\"atMost\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "274": [
+   [
+    2,
+    1,
+    "[Reserve] attack: 3; PT 1, PM 7"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"retreat\",\"from\":{\"x\":2,\"y\":4},\"to\":{\"x\":1,\"y\":1},\"mpCost\":4,\"tp\":1,\"mp\":7,\"destinationDanger\":201.6,\"originDanger\":306.5,\"dangerScope\":\"complete validated map\"}"
+   ]
+  ],
+  "275": [
+   [
+    2,
+    1,
+    "[Reserve] retreat: PM 4; reached"
+   ],
+   [
+    2,
+    1,
+    "[History] T5 TP 9/10 MP 4/7 dealt 154 taken 0 passive 0 | spark:1:44; spark:1:65; spark:1:45; move:4:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"Ma respiration sent le fût de chêne et le coup de poing mal placé.\""
+   ]
+  ],
+  "276": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 812463/20000000 (4.1%)"
+   ]
+  ],
+  "305": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance defensive over 5 turns (attack 0, approach 2 / flee 2, heal 0, shield 3), advance -3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 5 turns (attack 0, approach 0 / flee 0, heal 3, shield 3), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] GreenPwArrow stance mixed over 5 turns (attack 0, approach 3 / flee 2, heal 0, shield 0), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 5 turns (attack 0, approach 3 / flee 0, heal 0, shield 2), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 5 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), ally#2:76 (7 MP), ally#3:16 (3 MP), ally#4:1 (0 MP), enemy#5:38 (4 MP), enemy#6:30 (5 MP), enemy#7:13 (3 MP), enemy#8:10 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 90.5 min 0.0, safest (-6,-5), 5 armed enemies, 136 pairs, 65 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 8698, reachable 34300, threat 154919"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 206 059 opérations utilisées sur 20 000 000 permises ; ops=205949/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=205949/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 2213, plan none"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 219 062 opérations utilisées sur 20 000 000 permises ; ops=218941/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=218941/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 5; targets 4/5; after validation ops delta 27787"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [plan B] : trop de candidats — 249 205 opérations utilisées sur 20 000 000 permises ; ops=249104/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 15 > 8) ops=249104/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":6,\"position\":{\"x\":-4,\"y\":-13}},\"origin\":{\"x\":-6,\"y\":-5},\"tpAvailable\":14,\"mpAvailable\":5,\"ops\":{\"current\":349782,\"relative\":129204,\"searchConsumed\":128151,\"loggingConsumed\":1056,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":-6,\"y\":-5},\"mpCost\":0,\"mpRemainingIfReached\":5},\"progressSelection\":null,\"attack\":{\"weapon\":null,\"equipTp\":0,\"weaponShotsAtMost\":0,\"weaponTpAtMost\":0,\"chip\":{\"name\":\"spark\",\"cost\":3,\"castsAtMost\":4},\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"rampart\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"spark\",\"reason\":\"not pure support\"},{\"chip\":\"pebble\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-6,\"y\":-5},\"resources\":{\"tpInitial\":14,\"equipment\":0,\"attack\":12,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":2,\"mpInitial\":5,\"approachOrProgress\":0,\"retreat\":0,\"mpRemainingIfExecuted\":5},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"hold\",\"status\":\"no lower modeled danger reachable\",\"from\":{\"x\":-6,\"y\":-5},\"mpCost\":0,\"mpLimit\":5,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":0,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-5},\"tp\":14,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":6,\"cast\":1,\"atMost\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "307": [
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-5},\"tp\":11,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":6,\"cast\":2,\"atMost\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "309": [
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-5},\"tp\":8,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":6,\"cast\":3,\"atMost\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "311": [
+   [
+    0,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-6,\"y\":-5},\"tp\":5,\"mp\":5,\"details\":{\"chip\":\"spark\",\"target\":6,\"cast\":4,\"atMost\":4,\"tpCost\":3}}"
+   ]
+  ],
+  "313": [
+   [
+    0,
+    1,
+    "[Reserve] attack: 4; PT 2, PM 5"
+   ],
+   [
+    0,
+    1,
+    "[Reserve] retreat: no lower modeled danger reachable"
+   ],
+   [
+    0,
+    1,
+    "[History] T6 TP 12/14 MP 0/5 dealt 68 taken 0 passive 0 | spark:1:23; spark:1:0; spark:1:32; spark:1:13"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"J'ai mangé le compost, les cailloux et la pelle du jardinier.\""
+   ]
+  ],
+  "314": [
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Plus je grossis, plus mon humeur est exécrable ; et je n'ai pas fini de gonfler.\""
+   ]
+  ],
+  "315": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #6 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 384902/20000000 (1.9%)"
+   ]
+  ],
+  "327": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 3), advance 0.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 5 turns (attack 0, approach 0 / flee 0, heal 0, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] GreenPwArrow stance mixed over 5 turns (attack 0, approach 4 / flee 1, heal 1, shield 0), advance 1.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 5 turns (attack 0, approach 2 / flee 1, heal 0, shield 2), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] turret stance unknown over 5 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); Jebediah #5 announced 36.0 share 0.0 fraction 0.270, GreenPwArrow #7 announced 165.6 share 0.0 fraction 0.217"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:75 (7 MP), ally#0:45 (5 MP), ally#3:16 (3 MP), ally#4:1 (0 MP), enemy#5:35 (4 MP), enemy#6:30 (5 MP), enemy#7:16 (3 MP), enemy#8:10 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 75/75 cells, danger max 306.5 min 0.0, safest (-1,-4), 5 armed enemies, 388 pairs, 294 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 9573, reachable 34283, threat 354057"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",6,0,6]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #6 value 238.7"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : trop d'ennemis — 464 660 opérations utilisées sur 20 000 000 permises ; ops=464549/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=enemies bound (5 > 4) ops=464549/20000000 repli=plan conjoint puis plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 58512, plan none"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [tactique] : trop d'ennemis — 481 809 opérations utilisées sur 20 000 000 permises ; ops=481688/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [tactique] cause=enemies bound (5 > 4) ops=481688/20000000 repli=plan B",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Plannification] SkipShootOrChip: [Tactical] fallback: items/targets bound; legacy planning entry → bounded reserve"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] reuse current evaluation: validated danger/native weapon cells; no second full search"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] start; danger modeled (all enemies); PM 7; targets 4/5; after validation ops delta 45263"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [plan B] : trop de candidats — 529 409 opérations utilisées sur 20 000 000 permises ; ops=529309/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [plan B] cause=candidate bound (enemies 5 > 4, chips 11 > 8) ops=529309/20000000 repli=candidats retenus seuls",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Reserve] candidate cap; partial heuristic, not optimum"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] plan before execution {\"mode\":\"bounded sequence with explicit conditional branches; native checks may cancel\",\"order\":[\"approach\",\"boost\",\"equipment if needed\",\"conditional attack\",\"planned support\",\"planned retreat\"],\"target\":{\"id\":7,\"position\":{\"x\":5,\"y\":4}},\"origin\":{\"x\":1,\"y\":1},\"tpAvailable\":10,\"mpAvailable\":7,\"ops\":{\"current\":729812,\"relative\":246487,\"searchConsumed\":245433,\"loggingConsumed\":1057,\"searchFraction\":0.3,\"researchGlobalFraction\":0.4,\"executionMargin\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\"},\"approach\":{\"to\":{\"x\":1,\"y\":1},\"mpCost\":0,\"mpRemainingIfReached\":7},\"progressSelection\":null,\"attack\":{\"weapon\":null,\"equipTp\":0,\"weaponShotsAtMost\":0,\"weaponTpAtMost\":0,\"chip\":{\"name\":\"spark\",\"cost\":3,\"castsAtMost\":3},\"condition\":\"recheck real position, target, equipment, PT and native permission after approach\"},\"boost\":[],\"protection\":[],\"support\":{\"alternatives\":[{\"chip\":\"cure\",\"tpCost\":4,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"drip\",\"tpCost\":5,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"vaccine\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"helmet\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"armor\",\"tpCost\":6,\"when\":\"strategy threshold becomes satisfied\"},{\"chip\":\"wall\",\"tpCost\":3,\"when\":\"strategy threshold becomes satisfied\"}],\"omitted\":[{\"chip\":\"protein\",\"reason\":\"not pure support\"},{\"chip\":\"spark\",\"reason\":\"not pure support\"}],\"complete\":true,\"condition\":\"listed chips only, in inventory order; actual PT/life/threshold/cooldown/native self permission; living enemy required\",\"absenceReason\":\"no eligible support fits projected PT\"},\"destination\":{\"x\":-1,\"y\":-4},\"resources\":{\"tpInitial\":10,\"equipment\":0,\"attack\":9,\"boost\":0,\"support\":0,\"tpRemainingIfExecuted\":1,\"mpInitial\":7,\"approachOrProgress\":0,\"retreat\":7,\"mpRemainingIfExecuted\":0},\"emergencyProgress\":null,\"retreat\":{\"allowed\":true,\"mode\":\"modeled\",\"status\":\"strictly lower modeled danger; not safety\",\"from\":{\"x\":1,\"y\":1},\"mpCost\":7,\"mpLimit\":7,\"awayFrom\":null,\"complete\":true,\"danger\":0,\"alternatives\":{\"failedApproach\":\"stop entire sequence\",\"refusedAttackOrDeadTarget\":\"stop attacks; listed support with real PT, then planned retreat\",\"blockedDestination\":\"hold; do not start a second sequence\",\"displacedOrReducedMP\":\"one bounded local path check; lowest cached known danger, else hold\",\"staleDanger\":\"if allowed and MP remain, geometric away from nearest living enemy; no safety claim\",\"apiFailure\":\"stop; report ERROR; no second sequence\",\"insufficientExecutionMargin\":\"stop\"}},\"dangerAtShot\":306.5,\"dangerStatus\":\"modeled, not safety\",\"score\":null,\"scoreStatus\":\"bounded heuristic; no global optimization score\"}"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":1},\"tp\":10,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":7,\"cast\":1,\"atMost\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "329": [
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":1},\"tp\":7,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":7,\"cast\":2,\"atMost\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "331": [
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":1,\"y\":1},\"tp\":4,\"mp\":7,\"details\":{\"chip\":\"spark\",\"target\":7,\"cast\":3,\"atMost\":3,\"tpCost\":3}}"
+   ]
+  ],
+  "334": [
+   [
+    2,
+    1,
+    "[Reserve] attack: 3; PT 1, PM 7"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] retreat: danger unknown; geometric only, no safety claim"
+   ],
+   [
+    2,
+    1,
+    "[Reserve] phase before action {\"phase\":\"geometric retreat\",\"from\":{\"x\":1,\"y\":1},\"tp\":1,\"mp\":7,\"details\":{\"awayFrom\":5,\"mpLimit\":7,\"destination\":null,\"danger\":null,\"status\":\"unknown; no safety claim\"}}"
+   ]
+  ],
+  "335": [
+   [
+    2,
+    1,
+    "[History] T6 TP 9/10 MP 7/7 dealt 113 taken 0 passive 0 | spark:1:45; spark:1:59; spark:1:9; move:7:-"
+   ],
+   [
+    2,
+    1,
+    "[Speech] Leek life: \"J'ai déjà mis KO un tonneau de cidre rien qu'en le regardant de travers.\""
+   ]
+  ],
+  "336": [
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 760558/20000000 (3.8%)"
+   ]
+  ],
+  "363": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance defensive over 5 turns (attack 0, approach 2 / flee 2, heal 0, shield 3), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] PHwoarang stance defensive over 5 turns (attack 0, approach 0 / flee 0, heal 3, shield 2), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance aggressive over 5 turns (attack 0, approach 4 / flee 0, heal 0, shield 1), advance 1.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 5 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:45 (5 MP), ally#2:93 (7 MP), ally#3:13 (3 MP), ally#4:1 (0 MP), enemy#5:21 (4 MP), enemy#6:30 (5 MP), enemy#8:15 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 45/45 cells, danger max 90.5 min 0.0, safest (-6,-5), 4 armed enemies, 138 pairs, 68 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 6793, reachable 32740, threat 142590"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.50/HP, #3 0.50/HP, #4 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #2 vaccine 403.2+drip 142.8+cure 141.1 from 93 cells, turret #4 cure 89.2 from 1 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Jebediah #5 7.0 > 7.0 > 7.0 x0.28 (4 phases), PHwoarang #6 198.9 > 0.0 > 198.9 x0.78 (4 phases), Pouliouliou #8 14.0 > 37.1 > 14.0 x0.55 (0 phases), turret #9 51.0 > 0.0 > 51.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Jebediah #5 0/15 > 51/0 > 51/15.4, PHwoarang #6 46/0 > 0/0 > 46/0, Pouliouliou #8 15/0 > 0/0 > 15/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 325417 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2105075 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 6022458 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 6 022 745 opérations utilisées sur 20 000 000 permises, limitées à 8 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=6022661/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 3) ops=6022661/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 19223 work units, 5 tables, skipped level 3: unanimous turn 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 135416, beam 5701160 (units are not ops), levels 1:1n/1779350 (cand 959423, retreat 93746, support 204012, summon 134360, rest 387809, LoS 60) 2:3n/3916449 (cand 1663543, retreat 151907, support 1305493, summon 628327, rest 167179, LoS 164), tables 5"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1269.5: [98>98 b_laser+pebble+stalactite dmg 556.0 heal 0.0 danger 90.475 s 807.8] [30>30 pebble+rockfall+iceberg* dmg 740.6 heal 0.0 danger 37.974999999999994 s 729.6] next summon 9.8 ally heal 47.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1237.5: [98>98 b_laser+pebble+stalactite dmg 556.0 heal 0.0 danger 90.475 s 807.8] [170>170 pebble+iceberg+rockfall dmg 831.1 heal 0.0 danger 530.995 s 677.6] next summon 9.8 ally heal 44.6"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1235.9: [98>98 b_laser+pebble+stalactite dmg 556.0 heal 0.0 danger 90.475 s 807.8] [118>118 pebble+iceberg*+rockfall* dmg 683.8 heal 0.0 danger 37.974999999999994 s 672.8] next summon 9.8 ally heal 48.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1216.0: [98>98 b_laser+pebble+stalactite dmg 556.0 heal 0.0 danger 90.475 s 807.8] [100>100 pebble+rockfall+iceberg* dmg 650.1 heal 0.0 danger 37.974999999999994 s 639.2] next summon 9.8 ally heal 49.7"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1212.8: [98>98 b_laser+pebble+stalactite dmg 556.0 heal 0.0 danger 90.475 s 807.8] [152>116 rockfall+iceberg* dmg 645.9 heal 0.0 danger 37.974999999999994 s 633.8] next summon 9.8 ally heal 49.8"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: PHwoarang #6 wisdom 511 rate 0.29: 0.0 > 0.0, turret #9 wisdom 117 rate 0.29: 1.3 > 1.3"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [168>168 spark summon:rocky_bulb@115 bulb 46.1 (3.14 x 14.7: heal 0.0, boost 0.0, pebble 13.2, decoy 1.5) dmg 63.1 heal 0.0 danger 90.475 s 83.0], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#5 706.4 at 10, fire>#6 834.0 at 0, fire>#8 786.1 at 6, fire>#9 831.1 at 4"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [202>202 - dmg 0.0 heal 0.0 danger 52.5 s -622.9 (flee no shot -610.7)] progress 2.4 exposed 52.5; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [133>133 spark+stalactite+rockfall* dmg 610.7 heal 0.0 danger 90.475 s 584.5] reason: not kept in the beam (step score 584.5; chosen: step score 807.8, chain total 1269.5)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [98>98 b_laser+pebble+stalactite dmg 556.0 heal 0.0 danger 90.475 s 807.8]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 98: PHwoarang #6 leek 52.5, turret #9 leek 38.0; danger 90.5, exposed 90.5, loss 26.2"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 5851636, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":6,\"position\":{\"x\":-4,\"y\":-13}},\"origin\":{\"x\":-6,\"y\":-5},\"shotCell\":{\"x\":-4,\"y\":-8},\"destination\":{\"x\":-4,\"y\":-8},\"tp\":{\"available\":14,\"planned\":13,\"gainedFromBoost\":0,\"remainingIfExecuted\":1},\"mp\":{\"available\":5,\"before\":5,\"after\":0},\"weapon\":{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"b_laser\",\"cost\":5,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"pebble\",\"cost\":2},{\"name\":\"stalactite\",\"cost\":6}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":556,\"danger\":90.475,\"score\":1269.5432064160598,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-6,\"y\":-5},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":-8},\"mpCost\":5}}"
+   ]
+  ],
+  "364": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-8},\"tp\":14,\"mp\":0,\"details\":{\"chip\":\"pebble\",\"target\":6,\"tpCost\":2}}"
+   ]
+  ],
+  "366": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-8},\"tp\":12,\"mp\":0,\"details\":{\"chip\":\"stalactite\",\"target\":6,\"tpCost\":6}}"
+   ]
+  ],
+  "368": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-4,\"y\":-8},\"tp\":6,\"mp\":0,\"details\":{\"weapon\":\"b_laser\",\"target\":6,\"shot\":1,\"atMost\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "372": [
+   [
+    0,
+    1,
+    "[History] T7 TP 13/14 MP 5/5 dealt 556 taken 0 passive 0 | move:5:-; pebble:1:110; stalactite:1:298; b_laser:1:148"
+   ],
+   [
+    0,
+    1,
+    "[Speech] Leek life: \"Tu es si maigre qu'un courant d'air suffirait à te plier en deux.\""
+   ]
+  ],
+  "373": [
+   [
+    0,
+    1,
+    "[Team] orders: focus #9 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 6071371/20000000 (30.4%)"
+   ]
+  ],
+  "375": [
+   [
+    2,
+    1,
+    "[Team] role: follower (#2), leader #0"
+   ],
+   [
+    2,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Jebediah stance mixed over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 3), advance -1.0, kept 0/1 0.29"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] Pouliouliou stance mixed over 5 turns (attack 0, approach 3 / flee 1, heal 0, shield 1), advance -1.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[EnemyMemory] turret stance unknown over 5 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/0 0.38"
+   ],
+   [
+    2,
+    1,
+    "[Reachable] me:93 (7 MP), ally#0:51 (5 MP), ally#3:14 (3 MP), ally#4:1 (0 MP), enemy#5:21 (4 MP), enemy#8:15 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    2,
+    1,
+    "[Threat] 93/93 cells, danger max 664.2 min 0.0, safest (-2,-4), 3 armed enemies, 394 pairs, 373 LoS"
+   ],
+   [
+    2,
+    1,
+    "[Observe] ops: memory 5225, reachable 29121, threat 226754"
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-profile-1\",1,0.5,1,0,0.5,0.5,0.5,1.25,1,[740.6,426]]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] message from #0 type 13: [\"kassbi-orders-1\",7,0,9]",
+    25600
+   ],
+   [
+    2,
+    1,
+    "[Team] objective #2: attack #9 value 330.7"
+   ],
+   [
+    2,
+    1,
+    "[Book] friends in my zone shots: #0 2.00/HP, #3 2.00/HP, #4 2.00/HP"
+   ],
+   [
+    2,
+    1,
+    "[Book] ally healers (chance 0.94): GrosPoivreau #0 regeneration 650.0+vaccine 156.0+drip 55.3+cure 54.6 from 51 cells, turret #4 cure 89.2 from 1 cells"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy heal per simulated turn: Jebediah #5 6.2 > 6.2 > 6.2 x0.24 (5 phases), Pouliouliou #8 14.0 > 37.1 > 14.0 x0.55 (0 phases), turret #9 51.0 > 0.0 > 51.0 x0.55 (0 phases)"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy shields by turn: Jebediah #5 0/15 > 51/0 > 51/15.4, Pouliouliou #8 15/0 > 0/0 > 15/0"
+   ],
+   [
+    2,
+    1,
+    "[Guard] search at 413896 ops, guard ceiling 8000000"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 1 at 1970850 ops"
+   ],
+   [
+    2,
+    1,
+    "[Guard] level 2 at 6645969 ops"
+   ],
+   [
+    2,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 6 648 771 opérations utilisées sur 20 000 000 permises, limitées à 8 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=6648701/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=6648701/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    2,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 2, allyHeal 2, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 22061 work units, 11 tables, skipped level 3: remaining ops 684649 < 935368"
+   ],
+   [
+    2,
+    1,
+    "[Book] ops: prepare 79285, beam 6236502 (units are not ops), levels 1:1n/1556646 (cand 926999, retreat 172719, support 156023, rest 300905, LoS 250) 2:5n/4674132 (cand 2929950, retreat 431334, support 1103583, rest 209265, LoS 91), tables 5"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 693.7: [134>134 magnum+rockfall dmg 330.7 heal 0.0 danger 37.975 s 485.0] [187>115 rockfall* support:armoring dmg 165.1 heal 92.4 danger 0 s 347.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 688.4: [134>134 magnum+rockfall dmg 330.7 heal 0.0 danger 37.975 s 485.0] [29>29 rockfall support:armoring dmg 206.4 heal 92.4 danger 0 s 338.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 686.3: [134>134 stalactite boost:protein dmg 309.7 heal 0.0 danger 37.975 s 453.6] [29>29 rockfall support:armoring dmg 255.3 heal 92.4 danger 0 s 387.8]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 685.7: [134>134 stalactite boost:protein dmg 309.7 heal 0.0 danger 37.975 s 453.6] [187>115 rockfall* support:armoring dmg 204.3 heal 92.4 danger 0 s 386.9]"
+   ],
+   [
+    2,
+    1,
+    "[Book] beam 670.7: [134>134 magnum+rockfall dmg 330.7 heal 0.0 danger 37.975 s 485.0] [169>115 rockfall* support:armoring dmg 123.9 heal 92.4 danger 0 s 306.8] ally heal 1.3"
+   ],
+   [
+    2,
+    1,
+    "[Book] enemy life steal: turret #9 wisdom 117 rate 0.29: 1.3 > 0.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] walk zones: fire>#5 281.1 at 4, fire>#8 300.7 at 2, fire>#9 330.7 at 0, boost:protein>#0 37.2 at 3, boost:protein>#3 7.3 at 8, boost:protein>#4 2.1 at 10"
+   ],
+   [
+    2,
+    1,
+    "[Book] unchosen with more damage: none"
+   ],
+   [
+    2,
+    1,
+    "[Book] chosen: [134>134 magnum+rockfall dmg 330.7 heal 0.0 danger 37.975 s 485.0]"
+   ],
+   [
+    2,
+    1,
+    "[Book] danger by enemy at 134: turret #9 leek 38.0; danger 38.0, exposed 38.0, loss 11.0"
+   ],
+   [
+    2,
+    1,
+    "[Book] planning ops: 6389827, plan found"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":9,\"position\":{\"x\":0,\"y\":-13}},\"origin\":{\"x\":-1,\"y\":-4},\"shotCell\":{\"x\":-2,\"y\":-8},\"destination\":{\"x\":-2,\"y\":-8},\"tp\":{\"available\":10,\"planned\":10,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":7,\"before\":5,\"after\":0},\"weapon\":{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":1},\"weaponSegments\":[{\"name\":\"magnum\",\"cost\":5,\"equipTp\":0,\"shots\":1}],\"chips\":[{\"name\":\"rockfall\",\"cost\":5}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":330.6722,\"danger\":37.975,\"score\":693.6999784076207,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-1,\"y\":-4},\"tp\":10,\"mp\":7,\"details\":{\"to\":{\"x\":-2,\"y\":-8},\"mpCost\":5}}"
+   ]
+  ],
+  "376": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-2,\"y\":-8},\"tp\":10,\"mp\":2,\"details\":{\"chip\":\"rockfall\",\"target\":9,\"tpCost\":5}}"
+   ]
+  ],
+  "378": [
+   [
+    2,
+    1,
+    "[Tactical] phase before action {\"phase\":\"weapon shot\",\"from\":{\"x\":-2,\"y\":-8},\"tp\":5,\"mp\":2,\"details\":{\"weapon\":\"magnum\",\"target\":9,\"shot\":1,\"atMost\":1,\"tpCost\":5}}"
+   ]
+  ],
+  "380": [
+   [
+    2,
+    1,
+    "[History] T7 TP 10/10 MP 5/7 dealt 313 taken 0 passive 0 | move:5:-; rockfall:1:211; magnum:1:102"
+   ],
+   [
+    2,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    2,
+    1,
+    "Operations: 6683350/20000000 (33.4%)"
+   ]
+  ],
+  "407": [
+   [
+    0,
+    1,
+    "[Team] role: leader (#0), leader #0"
+   ],
+   [
+    0,
+    1,
+    "\n=== KASSBI BOOK TURN START ==="
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Jebediah stance defensive over 5 turns (attack 0, approach 2 / flee 2, heal 0, shield 3), advance 3.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] Pouliouliou stance aggressive over 5 turns (attack 0, approach 5 / flee 0, heal 0, shield 1), advance 2.0, kept 0/0 0.38"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] turret stance unknown over 5 turns (attack 0, approach 0 / flee 0, heal 0, shield 0), advance 0.0, kept 0/1 0.29"
+   ],
+   [
+    0,
+    1,
+    "[EnemyMemory] losses since my turn: 0 HP (old poison 0); turret #9 announced 38.0 share 0.0 fraction 0.279"
+   ],
+   [
+    0,
+    1,
+    "[Reachable] me:49 (5 MP), ally#2:97 (7 MP), ally#3:17 (3 MP), ally#4:1 (0 MP), enemy#5:18 (4 MP), enemy#8:23 (3 MP), enemy#9:1 (0 MP)"
+   ],
+   [
+    0,
+    1,
+    "[Threat] 49/49 cells, danger max 664.2 min 0.0, safest (-4,-6), 3 armed enemies, 73 pairs, 82 LoS"
+   ],
+   [
+    0,
+    1,
+    "[Observe] ops: memory 5956, reachable 29674, threat 105951"
+   ],
+   [
+    0,
+    1,
+    "[Book] turn-2 forecast of turn 7 at cell 30: predicted 38.0, actual 171.2, error +133.2 (chests in both; enemies the chain kills by then: #6)"
+   ],
+   [
+    0,
+    1,
+    "[Book] friends in my zone shots: #2 0.50/HP, #3 0.50/HP, #4 0.50/HP"
+   ],
+   [
+    0,
+    1,
+    "[Book] ally healers (chance 0.94): AIcoleek #2 vaccine 403.2+drip 142.8+cure 141.1 from 97 cells, turret #4 cure 89.2 from 1 cells"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy heal per simulated turn: Jebediah #5 6.2 > 6.2 > 6.2 x0.24 (5 phases), Pouliouliou #8 37.1 > 14.0 > 37.1 x0.55 (0 phases), turret #9 51.0 > 0.0 > 51.0 x0.55 (0 phases)"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy shields by turn: Jebediah #5 51/0 > 51/15.4 > 0/15.4, Pouliouliou #8 0/0 > 15/0 > 15/0"
+   ],
+   [
+    0,
+    1,
+    "[Guard] search at 212865 ops, guard ceiling 8000000"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 1 at 2254464 ops"
+   ],
+   [
+    0,
+    1,
+    "[Guard] level 2 at 6159897 ops"
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : niveau développé en partie faute d'opérations — 6 160 184 opérations utilisées sur 20 000 000 permises, limitées à 8 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=6160099/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=beam nodes bound (6 > 3) ops=6160099/20000000 profondeur=2 niveau_atteint=1",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "COUPURE [livre] : plus assez d'opérations pour ouvrir le niveau suivant — 6 162 985 opérations utilisées sur 20 000 000 permises, limitées à 8 000 000 par la garde de temps (pour rester sous les 5 s par tour du jeu) ; ops=6162915/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "SEARCH CUT [livre] cause=remaining ops < node cost ops=6162915/20000000 profondeur=3 niveau_atteint=2",
+    16711680
+   ],
+   [
+    0,
+    1,
+    "[Book] profile weights attack 1, kill 0.5, defense 1, shield 0, selfHeal 0.5, allyHeal 0.5, allyBoost 0.5, progress 1.25, survival 1: depth 2, 5 plans, 15363 work units, 6 tables, skipped level 3: remaining ops 1170436 < 1302501"
+   ],
+   [
+    0,
+    1,
+    "[Book] ops: prepare 63073, beam 5951755 (units are not ops), levels 1:1n/2041291 (cand 1248715, retreat 212257, support 211009, summon 154666, rest 214644, LoS 175) 2:3n/3904498 (cand 2351750, retreat 120657, support 853021, summon 341183, rest 237887, LoS 175), tables 1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1237.8: [30>30 pebble+rockfall+iceberg* dmg 658.0 heal 0.0 danger 0 s 987.0] [115>115 b_laser+spark+rockfall dmg 520.0 heal 0.0 danger 493.02 s 377.4] next summon 24.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1225.1: [48>48 pebble+iceberg*+rockfall* dmg 658.0 heal 0.0 danger 171.17499999999998 s 939.3] [138>138 destroyer+rockfall dmg 517.0 heal 0.0 danger 478.9100000000001 s 378.6] next summon 24.4 ally heal 114.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1224.3: [48>48 pebble+iceberg*+rockfall* dmg 658.0 heal 0.0 danger 171.17499999999998 s 939.3] [133>133 b_laser+spark+rockfall dmg 520.0 heal 0.0 danger 493.02 s 377.4] next summon 24.4 ally heal 114.1"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1215.7: [30>30 pebble+rockfall+iceberg* dmg 658.0 heal 0.0 danger 0 s 987.0] [115>115 b_laser+rockfall support:helmet dmg 471.8 heal 0.0 danger 493.02 s 340.6] next summon 24.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] beam 1215.0: [30>30 pebble+rockfall+iceberg* dmg 658.0 heal 0.0 danger 0 s 987.0] [115>115 b_laser+rockfall ally protect:loam>#2 10.1 dmg 471.8 heal 0.0 danger 493.02 s 339.4] next summon 24.4"
+   ],
+   [
+    0,
+    1,
+    "[Book] enemy life steal: turret #9 wisdom 117 rate 0.28: 0.0 > 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] summon: rocky_bulb: best candidate [30>30 pebble summon:rocky_bulb@66 bulb 50.0 (3.14 x 15.9: heal 0.0, boost 0.0, pebble 13.2, decoy 2.8) dmg 94.7 heal 0.0 danger 171.17499999999998 s 97.0], in beam 0/5; my bulbs 0, team slots 8"
+   ],
+   [
+    0,
+    1,
+    "[Book] walk zones: fire>#5 682.9 at 7, fire>#8 831.1 at 0, fire>#9 987.0 at 0"
+   ],
+   [
+    0,
+    1,
+    "[Book] scout: [184>184 - dmg 0.0 heal 0.0 danger 0 s -830.8 (flee no shot -831.1)] progress 0.2 exposed 0.0; dropped at level 2; turn-2 shot: none"
+   ],
+   [
+    0,
+    1,
+    "[Book] unchosen with more damage: [187>187 pebble+iceberg+rockfall dmg 831.1 heal 0.0 danger 664.195 s 640.9] reason: not kept in the beam (step score 640.9; chosen: step score 987.0, chain total 1237.8)"
+   ],
+   [
+    0,
+    1,
+    "[Book] chosen: [30>30 pebble+rockfall+iceberg* dmg 658.0 heal 0.0 danger 0 s 987.0]"
+   ],
+   [
+    0,
+    1,
+    "[Book] danger by enemy at 30: turret #9 leek 171.2; danger 0.0, exposed 0.0, loss 0.0"
+   ],
+   [
+    0,
+    1,
+    "[Book] planning ops: 6028208, plan found"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] plan before execution {\"mode\":\"complete intent; native checks may cancel actions\",\"order\":[\"approach\",\"boost\",\"protection\",\"equipment if needed\",\"offensive chips\",\"weapon shots\",\"final move\"],\"target\":{\"id\":9,\"position\":{\"x\":0,\"y\":-13}},\"origin\":{\"x\":-4,\"y\":-8},\"shotCell\":{\"x\":-4,\"y\":-12},\"destination\":{\"x\":-4,\"y\":-12},\"tp\":{\"available\":14,\"planned\":14,\"gainedFromBoost\":0,\"remainingIfExecuted\":0},\"mp\":{\"available\":5,\"before\":4,\"after\":0},\"weapon\":null,\"weaponSegments\":[],\"chips\":[{\"name\":\"pebble\",\"cost\":2},{\"name\":\"rockfall\",\"cost\":5},{\"name\":\"iceberg\",\"cost\":7,\"aim\":{\"x\":0,\"y\":-12}}],\"mpBoost\":null,\"boost\":[],\"protection\":[],\"attackLegality\":\"native cells; range/LOS checked in selection, native permission rechecked at execution\",\"usefulDamage\":658,\"danger\":0,\"score\":1237.803268132999,\"nextTurn\":0,\"stateCurrent\":true,\"progress\":0,\"progressModel\":\"Manhattan\",\"stagnation\":null,\"searchStatus\":\"book beam depth 2\",\"executionBudget\":\"remaining > 1% total + 2 * largest observed execution segment; opaque costs not guaranteed\",\"estimates\":\"damage/score/danger modeled, not guaranteed outcome\"}"
+   ],
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"approach\",\"from\":{\"x\":-4,\"y\":-8},\"tp\":14,\"mp\":5,\"details\":{\"to\":{\"x\":-4,\"y\":-12},\"mpCost\":4}}"
+   ]
+  ],
+  "408": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-12},\"tp\":14,\"mp\":1,\"details\":{\"chip\":\"pebble\",\"target\":9,\"tpCost\":2}}"
+   ]
+  ],
+  "410": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-12},\"tp\":12,\"mp\":1,\"details\":{\"chip\":\"rockfall\",\"target\":9,\"tpCost\":5}}"
+   ]
+  ],
+  "412": [
+   [
+    0,
+    1,
+    "[Tactical] phase before action {\"phase\":\"offensive chip\",\"from\":{\"x\":-4,\"y\":-12},\"tp\":7,\"mp\":1,\"details\":{\"chip\":\"iceberg\",\"target\":9,\"cell\":{\"x\":0,\"y\":-12},\"tpCost\":7}}"
+   ]
+  ],
+  "416": [
+   [
+    0,
+    1,
+    "[History] T8 TP 14/14 MP 4/5 dealt 658 taken 0 passive 0 | move:4:-; pebble:1:36; rockfall:1:283; iceberg:1:339"
+   ],
+   [
+    0,
+    1,
+    "[Team] orders: focus #8 (local rule), sent (Network)"
+   ],
+   [
+    0,
+    1,
+    "=== KASSBI BOOK TURN END ===\n"
+   ],
+   [
+    0,
+    1,
+    "Operations: 6204372/20000000 (31.0%)"
+   ]
+  ]
+ }
+}
