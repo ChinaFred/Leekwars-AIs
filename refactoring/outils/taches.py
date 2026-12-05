@@ -1219,3 +1219,6 @@ _apres("171", id="172", slug="une-seule-lecture-d-un-bulbe-vivant", couloir="FSC
 	titre="Une seule lecture d'un bulbe vivant : son prix en zone et le coût de sa mort lisent les mêmes faits",
 	par="Non : suit la 171 (même valeur de bulbe, mêmes tests d'empreinte).", dep=["171", "170", "168", "132", "128"], etat="à faire (décision de l'éleveur : fiche après la 171)",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
+_fiche("171")["etat"] = "fait (intégrée, c584a38, déployée en version 29 : soin 0,48 -> 0,75 ; caillou par modèle, chétif 0,13 -> 0,04, rocheux 0,21 ; banc 27 tours changés sur 449 ; décisions de l'éleveur : moindres carrés comme règle d'estimation, un seul taux pour le rocheux, modèle de contact du chétif selon son rôle attendu des combats de la version 29)"
+_fiche("170")["etat"] = "fait (intégrée, cd45cc0, déployée en version 29 : prix d'un bulbe ami en zone, protéine gardée sous ma force boostée ; banc 0 tour changé ; suite : fiche 172)"
+_fiche("172")["etat"] = "en cours (lancée après la 171)"
