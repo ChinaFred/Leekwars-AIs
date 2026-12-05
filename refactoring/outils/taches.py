@@ -1125,7 +1125,7 @@ _fiche("320")["etat"] = "fait (intégrée, 8532514 : séries de tours vides avan
 # ---------------------------------------------------------------- Question 45 : « 162+163, puis 321 » (version 11 = 162 + 163 ; 320 attend la 321)
 _apres("320", id="321", slug="phases-d-une-aide-escomptees-au-poids-de-leur-tour", couloir="FSC", prio="P1", moteur="opus", effort="xhigh", taille="S",
 	titre="Phases d'une aide d'allié escomptées au poids de leur tour : poser maintenant ou plus tard pèse pareil pour un même tour couvert",
-	par="Non : part de la branche qui porte la 320 ; touche AllyGuard et BeamGuard.", dep=["146", "141", "318", "320"], etat="en cours (lancée sur 8532514 + version 11)",
+	par="Non : part de la branche qui porte la 320 ; touche AllyGuard et BeamGuard.", dep=["146", "141", "318", "320"], etat="fait",
 	refs=[], audit=[], fichiers=[], commits=[], mission="")
 # ---------------------------------------------------------------- Question 46 : lecture des combats depuis HQ, copie temporaire (relais de HQ, 4 décembre)
 _apres("09", id="10", slug="combats-lus-depuis-hq", couloir="PREP", prio="P1", moteur="opus", effort="high", taille="M",
