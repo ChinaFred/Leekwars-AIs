@@ -1,8 +1,8 @@
 // @version:5.8
-// file version: 1
+// file version: 2
 
 /**
- * Banc de mesure, pas une IA de combat : à chaque tour, brûle `TARGET_OPS` opérations et écrit une ligne de debug tous les
+ * Banc de mesure, pas une IA de combat : à chaque tour, brûle `TARGET_OPS` opérations (au-delà de `System.maxOperations`, le moteur coupe le tour) et écrit une ligne de debug tous les
  * `STEP_OPS` à partir de `FIRST_REPORT_OPS`. Si le moteur coupe le tour (limite de 5 s de temps réel), la dernière ligne
  * écrite donne le nombre d'opérations atteint au moment de la coupure ; un tour complet finit par « FIN ».
  *
@@ -10,7 +10,7 @@
  * 0 = calcul sur des entiers, 1 = objets, tableaux et `Map`, 2 = appels au jeu (distance, chemin, ligne de vue).
  */
 const WORK: number = 1
-const TARGET_OPS = 5_000_000
+const TARGET_OPS = 10_000_000
 const FIRST_REPORT_OPS = 2_000_000
 const STEP_OPS = 100_000
 /** Itérations entre deux lectures du compteur : fixe la précision des paliers (un chemin coûte des milliers d'opérations). */
