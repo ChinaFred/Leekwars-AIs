@@ -5,10 +5,12 @@ import test from "node:test"
 // (part de la carte de danger sur ma case) au lieu de rendre la main au repli. Seule une invocation dont l'invocateur reste une cible peut
 // être écartée : elle meurt avec lui, la victoire de l'état reste juste (`BeamFacts.wins`). Sinon le livre ne peut pas jouer (null).
 globalThis.Bulb = class Bulb {}
+globalThis.Turret = class Turret {}
 const { capTargets } = await import("../dist/Classes/Plannification/BookTargetCap.js")
 
 const leek = (id) => ({ id, name: `leek${id}`, summoner: null })
 const bulb = (id, summoner) => Object.setPrototypeOf({ id, name: `bulb${id}`, summoner }, Bulb.prototype)
+const turret = (id) => Object.setPrototypeOf({ id, name: "turret", summoner: null }, Turret.prototype)
 const ids = (list) => list?.map((entity) => entity.id) ?? null
 
 test("within the cap the targets are kept as they are", () => {
@@ -38,4 +40,34 @@ test("the book cannot play when too many targets cannot be dropped: leeks, summo
 	const orphans = [owner, bulb(3, null), bulb(5, null), bulb(7, leek(2)), bulb(9, owner)]
 	assert.deepEqual(ids(capTargets(orphans, 4, () => 0).kept), [1, 3, 5, 7], "the one droppable summon is dropped")
 	assert.equal(capTargets([...orphans, bulb(11, null)], 4, () => 0).kept, null)
+})
+
+// Fiche 322 : la tourelle (classe officielle `Turret`) n'est ni un poireau ni une invocation. Règle (encyclopédie « Tourelles » ; moteur
+// `Team.isDead`) : tuer tous les poireaux adverses gagne, tourelle vivante ou non. Elle s'écarte donc du plafond, après les invocations, et
+// la victoire de l'état (aucune cible gardée vivante) reste juste. 55408667 T3 : 4 poireaux et leur tourelle, `kept: null` avant.
+test("four leeks and their turret: the four leeks are kept, the turret is only a danger source", () => {
+	const targets = [leek(5), leek(6), leek(7), turret(10), leek(9)]
+	const capped = capTargets(targets, 4, (id) => id === 10 ? 92.9 : 50)
+	assert.deepEqual(ids(capped.kept), [5, 6, 7, 9])
+	assert.deepEqual(capped.dropped.map((entry) => [entry.enemy.id, entry.danger]), [[10, 92.9]])
+	// Cinq poireaux et leur tourelle (55408667 T1) : un poireau ne s'écarte jamais.
+	assert.equal(capTargets([1, 2, 3, 4, 5].map(leek).concat(turret(10)), 4, () => 0).kept, null)
+})
+
+test("the turret is dropped after the summons; a summon of a dropped turret stays a target", () => {
+	// Les invocations suffisent : la tourelle reste une cible (règle d'avant).
+	const owner = leek(1)
+	const withBulbs = [owner, leek(2), turret(10), leek(3), bulb(11, owner), bulb(13, owner)]
+	const capped = capTargets(withBulbs, 4, (id) => id === 10 ? 0 : 30)
+	assert.deepEqual(ids(capped.kept), [1, 2, 10, 3])
+	assert.deepEqual(capped.dropped.map((entry) => entry.enemy.id), [11, 13])
+	// Il faut écarter la tourelle : les invocations des poireaux gardés s'écartent aussi, puis la tourelle (journal : invocations, puis tourelle).
+	const crowded = [owner, leek(2), leek(3), leek(4), turret(10), bulb(11, owner)]
+	const both = capTargets(crowded, 4, (id) => id === 11 ? 40 : 5)
+	assert.deepEqual(ids(both.kept), [1, 2, 3, 4])
+	assert.deepEqual(both.dropped.map((entry) => [entry.enemy.id, entry.danger]), [[11, 40], [10, 5]])
+	// Une invocation de la tourelle ne meurt avec aucune cible gardée quand la tourelle est écartée : elle reste une cible.
+	const tower = turret(10)
+	assert.equal(capTargets([owner, leek(2), leek(3), leek(4), tower, bulb(15, tower)], 4, () => 0).kept, null)
+	assert.deepEqual(ids(capTargets([owner, leek(2), leek(3), tower, bulb(15, tower), bulb(11, owner)], 4, () => 0).kept), [1, 2, 3, 10])
 })

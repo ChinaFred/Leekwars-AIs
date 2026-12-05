@@ -4,6 +4,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 
 ## 2026-12
 
+- 2026-12-05 — Tourelle ennemie hors du plafond de cibles (322) : écartée après les invocations, tuer les poireaux gagne ; v20 : 36 tours rendus au livre, PT de GrosPoivreau 54 → 80 % (banc).
 - 2026-12-05 — Carte élargie du livre (166) : plus construite quand elle serait coupée au plafond puis jetée, mêmes décisions ; Poireautecteur v20 : 8 cartes jetées sur 17 évitées (banc).
 - 2026-12-05 — Perte attendue (221) : rapport en PV, avant les soins lus (bulbes, sur la durée), tirs en équipe n^-0,4 (1/n) ; erreur par ennemi 96,1 → 92,4 PV (J9 à v15).
 - 2026-12-05 — Coût des ensembles d'aides (165) : partie commune d'une étape et effet des soins lus une fois, mêmes décisions ; GrosPoivreau niveau 2 -6,5 %, Kassbi +0,2 % (banc).
@@ -192,8 +193,7 @@ Une ligne par version, la plus récente en haut. Le détail est dans `git log` :
 - 2026-11-27 — Boosts de PM et d'agilité dans le plan : zone boostée lue (danger, fuite possible), variante notée par le score (critiques) ; rien lancé avant ni après.
 - 2026-11-27 — Zone visée (`TARGET_ZONE`) : danger des cases que les ennemis peuvent toucher, marqué sur le terrain ; recherche bornée (mêmes dégâts), arrêt à 50 % des opérations.
 - 2026-11-27 — Piège du coffre : coffre à portée et ennemi plus proche que moi → tir sur le coffre puis fuite du coffre avec tous les PM (`ChestTrap.ts`).
-- 2026-11-27 — Repli historique et code inatteignable supprimés (52 → 33 fichiers) ; portée préférée du profil supprimée (« trop près » : distance < 2, `MIN_SAFE_DISTANCE`).
-- 2026-11-27 — Rangement à comportement égal : `TurnObservation.ts`, six `Tactical*.ts` ; préambule et historique protégés ; alliés et ennemis lus une fois par observation.
+- 2026-11-27 — Rangement à comportement égal : repli historique et code inatteignable supprimés (52 → 33 fichiers), `TurnObservation.ts`, six `Tactical*.ts` ; portée préférée du profil retirée.
 - 2026-11-27 — Posture par rôle (plan conjoint) : poids du danger 0,5 / 1 / 1,5, poids d'approche 1,25 / 1 / 0,75 ; AGGRESSIVE ne recule plus sans tirer, DEFENSIVE se met à couvert librement.
 - 2026-11-27 — Boost de PT (Motivation) sans tir : crédit futur compté aussi avec les puces offensives (meilleur de arme, puces, arme + puces) ; avec tir, inchangé (54991104).
 - 2026-11-27 — Repli sans tir refusé : un recul sans dégâts vers une case plus sûre cède au meilleur plan à dégâts sous 0,75 × PV de danger (hors seuil de repli, tour condamné) ; sinon il est gardé.
