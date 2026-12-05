@@ -607,6 +607,36 @@ test("expected loss learned per enemy: announced exposure under my shields, loss
 	assert.ok(memory.lossFraction(2, 1) < before)
 })
 
+// Fiche 221, piste 1 : la perte apprise est celle d'avant les soins que mon module lit, comptés ailleurs par le score (soin de mes bulbes, soin
+// sur la durée) : mes PV au tour de mon dernier bulbe (`afterBulbTurn`, il joue juste après moi) et les ticks de mes soins sur la durée posés
+// avant la fin de mon tour (rendus si mes PV ne sont pas pleins : à PV pleins, le tick a pu être plafonné). `lost` reste net (journal, aides).
+test("expected loss learned before the heals my module reads: my bulbs' heal after my turn, my heal over time ticks (fiche 221)", async () => {
+	const { ThreatMap } = await import("../dist/Classes/Context/ThreatMap.js")
+	const memory = new EnemyMemory()
+	const cell = { id: 7, x: 3, y: 4 }
+	const enemy = makeEnemy({ id: 2, name: "A", cell: { x: 6, y: 4 } })
+	memory.identify(enemy, 1)
+	const announce = (turn, me) => {
+		memory.threatMap = new ThreatMap(1, turn, new Map([[cell.x * 4096 + cell.y, { cell, mpCost: 0, danger: 100, breakdown: [{ enemyId: 2, name: "A", damage: 100 }] }]]),
+			{ candidateCells: 1, truncated: false, inputsTruncated: false, enemyCount: 1, pairsEvaluated: 0, lineOfSightCalls: 0 })
+		memory.endMyTurn({ ...me, cell, absoluteShield: 0, relativeShield: 0 }, turn, [enemy])
+	}
+	const regen = { type: 2, value: 30, caster: 1, turns: 2, critical: false, item: 23, target: 1, modifiers: 0 }
+	// Tour 1 : je finis à 300 / 500 sous un soin sur la durée de 30 ; mon bulbe me rend 40 (340) ; A me retire 100 (240) ; tick de 30 au début
+	// du tour 2 (270). Net : 30 ; avant les soins lus : 100, toute l'exposition de A.
+	announce(1, { ...makeMe(300, [regen]), maxLife: 500 })
+	memory.afterBulbTurn({ id: 1, life: 340 }, 1)
+	const first = memory.observeLosses({ ...makeMe(270, [regen]), maxLife: 500, cell }, 2, [enemy])
+	assert.deepEqual([first.lost, first.healed], [30, 70])
+	assert.deepEqual(first.enemies.map((entry) => [entry.id, entry.announced, entry.share]), [[2, 100, 100]])
+	assert.equal(memory.getProfile(2).lossTaken, 100)
+	// Tour 2 : mes PV sont pleins au début du tour 3 (le tick a pu être plafonné : pas rendu) ; un bulbe noté à une autre manche ne compte pas.
+	announce(2, { ...makeMe(450, [regen]), maxLife: 500 })
+	memory.afterBulbTurn({ id: 1, life: 490 }, 1)
+	const second = memory.observeLosses({ ...makeMe(500, [regen]), maxLife: 500, cell }, 3, [enemy])
+	assert.deepEqual([second.lost, second.healed, second.enemies[0].share], [0, 0, 0])
+})
+
 test("the hit journal is bounded and keeps the most recent entries", () => {
 	const memory = new EnemyMemory()
 	const make = () => makeEnemy({ weapon: pistol, tp: 3, chips: [] })

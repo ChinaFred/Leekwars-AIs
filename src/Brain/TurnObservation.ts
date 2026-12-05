@@ -1,5 +1,5 @@
 // @version:5.8
-// file version: 34
+// file version: 35
 import { EnemyHeal, EnemyMemory, EnemySteal, NEVER_ATTRIBUTE_DAMAGE } from "../Classes/Context/EnemyMemory.js"
 import { aidRecordOf, aidShareLine, observeAidPhase } from "../Classes/Context/AidShare.js"
 import type { EffectChips } from "../Classes/Context/StatEffects.js"
@@ -116,8 +116,8 @@ function observeChests(me: Me): void {
  * Identifie les ennemis vivants nouveaux et met à jour les connus. Une erreur est journalisée
  * mais n'interrompt pas le tour : la collecte de données ne doit jamais empêcher de jouer.
  * Puis la perte de la phase adverse, rendue aux ennemis annoncés sur ma case finale (`observeLosses`, fiche 116) : ligne `[EnemyMemory] losses`
- * (PV perdus, ticks de poison d'avant retirés ; par ennemi annoncé, son exposition, sa part et sa fraction apprise, poireaux de mon camp lus
- * dans `allies` : `teamLeeks`). Aides reçues (fiche 153) : un bouclier d'un autre lanceur encore sur moi a couvert la phase adverse, servi si
+ * (PV perdus nets, ticks de poison d'avant retirés, ` healed` : soins lus rendus à la perte partagée, fiche 221 ; par ennemi annoncé, son
+ * exposition, sa part et sa fraction apprise, poireaux de mon camp lus dans `allies` : `teamLeeks`). Aides reçues (fiche 153) : un bouclier d'un autre lanceur encore sur moi a couvert la phase adverse, servi si
  * j'ai perdu des PV (`AidShare.observeAidPhase`) ; ligne `[Team] aid share` dès qu'une aide reçue est observée.
  * Avant les mises à jour (fiche 157) : l'arme tenue d'un ennemi explique-t-elle ma perte (`explainLoss`) ? Alors les autres ne deviennent pas suspects.
  */
@@ -172,7 +172,8 @@ function observeEnemies(me: Me, living: EntityList, allies: EntityList): void {
 		if (losses !== null && losses.enemies.length > 0) {
 			log(() => {
 				const leeks = teamLeeks(me, allies())
-				return `[EnemyMemory] losses since my turn: ${losses.lost} HP (old poison ${losses.oldPoison}); ` + losses.enemies.map((enemy) =>
+				return `[EnemyMemory] losses since my turn: ${losses.lost} HP (old poison ${losses.oldPoison}` +
+					`${losses.healed > 0 ? `, healed ${losses.healed}` : ""}); ` + losses.enemies.map((enemy) =>
 					`${enemy.name} #${enemy.id} announced ${enemy.announced.toFixed(1)} share ${enemy.share.toFixed(1)} fraction ` +
 					`${enemyMemory.lossFraction(enemy.id, leeks).toFixed(3)}`).join(", ")
 			}, LOG_CONTEXT.MEMORY)

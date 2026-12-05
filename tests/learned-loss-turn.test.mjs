@@ -31,3 +31,30 @@ test("turn: the loss of the enemy phase is learned at my next turn start and rea
 	assert.ok(read !== null, danger)
 	assert.ok(Number(read[1]) > 0 && Math.abs(Number(read[2]) - fraction * Number(read[1])) <= 0.06, danger)
 })
+
+// Fiche 221, piste 1, sur des tours joués : mon bulbe joue juste après moi, dans mon module ; à la fin de son tour il note mes PV
+// (`EnemyMemory.afterBulbTurn`). Ici je finis le tour 1 à 200 / 300 PV, mon bulbe me rend 40 (posé dans le monde de son tour), puis l'ennemi
+// (#7) me retire son annonce : PV nets perdus max(0, annonce − 40) = 0, mais sa part est son annonce entière (perte d'avant le soin du bulbe).
+test("turn: my bulb's heal on me during its turn is added back to the loss of the enemy phase (fiche 221)", async () => {
+	const { playBulbTurn } = await import("../dist/Team/BulbTurn.js")
+	const { LeekProfile } = await import("../dist/Classes/LeekProfile.js")
+	const { BULB_WEIGHTS } = await import("../dist/Classes/Plannification/BookObjective.js")
+	const first = makeTurnWorld({ turnNumber: 1, enemyId: 7 })
+	first.me.life = 200
+	captureLines(turn)
+	const announced = enemyMemory.getProfile(7).announced
+	assert.ok(announced > 0 && announced < 40, `announced ${announced}`)
+	const kassbi = { id: 1, name: "me", life: 240, maxLife: 300, weapons: [], chips: [], effects: [], launchedEffects: [] }
+	const bulb = makeTurnWorld({ turnNumber: 1, meName: "bulb", enemyId: 7, ally: kassbi, allyAt: [5, 6] })
+	bulb.me.id = 9
+	bulb.me.summoned = true
+	captureLines(() => playBulbTurn(new LeekProfile(BULB_WEIGHTS)))
+	const second = makeTurnWorld({ turnNumber: 2, enemyId: 7 })
+	second.me.life = 240 - announced
+	const lines = captureLines(turn)
+	const losses = lines.find((line) => line.startsWith("[EnemyMemory] losses since my turn:"))
+	assert.ok(losses !== undefined, lines.join("\n"))
+	assert.ok(losses.startsWith(`[EnemyMemory] losses since my turn: 0 HP (old poison 0, healed 40); enemy #7 announced ${announced.toFixed(1)} ` +
+		`share ${announced.toFixed(1)} fraction `), losses)
+	assert.equal(enemyMemory.getProfile(7).lossTaken, announced)
+})
